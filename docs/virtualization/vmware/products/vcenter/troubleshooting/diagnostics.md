@@ -88,7 +88,8 @@ journalctl -u vmware-vpxd -n 100 --no-pager | grep -i "error\|fail\|crash"
 journalctl -u vmware-stsd -n 100 --no-pager | grep -i "error\|fail"
 
 # Service-level status summary
-service-control --status --all | grep -v RUNNING
+# These are normally stopped if you don't use them: vmcam, vmware-imagebuilder, vmware-netdumper, vmware-rbd-watchdog, vmware-vcha
+service-control --status --all
 
 # Clear old compressed logs if /storage/log is full
 find /var/log/vmware -name "*.gz" -mtime +30 -delete

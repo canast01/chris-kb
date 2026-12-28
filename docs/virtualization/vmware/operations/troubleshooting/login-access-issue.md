@@ -4,181 +4,134 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Troubleshooting vCenter and ESXi login failures — SSO token errors, locked AD accounts, LDAP connectivity, NTP drift breaking Kerberos, and certificate..."
+description: "Login to vCenter fails, only domain users cannot log in, an account is locked, or a user has too few rights."
 ---
 # Login and Access Issues
 
 <div class="kb-summary">
-Troubleshooting vCenter and ESXi login failures — SSO token errors, locked AD accounts, LDAP connectivity, NTP drift breaking Kerberos, and certificate validation failures.
+Login to vCenter fails, or a user can log in but has too few rights.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
-
----
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-cannot_log_into_vcenter: "Cannot Log Into vCenter" {shape: rectangle}
-ad_users_cannot_log_in: "AD Users Cannot Log In" {shape: rectangle}
-local_admin_works_ad_users_cannot_lo: "Local Admin Works, AD Users Cannot Log In" {shape: rectangle}
-permission_denied: "Permission Denied" {shape: rectangle}
-session_timeout_constant_relogin_pro: "Session Timeout / Constant Re-Login Prompt" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "Does the login\npage open?" {shape: diamond}
+b: "vCenter problem,\nnot a login problem"
+c: "Can administrator@\nvsphere.local log in?" {shape: diamond}
+d: "Time, STS certificate\nor locked account"
+e: "Can domain\nusers log in?" {shape: diamond}
+f: "Identity source: password,\ncertificate, DNS, time"
+g: "Permissions"
 
-symptom -> cannot_log_into_vcenter: investigate
-symptom -> ad_users_cannot_log_in: investigate
-symptom -> local_admin_works_ad_users_cannot_lo: investigate
-symptom -> permission_denied: investigate
-symptom -> session_timeout_constant_relogin_pro: investigate
-symptom -> verify: investigate
-cannot_log_into_vcenter -> resolution
-ad_users_cannot_log_in -> resolution
-local_admin_works_ad_users_cannot_lo -> resolution
-permission_denied -> resolution
-session_timeout_constant_relogin_pro -> resolution
-verify -> resolution
+a -> b: no
+a -> c: yes
+c -> d: no
+c -> e: yes
+e -> f: no
+e -> g: yes
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the password of `administrator@vsphere.local`, and `root` on the appliance. Your domain may have another name
+- **Check the time first.** It takes one minute: [Time problems](../../topics/scenarios/ntp-drift-sso-certificate.md)
+- **Backup:** have a new vCenter backup before you reset a password or change a certificate
 
----
+If the page doesn't open at all, go to [vCenter Down](../../topics/scenarios/vcenter-down.md).
 
-## Cannot Log Into vCenter
+## Nobody can log in
 
-**Step 1 — Try the local SSO admin account** (`administrator@vsphere.local` or `administrator@<sso-domain>`). If this works but AD accounts cannot log in, the issue is with the identity source.
+1. Compare the clocks: `date -u` on vCenter and on a time server.
+2. Check the login service:
 
-**Step 2 — Check vCenter SSO service health:**
+    ```bash
+    service-control --status vmware-stsd
+    ```
 
-```bash
-# From VCSA shell — check all services
-service-control --status --all | grep -v "STOPPED\|running" 
+3. Check the STS certificate. If you see *Signing certificate is not valid*, it has expired ([KB 316619](https://knowledge.broadcom.com/external/article/316619)): [Certificate Issues](certificate-issue.md#nobody-can-log-in).
+4. Only if the time and the certificate are good, restart the service. Logins stop for a moment:
 
-# Check specifically the SSO/authentication services
-service-control --status vmware-sts-idmd
-service-control --status vmware-stsd
+    ```bash
+    service-control --stop vmware-stsd
+    service-control --start vmware-stsd
+    ```
 
-# Restart SSO services if they appear hung (will briefly interrupt all logins)
-service-control --stop vmware-stsd
-service-control --start vmware-stsd
-service-control --restart vmware-sts-idmd
-```
+The logs are `websso.log` (web login) and `vmware-identity-sts.log` (API login), both in `/var/log/vmware/sso/` ([KB 322366](https://knowledge.broadcom.com/external/article/322366)).
 
-**Step 3 — Check for a locked account:**
+`vmware-sts-idmd` in older guides is from vCenter 6. Don't look for it on vCenter 7 or 8.
 
-```bash
-# Check if the SSO admin account is locked
-/usr/lib/vmware-vmafd/bin/dir-cli account find-by-name --account administrator --login administrator@vsphere.local
-```
+## The account is locked
 
-In vCenter UI (if another admin can log in): Administration → Single Sign-On → Users and Groups → check account status.
+| Account | Do this |
+|---|---|
+| Domain account | Unlock it in Active Directory |
+| Account in `vsphere.local` | Another SSO administrator opens **Administration → Single Sign-On → Users and Groups → Users**, selects the user, then **More → Unlock** |
+| No SSO administrator can log in | Reset the password, see below |
 
----
+**Reset the password** ([KB 326186](https://knowledge.broadcom.com/external/article/326186)):
 
-## AD Users Cannot Log In
+1. Log in to the appliance as `root`, and type `shell`.
+2. Run `/usr/lib/vmware-vmdir/bin/vdcadmintool`.
+3. Choose **3** (*Reset account password*), and enter the full name, for example `administrator@vsphere.local`.
+4. Log in with the password that it shows, and change it at once.
 
-**Step 1 — Verify the identity source is still connected:**
+**It locks again?** Then some script or product still uses the old password. Find it before you reset again.
 
-vCenter → Administration → Single Sign-On → Configuration → Identity Sources → click the AD source → Test Connection.
+## Only domain users can't log in
 
-If the test fails:
+Log in as `administrator@vsphere.local`, and open **Administration → Single Sign-On → Configuration → Identity Sources**.
 
-```bash
-# From VCSA shell — test LDAP connectivity to domain controller
-ldapsearch -H ldap://<dc-ip>:389 -x -b "dc=domain,dc=com" "(objectClass=*)" dn 2>&1 | head -20
-
-# Check if DNS resolves the domain
-nslookup <ad-domain-fqdn>
-```
-
-**Step 2 — Check for AD password expiry on the service account** used by vCenter for LDAP binding. vCenter uses a bind account to query AD — if its password expires, all AD authentication fails.
-
-**Step 3 — Verify time sync** — Kerberos authentication fails if the vCenter appliance is more than 5 minutes out of sync with the domain controllers:
-
-```bash
-timedatectl status
-ntpq -p
-```
-
-**Step 4 — Check AD group membership** for the user — vCenter grants access by group, not just individual accounts. Confirm the user is still in the correct AD group.
-
----
-
-## Local Admin Works, AD Users Cannot Log In
-
-This isolates the fault to the identity source. In vCenter, go to Administration → Single Sign-On → Configuration → Identity Sources.
-
-Common causes:
-
-| Cause | Check | Fix |
+| Check | How | Fix |
 |---|---|---|
-| LDAP bind account expired | Test connection error mentions "invalid credentials" | Reset the service account password, update in identity source |
-| DC unreachable | Test connection timeout | Check DC IP / FQDN, firewall, port 389/636 |
-| Certificate issue (LDAPS) | Test connection SSL error | Renew or re-import the DC SSL certificate into vCenter trust store |
-| Identity source deleted or misconfigured | Source missing or showing error | Re-add the identity source |
+| Domain controller's certificate | See the command below | If it's new, load it into the identity source ([KB 371578](https://knowledge.broadcom.com/external/article/371578)) |
+| Account that vCenter uses to read the directory | `Invalid credentials` in the log | Enter the new password in the identity source ([KB 401985](https://knowledge.broadcom.com/external/article/401985)) |
+| DNS | `dig SRV _ldap._tcp.<domain>` on vCenter | Repair DNS |
+| Time | `date -u` on both sides | Repair NTP |
+| User name | `user@domain` or `DOMAIN\user` | Without a domain, only the default identity source works |
 
-To re-add an identity source:
-1. vCenter → Administration → Single Sign-On → Configuration → Identity Sources
-2. Click **+** → Active Directory over LDAP → fill in domain details and bind account
+```bash
+openssl s_client -connect <dc-fqdn>:636 -showcerts </dev/null 2>/dev/null | openssl x509 -noout -subject -enddate
+/opt/vmware/bin/sso-config.sh -get_identity_sources
+```
 
----
+The first command shows the certificate that the domain controller uses now. The second shows the one that vCenter knows ([KB 396118](https://knowledge.broadcom.com/external/article/396118)).
 
-## Permission Denied
+!!! warning "Before you remove an identity source"
+    Take screenshots of all its fields. You may also have to add the permissions of its groups again. Try **Edit** first.
 
-**Step 1 — Check the effective permissions** for the user in vCenter:
+## Login works, but something is missing
 
-vCenter → Administration → Access Control → Global Permissions, or navigate to the specific object (cluster/host/VM), right-click → Edit Permissions.
+1. Select the object, for example the VM, then **Permissions**. Look for the user and all groups of the user.
+2. Look at **Administration → Access Control → Global Permissions** too.
+3. Ask whether somebody changed the groups of the user. Log out and in again after a change.
 
-**Step 2 — Verify group membership** — vCenter typically assigns roles to AD groups. If the user was moved between groups, they may have lost access.
+Two rules explain most surprises ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)):
 
-**Step 3 — Check for a deny-level permission** — a lower-level object can override a parent permission if "Propagate to children" is configured incorrectly.
+- A permission **lower down** in the tree replaces the one from above
+- A permission for the **user** replaces the ones for their groups, on the same object
 
 ```powershell
-# PowerCLI — list all permissions on a specific VM
-Get-VM "VMName" | Get-VIPermission | Select Principal, Role, Propagate
-
-# List all permissions for a specific user across all objects
-Get-VIPermission | Where-Object {$_.Principal -like "*username*"} | Select Entity, Principal, Role
+Get-VM '<vm>' | Get-VIPermission | Select-Object Principal, Role, Propagate, Entity
+Get-VIPermission | Where-Object { $_.Principal -like '*<name>*' } | Select-Object Entity, Principal, Role
 ```
 
----
+## You're logged out too often
 
-## Session Timeout / Constant Re-Login Prompt
-
-**Symptom:** vCenter UI prompts for login every few minutes despite active use.
-
-**Step 1 — Check SSO token lifetime settings:**
-
-vCenter → Administration → Single Sign-On → Configuration → Token Policy. Default max token lifetime is 300 seconds; max reuse count is 10. These are usually sufficient — do not reduce them.
-
-**Step 2 — Check browser/network proxy** — some proxies strip session cookies or close idle TCP connections. Try a different browser or direct connection.
-
-**Step 3 — Verify clock sync** — SSO tokens include a timestamp; clock skew invalidates tokens:
-
-```bash
-# On VCSA
-timedatectl status
-ntpq -pn
-```
-
----
+- The vSphere Client closes a session after **120 minutes** without activity. Change it in **Administration → Deployment → Client Configuration** ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf))
+- Logged out while you work? Check the time, then try without a proxy or with another browser
+- Don't change the SSO token settings to solve this
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] A local **and** a domain account can log in
+- [ ] The user can do the task, and not more
+- [ ] Backup and monitoring can log in too
+- [ ] A temporary password has been changed and stored safely
 
 ## See also
 
 - [Certificate Issues](certificate-issue.md)
-- [Datastore Issues](datastore-inaccessible.md)
-- [Host Disconnected / Not Responding](host-disconnected.md)
+- [Management access check](../health-checks/management-access-check.md)
 - [Virtualization Troubleshooting](index.md)

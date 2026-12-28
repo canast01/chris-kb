@@ -4,240 +4,137 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Diagnosing VM performance degradation across the VMware stack — CPU ready, memory balloon, storage latency, and network saturation. Covers esxtop..."
+description: "A VM is slow, does not start, or its disk is full: which number to look at and what to change."
 ---
 # VM Performance Issues
 
 <div class="kb-summary">
-Diagnosing VM performance degradation across the VMware stack — CPU ready, memory balloon, storage latency, and network saturation. Covers esxtop analysis, vSAN I/O queues, and NSX DFW overhead.
+A VM is slow, doesn't start, or its disk is full. Find out which resource is short.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
-
----
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-vm_will_not_power_on: "VM Will Not Power On" {shape: rectangle}
-vm_is_slow_cpu: "VM Is Slow — CPU" {shape: rectangle}
-vm_is_slow_memory: "VM Is Slow — Memory" {shape: rectangle}
-vm_is_slow_disk: "VM Is Slow — Disk" {shape: rectangle}
-vm_lost_network: "VM Lost Network" {shape: rectangle}
-vm_disk_full_guest_os_level: "VM Disk Full (Guest OS Level)" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "VM is slow"
+b: "Is it slow inside\nthe guest too?" {shape: diamond}
+c: "Look at the application\nor the network"
+d: "Which number is high?" {shape: diamond}
+cpu: "CPU ready:\nhost is too busy"
+mem: "Swap or balloon:\nmemory is short"
+disk: "DAVG or KAVG:\nstorage is slow"
 
-symptom -> vm_will_not_power_on: investigate
-symptom -> vm_is_slow_cpu: investigate
-symptom -> vm_is_slow_memory: investigate
-symptom -> vm_is_slow_disk: investigate
-symptom -> vm_lost_network: investigate
-symptom -> vm_disk_full_guest_os_level: investigate
-vm_will_not_power_on -> resolution
-vm_is_slow_cpu -> resolution
-vm_is_slow_memory -> resolution
-vm_is_slow_disk -> resolution
-vm_lost_network -> resolution
-vm_disk_full_guest_os_level -> resolution
+a -> b
+b -> c: no
+b -> d: yes
+d -> cpu
+d -> mem
+d -> disk
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Ask:** since when, all the time or at certain hours, and what changed?
+- **Compare** with a normal day: **VM → Monitor → Performance → Advanced**
+- **Look inside the guest** too. A busy process there isn't a vSphere problem
+- **Access:** vCenter, and SSH to the host for `esxtop`
 
----
+## The VM is slow: CPU
 
-## VM Will Not Power On
+In `esxtop`, press `c`, and look at `%RDY`. That's the time the VM **waited** for a processor.
 
-**Step 1 — Check the error message in vCenter Tasks** — it usually tells you exactly what failed.
-
-Common errors and resolutions:
-
-| Error | Cause | Resolution |
-|---|---|---|
-| Insufficient disk space on datastore | Datastore full or thin disk cannot expand | Free space on the datastore |
-| Failed to lock the file | Another host holds a stale lock on a VMDK | Identify the locking host with `vmkfstools -D`; restart hostd there |
-| No compatible host found | DRS cannot place the VM (HA, resource reservation, affinity rules) | Check cluster resources; check affinity/anti-affinity rules |
-| Configuration file not found | VMX file missing or datastore inaccessible | Check datastore health; re-register the VM from its VMX file |
-| Cannot open the disk — SCSI device busy | Snapshot delta VMDK held by another process | Run VM consolidation first |
-
-**Step 2 — Check the host where the VM is being placed** for resource availability:
-
-```powershell
-# PowerCLI — check host CPU and memory
-Get-VMHost | Select Name, CpuUsageMhz, CpuTotalMhz, MemoryUsageGB, MemoryTotalGB
-```
-
----
-
-## VM Is Slow — CPU
-
-**CPU Ready** is the key metric. It measures how long a vCPU was ready to run but waiting for a physical CPU.
-
-- Under 5% — normal
-- 5–10% — investigate; may impact latency-sensitive workloads
-- Over 10% — significant contention; action required
-
-```bash
-# Check CPU ready from esxtop
-esxtop
-# Press 'c' for CPU view — look at %RDY column per VM/vCPU
-```
-
-**Resolutions:**
-
-- Reduce vCPU count on oversized VMs (a 16-vCPU VM may schedule worse than an 8-vCPU VM on a 20-core host)
-- Check NUMA topology — a VM spanning NUMA nodes suffers remote memory access latency
-- Migrate the VM off a saturated host via vMotion
-
----
-
-## VM Is Slow — Memory
-
-```bash
-# esxtop memory view
-esxtop
-# Press 'm' for memory — look at MCTLSZ (balloon), SWCUR (swap current), LLSWR (swap read rate)
-```
-
-Key indicators:
-
-| Metric | Meaning |
+| `%RDY` for each vCPU | Meaning |
 |---|---|
-| MCTLSZ > 0 | VMware balloon driver is reclaiming memory from the VM |
-| SWCUR > 0 | VM memory is being swapped to disk — severe performance impact |
-| LLSWR > 0 | Active swap reads from disk — immediate impact on all VM operations |
+| Below 5% | Normal ([KB 304594](https://knowledge.broadcom.com/external/article/304594)) |
+| 5 to 10% | Look closer |
+| Above 10% | The VM waits too long ([KB 308290](https://knowledge.broadcom.com/external/article/308290)) |
 
-**Resolutions:**
+**`esxtop` shows the sum of all vCPUs** ([KB 387750](https://knowledge.broadcom.com/external/article/387750)). So divide by the number of vCPUs. A VM with 8 vCPUs and 40% has 5% for each.
 
-- If SWAP is active: the host is severely memory-overcommitted — migrate VMs to a less loaded host
-- If BALLOON is active: consider adding memory to the host or reducing VM memory reservations
-- Check if VMware Tools is installed — balloon driver requires VMware Tools
+- `%MLMTD` above 0: somebody set a **CPU limit**. Remove it if nobody needs it
+- `%CSTP` above 3: the VM probably has too many vCPUs
+- Otherwise, move the VM to a less busy host
 
----
+More vCPUs don't help a VM that waits. Often, **fewer** do.
 
-## VM Is Slow — Disk
+## The VM is slow: memory
+
+In `esxtop`, press `m`:
+
+| Column | Meaning |
+|---|---|
+| `MCTLSZ` | ESXi takes memory back from the guest (balloon) |
+| `SWCUR` | Memory that has been swapped. It can be left over from earlier |
+| `SWR/s`, `SWW/s` | ESXi is swapping **now**. This makes the VM very slow |
+
+1. Is there a **memory limit** on the VM or its resource pool? Check this first, if the host still has free memory.
+2. Move VMs to a host with more free memory.
+3. Check that VMware Tools runs. Ballooning needs it, and it's much better than swapping.
+
+## The VM is slow: disk
+
+In `esxtop`, press `u`. High `DAVG` means the storage, high `KAVG` means the host: [The datastore is slow](datastore-inaccessible.md#the-datastore-is-slow).
+
+Also check for snapshots. Old, large ones slow a VM down:
+
+```powershell
+Get-VM '<vm>' | Get-Snapshot | Select-Object Name, Created, SizeGB
+```
+
+## The VM doesn't start
+
+The failed task tells you why:
+
+| Error | Do this |
+|---|---|
+| *Insufficient resources to satisfy configured failover level* | HA keeps this space for a host failure: [HA admission control](../../topics/scenarios/ha-admission-control-breach.md) ([KB 421814](https://knowledge.broadcom.com/external/article/421814)) |
+| *Insufficient resources* | Check reservations, and the free space on the datastore. The swap file needs space too ([KB 389685](https://knowledge.broadcom.com/external/article/389685)) |
+| *Failed to lock the file* | [A file is locked](datastore-inaccessible.md#a-file-is-locked) |
+| *Cannot open the disk*, or *file not found* | Is the datastore there? Don't edit disk files by hand. Go to support |
+| *Another task is already in progress* | Wait for the snapshot or backup task |
+
+All known errors: [KB 323188](https://knowledge.broadcom.com/external/article/323188).
+
+## The VM has no network
+
+Go to [Network Connectivity](network-connectivity-issue.md#a-vm-has-no-network).
+
+## The disk in the guest is full
+
+Clean up first. To find what uses the space on Linux:
 
 ```bash
-# esxtop storage view
-esxtop
-# Press 'u' for storage — look at GAVG (guest average latency in ms)
-# KAVG (kernel queue latency) + DAVG (device latency) = GAVG
+du -xh / 2>/dev/null | sort -rh | head -20
 ```
 
-- Under 10ms GAVG — normal for most workloads
-- 10–20ms — acceptable for non-latency-sensitive workloads
-- Over 20ms — investigate array-side performance
+**To make the disk bigger:**
 
-Also check for snapshots — even a single large snapshot delta can cause significant I/O overhead during commit operations:
+1. Make a backup.
+2. **Remove all snapshots of the VM.** You can't resize a disk that has them.
+3. Check that the VM can be resized while it runs. This depends on the disk controller: PVSCSI from vSphere 7.0, NVMe from 8.0 Update 1. If not, switch it off ([KB 425168](https://knowledge.broadcom.com/external/article/425168)).
+4. **Edit Settings → Hard disk**, and enter the new **total** size. The VM may pause for a moment.
+5. Make the partition bigger inside the guest ([KB 323136](https://knowledge.broadcom.com/external/article/323136)).
+
+You can't make a disk smaller again, so don't make it bigger than needed.
+
+## VMware Tools
 
 ```powershell
-# Find VMs with snapshots
-Get-VM | Get-Snapshot | Select VM, Name, Created, SizeGB
+Get-VM | Where-Object { $_.PowerState -eq 'PoweredOn' } |
+  Select-Object Name, @{N='Tools';E={$_.ExtensionData.Guest.ToolsRunningStatus}}, @{N='Version';E={$_.ExtensionData.Guest.ToolsVersionStatus2}}
 ```
 
----
-
-## VM Lost Network
-
-**Step 1 — Confirm from inside the guest** that the NIC is up and has an IP:
-
-```cmd
-# Windows guest
-ipconfig /all
-ping <gateway>
-
-# Linux guest
-ip addr show
-ping <gateway>
-```
-
-**Step 2 — Check the virtual NIC in vCenter** — is it connected?
-
-```powershell
-Get-VM "VMName" | Get-NetworkAdapter | Select Name, NetworkName, ConnectionState, MacAddress
-```
-
-**Step 3 — Check the port group** — has the VLAN ID changed or has the port group been removed?
-
-```bash
-# From ESXi
-esxcli network vswitch dvs vmware portgroup list | grep -A5 "PortgroupName"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to management daemon` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
-
-**Step 4 — Check for MAC address conflict** — duplicate MAC addresses on the same VLAN will cause flapping.
-
----
-
-## VM Disk Full (Guest OS Level)
-
-This is a guest OS issue, but often manifests as VM slowness first (writes begin failing, applications error).
-
-**Windows:**
-
-```powershell
-# Find large files (run inside the guest)
-Get-ChildItem C:\ -Recurse -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select -First 20 FullName, Length
-```
-
-Common causes: IIS log files, Windows Update cache (`C:\Windows\SoftwareDistribution`), application logs, user profile data.
-
-**Linux:**
-
-```bash
-# Find top disk consumers
-du -sh /* 2>/dev/null | sort -rh | head -20
-du -sh /var/log/* | sort -rh | head -10
-```
-
-**Extending the VMDK (hot-extend):**
-
-```powershell
-# Extend VMDK from vCenter (PowerCLI) — VM does not need to be powered off for thin disks
-Get-VM "VMName" | Get-HardDisk -Name "Hard disk 1" | Set-HardDisk -CapacityGB <new-size> -Confirm:$false
-```
-
-After extending the VMDK, the guest OS disk partition also needs to be extended:
-- **Windows:** Disk Management → Extend Volume, or `diskpart`
-- **Linux:** `growpart /dev/sda 1` then `resize2fs /dev/sda1` (ext4) or `xfs_growfs /` (XFS)
-
----
-
-## VMware Tools Warning
-
-Outdated or missing VMware Tools causes: balloon driver not working (memory management fails), quiesced snapshots fail, VM network adapter type warnings, and vCenter console slowness.
-
-```powershell
-# Check VMware Tools status across all VMs
-Get-VM | Select Name, @{N="ToolsStatus";E={$_.ExtensionData.Guest.ToolsStatus}},
-  @{N="ToolsVersion";E={$_.ExtensionData.Guest.ToolsVersion}} |
-  Where-Object {$_.ToolsStatus -ne "toolsOk"}
-```
-
-Update VMware Tools:
-- **Windows:** Right-click VM in vCenter → Guest OS → Install/Upgrade VMware Tools → follow the wizard
-- **Linux:** `vmware-toolsd --version` then update via package manager (open-vm-tools) or VMware installer
-
----
+On Linux, update `open-vm-tools` with the package manager. An update of Tools on Windows may need a restart, so ask the owner.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The users say that it's fast again
+- [ ] The number that was high is normal, also at the busy time of day
+- [ ] You changed **one** thing at a time, and wrote it down
 
 ## See also
 
-- [Certificate Issues](certificate-issue.md)
-- [Datastore Issues](datastore-inaccessible.md)
-- [Host Disconnected / Not Responding](host-disconnected.md)
+- [VM performance checks](../../reference/quick-reference/vm-performance-checks.md)
+- [Decision tree: slow VM](../../reference/quick-reference/decision-tree-vm-slow.md)
 - [Virtualization Troubleshooting](index.md)

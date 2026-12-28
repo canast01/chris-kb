@@ -100,8 +100,8 @@ Run monthly (in addition to weekly connectivity checks):
 
 ```bash
 # Check vCenter SSO audit log for failed logins
-# /storage/log/vmware/sso/vmware-sts-idmd.log on vCenter appliance
-grep "AuthenticationException\|failed.*login\|InvalidCredentials" /var/log/vmware/sso/vmware-sts-idmd.log | tail -20
+# Web logins that failed (vCenter 7 and 8)
+grep "com.vmware.sso.LoginFailure" /var/log/vmware/sso/websso.log | tail -20
 ```
 
 Alert on > 5 failed logins for any account in a 15-minute window.

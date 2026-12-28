@@ -6,7 +6,7 @@ Quality gates and content standards for the chrisanastasiadis.com knowledge base
 
 ![Site Quality Dashboard — Diagram](assets/site-quality-diagram.svg)
 
-Generated: 2026-12-27
+Generated: 2026-12-28
 
 ## Current state
 
@@ -16,7 +16,7 @@ Generated: 2026-12-27
 | Sections | 11 |
 | Pages with kb-summary | 2,688 |
 | Pages with full-width ASCII diagram | 27 |
-| Pages with SVG diagrams | 845 |
+| Pages with SVG diagrams | 844 |
 | Pages with Mermaid diagrams | 517 |
 | Pages with tags | 2,825 |
 | Audit score | 54 / 55 |

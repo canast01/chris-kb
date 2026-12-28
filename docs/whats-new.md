@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — VMware troubleshooting pages
+
+- The eight [VMware troubleshooting pages](virtualization/vmware/operations/troubleshooting/index.md) are rewritten in plain English. Each starts with a diagram that helps you find the cause.
+- **Corrected:** [Known Issues](virtualization/vmware/operations/troubleshooting/known-issues.md) gave a database reset (`pg_resetwal`) as a normal fix. It can lose data, so the page now warns about it. It also said that changing RAID-5/6 to RAID-1 saves space. It needs **more** space.
+- **Corrected:** [Login and Access](virtualization/vmware/operations/troubleshooting/login-access-issue.md) had a check that hid stopped services, and *Known Issues* had an unlock command that doesn't unlock. The new steps follow Broadcom's article.
+- **Corrected:** after a [certificate renewal](virtualization/vmware/operations/troubleshooting/certificate-issue.md), you don't have to delete vCenter from NSX. Edit and save it.
+- **Corrected:** before you make a [VM disk](virtualization/vmware/operations/troubleshooting/vm-performance-issue.md) bigger, remove its snapshots.
+- Restart commands and service checks for vCenter are corrected on five other pages.
+- Checked against the vSphere 8.0 manual and Broadcom support articles. The steps weren't run on a real vSphere system.
+
 ### 2026-12-27 — VMware incident pages
 
 - 13 [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, with diagrams that help you decide what to do. They cover vCenter, ESXi hosts, storage, snapshots, vSphere HA, certificates and time.

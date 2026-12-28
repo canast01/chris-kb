@@ -57,9 +57,9 @@ service-control --stop --all && service-control --start --all
 ## Restart a Single Service
 
 ```bash
-service-control --restart vmware-vpxd
-service-control --restart vmware-sts
-service-control --restart vmware-lookupsvc
+# Example: the login service
+service-control --stop vmware-stsd
+service-control --start vmware-stsd
 ```
 
 ## Check Disk Space

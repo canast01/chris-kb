@@ -4,206 +4,127 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Troubleshooting VM network connectivity failures — vSwitch/vDS configuration, portgroup VLAN mismatches, VMkernel routing, NSX segment issues, and..."
+description: "A VM or host has no network, packets get lost, or vMotion fails: test from the VM outwards."
 ---
 # Network Connectivity Issues
 
 <div class="kb-summary">
-Troubleshooting VM network connectivity failures — vSwitch/vDS configuration, portgroup VLAN mismatches, VMkernel routing, NSX segment issues, and physical uplink failures.
+A VM or host has no network, packets get lost, or vMotion fails. Test step by step.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
-
----
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-vmotion_fails: "vMotion Fails" {shape: rectangle}
-vm_network_outage: "VM Network Outage" {shape: rectangle}
-host_management_network_issue: "Host Management Network Issue" {shape: rectangle}
-nsx_issues: "NSX Issues" {shape: rectangle}
-packet_loss_on_a_vm_or_host: "Packet Loss on a VM or Host" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "Who has no network?" {shape: diamond}
+b: "One VM"
+c: "All VMs on\none host"
+d: "All VMs in\none VLAN"
+b1: "Network card, guest\nor firewall rule"
+c1: "Uplink, or VLAN is\nmissing on this host"
+d1: "Switch, gateway\nor a change"
 
-symptom -> vmotion_fails: investigate
-symptom -> vm_network_outage: investigate
-symptom -> host_management_network_issue: investigate
-symptom -> nsx_issues: investigate
-symptom -> packet_loss_on_a_vm_or_host: investigate
-symptom -> verify: investigate
-vmotion_fails -> resolution
-vm_network_outage -> resolution
-host_management_network_issue -> resolution
-nsx_issues -> resolution
-packet_loss_on_a_vm_or_host -> resolution
-verify -> resolution
+a -> b -> b1
+a -> c -> c1
+a -> d -> d1
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Ask what changed:** switch, VLAN, firewall, host or VM
+- **Find a VM that works** in the same VLAN, to compare
+- **Access:** vCenter, SSH to the host, someone from the network team, and the remote console if you touch the management network
 
----
+## A VM has no network
 
-## vMotion Fails
+Follow the order. The first test that fails shows where to look ([KB 324542](https://knowledge.broadcom.com/external/article/324542)):
 
-**Step 1 — Check the VMkernel adapter tagged for vMotion:**
+1. **Is the card connected?**
 
-```bash
-# From ESXi — verify VMkernel adapters and their tags
-esxcli network ip interface list
-esxcli network ip interface tag get -i vmk1  # vmk1 is typically the vMotion vmk
+    ```powershell
+    Get-VM '<vm>' | Get-NetworkAdapter | Select-Object Name, Type, NetworkName, ConnectionState
+    ```
 
-# Check vMotion is enabled on the vmk
-esxcli network ip interface list | grep -A5 vmk1
-```
+2. **In the guest:** is the address right? Can it ping its gateway?
+3. **Same host, same port group:** can it ping another VM there?
+4. **Another host, same VLAN:** if this fails, the VLAN or an uplink is the problem.
+5. **Another VLAN:** if only this fails, look at routing or the firewall.
 
-**Step 2 — Verify MTU consistency** — vMotion requires jumbo frames (MTU 9000) if configured; a mismatch between the VMkernel adapter, vSwitch, and physical switch will cause failures:
+**It broke after a move to another host?** Then the VLAN is probably missing on that host's switch ports.
 
-```bash
-# Check VMkernel MTU
-esxcli network ip interface list | grep -E "Name|MTU"
-
-# Test vMotion network reachability with correct MTU
-vmkping -I vmk1 -d -s 8972 <destination-esxi-vmotion-ip>
-# -d = don't fragment, -s 8972 = payload size (8972 + 28 byte header = 9000 MTU)
-```
-
-**Step 3 — Check error details in vCenter Tasks:**
-
-- "The migration was not attempted because no valid network is available" → No vMotion vmk on the destination
-- "The host is not licensed for vMotion" → Check host licensing
-- "EVC mismatch" → CPU feature compatibility; EVC cluster mode may need updating
-- "The VM is using a device or file that is not accessible on the target host" → Local VMDK, local ISO, or CD-ROM still attached
-
----
-
-## VM Network Outage
-
-**Step 1 — Confirm the VM can ping its gateway** from inside the guest. If not, check the virtual NIC is still connected:
-
-```powershell
-# PowerCLI — check VM network adapter connection state
-Get-VM "VMName" | Get-NetworkAdapter | Select Name, NetworkName, ConnectionState
-```
-
-**Step 2 — Check the port group:**
+Check on the host:
 
 ```bash
-# From ESXi — list port groups and VLAN IDs
+esxcli network vm list
+esxcli network nic list
 esxcli network vswitch standard portgroup list
-esxcli network vswitch dvs vmware portgroup list  # For distributed vSwitch
+esxcli network vswitch dvs vmware list
 ```
 
-Confirm the port group VLAN ID matches the upstream switch configuration. A recent switch-side VLAN change will strand all VMs on that port group.
+Two VMs with the same address or the same MAC cause drops that come and go. This happens when a clone runs next to its original.
 
-**Step 3 — Check physical uplinks:**
+## vMotion fails
+
+Read the task error first. It often names the reason: a connected ISO, a local disk, or a different processor.
+
+If it's the network, test from the source host to the **vMotion address** of the other host ([KB 344313](https://knowledge.broadcom.com/external/article/344313)):
 
 ```bash
-# Check vmnic link state
-esxcli network nic list | grep -E "Name|Link"
-
-# Check which vmnics back the vSwitch
-esxcli network vswitch standard list
+esxcli network ip interface list
+esxcli network ip interface tag get -i <vmk>
+vmkping -I <vmk> -d -s 1472 -c 3 <other-host-vmotion-ip>
+nc -zv <other-host-vmotion-ip> 8000
 ```
 
-**Step 4 — Check NIC teaming policy** — if an uplink failed and the teaming policy does not failover correctly:
+- With MTU 9000, use `-s 8972`
+- With the separate vMotion network stack, add `-S vmotion`
+- The small ping works and the large one fails? The MTU is wrong somewhere on the way
+- Port 8000 must be open ([KB 376473](https://knowledge.broadcom.com/external/article/376473))
+
+Jumbo frames aren't required for vMotion. The MTU must only be the **same** everywhere.
+
+## A host lost its management network
+
+Go to [Host Disconnected](host-disconnected.md#management-network-is-down).
+
+## Packets get lost
 
 ```bash
-esxcli network vswitch standard policy failover get -v vSwitch0
+esxcli network nic stats get -n <vmnic>
 ```
 
----
+Run it twice, some minutes apart. **Only counters that grow matter** ([KB 341594](https://knowledge.broadcom.com/external/article/341594)).
 
-## Host Management Network Issue
-
-If the host management network goes down, vCenter loses the host and SSH stops working.
-
-**Recovery path using DCUI (Direct Console User Interface):**
-
-1. Connect to iDRAC/iLO virtual console → open host console.
-2. Press F2 to enter DCUI.
-3. Go to **Configure Management Network** → verify IP, subnet, gateway, DNS.
-4. Press **Escape** and select "Test Management Network" — this runs ping and DNS tests from the host.
-5. If the configuration was changed, confirm the management VLAN setting on the physical switch port.
-
-```bash
-# Once SSH access is restored — verify management vmk
-esxcli network ip interface ipv4 get -i vmk0
-esxcli network ip route list
-```
-
----
-
-## NSX Issues
-
-| Symptom | Check |
+| Counter that grows | Usual cause |
 |---|---|
-| VMs on NSX segments cannot communicate | TEP (Tunnel Endpoint) connectivity; VTEP MTU |
-| Edge gateway unreachable | Edge node health; BGP peering state |
-| Distributed firewall blocking unexpected traffic | DFW rule order; service tag definitions |
-| Transport node status red in NSX Manager | Host preparation state; NSX agent on the ESXi host |
+| `Receive CRC errors` | Cable, optical module or switch port ([KB 391678](https://knowledge.broadcom.com/external/article/391678)) |
+| `Receive packets dropped` | The host can't take the packets fast enough. Check its CPU load |
+| Nothing grows, but packets get lost | Look at the switch, the firewall or the guest |
 
-```bash
-# From ESXi — check NSX VTEP interface
-esxcli network ip interface list | grep vmk
+Speed and duplex: use *auto* on **both** sides, or the same fixed values on both.
 
-# Check TEP ping between two hosts
-vmkping -I vmk10 -d -s 1572 <remote-tep-ip>
+!!! warning "Load balancing by IP hash"
+    *Route based on IP hash* works only if the switch ports form a matching EtherChannel. A standard switch doesn't support LACP ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)). If only one side is changed, VMs lose their network.
 
-# Check NSX agent status on ESXi host
-/etc/init.d/nsx-opsagent status
-/etc/init.d/nsx-mpa status
-```
+## NSX
 
-From NSX Manager UI:
-- System → Fabric → Hosts — check each transport node status
-- System → Fabric → Edges — check edge node status and tunnel state
-- Networking → Tier-0 Gateways → check BGP neighbor state
+1. **System → Fabric → Hosts:** every host must be **Up**.
+2. Is the VM's segment connected to the right gateway?
+3. Does the distributed firewall allow the traffic?
+4. Do the edges and their routing work?
 
----
-
-## Packet Loss on a VM or Host
-
-```bash
-# From ESXi — check vmnic error counters
-esxcli network nic stats get -n vmnic0
-# Look for: rx_errors, tx_errors, rx_dropped, tx_dropped
-
-# Check for CRC errors on physical switch port (from switch CLI)
-# Cisco: show interface GigabitEthernetX/X counters errors
-
-# Test with vmkping to rule out congestion vs physical errors
-vmkping -I vmk0 -c 100 <destination-ip>
-```
-
-Common causes:
-
-| Cause | Indicator | Fix |
-|---|---|---|
-| Duplex mismatch | Incrementing rx/tx errors on vmnic | Force speed/duplex on switch port to match NIC; or set both to auto |
-| MTU mismatch | Large packets dropped silently | Set MTU consistently end-to-end |
-| Physical cable / transceiver | CRC errors on switch | Reseat or replace cable/SFP |
-| NIC teaming imbalance | One vmnic handling all traffic | Review load balancing policy (Route Based on IP hash requires LACP) |
-| Congestion on shared path | High latency and drops under load | Check QoS settings; consider storage traffic isolation to a separate vmnic |
-
----
+Steps: [NSX troubleshooting](../../products/nsx/troubleshooting/index.md).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The VM reaches its gateway, DNS and the application
+- [ ] It also works on **another** host
+- [ ] Error counters don't grow any more
+- [ ] vMotion works in both directions
 
 ## See also
 
-- [Certificate Issues](certificate-issue.md)
-- [Datastore Issues](datastore-inaccessible.md)
-- [Host Disconnected / Not Responding](host-disconnected.md)
+- [Network Validation Runbook](../runbooks/network-validation.md)
+- [Decision tree: network](../../reference/quick-reference/decision-tree-network.md)
 - [Virtualization Troubleshooting](index.md)

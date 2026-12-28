@@ -4,354 +4,137 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Structured troubleshooting entries for common VMware/vSAN operational issues. Each entry includes specific diagnostic commands, relevant error messages or..."
+description: "Common vSphere problems with their usual cause, the safe fix, and the old fixes that you should not use."
 ---
 # Known Issues and Fix Patterns
 
-
 <div class="kb-summary">
-Structured troubleshooting entries for common VMware/vSAN operational issues. Each entry includes specific diagnostic commands, relevant error messages or event IDs, and concrete fix steps.
+Common problems, their usual cause and the safe fix. Includes old fixes that you should **not** use.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
-![Known Issues and Fix Patterns](../../../../assets/virtualization-vmware-operations-troubleshooting-known-issue.svg)
-
-
-
-
----
 
 ```d2
-direction: down
+direction: right
 
-symptom: Identify Symptom {shape: diamond}
-1_host_disconnected_from_vcenter: "1. Host Disconnected from vCenter" {shape: rectangle}
-2_vsan_capacity_warning: "2. vSAN Capacity Warning" {shape: rectangle}
-3_vcenter_login_failure: "3. vCenter Login Failure" {shape: rectangle}
-4_vsan_object_inaccessible: "4. vSAN Object Inaccessible" {shape: rectangle}
-5_vcenter_appliance_service_failure_: "5. vCenter Appliance Service Failure (VAMI)" {shape: rectangle}
-6_esxi_host_psod_purple_screen_of_de: "6. ESXi Host PSOD / Purple Screen of Death" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "Symptom"
+b: "Read the log\nand the events"
+c: "Smallest fix\nthat can work"
+d: "Fixed?" {shape: diamond}
+e: "Write down\nthe cause"
+f: "Collect logs.\nSupport case"
 
-symptom -> 1_host_disconnected_from_vcenter: investigate
-symptom -> 2_vsan_capacity_warning: investigate
-symptom -> 3_vcenter_login_failure: investigate
-symptom -> 4_vsan_object_inaccessible: investigate
-symptom -> 5_vcenter_appliance_service_failure_: investigate
-symptom -> 6_esxi_host_psod_purple_screen_of_de: investigate
-1_host_disconnected_from_vcenter -> resolution
-2_vsan_capacity_warning -> resolution
-3_vcenter_login_failure -> resolution
-4_vsan_object_inaccessible -> resolution
-5_vcenter_appliance_service_failure_ -> resolution
-6_esxi_host_psod_purple_screen_of_de -> resolution
+a -> b -> c -> d
+d -> e: yes
+d -> f: no
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** vCenter, and `root` on the vCenter appliance or host
+- **Backup:** have a new vCenter backup before you change anything on vCenter
+- **Impact:** restarting vCenter services stops logins, backups and automation for some minutes. VMs keep running
 
----
+## Find your problem
 
-## 1. Host Disconnected from vCenter
-
-### Symptoms
-
-- Host shows **Not Responding** or **Disconnected** in vCenter Hosts and Clusters view.
-- vCenter event log: `Lost connection to host <hostname>` (event ID `vim.event.HostDisconnectedEvent`).
-- VMs on the host may show grayed out or inaccessible in the inventory.
-
-### Diagnostics
-
-| Check | Command | Expected Result |
+| Symptom | Usual cause | Fix |
 |---|---|---|
-| Ping management VMkernel | `ping <host-mgmt-ip>` from vCenter appliance | Response within < 5 ms; no loss |
-| DNS resolution (forward) | `nslookup <hostname>` from vCenter appliance | Resolves to correct management IP |
-| DNS resolution (reverse) | `nslookup <mgmt-ip>` | Resolves back to the correct FQDN |
-| SSH to host | `ssh root@<hostname>` | Successful login |
-| hostd service status | From host SSH: `service.sh status` | `hostd` and `vpxa` show `Running` |
-| vpxa log (vCenter agent) | From host: `tail -100 /var/log/vpxa.log` | Look for `Connection refused` or SSL errors |
-| vCenter connectivity from host | From host: `nc -zv <vcenter-ip> 443` | `Connection succeeded` |
+| Host *Not responding* | Network, DNS, port 902 or an agent | [Host Disconnected](host-disconnected.md) |
+| Purple screen | Driver, firmware or hardware | [PSOD](../../topics/scenarios/psod-esxi-kernel-panic.md) |
+| vSAN is almost full | Growth, snapshots or a rebuild | [vSAN is almost full](#vsan-is-almost-full) |
+| vSAN object inaccessible | Too many hosts or disks are missing | [vSAN Degraded Objects](../runbooks/vsan-degraded-objects.md) |
+| *503* or *no healthy upstream* | Certificate, full disk or a stopped service | [vCenter services](#vcenter-services-dont-run) |
+| Nobody can log in | Time or STS certificate | [Login and Access](login-access-issue.md) |
+| Port 5480 doesn't open | Service `applmgmt` is stopped | [Management page](#the-management-page-doesnt-open) |
+| *Consolidation needed* | A backup left a snapshot behind | [Snapshot consolidation](../../topics/scenarios/vm-snapshot-consolidation-required.md) |
 
-### Fix Steps
+## vCenter services don't run
 
-1. Confirm management network reachability — if no ping, check physical NIC, VLAN, and upstream switch port.
-2. If reachable, restart management agents from the DCUI or SSH:
-   ```bash
-   # From host SSH
-   /etc/init.d/hostd restart
-   /etc/init.d/vpxa restart
-   ```
-3. If DNS is the issue, fix `/etc/resolv.conf` on the host and confirm `nscd` is running:
-   ```bash
-   cat /etc/resolv.conf
-   /etc/init.d/nscd restart
-   ```
-4. If SSL certificate mismatch is in `vpxa.log`, reconnect the host from vCenter:
-   - Right-click host → **Connection** → **Disconnect**, wait 30 s, then **Reconnect**.
-5. If the host still fails to reconnect, remove and re-add it to vCenter (last resort — ensure no VMs are running on it first).
+Look first:
 
----
+```bash
+service-control --status --all
+df -h
+```
 
-## 2. vSAN Capacity Warning
+**Not every service has to run.** These are normally stopped if you don't use them: `vmcam`, `vmware-imagebuilder`, `vmware-netdumper`, `vmware-rbd-watchdog`, `vmware-vcha` ([KB 328009](https://knowledge.broadcom.com/external/article/328009)).
 
-### Symptoms
+1. **A disk is full?** Fix that first: [step 2 of the runbook](../runbooks/vcenter-outage.md#step-2-is-a-disk-full).
+2. **A certificate has expired?** Services can't start then: [Certificate Issues](certificate-issue.md).
+3. **One service has stopped?** Read its log, then start it:
 
-- vSAN health alert: **vSAN datastore usage** with a yellow or red badge.
-- Alarm: `vSAN datastore is running out of disk space`.
-- Capacity dashboard shows used > 70% (warning) or > 80% (critical).
+    ```bash
+    service-control --start <service>
+    ```
 
-### Diagnostics
+4. **Still broken?** Restart all services. Expect some minutes without vCenter:
 
-| Check | Command | Expected Result |
-|---|---|---|
-| Capacity summary | `Get-VsanSpaceUsage -Cluster <name>` | Free capacity > 30% |
-| Per-object breakdown | `esxcli vsan debug object list \| grep -i "size"` | No single object unexpectedly large |
-| Resync bytes | `esxcli vsan debug resync list` | Empty; resync adds temporary capacity pressure |
-| Snapshots consuming space | `Get-VM \| Get-Snapshot \| Sort-Object SizeMB -Descending \| Select-Object -First 20` | No large orphaned snapshots |
-| Dedup savings | `Get-VsanSpaceEfficiencyUsage -Cluster <name>` | Dedup ratio and savings report |
+    ```bash
+    service-control --stop --all && service-control --start --all
+    ```
 
-### Fix Steps
+To restart one service, use `--stop` and then `--start`. Broadcom says that there is no `--restart` ([KB 328099](https://knowledge.broadcom.com/external/article/328099)).
 
-1. **Don't use the old command here, or any saved copy.** It deleted snapshots more than 3 days old on every VM it could see, without asking for confirmation. Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
-2. If a large resync is in progress, wait for it to complete before taking action — do not add hosts or make policy changes mid-resync:
-   ```bash
-   watch -n 10 'esxcli vsan debug resync list'
-   ```
-3. If capacity is genuinely exhausted, defer any maintenance window that would trigger additional resync.
-4. If running an erasure coding policy (RAID-5/6), consider whether switching lower-priority VMs to RAID-1 temporarily frees space (RAID-5 uses 1.33× vs RAID-1 at 2×).
-5. Long-term remediation: add a disk group to an existing host or expand the cluster.
+## The management page doesn't open
 
----
+The page on port 5480 needs the service `applmgmt` ([KB 378577](https://knowledge.broadcom.com/external/article/378577)):
 
-## 3. vCenter Login Failure
+```bash
+service-control --status applmgmt
+service-control --start applmgmt
+```
 
-### Symptoms
+If it doesn't start, check the certificates.
 
-- Login page returns: `503 Service Unavailable` or `An error occurred while connecting to the server`.
-- SSO login fails with: `Error: The request failed because the server is not currently available`.
-- Event log may show: `com.vmware.sso.PrincipalNotFound` or `com.vmware.sso.InvalidCredentials`.
+## The vCenter database doesn't start
 
-### Diagnostics
+Read the log:
 
-| Check | Command | Expected Result |
-|---|---|---|
-| VAMI service health | Browse to `https://<vcsa-fqdn>:5480` → Monitor | All services show green |
-| SSO service status | SSH to VCSA: `service-control --status vmware-stsd` | `Running` |
-| All service status | `service-control --status --all` | All services `Running` |
-| SSO certificate expiry | `for store in MACHINE_SSL_CERT trusted-roots; do /usr/lib/vmware-vmafd/bin/vecs-cli entry list --store $store --text; done \| grep -A2 "Not After"` | No certificates expired |
-| STS signing cert | `/usr/lib/vmware-vmafd/bin/dir-cli user find-by-name --account administrator --domain vsphere.local` | Returns user info without error |
-| Auth log | `tail -200 /var/log/vmware/sso/vmware-sts-idmd.log` | Look for `LDAP`, `certificate`, or `bind` errors |
+```bash
+tail -50 /var/log/vmware/vpostgres/postgresql.log
+```
 
-### Fix Steps
+!!! danger "Don't run `pg_resetwal` as a normal fix"
+    It throws away transaction logs and **can lose data**. Broadcom describes it only for damaged logs, after a **powered-off snapshot** of vCenter ([KB 313592](https://knowledge.broadcom.com/external/article/313592)).
 
-1. If SSO is not running, restart it:
-   ```bash
-   service-control --stop --all
-   service-control --start --all
-   ```
-2. If a specific service is failed, restart it individually and check its log:
-   ```bash
-   service-control --stop vmware-stsd
-   service-control --start vmware-stsd
-   tail -f /var/log/vmware/sso/vmware-sts-idmd.log
-   ```
-3. If certificates are expired, use the Certificate Manager to reissue:
-   ```bash
-   /usr/lib/vmware-vmca/bin/certificate-manager
-   # Choose option 3 (Replace Machine SSL certificate) or option 6 (Fix all certificates)
-   ```
-4. If the SSO administrator password is locked, unlock it via VCSA shell:
-   ```bash
-   /usr/lib/vmware-vmafd/bin/dir-cli user modify --account administrator --domain vsphere.local --password-never-expires true
-   ```
-5. If identity source (AD) is unreachable, verify DNS and connectivity to the domain controller from the VCSA:
-   ```bash
-   nslookup <domain-controller-fqdn>
-   ldapsearch -H ldap://<dc-ip> -x -b "dc=corp,dc=local"
-   ```
+    The same error, *could not locate a valid checkpoint record*, can have another cause: vCenter 8 may have mounted an old copy of the database disk ([KB 452866](https://knowledge.broadcom.com/external/article/452866)). A reset would be the wrong fix there.
 
----
+    Open a support case first. The other way back is [your vCenter backup](../../products/vcenter/operations/backup-restore.md).
 
-## 4. vSAN Object Inaccessible
+## vSAN is almost full
 
-### Symptoms
+1. Check the thresholds: [vSAN Capacity Review](../runbooks/vsan-capacity-check.md).
+2. See if a resync is running. It needs extra space for a while:
 
-- VM shows **Invalid** or **Inaccessible** in the vCenter inventory.
-- vSAN health alert: **vSAN object health** shows objects in `Degraded` or `Absent` state.
-- Error on VM power-on: `Failed to lock the file` or `Unable to access file since it is locked`.
+    ```bash
+    esxcli vsan debug resync summary get
+    ```
 
-### Diagnostics
+3. Look for old snapshots, and remove them **one at a time**, after asking the owner: [Snapshot Cleanup](../runbooks/snapshot-cleanup.md).
+4. Add disks or a host.
 
-| Check | Command | Expected Result |
-|---|---|---|
-| Object health summary | `Get-VsanObject -Cluster <name> \| Where-Object { $_.VsanHealth -ne "healthy" }` | Empty for healthy cluster |
-| CLOM object list | `esxcli vsan debug object list \| grep -Ev "healthy\|complyState"` | No inaccessible or degraded objects |
-| Resync queue | `esxcli vsan debug resync list` | Shows bytes remaining and ETA |
-| Component owners | `esxcli vsan debug object list \| grep -A5 "<object-uuid>"` | All components have live owners |
-| vSAN disk health | `esxcli vsan storage list \| grep -i "operational"` | All disks show `Operational State: ok` |
-| Host contributing to object | `esxcli vsan debug object list \| grep "host"` | No component on a disconnected host |
+!!! warning "Don't change RAID-5/6 to RAID-1 to save space"
+    It's the other way round. RAID-1 keeps full copies and needs **more** space. The change also needs free space while it runs.
 
-### Fix Steps
+## Old fixes you shouldn't use
 
-1. If a host is down (causing components to be absent), bring the host back online first. vSAN CLOM will automatically begin repair after the **Object Repair Delay** timer expires (default: 60 minutes).
-
-2. To monitor resync progress:
-   ```bash
-   # From any host SSH — watch resync clear
-   watch -n 30 'esxcli vsan debug resync list'
-   ```
-
-3. If the object remains inaccessible after the host recovers, force a resync via CLOM:
-   ```bash
-   # From host SSH — trigger CLOM to re-evaluate object placement
-   esxcli vsan debug object reconfigure --object-uuid <uuid> --policy "<storage-policy-XML>"
-   ```
-
-4. If a disk group is permanently lost and components are unrecoverable, you can attempt to evacuate or reconstruct using RVC (Ruby vSphere Console):
-   ```bash
-   # List inaccessible objects
-   vsan.check_state -r /datacenter/host/<cluster>
-   # Force rebuild (use with caution)
-   vsan.obj_status_report -r /datacenter/host/<cluster>
-   ```
-
-5. If the object cannot be recovered, restore the VM from backup. Do not attempt to delete and re-register inaccessible VM disk files without confirming CLOM has fully given up on reconstruction.
-
----
-
-## 5. vCenter Appliance Service Failure (VAMI)
-
-### Symptoms
-
-- vCenter UI unreachable or partially functional; some tabs return errors.
-- VAMI health page (`https://<vcsa>:5480`) shows one or more services in **Stopped** or **Failed** state.
-- SSH to VCSA shows high load or a specific service in a crash loop in `journalctl`.
-
-### Diagnostics
-
-| Check | Command | Expected Result |
-|---|---|---|
-| All service status | `service-control --status --all` | All `Running` |
-| Failed units | `systemctl --failed` | Empty list |
-| Service logs | `journalctl -u vmware-<service> --since "1 hour ago"` | No repeated crash/restart loops |
-| Disk space on VCSA | `df -h` | All partitions < 80% used |
-| `/storage/log` usage | `df -h /storage/log` | < 85% — log partition full causes service failures |
-| vPostgres DB | `service-control --status vpostgres` | `Running` — DB failure cascades to all services |
-
-### Fix Steps
-
-1. Identify the failed service and attempt a targeted restart:
-   ```bash
-   service-control --restart vmware-vpxd
-   # or for vPostgres:
-   service-control --restart vpostgres
-   ```
-
-2. If the log partition is full (common cause), archive and truncate large logs:
-   ```bash
-   df -h /storage/log
-   # Find large files
-   find /storage/log -name "*.log" -size +500M
-   # Truncate (do not delete — open file handles)
-   > /storage/log/vmware/vpxd/vpxd.log
-   ```
-
-3. If the database is corrupted or `vpostgres` will not start:
-   ```bash
-   # Check PostgreSQL logs
-   tail -200 /var/log/vmware/vpostgres/postgresql.log
-   # Attempt DB recovery
-   service-control --stop vmware-vpxd
-   /opt/vmware/vpostgres/current/bin/pg_resetwal -f /storage/db/vpostgres
-   service-control --start vpostgres
-   service-control --start vmware-vpxd
-   ```
-
-4. If a full service restart is required:
-   ```bash
-   service-control --stop --all
-   service-control --start --all
-   ```
-
-5. If VAMI itself is inaccessible, the appliance management UI service can be restarted via SSH:
-   ```bash
-   systemctl restart vami-lighttp
-   ```
-
----
-
-## 6. ESXi Host PSOD / Purple Screen of Death
-
-### Symptoms
-
-- Host displays a purple diagnostic screen with a stack trace — referred to as a PSOD (Purple Screen of Death) or `vmkernel` panic.
-- Host becomes unreachable; all VMs on the host are lost until the host reboots and HA restarts them.
-- vCenter event: `Host <hostname> has lost network connectivity` followed by `HA agent on <hostname> is unreachable`.
-
-### Diagnostics
-
-Collect data before rebooting whenever possible. If the PSOD screen is accessible, photograph the full trace — particularly the `#PF Exception` or `BUG:` line and the top 5 frames of the backtrace.
-
-| Check | Command / Location | What to Look For |
-|---|---|---|
-| vmkernel log (post-reboot) | `/var/log/vmkernel.log` | Panic message, `PCPU`, `BUG:`, driver module name |
-| Core dump location | `/var/core/` or `/scratch/` — `ls -lh /var/core/` | `.dumpfile` or `.zdump` present after reboot |
-| vmkernel panic summary | `vsish -e get /system/bootconfig/bootstart` | Boot timestamp; correlate with panic time |
-| Driver/module at fault | `grep -i "panic\|BUG\|ASSERT" /var/log/vmkernel.log \| tail -50` | Module name in parentheses, e.g., `(ixgbe)` |
-| Hardware error | `/var/log/vmksummary.log` | MCE (Machine Check Exception) entries |
-| ESXi version and patch level | `vmware -v` | Confirm against known PSOD KB articles |
-| Core dump analysis | Upload `.zdump` to VMware Support or use `vmss2core` | Full stack trace with symbol resolution |
-
-### Fix Steps
-
-1. **Immediate:** If VMs were running on the host, confirm HA has restarted them on other hosts:
-   ```powershell
-   Get-VM | Where-Object { $_.Host.Name -ne "<failed-host>" } | Select-Object Name, Host
-   # Check recent HA events
-   Get-VIEvent -MaxSamples 500 | Where-Object { $_ -is [VMware.Vim.VmFailoverSucceededEvent] }
-   ```
-
-2. Collect core dump before rebooting (if host is still reachable via SSH):
-   ```bash
-   ls -lh /var/core/
-   # Copy dump off-host
-   scp /var/core/*.zdump <backup-host>:/tmp/
-   ```
-
-3. After reboot, check vmkernel log for the panic cause and module:
-   ```bash
-   grep -B5 -A20 "PCPU" /var/log/vmkernel.log | head -100
-   ```
-
-4. **When to reboot immediately vs. escalate:**
-   - **Reboot immediately:** PSOD caused by a known driver bug with a patch available (confirm in VMware KB); no data integrity concern (vSAN resync will recover objects).
-   - **Escalate first:** PSOD shows MCE (hardware fault) — indicates failing CPU, RAM, or PCIe bus; rebooting may mask data corruption. Open a hardware vendor ticket before returning the host to production.
-   - **Escalate first:** Repeated PSOD (> 2 in 7 days) on the same host — pattern indicates hardware failure or persistent driver/firmware issue.
-
-5. After root cause is identified:
-   - For driver bugs: apply the relevant VIB update:
-     ```bash
-     esxcli software vib update -v <vib-path>
-     reboot
-     ```
-   - For firmware bugs: update via vendor tooling (HPE SUM, Dell SUU, Lenovo UpdateXpress) before returning the host to the cluster.
-   - For hardware failure: replace the faulty component (DIMM, NIC, HBA) and run memory/hardware diagnostics (e.g., Memtest, vendor diagnostics) before re-adding to cluster.
-
----
+| Old advice | Why not |
+|---|---|
+| Delete all snapshots older than 3 days | A backup or a person may need them |
+| `certificate-manager` *option 6 fixes all certificates* | Option 6 only replaces **solution user** certificates ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)) |
+| `dir-cli` to unlock the administrator | It's not an unlock. See [Login and Access](login-access-issue.md#the-account-is-locked) |
+| Empty `vpxd.log` to free space | You lose the evidence, and the disk fills up again |
+| Remove the host from vCenter and add it again | You lose its settings and history |
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The symptom is gone, and the user confirms it
+- [ ] No new alarms
+- [ ] Backups run again
+- [ ] The cause is written down: [RCA template](../runbooks/rca-template.md)
 
 ## See also
 
-- [Certificate Issues](certificate-issue.md)
-- [Datastore Issues](datastore-inaccessible.md)
-- [Host Disconnected / Not Responding](host-disconnected.md)
+- [vCenter Outage Runbook](../runbooks/vcenter-outage.md)
+- [vCenter troubleshooting](../../products/vcenter/troubleshooting/index.md)
 - [Virtualization Troubleshooting](index.md)

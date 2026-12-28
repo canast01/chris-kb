@@ -4,168 +4,126 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Virtualization troubleshooting: VM power-on failures, network port-group misconfiguration, storage access loss, HA admission control issues, and..."
+description: "Start here when something in vSphere is broken: find out how much is affected, then open the right page."
 ---
 # Virtualization Troubleshooting
 
 <div class="kb-summary">
-Virtualization troubleshooting: VM power-on failures, network port-group misconfiguration, storage access loss, HA admission control issues, and escalation workflows.
+Something is broken. Find out how much is affected, then open the page for your symptom.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-troubleshooting_flow: "Troubleshooting Flow" {shape: rectangle}
-symptom_index: "Symptom Index" {shape: rectangle}
-esxi_host_diagnostics: "ESXi Host Diagnostics" {shape: rectangle}
-vsan_health_check: "vSAN Health Check" {shape: rectangle}
-horizon_connection_diagnosis: "Horizon Connection Diagnosis" {shape: rectangle}
-tanzu_kubernetes_troubleshooting: "Tanzu / Kubernetes Troubleshooting" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "What is affected?" {shape: diamond}
+b: "One VM"
+c: "One host"
+d: "Several hosts\nor VMs"
+e: "Only vCenter\nor the login"
+b1: "Slow, no network,\nor won't start"
+c1: "Host disconnected"
+d1: "Look for what they share:\ndatastore, network, vSAN"
+e1: "VMs keep running.\nLogin or certificate"
 
-symptom -> troubleshooting_flow: investigate
-symptom -> symptom_index: investigate
-symptom -> esxi_host_diagnostics: investigate
-symptom -> vsan_health_check: investigate
-symptom -> horizon_connection_diagnosis: investigate
-symptom -> tanzu_kubernetes_troubleshooting: investigate
-troubleshooting_flow -> resolution
-symptom_index -> resolution
-esxi_host_diagnostics -> resolution
-vsan_health_check -> resolution
-horizon_connection_diagnosis -> resolution
-tanzu_kubernetes_troubleshooting -> resolution
+a -> b
+a -> c
+a -> d
+a -> e
+b -> b1
+c -> c1
+d -> d1
+e -> e1
 ```
 
-## Troubleshooting Flow
+## First questions
 
-Start by defining the scope, then work down through the stack.
+- **Ask first: what changed?** Look at **Monitor → Tasks and Events** for the last 24 hours
+- **Write down** the exact error, the time and the names of the affected objects
+- **Access:** vCenter, and SSH to the host if you need its logs
+- **Read before you restart.** A restart can remove the evidence: [Evidence Collection](../runbooks/evidence-collection.md)
 
-1. **Define scope** — one VM, one host, one cluster, or full vCenter outage?
-2. **Check vCenter health** — can you log in? Are services running? Any critical alarms?
-3. **Check host health** — are all hosts connected? Any in warning or not responding?
-4. **Check storage and vSAN** — are datastores accessible? Is vSAN Skyline Health green?
-5. **Check network** — are VM and management networks reachable? Any vMotion failures?
-6. **Review recent tasks and events** — what changed in the last 24 hours?
-7. **Check logs** — hostd, vpxa, vmkernel, vCenter events, Aria for Logs
-8. **Escalate** — open a Dell or VMware support case if the root cause is unclear
+## Choose your symptom
 
 <div class="kb-grid kb-grid-7">
 
 <a class="kb-card" href="vm-performance-issue/">
   <strong>VM Performance Issue</strong>
-  <span>First-pass workflow for CPU, memory, storage, and network symptoms.</span>
+  <span>A VM is slow, doesn't start, or its disk is full.</span>
 </a>
 
 <a class="kb-card" href="host-disconnected/">
   <strong>Host Disconnected</strong>
-  <span>Workflow for disconnected or not responding ESXi hosts.</span>
+  <span>A host is disconnected or not responding.</span>
 </a>
 
 <a class="kb-card" href="datastore-inaccessible/">
-  <strong>Datastore Inaccessible</strong>
-  <span>Troubleshooting VMFS, NFS, vSAN, and storage visibility issues.</span>
+  <strong>Datastore Issues</strong>
+  <span>A datastore is gone, full or slow, or a file is locked.</span>
 </a>
 
 <a class="kb-card" href="network-connectivity-issue/">
   <strong>Network Connectivity Issue</strong>
-  <span>VM, host, VLAN, distributed switch, and NSX connectivity checks.</span>
+  <span>A VM or host has no network, or vMotion fails.</span>
 </a>
 
 <a class="kb-card" href="certificate-issue/">
   <strong>Certificate Issue</strong>
-  <span>vCenter, NSX, VxRail, and Aria certificate symptoms and workflow.</span>
+  <span>A certificate has expired, or a product no longer trusts vCenter.</span>
 </a>
 
 <a class="kb-card" href="login-access-issue/">
   <strong>Login or Access Issue</strong>
-  <span>SSO, LDAP, AD, permissions, MFA, and local account checks.</span>
+  <span>Nobody can log in, only domain users can't, or rights are missing.</span>
 </a>
 
 <a class="kb-card" href="known-issues/">
   <strong>Known Issues</strong>
-  <span>Known issues and workarounds.</span>
+  <span>Common problems, their usual cause and the safe fix.</span>
 </a>
 </div>
 
-## Symptom Index
+## Other products
 
-| Symptom | Component | First steps |
-|---|---|---|
-| Host disconnected in vCenter | ESXi | Check host DCUI; ping host IP; `vim-cmd hostsvc/hostsummary` |
-| VMs powered off unexpectedly | ESXi / HA | Check HA event log; check host hardware faults |
-| vSAN health red | vSAN | vCenter → vSAN → Skyline Health; `esxcli vsan health cluster` |
-| vSAN disk offline | vSAN | Check disk group health; check disk hardware errors |
-| Horizon connection failure | Horizon | Check Connection Server health; check Composer; test blast/pcoip ports |
-| Tanzu cluster not ready | Tanzu | `kubectl get nodes`; check Supervisor cluster VMs |
-| VxRail upgrade stuck | VxRail | VxRail Manager → Upgrade History; check bundle download |
-| SRM recovery plan failed | SRM | Check SRM event log; verify VRMS connectivity |
+| Problem with | Go to |
+|---|---|
+| vSAN | [vSAN Degraded Objects](../runbooks/vsan-degraded-objects.md), [vSAN troubleshooting](../../products/vsan/troubleshooting/index.md) |
+| NSX | [NSX troubleshooting](../../products/nsx/troubleshooting/index.md) |
+| Horizon | [Horizon troubleshooting](../../products/horizon/troubleshooting/index.md) |
+| Tanzu | [Tanzu troubleshooting](../../products/tanzu/troubleshooting/index.md) |
+| VxRail | [VxRail troubleshooting](../../products/vxrail/troubleshooting/index.md) |
+| SRM | [SRM troubleshooting](../../products/srm/troubleshooting/index.md) |
 
-## ESXi Host Diagnostics
+## First look at a host
 
-```bash
-# From ESXi SSH:
-esxcli system stats uptime        # uptime in seconds
-esxcli hardware ipmi sel list     # IPMI hardware events
-vim-cmd vmsvc/getallvms           # list all VMs and states
-esxcli storage core path list | grep -v Active   # check for dead paths
-esxcli network ip connection list | grep ESTABLISHED  # active connections
-```
-
-**Expected output:** `storage core path list | grep -v Active` returns no output (all paths active). `hardware ipmi sel list` returns no critical hardware events. IPMI critical events require hardware replacement ticket.
-
-## vSAN Health Check
+These commands only read:
 
 ```bash
-# Via ESXi SSH:
-esxcli vsan health cluster list
-esxcli vsan debug disk list
-esxcli vsan cluster get    # cluster UUID and node count
-
-# Via DCLI / RVC (legacy):
-rvc user@vcenter -c "vsan.health.health_summary /<dc>/computers/<cluster>"
+esxcli system version get
+esxcli network nic list
+esxcli storage core path list | grep -c 'State: dead'
+esxcli hardware ipmi sel list | tail -40
+esxcli vm process list
 ```
 
-**Expected output:** `vsan health cluster list` shows all checks as `green`. `vsan cluster get` confirms node count matches expected cluster size. Any `yellow` or `red` check requires investigation before any scheduled maintenance.
+| Good | Bad |
+|---|---|
+| Every used network card is **Up** | A used card is **Down** |
+| `0` dead paths | Any other number: [Datastore Issues](datastore-inaccessible.md) |
+| No new hardware errors | New errors for memory, power or disks: call the hardware vendor |
 
-## Horizon Connection Diagnosis
+## When to call support
 
-```text title="Diagnosis steps"
-1. Check Connection Server health: https://cs01.corp.local/broker/xml
-2. Check event log in Horizon Admin console
-3. Verify pool composition (desktops powered on)
-4. Test blast: nc -zv <connection-server> 8443
-5. Test PCoIP: nc -zv <connection-server> 4172/udp
-6. Check Horizon Composer service (if instant clone pool)
-```
+- vSAN shows **inaccessible** objects
+- The same host has crashed twice
+- vCenter's database doesn't start
+- You would have to delete or repair files by hand
 
-## Tanzu / Kubernetes Troubleshooting
+Prepare the case: [Escalation Checklist](../../reference/quick-reference/escalation-checklist.md).
 
-```bash
-kubectl get nodes -o wide                          # node health
-kubectl get pods -A | grep -v Running | grep -v Completed   # problem pods
-kubectl describe pod <pod> -n <ns>                 # pod events
-kubectl logs <pod> -n <ns> --previous             # previous container logs
-kubectl get events -n <ns> --sort-by=.lastTimestamp | tail -20
-```
+## See also
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: the server doesn't have a resource type "pods"` | Verify the cluster context with `kubectl config current-context` and confirm you are pointed at a Kubernetes cluster, not a management endpoint. |
-
-## VxRail Troubleshooting
-
-```bash
-# Collect support bundle
-/usr/lib/vmware-marvin/marvind.py collect_support_bundle
-
-# VxRail Manager service status
-systemctl status vmware-marvin
-
-# Check VxRail log
-tail -100 /var/log/vmware/vmware-vxrail-manager.log
-```
+- [Incident Response Runbook](../runbooks/incident-response.md)
+- [Scenarios](../../topics/scenarios/index.md)
+- [Emergency checks](../../reference/quick-reference/emergency-checks.md)

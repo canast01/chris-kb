@@ -53,13 +53,13 @@ signoff_checklist: "Sign-off Checklist" {shape: rectangle}
 
 ```bash
 # SSH to VCSA or use vCenter Shell
-service-control --status --all | grep -v RUNNING   # anything not RUNNING?
+service-control --status --all
 ```
 
-**Expected output:** No output (all services RUNNING). If any service appears, restart it:
+**Expected output:** Two lists, `Running` and `Stopped`. These are normally stopped if you don't use them: `vmcam`, `vmware-imagebuilder`, `vmware-netdumper`, `vmware-rbd-watchdog`, `vmware-vcha` ([KB 328009](https://knowledge.broadcom.com/external/article/328009)). If another service has stopped, read its log, then start it:
 
 ```bash
-service-control --restart <service-name>
+service-control --start <service-name>
 ```
 
 Check alarms in vSphere Client: **Home → Alarms → All Alarms** — filter to `Critical`. Any critical alarm here blocks the rest of the routine until acknowledged or resolved.
@@ -74,7 +74,7 @@ grep "Backup completed" /var/log/vmware/applmgmt/backup.log | tail -1
 
 **Expected output:** Timestamp within last 24 hours.
 
-**Escalate if:** Any service not running after restart · Last backup > 24 h ago · Critical alarms present.
+**Escalate if:** A needed service doesn't start · Last backup > 24 h ago · Critical alarms present.
 
 ---
 

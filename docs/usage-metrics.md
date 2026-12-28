@@ -4,7 +4,7 @@
 Knowledge base statistics: page counts, section distribution, and content type coverage.
 </div>
 
-Generated: 2026-12-27
+Generated: 2026-12-28
 
 ```d2
 direction: down
@@ -24,7 +24,7 @@ section_page_counts -> health_checks: uses
 | Total markdown pages | 2,853 |
 | Sections | 11 |
 | Pages with full-width ASCII diagrams | 27 |
-| Pages with SVG diagrams | 845 |
+| Pages with SVG diagrams | 844 |
 | Pages with Mermaid diagrams | 517 |
 | Pages with kb-summary | 2,688 |
 | Pages with tags | 2,825 |

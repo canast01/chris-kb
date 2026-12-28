@@ -421,8 +421,8 @@ ssh root@vcenter.example.local
 
 # Run health check
 /usr/lib/vmware-vmafd/bin/vmafd-cli get-ls-location --server-name localhost
-service-control --status --all | grep -v "Running"
-# Expected: all services Running; no STOPPED items
+service-control --status --all
+# These are normally stopped if you don't use them: vmcam, vmware-imagebuilder, vmware-netdumper, vmware-rbd-watchdog, vmware-vcha
 ```
 
 !!! warning "Common errors"
@@ -461,9 +461,9 @@ vSphere Client → [vCenter] → Configure → Advanced Settings
 
 ## See also
 
-- [vCenter — How It Works](../architecture/how-it-works/)
-- [vCenter — Health Checks](../operations/health-checks/)
-- [vCenter Troubleshooting — Common Issues](../troubleshooting/common-issues/)
+- [vCenter — How It Works](../architecture/how-it-works.md)
+- [vCenter — Health Checks](../operations/health-checks.md)
+- [vCenter Troubleshooting — Common Issues](../troubleshooting/common-issues.md)
 
 ## Verify
 
