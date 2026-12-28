@@ -67,12 +67,12 @@ Check alarms in vSphere Client: **Home → Alarms → All Alarms** — filter to
 Verify backup:
 
 ```bash
-# VAMI: https://<vcenter-fqdn>:5480 → Backup → Last backup status
-# CLI alternative:
-grep "Backup completed" /var/log/vmware/applmgmt/backup.log | tail -1
+# Best: open https://<vcenter-fqdn>:5480, then Backup. Look at the list of backups
+# Did it fail? Read the end of the log
+tail -50 /var/log/vmware/applmgmt/backup.log
 ```
 
-**Expected output:** Timestamp within last 24 hours.
+**Expected output:** the newest backup in the list is less than 24 hours old, and it succeeded. Broadcom uses this log to find out why a backup failed ([KB 415665](https://knowledge.broadcom.com/external/article/415665)).
 
 **Escalate if:** A needed service doesn't start · Last backup > 24 h ago · Critical alarms present.
 

@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — vCenter: safer advice for full log disks
+
+- **Corrected:** two [vCenter troubleshooting](virtualization/vmware/products/vcenter/troubleshooting/common-issues.md) pages deleted old logs with one command and no warning. They now show what is large first, and say what to do before you delete anything.
+- **Corrected:** the [morning health check](virtualization/vmware/operations/morning-health-check/index.md) searched a log for a backup message that we couldn't confirm. It now uses the list of backups on port 5480.
+
 ### 2026-12-28 — VMware quick reference and standards
 
 - The [quick reference](virtualization/vmware/reference/quick-reference/index.md) and [standards](virtualization/vmware/reference/standards/index.md) pages are rewritten in plain English. The standards are now clearly marked as **examples to adapt**.

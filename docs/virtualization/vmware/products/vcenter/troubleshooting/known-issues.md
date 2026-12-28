@@ -95,8 +95,8 @@ disk_space -> resolution
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| `/storage/log` partition full — services crash | All versions | Log rotation misconfigured or audit logging volume | Run `df -h` in VAMI shell; purge old logs; resize partition via VAMI if possible | N/A |
-| `Database disk usage critical` alarm | vSphere 7.x | Stats retention defaults accumulate large DB | Reduce stats retention via vCenter Settings → Statistics; run `vacuum` on PostgreSQL | N/A |
+| `/storage/log` partition full — services crash | All versions | Log rotation misconfigured or audit logging volume | Run `df -h` over SSH, and find what is large. Take a backup before you delete anything ([KB 313077](https://knowledge.broadcom.com/external/article/313077)) | N/A |
+| `Database disk usage critical` alarm | vSphere 7.x | Stats retention defaults accumulate large DB | Reduce stats retention via vCenter Settings → Statistics. Clean the database only with the steps in [KB 318880](https://knowledge.broadcom.com/external/article/318880) | N/A |
 
 ## See also
 

@@ -48,10 +48,18 @@ vami_inaccessible_port_5480 -> resolution
 ### Resolution
 
 ```bash
-# If disk space is the cause — clear old logs first, then restart
-du -sh /var/log/vmware/*/
-find /var/log/vmware -name "*.gz" -mtime +30 -delete
+# Is /storage/log full? These only read. Delete nothing before you have a backup of vCenter
+df -h /storage/log
+du -a /storage/log | sort -n -r | head -20
+find /storage/log -xdev -type f -name "*.tgz" -mtime +7 -exec ls -lh {} +
+```
 
+!!! danger "Look before you delete"
+    Broadcom warns that deleting the wrong files can stop vCenter from working, and that you need a good backup first ([KB 313077](https://knowledge.broadcom.com/external/article/313077)). Old log bundles (`*.tgz`) can go, once you've checked that nobody needs them ([KB 318953](https://knowledge.broadcom.com/external/article/318953)). Old logs may be the only trace of the cause, so copy them away first. **Never delete a log that is in use.**
+
+When there's enough free space:
+
+```bash
 # Start the database, then vCenter Server (service names per KB 344633)
 service-control --start vmware-vpostgres
 service-control --start vmware-vpxd

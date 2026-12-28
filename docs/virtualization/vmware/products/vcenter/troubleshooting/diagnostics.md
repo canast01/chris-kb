@@ -91,10 +91,14 @@ journalctl -u vmware-stsd -n 100 --no-pager | grep -i "error\|fail"
 # These are normally stopped if you don't use them: vmcam, vmware-imagebuilder, vmware-netdumper, vmware-rbd-watchdog, vmware-vcha
 service-control --status --all
 
-# Clear old compressed logs if /storage/log is full
-find /var/log/vmware -name "*.gz" -mtime +30 -delete
-find /storage/log -name "*.gz" -mtime +30 -delete
+# Is /storage/log full? These only read. Delete nothing before you have a backup of vCenter
+df -h /storage/log
+du -a /storage/log | sort -n -r | head -20
+find /storage/log -xdev -type f -name "*.tgz" -mtime +7 -exec ls -lh {} +
 ```
+
+!!! danger "Look before you delete"
+    Broadcom warns that deleting the wrong files can stop vCenter from working, and that you need a good backup first ([KB 313077](https://knowledge.broadcom.com/external/article/313077)). Old log bundles (`*.tgz`) can go, once you've checked that nobody needs them ([KB 318953](https://knowledge.broadcom.com/external/article/318953)). Old logs may be the only trace of the cause, so copy them away first. **Never delete a log that is in use.**
 
 
 ```text title="Expected output"

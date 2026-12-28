@@ -146,8 +146,8 @@ ls -lh /var/log/vmware/install/
 # Full disk space check — flag any partition at or near 100%
 df -h
 
-# If /storage/log is full, clear old log archives
-ls -lh /var/log/vmware/*/
+# If /storage/log is full, see what is large (this only reads)
+du -a /storage/log | sort -n -r | head -20
 
 # For persistent disk-full issues, check database logs
 du -sh /storage/db/
