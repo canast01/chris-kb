@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vCenter SSH command reference: service-control --status/--start/--stop, vmon-cli, appliance health checks, DB vacuum, and certificate status — run from...">
+        <meta name="description" content="Check vCenter services, disk space and logs over SSH, and restart one service safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Service Commands", "url": "https://chrisanastasiadis.com/virtualization/vmware/reference/quick-reference/vcenter-commands/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter SSH command reference: service-control --status/--start/--stop, vmon-cli, appliance health checks, DB vacuum, and certificate status — run from...", "dateModified": "2026-12-28", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Service Commands", "url": "https://chrisanastasiadis.com/virtualization/vmware/reference/quick-reference/vcenter-commands/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check vCenter services, disk space and logs over SSH, and restart one service safely.", "dateModified": "2026-12-28", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter Service Commands - Chris KB" />
-<meta property="og:description" content="vCenter SSH command reference: service-control --status/--start/--stop, vmon-cli, appliance health checks, DB vacuum, and certificate status — run from..." />
+<meta property="og:description" content="Check vCenter services, disk space and logs over SSH, and restart one service safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/reference/quick-reference/vcenter-commands.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/reference/quick-reference/vcenter-commands/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter Service Commands - Chris KB" />
-<meta property="twitter:description" content="vCenter SSH command reference: service-control --status/--start/--stop, vmon-cli, appliance health checks, DB vacuum, and certificate status — run from..." />
+<meta property="twitter:description" content="Check vCenter services, disk space and logs over SSH, and restart one service safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/reference/quick-reference/vcenter-commands.png" />
 </head>
   
@@ -1835,7 +1835,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Certificate Quick Reference
+    Certificate Quick Reference
   
 
     
@@ -1891,7 +1891,7 @@
   <span class="md-ellipsis">
     
   
-    Daily VMware Operations Workflow
+    Daily Check
   
 
     
@@ -2003,7 +2003,7 @@
   <span class="md-ellipsis">
     
   
-    VM Slow Decision Tree
+    Decision Tree: VM Slow
   
 
     
@@ -2143,7 +2143,7 @@
   <span class="md-ellipsis">
     
   
-    Healthy State Reference
+    Healthy State
   
 
     
@@ -2171,7 +2171,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Logs Quick Reference
+    Logs Quick Reference
   
 
     
@@ -2199,7 +2199,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Snapshot Quick Reference
+    Snapshot Quick Reference
   
 
     
@@ -2280,10 +2280,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#check-all-services" class="md-nav__link">
+  <a href="#look-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check All Services
+        Look first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restart-one-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restart one service
       
     </span>
   </a>
@@ -2294,7 +2305,7 @@
   <a href="#start-all-services" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Start All Services
+        Start all services
       
     </span>
   </a>
@@ -2302,10 +2313,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stop-all-services" class="md-nav__link">
+  <a href="#still-broken" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stop All Services
+        Still broken?
       
     </span>
   </a>
@@ -2313,76 +2324,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#restart-all-services" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restart All Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#restart-a-single-service" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restart a Single Service
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check-disk-space" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check Disk Space
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check-uptime" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check Uptime
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check-certificate-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check Certificate Status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#when-not-to-restart-services" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When Not to Restart Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#escalation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Escalation
+        See also
       
     </span>
   </a>
@@ -2412,7 +2357,7 @@
   <span class="md-ellipsis">
     
   
-    VM Performance Quick Checks
+    VM Performance Checks
   
 
     
@@ -8537,7 +8482,7 @@
     
     <a href="../snapshot-quick-reference/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Snapshot Quick Reference</span>
+      <span class="kb-topnav__title">Snapshot Quick Reference</span>
     </a>
     
 
@@ -8548,7 +8493,7 @@
 
     
     <a href="../vm-performance-checks/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VM Performance Quick Checks</span>
+      <span class="kb-topnav__title">VM Performance Checks</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8573,13 +8518,6 @@
         <span class="md-tag">vcenter</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -8589,43 +8527,67 @@
 
 <h1 id="vcenter-service-commands">vCenter Service Commands<a class="headerlink" href="#vcenter-service-commands" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vCenter SSH command reference: <code>service-control --status/--start/--stop</code>, <code>vmon-cli</code>, appliance health checks, DB vacuum, and certificate status — run from the VCSA shell.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Check vCenter over SSH: services, disk space and logs. Look first, and restart as little as possible.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="vCenter Service Commands diagram: Check All Services, Start All Services, Stop All Services, Restart All Services, Restart a Single Service, Check Disk Space" src="kroki-generated-2521132f-6271-38f6-9263-1ccc794e31f2.svg" /></p>
-<h2 id="check-all-services">Check All Services<a class="headerlink" href="#check-all-services" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>service-control<span class="w"> </span>--status
+<p><img alt="vCenter Service Commands diagram: Check services, Disk full, or time or certificate wrong?, Fix that first, Did one restart help?, Collect logs, call support" src="kroki-generated-9411e71e-602d-31ae-8c33-b115e3d28187.svg" /></p>
+<p><strong>VMs keep running while vCenter services are stopped.</strong> But nobody can manage them, and backups may fail.</p>
+<h2 id="look-first">Look first<a class="headerlink" href="#look-first" title="Permanent link">&para;</a></h2>
+<p>These only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w">      </span><span class="c1"># which services run?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h<span class="w">                               </span><span class="c1"># is a disk full?</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uptime
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>date<span class="w">                                </span><span class="c1"># is the time right?</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vmware/vpxd/vpxd.log
 </code></pre></div>
-<h2 id="start-all-services">Start All Services<a class="headerlink" href="#start-all-services" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
+<p><strong>A full disk is a common cause.</strong> Then a restart doesn't help. See <a href="../../../topics/scenarios/vcenter-down/">vCenter is down</a>.</p>
+<h2 id="restart-one-service">Restart one service<a class="headerlink" href="#restart-one-service" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Before you restart anything</p>
+<p>Check the disk space, the time and the <a href="../certificate-quick-reference/">certificates</a> first. With an expired certificate, services that you stop may not start again. Check that no backup, upgrade or migration runs.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># The vSphere Client doesn't open, but vCenter runs</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>vsphere-ui
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>service-control<span class="w"> </span>--start<span class="w"> </span>vsphere-ui
 </code></pre></div>
-<h2 id="stop-all-services">Stop All Services<a class="headerlink" href="#stop-all-services" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vsphere-ui</code></td>
+<td>The vSphere Client. The safest one to restart</td>
+</tr>
+<tr>
+<td><code>vmware-vpxd</code></td>
+<td>vCenter itself. All sessions and tasks stop</td>
+</tr>
+<tr>
+<td><code>vmware-stsd</code></td>
+<td>Sign-in. Nobody can log in while it is down</td>
+</tr>
+<tr>
+<td><code>vmware-vpostgres</code></td>
+<td>The database. <strong>Leave it to support</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="start-all-services">Start all services<a class="headerlink" href="#start-all-services" title="Permanent link">&para;</a></h2>
+<p>When some are stopped and the cause is fixed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
 </code></pre></div>
-<h2 id="restart-all-services">Restart All Services<a class="headerlink" href="#restart-all-services" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>service-control<span class="w"> </span>--start<span class="w"> </span>--all
-</code></pre></div>
-<h2 id="restart-a-single-service">Restart a Single Service<a class="headerlink" href="#restart-a-single-service" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Example: the login service</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>vmware-stsd
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>service-control<span class="w"> </span>--start<span class="w"> </span>vmware-stsd
-</code></pre></div>
-<h2 id="check-disk-space">Check Disk Space<a class="headerlink" href="#check-disk-space" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>df<span class="w"> </span>-h
-</code></pre></div>
-<h2 id="check-uptime">Check Uptime<a class="headerlink" href="#check-uptime" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uptime
-</code></pre></div>
-<h2 id="check-certificate-status">Check Certificate Status<a class="headerlink" href="#check-certificate-status" title="Permanent link">&para;</a></h2>
-<p>Access VAMI at <code>https://&lt;vcenter&gt;:5480</code> → <strong>Certificate Management</strong></p>
-<h2 id="when-not-to-restart-services">When Not to Restart Services<a class="headerlink" href="#when-not-to-restart-services" title="Permanent link">&para;</a></h2>
+<p>Stopping all of them takes vCenter down for a while. <strong>Only do it in a change window</strong>, or when Broadcom asks for it.</p>
+<h2 id="still-broken">Still broken?<a class="headerlink" href="#still-broken" title="Permanent link">&para;</a></h2>
+<p>Collect the <a href="../logs-quick-reference/">logs</a> <strong>before</strong> you try more, and open a case.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>If disk partitions are full — free space first</li>
-<li>If a restore is needed — restarting services will not fix a corrupt database</li>
-<li>During active vMotion or vSAN resync operations without change approval</li>
+<li><a href="../../../operations/runbooks/vcenter-outage/">vCenter outage runbook</a></li>
+<li><a href="../../../products/vcenter/operations/cli-reference/">vCenter commands in full</a></li>
 </ul>
-<h2 id="escalation">Escalation<a class="headerlink" href="#escalation" title="Permanent link">&para;</a></h2>
-<p>If services do not recover after a restart, collect a support bundle from VAMI and open a VMware support case.</p>
 
 
 
@@ -8648,7 +8610,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 21:59:05 UTC"><span class="timeago" datetime="2026-12-28T21:59:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 21:59:05 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 23:36:32 UTC"><span class="timeago" datetime="2026-12-28T23:36:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 23:36:32 UTC">2026-12-28</span>
   </span>
 
     
@@ -8685,7 +8647,7 @@
     
     <a href="../snapshot-quick-reference/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Snapshot Quick Reference</span>
+      <span class="kb-topnav__title">Snapshot Quick Reference</span>
     </a>
     
 
@@ -8696,7 +8658,7 @@
 
     
     <a href="../vm-performance-checks/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VM Performance Quick Checks</span>
+      <span class="kb-topnav__title">VM Performance Checks</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8705,7 +8667,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../snapshot-quick-reference/" class="kb-mobile-nav__btn" title="Previous: VMware Snapshot Quick Reference">
+    <a href="../snapshot-quick-reference/" class="kb-mobile-nav__btn" title="Previous: Snapshot Quick Reference">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8715,7 +8677,7 @@
     </a>
 
     
-    <a href="../vm-performance-checks/" class="kb-mobile-nav__btn" title="Next: VM Performance Quick Checks">
+    <a href="../vm-performance-checks/" class="kb-mobile-nav__btn" title="Next: VM Performance Checks">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8743,7 +8705,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../snapshot-quick-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Snapshot Quick Reference">
+          <a href="../snapshot-quick-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Snapshot Quick Reference">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8753,20 +8715,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                VMware Snapshot Quick Reference
+                Snapshot Quick Reference
               </div>
             </div>
           </a>
         
         
           
-          <a href="../vm-performance-checks/" class="md-footer__link md-footer__link--next" aria-label="Next: VM Performance Quick Checks">
+          <a href="../vm-performance-checks/" class="md-footer__link md-footer__link--next" aria-label="Next: VM Performance Checks">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VM Performance Quick Checks
+                VM Performance Checks
               </div>
             </div>
             <div class="md-footer__button md-icon">
