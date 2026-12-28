@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VMware Backup Failure Runbook reference covering Identify Failed VMs, Review the Error Message, Check VM Snapshot State, Check Datastore Free Space, Check...">
+        <meta name="description" content="How to find out why a VM backup failed, fix it, and run it again.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Backup Failure Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/backup-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VMware Backup Failure Runbook reference covering Identify Failed VMs, Review the Error Message, Check VM Snapshot State, Check Datastore Free Space, Check...", "dateModified": "2026-12-01", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Backup Failure Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/backup-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to find out why a VM backup failed, fix it, and run it again.", "dateModified": "2026-12-28", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware Backup Failure Runbook - Chris KB" />
-<meta property="og:description" content="VMware Backup Failure Runbook reference covering Identify Failed VMs, Review the Error Message, Check VM Snapshot State, Check Datastore Free Space, Check..." />
+<meta property="og:description" content="How to find out why a VM backup failed, fix it, and run it again." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/backup-failure.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/backup-failure/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware Backup Failure Runbook - Chris KB" />
-<meta property="twitter:description" content="VMware Backup Failure Runbook reference covering Identify Failed VMs, Review the Error Message, Check VM Snapshot State, Check Datastore Free Space, Check..." />
+<meta property="twitter:description" content="How to find out why a VM backup failed, fix it, and run it again." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/backup-failure.png" />
 </head>
   
@@ -1243,6 +1243,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1377,10 +1381,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#identify-failed-vms" class="md-nav__link">
+  <a href="#step-1-one-vm-or-many" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Identify Failed VMs
+        Step 1: One VM, or many?
       
     </span>
   </a>
@@ -1388,10 +1392,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#review-the-error-message" class="md-nav__link">
+  <a href="#step-2-find-the-failed-step" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Review the Error Message
+        Step 2: Find the failed step
       
     </span>
   </a>
@@ -1399,10 +1403,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-vm-snapshot-state" class="md-nav__link">
+  <a href="#step-3-look-for-leftover-snapshots" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check VM Snapshot State
+        Step 3: Look for leftover snapshots
       
     </span>
   </a>
@@ -1410,76 +1414,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-datastore-free-space" class="md-nav__link">
+  <a href="#step-4-run-it-again" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check Datastore Free Space
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check-backup-proxy-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check Backup Proxy Health
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check-backup-repository" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check Backup Repository
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#check-vcenter-permissions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check vCenter Permissions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#retry-the-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Retry the Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#escalate-recurring-failures" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Escalate Recurring Failures
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#document-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Document Resolution
+        Step 4: Run it again
       
     </span>
   </a>
@@ -1491,6 +1429,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-it-keeps-failing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If it keeps failing
       
     </span>
   </a>
@@ -1531,7 +1480,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Certificate Renewal Runbook
+    VMware Certificate Renewal Planning
   
 
     
@@ -1615,7 +1564,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Evidence Collection
+    Evidence Collection Runbook
   
 
     
@@ -1637,6 +1586,34 @@
   
     <li class="md-nav__item">
       <a href="../host-evacuation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host Evacuation Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../host-failure/" class="md-nav__link">
         
   
   
@@ -1727,7 +1704,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Network Validation
+    Network Validation Runbook
   
 
     
@@ -1783,7 +1760,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Degraded Object Runbook
+    VM Snapshot Cleanup Runbook
   
 
     
@@ -1811,7 +1788,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Storage Path Validation
+    Storage Path Validation Runbook
   
 
     
@@ -1952,6 +1929,34 @@
     
   
     vSAN Capacity Review Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vsan-degraded-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vSAN Degraded Objects Runbook
   
 
     
@@ -8149,7 +8154,7 @@
 
     
     <a href="../certificate-renewal-planning/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">VMware Certificate Renewal Runbook</span>
+      <span class="kb-topnav__title">VMware Certificate Renewal Planning</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8176,84 +8181,81 @@
 
 <h1 id="vmware-backup-failure-runbook">VMware Backup Failure Runbook<a class="headerlink" href="#vmware-backup-failure-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>VMware Backup Failure Runbook reference covering Identify Failed VMs, Review the Error Message, Check VM Snapshot State, Check Datastore Free Space, Check Backup Proxy Health and 5 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A VM backup failed or didn't run. Find the step that failed, fix it, and run it again.</p>
+<p><em>Applies to: Image backups of vSphere VMs, any backup product</em></p>
 </div>
-<p><img alt="VMware Backup Failure Runbook diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-1f2d9661-6e2a-3075-b89a-f316ec81ff1b.svg" /></p>
+<p>Most image backups work in the same steps. The error tells you which step failed.</p>
+<p><img alt="VMware Backup Failure Runbook diagram: Backup job starts, Logs in to vCenter, Takes a snapshot, Reads the disks through a proxy, Writes to the repository" src="kroki-generated-f3cd3a36-e398-33a5-b8e9-ad4a1af3d029.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> the backup console, and read access to vCenter</li>
+<li><strong>How long since the last good backup?</strong> If it's longer than the business accepts, tell the VM's owner <strong>now</strong></li>
+<li><strong>Don't delete old backups</strong> to make space without the backup team's approval</li>
 </ul>
-<hr />
-<h2 id="identify-failed-vms">Identify Failed VMs<a class="headerlink" href="#identify-failed-vms" title="Permanent link">&para;</a></h2>
+<h2 id="step-1-one-vm-or-many">Step 1: One VM, or many?<a class="headerlink" href="#step-1-one-vm-or-many" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Review the backup platform for failed or missed backup jobs</li>
-<li>Note the VM name, backup job name, error message, and failure time</li>
+<li><strong>Many VMs:</strong> look at what they share: vCenter, proxy, repository, network, password</li>
+<li><strong>One VM:</strong> look at the VM: snapshot, disks, VMware Tools</li>
 </ul>
-<h2 id="review-the-error-message">Review the Error Message<a class="headerlink" href="#review-the-error-message" title="Permanent link">&para;</a></h2>
-<p>Common backup errors:
-- Snapshot creation failure
-- Snapshot consolidation warning
-- Datastore out of space
-- Network or proxy connectivity failure
-- vCenter API error</p>
-<h2 id="check-vm-snapshot-state">Check VM Snapshot State<a class="headerlink" href="#check-vm-snapshot-state" title="Permanent link">&para;</a></h2>
-<ul>
-<li>In vCenter: right-click the VM → Snapshots → Manage Snapshots</li>
-<li>Confirm no stale backup snapshots are present</li>
-<li>If consolidation is needed: right-click VM → Snapshots → Consolidate</li>
-</ul>
-<h2 id="check-datastore-free-space">Check Datastore Free Space<a class="headerlink" href="#check-datastore-free-space" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the datastore hosting the VM has sufficient free space</li>
-<li>Free space less than 10% can block snapshot creation</li>
-</ul>
-<h2 id="check-backup-proxy-health">Check Backup Proxy Health<a class="headerlink" href="#check-backup-proxy-health" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the backup proxy VM is powered on and reachable</li>
-<li>Review proxy logs in the backup platform</li>
-</ul>
-<h2 id="check-backup-repository">Check Backup Repository<a class="headerlink" href="#check-backup-repository" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the backup repository has sufficient free space</li>
-<li>Confirm the repository is accessible from the proxy</li>
-</ul>
-<h2 id="check-vcenter-permissions">Check vCenter Permissions<a class="headerlink" href="#check-vcenter-permissions" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the backup service account has the required vCenter permissions</li>
-<li>Review vCenter roles and recent permission changes</li>
-</ul>
-<h2 id="retry-the-backup">Retry the Backup<a class="headerlink" href="#retry-the-backup" title="Permanent link">&para;</a></h2>
-<ul>
-<li>If the root cause is resolved, manually retry the backup job</li>
-<li>Monitor the retry and confirm it completes successfully</li>
-</ul>
-<h2 id="escalate-recurring-failures">Escalate Recurring Failures<a class="headerlink" href="#escalate-recurring-failures" title="Permanent link">&para;</a></h2>
-<ul>
-<li>If the same VM fails repeatedly, escalate to the backup platform team</li>
-<li>Open a support case with the backup vendor if needed</li>
-</ul>
-<h2 id="document-resolution">Document Resolution<a class="headerlink" href="#document-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Update the backup platform job notes with the root cause and fix</li>
-<li>Update the incident ticket with findings and resolution</li>
-</ul>
-<hr />
+<p>Note the VM, the job, the exact error and the time.</p>
+<h2 id="step-2-find-the-failed-step">Step 2: Find the failed step<a class="headerlink" href="#step-2-find-the-failed-step" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Failed step</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login to vCenter</td>
+<td>Is vCenter up? Password expired? Permissions changed? <a href="../certificate-rotation/">New certificate</a>?</td>
+</tr>
+<tr>
+<td>Take the snapshot</td>
+<td>Free space, unsupported disks, VMware Tools: <a href="../vm-snapshot/">VM Snapshot</a></td>
+</tr>
+<tr>
+<td>Read the disks</td>
+<td>Is the proxy on? Can it reach the ESXi hosts and the storage?</td>
+</tr>
+<tr>
+<td>Write</td>
+<td>Is the repository full or offline?</td>
+</tr>
+<tr>
+<td>Remove the snapshot</td>
+<td>See step 3</td>
+</tr>
+<tr>
+<td>Didn't run at all</td>
+<td>Schedule, licence, job disabled, or the job before it was too slow</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-3-look-for-leftover-snapshots">Step 3: Look for leftover snapshots<a class="headerlink" href="#step-3-look-for-leftover-snapshots" title="Permanent link">&para;</a></h2>
+<p>A failed job can leave its snapshot behind. It grows until the datastore is full.</p>
+<ol>
+<li>Check the VM's <strong>Snapshots</strong> tab, also for <em>Consolidation is required</em>.</li>
+<li>Make sure that no backup job is running for this VM.</li>
+<li>Clean up in the backup product if it can. If not, follow <a href="../snapshot-cleanup/">Snapshot Cleanup</a>.</li>
+</ol>
+<h2 id="step-4-run-it-again">Step 4: Run it again<a class="headerlink" href="#step-4-run-it-again" title="Permanent link">&para;</a></h2>
+<p>Run the job for <strong>one</strong> VM first. If it works, run the rest. Watch the load, because you're probably outside the backup window.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The new backup is complete, without warnings</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No snapshot is left on the VM</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test restore of one file works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The ticket has the cause and the fix</li>
 </ul>
+<h2 id="if-it-keeps-failing">If it keeps failing<a class="headerlink" href="#if-it-keeps-failing" title="Permanent link">&para;</a></h2>
+<p>Send the backup vendor the job log, the exact error and the time. Send Broadcom the <a href="../evidence-collection/">vCenter and host logs</a> if the snapshot itself fails.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../certificate-renewal-planning/">VMware Certificate Renewal Runbook</a></li>
-<li><a href="../certificate-rotation/">vCenter Certificate Rotation Runbook</a></li>
-<li><a href="../esxi-host-maintenance/">ESXi Host Maintenance Mode Runbook</a></li>
-<li><a href="../">Virtualization Runbooks</a></li>
+<li><a href="../../../reference/inventory/backup-coverage/">Backup coverage</a></li>
+<li><a href="../vm-snapshot/">VM Snapshot Runbook</a></li>
+<li><a href="../">Runbooks</a></li>
 </ul>
 
 
@@ -8277,7 +8279,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:56:58 UTC"><span class="timeago" datetime="2026-12-28T03:56:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:56:58 UTC">2026-12-28</span>
   </span>
 
     
@@ -8325,7 +8327,7 @@
 
     
     <a href="../certificate-renewal-planning/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">VMware Certificate Renewal Runbook</span>
+      <span class="kb-topnav__title">VMware Certificate Renewal Planning</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8344,7 +8346,7 @@
     </a>
 
     
-    <a href="../certificate-renewal-planning/" class="kb-mobile-nav__btn" title="Next: VMware Certificate Renewal Runbook">
+    <a href="../certificate-renewal-planning/" class="kb-mobile-nav__btn" title="Next: VMware Certificate Renewal Planning">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8389,13 +8391,13 @@
         
         
           
-          <a href="../certificate-renewal-planning/" class="md-footer__link md-footer__link--next" aria-label="Next: VMware Certificate Renewal Runbook">
+          <a href="../certificate-renewal-planning/" class="md-footer__link md-footer__link--next" aria-label="Next: VMware Certificate Renewal Planning">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                VMware Certificate Renewal Runbook
+                VMware Certificate Renewal Planning
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -1243,6 +1243,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1341,7 +1345,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Certificate Renewal Runbook
+    VMware Certificate Renewal Planning
   
 
     
@@ -1425,7 +1429,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Evidence Collection
+    Evidence Collection Runbook
   
 
     
@@ -1447,6 +1451,34 @@
   
     <li class="md-nav__item">
       <a href="../host-evacuation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host Evacuation Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../host-failure/" class="md-nav__link">
         
   
   
@@ -1537,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Network Validation
+    Network Validation Runbook
   
 
     
@@ -1593,7 +1625,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Degraded Object Runbook
+    VM Snapshot Cleanup Runbook
   
 
     
@@ -1621,7 +1653,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Storage Path Validation
+    Storage Path Validation Runbook
   
 
     
@@ -1797,10 +1829,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#process-flow" class="md-nav__link">
+  <a href="#step-1-check-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Process Flow
+        Step 1: Check first
       
     </span>
   </a>
@@ -1808,10 +1840,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-create-snapshot" class="md-nav__link">
+  <a href="#step-2-take-the-snapshot" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Create Snapshot
+        Step 2: Take the snapshot
       
     </span>
   </a>
@@ -1819,10 +1851,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-revert-to-snapshot-if-change-fails" class="md-nav__link">
+  <a href="#step-3-the-change-failed-go-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Revert to Snapshot (if change fails)
+        Step 3: The change failed: go back
       
     </span>
   </a>
@@ -1830,32 +1862,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-remove-snapshot-after-successful-change" class="md-nav__link">
+  <a href="#step-4-the-change-worked-remove-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Remove Snapshot (after successful change)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Issues
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Checklist
+        Step 4: The change worked: remove it
       
     </span>
   </a>
@@ -1867,6 +1877,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problems
       
     </span>
   </a>
@@ -1908,6 +1929,34 @@
     
   
     vSAN Capacity Review Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vsan-degraded-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vSAN Degraded Objects Runbook
   
 
     
@@ -8139,144 +8188,115 @@
 
 <h1 id="vm-snapshot-runbook">VM Snapshot Runbook<a class="headerlink" href="#vm-snapshot-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to take, revert and remove VM snapshots. Snapshots are not backups.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Take a snapshot before a change, and remove it when the change works. Snapshots are not backups.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
+<div class="admonition warning">
+<p class="admonition-title">Keep snapshots short</p>
+<p>Broadcom's advice is <strong>no longer than 72 hours</strong>, and at most <strong>2 to 3</strong> in a chain (<a href="https://knowledge.broadcom.com/external/article/318825">KB 318825</a>). A snapshot grows until you remove it, slows the VM down, and can fill the datastore.</p>
+</div>
+<p><img alt="VM Snapshot Runbook diagram: Snapshot already there?, Stop. Ask who owns it, Enough free space?, Stop. Free space first, Take the snapshot, Do the change" src="kroki-generated-3930a546-9911-3bad-99a9-682075d86421.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>A real backup</strong> exists, from today if possible</li>
+<li><strong>Access:</strong> the snapshot permissions on this VM</li>
+<li><strong>The app owner agrees.</strong> For databases and domain controllers, ask how they want to roll back</li>
+<li><strong>Not supported:</strong> physical-mode raw disks (RDM), shared-bus disks, passthrough PCI devices, and iSCSI disks connected inside the guest</li>
+</ul>
+<h2 id="step-1-check-first">Step 1: Check first<a class="headerlink" href="#step-1-check-first" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="s1">'&lt;vm-name&gt;'</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Snapshot</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span><span class="p">,</span> <span class="n">Description</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-Datastore</span> <span class="n">-RelatedObject</span> <span class="nv">$vm</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$vm</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span>
+</code></pre></div>
+<p>Go on only if there's no snapshot, the last line is <code>False</code>, and there's plenty of free space. A snapshot can grow as large as the disks themselves.</p>
+<h2 id="step-2-take-the-snapshot">Step 2: Take the snapshot<a class="headerlink" href="#step-2-take-the-snapshot" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Select the VM, open the <strong>Snapshots</strong> tab, and select <strong>Take Snapshot</strong>.</li>
+<li>Use a clear name, such as <code>CHG12345 before patch</code>. Write the owner and the removal date in the description.</li>
+<li>Choose one:</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Value</th>
+<th>Choice</th>
+<th>When you go back</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Risk</td>
-<td>Low (taking) / Medium (removing)</td>
+<td>Neither box</td>
+<td>The VM is <strong>off</strong>. Its disks are as after a power cut</td>
 </tr>
 <tr>
-<td>Approval</td>
-<td>No formal change required to take; revert requires change ticket</td>
+<td><strong>Quiesce guest file system</strong></td>
+<td>The VM is <strong>off</strong>. Its files are in a clean state. Needs VMware Tools</td>
 </tr>
 <tr>
-<td>Estimated time</td>
-<td>2–5 minutes to create; 10–30 minutes to remove (consolidation)</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>None during creation (brief I/O stun &lt; 1s); performance degraded while snapshot exists</td>
+<td><strong>Include memory</strong></td>
+<td>The VM is <strong>running</strong>, as it was. Takes longer, and the VM may pause for a moment</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Snapshots are <strong>not backups</strong>. Delta disks grow continuously and degrade performance. Remove within <strong>24–72 hours</strong> — never leave snapshots over a weekend.</p>
-</div>
-<p><img alt="VM Snapshot Runbook diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-78fe5792-4652-3d40-b8d6-b5b41565b3a5.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="process-flow">Process Flow<a class="headerlink" href="#process-flow" title="Permanent link">&para;</a></h2>
-<h2 id="step-2-create-snapshot">Step 2 — Create Snapshot<a class="headerlink" href="#step-2-create-snapshot" title="Permanent link">&para;</a></h2>
-<p><strong>PowerCLI — crash-consistent:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="p">&lt;</span><span class="n">vmname</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">-Name</span> <span class="s2">"pre-change-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd-HHmm</span><span class="p">)</span><span class="s2">"</span> <span class="p">`</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">-Description</span> <span class="s2">"Before &lt;change description&gt;"</span>
-</code></pre></div></p>
-<p><strong>PowerCLI — app-consistent (quiesced, requires VMware Tools):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="p">&lt;</span><span class="n">vmname</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">-Name</span> <span class="s2">"pre-change-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd-HHmm</span><span class="p">)</span><span class="s2">"</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">-Quiesce</span> <span class="n">-Memory</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div></p>
-<p><strong>ESXi CLI:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Args: VMID, name, description, memory (0=no), quiesce (0=no)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vim-cmd<span class="w"> </span>vmsvc/snapshot.create<span class="w"> </span>&lt;VMID&gt;<span class="w"> </span><span class="s2">"pre-change"</span><span class="w"> </span><span class="s2">"Before change"</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-</code></pre></div></p>
-<h2 id="step-3-revert-to-snapshot-if-change-fails">Step 3 — Revert to Snapshot (if change fails)<a class="headerlink" href="#step-3-revert-to-snapshot-if-change-fails" title="Permanent link">&para;</a></h2>
+<p>You can't use both boxes together. With PowerCLI:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">New-Snapshot</span> <span class="n">-VM</span> <span class="nv">$vm</span> <span class="n">-Name</span> <span class="s1">'CHG12345 before patch'</span> <span class="n">-Description</span> <span class="s1">'Owner: &lt;name&gt;. Remove by &lt;date&gt;'</span> <span class="n">-Quiesce</span>
+</code></pre></div>
+<h2 id="step-3-the-change-failed-go-back">Step 3: The change failed: go back<a class="headerlink" href="#step-3-the-change-failed-go-back" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Going back to a snapshot loses newer changes</p>
-<p>It discards the VM's changes since then, so the command was removed. Protect the current data first, check the exact VM and snapshot with a second person, and get the app owner's approval. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.</p>
+<p>Everything written since the snapshot is gone. Save the current data first, check the VM and the snapshot with a second person, and get the app owner's approval.</p>
 </div>
-<p>After an approved rollback, have the app and data owners check the VM.</p>
-<h2 id="step-4-remove-snapshot-after-successful-change">Step 4 — Remove Snapshot (after successful change)<a class="headerlink" href="#step-4-remove-snapshot-after-successful-change" title="Permanent link">&para;</a></h2>
+<p>On the <strong>Snapshots</strong> tab, select the right snapshot, then <strong>Revert</strong>. Start the VM if it's off, and let the owner test it. <strong>The snapshot is still there.</strong> Remove it too.</p>
+<h2 id="step-4-the-change-worked-remove-it">Step 4: The change worked: remove it<a class="headerlink" href="#step-4-the-change-worked-remove-it" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Command removed: it deleted every snapshot on the VM</p>
-<p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../products/powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
+<p class="admonition-title">Remove one snapshot at a time</p>
+<p>Don't delete in bulk. Make sure that no backup job uses the snapshot, and check free space: removing also needs space. If the datastore is nearly full, get help first.</p>
 </div>
-<p>After an approved removal, check whether the disks need consolidation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Confirm no consolidation needed</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">(</span><span class="nb">Get-VM</span> <span class="p">&lt;</span><span class="n">vmname</span><span class="p">&gt;).</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Must return: False</span>
-</code></pre></div>
-<p><strong>If consolidation is needed:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">(</span><span class="nb">Get-VM</span> <span class="p">&lt;</span><span class="n">vmname</span><span class="p">&gt;).</span><span class="n">Extensiondata</span><span class="p">.</span><span class="n">ConsolidateVMDisks_Task</span><span class="p">()</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c"># Monitor in vSphere Client → Tasks</span>
-</code></pre></div></p>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
+<p>Select the snapshot, then <strong>Delete</strong>. This keeps the current state of the VM. You can't undo it. The PowerCLI steps are in <a href="../../../products/powercli/operations/procedures/#remove-one-snapshot">remove one snapshot</a>.</p>
+<p>Large snapshots take a long time and slow the VM down. <strong>Don't cancel or reboot.</strong> Watch the task.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <strong>Snapshots</strong> tab is empty</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ConsolidationNeeded</code> is <code>False</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The app owner says that the VM is fine</li>
+</ul>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Issue</th>
-<th>Check</th>
-<th>Action</th>
+<th>Problem</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Snapshot creation fails</td>
-<td>Datastore space</td>
-<td>Free space; relocate VM or use different datastore</td>
+<td>Can't take a snapshot</td>
+<td>Check free space, and the unsupported disks above</td>
 </tr>
 <tr>
 <td>Quiesce fails</td>
-<td>VMware Tools not running</td>
-<td>Use crash-consistent snapshot; fix Tools after</td>
+<td>Check VMware Tools. Ask the app owner before you go on without it</td>
 </tr>
 <tr>
-<td>Old snapshot found</td>
-<td>Previous cleanup missed</td>
-<td>Don't delete it just because it's old. Check with the app and backup teams, then follow Step 4</td>
+<td><em>Consolidation is required</em></td>
+<td>Check space and backup jobs, then select <strong>Consolidate</strong> on the same tab</td>
 </tr>
 <tr>
-<td>ConsolidationNeeded = True after removal</td>
-<td>Consolidation didn't run</td>
-<td>Trigger manually via PowerCLI or vSphere Client</td>
+<td>VM is slow with a snapshot</td>
+<td>Plan the removal with the owner. Removing also adds load, so choose a quiet time</td>
 </tr>
 <tr>
-<td>VM performance degraded</td>
-<td>Snapshot chain too deep or too old</td>
-<td>Remove snapshot immediately; consolidate</td>
+<td>Old snapshots</td>
+<td><a href="../snapshot-cleanup/">Snapshot Cleanup</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No existing snapshots on VM</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Datastore ≥ 20% free</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshot created and ID/name recorded</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change performed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application validated (or revert taken)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshot removed within change window</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ConsolidationNeeded</code> confirmed False</li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
-</ul>
+<p>Source: "Using Snapshots To Manage Virtual Machines" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../backup-failure/">VMware Backup Failure Runbook</a></li>
-<li><a href="../certificate-renewal-planning/">VMware Certificate Renewal Runbook</a></li>
-<li><a href="../certificate-rotation/">vCenter Certificate Rotation Runbook</a></li>
-<li><a href="../">Virtualization Runbooks</a></li>
+<li><a href="../snapshot-cleanup/">Snapshot Cleanup</a></li>
+<li><a href="../../../reference/quick-reference/snapshot-quick-reference/">Snapshot quick reference</a></li>
+<li><a href="../../../topics/scenarios/vm-snapshot-consolidation-required/">Scenario: consolidation required</a></li>
 </ul>
 
 
@@ -8300,7 +8320,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:00:10 UTC"><span class="timeago" datetime="2026-12-28T03:00:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:00:10 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:56:58 UTC"><span class="timeago" datetime="2026-12-28T03:56:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:56:58 UTC">2026-12-28</span>
   </span>
 
     

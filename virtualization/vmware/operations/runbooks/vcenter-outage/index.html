@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="What to check when vCenter is down, what keeps working, and how to bring it back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Outage Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/vcenter-outage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Outage Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/vcenter-outage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check when vCenter is down, what keeps working, and how to bring it back.", "dateModified": "2026-12-28", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter Outage Runbook - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="What to check when vCenter is down, what keeps working, and how to bring it back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/vcenter-outage.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/vcenter-outage/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter Outage Runbook - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="What to check when vCenter is down, what keeps working, and how to bring it back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/vcenter-outage.png" />
 </head>
   
@@ -1243,6 +1243,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1341,7 +1345,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Certificate Renewal Runbook
+    VMware Certificate Renewal Planning
   
 
     
@@ -1425,7 +1429,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Evidence Collection
+    Evidence Collection Runbook
   
 
     
@@ -1447,6 +1451,34 @@
   
     <li class="md-nav__item">
       <a href="../host-evacuation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host Evacuation Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../host-failure/" class="md-nav__link">
         
   
   
@@ -1537,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Network Validation
+    Network Validation Runbook
   
 
     
@@ -1593,7 +1625,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Degraded Object Runbook
+    VM Snapshot Cleanup Runbook
   
 
     
@@ -1621,7 +1653,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Storage Path Validation
+    Storage Path Validation Runbook
   
 
     
@@ -1741,6 +1773,61 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#step-1-can-you-reach-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Can you reach it?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-2-is-a-disk-full" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Is a disk full?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-3-are-the-services-running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Are the services running?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-4-has-a-certificate-expired" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Has a certificate expired?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-5-get-help-or-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Get help, or restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1842,6 +1929,34 @@
     
   
     vSAN Capacity Review Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vsan-degraded-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vSAN Degraded Objects Runbook
   
 
     
@@ -8064,13 +8179,6 @@
         <span class="md-tag">vcenter</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -8079,32 +8187,96 @@
 
 
 <h1 id="vcenter-outage-runbook">vCenter Outage Runbook<a class="headerlink" href="#vcenter-outage-runbook" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware vSphere 7.x / 8.x</em></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ping<span class="w"> </span>&lt;vcenter-ip&gt;
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span>&lt;vcenter-fqdn&gt;
-</code></pre></div>
-<p><img alt="vCenter Outage Runbook diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-3538fd99-8310-3b23-95bb-4a9cd8dde44a.svg" /></p>
+<div class="kb-summary">
+<p>vCenter is down. Find out why, bring it back, and know what still works in the meantime.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
+</div>
+<p><strong>Running VMs keep running.</strong> vCenter manages the hosts, it doesn't run the VMs.</p>
+<table>
+<thead>
+<tr>
+<th>While vCenter is down</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Running VMs</td>
+<td>Keep running</td>
+</tr>
+<tr>
+<td>vSphere HA</td>
+<td>Still restarts VMs after a host failure, but <strong>without</strong> checking affinity rules (<a href="https://knowledge.broadcom.com/external/article/416349">KB 416349</a>)</td>
+</tr>
+<tr>
+<td>vMotion and DRS</td>
+<td>Not available. vCenter coordinates both (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>)</td>
+</tr>
+<tr>
+<td>Distributed switch, static port groups</td>
+<td>A VM can't be connected to a port until vCenter is back (<a href="https://knowledge.broadcom.com/external/article/318719">KB 318719</a>)</td>
+</tr>
+<tr>
+<td>Managing a single host</td>
+<td>Use the host's own page: <code>https://&lt;host&gt;/ui</code></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="vCenter Outage Runbook diagram: vSphere Client doesn&#x27;t open, Does the management page open? https://vcenter:5480, Is the vCenter VM running? Check on its host" src="kroki-generated-c74c32ca-3e90-3b8e-b246-91647a041a18.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> the vCenter <code>root</code> password, and <code>root</code> on the ESXi host that runs the vCenter VM</li>
+<li><strong>Know where vCenter runs.</strong> Write down the host and datastore of the vCenter VM before you need it</li>
+<li><strong>Ask what changed:</strong> patches, certificates, DNS, firewall, storage</li>
+<li><strong>Don't reboot first.</strong> Save the errors, or the cause may be lost</li>
 </ul>
-<hr />
-<hr />
+<h2 id="step-1-can-you-reach-it">Step 1: Can you reach it?<a class="headerlink" href="#step-1-can-you-reach-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nslookup<span class="w"> </span>&lt;vcenter-fqdn&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span>&lt;vcenter-ip&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;vcenter-fqdn&gt;
+</code></pre></div>
+<p>Both lookups must match. Then open <code>https://&lt;vcenter-fqdn&gt;:5480</code> and log in as <code>root</code>.</p>
+<p>If that page doesn't open, log in to <code>https://&lt;host&gt;/ui</code> on the host that runs the vCenter VM. Check that the VM is on, and open its console. After a host failure, HA may have moved it, so check the other hosts too.</p>
+<div class="admonition warning">
+<p class="admonition-title">Never run two copies of vCenter</p>
+<p>Before you power on a copy, a clone or a restored vCenter, make sure that the old one is off.</p>
+</div>
+<h2 id="step-2-is-a-disk-full">Step 2: Is a disk full?<a class="headerlink" href="#step-2-is-a-disk-full" title="Permanent link">&para;</a></h2>
+<p>On the management page, open <strong>Monitor → Disks</strong>. Or connect with SSH as <code>root</code> and type <code>shell</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>df<span class="w"> </span>-h
+</code></pre></div>
+<p>A full disk stops vCenter. <code>/storage/archive</code> above 80% is normal. For every other full disk, follow the article for <strong>that</strong> disk in <a href="https://knowledge.broadcom.com/external/article/318953">KB 318953</a>. Don't delete files that the article doesn't name.</p>
+<h2 id="step-3-are-the-services-running">Step 3: Are the services running?<a class="headerlink" href="#step-3-are-the-services-running" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
+</code></pre></div>
+<p>Look at the names under <code>Stopped:</code>. Some services are stopped on purpose, so compare with your normal list.</p>
+<p>Start one stopped service, or all of them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>service-control<span class="w"> </span>--start<span class="w"> </span>&lt;service&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
+</code></pre></div>
+<p>If a service doesn't start, note its name and error, and search for that. All commands are in <a href="https://knowledge.broadcom.com/external/article/344633">KB 344633</a>.</p>
+<h2 id="step-4-has-a-certificate-expired">Step 4: Has a certificate expired?<a class="headerlink" href="#step-4-has-a-certificate-expired" title="Permanent link">&para;</a></h2>
+<p>Expired certificates can stop login and services. Check the dates with the command in <a href="../certificate-rotation/#step-1-check-the-dates">Certificate Rotation</a>.</p>
+<h2 id="step-5-get-help-or-restore">Step 5: Get help, or restore<a class="headerlink" href="#step-5-get-help-or-restore" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Collect a support bundle (<a href="../evidence-collection/#vcenter">how</a>).</li>
+<li>Open a Broadcom support case.</li>
+<li>Restore only when repair isn't possible. You lose the changes made since the backup. See <a href="../vcenter-backup/#restore">restore vCenter</a>.</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can log in to the vSphere Client with a normal account</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are <strong>Connected</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA and DRS are on, with no new alarms</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The next vCenter backup works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup, monitoring and automation tools can log in again</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../backup-failure/">VMware Backup Failure Runbook</a></li>
-<li><a href="../certificate-renewal-planning/">VMware Certificate Renewal Runbook</a></li>
-<li><a href="../certificate-rotation/">vCenter Certificate Rotation Runbook</a></li>
-<li><a href="../">Virtualization Runbooks</a></li>
+<li><a href="../vcenter-backup/">vCenter Backup and Restore</a></li>
+<li><a href="../certificate-rotation/">Certificate Rotation</a></li>
+<li><a href="../../../topics/scenarios/vcenter-ha-failover/">Scenario: vCenter HA failover</a></li>
+<li><a href="../../../products/vcenter/troubleshooting/">vCenter troubleshooting</a></li>
 </ul>
 
 
@@ -8128,7 +8300,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:56:58 UTC"><span class="timeago" datetime="2026-12-28T03:56:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:56:58 UTC">2026-12-28</span>
   </span>
 
     

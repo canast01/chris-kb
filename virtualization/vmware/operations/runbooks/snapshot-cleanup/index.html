@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSAN Degraded Object Runbook reference covering Confirm vSAN Health State, Identify Affected Objects, Check Failed Disks, Check Host Availability, Check...">
+        <meta name="description" content="How to find old VM snapshots, check who needs them, and remove them one at a time.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSAN Degraded Object Runbook - Chris KB</title>
+        <title>VM Snapshot Cleanup Runbook - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Degraded Object Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/snapshot-cleanup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN Degraded Object Runbook reference covering Confirm vSAN Health State, Identify Affected Objects, Check Failed Disks, Check Host Availability, Check...", "dateModified": "2026-12-01", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VM Snapshot Cleanup Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/snapshot-cleanup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to find old VM snapshots, check who needs them, and remove them one at a time.", "dateModified": "2026-12-28", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSAN Degraded Object Runbook - Chris KB" />
-<meta property="og:description" content="vSAN Degraded Object Runbook reference covering Confirm vSAN Health State, Identify Affected Objects, Check Failed Disks, Check Host Availability, Check..." />
+<meta property="og:title" content="VM Snapshot Cleanup Runbook - Chris KB" />
+<meta property="og:description" content="How to find old VM snapshots, check who needs them, and remove them one at a time." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/snapshot-cleanup.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/snapshot-cleanup/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSAN Degraded Object Runbook - Chris KB" />
-<meta property="twitter:description" content="vSAN Degraded Object Runbook reference covering Confirm vSAN Health State, Identify Affected Objects, Check Failed Disks, Check Host Availability, Check..." />
+<meta property="twitter:title" content="VM Snapshot Cleanup Runbook - Chris KB" />
+<meta property="twitter:description" content="How to find old VM snapshots, check who needs them, and remove them one at a time." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/snapshot-cleanup.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsan-degraded-object-runbook" class="md-skip">
+        <a href="#vm-snapshot-cleanup-runbook" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSAN Degraded Object Runbook
+              VM Snapshot Cleanup Runbook
             
           </span>
         </div>
@@ -1243,6 +1243,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1341,7 +1345,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Certificate Renewal Runbook
+    VMware Certificate Renewal Planning
   
 
     
@@ -1425,7 +1429,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Evidence Collection
+    Evidence Collection Runbook
   
 
     
@@ -1447,6 +1451,34 @@
   
     <li class="md-nav__item">
       <a href="../host-evacuation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host Evacuation Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../host-failure/" class="md-nav__link">
         
   
   
@@ -1537,7 +1569,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Network Validation
+    Network Validation Runbook
   
 
     
@@ -1602,7 +1634,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Degraded Object Runbook
+    VM Snapshot Cleanup Runbook
   
 
     
@@ -1620,7 +1652,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Degraded Object Runbook
+    VM Snapshot Cleanup Runbook
   
 
     
@@ -1657,10 +1689,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-capacity" class="md-nav__link">
+  <a href="#step-1-list-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Check Capacity
+        Step 1: List them
       
     </span>
   </a>
@@ -1668,10 +1700,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#review-storage-policy" class="md-nav__link">
+  <a href="#step-2-ask-before-you-delete" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Review Storage Policy
+        Step 2: Ask before you delete
       
     </span>
   </a>
@@ -1679,10 +1711,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#avoid-unsafe-actions" class="md-nav__link">
+  <a href="#step-3-remove-one-at-a-time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Avoid Unsafe Actions
+        Step 3: Remove one at a time
       
     </span>
   </a>
@@ -1690,10 +1722,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#engage-vmware-support" class="md-nav__link">
+  <a href="#step-4-consolidate-if-vsphere-asks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Engage VMware Support
+        Step 4: Consolidate, if vSphere asks
       
     </span>
   </a>
@@ -1701,10 +1733,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#validate-object-compliance-after-recovery" class="md-nav__link">
+  <a href="#stop-it-from-coming-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Validate Object Compliance After Recovery
+        Stop it from coming back
       
     </span>
   </a>
@@ -1756,7 +1788,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Storage Path Validation
+    Storage Path Validation Runbook
   
 
     
@@ -1897,6 +1929,34 @@
     
   
     vSAN Capacity Review Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vsan-degraded-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vSAN Degraded Objects Runbook
   
 
     
@@ -8094,7 +8154,7 @@
 
     
     <a href="../storage-path-validation/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Virtualization Storage Path Validation</span>
+      <span class="kb-topnav__title">Storage Path Validation Runbook</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8119,59 +8179,65 @@
   
 
 
-<h1 id="vsan-degraded-object-runbook">vSAN Degraded Object Runbook<a class="headerlink" href="#vsan-degraded-object-runbook" title="Permanent link">&para;</a></h1>
+<h1 id="vm-snapshot-cleanup-runbook">VM Snapshot Cleanup Runbook<a class="headerlink" href="#vm-snapshot-cleanup-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSAN Degraded Object Runbook reference covering Confirm vSAN Health State, Identify Affected Objects, Check Failed Disks, Check Host Availability, Check Resync Status and 5 more sections.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Find old snapshots, ask who needs them, and remove them one at a time.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p>Active resync is expected after a host returns from maintenance — wait for it to complete before taking further action.</p>
-<p><img alt="vSAN Degraded Object Runbook diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-32942edb-0770-3a99-8158-abb886cb0024.svg" /></p>
+<p><img alt="VM Snapshot Cleanup Runbook diagram: List old snapshots, Ask the owner and the backup team, Still needed?, Keep it, with an end date, Check space and load" src="kroki-generated-e87155de-1497-36b3-ab2d-e66e9c83495c.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> read access for the list, and <em>Remove Snapshot</em> permission to delete</li>
+<li><strong>Backup software</strong> creates snapshots too. Find out which names it uses, and when it runs</li>
+<li><strong>Timing:</strong> a quiet time, with an approved change. Removing adds storage load</li>
 </ul>
-<hr />
-<h2 id="check-capacity">Check Capacity<a class="headerlink" href="#check-capacity" title="Permanent link">&para;</a></h2>
+<h2 id="step-1-list-them">Step 1: List them<a class="headerlink" href="#step-1-list-them" title="Permanent link">&para;</a></h2>
+<p>This only reads. Three days matches Broadcom's 72-hour advice (<a href="https://knowledge.broadcom.com/external/article/318825">KB 318825</a>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">3</span><span class="p">)</span> <span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'SizeGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeGB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span> <span class="n">Description</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Sort-Object</span> <span class="n">Created</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="p">.\</span><span class="n">old-snapshots</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<p>Also find VMs with leftover snapshot files, which the list above can miss:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">ConsolidationNeeded</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">VMHost</span>
+</code></pre></div>
+<h2 id="step-2-ask-before-you-delete">Step 2: Ask before you delete<a class="headerlink" href="#step-2-ask-before-you-delete" title="Permanent link">&para;</a></h2>
+<p><strong>Old doesn't mean unused.</strong> For each snapshot:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The app owner doesn't need to go back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No backup, replication or migration job is using it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The datastore has enough free space. Removing needs some too</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Get help first if</p>
 <ul>
-<li>Confirm vSAN usable capacity is within safe limits</li>
-<li>If capacity is the cause of non-compliance, expansion may be needed</li>
+<li>the datastore is nearly full</li>
+<li>the chain has many snapshots, or the snapshot is very large</li>
+<li>the snapshot belongs to backup or replication software. Clean it up in <strong>that</strong> product</li>
 </ul>
-<h2 id="review-storage-policy">Review Storage Policy<a class="headerlink" href="#review-storage-policy" title="Permanent link">&para;</a></h2>
+</div>
+<h2 id="step-3-remove-one-at-a-time">Step 3: Remove one at a time<a class="headerlink" href="#step-3-remove-one-at-a-time" title="Permanent link">&para;</a></h2>
+<p>Use <a href="../../../products/powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. Start with a small one. Wait until the task is finished before the next, and don't cancel it.</p>
+<h2 id="step-4-consolidate-if-vsphere-asks">Step 4: Consolidate, if vSphere asks<a class="headerlink" href="#step-4-consolidate-if-vsphere-asks" title="Permanent link">&para;</a></h2>
+<p>Open the VM's <strong>Snapshots</strong> tab. If you see <em>Consolidation is required</em>, check space and backup jobs, then select <strong>Consolidate</strong>.</p>
+<h2 id="stop-it-from-coming-back">Stop it from coming back<a class="headerlink" href="#stop-it-from-coming-back" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the storage policy assigned to affected objects is achievable with current cluster state</li>
-<li>If FTT=1 and only one host or disk is available, the policy cannot be met</li>
+<li>Every snapshot gets an owner and a removal date in its description</li>
+<li>Run the list each week, and send it to the owners</li>
+<li>vSphere 8 can delete on a schedule: VM → <strong>Configure → Scheduled Tasks → New Scheduled Task → Delete Snapshots</strong></li>
+<li>Add an alarm for snapshot size</li>
 </ul>
-<h2 id="avoid-unsafe-actions">Avoid Unsafe Actions<a class="headerlink" href="#avoid-unsafe-actions" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Do not take additional hosts into maintenance mode while objects are degraded</li>
-<li>Do not delete VMs or disks without VMware support guidance</li>
-</ul>
-<h2 id="engage-vmware-support">Engage VMware Support<a class="headerlink" href="#engage-vmware-support" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Collect a vSAN support bundle if objects remain degraded after the expected recovery period</li>
-<li>Open a VMware support case and provide the bundle, timeline, and Skyline Health screenshots</li>
-</ul>
-<h2 id="validate-object-compliance-after-recovery">Validate Object Compliance After Recovery<a class="headerlink" href="#validate-object-compliance-after-recovery" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Return to Virtual Objects view and confirm all objects are Healthy</li>
-<li>Run Skyline Health and confirm no remaining failures</li>
-</ul>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The list is empty, or every entry has an owner and an end date</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No VM needs consolidation</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Free space went up</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The next backup of these VMs works</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../backup-failure/">VMware Backup Failure Runbook</a></li>
-<li><a href="../certificate-renewal-planning/">VMware Certificate Renewal Runbook</a></li>
-<li><a href="../certificate-rotation/">vCenter Certificate Rotation Runbook</a></li>
-<li><a href="../">Virtualization Runbooks</a></li>
+<li><a href="../vm-snapshot/">VM Snapshot Runbook</a></li>
+<li><a href="../../../topics/scenarios/datastore-full-capacity-alarm/">Scenario: datastore full</a></li>
+<li><a href="../">Runbooks</a></li>
 </ul>
 
 
@@ -8195,7 +8261,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:56:58 UTC"><span class="timeago" datetime="2026-12-28T03:56:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:56:58 UTC">2026-12-28</span>
   </span>
 
     
@@ -8243,7 +8309,7 @@
 
     
     <a href="../storage-path-validation/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Virtualization Storage Path Validation</span>
+      <span class="kb-topnav__title">Storage Path Validation Runbook</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8262,7 +8328,7 @@
     </a>
 
     
-    <a href="../storage-path-validation/" class="kb-mobile-nav__btn" title="Next: Virtualization Storage Path Validation">
+    <a href="../storage-path-validation/" class="kb-mobile-nav__btn" title="Next: Storage Path Validation Runbook">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8307,13 +8373,13 @@
         
         
           
-          <a href="../storage-path-validation/" class="md-footer__link md-footer__link--next" aria-label="Next: Virtualization Storage Path Validation">
+          <a href="../storage-path-validation/" class="md-footer__link md-footer__link--next" aria-label="Next: Storage Path Validation Runbook">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Virtualization Storage Path Validation
+                Storage Path Validation Runbook
               </div>
             </div>
             <div class="md-footer__button md-icon">

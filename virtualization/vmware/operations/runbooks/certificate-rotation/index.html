@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to rotate vCenter certificates, with the risk, approval and service interruption to plan for.">
+        <meta name="description" content="How to renew vCenter and ESXi certificates, which certificate-manager option to use, and how to check the result.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Certificate Rotation Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/certificate-rotation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to rotate vCenter certificates, with the risk, approval and service interruption to plan for.", "dateModified": "2026-12-28", "datePublished": "2026-06-11"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Certificate Rotation Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/certificate-rotation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to renew vCenter and ESXi certificates, which certificate-manager option to use, and how to check the result.", "dateModified": "2026-12-28", "datePublished": "2026-06-11"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter Certificate Rotation Runbook - Chris KB" />
-<meta property="og:description" content="How to rotate vCenter certificates, with the risk, approval and service interruption to plan for." />
+<meta property="og:description" content="How to renew vCenter and ESXi certificates, which certificate-manager option to use, and how to check the result." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/certificate-rotation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/certificate-rotation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter Certificate Rotation Runbook - Chris KB" />
-<meta property="twitter:description" content="How to rotate vCenter certificates, with the risk, approval and service interruption to plan for." />
+<meta property="twitter:description" content="How to renew vCenter and ESXi certificates, which certificate-manager option to use, and how to check the result." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/certificate-rotation.png" />
 </head>
   
@@ -1243,6 +1243,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1341,7 +1345,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Certificate Renewal Runbook
+    VMware Certificate Renewal Planning
   
 
     
@@ -1433,22 +1437,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-this-routine" class="md-nav__link">
+  <a href="#step-1-check-the-dates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run This Routine
+        Step 1: Check the dates
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Run This Routine">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-2-renew" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Renew
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 2: Renew">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pre-rotation-checks" class="md-nav__link">
+  <a href="#vcenter-certificate-signed-by-vmca" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-rotation checks
+        vCenter certificate signed by VMCA
       
     </span>
   </a>
@@ -1456,10 +1471,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#option-a-renew-vmca-signed-machine-ssl-most-common" class="md-nav__link">
+  <a href="#vcenter-certificate-from-your-own-ca" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option A — Renew VMCA-signed Machine SSL (most common)
+        vCenter certificate from your own CA
       
     </span>
   </a>
@@ -1467,10 +1482,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#option-b-renew-vmca-root-and-all-dependent-certificates" class="md-nav__link">
+  <a href="#command-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option B — Renew VMCA root and all dependent certificates
+        Command line
       
     </span>
   </a>
@@ -1478,10 +1493,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#option-c-replace-machine-ssl-with-a-custom-ca-certificate" class="md-nav__link">
+  <a href="#login-sts-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option C — Replace Machine SSL with a custom CA certificate
+        Login (STS) certificate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esxi-host-certificate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESXi host certificate
       
     </span>
   </a>
@@ -1494,10 +1520,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-rotation-verification" class="md-nav__link">
+  <a href="#step-3-verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-rotation verification
+        Step 3: Verify
       
     </span>
   </a>
@@ -1505,10 +1531,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
+  <a href="#if-something-goes-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
+        If something goes wrong
       
     </span>
   </a>
@@ -1520,17 +1546,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify
       
     </span>
   </a>
@@ -1588,7 +1603,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Evidence Collection
+    Evidence Collection Runbook
   
 
     
@@ -1610,6 +1625,34 @@
   
     <li class="md-nav__item">
       <a href="../host-evacuation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host Evacuation Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../host-failure/" class="md-nav__link">
         
   
   
@@ -1700,7 +1743,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Network Validation
+    Network Validation Runbook
   
 
     
@@ -1756,7 +1799,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Degraded Object Runbook
+    VM Snapshot Cleanup Runbook
   
 
     
@@ -1784,7 +1827,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Storage Path Validation
+    Storage Path Validation Runbook
   
 
     
@@ -1925,6 +1968,34 @@
     
   
     vSAN Capacity Review Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vsan-degraded-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vSAN Degraded Objects Runbook
   
 
     
@@ -8111,7 +8182,7 @@
     
     <a href="../certificate-renewal-planning/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Certificate Renewal Runbook</span>
+      <span class="kb-topnav__title">VMware Certificate Renewal Planning</span>
     </a>
     
 
@@ -8156,182 +8227,153 @@
 
 <h1 id="vcenter-certificate-rotation-runbook">vCenter Certificate Rotation Runbook<a class="headerlink" href="#vcenter-certificate-rotation-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Risk</td>
-<td>High — certificate replacement causes brief service interruption; all agents must re-register</td>
-</tr>
-<tr>
-<td>Approval</td>
-<td>Change ticket required; schedule during a maintenance window</td>
-</tr>
-<tr>
-<td>Estimated time</td>
-<td>1–3 hours for full VMCA-signed rotation; 2–4 hours for custom CA</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>All vSphere agents and vCenter services restart; 5–10 minute service interruption per node</td>
-</tr>
-</tbody>
-</table>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Renew vCenter and host certificates. vCenter services restart, so users are logged out. VMs keep running.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="vCenter Certificate Rotation Runbook diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-a9128962-9a89-30e2-9fdb-2809070d2f68.svg" /></p>
+<p><img alt="vCenter Certificate Rotation Runbook diagram: What do you need to renew?, vCenter certificate signed by VMCA, vCenter certificate from your own CA, VMCA root" src="kroki-generated-bc026c62-6212-3591-b4f7-85b7e13e3bf7.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Plan first:</strong> <a href="../certificate-renewal-planning/">Certificate Renewal Planning</a></li>
+<li><strong>Backup:</strong> a new, checked <a href="../vcenter-backup/">vCenter backup</a></li>
+<li><strong>Access:</strong> <code>administrator@vsphere.local</code> and the vCenter <code>root</code> password</li>
+<li><strong>Timing:</strong> an approved change window</li>
+<li><strong>Host name:</strong> it must match the certificate. If it doesn't, vCenter can become unstable</li>
 </ul>
-<hr />
-<div class="admonition warning">
-<p class="admonition-title">Service interruption</p>
-<p>Certificate rotation restarts vCenter SSO and platform services. All vSphere Client sessions will disconnect. Allow 15–30 minutes and schedule a maintenance window.</p>
-</div>
-<h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<h3 id="pre-rotation-checks">Pre-rotation checks<a class="headerlink" href="#pre-rotation-checks" title="Permanent link">&para;</a></h3>
+<h2 id="step-1-check-the-dates">Step 1: Check the dates<a class="headerlink" href="#step-1-check-the-dates" title="Permanent link">&para;</a></h2>
+<p>In the vSphere Client: <strong>Administration → Certificates → Certificate Management</strong>.</p>
+<p>If you can't log in, connect to vCenter with SSH as <code>root</code> (<a href="https://knowledge.broadcom.com/external/article/343041">KB 343041</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">for</span><span class="w"> </span>store<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>store<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>TRUSTED_ROOT_CRLS<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"[*] Store: </span><span class="nv">$store</span><span class="s2">"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span><span class="s2">"</span><span class="nv">$store</span><span class="s2">"</span><span class="w"> </span>--text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-e<span class="w"> </span>Alias<span class="w"> </span>-e<span class="w"> </span><span class="s1">'Not After'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">done</span>
+</code></pre></div>
+<p>This doesn't show the STS certificate. Broadcom's free <a href="https://knowledge.broadcom.com/external/article/385107">vCert tool</a> checks all of them, and can also replace them.</p>
+<p>Also check that the services run: <a href="../vcenter-outage/#step-3-are-the-services-running">how</a>.</p>
+<h2 id="step-2-renew">Step 2: Renew<a class="headerlink" href="#step-2-renew" title="Permanent link">&para;</a></h2>
+<h3 id="vcenter-certificate-signed-by-vmca">vCenter certificate signed by VMCA<a class="headerlink" href="#vcenter-certificate-signed-by-vmca" title="Permanent link">&para;</a></h3>
 <ol>
-<li>
-<p><strong>Take a VCSA backup</strong> — run the <a href="../vcenter-backup/">vCenter File-Based Backup Runbook</a> before any certificate change.</p>
-</li>
-<li>
-<p><strong>Check current certificate expiry</strong>:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to VCSA as root</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">for</span><span class="w"> </span>cert<span class="w"> </span><span class="k">in</span><span class="w"> </span>/etc/vmware-vpx/ssl/rui.crt<span class="w"> </span>/etc/vmware/vmca/cacert.pem<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="nv">$cert</span><span class="s2"> ==="</span><span class="p">;</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span><span class="nv">$cert</span><span class="w"> </span>-noout<span class="w"> </span>-dates<span class="p">;</span><span class="w"> </span><span class="k">done</span>
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>Check vCenter services are healthy</strong> — all services must be Running before rotation:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>running
-</code></pre></div>
-   No output = all services running. Address any stopped services before continuing.</p>
-</li>
-<li>
-<p><strong>Check replication partners</strong> — if PSC replication is in use, confirm all nodes are in sync.</p>
-</li>
+<li>Open <strong>Certificate Management → Machine SSL</strong>.</li>
+<li>Select the certificate, then <strong>Renew</strong>.</li>
+<li>Enter the number of days, confirm that you have a backup, and select <strong>Renew</strong>.</li>
+<li>Refresh the browser.</li>
 </ol>
-<hr />
-<h3 id="option-a-renew-vmca-signed-machine-ssl-most-common">Option A — Renew VMCA-signed Machine SSL (most common)<a class="headerlink" href="#option-a-renew-vmca-signed-machine-ssl-most-common" title="Permanent link">&para;</a></h3>
-<p>Used when: Machine SSL cert is expiring; VMCA root is still valid.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the VCSA via SSH:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-</code></pre></div>
-<p>Choose option <strong>3</strong> (Replace Machine SSL certificate with VMCA Certificate):
-- Confirm environment details when prompted
-- The tool replaces the Machine SSL cert, restarts <code>nginx</code> and <code>vsphere-client</code>
-- vCenter will be briefly unreachable (~2–5 min)</p>
-<p>Verify:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div></p>
-<hr />
-<h3 id="option-b-renew-vmca-root-and-all-dependent-certificates">Option B — Renew VMCA root and all dependent certificates<a class="headerlink" href="#option-b-renew-vmca-root-and-all-dependent-certificates" title="Permanent link">&para;</a></h3>
-<p>Used when: VMCA root itself is expiring or needs to be replaced.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-</code></pre></div>
-<p>Choose option <strong>8</strong> (Reset all certificates) — this:
-1. Generates a new VMCA root
-2. Re-issues all Machine SSL and Solution User certs
-3. Restarts all vCenter services
-4. All ESXi hosts re-register with the new certs (may take 5–15 min per host)</p>
-<p><strong>Expected downtime:</strong> ~10–20 minutes for vCenter services to restart.</p>
-<hr />
-<h3 id="option-c-replace-machine-ssl-with-a-custom-ca-certificate">Option C — Replace Machine SSL with a custom CA certificate<a class="headerlink" href="#option-c-replace-machine-ssl-with-a-custom-ca-certificate" title="Permanent link">&para;</a></h3>
-<p>Used when: corporate policy requires certs from an internal CA (not VMCA).</p>
+<h3 id="vcenter-certificate-from-your-own-ca">vCenter certificate from your own CA<a class="headerlink" href="#vcenter-certificate-from-your-own-ca" title="Permanent link">&para;</a></h3>
 <ol>
-<li>
-<p><strong>Generate a CSR on the VCSA</strong>:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Option 1: Generate CSR</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Fill in: FQDN, IP SANs, org details</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Output: /tmp/ssl/machine_ssl.csr</span>
-</code></pre></div></p>
+<li>In <strong>Machine SSL</strong>, select <strong>Generate Certificate Signing Request (CSR)</strong>.</li>
+<li>Send the request to your CA. The certificate needs:<ul>
+<li>the vCenter host name in <em>SubjectAltName</em></li>
+<li>a key of 2048 to 8192 bits</li>
+<li>PEM format, x509 version 3</li>
+<li>the key usages <em>Digital Signature</em> and <em>Key Encipherment</em></li>
+</ul>
 </li>
-<li>
-<p><strong>Submit the CSR to your internal CA</strong> and obtain the signed cert + CA chain.</p>
-</li>
-<li>
-<p><strong>Import the signed cert</strong>:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Option 1: Replace Machine SSL cert → Import certificate</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Provide: signed cert file, private key file, CA chain file</span>
-</code></pre></div></p>
-</li>
+<li>Get the signed certificate <strong>and</strong> the CA chain.</li>
+<li>Import both in the same place.</li>
 </ol>
-<hr />
-<h2 id="post-rotation-verification">Post-rotation verification<a class="headerlink" href="#post-rotation-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># 1. Confirm Machine SSL cert is new</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># 2. Confirm all services are running</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>running
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># 3. Log into vCenter Web Client — confirm login works without cert warning</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># If browser shows a cert warning: import the new VMCA root into trusted CAs in browser/OS</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># 4. Check ESXi host connection state</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>esxcli<span class="w"> </span>system<span class="w"> </span>certificate<span class="w"> </span>list<span class="w">  </span><span class="c1"># run on each host</span>
+<h3 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h3>
+<p>Use this when the vSphere Client doesn't work:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/usr/lib/vmware-vmca/bin/certificate-manager
 </code></pre></div>
-<hr />
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Fix</th>
+<th>Option</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Certificate manager exits with error "Certificate mismatch"</td>
-<td>Private key does not match the certificate</td>
-<td>Re-generate CSR and re-issue the cert; never reuse a private key from a different CSR</td>
+<td>1</td>
+<td>Machine SSL from your own CA. First choice: create the request. Second choice: import</td>
 </tr>
 <tr>
-<td>vCenter UI unreachable after cert rotation</td>
-<td>Service failed to restart</td>
-<td>SSH to VCSA: <code>service-control --start --all</code>; check <code>/var/log/vmware/vmca/vmcad.log</code></td>
+<td>2</td>
+<td>Makes VMCA use a signing certificate from your CA</td>
 </tr>
 <tr>
-<td>ESXi hosts show "Disconnected" after VMCA root rotation</td>
-<td>Hosts have stale VMCA trust</td>
-<td>Wait 15 min for auto-reconciliation; if persistent: reconnect host from vCenter → right-click → Reconnect</td>
+<td><strong>3</strong></td>
+<td>Machine SSL, signed by VMCA</td>
 </tr>
 <tr>
-<td>SSO login fails after STS cert rotation</td>
-<td>Browser cached SSO token is invalid</td>
-<td>Clear browser cookies and session; re-login</td>
+<td><strong>4</strong></td>
+<td><strong>New VMCA root, and replaces all certificates</strong></td>
 </tr>
 <tr>
-<td><code>certificate-manager</code> prompts for SSO admin password repeatedly</td>
-<td>Wrong password format</td>
-<td>Use full UPN: <code>administrator@vsphere.local</code></td>
+<td>5 / 6</td>
+<td>Solution users: from your CA / from VMCA</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Undoes the last action. Only one step back</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Resets <strong>all</strong> certificates. <strong>Overwrites your own CA certificates</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>The tool stops and starts the services itself.</p>
+<div class="admonition danger">
+<p class="admonition-title">Options 4 and 8 change everything</p>
+<p>After option 4 or 8, each connected product must trust the new root. With Enhanced Linked Mode, the other vCenters must restart too. Use option 8 only when support tells you to, or when several certificates have expired.</p>
+</div>
+<h3 id="login-sts-certificate">Login (STS) certificate<a class="headerlink" href="#login-sts-certificate" title="Permanent link">&para;</a></h3>
+<p>From vSphere 8.0, vCenter renews it itself if VMCA created it. For others, open the <strong>STS Signing</strong> tab and select <strong>Refresh with vCenter Certificate</strong>. <strong>Force Refresh</strong> means that you must restart every linked vCenter.</p>
+<p>If it has already expired and nobody can log in, use vCert (<a href="https://knowledge.broadcom.com/external/article/318968">KB 318968</a>).</p>
+<h3 id="esxi-host-certificate">ESXi host certificate<a class="headerlink" href="#esxi-host-certificate" title="Permanent link">&para;</a></h3>
+<p>The host must be connected, and <strong>not</strong> in maintenance mode. Time and DNS must be right.</p>
+<ol>
+<li>Select the host, then <strong>Configure → System → Certificate</strong>.</li>
+<li>Select <strong>Manage with VMCA → Renew</strong>.</li>
+</ol>
+<p>After a new VMCA root, use <strong>Refresh CA Certificates</strong> in the same menu. If you use your own CA for hosts, import the new certificate instead.</p>
+<p>Source: "vSphere Certificate Management" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>.</p>
+<h2 id="step-3-verify">Step 3: Verify<a class="headerlink" href="#step-3-verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The dates are new, and the issuer is the one that you expect</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can log in, and all hosts are <strong>Connected</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The connected products work: <a href="../certificate-renewal-planning/#step-5-renew-then-test">test list</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The certificate alarm is gone</li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong<a class="headerlink" href="#if-something-goes-wrong" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Services don't start</td>
+<td>Note the first service that fails, then see <a href="../vcenter-outage/">vCenter Outage</a></td>
+</tr>
+<tr>
+<td>The new certificate is wrong</td>
+<td><code>certificate-manager</code> option 7, before you do anything else with the tool</td>
+</tr>
+<tr>
+<td>A host is disconnected</td>
+<td>Right-click it, then <strong>Connection → Connect</strong>. Enter the host's password if asked</td>
+</tr>
+<tr>
+<td>Another product can't connect</td>
+<td>Make it trust the new certificate in that product</td>
+</tr>
+<tr>
+<td>The alarm stays</td>
+<td>An old, expired certificate may still be in a store. Remove it only with the Broadcom article for that store</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../internals/certificate-chain/">Certificate Chain — Internals</a></li>
-<li><a href="../../../topics/scenarios/certificate-expiry-rotation/">Scenarios — Certificate Expiry and Rotation</a></li>
-<li><a href="../../../products/vcenter/security/">vCenter — Security</a></li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li><a href="../../../internals/certificate-chain/">Certificate chain</a></li>
+<li><a href="../../../products/vcenter/security/">vCenter security</a></li>
+<li><a href="../">Runbooks</a></li>
 </ul>
 
 
@@ -8355,7 +8397,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:00:10 UTC"><span class="timeago" datetime="2026-12-28T03:00:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:00:10 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:56:58 UTC"><span class="timeago" datetime="2026-12-28T03:56:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:56:58 UTC">2026-12-28</span>
   </span>
 
     
@@ -8392,7 +8434,7 @@
     
     <a href="../certificate-renewal-planning/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">VMware Certificate Renewal Runbook</span>
+      <span class="kb-topnav__title">VMware Certificate Renewal Planning</span>
     </a>
     
 
@@ -8412,7 +8454,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../certificate-renewal-planning/" class="kb-mobile-nav__btn" title="Previous: VMware Certificate Renewal Runbook">
+    <a href="../certificate-renewal-planning/" class="kb-mobile-nav__btn" title="Previous: VMware Certificate Renewal Planning">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8450,7 +8492,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../certificate-renewal-planning/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Certificate Renewal Runbook">
+          <a href="../certificate-renewal-planning/" class="md-footer__link md-footer__link--prev" aria-label="Previous: VMware Certificate Renewal Planning">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8460,7 +8502,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                VMware Certificate Renewal Runbook
+                VMware Certificate Renewal Planning
               </div>
             </div>
           </a>

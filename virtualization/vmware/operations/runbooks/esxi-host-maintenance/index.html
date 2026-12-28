@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to put an ESXi host into maintenance mode, with the risk, approval and impact to plan for.">
+        <meta name="description" content="How to put an ESXi host into maintenance mode safely, including the vSAN options, and bring it back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Maintenance Mode Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/esxi-host-maintenance/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to put an ESXi host into maintenance mode, with the risk, approval and impact to plan for.", "dateModified": "2026-12-28", "datePublished": "2026-06-11"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Maintenance Mode Runbook", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/esxi-host-maintenance/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to put an ESXi host into maintenance mode safely, including the vSAN options, and bring it back.", "dateModified": "2026-12-28", "datePublished": "2026-06-11"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi Host Maintenance Mode Runbook - Chris KB" />
-<meta property="og:description" content="How to put an ESXi host into maintenance mode, with the risk, approval and impact to plan for." />
+<meta property="og:description" content="How to put an ESXi host into maintenance mode safely, including the vSAN options, and bring it back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/esxi-host-maintenance.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/runbooks/esxi-host-maintenance/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi Host Maintenance Mode Runbook - Chris KB" />
-<meta property="twitter:description" content="How to put an ESXi host into maintenance mode, with the risk, approval and impact to plan for." />
+<meta property="twitter:description" content="How to put an ESXi host into maintenance mode safely, including the vSAN options, and bring it back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/runbooks/esxi-host-maintenance.png" />
 </head>
   
@@ -1243,6 +1243,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1341,7 +1345,7 @@
   <span class="md-ellipsis">
     
   
-    VMware Certificate Renewal Runbook
+    VMware Certificate Renewal Planning
   
 
     
@@ -1461,10 +1465,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-this-routine" class="md-nav__link">
+  <a href="#step-1-check-the-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run This Routine
+        Step 1: Check the cluster
       
     </span>
   </a>
@@ -1472,10 +1476,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vlcm-remediation-path" class="md-nav__link">
+  <a href="#step-2-vsan-only-choose-what-happens-to-the-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vLCM Remediation Path
+        Step 2: vSAN only: choose what happens to the data
       
     </span>
   </a>
@@ -1483,10 +1487,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
+  <a href="#step-3-enter-maintenance-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
+        Step 3: Enter maintenance mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-4-do-the-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Do the work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-5-bring-the-host-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Bring the host back
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-its-stuck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If it's stuck
       
     </span>
   </a>
@@ -1538,7 +1575,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Evidence Collection
+    Evidence Collection Runbook
   
 
     
@@ -1560,6 +1597,34 @@
   
     <li class="md-nav__item">
       <a href="../host-evacuation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host Evacuation Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../host-failure/" class="md-nav__link">
         
   
   
@@ -1650,7 +1715,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Network Validation
+    Network Validation Runbook
   
 
     
@@ -1706,7 +1771,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Degraded Object Runbook
+    VM Snapshot Cleanup Runbook
   
 
     
@@ -1734,7 +1799,7 @@
   <span class="md-ellipsis">
     
   
-    Virtualization Storage Path Validation
+    Storage Path Validation Runbook
   
 
     
@@ -1875,6 +1940,34 @@
     
   
     vSAN Capacity Review Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vsan-degraded-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vSAN Degraded Objects Runbook
   
 
     
@@ -8072,7 +8165,7 @@
 
     
     <a href="../evidence-collection/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Virtualization Evidence Collection</span>
+      <span class="kb-topnav__title">Evidence Collection Runbook</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8120,160 +8213,118 @@
 
 <h1 id="esxi-host-maintenance-mode-runbook">ESXi Host Maintenance Mode Runbook<a class="headerlink" href="#esxi-host-maintenance-mode-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Risk</td>
-<td>Medium — VMs migrated off host; cluster capacity temporarily reduced</td>
-</tr>
-<tr>
-<td>Approval</td>
-<td>Change ticket required for production hosts</td>
-</tr>
-<tr>
-<td>Estimated time</td>
-<td>15–60 minutes (DRS drain depends on VM count)</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>Host-local VMs migrate; no service interruption when DRS is enabled</td>
-</tr>
-</tbody>
-</table>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Take one host out of use for patches or repairs, without stopping VMs.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="ESXi Host Maintenance Mode Runbook diagram: Responder, Runbooks System, Dependent System" src="kroki-generated-41fe36f9-e675-3d53-85ed-061b081ec2e8.svg" /></p>
+<p>Maintenance mode <strong>doesn't reboot</strong> the host. It only moves work away and stops new VMs from starting there.</p>
+<p><img alt="ESXi Host Maintenance Mode Runbook diagram: Cluster healthy? Enough free capacity?, Stop. Fix it first, vSAN: run the Data Migration Pre-check" src="kroki-generated-521e521a-be52-3162-9977-1ab7357884c6.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Approval:</strong> a change ticket and an approved window</li>
+<li><strong>Access:</strong> a vCenter account that can manage hosts, plus the server's remote console (iDRAC, iLO)</li>
+<li><strong>One host at a time,</strong> unless your design allows more</li>
+<li><strong>Never start</strong> while vSAN objects are resyncing or a host is already down</li>
 </ul>
-<hr />
-<div class="admonition warning">
-<p class="admonition-title">Host enters maintenance mode — VMs evacuate and the host reboots</p>
-<p>Placing a host in maintenance mode triggers DRS to vMotion all VMs to other cluster members. Verify the cluster has sufficient CPU and memory headroom to absorb the workload before proceeding. If HA admission control is tight, maintenance mode will be blocked until you increase headroom or temporarily adjust the HA policy.</p>
-</div>
-<h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li>
-<p><strong>Check cluster capacity</strong> — confirm the remaining hosts can absorb the host's workload:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">CpuUsageMhz</span><span class="p">,</span> <span class="n">MemoryUsageMB</span><span class="p">,</span> <span class="n">ConnectionState</span>
-</code></pre></div>
-   Rule of thumb: cluster CPU and RAM usage must be below 70% before removing a host.</p>
-</li>
-<li>
-<p><strong>Check HA admission control</strong> — in vCenter: Cluster → Configure → vSphere Availability → Admission Control. Confirm the policy will still be satisfied with N-1 hosts.</p>
-</li>
-<li>
-<p><strong>Check vSAN health</strong> (if vSAN cluster):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-</code></pre></div>
-   All health checks must be green before entering maintenance mode.</p>
-</li>
-<li>
-<p><strong>Check for VMs with DRS override set to Manual or Disabled</strong> — these will not auto-migrate:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">DrsAutomationLevel</span> <span class="o">-ne</span> <span class="s2">"FullyAutomated"</span> <span class="p">}</span>
-</code></pre></div>
-   Manually vMotion any VMs that DRS will not migrate.</p>
-</li>
-<li>
-<p><strong>Enter maintenance mode</strong> — via vCenter UI: right-click host → Enter Maintenance Mode → select "Move powered-on virtual machines to other hosts in the cluster" → OK.</p>
-</li>
-</ol>
-<p>Or via PowerCLI:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-VMHost</span> <span class="s2">"esxi-01.example.local"</span> <span class="p">|</span> <span class="nb">Set-VMHost</span> <span class="n">-State</span> <span class="n">Maintenance</span>
-</code></pre></div></p>
-<ol>
-<li>
-<p><strong>Monitor DRS migration</strong> — vCenter Events tab or:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-VMHost</span> <span class="s2">"esxi-01.example.local"</span> <span class="p">|</span> <span class="nb">Get-VM</span>
-</code></pre></div>
-   Wait until no VMs remain on the host. Duration depends on VM count and network bandwidth.</p>
-</li>
-<li>
-<p><strong>Confirm maintenance mode state</strong>:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-VMHost</span> <span class="s2">"esxi-01.example.local"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">PowerState</span>
-</code></pre></div>
-   Expected: <code>ConnectionState = Connected</code>, <code>PowerState = PoweredOn</code>, state = Maintenance.</p>
-</li>
-<li>
-<p><strong>Perform host work</strong> — apply patch, replace hardware, update firmware, etc.</p>
-</li>
-<li>
-<p><strong>Exit maintenance mode</strong> — via vCenter UI: right-click host → Exit Maintenance Mode.</p>
-</li>
-</ol>
-<p>Or via PowerCLI:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Get-VMHost</span> <span class="s2">"esxi-01.example.local"</span> <span class="p">|</span> <span class="nb">Set-VMHost</span> <span class="n">-State</span> <span class="n">Connected</span>
-</code></pre></div></p>
-<ol>
-<li><strong>Verify host rejoins cluster</strong> — confirm host shows Connected and DRS re-balances VMs within a few minutes.</li>
-</ol>
-<hr />
-<h2 id="vlcm-remediation-path">vLCM Remediation Path<a class="headerlink" href="#vlcm-remediation-path" title="Permanent link">&para;</a></h2>
-<p>When using vLCM (Lifecycle Manager) to patch a host, the remediation workflow handles maintenance mode automatically:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Cluster → Updates → Hosts → check host compliance
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  Non-compliant hosts → Remediate
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  vLCM enters maintenance mode → applies patch → exits maintenance mode
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  Each host remediated sequentially by default (parallel optional)
-</code></pre></div>
-<p>Monitor progress: Cluster → Monitor → Tasks.</p>
-<hr />
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<h2 id="step-1-check-the-cluster">Step 1: Check the cluster<a class="headerlink" href="#step-1-check-the-cluster" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are <strong>Connected</strong>, with no red alarms</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The other hosts have enough CPU and memory for these VMs</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Cluster → Configure → vSphere Availability</strong>: HA can still handle a host failure with one host less</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Cluster → Configure → VM Overrides</strong>: VMs listed here may not move by themselves</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vMotion works. Move one VM by hand to test it</li>
+</ul>
+<p>HA can stop the evacuation: DRS doesn't move VMs away if this would break the HA failover level. <strong>Don't weaken HA to get past this.</strong> Add capacity, or shut down VMs with their owners' approval.</p>
+<h2 id="step-2-vsan-only-choose-what-happens-to-the-data">Step 2: vSAN only: choose what happens to the data<a class="headerlink" href="#step-2-vsan-only-choose-what-happens-to-the-data" title="Permanent link">&para;</a></h2>
+<p>First run <strong>Cluster → Monitor → vSAN → Data Migration Pre-check</strong> for this host. Also check that <strong>Resyncing Objects</strong> is empty.</p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Fix</th>
+<th>Option</th>
+<th>Use it for</th>
+<th>Risk</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host stuck entering maintenance</td>
-<td>VM cannot be migrated (anti-affinity rule, no datastore space at destination)</td>
-<td>Check DRS migration recommendations; override manually</td>
+<td><strong>Ensure accessibility</strong> (default)</td>
+<td>Short work, such as a patch and reboot</td>
+<td>Some data has fewer copies. <strong>If another host or disk fails now, you can lose data</strong></td>
 </tr>
 <tr>
-<td>vSAN health goes degraded</td>
-<td>Object rebuilding paused during maintenance</td>
-<td>Use vSAN "No data migration" mode only for very brief hardware tasks with no risk; ensure full evacuation for longer work</td>
+<td><strong>Full data migration</strong></td>
+<td>Long work, or removing the host</td>
+<td>Slow, and needs free capacity and enough hosts</td>
 </tr>
 <tr>
-<td>HA admission control prevents maintenance</td>
-<td>Cluster would violate HA policy</td>
-<td>Temporarily adjust admission control policy (record original values) or migrate some VMs to another cluster</td>
-</tr>
-<tr>
-<td>PowerCLI Set-VMHost hangs</td>
-<td>DRS not completing evacuation</td>
-<td>Verify no VM is stuck in vMotion; check DRS history for migration failures</td>
+<td><strong>No data migration</strong></td>
+<td>Rarely</td>
+<td>VMs can become <strong>inaccessible</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>A cluster with three hosts can only use <em>Ensure accessibility</em> (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf">vSAN 8.0 manual</a>).</p>
+<h2 id="step-3-enter-maintenance-mode">Step 3: Enter maintenance mode<a class="headerlink" href="#step-3-enter-maintenance-mode" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Right-click the host, then <strong>Maintenance Mode → Enter Maintenance Mode</strong>.</li>
+<li>On vSAN, choose the option from step 2.</li>
+<li>If DRS isn't fully automated, open <strong>Cluster → Monitor → DRS → Recommendations</strong> and apply them.</li>
+<li>Wait. The host shows <em>Entering Maintenance Mode</em> until every running VM has moved or is off.</li>
+</ol>
+<p>With PowerCLI, always name the vSAN option (<a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/set-vmhost">Set-VMHost reference</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$h</span> <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s1">'&lt;host-fqdn&gt;'</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Set-VMHost</span> <span class="n">-VMHost</span> <span class="nv">$h</span> <span class="n">-State</span> <span class="n">Maintenance</span> <span class="n">-VsanDataMigrationMode</span> <span class="n">EnsureAccessibility</span> <span class="n">-WhatIf</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Check the host name in the output. Then run it again without -WhatIf</span>
+</code></pre></div>
+<p>Without vSAN, leave <code>-VsanDataMigrationMode</code> out. The other values are <code>Full</code> and <code>NoDataMigration</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s1">'&lt;host-fqdn&gt;'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s1">'&lt;host-fqdn&gt;'</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">PowerState</span> <span class="o">-eq</span> <span class="s1">'PoweredOn'</span>
+</code></pre></div>
+<p>The state must be <code>Maintenance</code>, and the second command must show nothing.</p>
+<h2 id="step-4-do-the-work">Step 4: Do the work<a class="headerlink" href="#step-4-do-the-work" title="Permanent link">&para;</a></h2>
+<p>For patches, let vSphere Lifecycle Manager do steps 3 to 5: <strong>Cluster → Updates → Remediate</strong>. Run its pre-check first.</p>
+<h2 id="step-5-bring-the-host-back">Step 5: Bring the host back<a class="headerlink" href="#step-5-bring-the-host-back" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Right-click the host, then <strong>Maintenance Mode → Exit Maintenance Mode</strong>.</li>
+<li>On vSAN, wait until <strong>Resyncing Objects</strong> is empty and Skyline Health is good.</li>
+<li>Only then start with the next host.</li>
+</ol>
+<h2 id="if-its-stuck">If it's stuck<a class="headerlink" href="#if-its-stuck" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A VM doesn't move</td>
+<td>Read the error in <strong>Tasks</strong>. Common causes: a connected ISO or USB device, a rule, local storage, a different CPU type</td>
+</tr>
+<tr>
+<td>DRS moves nothing</td>
+<td>Check that DRS is on, the VM overrides, and HA capacity</td>
+</tr>
+<tr>
+<td>vSAN data move is slow or fails</td>
+<td>Check the pre-check result and free space. Cancel with <strong>Exit Maintenance Mode</strong> if needed</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="../host-evacuation/">Host Evacuation</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host is <strong>Connected</strong>, with the right version and no new alarms</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VMs run on it again</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Storage paths and network links are up</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN has no resync and no unhealthy objects</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../backup-failure/">VMware Backup Failure Runbook</a></li>
-<li><a href="../certificate-renewal-planning/">VMware Certificate Renewal Runbook</a></li>
-<li><a href="../certificate-rotation/">vCenter Certificate Rotation Runbook</a></li>
-<li><a href="../">Virtualization Runbooks</a></li>
+<li><a href="../host-evacuation/">Host Evacuation</a></li>
+<li><a href="../maintenance-window/">Maintenance Window</a></li>
+<li><a href="../../../products/esxi/operations/procedures/">ESXi procedures</a></li>
+<li><a href="../../../topics/scenarios/host-maintenance-patching/">Scenario: host maintenance and patching</a></li>
 </ul>
 
 
@@ -8297,7 +8348,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:00:10 UTC"><span class="timeago" datetime="2026-12-28T03:00:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:00:10 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:56:58 UTC"><span class="timeago" datetime="2026-12-28T03:56:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:56:58 UTC">2026-12-28</span>
   </span>
 
     
@@ -8345,7 +8396,7 @@
 
     
     <a href="../evidence-collection/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Virtualization Evidence Collection</span>
+      <span class="kb-topnav__title">Evidence Collection Runbook</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8364,7 +8415,7 @@
     </a>
 
     
-    <a href="../evidence-collection/" class="kb-mobile-nav__btn" title="Next: Virtualization Evidence Collection">
+    <a href="../evidence-collection/" class="kb-mobile-nav__btn" title="Next: Evidence Collection Runbook">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8409,13 +8460,13 @@
         
         
           
-          <a href="../evidence-collection/" class="md-footer__link md-footer__link--next" aria-label="Next: Virtualization Evidence Collection">
+          <a href="../evidence-collection/" class="md-footer__link md-footer__link--next" aria-label="Next: Evidence Collection Runbook">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Virtualization Evidence Collection
+                Evidence Collection Runbook
               </div>
             </div>
             <div class="md-footer__button md-icon">
