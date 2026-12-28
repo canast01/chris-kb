@@ -327,7 +327,7 @@ Get-VMHost | Select-Object Name, CpuUsageMhz, CpuTotalMhz, MemoryUsageGB, Memory
   Format-Table -AutoSize
 
 # Check for balloon/swap activity across all VMs on host
-Get-VM | Get-Stat -Stat mem.balloon.average,mem.swapped.average -MaxSamples 1 |
+Get-VM | Get-Stat -Stat mem.vmmemctl.average,mem.swapped.average -MaxSamples 1 |
   Where-Object {$_.Value -gt 0} | Select-Object Entity, MetricId, Value
 ```
 

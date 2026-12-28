@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — VMware scenarios: vSAN and performance
+
+- Nine more [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, each with a diagram: five for vSAN, and four for slow VMs, vMotion and Storage vMotion.
+- **Corrected:** [Stretched cluster](virtualization/vmware/topics/scenarios/vsan-stretched-cluster-split-brain.md) had a "last resort" command that doesn't exist. The page now explains what vSAN does by itself, and why you must not force a site to run.
+- **Corrected:** in [vSAN disk failure](virtualization/vmware/topics/scenarios/vsan-disk-component-failure.md), a new table shows when you must remove the whole disk group.
+- **Corrected:** [vSAN encryption](virtualization/vmware/topics/scenarios/enable-vsan-encryption.md) used a wrong command for the check, and didn't say that early ESA versions can't switch encryption on later.
+- **Corrected:** [Storage vMotion](virtualization/vmware/topics/scenarios/storage-vmotion-datastore-migration.md) said that thin disks grow to full size when they move. They don't have to. It also had a script that removed the old datastore. The page now uses unmount and detach.
+- **Corrected:** [CPU and memory contention](virtualization/vmware/topics/scenarios/vm-cpu-memory-contention.md) had an option that doesn't exist for reserving memory, and wrong column names for swapping. Two other pages had similar mistakes.
+- Checked against the vSphere 8.0 and vSAN 8.0 manuals and Broadcom support articles. The steps weren't run on a real vSphere system.
+
 ### 2026-12-28 — VMware troubleshooting pages
 
 - The eight [VMware troubleshooting pages](virtualization/vmware/operations/troubleshooting/index.md) are rewritten in plain English. Each starts with a diagram that helps you find the cause.

@@ -3,213 +3,118 @@ tags:
   - scenarios
   - vmware
   - vsan
-  - vsphere-8
-description: "vSAN capacity reaches a warning or critical threshold — typically 75% or 80% full — triggering a Skyline Health alarm and blocking snapshot creation for..."
+description: "The vSAN datastore is almost full: how to read the thresholds, what is safe to free up, and how to add capacity."
 ---
 # vSAN Capacity Alarm
 
 <div class="kb-summary">
-vSAN capacity reaches a warning or critical threshold — typically 75% or 80% full —
-triggering a Skyline Health alarm and blocking snapshot creation for all VMs on the
-affected datastore. This scenario covers how to confirm the alarm, identify the largest
-capacity consumers, and recover headroom through snapshot cleanup, storage vMotion, or
-capacity additions.
+vSAN is running out of space. Stop the growth, free space safely, then add capacity.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
+
+vSAN needs free space for its own work. **Act before it is full:** a full vSAN is hard to repair, because even deleting and moving data needs space.
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_confirm_the_alarm_and_headroom: "1. Confirm the Alarm and Headroom" {shape: rectangle}
-2_break_down_capacity_usage: "2. Break Down Capacity Usage" {shape: rectangle}
-3_remove_snapshot_waste: "3. Remove Snapshot Waste" {shape: rectangle}
-4_move_or_reclaim_data: "4. Move or Reclaim Data" {shape: rectangle}
-5_prevent_recurrence: "5. Prevent Recurrence" {shape: rectangle}
+a: "Capacity alarm"
+b: "Any disk above 95%,\nor VMs paused?" {shape: diamond}
+c: "Incident. Stop backups\nand new VMs. Open a case"
+d: "What is growing?" {shape: diamond}
+s: "Snapshots:\nclean up one by one"
+v: "VMs nobody needs:\nask the owner, then remove"
+n: "Normal growth"
+e: "Move VMs away,\nor add capacity"
 
-products_involved -> 1_confirm_the_alarm_and_headroom: uses
-1_confirm_the_alarm_and_headroom -> 2_break_down_capacity_usage: uses
-2_break_down_capacity_usage -> 3_remove_snapshot_waste: uses
-3_remove_snapshot_waste -> 4_move_or_reclaim_data: uses
-4_move_or_reclaim_data -> 5_prevent_recurrence: uses
+a -> b
+b -> c: yes
+b -> d: no
+c -> e
+d -> s
+d -> v
+d -> n
+n -> e
 ```
 
-## Products Involved
+## Step 1: How bad is it?
 
-| Product | Role in This Scenario |
+Open **Cluster → Monitor → vSAN → Capacity**, then **Skyline Health → Disk Capacity**.
+
+| What you see | Meaning |
 |---|---|
-| vCenter | Capacity alarms; vSAN Monitor; Virtual Objects view |
-| vSAN | Capacity tracking; object placement; snapshot write reservation |
-| ESXi | Disk group management; disk add operations |
-| Aria Operations | Capacity trend analysis; projected depletion date |
+| Chart is **yellow** | Above the *host rebuild threshold*. If a host fails, vSAN may not be able to rebuild all data |
+| Chart is **red** | Above the *operations threshold*. Rebalancing and policy changes may stop |
+| A disk at **80 to 95%** | Warning ([KB 326890](https://knowledge.broadcom.com/external/article/326890)) |
+| A disk **above 95%** | Error ([KB 326890](https://knowledge.broadcom.com/external/article/326890)) |
+| A disk at **99%** | VMs with data on it can't write ([KB 326603](https://knowledge.broadcom.com/external/article/326603)) |
 
----
-
-## 1. Confirm the Alarm and Headroom
-
-Navigate to **vCenter → Cluster → Monitor → vSAN → Skyline Health → Capacity** to see the exact percentage and which thresholds are breached.
-
-```text
-vSAN capacity thresholds (default):
-  75%  Warning — new snapshot creation may be throttled
-  80%  Error   — new object writes may be refused; VMs at risk
-  95%  Critical — cluster may go read-only; VM crashes possible
-```
-
-Confirm via the vSAN Capacity view exactly how much free space remains. The numbers include dedup and compression savings — always use the **physical capacity** figure when calculating headroom, not the effective capacity.
+**Look at single disks too.** One full disk can stop VMs, even if the datastore still has free space ([KB 372112](https://knowledge.broadcom.com/external/article/372112)). On a host:
 
 ```bash
-# SSH to any ESXi host in the cluster to query raw capacity
-esxcli vsan storage list | grep -E "SSD|Capacity|Size"
-
-# Or use the vCenter API — PowerCLI query below (see Section 6)
+esxcli vsan debug disk overview
+esxcli vsan debug object health summary get
+esxcli vsan debug resync summary get
 ```
 
-Look for: note the projected depletion date shown in Aria Operations (if deployed) — this determines urgency. Immediate action needed if < 20% free and depletion < 7 days.
+A resync uses extra space for a while. If one is running, wait for it before you judge the numbers.
 
----
+## Step 2: Stop the growth
 
-## 2. Break Down Capacity Usage
+- Pause large copies, restores and new VMs
+- Ask the backup team to pause jobs that create snapshots
+- Don't put a host into maintenance mode. That can need more space
 
-Navigate to **vCenter → Cluster → Monitor → vSAN → Capacity → Usage Breakdown** to identify what is consuming space.
+## Step 3: Free space safely
 
-```text
-Typical usage breakdown components:
-  VM home objects      — VM config files, swap, log files
-  VM disk objects      — VMDK data (largest share)
-  Snapshot deltas      — snapshot chain growth; can balloon rapidly
-  vSAN system objects  — witness components, checksum objects
-  Overhead             — RAID copies and parity (not reclaimed by cleanup)
-```
+Start with **Capacity → Usage breakdown**. Then, in this order:
 
-Sort the **vSAN → Virtual Objects** view by "Used Space" (descending) to identify the top 10 largest objects. Export or note the owners (VM names and VMDK labels) before taking action.
+1. **Snapshots.** Find the large, old ones:
 
-Look for: any VM with snapshot chain depth > 3 or snapshots older than 7 days. These are the fastest wins — a single unconsolidated snapshot can consume as much space as the VMDK itself.
+    ```powershell
+    Get-VM | Get-Snapshot | Sort-Object SizeGB -Descending |
+      Select-Object -First 20 VM, Name, Created, @{N='GB';E={[math]::Round($_.SizeGB,1)}}
+    ```
 
----
+    Remove them **one at a time**, after asking the owner and the backup team: [Snapshot Cleanup](../../operations/runbooks/snapshot-cleanup.md).
 
-## 3. Remove Snapshot Waste
+2. **VMs that nobody needs.** Ask the owner, then follow [VM Lifecycle](../../operations/runbooks/vm-lifecycle.md).
+3. **Switch off VMs that aren't critical.** That frees the space of their swap files ([KB 372112](https://knowledge.broadcom.com/external/article/372112)).
+4. **Move VMs** to another datastore: [Storage vMotion](storage-vmotion-datastore-migration.md).
 
-Snapshots are the most common cause of unexpected vSAN capacity consumption.
+!!! danger "Don't do this to save space"
+    - **Don't delete "unassociated" objects** because they look unused. *Unassociated* doesn't mean unused. Check each one ([KB 326864](https://knowledge.broadcom.com/external/article/326864)).
+    - **Don't change many VMs to another storage policy** at once. vSAN needs space for the old **and** the new copy during the change ([KB 392223](https://knowledge.broadcom.com/external/article/392223)).
+    - **Don't reduce the number of copies** without the owner's OK and a good backup. One failed disk can then lose the data.
 
-```powershell
-# Find all VMs with snapshots older than 72 hours
-Get-VM | Get-Snapshot | Where-Object {
-    $_.Created -lt (Get-Date).AddHours(-72)
-} | Select-Object VM, Name, Description, Created, @{
-    N="SizeGB"; E={[math]::Round($_.SizeGB, 1)}
-} | Sort-Object SizeGB -Descending | Format-Table -AutoSize
-```
+## Step 4: Add capacity
 
-Before removing a snapshot, confirm with the application or backup team that it is safe to do so (the snapshot may be held by a backup job).
-
-!!! danger "Command removed: it deleted every snapshot on the VM"
-    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
-
-After snapshot removal, monitor the virtual objects view — delta disks should shrink within minutes and the capacity alarm should clear once usage drops below the threshold.
-
-Look for: if snapshot removal does not free space immediately, the VM may have a **snapshot consolidation required** alarm — see [VM Snapshot Consolidation Required](vm-snapshot-consolidation-required.md) for that sub-flow.
-
----
-
-## 4. Move or Reclaim Data
-
-If snapshot cleanup is insufficient, consider moving large VMDKs to another datastore.
-
-```powershell
-# Storage vMotion a VM to a different datastore
-$vm = Get-VM -Name "large-vm"
-$targetDS = Get-Datastore -Name "alternate-datastore"
-Move-VM -VM $vm -Datastore $targetDS -RunAsync
-```
-
-If no alternative datastore is available, add capacity to the vSAN cluster:
-
-```text
-Adding a disk group (no host required):
-  vCenter → Cluster → Configure → vSAN → Disk Management
-  Select host → Add Disk Group
-  Assign one cache SSD + 1–7 capacity disks
-  vSAN redistributes data automatically (rebalance takes minutes to hours)
-
-Adding a new ESXi host:
-  Add host to cluster first, claim disks in Disk Management
-  vSAN automatically begins a rebalance to distribute data
-  Monitor via: Monitor → vSAN → Rebalance
-```
-
-Look for: after adding disks or a host, confirm the capacity alarm clears and the Skyline Health capacity check returns green. Rebalance progress is visible in **Monitor → vSAN → Rebalance**.
-
----
-
-## 5. Prevent Recurrence
-
-After resolving the immediate issue, address the root cause to prevent recurrence.
-
-```text
-Preventive actions:
-  Set vSAN capacity alarm threshold to 70% (gives earlier warning)
-  Enable Aria Operations capacity projections with 30-day look-ahead
-  Set a backup retention policy that limits snapshot age to 24 hours
-  Review SPBM policies — FTT=2 (RAID-6) uses less overhead than FTT=2 (RAID-1)
-  Enable vSAN dedup and compression if workload is compressible (all-flash only)
-```
-
-```bash
-# Check dedup/compression ratio on the cluster
-esxcli vsan datastore namespaceobjectlist get | grep -E "Ratio|Dedup|Compress"
-```
-
----
-
-## 6. PowerCLI — Capacity and Usage Queries
-
-```powershell
-# Get overall vSAN datastore capacity and free space
-Get-Datastore -Name "vsanDatastore" | Select-Object Name, CapacityGB, FreeSpaceGB, @{
-    N="UsedPct"; E={[math]::Round((1 - ($_.FreeSpaceGB / $_.CapacityGB)) * 100, 1)}
-}
-
-# Get all snapshots on the cluster with size
-Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeGB |
-    Sort-Object SizeGB -Descending | Select-Object -First 20
-
-# Get vSAN cluster capacity via vSAN API
-$vsanCapacity = Get-VsanView -Id "VsanVcClusterSpaceReportSystem-vsan-cluster-space-report-system"
-$report = $vsanCapacity.VsanQuerySpaceUsage($cluster.ExtensionData.MoRef)
-$report.FreeCapacityB / 1GB
-```
-
----
-
-## Key Terms
-
-| Term | Definition |
+| Option | Good to know |
 |---|---|
-| vSAN | VMware's hyperconverged storage layer; pools local ESXi disks into a shared distributed datastore |
-| Capacity threshold | Configurable percentage at which vSAN raises a warning or error alarm; default warning=75%, error=80% |
-| Snapshot delta | VMDK delta disk created when a snapshot is taken; grows with every write to the original VMDK |
-| Dedup/compression | vSAN data reduction features; dedup removes identical blocks, compression reduces block size; all-flash only |
-| SPBM | Storage Policy-Based Management — defines FTT, RAID level, encryption per VM; FTT level directly affects capacity overhead |
-| FTT | Failures to Tolerate; FTT=1 RAID-1 doubles capacity usage, FTT=1 RAID-5 uses 1.33x, FTT=2 RAID-6 uses 1.5x |
-| Rebalance | vSAN background process that redistributes data evenly across disk groups after a disk or host is added |
-| Object | The unit of vSAN storage — each VMDK, snapshot delta, VM home, and swap file is a separate object |
-| Skyline Health | vSAN health monitoring dashboard in vCenter; includes capacity, disk, network, and cluster configuration checks |
+| More disks | Add the same to every host, so that the cluster stays balanced |
+| Another host | Same hardware and version. Gives you compute as well |
 
----
+Steps: [vSAN Capacity Review](../../operations/runbooks/vsan-capacity-check.md#step-5-add-capacity). On VxRail, use the VxRail procedure.
 
-## Common Mistakes
+## Verify
 
-- **Treating dedup/compression savings as guaranteed free space.** Dedup ratios vary by workload. If you size based on effective capacity, a sudden reduction in compressibility (e.g. encrypted VMs) can exhaust physical capacity without warning.
-- **Allowing backup snapshots to accumulate.** Backup software creates and removes snapshots; if backup jobs fail silently, snapshot deltas grow until the alarm fires.
-- **Adding disks to an already-full cluster.** If the cluster is above 90%, adding a disk group triggers a rebalance that briefly increases I/O load. Schedule disk additions during off-peak hours.
-- **Not checking snapshot consolidation required.** After deleting a snapshot via vCenter, a consolidation error may leave delta disks on disk. Always check for the consolidation required alarm post-deletion.
+- [ ] Used space is below the host rebuild threshold
+- [ ] No disk is above 80%
+- [ ] All objects are healthy, and nothing is resyncing
+- [ ] Backups run again
 
----
+## Prevent it
 
-## Related Scenarios
+- Plan for 25 to 30% free space ([KB 392223](https://knowledge.broadcom.com/external/article/392223))
+- Check the trend every month: [forecast](../../operations/runbooks/vsan-capacity-check.md#step-4-forecast)
+- Add your own alarm **below** the host rebuild threshold
+- Report old snapshots every week
 
-- [VM Snapshot Consolidation Required](vm-snapshot-consolidation-required.md) — snapshot delta files not removed after deletion; separate consolidation workflow.
-- [Storage vMotion / Datastore Migration](storage-vmotion-datastore-migration.md) — moving VMs between datastores as a capacity management action.
-- [vSAN Disk or Component Failure](vsan-disk-component-failure.md) — disk failure reduces vSAN capacity and triggers a related set of alarms.
+Source for the thresholds: "Monitor vSAN Capacity" in the [vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf).
+
+## See also
+
+- [vSAN Capacity Review](../../operations/runbooks/vsan-capacity-check.md)
+- [Datastore full](datastore-full-capacity-alarm.md) for other datastores
+- [vSAN disk or component failure](vsan-disk-component-failure.md)
+- [Scenarios](index.md)

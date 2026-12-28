@@ -2,281 +2,111 @@
 tags:
   - scenarios
   - vmware
-description: "A VM is slow or unresponsive. This scenario walks through a layered investigation across Aria Operations, ESXi host metrics, vSAN storage performance, and..."
+description: "A VM is slow: work from the complaint to the cause with a few numbers, before you change anything."
 ---
 # VM Performance Degraded
 
 <div class="kb-summary">
-A VM is slow or unresponsive. This scenario walks through a layered investigation across Aria Operations,
-ESXi host metrics, vSAN storage performance, and NSX Distributed Firewall overhead to pinpoint the root
-cause and apply the correct fix — CPU, memory, storage, or network.
+Users say that a VM is slow. Find out which part is slow, before you change anything.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "VM Performance Degraded \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "CPU Ready (%)",
-        "zone": "Safe",
-        "val": 5
-      },
-      {
-        "metric": "CPU Ready (%)",
-        "zone": "Alert",
-        "val": 95
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+**Slow** can mean the application, the guest, the host, the storage or the network. Measure first. A change without a number makes it harder to find the cause.
+
+```d2
+direction: down
+
+a: "Users say: it is slow"
+b: "One VM or many?" {shape: diamond}
+m: "What do they share?\nHost, datastore, network"
+c: "Which number is high?" {shape: diamond}
+cpu: "CPU ready"
+mem: "Swap or balloon"
+dsk: "Disk latency"
+net: "Dropped packets"
+app: "None: look inside\nthe guest"
+
+a -> b
+b -> m: many
+b -> c: one
+m -> c
+c -> cpu
+c -> mem
+c -> dsk
+c -> net
+c -> app
 ```
 
-## Products Involved
+## Step 1: Ask
 
-| Product | Role in This Scenario |
+- What exactly is slow, and for whom?
+- Since when? All the time, or at certain hours?
+- What changed: a patch, a backup, a new VM, a storage policy?
+
+## Step 2: One VM or many?
+
+| Slow | Look at first |
 |---|---|
-| Aria Operations | Initial alert triage; CPU ready %, memory balloon, latency, dropped packets |
-| ESXi (esxtop) | Host-level CPU, memory, disk, and network metrics; ground truth |
-| vSAN | Storage IOPS/throughput/latency per VM; component health |
-| NSX (DFW) | East-west firewall overhead; connection timeouts vs packet drops |
+| One VM | The VM and its guest |
+| All VMs on one host | The host: processor, memory, network cards |
+| All VMs on one datastore | The storage |
+| Everything | Storage network, array, vSAN resync |
 
----
+Also check for work in progress: **backups, snapshots, vMotion, a vSAN resync**.
 
-## 1. Start in Aria Operations — Triage the Alert
+## Step 3: Measure
 
-Open the affected VM's alert in Aria Operations and note which metric is elevated — it determines where to dig next.
+SSH to the host of the VM, and start `esxtop`. Compare with a normal day in **VM → Monitor → Performance → Advanced**.
 
-| Metric | Threshold | Meaning |
-|---|---|---|
-| CPU Ready (%) | > 5% | VM waiting for physical CPU — host overcommitted |
-| Memory Balloon (KB) | > 0 sustained | Hypervisor reclaiming guest memory |
-| Storage Latency (ms) | > 20 ms (DAVG) | Disk I/O contention at datastore layer |
-| Network Dropped Packets | > 0.1% | NIC saturation or DFW overhead |
+| Key | Column | Look closer when | Go to |
+|---|---|---|---|
+| `c` | `%RDY` for each vCPU | above 5% ([KB 304594](https://knowledge.broadcom.com/external/article/304594)) | [CPU](../../operations/troubleshooting/vm-performance-issue.md#the-vm-is-slow-cpu) |
+| `m` | `SWR/s`, `SWW/s`, `MCTLSZ` | above 0, and it stays | [CPU and memory contention](vm-cpu-memory-contention.md) |
+| `u` | `DAVG/cmd`, `KAVG/cmd` | much higher than normal | [The datastore is slow](../../operations/troubleshooting/datastore-inaccessible.md#the-datastore-is-slow) |
+| `n` | `%DRPTX`, `%DRPRX` | above 0, and it stays | [Network](../../operations/troubleshooting/network-connectivity-issue.md) |
 
----
+`%RDY` is the **sum** of all vCPUs, so divide by their number ([KB 387750](https://knowledge.broadcom.com/external/article/387750)).
 
-## 2. ESXi Layer — Run esxtop on the Host
-
-SSH to the ESXi host and run esxtop to get real-time ground-truth metrics before acting.
+**Save the numbers** before you change anything. This records 5 minutes:
 
 ```bash
-# Batch mode — 3 samples, 50 lines of output; good for capture
-esxtop -b -n 3 | head -50
+esxtop -b -d 10 -n 30 > /vmfs/volumes/<datastore>/esxtop-<vm>.csv
 ```
 
-Key esxtop views and what to look for:
-
-```text
-Press key to switch view:
-  c  — CPU: look at %RDY (>5% = problem), %USED, %WAIT
-  m  — Memory: look at MCTLSZ (balloon), SWPWRT (swap writes active)
-  d  — Disk: look at DAVG (>20ms = latency), KAVG, QAVG
-  n  — Network: look at %DRPD (dropped packets on vmnic)
-```
+## Step 4: On vSAN
 
 ```bash
-# Check CPU ready and memory for a specific VM world
-esxtop -b -n 1 | grep -A2 "vmx-vcpu"
-
-# Check which VMs are consuming physical CPUs on the host
-esxcli vm process list
+esxcli vsan debug resync summary get
+esxcli vsan debug object health summary get
 ```
 
-Look for: `%RDY` high across many VMs = host overcommitted; `%RDY` high on one VM only = check resource pool limits.
+A resync takes disk time from the VMs. Usually, wait for it. If VMs suffer a lot, you can slow the resync down in vSAN, but then the data has fewer copies for longer. Ask support first.
 
----
+For history, use **VM → Monitor → vSAN → Performance**.
 
-## 3. vSAN Layer — Check Storage Performance
+## Step 5: Fix one thing
 
-Navigate to **Cluster → Monitor → vSAN → Performance Service** and check per-VM IOPS, throughput, and latency.
-
-```bash
-# List all vSAN objects and their health on the host
-esxcli vsan debug object list
-
-# List vSAN storage devices and disk group membership
-esxcli vsan storage list
-
-# Show per-VM vSAN performance counters (if performance service enabled)
-esxcli vsan debug vmdk list
-```
-
-Look for:
-
-```text
-vSAN Latency Tiers (DAVG from esxtop):
-  < 5 ms   — healthy
-  5–20 ms  — monitor closely
-  > 20 ms  — investigate disk group / resync
-  > 50 ms  — critical; likely degraded component or disk failure
-```
-
-In vCenter also check **vSAN → Monitor → Skyline Health** for capacity imbalance, absent/degraded components, and active resync queue (resync adds latency for all VMs on the disk group).
-
----
-
-## 4. NSX DFW Layer — Rule Overhead on Network Traffic
-
-If network is the bottleneck, run **Path Analysis** in Aria Networks (source VM → destination VM) to identify the blocking DFW rule ID.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# From NSX Manager REST API — get hit count for a specific rule
-curl -s --cacert "$CA" -u admin \
-  https://<nsx-manager>/api/v1/firewall/stats/rules/<rule-id> \
-  | python3 -m json.tool
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-Look for: high hit-count rules on east-west flows. Reduce overhead by consolidating rules with the same action and groups, adding a service exception for high-throughput backup VMs, or disabling packet logging on stateful rules.
-
----
-
-## 5. PowerCLI — Pull Historical Performance Stats
-
-Pull the past hour of stats without needing Aria Operations access.
-
-```powershell
-# CPU ready — high sustained values confirm host-level contention
-Get-VM "vm-name" | Get-Stat -Stat cpu.ready.summation `
-  -Start (Get-Date).AddHours(-1) -IntervalMins 5 | Format-Table -AutoSize
-
-# Memory balloon — non-zero means hypervisor is reclaiming guest memory
-Get-VM "vm-name" | Get-Stat -Stat mem.balloon.average `
-  -Start (Get-Date).AddHours(-1) -IntervalMins 5 | Format-Table -AutoSize
-
-# Disk latency — check both read and write
-Get-VM "vm-name" | Get-Stat -Stat disk.totalLatency.average `
-  -Start (Get-Date).AddHours(-1) -IntervalMins 5 | Format-Table -AutoSize
-```
-
----
-
-## 6. Resolution Reference
-
-| Symptom | Root Cause | Fix |
-|---|---|---|
-| CPU Ready > 5% | Host overcommitted | DRS migration to less-loaded host; adjust resource pool limits |
-| Memory balloon active | Host memory pressure | Increase VM RAM reservation; add RAM to host if persistent |
-| vSAN DAVG > 20 ms | Disk group contention or component rebuild | Check resync queue; replace failed disk; rebalance capacity |
-| Network dropped packets | NIC saturation or DFW overhead | Check vmnic utilisation; reduce DFW rule count; disable rule logging |
-| East-west latency spike | DFW stateful tracking overhead | Profile DFW rules with Aria Networks; add exclusion for high-throughput flows |
-
----
-
-## Key Terms
-
-| Term | Definition |
+| Cause | Fix |
 |---|---|
-| Aria Operations | VMware observability platform; used here to receive the initial performance alert and surface CPU ready %, balloon, and latency metrics per VM |
-| esxtop | ESXi CLI tool that shows real-time host-level metrics — CPU, memory, disk, network — at the individual VM and physical device level |
-| CPU Ready (%RDY) | Time a VM spends waiting for physical CPU time; measured in esxtop; > 5% indicates the host is overcommitted and the VM is being starved |
-| DAVG | Disk average latency (milliseconds) as reported by esxtop at the device driver layer; > 20 ms on vSAN indicates storage contention or a degraded component |
-| DRS | Distributed Resource Scheduler; vCenter feature that automatically migrates VMs via vMotion to balance CPU and memory load across cluster hosts |
-| vSAN | VMware's hyperconverged storage layer; aggregates local host disks into a shared datastore; performance degrades during component rebuild (resync) |
-| DFW | Distributed Firewall; NSX kernel-level firewall enforced per vNIC on every ESXi host; high rule counts or stateful logging add per-packet overhead to east-west traffic |
-| PCPU | Physical CPU; a single logical processor core on the ESXi host; %RDY in esxtop reflects how many PCPU cycles a VM is waiting to receive |
-| Memory balloon | Hypervisor memory reclamation technique where ESXi inflates a balloon driver inside the guest to reclaim pages; any sustained balloon value means the host is under memory pressure |
-| vmnic | Physical NIC on the ESXi host; %DRPD in the esxtop network view shows dropped packets per vmnic; saturation here causes VM network degradation |
-| IOPS | Input/output operations per second; the throughput metric for storage; monitored via vSAN Performance Service per VM to distinguish storage bottlenecks from CPU/memory issues |
-| vNIC | Virtual NIC presented to the guest VM; DFW rules are enforced at the vNIC kernel layer, so overhead is incurred even for traffic between VMs on the same host |
+| Host is too busy | Move the VM, or let DRS do it |
+| CPU or memory **limit** on the VM or its resource pool | Remove it, if nobody needs it |
+| Too many vCPUs (`%CSTP` is high) | Reduce them in a maintenance window |
+| Old, large snapshots | [Snapshot Cleanup](../../operations/runbooks/snapshot-cleanup.md) |
+| Slow storage | Storage team, with your numbers |
+| Busy process in the guest | Owner of the application |
 
----
+Change **one** thing, measure again, and write it down. **Don't switch off the firewall or remove its rules as a test.** If you suspect NSX, trace the traffic: [NSX connectivity](nsx-connectivity-broken.md).
 
-## Common Mistakes
+## Verify
 
-- **Checking vSAN before ESXi host metrics.** Always verify host-level CPU and memory first. vSAN can appear healthy while the host is CPU-starved, masking the real cause.
-- **Ignoring CPU ready while focusing on guest CPU.** A guest OS showing 90% CPU usage may actually be waiting for physical CPU time — %RDY in esxtop tells the real story.
-- **Overlooking DFW as a latency source.** East-west traffic between VMs on the same host still traverses the DFW kernel module. High rule counts add measurable overhead.
-- **Forgetting resource pool limits.** A VM inside a resource pool with a hard CPU limit will show high CPU ready even on an otherwise idle host.
+- [ ] The users say that it's fast again
+- [ ] The number that was high is normal, also at the busy time of day
+- [ ] The cause and the fix are written down
 
----
+## See also
 
-## Related Scenarios
-
-- [vMotion Failing](vmotion-failing.md) — vMotion failures often surface during performance investigations when DRS tries to rebalance a degraded host.
-- [vSAN Disk or Component Failure](vsan-disk-component-failure.md) — vSAN latency spikes are frequently caused by active component rebuild after a disk event.
-- [NSX Connectivity Broken](nsx-connectivity-broken.md) — When dropped packets point to the network layer, a full NSX path trace is the logical next step.
+- [VM Performance](../../operations/troubleshooting/vm-performance-issue.md), with the details for each number
+- [VM performance checks](../../reference/quick-reference/vm-performance-checks.md)
+- [Decision tree: slow VM](../../reference/quick-reference/decision-tree-vm-slow.md)
+- [Scenarios](index.md)

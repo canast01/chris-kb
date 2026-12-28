@@ -3,209 +3,119 @@ tags:
   - scenarios
   - vmware
   - vsan
-  - vsphere-8
-description: "A vSAN stretched cluster spans two sites with a witness appliance at a third location. Split-brain occurs when inter-site connectivity is lost and both..."
+description: "The two sites of a vSAN stretched cluster lost contact: what vSAN and HA do, what to check, and how to recover safely."
 ---
-# vSAN Stretched Cluster Split-Brain
+# vSAN Stretched Cluster — Sites Disconnected
 
 <div class="kb-summary">
-A vSAN stretched cluster spans two sites with a witness appliance at a third location. Split-brain
-occurs when inter-site connectivity is lost and both sites believe they are the primary — each side
-cannot see the other. The witness appliance decides which site retains quorum. This scenario covers
-identifying the failure, understanding the quorum decision, and safely recovering after connectivity
-is restored.
+The two sites of a stretched cluster can not see each other. Find out which site runs, and repair the network.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
+
+vSAN **prevents** a split-brain by itself. Each object needs more than half of its votes, so only one side can write. The danger starts when somebody **forces** the other side to run.
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_identify_the_failure_what_does_vce: "1. Identify the Failure — What Does vCenter Show?" {shape: rectangle}
-2_check_witness_appliance_reachabili: "2. Check Witness Appliance Reachability" {shape: rectangle}
-3_confirm_the_preferred_site_configu: "3. Confirm the Preferred Site Configuration" {shape: rectangle}
-4_determine_current_quorum_state: "4. Determine Current Quorum State" {shape: rectangle}
-5_check_intersite_vsan_network_path: "5. Check Inter-Site vSAN Network Path" {shape: rectangle}
+p: "Preferred site"
+s: "Secondary site"
+w: "Witness\nthird site"
 
-products_involved -> 1_identify_the_failure_what_does_vce: uses
-1_identify_the_failure_what_does_vce -> 2_check_witness_appliance_reachabili: uses
-2_check_witness_appliance_reachabili -> 3_confirm_the_preferred_site_configu: uses
-3_confirm_the_preferred_site_configu -> 4_determine_current_quorum_state: uses
-4_determine_current_quorum_state -> 5_check_intersite_vsan_network_path: uses
+p <-> s: "link between the sites"
+p <-> w: "vote"
+s <-> w: "vote"
 ```
 
-## Products Involved
+## What happens?
 
-| Product | Role in This Scenario |
+| What fails | What vSAN does |
 |---|---|
-| vSAN | Stretched cluster configuration, witness appliance, quorum calculation, resync |
-| vCenter | Cluster and host state visibility; fault domain and preferred site configuration |
-| ESXi | Hosts at each site; vSAN VMkernel (vmk2) inter-site traffic |
-| NSX | Inter-site overlay segments; if NSX segments are stretched, connectivity also depends on NSX |
+| Link between the two sites | The witness joins the **preferred** site. That site continues |
+| Preferred site is cut off from both | The witness joins the **secondary** site. That site continues |
+| Witness, or the link to it | Both sites continue. Objects are noncompliant, but accessible |
+| One site, **then** the witness | Objects stay accessible from vSAN 7.0 Update 3, with the policy *Site mirroring* |
+| Several links **at the same time** | Objects can become inaccessible |
 
----
+vSphere HA restarts the VMs of the lost site on the other one. Source: "What Are vSAN Stretched Clusters" and "Witness Host" in the [vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf).
 
-## 1. Identify the Failure — What Does vCenter Show?
+A stretched cluster is built to survive **one** link failure at a time.
 
-Check two indicators first: vCenter host list for **Disconnected/Not Responding** hosts, and vCenter → Cluster → **Monitor** → **vSAN** → **Skyline Health** for partition alerts.
+## Step 1: Who sees whom?
 
-Look for: hosts disconnected + vSAN partition = inter-site link down; hosts connected + vSAN partition = vSAN VMkernel network issue independent of management.
-
----
-
-## 2. Check Witness Appliance Reachability
-
-The witness appliance holds the tiebreaker vote — it determines which site retains quorum when inter-site communication is lost.
-
-In vCenter, locate the **witness host** object and check its state: **Connected** = voting; **Disconnected** = quorum falls back to preferred site config.
-
-Look for: which site the witness can still reach — that site keeps quorum and its VMs keep running; the other site's VMs are stopped by vSphere HA.
+Run this on one host in **each** site, and on the witness:
 
 ```bash
-# From Site A ESXi host — ping witness vSAN VMkernel IP
-vmkping -I vmk2 <witness-vsan-vmk-ip>
-
-# From Site B ESXi host — same test
-vmkping -I vmk2 <witness-vsan-vmk-ip>
-```
-
----
-
-## 3. Confirm the Preferred Site Configuration
-
-The preferred site retains quorum when the witness is also unreachable and neither site can reach the other.
-
-Check: vCenter → Cluster → **Configure** → **vSAN** → **Fault Domains** — the fault domain labelled **Preferred** must match your DR runbook.
-
----
-
-## 4. Determine Current Quorum State
-
-Use the table to determine expected cluster behaviour and compare with what vCenter is showing:
-
-| Site A reachable | Site B reachable | Witness reachable | Expected outcome |
-|---|---|---|---|
-| Yes | No | Yes | Site A runs; Site B VMs stopped by HA |
-| No | Yes | Yes | Site B runs if preferred, or witness votes for B |
-| Yes | No | No | Site A runs only if configured as preferred site |
-| No | No | Yes | Neither site has quorum — all VMs stopped |
-| Yes | Yes | No | Both sites run — split-brain risk; monitor closely |
-
-Look for: actual behaviour that does not match the table — indicates a configuration error in the fault domain or preferred site settings.
-
----
-
-## 5. Check Inter-Site vSAN Network Path
-
-Test reachability and MTU on the vSAN VMkernel interface (tagged vmk2 or equivalent) used for inter-site replication traffic:
-
-```bash
-# From a Site A ESXi host — ping a Site B host's vSAN vmk IP
-# -d: do not fragment; -s 8972: full-size vSAN packet (8972 bytes payload)
-vmkping -I vmk2 <site-b-vsan-vmk-ip> -d -s 8972
-
-# Check the vSAN VMkernel interface is active and has the correct IP
-esxcli network ip interface ipv4 get
-```
-
-Look for: failed 8972-byte ping with successful small-packet ping = MTU mismatch on the inter-site link (vSAN requires MTU 9000).
-
-```bash
-# Check vSAN cluster membership — which hosts are in the cluster from this host's view
 esxcli vsan cluster get
-
-# Check inter-site communication partners
-esxcli vsan debug vmdk list
 ```
 
----
+Compare *Sub-Cluster Member Count* and the member list. Hosts with the same list are on the same side.
 
-## 6. Forced Recovery — Full Isolation (Last Resort)
+Then check **Skyline Health → Network → vSAN cluster partition**.
 
-Use only when all inter-site and witness connectivity is confirmed lost and all VMs have stopped — contact VMware/Dell GSS before proceeding.
+## Step 2: Test the network
 
-**Forcing quorum incorrectly when both sites are still running creates data divergence requiring manual reconciliation.**
+Find the vSAN and witness adapters, then test between the sites and to the witness:
 
 ```bash
-# LAST RESORT ONLY — force master election on the surviving site
-# Only run this if you have confirmed the other site is fully powered off
-# and there is zero risk of both sites writing simultaneously
-esxcli vsan cluster forcemasterelection
+esxcli vsan network list
+vmkping -I <vmk> -d -s 1472 <ip-of-the-other-side>
 ```
 
-After forced election, start VMs on the surviving site only; treat the secondary site as potentially diverged and do not start it until vSAN resync completes after connectivity is restored.
+With jumbo frames (MTU 9000), use `-s 8972`. If the small test works and the large one fails, the MTU is wrong somewhere on the path.
 
----
+| Also check | Why |
+|---|---|
+| UDP 12321 both ways | Heartbeats ([KB 430705](https://knowledge.broadcom.com/external/article/430705)) |
+| UDP/TCP 12345 and 23451, TCP 2233 | Cluster service and data ([KB 430705](https://knowledge.broadcom.com/external/article/430705)) |
+| Static routes | Needed if the witness is in another subnet ([KB 448609](https://knowledge.broadcom.com/external/article/448609)) |
+| Same MTU for data and witness | Or a separate adapter for witness traffic ([KB 410552](https://knowledge.broadcom.com/external/article/410552)) |
 
-## 7. After Connectivity Restores — Monitor Resync
+Call the network team **now**, with these results. The repair is almost always there.
 
-When inter-site connectivity comes back, vSAN automatically resyncs objects — this can take minutes to hours depending on change volume during the partition.
+## Step 3: While the sites are apart
 
-Monitor: vCenter → **vSAN** → **Monitor** → **Resyncing Objects**.
+- **Leave the VMs to HA.** Check what it restarted: [how](vm-inaccessible-ha-failover.md#step-2-what-did-ha-do)
+- Tell the owners which site is running
+- Open a support case if objects are inaccessible on **both** sides
+
+!!! danger "Don't force the other site to run"
+    - Don't create a new cluster, or remove hosts or the witness from this one, to make VMs start.
+    - Don't change the preferred site during the failure.
+    - Don't restore VMs under the same name while the originals may still run.
+
+    If both sites write to the same VM, one side's changes are lost.
+
+## Step 4: When the link is back
+
+vSAN copies the changes to the other site by itself. Watch **Monitor → vSAN → Resyncing Objects**, or:
 
 ```bash
-# Check resync queue from ESXi host
-esxcli vsan debug object list | grep -i resync
-
-# Get object resync status
-esxcli vsan debug resync list
+esxcli vsan debug resync summary get
 ```
 
-**Do not perform host maintenance, storage policy changes, or vSAN upgrades until resync completes** — resync adds I/O overhead, and any disruption risks further object degradation.
+Wait until it has finished. Until then: no maintenance, no policy changes, no updates.
 
----
+Then move the VMs back to their normal site. With DRS and site rules, this can happen by itself. Check that the network can carry it.
 
-## 8. Post-Incident — Stretched Cluster Health Check
+## Verify
 
-After full recovery, run a complete vSAN Skyline Health validation: vCenter → **vSAN** → **Skyline Health** → **All Checks** → filter for the **Stretched cluster** category.
+- [ ] Every host shows the same members in `esxcli vsan cluster get`
+- [ ] All objects are healthy, and nothing is resyncing
+- [ ] Skyline Health has no red results, also for the stretched cluster
+- [ ] VMs run on their normal site
+- [ ] The cause is written down
 
-Key checks to verify:
+## Prevent it
 
-| Health check | What it validates |
-|---|---|
-| Stretched cluster health | Overall partition and witness connectivity status |
-| Unicast agent configuration | vSAN agent IPs configured correctly on all hosts |
-| Preferred fault domain | Preferred site is set and matches your DR documentation |
-| Witness host connectivity | Witness can reach both sites' vSAN VMkernel IPs |
+- Put the witness on a **third** site, with its own network path to each site
+- Use two separate links between the sites
+- Use DRS groups and rules, so that each VM has a home site
+- Test a site failure every year
 
----
+## See also
 
-## Common Mistakes
-
-- **Manually starting VMs on the secondary site during split-brain.** If both sites are writing
-  to the same vSAN objects simultaneously, the data diverges. This is unrecoverable without a
-  restore from backup.
-- **Not monitoring resync after connectivity restores.** Resync is automatic but must complete
-  before the cluster is considered healthy. Skipping this check and performing maintenance
-  immediately after recovery frequently causes a second disruption.
-- **Placing the witness on the same network as one of the sites.** If Site A's network fails and
-  the witness is on Site A's subnet, the witness goes unreachable at the same time — eliminating
-  the tiebreaker. The witness must be on a truly independent network path.
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| Stretched cluster | A vSAN cluster whose hosts are distributed across two physical sites (fault domains), providing cross-site HA and data mirroring between locations |
-| Witness appliance | A lightweight VM deployed at a third site that holds one vote per vSAN object; acts as tiebreaker when the two data sites cannot reach each other |
-| Preferred site | The fault domain configured to retain quorum when the witness is also unreachable; if both sites are isolated from the witness, the preferred site keeps running |
-| Fault domain | A logical grouping in vSAN that maps to a physical failure boundary — in a stretched cluster, each site is a separate fault domain |
-| Split-brain | The condition where both sites believe they have quorum and attempt to write to the same vSAN objects simultaneously; the witness prevents this under normal conditions |
-| Quorum | The minimum number of votes required for a vSAN object to accept write I/O; requires more than half of the total votes (data components + witness component) |
-| vSAN resync | The process by which vSAN re-mirrors object components that fell out of sync during a partition; runs automatically after connectivity restores |
-| Inter-site link | The dedicated WAN or dark-fibre connection between the two stretched cluster sites; carries vSAN replication traffic, management, and overlay data |
-| GENEVE | The overlay encapsulation protocol used by NSX for inter-site stretched segments; loss of the inter-site link disrupts both vSAN and NSX overlay traffic simultaneously |
-| Site partition | The network isolation event that splits the two fault domains; vSAN detects this as a cluster partition and invokes the quorum/witness decision |
-| forcemasterelection | An ESXi CLI command (`esxcli vsan cluster forcemasterelection`) used as a last resort to force a vSAN master election on the surviving site when normal quorum is impossible |
-| vSAN Skyline Health | The built-in health check framework for vSAN accessible via vCenter; includes stretched-cluster-specific checks for partition state, witness connectivity, and unicast agent config |
-
----
-
-## Related Scenarios
-
-- [vSAN Disk or Component Failure](vsan-disk-component-failure.md) — A disk failure at one site during resync after a partition is a common compounding event.
-- [Datastore Full / Capacity Alarm](datastore-full-capacity-alarm.md) — vSAN resync after a partition consumes additional capacity; a near-full cluster can hit the 80% write-stop threshold during resync.
-- [NTP Drift / SSO Certificate Issues](ntp-drift-sso-certificate.md) — NTP drift between sites causes certificate validation failures that can disrupt vSAN unicast agent communication.
+- [vSAN witness unreachable](vsan-witness-unreachable.md)
+- [vSAN Degraded Objects](../../operations/runbooks/vsan-degraded-objects.md)
+- [Network validation](../../operations/runbooks/network-validation.md)
+- [Scenarios](index.md)

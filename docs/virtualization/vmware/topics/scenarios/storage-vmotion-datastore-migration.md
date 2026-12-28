@@ -2,217 +2,128 @@
 tags:
   - scenarios
   - vmware
-description: "Storage vMotion (svMotion) migrates a VM's VMDKs from one datastore to another while the VM stays powered on and serving workloads. It is the correct tool..."
+description: "Move running VMs to another datastore, then remove the old datastore without losing files."
 ---
 # Storage vMotion / Datastore Migration
 
 <div class="kb-summary">
-Storage vMotion (svMotion) migrates a VM's VMDKs from one datastore to another while the VM stays
-powered on and serving workloads. It is the correct tool for rebalancing vSAN capacity, migrating
-from traditional SAN to vSAN, and decommissioning old datastores. The migration uses the ESXi
-storage I/O path and has a measurable performance cost — plan migrations during off-peak hours for
-large VMDKs and always verify destination capacity and storage policy before starting.
+Move VMs to another datastore while they run, then retire the old datastore safely.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-!!! warning "Increased I/O load"
-    Storage vMotion generates sustained read/write I/O on both source and destination datastores. Run during a low-traffic window and monitor vSAN resync latency throughout.
+The VMs keep running, but the storage has more work to do. Move a small VM first, then the rest in groups.
 
 ```d2
-direction: down
+direction: right
 
-products_involved: "Products Involved" {shape: rectangle}
-1_premigration_checks: "1. Pre-Migration Checks" {shape: rectangle}
-2_choose_storage_policy_for_destinat: "2. Choose Storage Policy for Destination" {shape: rectangle}
-3_initiate_svmotion_via_vcenter_ui: "3. Initiate svMotion via vCenter UI" {shape: rectangle}
-4_initiate_svmotion_via_powercli: "4. Initiate svMotion via PowerCLI" {shape: rectangle}
-5_monitor_migration_progress: "5. Monitor Migration Progress" {shape: rectangle}
+a: "Check space,\nsnapshots, disks"
+b: "Move one\ntest VM"
+c: "Move the rest\nin groups"
+d: "Datastore\nreally empty?"
+e: "Unmount,\nthen detach"
 
-products_involved -> 1_premigration_checks: uses
-1_premigration_checks -> 2_choose_storage_policy_for_destinat: uses
-2_choose_storage_policy_for_destinat -> 3_initiate_svmotion_via_vcenter_ui: uses
-3_initiate_svmotion_via_vcenter_ui -> 4_initiate_svmotion_via_powercli: uses
-4_initiate_svmotion_via_powercli -> 5_monitor_migration_progress: uses
+a -> b -> c -> d -> e
 ```
 
-## Products Involved
+## Before you begin
 
-| Product | Role in This Scenario |
+- **Access:** a host that sees **both** datastores
+- **Timing:** not during backups
+- **Backup:** a recent one for each VM
+- **Tell** the storage and backup teams. Backup jobs that use the datastore's name need a change
+
+## Step 1: Check
+
+```powershell
+Get-Datastore '<old>','<new>' | Select-Object Name, Type, FreeSpaceGB, CapacityGB
+Get-Datastore '<old>' | Get-VM | Get-HardDisk |
+  Select-Object Parent, Name, CapacityGB, StorageFormat, Persistence, DiskType
+Get-Datastore '<old>' | Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeGB
+```
+
+| Check | Why |
 |---|---|
-| vCenter Server | svMotion orchestration — manages the migration task and tracks progress |
-| ESXi | Executes the I/O path during migration; hosts both source and destination datastores |
-| vSAN | Acts as source or destination datastore; storage policy enforcement on migrated VMDKs |
-| Aria Operations | Performance monitoring during migration; confirms no latency spikes affecting other VMs |
+| Free space on the new datastore | It must hold all disks, plus the swap files, and room to grow. On vSAN, count **all copies** |
+| Snapshots | Remove old ones first: [Snapshot Cleanup](../../operations/runbooks/snapshot-cleanup.md) |
+| Persistence | Disks must be *Persistent*, or RDMs |
+| Raw disks (RDM) | With *physical* mode, only the small mapping file moves. The data stays on its LUN |
+| VMware Tools | Not possible while Tools is being installed |
 
----
+Source: "Storage vMotion Requirements and Limitations" in the [vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf).
 
-## 1. Pre-Migration Checks
+## Step 2: Move one VM
 
-Verify destination free space and VMDK format before starting — thin-provisioned disks inflate to their full provisioned size during migration.
+1. Right-click the VM, then **Migrate → Change storage only**.
+2. Select the new datastore, and the **storage policy**. On vSAN, don't leave this to the default without checking.
+3. Keep the disk format, unless you want to change it. A thin disk stays thin if you choose *Same format as source*.
+4. Test the application, and note how long it took. Now you can plan the rest.
 
-```powershell
-# Check destination datastore free space
-Get-Datastore "destination-datastore" | Select Name, FreeSpaceGB, CapacityGB
+## Step 3: Move the rest
 
-# Check source VM disk sizes and current format
-Get-VM "vm-name" | Get-HardDisk | Select Name, CapacityGB, StorageFormat
+vSphere limits this by itself. The others wait:
 
-# List available storage policies (required if destination is vSAN)
-Get-SpbmStoragePolicy | Select Name, Description
-```
-
-Expected: destination free space ≥ 1.5× total provisioned VMDK capacity. The 0.5× overhead covers swap file, snapshot delta files, and the temporary mirror copy delta.
-
----
-
-## 2. Choose Storage Policy for Destination
-
-Always select an explicit SPBM storage policy when migrating to vSAN — omitting one applies the vSAN default policy, which may not match the VM's requirements.
-
-```powershell
-# Store target policy in a variable for use in the migration command
-$policy = Get-SpbmStoragePolicy "Production-Standard"
-```
-
-**Special case — policy change within the same vSAN datastore:** svMotion is not needed. Right-click the VM → **VM Policies** → **Edit VM Storage Policies** → select the new policy → **Apply to All**. vSAN resyncs components in the background to satisfy the new policy.
-
----
-
-## 3. Initiate svMotion via vCenter UI
-
-Right-click the VM → **Migrate** → select the migration type, then choose the destination datastore and storage policy.
-
-| Migration type | When to use |
+| Limit | Storage vMotions at once |
 |---|---|
-| Change storage only | Move VMDKs to a different datastore; VM stays on the same host |
-| Change compute resource and storage | Move VM to a different host AND different datastore simultaneously |
-| Change compute resource only | Standard vMotion — compute only, no disk movement |
+| For each host | 2 |
+| For each datastore | 8 |
 
-Expected: migration task appears in vCenter Recent Tasks as **Relocate virtual machine** with a progress percentage.
-
----
-
-## 4. Initiate svMotion via PowerCLI
-
-Use `Move-VM` to migrate via PowerCLI, including bulk migrations of all VMs on a source datastore.
+Start with fewer, one after the other:
 
 ```powershell
-# Migrate VMDK to a different datastore (keep same disk format)
-Move-VM -VM "vm-name" `
-        -Datastore (Get-Datastore "destination-datastore") `
-        -DiskStorageFormat Thin
-
-# Migrate to vSAN datastore and apply a specific storage policy
-Move-VM -VM "vm-name" `
-        -Datastore (Get-Datastore "vsanDatastore") `
-        -StoragePolicy (Get-SpbmStoragePolicy "Production-Standard")
-
-# Migrate multiple VMs to a destination datastore in sequence
-Get-Datastore "source-datastore" | Get-VM | ForEach-Object {
-    Move-VM -VM $_ -Datastore (Get-Datastore "destination-datastore") -DiskStorageFormat Thin
+$target = Get-Datastore '<new>'
+foreach ($name in 'vm1','vm2','vm3') {
+  Move-VM -VM (Get-VM $name) -Datastore $target -ErrorAction Stop
 }
 ```
 
-Reference migration times:
+It stops at the first error, so you can look at it. Use a list of names that you have checked, not *all VMs*.
 
-| VMDK size | Typical migration time |
+Watch the latency in `esxtop` (press `u`, `DAVG/cmd`). If other VMs become slow, pause.
+
+## If it fails
+
+The VM keeps running from the old datastore. Look in the `vmware.log` of the VM.
+
+| Error or sign | Do this |
 |---|---|
-| 100 GB | 10-25 minutes |
-| 500 GB | 30-90 minutes |
-| 2 TB | 2-6 hours |
+| Times out, and the VM has **many disks** | Move the disks in smaller groups, or raise `fsr.maxSwitchoverSeconds` while the VM is off ([KB 1010045](https://knowledge.broadcom.com/external/article/1010045)) |
+| *Failed to copy one or more disks*, *Disk transfer rate slow* | Storage or SAN problem. Give the log to the storage team ([KB 431786](https://knowledge.broadcom.com/external/article/431786)) |
+| *exceeded the maximum switchover time* | Slow storage. Try at a quiet time ([KB 314376](https://knowledge.broadcom.com/external/article/314376)) |
+| Very slow, with VAAI | The array does the copy, so look there ([KB 424090](https://knowledge.broadcom.com/external/article/424090)) |
 
----
+Files can be left behind on the **new** datastore. Check carefully that no VM uses them before you delete anything.
 
-## 5. Monitor Migration Progress
+## Step 4: Retire the old datastore
 
-Watch disk latency during migration to detect storage pressure that affects other VMs on the same datastore.
+An empty VM list does **not** mean that the datastore is empty. Open **Datastore → Files**, and look for:
 
-```bash
-# Press 'u' in esxtop to switch to disk view; DAVG = average device latency in ms
-esxtop
-```
+- [ ] Templates and ISO images
+- [ ] Disks without a VM. Ask who owns them
+- [ ] Logs, scratch and core dump folders of the hosts (`.locker`, `vmkdump`)
+- [ ] vCenter or NSX backups, and content libraries
 
-Look for: DAVG stays below 30 ms. If DAVG exceeds 30 ms consistently: throttle concurrent workloads, reschedule to off-peak hours, or stagger multi-VM migrations to run sequentially. Monitor Aria Operations → **Workload** → **VMs** for disk latency alerts on neighbouring VMs.
+Then:
 
----
+1. Remove it from its datastore cluster, and switch off Storage I/O Control for it.
+2. Check that **HA doesn't use it** for heartbeats: **Cluster → Configure → vSphere Availability → Heartbeat Datastores**. If it does, unmounting can make a host fail and restart its VMs.
+3. **Unmount** it from all hosts.
+4. **Wait some days.** If somebody misses something, you can mount it again.
+5. **Detach** the device on every host. Only then may the storage team remove the LUN.
 
-## 6. Decommission the Old Datastore (if Applicable)
+!!! danger "Unmount and detach before the LUN goes away"
+    If the storage team removes a LUN that is still in use, hosts can hang: [Storage APD](storage-apd-datastore-inaccessible.md). Don't choose *Delete Datastore*. That destroys the data at once.
 
-Verify the source datastore is completely empty before unmounting — orphaned VMDKs and swap files are not visible in standard inventory views.
+## Verify
 
-```powershell
-# Verify no VMs remain on the old datastore
-Get-Datastore "old-datastore" | Get-VM
+- [ ] Every VM is on the new datastore, with the right storage policy, and *Compliant*
+- [ ] The applications work
+- [ ] The backup of each VM worked once from the new datastore
+- [ ] No host shows a dead path
 
-# Check for orphaned VMDKs not attached to any VM
-Get-Datastore "old-datastore" | Get-HardDisk
+## See also
 
-# Unmount datastore from all hosts
-$ds = Get-Datastore "old-datastore"
-$ds | Get-VMHost | ForEach-Object {
-    $storSys = Get-View -Id $_.ExtensionData.ConfigManager.DatastoreSystem
-    $storSys.RemoveDatastore($ds.ExtensionData.MoRef)
-}
-```
-
-Expected: all three checks return empty results. Also browse the datastore in vCenter to confirm no `.vswp` swap files remain — `Get-HardDisk` does not return swap files.
-
----
-
-## Post-Task Validation
-
-| Check | Command / Location | Expected Result |
-|---|---|---|
-| VM on new datastore | `Get-VM "vm-name" \| Get-HardDisk` | New datastore name shown |
-| Storage policy applied | `Get-SpbmEntityConfiguration -Entity (Get-VM "vm-name")` | Target policy, Compliant |
-| VM still running | vCenter inventory | Powered On, no alarms |
-| No disk errors on host | `esxcli storage core device list` | No error state on any device |
-| Old datastore empty | `Get-Datastore "old-ds" \| Get-VM` | No output |
-| Aria Ops alerts | Aria Operations → Alerts | No new storage latency alerts |
-
----
-
-## Common Mistakes
-
-- **Not checking destination free space before starting.** If the destination runs out of space
-  mid-migration, the task fails while the mirror copy is in a partial state. The VM remains on the
-  source but may show storage errors. Recovery requires cleaning up the partial destination files
-  manually.
-- **Forgetting to update the storage policy after migration.** The VM migrates successfully but
-  retains the old policy. On vSAN, this means the VM may be running with different redundancy or
-  caching settings than intended. The policy mismatch only surfaces when vSAN evaluates compliance.
-- **Decommissioning the source datastore before verifying all files have moved.** VM swap files,
-  memory snapshots, and orphaned VMDKs are not always visible in standard inventory views.
-  Decommissioning with files remaining causes data loss.
-- **Running parallel svMotions on the same datastore.** Multiple simultaneous migrations to or
-  from the same datastore compound I/O pressure and can cause DAVG spikes that affect all VMs on
-  that datastore, not just the ones being migrated.
-
----
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| svMotion | Storage vMotion — the vSphere feature that migrates a VM's VMDKs between datastores while the VM remains powered on and serving workloads without interruption |
-| SPBM | Storage Policy-Based Management — the vSphere framework that defines and enforces VM storage requirements (redundancy, caching, encryption) via named policies assigned to VMDKs |
-| Thin provisioning | A VMDK format that allocates disk space on demand as data is written, rather than reserving the full provisioned size upfront; inflates toward full provisioned size during svMotion |
-| Thick eager zeroed | A VMDK format where the full provisioned size is allocated and zeroed at creation time; required for some workloads (e.g. VMware Fault Tolerance); migrates as-is, not inflated |
-| VMDK | Virtual Machine Disk — the file format that stores a VM's disk data on a datastore; each virtual hard disk attached to a VM is a VMDK file |
-| Delta file | A snapshot delta disk that captures writes made to a VMDK after a snapshot is taken; active delta files are included in the space overhead during svMotion |
-| Datastore decommission | The process of unmounting a datastore from all hosts and removing the underlying LUN or NFS export after all VMs and files have been migrated off |
-| DAVG | Device Average latency — the average I/O completion time in milliseconds for a storage device, visible in esxtop disk view; a value above 30 ms during svMotion indicates storage pressure |
-| vSAN policy compliance | The state of a VM's storage policy requirements being met by vSAN component placement; a non-compliant state means vSAN cannot fulfil the requested redundancy or caching settings |
-| Orphaned VMDK | A VMDK file that exists on a datastore but is not registered to any VM in vCenter inventory; invisible to `Get-VM` but still consumes space and blocks datastore decommission |
-| NFC | Network File Copy — the ESXi protocol used to transfer VMDK data between datastores during svMotion; operates over the management or vMotion VMkernel network |
-| Datastore browser | The vCenter UI view (right-click datastore → Browse Files) that shows all files on a datastore regardless of whether they are attached to a VM — the only view that reveals orphaned VMDKs and swap files |
-
-## Related Scenarios
-
-- Host Maintenance and Patching
-- vSAN Disk or Component Failure
-- Capacity Planning
-- Enable vSAN Encryption
+- [Datastore full](datastore-full-capacity-alarm.md)
+- [vMotion failing](vmotion-failing.md)
+- [Storage Path Validation](../../operations/runbooks/storage-path-validation.md)
+- [Scenarios](index.md)

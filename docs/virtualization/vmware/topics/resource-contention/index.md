@@ -171,7 +171,7 @@ Get-VMHost | Select-Object Name,
 ```
 
 ```bash
-# esxtop memory view — look for MCTLSZ (balloon) and SWPRD/SWPWT (swap)
+# esxtop memory view — look for MCTLSZ (balloon) and SWR/s, SWW/s (swapping now)
 esxtop   # press 'm'
 ```
 
