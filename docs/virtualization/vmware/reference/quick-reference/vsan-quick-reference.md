@@ -2,68 +2,77 @@
 tags:
   - reference
   - vsan
-  - vsphere-8
-description: "vSAN Quick Reference reference covering Fast Health Checks, Common Commands, Ping vSAN VMkernel Between Hosts, Common Issues."
+description: "The first vSAN checks: health, objects, resync, network and capacity, with commands that only read."
 ---
 # vSAN Quick Reference
 
 <div class="kb-summary">
-vSAN Quick Reference reference covering Fast Health Checks, Common Commands, Ping vSAN VMkernel Between Hosts, Common Issues.
+The first checks for vSAN, with commands that only read.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-fast_health_checks: "Fast Health Checks" {shape: rectangle}
-common_commands: "Common Commands" {shape: rectangle}
-ping_vsan_vmkernel_between_hosts: "Ping vSAN VMkernel Between Hosts" {shape: rectangle}
-common_issues: "Common Issues" {shape: rectangle}
+a: "Skyline Health"
+b: "Is data unavailable?" {shape: diamond}
+c: "Touch nothing,\ncall support"
+d: "Is it copying data?" {shape: diamond}
+e: "Let it finish.\nWatch the space"
+f: "Follow the\nhealth check"
 
-fast_health_checks -> common_commands: uses
-common_commands -> ping_vsan_vmkernel_between_hosts: uses
-ping_vsan_vmkernel_between_hosts -> common_issues: uses
+a -> b
+b -> c: yes
+b -> d: no
+d -> e: yes
+d -> f: no
 ```
 
-## Fast Health Checks
+## In vCenter
 
-- vSAN Skyline Health → vCenter → Cluster → vSAN → Skyline Health
-- Object Health → vCenter → Cluster → vSAN → Virtual Objects
-- Resync Status → vCenter → Cluster → vSAN → Resyncing Components
+Open the cluster, then **Monitor → vSAN**:
 
-## Common Commands
-
-```bash
-# Check vSAN cluster info
-esxcli vsan cluster get
-
-# Check vSAN network configuration
-esxcli vsan network list
-
-# Check vSAN disks
-esxcli vsan storage list
-
-# Check vSAN resync summary
-esxcli vsan debug resync summary get
-```
-
-## Ping vSAN VMkernel Between Hosts
-
-```bash
-# From ESXi host, ping another host's vSAN VMkernel
-vmkping -I vmk2 <target-vsan-vmk-ip>
-
-# Test jumbo frames if MTU is 9000
-vmkping -I vmk2 -s 8972 -d <target-vsan-vmk-ip>
-```
-
-## Common Issues
-
-| Symptom | First Check |
+| Page | It shows |
 |---|---|
-| Object degraded | Skyline Health → check disk group and host state |
-| Resync not completing | Capacity usage, network health, host maintenance state |
-| Disk group offline | Physical disk health in iDRAC |
-| Network partition | vSAN VMkernel reachability between hosts |
-| Capacity warning | Snapshot growth, thin provisioning, stale templates |
+| **Skyline Health** | All checks. Start here |
+| **Virtual Objects** | Which VMs have a problem |
+| **Resyncing Objects** | What is being copied, and how long it still takes |
+| **Capacity** | Used space and the two limits |
+
+## On a host
+
+```bash
+esxcli vsan cluster get                      # does it see all members?
+esxcli vsan health cluster list              # all health checks
+esxcli vsan debug object health summary get  # is any data unavailable?
+esxcli vsan debug resync summary get         # is it copying?
+esxcli vsan network list                     # which VMkernel port?
+esxcli vsan storage list                     # its disks
+```
+
+Test the network to another host. Use the port from `esxcli vsan network list`:
+
+```bash
+vmkping -I vmk2 -d -s 1472 <other-vsan-ip>   # MTU 1500
+vmkping -I vmk2 -d -s 8972 <other-vsan-ip>   # MTU 9000, if you use it
+```
+
+## What to do
+
+| What you see | Do this |
+|---|---|
+| **Data unavailable** | Don't restart anything. [vSAN disk failure](../../topics/scenarios/vsan-disk-component-failure.md), and call support |
+| **Reduced redundancy** | Data is there, but less protected. [Degraded objects](../../operations/runbooks/vsan-degraded-objects.md) |
+| **Hosts don't see each other** | [Split cluster](../../topics/scenarios/vsan-stretched-cluster-split-brain.md), or the vSAN network |
+| **Witness is gone** | [Witness unreachable](../../topics/scenarios/vsan-witness-unreachable.md) |
+| **Almost full** | [Capacity alarm](../../topics/scenarios/vsan-capacity-alarm.md) |
+| **Resync doesn't end** | Check space, network and failed disks |
+
+!!! danger "Before you put a host in maintenance mode"
+    Check that no data has reduced redundancy and that nothing resyncs. Otherwise, the next host that goes away can make data unavailable.
+
+## See also
+
+- [vSAN commands in full](../../products/vsan/operations/cli-reference.md)
+- [vSAN capacity check](../../operations/runbooks/vsan-capacity-check.md)

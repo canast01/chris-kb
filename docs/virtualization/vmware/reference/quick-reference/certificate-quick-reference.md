@@ -1,71 +1,77 @@
 ---
 tags:
   - reference
-description: "VMware Certificate Quick Reference reference covering Check Expiration Quickly, Identify Certificate Type, Review Trusted Root Chain, Check STS..."
+  - vmware
+description: "Find which VMware certificate expires, when, and which page fixes it."
 ---
-# VMware Certificate Quick Reference
+# Certificate Quick Reference
 
 <div class="kb-summary">
-VMware Certificate Quick Reference reference covering Check Expiration Quickly, Identify Certificate Type, Review Trusted Root Chain, Check STS Certificate, Validate After Replacement and 1 more sections.
+Which certificate is it, when does it expire, and where is the fix?
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-check_expiration_quickly: "Check Expiration Quickly" {shape: rectangle}
-identify_certificate_type: "Identify Certificate Type" {shape: rectangle}
-review_trusted_root_chain: "Review Trusted Root Chain" {shape: rectangle}
-check_sts_certificate: "Check STS Certificate" {shape: rectangle}
-validate_after_replacement: "Validate After Replacement" {shape: rectangle}
-escalate_if: "Escalate If" {shape: rectangle}
+a: "Can you log in\nto vCenter?" {shape: diamond}
+b: "Administration ->\nCertificate Management"
+c: "Check the dates\nover SSH"
+d: "Expires within\n6 months?" {shape: diamond}
+e: "Plan the renewal"
+f: "Check again\nnext month"
+g: "Expired: follow the\ncertificate page"
 
-check_expiration_quickly -> identify_certificate_type: uses
-identify_certificate_type -> review_trusted_root_chain: uses
-review_trusted_root_chain -> check_sts_certificate: uses
-check_sts_certificate -> validate_after_replacement: uses
-validate_after_replacement -> escalate_if: uses
+a -> b: yes
+a -> c: no
+b -> d
+d -> e: yes
+d -> f: no
+c -> g
 ```
 
-## Check Expiration Quickly
+## Check the dates
 
-In vCenter Appliance Management (VAMI) at `https://<vcenter>:5480`:
-- Navigate to **Certificate Management**
-- Review all certificate expiration dates
+**In the vSphere Client:** go to **Administration → Certificates → Certificate Management**. You see the vCenter certificate, the sign-in (STS) certificate and the trusted roots ([KB 318968](https://knowledge.broadcom.com/external/article/318968)).
 
-## Identify Certificate Type
-
-| Symptom | Likely Certificate |
-|---|---|
-| Browser warning on vCenter | Machine SSL certificate |
-| Login fails for all users | STS certificate |
-| Product integration broken | Trusted root or endpoint cert |
-| NSX UI unreachable | NSX Manager certificate |
-| Aria product unreachable | Aria endpoint certificate |
-
-## Review Trusted Root Chain
-
-- Confirm the issuing CA root certificate is trusted by vCenter
-- If a custom CA is used, confirm both root and intermediate are imported
-
-## Check STS Certificate
+**With SSH on vCenter.** This only reads ([KB 343041](https://knowledge.broadcom.com/external/article/343041)):
 
 ```bash
-# SSH to vCenter
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store TRUSTED_ROOTS
+for store in $(/usr/lib/vmware-vmafd/bin/vecs-cli store list | grep -v TRUSTED_ROOT_CRLS); do
+  echo "[*] Store: $store"
+  /usr/lib/vmware-vmafd/bin/vecs-cli entry list --store "$store" --text | grep -ie "Alias" -ie "Not After"
+done
 ```
 
-## Validate After Replacement
+**The sign-in (STS) certificate isn't in that list.** Check it in the vSphere Client, or with Broadcom's `vCert` tool ([KB 385107](https://knowledge.broadcom.com/external/article/385107)).
 
-- Browser access to vCenter — no certificate warning
-- SSO login working for local and AD accounts
-- All hosts Connected
-- Integrations working (Aria, NSX, backup)
-- Document new expiration date
+**Any server, from your own computer:**
 
-## Escalate If
+```bash
+openssl s_client -connect vcenter.example.com:443 -servername vcenter.example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -enddate
+```
 
-- vCenter services fail after certificate replacement
-- STS cannot be recovered in place
-- Certificate replacement causes SSO token failures
+## Which one is it?
+
+| What you see | Look at |
+|---|---|
+| The browser warns about vCenter | vCenter's own (machine SSL) certificate |
+| Nobody can log in, or "503" | Several, often the STS certificate |
+| One product can't connect after a renewal | That product still trusts the old certificate |
+| NSX or an Aria product shows a warning | The certificate of that product |
+
+Then follow [Certificate issues](../../operations/troubleshooting/certificate-issue.md).
+
+## Rules
+
+- **Never delete certificates by hand** without a backup and the steps from Broadcom
+- Broadcom says to replace the STS certificate if it ends within **6 months** ([KB 318968](https://knowledge.broadcom.com/external/article/318968))
+- After a renewal, check the login, the hosts, backup, NSX and monitoring
+
+## See also
+
+- [Certificate rotation](../../operations/runbooks/certificate-rotation.md)
+- [Certificate renewal planning](../../operations/runbooks/certificate-renewal-planning.md)
+- [Quick reference](index.md)

@@ -1,129 +1,97 @@
 ---
 tags:
   - reference
-description: "Access Standard reference covering Overview, Core Principles, vCenter Role Definitions, AD Group Mapping, Service Accounts and 5 more sections."
+  - vmware
+description: "Example access standard for vSphere: groups, roles, service accounts, lockdown mode, emergency access and reviews."
 ---
 # Access Standard
 
 <div class="kb-summary">
-Access Standard reference covering Overview, Core Principles, vCenter Role Definitions, AD Group Mapping, Service Accounts and 5 more sections.
+Who gets access to vSphere, how much, and how you check it. Give rights to groups, and as few as possible.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-> Part of the [Standards](index.md) reference.
-
----
+!!! note "This is an example to adapt"
+    Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
 
 ```d2
 direction: down
 
-core_principles: "Core Principles" {shape: rectangle}
-vcenter_role_definitions: "vCenter Role Definitions" {shape: rectangle}
-ad_group_mapping: "AD Group Mapping" {shape: rectangle}
-service_accounts: "Service Accounts" {shape: rectangle}
-esxi_host_access: "ESXi Host Access" {shape: rectangle}
-breakglass_access: "Break-Glass Access" {shape: rectangle}
+a: "Someone needs access"
+b: "Request, with a reason"
+c: "Owner approves"
+d: "Add the person to\na directory group"
+e: "The group has a role\non a folder or cluster"
+f: "Review every\n3 months"
 
-core_principles -> vcenter_role_definitions: hardens
-vcenter_role_definitions -> ad_group_mapping: hardens
-ad_group_mapping -> service_accounts: hardens
-service_accounts -> esxi_host_access: hardens
-esxi_host_access -> breakglass_access: hardens
+a -> b -> c -> d -> e -> f
 ```
 
-## Overview
+## Rules
 
-This standard defines how access to the vSphere environment is granted, managed, and reviewed. The principle of least privilege applies. All access is granted via AD group membership mapped to vCenter roles — no direct user-to-object permission assignments.
+- **Everyone uses their own account.** Shared accounts are only for emergencies
+- **Give roles to groups**, not to single people
+- **Give rights only where they are needed**, for example on one folder. Broadcom advises the same ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf))
+- **Admins have a second account** for admin work, with multi-factor sign-in
+- **Manage hosts through vCenter**, not directly
 
-## Core Principles
+## Roles
 
-- **No direct ESXi host logins in production.** All administration is performed through vCenter. ESXi SSH access is break-glass only.
-- **No shared accounts.** All access is tied to individual named accounts.
-- **AD group mapping only.** Do not assign permissions directly to individual users in vCenter.
-- **Least privilege.** Grant the minimum role required for the task.
-- **Regular audit.** Access is reviewed quarterly.
+Start from the roles that vCenter has. Copy one if you need to change it.
 
-## vCenter Role Definitions
-
-| Role Name | Permissions | Assigned To |
+| Group (example) | Role | Where |
 |---|---|---|
-| `vcenter-admin` | Full vCenter Administrator | AD group: `grp-vsphere-admins` |
-| `vcenter-vm-operator` | Power on/off, console, snapshot management | AD group: `grp-vsphere-vm-operators` |
-| `vcenter-read-only` | View all objects, no changes | AD group: `grp-vsphere-readonly` |
-| `vcenter-network-admin` | Manage port groups and vDS | AD group: `grp-vsphere-network` |
-| `vcenter-storage-admin` | Manage datastores and storage policies | AD group: `grp-vsphere-storage` |
-| `vcenter-backup-operator` | Role required by backup service account (Veeam) | Service account only |
+| `grp-vsphere-admins` | Administrator. Keep this group **very small** | Top level |
+| `grp-vsphere-operators` | Your own role, with only what they need | Clusters they manage |
+| `grp-vsphere-vm-users` | Virtual machine power user (sample) | Their VM folder |
+| `grp-vsphere-readonly` | Read-only | Where needed |
 
-Use the built-in `Administrator` role only for the vCenter appliance itself. Do not map AD groups to the built-in Administrator role.
+**Don't use global permissions as the normal way.** They reach every vCenter and also things such as tags. Use them only when someone needs exactly that.
 
-## AD Group Mapping
+**Propagate** passes the rights on to everything below. That's often what you want on a folder. On the top level, it gives rights on everything.
 
-Map AD groups to vCenter in: **vCenter** → **Administration** → **Access Control** → **Global Permissions**
+## Service accounts
 
-Or at the vCenter object level for scoped permissions:
-**vCenter** → **Hosts and Clusters** → select object → **Permissions** tab → **Add**
+- One account for each product, so that you can see and stop each one
+- Only the rights from **the vendor's own list**
+- No normal login by people
+- Password in the vault, with an owner and a date to change it
 
-Always propagate permissions to child objects unless there is a specific reason not to.
+## ESXi hosts
 
-## Service Accounts
-
-| Service Account | Purpose | Role | Password Rotation |
-|---|---|---|---|
-| `svc-veeam-vcenter` | Veeam backup integration | `vcenter-backup-operator` | Annual, stored in CyberArk |
-| `svc-ariaops-vcenter` | Aria Operations vCenter adapter | Read-Only + additional stats | Annual, stored in CyberArk |
-| `svc-automation-vcenter` | Aria Automation / Terraform | Limited admin (scoped) | Annual, stored in CyberArk |
-
-All service account passwords are stored in CyberArk. Service accounts do not have interactive login rights to any system other than their target service.
-
-## ESXi Host Access
-
-| Access Type | Policy |
+| Setting | Example rule |
 |---|---|
-| Root account | Password set per standard, stored in CyberArk. Used for break-glass only. |
-| SSH | Disabled by default. Enable only with a change record. Disable immediately after use. |
-| ESXi Shell (console) | Disabled by default. Same policy as SSH. |
-| Lockdown Mode | Normal Lockdown Mode enabled on all production hosts. |
-| Direct host login | Not permitted in production without a change record. |
+| Lockdown mode | **Normal**, on all production hosts |
+| SSH and ESXi Shell | Off. On only for a job, then off again |
+| `root` password | Different on each host, in the vault |
+| Exception users | As few as possible |
 
-Lockdown Mode prevents direct host access and routes all management through vCenter. ESXi Shell and SSH must be re-disabled within 1 hour of use.
+!!! warning "Strict lockdown mode"
+    With strict mode, you **can't reach a host at all** if vCenter is down and SSH and the ESXi Shell are off ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)).
 
-## Break-Glass Access
+## Emergency access
 
-For critical incidents where vCenter is unavailable and direct ESXi access is required:
+When vCenter is down, and you must get on a host:
 
-1. Raise a P1 incident or emergency change record
-2. Retrieve root credentials from CyberArk (requires approval workflow)
-3. Enable SSH via DCUI (if no console access, use iDRAC/iLO)
-4. Perform required recovery steps
-5. Disable SSH immediately after
-6. Document all actions in the incident record
-7. Rotate root credentials after break-glass use
+1. Open an incident, and get the password from the vault.
+2. Open the server console (iDRAC, iLO or similar), and log in to the yellow and grey ESXi screen.
+3. In normal lockdown mode, turn **lockdown mode off** there first. **SSH alone doesn't let you in**, unless you're an exception user or in the `DCUI.Access` list ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)).
+4. Do the work, and write down what you did.
+5. Turn SSH off and lockdown mode on again. Change the password.
 
-## NSX Access
+**Test this once a year**, before you need it. Keep a copy of the vault's emergency access outside your VMware environment.
 
-| Role | Description | AD Group |
-|---|---|---|
-| Enterprise Admin | Full NSX administration | `grp-nsx-admins` |
-| Network Engineer | Network configuration (no security policies) | `grp-nsx-network` |
-| Security Engineer | Security policies and firewall rules | `grp-nsx-security` |
-| Auditor | Read-only access | `grp-nsx-readonly` |
+## Reviews
 
-## Access Review Cadence
+| What | Example |
+|---|---|
+| Members of admin groups | Every 3 months |
+| Service accounts | Every 6 months |
+| People who leave or change jobs | The same day |
 
-| Review | Frequency | Owner |
-|---|---|---|
-| vCenter role membership (AD groups) | Quarterly | Infra Team Lead |
-| Service account permissions | Semi-annual | Infra + Security Team |
-| Break-glass account rotation | Annual (or after each use) | Infra Team |
-| NSX role membership | Quarterly | Network Team Lead |
+## See also
 
-Access review findings must be documented. Unused accounts or excessive permissions must be remediated within 14 days.
-
-## Access Request Process
-
-1. Requestor submits a ServiceNow access request with justification and required role
-2. Team lead approves
-3. AD group membership updated by the AD team
-4. Access confirmed in vCenter
-5. Request record closed with evidence
+- [vCenter access control](../../products/vcenter/security/access-control.md)
+- [ESXi access control](../../products/esxi/security/access-control.md)
+- [Login problems](../../operations/troubleshooting/login-access-issue.md)

@@ -1,73 +1,89 @@
 ---
 tags:
   - reference
-description: "VMware Logs Quick Reference reference covering ESXi Log Locations, vCenter Appliance Log Locations, Collecting a vCenter Support Bundle, Collecting an..."
+  - vmware
+description: "Where the ESXi and vCenter logs are, what each one tells you, and how to search and collect them."
 ---
-# VMware Logs Quick Reference
+# Logs Quick Reference
 
 <div class="kb-summary">
-VMware Logs Quick Reference reference covering ESXi Log Locations, vCenter Appliance Log Locations, Collecting a vCenter Support Bundle, Collecting an ESXi Support Bundle, Using Aria Operations for Logs.
+Which log to open, how to search it, and how to collect logs for support.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-esxi_log_locations: "ESXi Log Locations" {shape: rectangle}
-vcenter_appliance_log_locations: "vCenter Appliance Log Locations" {shape: rectangle}
-collecting_a_vcenter_support_bundle: "Collecting a vCenter Support Bundle" {shape: rectangle}
-collecting_an_esxi_support_bundle: "Collecting an ESXi Support Bundle" {shape: rectangle}
-using_aria_operations_for_logs: "Using Aria Operations for Logs" {shape: rectangle}
+a: "When did it happen?\nConvert to UTC"
+b: "Where is the problem?" {shape: diamond}
+v: "vCenter:\n/var/log/vmware"
+h: "Host:\n/var/run/log"
+g: "One VM:\nvmware.log"
 
-esxi_log_locations -> vcenter_appliance_log_locations: uses
-vcenter_appliance_log_locations -> collecting_a_vcenter_support_bundle: uses
-collecting_a_vcenter_support_bundle -> collecting_an_esxi_support_bundle: uses
-collecting_an_esxi_support_bundle -> using_aria_operations_for_logs: uses
+a -> b
+b -> v
+b -> h
+b -> g
 ```
 
-## ESXi Log Locations
+**Logs use UTC time.** Convert it before you compare it with what users say.
+
+## ESXi
+
+They are in `/var/run/log`:
+
+| Log | Look here for |
+|---|---|
+| `vmkernel.log` | Storage, network and hardware |
+| `vobd.log` | Short list of important events, such as lost paths |
+| `hostd.log` | The host, and starting or changing VMs |
+| `vpxa.log` | The link to vCenter |
+| `fdm.log` | HA |
+| `auth.log` | Logins |
+| `shell.log` | Commands that people typed |
+
+For one VM, open `vmware.log` in the folder of that VM.
 
 ```bash
-/var/log/hostd.log       # Host daemon — VM and host operations
-/var/log/vpxa.log        # vCenter agent on the host
-/var/log/vmkernel.log    # Kernel-level events — storage, network, hardware
-/var/log/vobd.log        # Hardware and storage event observer
-/var/log/syslog.log      # General system log
-/var/log/auth.log        # Authentication events
+grep -iE "error|fail|lost" /var/run/log/vmkernel.log | tail -50
 ```
 
-## vCenter Appliance Log Locations
+**On some hosts, the logs are lost after a restart.** Send them to a log server.
 
-```bash
-/var/log/vmware/vpxd/          # vCenter Server daemon logs
-/var/log/vmware/sso/           # SSO and identity service logs
-/var/log/vmware/vapi/          # vAPI endpoint logs
-/var/log/vmware/applmgmt/      # Appliance management logs
-```
+## vCenter
 
-## Collecting a vCenter Support Bundle
+They are in `/var/log/vmware`:
 
-- **vSphere Client:** right-click the vCenter and choose **Export System Logs**.
-- **Management page:** `https://<vcenter>:5480` → **Actions → Create Support Bundle**.
-- **Command line:** `vc-support -l` ([Broadcom KB 330178](https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html)).
+| Folder | Look here for |
+|---|---|
+| `vpxd/` | vCenter itself: tasks, hosts, migrations |
+| `sso/` | Logins |
+| `vmware-updatemgr/`, or `updatemgr/` | Host updates |
+| `vsphere-ui/` | The vSphere Client |
+| `applmgmt/` | Backup, updates and the page on port 5480 |
 
-## Collecting an ESXi Support Bundle
+## Find the cause
 
-In the vSphere Client, right-click the host and choose **Export System Logs**. Or use SSH:
+1. Write down the time of the problem, and convert it to UTC.
+2. Look at the **minutes before** it.
+3. Find the **first** error. Later ones often just follow from it.
+4. Compare with another host that works. Many errors are always there and harmless.
 
-```bash
-# On the ESXi host: save the bundle to a datastore with enough free space
-vm-support -w /vmfs/volumes/<datastore>
-```
+## Collect logs for support
 
-```text title="What to look for"
-The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
-```
+!!! danger "Logs can contain secrets"
+    Read the [rules for sharing](escalation-checklist.md) first. Only use the vendor's own secure upload.
 
-## Using Aria Operations for Logs
+| | How |
+|---|---|
+| **vCenter** | vSphere Client: right-click vCenter → **Export System Logs**. Or port 5480 → **Actions → Create Support Bundle**. Or `vc-support -l` ([KB 330178](https://knowledge.broadcom.com/external/article/330178)) |
+| **Host** | vSphere Client: right-click the host → **Export System Logs** |
+| **Host, over SSH** | `vm-support -w /vmfs/volumes/<datastore>`. Copy the file away, then delete it |
 
-- Search by hostname, IP, or keyword
-- Set a time range before searching
-- Filter by log source (hostd, vpxa, vmkernel)
-- Export results as CSV for evidence or support cases
+Do it soon. Old logs are overwritten.
+
+## See also
+
+- [Evidence collection](../../operations/runbooks/evidence-collection.md)
+- [Escalation checklist](escalation-checklist.md)

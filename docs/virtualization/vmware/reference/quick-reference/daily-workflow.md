@@ -1,112 +1,85 @@
 ---
 tags:
   - reference
-description: "A repeatable morning workflow to confirm the environment is healthy before the business day begins."
+  - vmware
+description: "A short daily check of alarms, hosts, storage, backups and snapshots, with scripts that only read."
 ---
-# Daily VMware Operations Workflow
+# Daily Check
 
 <div class="kb-summary">
-A repeatable morning workflow to confirm the environment is healthy before the business day begins.
+A short check at the start of the day. It finds most problems before users do.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-step_1_vcenter_alarm_triage_5_min: "Step 1 — vCenter Alarm Triage (5 min)" {shape: rectangle}
-step_2_host_health_3_min: "Step 2 — Host Health (3 min)" {shape: rectangle}
-step_3_cluster_ha_and_drs_status_2_m: "Step 3 — Cluster HA and DRS Status (2 min)" {shape: rectangle}
-step_4_datastore_capacity_3_min: "Step 4 — Datastore Capacity (3 min)" {shape: rectangle}
-step_5_vsan_health_2_min_if_applicab: "Step 5 — vSAN Health (2 min, if applicable)" {shape: rectangle}
-step_6_review_failed_tasks_2_min: "Step 6 — Review Failed Tasks (2 min)" {shape: rectangle}
+a: "Alarms"
+b: "Hosts and clusters"
+c: "Storage and vSAN"
+d: "Backups"
+e: "Old snapshots"
+f: "Anything wrong?" {shape: diamond}
+g: "Open a ticket\nwith an owner"
+h: "Done"
 
-step_1_vcenter_alarm_triage_5_min -> step_2_host_health_3_min: uses
-step_2_host_health_3_min -> step_3_cluster_ha_and_drs_status_2_m: uses
-step_3_cluster_ha_and_drs_status_2_m -> step_4_datastore_capacity_3_min: uses
-step_4_datastore_capacity_3_min -> step_5_vsan_health_2_min_if_applicab: uses
-step_5_vsan_health_2_min_if_applicab -> step_6_review_failed_tasks_2_min: uses
+a -> b -> c -> d -> e -> f
+f -> g: yes
+f -> h: no
 ```
 
-## Step 1 — vCenter Alarm Triage (5 min)
+## 1. Alarms
+
+In vCenter, open the **alarms** panel. Look at red first, then yellow. **Acknowledging an alarm doesn't fix it**, so write down who works on it.
+
+## 2. Hosts and clusters
 
 ```powershell
-# Connect and get all triggered alarms
-Connect-VIServer -Server vcenter.example.local
-Get-AlarmDefinition | Where-Object {$_.Enabled} | ForEach-Object {
-    Get-Alarm -Entity (Get-Datacenter) | Where-Object {$_.Status -ne "Green"}
-} | Select-Object Entity, AlarmDefinition, Status | Format-Table -AutoSize
+# Hosts that aren't in normal use
+Get-VMHost | Where-Object ConnectionState -ne 'Connected' |
+  Select-Object Name, ConnectionState
+
+# HA and DRS must be on
+Get-Cluster | Select-Object Name, HAEnabled, HAAdmissionControlEnabled, DrsEnabled, DrsAutomationLevel
 ```
 
-- **Red/critical**: investigate immediately before proceeding
-- **Yellow/warning**: log for follow-up; assign owner if persistent
+A host in **Maintenance** needs a reason and an end date.
 
-## Step 2 — Host Health (3 min)
+## 3. Storage
 
 ```powershell
-# Any hosts not fully connected?
-Get-VMHost | Where-Object {$_.ConnectionState -ne "Connected"} | Select-Object Name, ConnectionState
-
-# Any hosts in maintenance mode unexpectedly?
-Get-VMHost -State Maintenance | Select-Object Name, State
+# Datastores that are more than 75% full
+Get-Datastore | Where-Object CapacityGB -gt 0 |
+  Select-Object Name, @{N='FreeGB';E={[math]::Round($_.FreeSpaceGB)}},
+    @{N='UsedPct';E={[math]::Round(100 * (1 - $_.FreeSpaceGB / $_.CapacityGB))}} |
+  Where-Object UsedPct -gt 75 | Sort-Object UsedPct -Descending
 ```
 
-## Step 3 — Cluster HA and DRS Status (2 min)
+An older version of this script had a mistake, so it could miss datastores that were nearly full. Replace your copy.
+
+For vSAN, open **Cluster → Monitor → vSAN → Skyline Health**.
+
+## 4. Backups
+
+In the backup tool, check for jobs that failed, **and for jobs that didn't run at all**. Check the vCenter backup too: `https://<vcenter>:5480` **→ Backup**.
+
+## 5. Old snapshots
 
 ```powershell
-Get-Cluster | Select-Object Name, HAEnabled, DrsEnabled, @{
-    N="DrsMode"; E={$_.DrsAutomationLevel}
-} | Format-Table -AutoSize
+# Broadcom advises 72 hours at most
+Get-VM | Get-Snapshot | Where-Object Created -lt (Get-Date).AddDays(-3) |
+  Select-Object VM, Name, Created, @{N='GB';E={[math]::Round($_.SizeGB, 1)}}
 ```
 
-Confirm: HA Enabled = True, DRS Enabled = True, DrsMode = FullyAutomated (or as per standard).
+Some backup snapshots don't show up here ([KB 318825](https://knowledge.broadcom.com/external/article/318825)). A **consolidation needed** warning on the VM is a sign of that.
 
-## Step 4 — Datastore Capacity (3 min)
+## 6. Hand over
 
-```powershell
-Get-Datastore | Select-Object Name, FreeSpaceGB, CapacityGB, @{
-    N="Used%"; E={[math]::Round((1-($_.FreeSpaceGB/$_.CapacityGB))*100,1)}
-} | Where-Object {"Used%" -gt 75} | Sort-Object "Used%" -Descending
-```
+Every problem gets **a ticket, an owner and a date**. If the same alarm comes back for days, look for the cause.
 
-Any datastore > 75% full: investigate and action.
+## See also
 
-## Step 5 — vSAN Health (2 min, if applicable)
-
-```bash
-# SSH to any cluster host, or use vCenter:
-# Cluster → Monitor → vSAN → Skyline Health
-esxcli vsan health cluster list | grep -v "Green"   # Should return nothing
-esxcli vsan debug resync summary                     # Confirm no unexpected resync in progress
-```
-
-## Step 6 — Review Failed Tasks (2 min)
-
-vCenter UI → Recent Tasks → filter by Status: Error → review last 24 hours.
-
-Key tasks to watch:
-- Snapshot creation failures (backup dependency)
-- VM migrate failures (DRS manual recommendations stuck)
-- Storage profile compliance failures
-
-## Step 7 — Backup Status (3 min)
-
-Check backup tool dashboard for jobs that ran overnight:
-- **Veeam**: Home → Last 24 Hours — any failures → investigate
-- **CommVault**: Command Center → Jobs → Failed Jobs
-- **NetBackup**: OpsCenter → Monitor → Jobs → Status: Failed
-
-## Step 8 — Monitoring Dashboard (2 min)
-
-Log in to Aria Operations:
-- Environment overview: all objects should show green or yellow (not red)
-- Confirm collection is running: `Collection State: OK` for all adapters
-- Review any new Immediate or Critical alert categories generated overnight
-
-## Step 9 — Follow-Up on Repeat Alerts
-
-Review alerts older than 24 hours that have not been acknowledged:
-- Assign each to an owner
-- Create a change or task for any alert that has appeared > 3 consecutive days
-
-Total estimated time: **~20 minutes**
+- [Morning health check](../../operations/morning-health-check/index.md)
+- [Emergency checks](emergency-checks.md)
+- [Snapshots](snapshot-quick-reference.md)

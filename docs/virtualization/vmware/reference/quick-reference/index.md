@@ -1,12 +1,12 @@
 ---
 tags:
   - reference
-description: "Virtualization quick-reference hub: emergency checks, vCenter commands, VM performance checks, and a slow-VM decision tree — one-stop for rapid incident..."
+description: "Short VMware pages for daily work and outages: decision trees, checks, commands, logs and a glossary."
 ---
 # Virtualization Quick Reference
 
 <div class="kb-summary">
-Virtualization quick-reference hub: emergency checks, vCenter commands, VM performance checks, and a slow-VM decision tree — one-stop for rapid incident response.
+Short pages for daily work and for outages. In an outage, start with **Emergency Checks**.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
@@ -15,86 +15,86 @@ Virtualization quick-reference hub: emergency checks, vCenter commands, VM perfo
 
 <a class="kb-card" href="glossary/">
   <strong>Glossary</strong>
-  <span>Common virtualization terms.</span>
+  <span>The VMware words you see most, in plain English.</span>
 </a>
 
 <a class="kb-card" href="decision-tree-vm-slow/">
-  <strong>Decision Tree — VM Slow</strong>
-  <span>Quick path to identify performance cause.</span>
+  <strong>Decision Tree: VM Slow</strong>
+  <span>Four numbers to check, and where to go next.</span>
 </a>
 
 <a class="kb-card" href="decision-tree-host-down/">
-  <strong>Decision Tree — Host Down</strong>
-  <span>Fast triage for host outage.</span>
+  <strong>Decision Tree: Host Down</strong>
+  <span>Check its VMs first, then power, network and agents.</span>
 </a>
 
 <a class="kb-card" href="decision-tree-storage-latency/">
-  <strong>Decision Tree — Storage Latency</strong>
-  <span>Identify storage performance issues.</span>
+  <strong>Decision Tree: Storage Latency</strong>
+  <span>Is the delay in the host or in the storage?</span>
 </a>
 
 <a class="kb-card" href="decision-tree-network/">
-  <strong>Decision Tree — Network Issue</strong>
-  <span>Identify connectivity problems.</span>
+  <strong>Decision Tree: Network Issue</strong>
+  <span>How far does the VM get: adapter, gateway or target?</span>
 </a>
 
 <a class="kb-card" href="escalation-checklist/">
   <strong>Escalation Checklist</strong>
-  <span>Required information before escalation.</span>
+  <span>What to have ready before you call for help.</span>
 </a>
 
 <a class="kb-card" href="environment-baseline/">
   <strong>Environment Baseline</strong>
-  <span>Document your environment state.</span>
+  <span>Write down what your environment looks like on a good day.</span>
 </a>
 
 <a class="kb-card" href="healthy-state-reference/">
-  <strong>Healthy State Reference</strong>
-  <span>What normal looks like.</span>
+  <strong>Healthy State</strong>
+  <span>What good looks like, and where to check it.</span>
 </a>
 
 <a class="kb-card" href="certificate-quick-reference/">
   <strong>Certificate Quick Reference</strong>
-  <span>Certificate chain inspection, expiry checking, openssl commands, and SAN/CN verification.</span>
+  <span>Which certificate is it, and when does it expire?</span>
 </a>
 
 <a class="kb-card" href="command-cheat-sheets/">
-  <strong>Command Cheat Sheets</strong>
-  <span>vSphere CLI, ESXi ESXCLI, and PowerCLI quick-reference commands by task.</span>
+  <strong>Command Cheat Sheet</strong>
+  <span>ESXi, vSAN and network commands that only read.</span>
 </a>
 
 <a class="kb-card" href="daily-workflow/">
-  <strong>Daily Workflow</strong>
-  <span>Ordered checklist of daily health checks, alarm review, and handoff notes.</span>
+  <strong>Daily Check</strong>
+  <span>A short check at the start of the day, with scripts.</span>
 </a>
 
 <a class="kb-card" href="emergency-checks/">
   <strong>Emergency Checks</strong>
-  <span>First-response checks for outage triage across hosts, storage, and networking.</span>
+  <span>The first minutes of an outage: what to check, who to call.</span>
 </a>
 
 <a class="kb-card" href="logs-quick-reference/">
   <strong>Logs Quick Reference</strong>
-  <span>Log file locations, grep patterns, and log level references for ESXi and vCenter.</span>
+  <span>Where the logs are, and how to search and collect them.</span>
 </a>
 
 <a class="kb-card" href="snapshot-quick-reference/">
   <strong>Snapshot Quick Reference</strong>
-  <span>Snapshot creation, removal, delta disk consolidation, and stale snapshot detection.</span>
+  <span>Find old snapshots, and delete them safely.</span>
 </a>
 
 <a class="kb-card" href="vcenter-commands/">
   <strong>vCenter Commands</strong>
-  <span>vCenter CLI and API commands for inventory, services, and certificate management.</span>
+  <span>Check services, disk space and logs. Restart one service safely.</span>
 </a>
 
 <a class="kb-card" href="vm-performance-checks/">
   <strong>VM Performance Checks</strong>
-  <span>CPU ready, memory balloon, disk latency, and network drop metrics to check.</span>
+  <span>The numbers to check, and what each one means.</span>
 </a>
 
 <a class="kb-card" href="vsan-quick-reference/">
   <strong>vSAN Quick Reference</strong>
-  <span>vSAN health checks, resync monitoring, disk group status, and policy compliance.</span>
+  <span>Health, objects, resync, network and capacity.</span>
 </a>
 </div>

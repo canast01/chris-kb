@@ -74,7 +74,7 @@ Get-Cluster | Select-Object Name, HAEnabled, HAAdmissionControlEnabled, DrsEnabl
 ```bash
 # On any cluster host
 esxcli vsan health cluster list | grep -v Green    # Should return nothing
-esxcli vsan debug resync summary                   # Should show no active resync
+esxcli vsan debug resync summary get               # Should show no active resync
 esxcli vsan debug object list | grep -v Healthy    # Should return nothing
 ```
 

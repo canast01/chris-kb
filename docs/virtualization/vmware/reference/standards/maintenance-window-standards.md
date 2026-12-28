@@ -1,77 +1,82 @@
 ---
 tags:
   - reference
-description: "VMware Maintenance Window Standards reference covering Change Ticket Requirement, Stakeholder Notification, Window Definition, Pre-Change Evidence..."
+  - vmware
+description: "Example maintenance window standard: planning, telling people, the point to stop, and closing the change."
 ---
-# VMware Maintenance Window Standards
+# Maintenance Window Standards
 
 <div class="kb-summary">
-VMware Maintenance Window Standards reference covering Change Ticket Requirement, Stakeholder Notification, Window Definition, Pre-Change Evidence, Rollback Plan and 4 more sections.
+How to plan work on VMware, so that nobody is surprised and you can always go back.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
+
+!!! note "This is an example to adapt"
+    Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
 
 ```d2
 direction: down
 
-change_ticket_requirement: "Change Ticket Requirement" {shape: rectangle}
-stakeholder_notification: "Stakeholder Notification" {shape: rectangle}
-window_definition: "Window Definition" {shape: rectangle}
-prechange_evidence: "Pre-Change Evidence" {shape: rectangle}
-rollback_plan: "Rollback Plan" {shape: rectangle}
-communication_during_the_window: "Communication During the Window" {shape: rectangle}
+a: "Plan and approve"
+b: "Tell people"
+c: "Check health\nand backups"
+d: "All good?" {shape: diamond}
+e: "Do the work"
+f: "Don't start"
+g: "Works before the\nstop time?" {shape: diamond}
+h: "Test, tell people,\nclose"
+i: "Go back"
 
-change_ticket_requirement -> stakeholder_notification: hardens
-stakeholder_notification -> window_definition: hardens
-window_definition -> prechange_evidence: hardens
-prechange_evidence -> rollback_plan: hardens
-rollback_plan -> communication_during_the_window: hardens
+a -> b -> c -> d
+d -> e: yes
+d -> f: no
+e -> g
+g -> h: yes
+g -> i: no
 ```
 
-## Change Ticket Requirement
+## Plan
 
-All maintenance windows require an approved change ticket before work begins.
+Write in the change:
 
-## Stakeholder Notification
+- **What** you do, on which systems, and why
+- **Who** is affected, and what they will notice
+- **How you go back**, and how long that takes
+- **The stop time.** If it doesn't work by then, you go back
+- **Who decides** during the work
 
-- Notify all affected application owners at least 24 hours before the window
-- For critical changes, notify 48–72 hours in advance
+**Example:** the window is 4 hours and going back takes 1 hour. Then the stop time is no later than 2 hours and 30 minutes after the start, so 30 minutes are left for tests.
 
-## Window Definition
+**Some steps can't be undone**, such as a vSAN disk format upgrade. Say so in the change.
 
-- Define a clear start and end time
-- Scope the window to the minimum required duration
-- Include buffer time for validation and rollback if needed
+## Tell people
 
-## Pre-Change Evidence
+| When | Example |
+|---|---|
+| Normal change | 5 working days before |
+| Big change | 2 weeks before, and again the day before |
+| Start, delay and end | At once |
 
-- Capture health check screenshots before work begins
-- Confirm backup status
-- Confirm current versions
+## Just before
 
-## Rollback Plan
+- [ ] No open alarms and no other changes at the same time
+- [ ] The backup worked. Also take a new vCenter backup
+- [ ] The cluster has room for one host less
+- [ ] vSAN is healthy, and nothing resyncs
+- [ ] You can reach the server consoles
+- [ ] Alerts for these systems are paused, **with an end time**
 
-- Document rollback steps in the change ticket
-- Confirm rollback is achievable within the maintenance window
+**One red answer? Don't start.** Moving the change is cheaper than an outage.
 
-## Communication During the Window
+## After
 
-- Notify stakeholders when work starts
-- Provide status updates if the window is extended
-- Notify stakeholders when work is complete and validated
+- Do the same checks again, and compare
+- Let the app owners test
+- Turn the alerts on again, and delete your snapshots
+- Write down what happened and what to do better
 
-## Post-Change Validation
+## See also
 
-- Complete all post-change checks before closing the window
-- Confirm with application owners if business validation is required
-
-## Ticket Closure
-
-- Document what was done, how long it took, and the outcome
-- Attach pre and post screenshots as evidence
-- Close the ticket with a completion note
-
-## Lessons Learned
-
-- Document any issues or unexpected outcomes in the change ticket
-- Review with the team if the change did not go as planned
+- [Maintenance window runbook](../../operations/runbooks/maintenance-window.md)
+- [Host maintenance](../../operations/runbooks/esxi-host-maintenance.md)

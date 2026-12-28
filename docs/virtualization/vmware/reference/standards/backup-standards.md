@@ -1,72 +1,73 @@
 ---
 tags:
   - reference
-description: "VMware Backup Standards reference covering Critical VM Backup Policy, Standard VM Backup Policy, vCenter Backup, Snapshot Handling, Backup Monitoring and..."
+  - vmware
+description: "Example backup standard: how often, how long, where copies are kept, restore tests and vCenter backup."
 ---
-# VMware Backup Standards
+# Backup Standards
 
 <div class="kb-summary">
-VMware Backup Standards reference covering Critical VM Backup Policy, Standard VM Backup Policy, vCenter Backup, Snapshot Handling, Backup Monitoring and 2 more sections.
+What gets a backup, how long you keep it, and how you know that it works.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
+!!! note "This is an example to adapt"
+    Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
+
 ```d2
-direction: down
+direction: right
 
-critical_vm_backup_policy: "Critical VM Backup Policy" {shape: rectangle}
-standard_vm_backup_policy: "Standard VM Backup Policy" {shape: rectangle}
-vcenter_backup: "vCenter Backup" {shape: rectangle}
-snapshot_handling: "Snapshot Handling" {shape: rectangle}
-backup_monitoring: "Backup Monitoring" {shape: rectangle}
-backup_failure_escalation: "Backup Failure Escalation" {shape: rectangle}
+a: "VM"
+b: "Backup"
+c: "Second copy,\nother place"
+d: "Copy that nobody\ncan change or delete"
+e: "Restore test"
 
-critical_vm_backup_policy -> standard_vm_backup_policy: hardens
-standard_vm_backup_policy -> vcenter_backup: hardens
-vcenter_backup -> snapshot_handling: hardens
-snapshot_handling -> backup_monitoring: hardens
-backup_monitoring -> backup_failure_escalation: hardens
+a -> b -> c -> d
+b -> e
 ```
 
-## Critical VM Backup Policy
+## How often and how long
 
-- Daily backup minimum
-- 30-day retention minimum
-- Application-aware backup where supported
-- Test restore at least quarterly
+Ask the owner two questions: **how much work can you lose**, and **how long can you be down?** Then choose:
 
-## Standard VM Backup Policy
+| Level | Backup | Keep | Test a restore |
+|---|---|---|---|
+| **Gold** | Daily or more often | 30 days | Every 3 months |
+| **Silver** | Daily | 14 days | Once a year |
+| **Bronze** | Weekly | 4 weeks | Once a year |
+| **None** | No backup. The owner agrees **in writing** | | |
 
-- Daily or weekly backup
-- 14-day retention minimum
-- Restore test at least annually
+Laws or contracts may ask for longer.
 
-## vCenter Backup
+## Rules
 
-- File-based backup via VAMI daily
-- Keep at least 3 copies
-- Encryption password stored securely
-- Backup target must be off the vSAN datastore
+- **Keep one copy that can't be changed or deleted**, even by an admin. Attackers delete backups first
+- Keep one copy in **another place**
+- Don't keep the only backup on the same storage as the VM
+- Use app-aware backup for databases and domain controllers
+- A backup counts only after **a restore has worked**
+- A snapshot isn't a backup
 
-## Snapshot Handling
+## vCenter
 
-- Backup products must clean up their own snapshots after each job
-- Alert if a backup snapshot is older than 24 hours
-- Manual change-related snapshots must be removed within 48 hours
+- Daily **file-based** backup, from port 5480
+- Keep it **outside** the cluster that vCenter runs on
+- Keep the encryption password in the vault. **Without it, you can't restore**
+- Take one before every upgrade
 
-## Backup Monitoring
+Steps: [vCenter backup](../../operations/runbooks/vcenter-backup.md). Also back up NSX, SDDC Manager and the distributed switch settings, if you have them.
 
-- Review backup job results daily
-- Alert on any failed or missed backup
-- Include backup status in the weekly health check
+## Check every day
 
-## Backup Failure Escalation
+- Failed jobs, **and VMs that aren't in any job**
+- Snapshots that the backup tool left behind
+- A failed job for a gold VM: solve it the same day
 
-- Retry failed backup once
-- If retry fails, investigate and escalate within 24 hours
-- Critical VMs with no successful backup for more than 48 hours must be escalated immediately
+Steps: [Backup failure](../../operations/runbooks/backup-failure.md).
 
-## Backup Evidence Retention
+## See also
 
-- Keep backup job reports for 90 days
-- Document restore tests with date and result
+- [Tagging standards](tagging-standards.md)
+- [Snapshot standards](snapshot-standards.md)

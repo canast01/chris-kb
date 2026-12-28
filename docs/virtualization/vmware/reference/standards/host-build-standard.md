@@ -1,93 +1,78 @@
 ---
 tags:
   - reference
-description: "ESXi host build standard: NTP server list, syslog destination, vSwitch MTU, BIOS power profile, scratch datastore, and lockdown mode requirements."
+  - vmware
+description: "Example ESXi host build standard: boot device, network, security, updates and checks before use."
 ---
 # Host Build Standard
 
 <div class="kb-summary">
-ESXi host build standard: NTP server list, syslog destination, vSwitch MTU, BIOS power profile, scratch datastore, and lockdown mode requirements.
+What every ESXi host must have before it runs VMs.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
----
+!!! note "This is an example to adapt"
+    Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
 
 ```d2
 direction: down
 
-management_vmkernel: "Management VMkernel" {shape: rectangle}
-additional_vmkernels: "Additional VMkernels" {shape: rectangle}
-security_profile: "Security Profile" {shape: rectangle}
-host_profiles: "Host Profiles" {shape: rectangle}
-firmware: "Firmware" {shape: rectangle}
-postbuild_verification: "Post-Build Verification" {shape: rectangle}
+a: "Hardware on\nBroadcom's list"
+b: "Firmware, then ESXi"
+c: "DNS, time, logs"
+d: "Networks"
+e: "Join in maintenance\nmode, then test"
+f: "Use it"
 
-management_vmkernel -> additional_vmkernels: hardens
-additional_vmkernels -> security_profile: hardens
-security_profile -> host_profiles: hardens
-host_profiles -> firmware: hardens
-firmware -> postbuild_verification: hardens
+a -> b -> c -> d -> e -> f
 ```
 
-## Management VMkernel
+## Hardware
 
-| Setting | Requirement |
+- The server, network and storage cards are on Broadcom's **compatibility list** for your ESXi version
+- Start ESXi from a **local disk**, best as a mirrored pair. Don't use an SD card or USB stick for a new host
+- UEFI, Secure Boot and TPM 2.0 are on
+- The firmware fits the ESXi version. **On VxRail, only VxRail Manager updates it**
+
+## Networks
+
+| Port | Use | MTU |
+|---|---|---|
+| `vmk0` | Management | 1500 |
+| `vmk1` | vMotion | 1500 or 9000 |
+| `vmk2` | vSAN or storage | 1500 or 9000 |
+| `vmk10` and up | NSX tunnels. NSX creates them | At least 1600 |
+
+**MTU 9000 is a choice, not a must**, for vMotion and vSAN. But it must be the same on the whole path: host, switch and the other host. Test it with a [large packet](../quick-reference/command-cheat-sheets.md#network).
+
+Use two network cards for each kind of traffic, connected to two switches.
+
+## Security
+
+| Setting | Example |
 |---|---|
-| vmk0 IP | Static — follow host IP addressing plan |
-| vmk0 VLAN | Management VLAN (e.g. 1004) |
-| MTU | 1500 |
-| Default Gateway | Management gateway |
+| Lockdown mode | Normal |
+| SSH and ESXi Shell | Off |
+| Logs | Sent to a log server |
+| Time | At least 2 sources. The same ones as vCenter |
+| `root` password | In the vault, different for each host |
 
-## Additional VMkernels
+More: [ESXi hardening](../../products/esxi/security/hardening.md).
 
-| VMkernel | Service | MTU | VLAN |
-|---|---|---|---|
-| vmk1 | vMotion | 9000 | vMotion VLAN |
-| vmk2 | vSAN | 9000 | vSAN VLAN |
-| vmk3 | NSX Overlay (TEP) | 9000 | Overlay VLAN |
+## Keep hosts the same
 
-Jumbo frames (MTU 9000) must be configured end-to-end on all switches handling vMotion, vSAN, and overlay traffic.
+Use **one image for the cluster** in Lifecycle Manager. For settings, use **vSphere Configuration Profiles**. Host Profiles still work, but Broadcom has deprecated them in vSphere 9 ([Host Profiles page](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/host-profiles/what-are-vsphere-host-profiles.html)).
 
-## Security Profile
+## Before you use it
 
-| Setting | Requirement |
-|---|---|
-| SSH | Disabled at rest. Enable only for break-glass operations, then disable immediately. |
-| ESXi Shell | Disabled. Same policy as SSH. |
-| Lockdown Mode | Normal Lockdown Mode enabled after host joins vCenter |
-| Firewall | Default — open only required ports |
-| Root Password | Set to approved complexity standard, stored in CyberArk |
+- [ ] Name works in DNS, both ways
+- [ ] The time is right
+- [ ] Same build as the other hosts
+- [ ] It sees all datastores, with all paths
+- [ ] vMotion works in both directions
+- [ ] Logs arrive on the log server
+- [ ] No hardware warnings
+- [ ] License, monitoring and inventory are done
 
-Do not enable SSH or ESXi Shell as a standing configuration in production.
-
-## Host Profiles
-
-After build, apply the approved Host Profile from vCenter to enforce configuration consistency and detect drift.
-
-## Firmware
-
-| Component | Requirement |
-|---|---|
-| BIOS / UEFI | Approved firmware baseline for the hardware model |
-| iDRAC / iLO | Approved firmware baseline |
-| HBA Firmware | Approved firmware baseline |
-| NIC Firmware | Approved firmware baseline |
-
-For VxRail, firmware is managed exclusively through VxRail LCM bundles. Do not update firmware manually on VxRail nodes.
-
-## Post-Build Verification
-
-- [ ] ESXi version matches approved baseline
-- [ ] Hostname resolves in DNS (forward and reverse)
-- [ ] NTP synchronised
-- [ ] Syslog forwarding active (check Aria Logs)
-- [ ] All VMkernels configured with correct IPs, MTU, and services
-- [ ] Lockdown Mode enabled
-- [ ] SSH and Shell disabled
-- [ ] Root password stored in CyberArk
-- [ ] Firmware at approved baseline
-- [ ] Host added to vCenter and correct cluster
-- [ ] Host Profile applied and compliant
-- [ ] Host added to monitoring
-- [ ] Host Inventory updated
+Steps: [Add an ESXi host](../../topics/scenarios/add-esxi-host-to-cluster.md).

@@ -1,12 +1,12 @@
 ---
 tags:
   - reference
-description: "VMware standards hub: host build standard, VM naming conventions, network port-group naming, cluster design rules, and change control requirements."
+description: "Example VMware standards to adapt: names, clusters, hosts, datastores, VMs, access, backup, changes, snapshots and tags."
 ---
 # Virtualization Standards
 
 <div class="kb-summary">
-VMware standards hub: host build standard, VM naming conventions, network port-group naming, cluster design rules, and change control requirements.
+Example rules that you can adapt to your own organization. Facts from Broadcom have a link. The rest is advice.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
@@ -15,51 +15,51 @@ VMware standards hub: host build standard, VM naming conventions, network port-g
 
 <a class="kb-card" href="naming-standard/">
   <strong>Naming Standard</strong>
-  <span>Cluster, host, datastore, port group, VM, and folder naming guidance.</span>
+  <span>One pattern for VMs, hosts, clusters, datastores and networks.</span>
 </a>
 
 <a class="kb-card" href="cluster-standard/">
   <strong>Cluster Standard</strong>
-  <span>Cluster settings, HA, DRS, EVC, admission control, and baseline expectations.</span>
+  <span>Hosts, HA, admission control, DRS, EVC and vSAN.</span>
 </a>
 
 <a class="kb-card" href="host-build-standard/">
   <strong>Host Build Standard</strong>
-  <span>ESXi host configuration, networking, storage, logging, NTP, DNS, and access.</span>
+  <span>What every ESXi host needs before it runs VMs.</span>
 </a>
 
 <a class="kb-card" href="datastore-standard/">
   <strong>Datastore Standard</strong>
-  <span>Datastore naming, usage, capacity, alerting, and ownership.</span>
+  <span>Size, format, paths and how full it may get.</span>
 </a>
 
 <a class="kb-card" href="vm-standard/">
   <strong>VM Standard</strong>
-  <span>VM sizing, tools, snapshots, tags, naming, and lifecycle expectations.</span>
+  <span>Start small, use current virtual hardware, give it an owner.</span>
 </a>
 
 <a class="kb-card" href="access-standard/">
   <strong>Access Standard</strong>
-  <span>Roles, groups, permissions, break-glass access, and review cadence.</span>
+  <span>Groups, roles, lockdown mode and emergency access.</span>
 </a>
 
 <a class="kb-card" href="backup-standards/">
   <strong>Backup Standards</strong>
-  <span>Backup job requirements, retention targets, exclusion rules, and coverage verification.</span>
+  <span>How often, how long, where, and how you test it.</span>
 </a>
 
 <a class="kb-card" href="maintenance-window-standards/">
   <strong>Maintenance Window Standards</strong>
-  <span>Scheduling process, communication requirements, change freeze periods, and approval gates.</span>
+  <span>Plan the work, tell people, and know when to go back.</span>
 </a>
 
 <a class="kb-card" href="snapshot-standards/">
   <strong>Snapshot Standards</strong>
-  <span>Maximum snapshot age, size limits, naming convention, and consolidation requirements.</span>
+  <span>Three days at most, and never as a backup.</span>
 </a>
 
 <a class="kb-card" href="tagging-standards/">
   <strong>Tagging Standards</strong>
-  <span>Required tag categories, values, ownership assignment, and enforcement policy.</span>
+  <span>The four tags that every VM needs.</span>
 </a>
 </div>

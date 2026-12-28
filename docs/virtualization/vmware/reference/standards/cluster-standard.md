@@ -1,118 +1,99 @@
 ---
 tags:
   - reference
-description: "Cluster Standard reference covering Overview, Minimum Host Count, vSphere HA, DRS, EVC (Enhanced vMotion Compatibility) and 3 more sections."
+  - vmware
+description: "Example cluster standard: number of hosts, HA, admission control, DRS, EVC and vSAN settings."
 ---
 # Cluster Standard
 
 <div class="kb-summary">
-Cluster Standard reference covering Overview, Minimum Host Count, vSphere HA, DRS, EVC (Enhanced vMotion Compatibility) and 3 more sections.
+How to set up a vSphere cluster, so that it survives the loss of a host.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-> Part of the [Standards](index.md) reference.
-
----
+!!! note "This is an example to adapt"
+    Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
 
 ```d2
 direction: down
 
-minimum_host_count: "Minimum Host Count" {shape: rectangle}
-vsphere_ha: "vSphere HA" {shape: rectangle}
-drs: "DRS" {shape: rectangle}
-evc_enhanced_vmotion_compatibility: "EVC (Enhanced vMotion Compatibility)" {shape: rectangle}
-vsan_for_vsanenabled_clusters: "vSAN (for vSAN-enabled clusters)" {shape: rectangle}
-resource_pools: "Resource Pools" {shape: rectangle}
+a: "Same hardware\nand ESXi build"
+b: "HA on, room for\none lost host"
+c: "DRS on,\nfully automated"
+d: "EVC on"
+e: "Test: does it survive\none lost host?"
 
-minimum_host_count -> vsphere_ha: hardens
-vsphere_ha -> drs: hardens
-drs -> evc_enhanced_vmotion_compatibility: hardens
-evc_enhanced_vmotion_compatibility -> vsan_for_vsanenabled_clusters: hardens
-vsan_for_vsanenabled_clusters -> resource_pools: hardens
+a -> b -> c -> d -> e
 ```
 
-## Overview
+## How many hosts?
 
-This standard defines the minimum required configuration for all vSphere clusters in the production environment. Any new cluster must meet these requirements before workloads are placed on it.
-
-## Minimum Host Count
-
-| Cluster Type | Minimum Hosts | Recommended |
+| Cluster | At least | Better |
 |---|---|---|
-| Production compute | 3 | 4+ |
-| Management cluster | 3 | 3 |
-| Edge cluster (NSX) | 2 | 2 |
-| DR compute | 3 | 4 |
+| With shared storage | 2 | 3 or more, so you stay protected during maintenance |
+| vSAN, one site | 3 ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf)) | 4 or more, so vSAN can repair after a failure |
+| vSAN, two hosts | 2, **and a witness** somewhere else | For small offices |
 
-A minimum of 3 hosts is required for any cluster running vSAN with FTT=1 (RAID-1 mirroring). Two-host clusters are only permitted for edge/NSX clusters with no vSAN.
+## HA
 
-## vSphere HA
-
-HA must be enabled on all production and DR clusters.
-
-| Setting | Required Value |
+| Setting | Example |
 |---|---|
-| vSphere HA | Enabled |
-| Host Monitoring | Enabled |
-| Admission Control | Enabled |
-| Admission Control Policy | Reserve `n+1` host capacity (percentage-based) |
-| VM Monitoring | VM and Application Monitoring enabled (production) |
-| Heartbeat Datastores | At least 2 heartbeat datastores configured |
+| Host monitoring | On |
+| Admission control | On. **Host failures cluster tolerates: 1** |
+| Capacity defined by | **Cluster resource percentage** |
+| Heartbeat datastores | Automatic, with at least 2 shared datastores. vSAN doesn't count |
+| Host isolation | Choose it for your storage and network. For vSAN, Broadcom has its own advice |
+| VM monitoring | Test it first. It restarts VMs |
 
-For clusters with 3–4 hosts, configure admission control to reserve 25% of cluster resources (equivalent to 1 host). For clusters with 5+ hosts, 20% is acceptable.
+**Let vCenter calculate the percentage.** It depends on the number of hosts:
+
+| Hosts of the same size | Room for one lost host |
+|---|---|
+| 3 | 33% |
+| 4 | 25% |
+| 5 | 20% |
+| 10 | 10% |
+
+An older version of this page said 25% for three hosts. **That was too little.**
+
+!!! warning "Admission control counts reservations, not real use"
+    It can say that all is well while your VMs don't fit. Check with [Capacity planning](../../topics/scenarios/capacity-planning.md).
 
 ## DRS
 
-| Setting | Required Value |
+| Setting | Example |
 |---|---|
-| DRS | Enabled |
-| Automation Level | Fully Automated (production compute) |
-| Migration Threshold | Apply priority 3 recommendations and above |
-| Predictive DRS | Enabled (if Aria Operations integrated) |
+| Automation | Fully automated |
+| Migration threshold | The middle setting |
+| Keep apart | VMs that replace each other, such as two domain controllers |
+| Keep together | Only if there's a good reason |
 
-Management and edge clusters may use Partially Automated DRS where workload placement is more controlled.
+**Don't use resource pools as folders.** They share out processor and memory, so a pool with many VMs can get less for each one. Use folders and tags to sort VMs.
 
-## EVC (Enhanced vMotion Compatibility)
+## EVC
 
-EVC must be enabled on all clusters containing mixed-generation CPU hardware. Set EVC to the lowest CPU baseline present in the cluster.
+**Turn it on for a new cluster**, even if all hosts are the same. Later, you may need to stop VMs to do it. Use the newest mode that **all** hosts support.
 
-| CPU Generation | EVC Mode |
+| Processor | Newest EVC mode |
 |---|---|
-| Intel Skylake / Cascade Lake | Intel "Skylake" Generation |
-| Intel Ice Lake / Sapphire Rapids | Intel "Icelake" Generation |
-| AMD EPYC Rome | AMD EPYC Rome Generation |
+| Intel Cascade Lake | Cascade Lake |
+| Intel Ice Lake | Ice Lake |
+| Intel Sapphire Rapids | Sapphire Rapids, needs vSphere 8.0 U1 |
 
-If all hosts are identical hardware generation, EVC should still be enabled to prevent future compatibility issues when adding newer hardware.
+Look up others in Broadcom's [EVC list](https://knowledge.broadcom.com/external/article/313545). **vMotion doesn't work between Intel and AMD.**
 
-## vSAN (for vSAN-enabled clusters)
+## vSAN
 
-| Setting | Required Value |
-|---|---|
-| Deduplication and Compression | Enabled (all-flash only) |
-| Default Storage Policy | RAID-1 FTT=1 (minimum) |
-| vSAN Health Checks | All enabled |
-| Proactive Tests | Performance test run quarterly |
-| Skyline Health | Green before workload placement |
+- A storage policy that survives at least one failure
+- Skyline Health is good before you add VMs
+- Enough free space for repairs: [vSAN capacity](../../topics/scenarios/vsan-capacity-alarm.md)
+- Deduplication, compression and encryption: **decide before you start**. Changing them later can take a long time
 
-## Resource Pools
+## Before you use it
 
-Do not use a single default resource pool for all VMs. Define resource pools aligned to application tiers or environments:
-
-- `rp-prod-critical` — Reservations for tier-1 workloads
-- `rp-prod-standard` — Standard production workloads
-- `rp-dev` — Development workloads (shares, no reservations)
-
-## New Cluster Checklist
-
-- [ ] Minimum host count met
-- [ ] HA enabled with admission control
-- [ ] DRS set to Fully Automated
-- [ ] EVC enabled at correct baseline
-- [ ] vSAN health green (if applicable)
-- [ ] Cluster name follows naming standard
-- [ ] Environment and owner tags applied
-- [ ] Resource pools created
-- [ ] Cluster added to monitoring platform
-- [ ] Cluster listed in cluster inventory
-- [ ] Change record closed with post-validation evidence
+- [ ] All hosts have the same build and see the same datastores and networks
+- [ ] vMotion works between all hosts
+- [ ] HA and admission control are on
+- [ ] **You tested it:** switch off one host, and its VMs start on another
+- [ ] Monitoring, backup and logs work

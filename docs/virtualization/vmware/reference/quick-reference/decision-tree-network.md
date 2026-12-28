@@ -1,132 +1,68 @@
 ---
 tags:
   - reference
-description: "Use this when a VM cannot communicate on the network — applies to both NSX-T overlay and standard vSphere networking."
+  - vmware
+description: "A VM has no network: check its adapter, port group and VLAN, then the route, the firewall and the MTU."
 ---
 # Decision Tree: VM Network Issue
 
 <div class="kb-summary">
-Use this when a VM cannot communicate on the network — applies to both NSX-T overlay and standard vSphere networking.
+A VM can't reach something. Find out how far it gets: its own adapter, the gateway, or the target.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```text
-                     VM: Cannot communicate
-                               │
-                               ▼
-                    ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-                    │ Ping default GW?    │
-                    └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-               No ▼                       Yes ▼
-    ┌─────────────────────────────────────────────── ┐     ┌ ───────────────────────────────────────────────┐
-    │ Check portgroup/VLAN  │     │ Ping destination?    │
-    │ assignment            │     └──────────────────────┘
-    │ Check MTU mismatch    │     No ▼              Yes ▼
-    └───────────────────────┘  ┌──────────┐     ┌──────────────┐
-               │               │ Routing? │     │ NSX DFW rule │
-               ▼               │ Tier-0   │     │ blocking?    │
-    ┌───────────────────────┐  │ BGP peers│     │ Trace Flow   │
-    │ NSX segment check:    │  └──────────┘     └──────────────┘
-    │ correct tier-1 attach │         │
-    │ TEP reachability      │         ▼
-    └───────────────────────┘  ┌─────────────────────────┐
-                                │ pktcap-uw capture on   │
-                                │ vNIC → analyse in Wireshark │
-                                └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```d2
+direction: down
+
+a: "Is the adapter\nconnected?" {shape: diamond}
+b: "Connect it, and check\nthe port group"
+c: "Can it ping\nits gateway?" {shape: diamond}
+d: "Do other VMs on the\nsame host and network\nwork?" {shape: diamond}
+e: "Check the VM:\nIP, mask, guest firewall"
+f: "Check VLAN, uplinks,\nor the NSX segment"
+g: "Does it work by IP,\nbut not by name?" {shape: diamond}
+h: "DNS"
+i: "Do small packets work,\nbut large ones fail?" {shape: diamond}
+j: "MTU"
+k: "Route or firewall"
+
+a -> b: no
+a -> c: yes
+c -> d: no
+d -> e: yes
+d -> f: no
+c -> g: yes
+g -> h: yes
+g -> i: no
+i -> j: yes
+i -> k: no
 ```
 
-## Step 1 — Basic Connectivity Test
+**A gateway may be set up not to answer a ping.** So test a second address too.
+
+| Result | Go to |
+|---|---|
+| Adapter, port group or VLAN | [A VM has no network](../../operations/troubleshooting/network-connectivity-issue.md#a-vm-has-no-network) |
+| Packets get lost | [Packets get lost](../../operations/troubleshooting/network-connectivity-issue.md#packets-get-lost) |
+| NSX segment or tunnel | [NSX connectivity](../../topics/scenarios/nsx-connectivity-broken.md) |
+| NSX firewall | [Firewall blocks an app](../../topics/scenarios/nsx-dfw-blocking-application-traffic.md) |
+| Nothing gets out of NSX | [Edge failure and BGP](../../topics/scenarios/nsx-edge-failure-bgp-down.md) |
+
+## Quick tests in the guest
 
 ```bash
-# From within the VM
-ping -c 4 <gateway-ip>
-ping -c 4 8.8.8.8
-traceroute <destination>
+ip addr; ip route                   # address and gateway
+ping -c 4 <gateway>
+getent hosts app.example.com        # does the name work?
+ping -M do -s 1472 -c 4 <target>    # full packet for MTU 1500
 ```
 
-**Cannot ping gateway** → Step 2 (L2/VLAN issue)
-**Can ping gateway, not destination** → Step 4 (routing/firewall issue)
+On Windows, use `ipconfig /all`, `Test-NetConnection <target> -Port 443`, and `ping -f -l 1472 <target>`.
 
-## Step 2 — VLAN / Segment Issue
+**Test the real port of the app.** A ping can work while the firewall blocks the app, and the other way round.
 
-```powershell
-# Check VM's port group assignment
-Get-VM -Name <vm_name> | Get-NetworkAdapter | Select-Object NetworkName, ConnectionState
+## See also
 
-# Check port group VLAN ID (for standard/distributed vSwitch)
-Get-VDPortgroup -Name <portgroup> | Select-Object Name, VlanConfiguration
-```
-
-For NSX overlay segments:
-```bash
-# Check segment exists and is connected to the correct tier-1
-GET /api/v1/logical-switches?display_name=<segment-name>
-# Verify attached to correct tier-1 gateway
-```
-
-**Port group/segment misconfigured** → Correct assignment and re-test.
-
-## Step 3 — MTU Check
-
-VM-to-gateway communication failures can be caused by MTU mismatch (especially in NSX environments where the recommended MTU is 1600+):
-
-```bash
-# From VM — test with large packet (NSX requires MTU ≥ 1600 on uplinks)
-ping -M do -s 1500 <gateway-ip>   # Linux
-ping -f -l 1472 <gateway-ip>      # Windows (1472 + 28 headers = 1500 bytes)
-
-# On ESXi host — check vmnic MTU
-esxcfg-nics -l | grep -E "Name|MTU"
-```
-
-**Packet loss on large packets** → MTU mismatch on physical switch, dvSwitch, or NSX TEP VLAN.
-
-## Step 4 — Routing Issue
-
-```bash
-# From VM
-ip route show   # Confirm default gateway is correct
-route print     # Windows
-
-# From a Linux jump host on the same segment
-traceroute <destination>   # Where does it drop?
-```
-
-If traffic drops at the tier-0 edge:
-- Check BGP peer state on the edge node:
-  ```bash
-  get bgp neighbor summary   # All peers should be Established
-  ```
-- Verify edge uplink connectivity to the physical router
-
-## Step 5 — NSX Distributed Firewall (DFW)
-
-If L2 and routing are confirmed working:
-
-```bash
-# Check DFW rules applied to the VM — from ESXi host where VM runs
-vsipioctl getrules -f <filter-name>   # Get filter name from VM's vmx file
-
-# Get VM's DFW filter name
-summarize-dvfilter | grep -A 5 <vm-name>
-```
-
-Look for DENY rules matching the traffic flow. Check in NSX Manager:
-- Policy → Security → Gateway Firewall and Distributed Firewall
-- Use "Trace Flow" to simulate a specific flow and see which rule handles it:
-  NSX Manager → Plan & Troubleshoot → Traffic Analysis
-
-## Step 6 — Packet Capture
-
-If still unresolved, capture on the relevant interface:
-
-```bash
-# Capture on VM's vNIC from ESXi host
-pktcap-uw --switchport <port-id> --proto 0x0800 -o /tmp/capture.pcap
-
-# Get port ID
-net-dvs -l | grep -A 10 <vm-name>
-```
-
-Analyse with Wireshark: download from `/tmp/capture.pcap` via SCP.
+- [Network validation](../../operations/runbooks/network-validation.md)
+- [Escalation checklist](escalation-checklist.md)

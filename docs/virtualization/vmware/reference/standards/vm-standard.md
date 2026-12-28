@@ -1,136 +1,84 @@
 ---
 tags:
   - reference
-description: "VM Standard reference covering Overview, Templates, VMware Tools, Hardware Version, CPU and 5 more sections."
+  - vmware
+description: "Example VM standard: templates, processor, memory, disks, network, VMware Tools and what to check before handover."
 ---
 # VM Standard
 
 <div class="kb-summary">
-VM Standard reference covering Overview, Templates, VMware Tools, Hardware Version, CPU and 5 more sections.
+How to build a VM: start small, use the current virtual hardware, and give it an owner.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-> Part of the [Standards](index.md) reference.
-
----
+!!! note "This is an example to adapt"
+    Names, numbers and times here are **a starting point, not rules from Broadcom**. Change them to fit your organization, and write down who approved them. Facts from Broadcom have a link.
 
 ```d2
 direction: down
 
-templates: "Templates" {shape: rectangle}
-vmware_tools: "VMware Tools" {shape: rectangle}
-hardware_version: "Hardware Version" {shape: rectangle}
-cpu: "CPU" {shape: rectangle}
-memory: "Memory" {shape: rectangle}
-disk: "Disk" {shape: rectangle}
+a: "Request with owner,\nsize and end date"
+b: "Create it from\na current template"
+c: "Size: start small"
+d: "Tags, backup,\nmonitoring"
+e: "Owner tests it"
 
-templates -> vmware_tools: hardens
-vmware_tools -> hardware_version: hardens
-hardware_version -> cpu: hardens
-cpu -> memory: hardens
-memory -> disk: hardens
+a -> b -> c -> d -> e
 ```
 
-## Overview
+## Settings
 
-This standard defines how virtual machines are built, sized, and configured in the vSphere environment. All new VMs deployed from a template or built manually must comply with these requirements.
+| Setting | Example | Why |
+|---|---|---|
+| Source | A template that is updated every 3 months or less | No old security holes |
+| Network card | **VMXNET3** | Best speed ([KB 321259](https://knowledge.broadcom.com/external/article/321259)) |
+| Data disks | PVSCSI controller | Less load for busy disks |
+| Firmware | EFI with Secure Boot | Safer start |
+| VMware Tools | Installed and running | Clean shutdown, drivers, backup |
+| Snapshots | None in daily use | [Snapshot standards](snapshot-standards.md) |
 
-## Templates
+Change an E1000 card to VMXNET3 only in a planned change. **The guest sees a new network card**, and can lose its IP settings.
 
-| Setting | Requirement |
-|---|---|
-| Source | Deploy all VMs from an approved template |
-| Template naming | `tmpl-<os>-<version>-<date>` (e.g. `tmpl-win2022-std-20260101`) |
-| Template refresh | Templates refreshed quarterly with OS patches and VMware Tools updates |
-| Template location | Stored in the designated `Templates` folder and `Templates` content library |
+## Virtual hardware version
 
-Never deploy from an outdated template. Check the template version date before deploying.
+Use a version that **all your hosts support**, including those at the recovery site. **Version 21 needs ESXi 8.0 U2** ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)). On older hosts, the VM doesn't start.
 
-## VMware Tools
+Don't upgrade it on existing VMs without a reason. Take a backup first: **you can't simply go back.**
 
-| Requirement | Detail |
-|---|---|
-| VMware Tools installed | Mandatory on all VMs |
-| Tools version | Current version shipped with the installed ESXi baseline |
-| Update policy | Tools updated automatically with host (Managed) — or updated during application maintenance windows |
-| Tools running state | VMware Tools must be running and up to date in vCenter |
+## Processor
 
-A VM with VMware Tools not installed or not running is a compliance failure. Remediate within 7 days of detection.
-
-## Hardware Version
-
-| Setting | Requirement |
-|---|---|
-| Virtual Hardware Version | Match current vCenter default for new VMs |
-| Current approved version | HW Version 21 (vSphere 8.0) |
-| Upgrade policy | Upgrade hardware version during scheduled maintenance, not during business hours |
-| Legacy VMs | Hardware version upgrades require application owner approval and testing |
-
-## CPU
-
-| Setting | Requirement |
-|---|---|
-| vCPU sizing | Start small. Match workload profile. |
-| CPU Hot Add | Disabled unless explicitly required by the application |
-| vCPU count | Do not exceed physical pCPU thread count of a single host (avoid NUMA overhead) |
-| CPU limit/reservation | Do not set CPU limits on production VMs. Set reservations for tier-1 workloads only. |
-
-CPU hot add requires VM power-off on some OS types to take effect. Avoid enabling it unless the application requires zero-downtime CPU scaling.
+- **Start small**, for example with 2. Add more when the numbers show that you need it
+- Try to stay within **one processor socket** of the host
+- No CPU limits: they make a VM slow, and are easily forgotten
+- **CPU hot add: off**, unless the app needs it. On many VMs, it hides the processor layout of the host from the guest. That can slow down big VMs. Newer versions can handle it better ([KB 438023](https://knowledge.broadcom.com/external/article/438023))
 
 ## Memory
 
-| Setting | Requirement |
+- What the app needs, plus some room
+- No memory limits
+- Reservations only for the few apps that need them. **They also use up HA capacity**
+
+## Disks
+
+| Type | Use it for |
 |---|---|
-| Memory sizing | Align to workload requirements + 10% headroom |
-| Memory Hot Add | Disabled by default |
-| Memory limit | Do not set memory limits on production VMs |
-| Memory reservation | Only set for tier-1 workloads requiring guaranteed memory |
-| Memory balloon/swap | Keep vSphere memory swap at zero — avoid overcommit in production |
+| **Thin** | Most VMs. Watch the free space |
+| **Thick, eager zeroed** | Apps whose vendor asks for it |
 
-## Disk
+On vSAN and NFS, the storage policy or the array decides this.
 
-| Setting | Requirement |
-|---|---|
-| Disk Controller | PVSCSI (paravirtual SCSI) for all non-boot disks with I/O workload |
-| Boot Disk | LSI Logic or PVSCSI — follow OS vendor guidance |
-| Disk Format | Thin or Thick Eager Zeroed. Use Eager Zeroed for databases and high-I/O workloads. |
-| Snapshot Policy | No standing snapshots in production. Snapshots older than 72 hours alert. |
-| Maximum snapshot age | 7 days hard limit — auto-alerting required |
+## Before handover
 
-## Network
+- [ ] Name, DNS and tags are right
+- [ ] The guest is up to date and protected
+- [ ] VMware Tools runs
+- [ ] No ISO file or USB device is connected. They can stop vMotion
+- [ ] **The first backup worked**
+- [ ] Monitoring and logs work
+- [ ] The owner has tested it, and there's an end date or review date
 
-| Setting | Requirement |
-|---|---|
-| NIC Type | VMXNET3 for all VMs |
-| NIC count | One NIC unless the application requires NIC separation |
-| Port group | Assign to the correct production VM port group for the environment |
+## See also
 
-Do not use E1000 or E1000e NICs on new VMs. These have higher CPU overhead than VMXNET3.
-
-## Tagging and Documentation
-
-Every VM must have the following tags applied before handover:
-
-| Tag Category | Required? | Example |
-|---|---|---|
-| Environment | Yes | `prod`, `dev`, `test` |
-| Application | Yes | Application or service name |
-| Backup Tier | Yes | `backup-gold`, `backup-silver`, `backup-none` |
-| Owner | Yes | Team or individual owner |
-
-## VM Build Checklist
-
-- [ ] Deployed from approved template
-- [ ] VMware Tools installed and running
-- [ ] Hardware version at current approved level
-- [ ] CPU hot add disabled (unless required)
-- [ ] Memory hot add disabled
-- [ ] PVSCSI controller for data disks
-- [ ] VMXNET3 NIC
-- [ ] OS patched to current approved level
-- [ ] VM name follows naming standard
-- [ ] Tags applied (environment, application, backup tier, owner)
-- [ ] Backup job configured or VM included in tag-based job
-- [ ] VM added to monitoring
-- [ ] CMDB record created or updated
+- [Provision a new workload](../../topics/scenarios/provision-new-workload.md)
+- [VM lifecycle](../../operations/runbooks/vm-lifecycle.md)

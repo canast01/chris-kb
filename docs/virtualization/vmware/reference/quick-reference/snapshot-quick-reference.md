@@ -1,69 +1,81 @@
 ---
 tags:
   - reference
-description: "VMware Snapshot Quick Reference reference covering Find All Snapshots, Check Snapshot Age and Size, Identify Snapshot Owner, Remove a Snapshot Safely..."
+  - vmware
+description: "Find old snapshots, delete them safely, and know what to do about consolidation warnings."
 ---
-# VMware Snapshot Quick Reference
+# Snapshot Quick Reference
 
 <div class="kb-summary">
-VMware Snapshot Quick Reference reference covering Find All Snapshots, Check Snapshot Age and Size, Identify Snapshot Owner, Remove a Snapshot Safely, Consolidation Warning and 2 more sections.
+Snapshots are for hours, not weeks. Find the old ones, ask the owner, and delete them at a quiet time.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-find_all_snapshots: "Find All Snapshots" {shape: rectangle}
-check_snapshot_age_and_size: "Check Snapshot Age and Size" {shape: rectangle}
-identify_snapshot_owner: "Identify Snapshot Owner" {shape: rectangle}
-remove_a_snapshot_safely: "Remove a Snapshot Safely" {shape: rectangle}
-consolidation_warning: "Consolidation Warning" {shape: rectangle}
-check_datastore_free_space_after_cle: "Check Datastore Free Space After Cleanup" {shape: rectangle}
+a: "Old snapshot"
+b: "Is a backup or\nchange using it?" {shape: diamond}
+c: "Wait until\nit has finished"
+d: "Does the owner\nstill need it?" {shape: diamond}
+e: "Set an end date"
+f: "Enough free space?" {shape: diamond}
+g: "Free space first"
+h: "Delete it at\na quiet time"
 
-find_all_snapshots -> check_snapshot_age_and_size: uses
-check_snapshot_age_and_size -> identify_snapshot_owner: uses
-identify_snapshot_owner -> remove_a_snapshot_safely: uses
-remove_a_snapshot_safely -> consolidation_warning: uses
-consolidation_warning -> check_datastore_free_space_after_cle: uses
+a -> b
+b -> c: yes
+b -> d: no
+d -> e: yes
+d -> f: no
+f -> g: no
+g -> f
+f -> h: yes
 ```
 
-## Find All Snapshots
+## Broadcom's limits
 
-In vCenter: **Menu** → **Global Views** → **VMs and Templates** → Filter by snapshot state
+- Don't keep one longer than **72 hours**
+- Use only **2 to 3** in a chain. 32 is the most that is supported
+- **A snapshot isn't a backup.** It needs the original disk (all from [KB 318825](https://knowledge.broadcom.com/external/article/318825))
 
-Or use Aria Operations: **Environment** → **VMs** → filter by snapshot count > 0
+## Find them
 
-## Check Snapshot Age and Size
+```powershell
+Get-VM | Get-Snapshot | Sort-Object Created |
+  Select-Object VM, Name, Created, @{N='GB';E={[math]::Round($_.SizeGB, 1)}}
 
-In vSphere Client: Right-click VM → **Snapshots** → **Manage Snapshots**
+# VMs that need consolidation. Snapshot tools may not show these files
+Get-VM | Where-Object { $_.ExtensionData.Runtime.ConsolidationNeeded } |
+  Select-Object Name
+```
 
-- Review snapshot creation date
-- Review snapshot size on disk
+## Delete or go back?
 
-## Identify Snapshot Owner
+| Button | What it does |
+|---|---|
+| **Delete** | Keeps the VM as it is **now**. Removes the way back |
+| **Delete All** | The same, for all snapshots |
+| **Revert** | Puts the VM back to the old state. **You lose everything since then** |
 
-- Check if the snapshot was created by a backup product (name will include backup job name)
-- Check if it was a manual change-related snapshot
+## Delete safely
 
-## Remove a Snapshot Safely
+1. Check with the owner, and check that no backup runs.
+2. Check the free space on the datastore.
+3. Right-click the VM → **Snapshots → Manage Snapshots**. Select it, and click **Delete**.
+4. Wait. A big one can take hours, and the VM may be slow or pause for a moment. **Don't cancel it, and don't restart the host.**
+5. Check that the snapshot is gone, and that there's no warning left.
 
-1. Confirm the VM is healthy and the snapshot is no longer needed
-2. Right-click VM → **Snapshots** → **Manage Snapshots**
-3. Select the snapshot → **Delete**
-4. Monitor the consolidation task — it may take several minutes
+!!! danger "Never delete snapshot files in the datastore browser"
+    Files such as `-000001.vmdk` or `-delta.vmdk` hold live data. Deleting them can destroy the VM.
 
-## Consolidation Warning
+## Something is stuck
 
-If vCenter shows a consolidation needed warning:
-- Right-click VM → **Snapshots** → **Consolidate**
-- Monitor the task and confirm completion
+- **Consolidation needed:** see [Snapshot consolidation](../../topics/scenarios/vm-snapshot-consolidation-required.md)
+- **Datastore is full:** see [Datastore full](../../topics/scenarios/datastore-full-capacity-alarm.md)
 
-## Check Datastore Free Space After Cleanup
+## See also
 
-- Confirm datastore free space has recovered after snapshot removal
-
-## Escalate Locked or Stuck Snapshots
-
-- Do not force-delete stuck snapshots without VMware support guidance
-- Collect the snapshot delta file list and vCenter events before escalating
+- [Snapshot cleanup](../../operations/runbooks/snapshot-cleanup.md)
+- [VM snapshot runbook](../../operations/runbooks/vm-snapshot.md)

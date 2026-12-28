@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — VMware quick reference and standards
+
+- The [quick reference](virtualization/vmware/reference/quick-reference/index.md) and [standards](virtualization/vmware/reference/standards/index.md) pages are rewritten in plain English. The standards are now clearly marked as **examples to adapt**.
+- **Replace your copy:** the datastore script in the [Daily Check](virtualization/vmware/reference/quick-reference/daily-workflow.md) had a mistake, so it could miss datastores that were nearly full.
+- **Corrected:** the [Datastore Standard](virtualization/vmware/reference/standards/datastore-standard.md) said that VMFS 5 can be upgraded. It can't. You create a new datastore and move the VMs.
+- **Corrected:** the [Cluster Standard](virtualization/vmware/reference/standards/cluster-standard.md) kept too little room free for a cluster with three hosts: 25% instead of 33%.
+- **Corrected:** the [host down](virtualization/vmware/reference/quick-reference/decision-tree-host-down.md) page and the [ESXi troubleshooting](virtualization/vmware/products/esxi/troubleshooting/common-issues.md) page told you to restart all services on a host. Broadcom warns against that on hosts with vSAN, NSX, LACP or shared graphics.
+- **Corrected:** the [Access Standard](virtualization/vmware/reference/standards/access-standard.md) missed a step for emergency access. With lockdown mode on, turning on SSH isn't enough.
+- **Corrected:** jumbo frames (MTU 9000) are a choice for vSAN and vMotion, not a must.
+- Checked against the Broadcom guides. The steps and scripts weren't run on real systems.
+
 ### 2026-12-28 — VMware scenarios: VxRail, VCF and daily work
 
 - The last eight [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, each with a diagram. **All the scenarios are now done.**

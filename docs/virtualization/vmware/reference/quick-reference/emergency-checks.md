@@ -1,73 +1,77 @@
 ---
 tags:
   - reference
-description: "Emergency checks: vCenter service status, ESXi PSOD scan, vSAN health degradation, storage path loss, and cluster event log review — run first in any..."
+  - vmware
+description: "The first ten minutes of an outage: what to check, in which order, and who to call."
 ---
 # Emergency Checks
 
 <div class="kb-summary">
-Emergency checks: vCenter service status, ESXi PSOD scan, vSAN health degradation, storage path loss, and cluster event log review — run first in any major incident.
+The first minutes of an outage. Only look, find out how big it is, and call for help early.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
-
-| Area | Check |
-|---|---|
-| vCenter | Can you log in? Are services running? |
-| Hosts | Are hosts connected or not responding? |
-| VMs | Are critical VMs powered on? |
-| Storage | Are datastores mounted and not full? |
-| vSAN | Are objects healthy? Any resyncs? |
-| Network | Are management and VM networks reachable? |
-| Hardware | Any failed disks, NICs, PSU, memory? |
-| Backups | Are recent backups available? |
 
 ```d2
 direction: down
 
-known_issue_tracking: "Known Issue Tracking" {shape: rectangle}
-escalation_quick_reference: "Escalation Quick Reference" {shape: rectangle}
-fast_troubleshooting_map: "Fast Troubleshooting Map" {shape: rectangle}
+a: "Big outage"
+b: "Raise a major incident.\nOne person leads"
+c: "What still works?"
+d: "Several systems down?" {shape: diamond}
+e: "Check power, network\nand shared storage"
+f: "Go to the page\nfor that system"
+g: "What changed\njust before?"
+h: "Decide the next step,\nand write it down"
 
-known_issue_tracking -> escalation_quick_reference: uses
-escalation_quick_reference -> fast_troubleshooting_map: uses
+a -> b
+b -> c
+c -> d
+d -> e: yes
+d -> f: no
+e -> g
+f -> g
+g -> h
 ```
 
-## Known Issue Tracking
+!!! danger "Don't restart things to see if it helps"
+    You can lose logs, stop VMs that still run, and make data worse. First find out what is broken.
 
-| Field | Description |
+## Check in this order
+
+| | Check | If it's bad |
+|---|---|---|
+| 1 | Do users and VMs work? | [Incident response](../../operations/runbooks/incident-response.md) |
+| 2 | Power, cooling and core network | Data center and network team |
+| 3 | Hosts connected? | [Host down](decision-tree-host-down.md) |
+| 4 | Datastores there, and not full? | [Datastore problems](../../operations/troubleshooting/datastore-inaccessible.md) |
+| 5 | vSAN objects available? | [vSAN disk failure](../../topics/scenarios/vsan-disk-component-failure.md) |
+| 6 | vCenter opens? | [vCenter is down](../../topics/scenarios/vcenter-down.md). **VMs keep running without it** |
+| 7 | Time and DNS right? | [Time problems](../../topics/scenarios/ntp-drift-sso-certificate.md) |
+| 8 | Is there a good backup? | [Backup failure](../../operations/runbooks/backup-failure.md) |
+
+## Could it be an attack?
+
+Files with strange names, unknown accounts, deleted backups, or many VMs stopped at once? **Call the security team now.** Don't restart, delete or restore anything until they agree.
+
+## Who to call
+
+| Problem | Call |
 |---|---|
-| Issue | Short name of the problem |
-| Impact | What it affects |
-| Workaround | Temporary fix |
-| Permanent Fix | Final fix |
-| Owner | Team or person responsible |
-| Status | Open, monitoring, fixed |
-| Date Found | When it was identified |
+| vSAN data unavailable, vCenter or NSX down | Broadcom support |
+| VxRail | Dell support |
+| Server hardware | The server vendor |
+| Storage array | Storage team and the vendor |
+| Network | Network team |
 
-## Escalation Quick Reference
+Have the [escalation checklist](escalation-checklist.md) ready.
 
-| Issue | Escalate To |
+## Fast map
+
+| Problem | Look here first |
 |---|---|
-| vSAN object inaccessible | VMware support |
-| vCenter SSO failure | VMware support |
-| VxRail upgrade failure | Dell support |
-| Host hardware failure | Dell / hardware support |
-| Datastore latency high | Storage team |
-| vMotion network failure | Network team |
-| Backup snapshot failure | Backup team |
-| Certificate outage | VMware / security team |
-| NSX control plane failure | VMware / NSX support |
-
-## Fast Troubleshooting Map
-
-| Problem | First Place to Look |
-|---|---|
-| VM slow | CPU ready, memory, datastore latency |
-| VM cannot power on | Datastore space, host resources, locks |
-| Host disconnected | Management network, DNS, hostd, vpxa |
-| vMotion fails | VMkernel, VLAN, MTU, EVC |
-| Datastore full | Snapshots, ISO files, orphaned disks |
-| Login fails | SSO, AD/LDAP, locked account, certificates |
-| vSAN warning | Skyline Health, disk groups, resyncs |
-| VxRail upgrade fails | Pre-check results, VxRail Manager, support bundle |
+| A VM doesn't start | Free space, host resources, HA admission control, a locked file |
+| vMotion fails | [vMotion failing](../../topics/scenarios/vmotion-failing.md) |
+| Datastore full | [Datastore full](../../topics/scenarios/datastore-full-capacity-alarm.md) |
+| Nobody can log in | [Login problems](../../operations/troubleshooting/login-access-issue.md) |
+| VxRail upgrade failed | [Don't retry it](../../topics/scenarios/vxrail-lcm-upgrade-failure.md) |

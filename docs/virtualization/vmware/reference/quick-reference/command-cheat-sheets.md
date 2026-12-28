@@ -1,106 +1,101 @@
 ---
 tags:
   - reference
-description: "Command Cheat Sheet reference covering ESXi Host Commands, vSAN Commands, Network Checks, Log Locations."
+  - vmware
+  - esxi
+description: "Read-only ESXi, vSAN and network commands for a quick check, and the few that change something."
 ---
 # Command Cheat Sheet
 
 <div class="kb-summary">
-Command Cheat Sheet reference covering ESXi Host Commands, vSAN Commands, Network Checks, Log Locations.
+The ESXi commands you need most. Everything here only reads, except the last section.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-esxi_host_commands: "ESXi Host Commands" {shape: rectangle}
-vsan_commands: "vSAN Commands" {shape: rectangle}
-network_checks: "Network Checks" {shape: rectangle}
-log_locations: "Log Locations" {shape: rectangle}
+a: "Host:\nversion, state"
+b: "Network:\ncards, ping"
+c: "Storage and vSAN:\npaths, health"
+d: "Logs:\nfirst error"
 
-esxi_host_commands -> vsan_commands: uses
-vsan_commands -> network_checks: uses
-network_checks -> log_locations: uses
+a -> b -> c -> d
 ```
 
-## ESXi Host Commands
+## Host
 
 ```bash
-# Check ESXi version
-vmware -v
-
-# Check uptime
+vmware -vl                          # version and build
 uptime
+esxcli hardware platform get        # model and serial number
+esxcli system maintenanceMode get
+esxcli system ntp get
+esxcli software vib list            # installed packages
+```
 
-# Check services
-services.sh status
+## Network
 
-# Restart management agents
+```bash
+esxcli network nic list             # network cards, link and MTU
+esxcli network ip interface ipv4 get
+esxcli network vswitch standard list
+esxcli network vswitch dvs vmware list
+esxcli network ip connection list
+```
+
+Test a path. `-d` means "don't split the packet":
+
+```bash
+vmkping -I vmk1 <ip>                # small packet
+vmkping -I vmk1 -d -s 1472 <ip>     # MTU 1500
+vmkping -I vmk1 -d -s 8972 <ip>     # MTU 9000
+```
+
+vMotion may use its own network stack. Then add `-S vmotion`. NSX tunnels need `-S vxlan` and `-s 1572`.
+
+## Storage
+
+```bash
+esxcli storage filesystem list      # datastores and free space
+esxcli storage core adapter list
+esxcli storage core path list
+esxcli storage core device list
+```
+
+## vSAN
+
+```bash
+esxcli vsan cluster get
+esxcli vsan health cluster list
+esxcli vsan debug object health summary get
+esxcli vsan debug resync summary get
+esxcli vsan storage list
+```
+
+## Logs
+
+```bash
+tail -50 /var/run/log/vmkernel.log  # storage, network, hardware
+tail -50 /var/run/log/hostd.log     # the host and its VMs
+tail -50 /var/run/log/vpxa.log      # the link to vCenter
+```
+
+## Commands that change something
+
+!!! danger "Not `services.sh restart`"
+    It restarts all services, also those for storage and network. Broadcom warns against it on hosts with vSAN, NSX, LACP or shared graphics ([KB 320280](https://knowledge.broadcom.com/external/article/320280)).
+
+Only these two, when a host doesn't connect. VMs keep running, but tasks on the host stop:
+
+```bash
 /etc/init.d/hostd restart
 /etc/init.d/vpxa restart
-
-# Restart all management services
-services.sh restart
-
-# List network adapters
-esxcli network nic list
-
-# List VMkernel interfaces
-esxcli network ip interface list
-
-# List storage adapters
-esxcli storage core adapter list
-
-# List paths
-esxcli storage core path list
-
-# List mounted filesystems
-esxcli storage filesystem list
 ```
 
-## vSAN Commands
+## See also
 
-```bash
-# Check vSAN cluster info
-esxcli vsan cluster get
-
-# Check vSAN network
-esxcli vsan network list
-
-# Check vSAN disks
-esxcli vsan storage list
-
-# Check resync summary
-esxcli vsan debug resync summary get
-```
-
-## Network Checks
-
-```bash
-# Ping from ESXi
-vmkping <target-ip>
-
-# Ping using a specific VMkernel adapter
-vmkping -I vmk1 <target-ip>
-
-# Test jumbo frames
-vmkping -I vmk1 -s 8972 -d <target-ip>
-
-# List physical NICs
-esxcli network nic list
-
-# List standard switches
-esxcli network vswitch standard list
-```
-
-## Log Locations
-
-```bash
-/var/log/hostd.log
-/var/log/vpxa.log
-/var/log/vmkernel.log
-/var/log/vobd.log
-/var/log/syslog.log
-/var/log/auth.log
-```
+- [ESXi commands](../../products/esxi/operations/cli-reference.md)
+- [vCenter commands](vcenter-commands.md)
+- [Logs](logs-quick-reference.md)

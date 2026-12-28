@@ -35,11 +35,7 @@ ping <vmk0-ip>
 esxcli network ip interface ipv4 get
 ```
 
-5. **Full services restart** (higher risk — verify no active vMotion or provisioning):
-
-```bash
-services.sh restart
-```
+5. **Don't use `services.sh restart`.** It restarts all services, also those for storage and network. Broadcom warns against it on hosts with vSAN, NSX, LACP or shared graphics ([KB 320280](https://knowledge.broadcom.com/external/article/320280)). Still not connected? Follow [Host disconnected](../../../operations/troubleshooting/host-disconnected.md).
 
 ---
 

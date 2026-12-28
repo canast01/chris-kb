@@ -1,60 +1,69 @@
 ---
 tags:
   - reference
-description: "Environment Baseline reference covering Core Platform, Networking, Storage, Backup, Monitoring."
+  - vmware
+description: "A form to record what your VMware environment looks like when it is healthy, with a script for the numbers."
 ---
 # Environment Baseline
 
 <div class="kb-summary">
-Environment Baseline reference covering Core Platform, Networking, Storage, Backup, Monitoring.
+Write down what your environment looks like on a good day. In an outage, you then know what changed.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
-direction: down
+direction: right
 
-core_platform: "Core Platform" {shape: rectangle}
-networking: "Networking" {shape: rectangle}
-storage: "Storage" {shape: rectangle}
-backup: "Backup" {shape: rectangle}
-monitoring: "Monitoring" {shape: rectangle}
+a: "Collect\nthe numbers"
+b: "Store it outside\nVMware"
+c: "Compare when\nsomething breaks"
 
-core_platform -> networking: uses
-networking -> storage: uses
-storage -> backup: uses
-backup -> monitoring: uses
+a -> b -> c
+c -> a: after each change
 ```
 
-## Core Platform
+## Collect the numbers
 
-vCenter version  
-ESXi version  
-Cluster count  
-Host count  
-Datastore count  
+This only reads:
 
-## Networking
+```powershell
+# vCenter version
+$global:DefaultVIServers | Select-Object Name, Version, Build
 
-Management VLAN  
-vMotion VLAN  
-Storage VLAN  
-NSX overlay network  
+# Hosts by cluster and build
+Get-VMHost | Group-Object { $_.Parent.Name }, Version, Build |
+  Select-Object Count, Name
 
-## Storage
+# How much there is
+[pscustomobject]@{
+  Clusters   = @(Get-Cluster).Count
+  Hosts      = @(Get-VMHost).Count
+  VMs        = @(Get-VM).Count
+  Datastores = @(Get-Datastore).Count
+}
+```
 
-Datastore type  
-Capacity  
-Redundancy  
+## Fill in the rest
 
-## Backup
+| Area | Write down |
+|---|---|
+| **Versions** | vCenter, ESXi, NSX, vSAN, firmware |
+| **Networks** | VLAN, IP range and MTU for management, vMotion, vSAN, storage and NSX tunnels |
+| **Services** | DNS, time, sign-in, log and backup servers |
+| **Storage** | Type, size, use, number of paths, storage policies |
+| **Normal load** | CPU, memory and disk delay at the busiest hour |
+| **Backup** | Tool, times, how long it takes, last tested restore |
+| **Access** | Who has admin rights, and where the emergency passwords are kept. **Not the passwords** |
+| **Contacts** | Teams, vendors, contract numbers |
 
-Backup system  
-Backup frequency  
-Restore test date  
+## Keep it useful
 
-## Monitoring
+- Update it after every change, and check it every three months
+- Keep a copy **outside the virtual environment**. You need it when that is down
+- Limit who can read it. It helps an attacker too
 
-Monitoring system  
-Alert destination  
-Retention period
+## See also
+
+- [Healthy state](healthy-state-reference.md)
+- [Capacity planning](../../topics/scenarios/capacity-planning.md)
