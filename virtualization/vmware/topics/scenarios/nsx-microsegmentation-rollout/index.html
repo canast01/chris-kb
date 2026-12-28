@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level — without requiring network re-architecture or physical...">
+        <meta name="description" content="Limit traffic between VMs one app at a time: map the traffic, tag the VMs, allow and log, then block.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Microsegmentation Rollout", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level — without requiring network re-architecture or physical...", "dateModified": "2026-12-01", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Microsegmentation Rollout", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Limit traffic between VMs one app at a time: map the traffic, tag the VMs, allow and log, then block.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX Microsegmentation Rollout - Chris KB" />
-<meta property="og:description" content="Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level — without requiring network re-architecture or physical..." />
+<meta property="og:description" content="Limit traffic between VMs one app at a time: map the traffic, tag the VMs, allow and log, then block." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX Microsegmentation Rollout - Chris KB" />
-<meta property="twitter:description" content="Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level — without requiring network re-architecture or physical..." />
+<meta property="twitter:description" content="Limit traffic between VMs one app at a time: map the traffic, tag the VMs, allow and log, then block." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout.png" />
 </head>
   
@@ -2449,7 +2449,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2530,10 +2530,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#step-1-prepare" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Step 1: Prepare
       
     </span>
   </a>
@@ -2541,10 +2541,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-enable-ipfix-flow-collection" class="md-nav__link">
+  <a href="#step-2-map-the-traffic" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Enable IPFIX Flow Collection
+        Step 2: Map the traffic
       
     </span>
   </a>
@@ -2552,10 +2552,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-observe-traffic-flows-phase-1-2-4-weeks" class="md-nav__link">
+  <a href="#step-3-add-tags-and-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Observe Traffic Flows (Phase 1: 2-4 Weeks)
+        Step 3: Add tags and groups
       
     </span>
   </a>
@@ -2563,10 +2563,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-create-nsx-security-groups" class="md-nav__link">
+  <a href="#step-4-add-the-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Create NSX Security Groups
+        Step 4: Add the rules
       
     </span>
   </a>
@@ -2574,10 +2574,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-tag-vms-in-vcenter" class="md-nav__link">
+  <a href="#step-5-watch-the-last-rule" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Tag VMs in vCenter
+        Step 5: Watch the last rule
       
     </span>
   </a>
@@ -2585,10 +2585,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-test-the-rules-safely" class="md-nav__link">
+  <a href="#step-6-block" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Test the Rules Safely
+        Step 6: Block
       
     </span>
   </a>
@@ -2596,10 +2596,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-check-what-the-tests-missed" class="md-nav__link">
+  <a href="#step-7-next-app" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Check What the Tests Missed
+        Step 7: Next app
       
     </span>
   </a>
@@ -2607,65 +2607,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-review-aria-networks-suggestions" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Review Aria Networks Suggestions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#8-make-one-small-change-at-a-time" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        8. Make One Small Change at a Time
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-task-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Task Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        Verify
       
     </span>
   </a>
@@ -2706,7 +2651,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2818,7 +2763,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -9355,7 +9300,7 @@
     
     <a href="../nsx-edge-failure-bgp-down/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NSX Edge Failure / BGP Down</span>
+      <span class="kb-topnav__title">NSX Edge Failure and BGP Down</span>
     </a>
     
 
@@ -9366,7 +9311,7 @@
 
     
     <a href="../nsx-transport-node-prep-failed/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NSX Transport Node Preparation Failed</span>
+      <span class="kb-topnav__title">NSX Host Preparation Failed</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9382,13 +9327,6 @@
       
       
         <span class="md-tag">nsx</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">nsx-4</span>
       
     
       
@@ -9414,307 +9352,142 @@
 
 <h1 id="nsx-microsegmentation-rollout">NSX Microsegmentation Rollout<a class="headerlink" href="#nsx-microsegmentation-rollout" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Microsegmentation applies DFW firewall rules to east-west VM traffic at the hypervisor level —
-without requiring network re-architecture or physical firewall changes. The rollout follows a
-safe order: watch real traffic without changing the rules, and ask every owner what's missing.
-Test the rules in a separate test area. Then change one small approved group at a time.
-<strong>Watching traffic doesn't prove that a rule is safe.</strong></p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Block traffic that apps don't need, one app at a time. Watch and ask first, allow and log next, and block last.</p>
+<p><em>Applies to: NSX 4.x, checked against Broadcom's NSX guides and support articles</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Don't rely on the old monitor mode steps</p>
-<p><strong>We couldn't confirm that NSX has a "Monitor" mode for a whole firewall policy.</strong> The old steps relied on it when adding a rule that blocked all other traffic. <strong>If that mode doesn't exist, publishing the rule could block live traffic straight away.</strong> The log check and rollback relied on it too, and <strong>a blank result could look like a pass</strong>. The page also promised to restore access in seconds. That hasn't been confirmed either.</p>
-<p><strong>If someone used these steps, contact the network and security teams, app owners and Broadcom support straight away.</strong> If people or services have lost access, <strong>treat it as an emergency</strong>. Say what was changed and when. Keep any working admin session open, and use only approved emergency access. Don't make more changes, add an Any-to-Any rule, turn off the firewall, or restart systems. Let the teams use a tested plan. Keep the logs. <strong>If protection was removed or someone may have got in without permission, let the security team lead.</strong> Even if everything seems to work, check the rules and test every app. Include access that should be blocked. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
+<p><em>Microsegmentation</em> means that each app can only talk to what it needs. If an attacker gets into one VM, it's harder to reach the next.</p>
+<p><img alt="NSX Microsegmentation Rollout diagram: Choose one small app, Map its traffic, and ask the owners, Add NSX tags and groups" src="kroki-generated-14fd8ae7-409a-32ce-88c0-11c456aed6d4.svg" /></p>
+<div class="admonition warning">
+<p class="admonition-title">There's no safe \"monitor mode\" switch</p>
+<p>An older version of this page described a "Monitor" mode for a firewall policy. <strong>We couldn't confirm that it exists.</strong> What works is a last rule with the action <strong>Allow</strong> and logging switched on. It blocks nothing, and shows you what the other rules missed.</p>
 </div>
-<p><img alt="NSX Microsegmentation Rollout diagram: Test allow and block rules in a separate test area, Did every test and owner check pass?" src="kroki-generated-fd30b44a-8e9e-338c-95c9-cb797649ceaa.svg" /></p>
-<p><em>This is a general safety plan, not a Broadcom procedure.</em></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<h2 id="step-1-prepare">Step 1: Prepare<a class="headerlink" href="#step-1-prepare" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Choose a small app that isn't critical, with an owner who can help</li>
+<li>Agree who can stop the change, and how</li>
+<li>Check that you can still reach <strong>NSX Manager and vCenter</strong> if a rule is wrong. Know what is in the firewall <strong>exclusion list</strong></li>
+<li>Check that the hosts send their firewall logs to your log server</li>
+</ul>
+<h2 id="step-2-map-the-traffic">Step 2: Map the traffic<a class="headerlink" href="#step-2-map-the-traffic" title="Permanent link">&para;</a></h2>
+<p>Use the tool that you have: Aria Operations for Networks, Security Intelligence, or firewall logs. Collect at least a few weeks.</p>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Aria Operations for Networks</td>
-<td>IPFIX flow collection and analysis; rule recommendations from observed traffic</td>
-</tr>
-<tr>
-<td>NSX</td>
-<td>DFW policy and group management; enforces rules at the hypervisor on each ESXi host</td>
-</tr>
-<tr>
-<td>vCenter Server</td>
-<td>VM inventory and tag source; NSX groups use vCenter tags for dynamic membership</td>
-</tr>
-<tr>
-<td>Aria Operations</td>
-<td>Post-enforcement application health monitoring; alert on blocked traffic anomalies</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="1-enable-ipfix-flow-collection">1. Enable IPFIX Flow Collection<a class="headerlink" href="#1-enable-ipfix-flow-collection" title="Permanent link">&para;</a></h2>
-<p>Configure IPFIX to export VDS flow records to Aria Networks before any rules are written.</p>
-<p>NSX Manager → <strong>Networking</strong> → <strong>IPFIX</strong> → <strong>Flows</strong> → <strong>Add Collector</strong> → enter the Aria Networks proxy node IP and port (default: UDP 2055). Then: <strong>Switch IPFIX</strong> → select the VDS → <strong>Enable</strong>.</p>
-<p>Look for: flows appearing in Aria Networks → <strong>Network Map</strong> → VM group → <strong>Flows</strong> tab within 15 minutes. Allow at least 24 hours before analysis to separate regular traffic from noise.</p>
-<hr />
-<h2 id="2-observe-traffic-flows-phase-1-2-4-weeks">2. Observe Traffic Flows (Phase 1: 2-4 Weeks)<a class="headerlink" href="#2-observe-traffic-flows-phase-1-2-4-weeks" title="Permanent link">&para;</a></h2>
-<p>Record the traffic you see, but <strong>don't allow it just because you saw it</strong>. It may be unsafe. Check each connection with its owner and the security team, and ask them about connections you didn't see.</p>
-<p>Aria Networks → <strong>Network Map</strong> → select the application or VM group being segmented → <strong>Flows</strong>.</p>
-<p>Document every observed flow pattern:</p>
-<table>
-<thead>
-<tr>
-<th>Source group</th>
-<th>Destination group</th>
-<th>Protocol</th>
+<th>From</th>
+<th>To</th>
 <th>Port</th>
-<th>Flow type</th>
+<th>Needed? Who says so?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>WebTier VMs</td>
-<td>AppTier VMs</td>
-<td>TCP</td>
-<td>8080</td>
-<td>East-West</td>
+<td>Web servers</td>
+<td>App servers</td>
+<td>TCP 8443</td>
+<td>Yes, app owner</td>
 </tr>
 <tr>
-<td>AppTier VMs</td>
-<td>DBTier VMs</td>
-<td>TCP</td>
-<td>3306</td>
-<td>East-West</td>
+<td>App servers</td>
+<td>Database</td>
+<td>TCP 5432</td>
+<td>Yes, database team</td>
 </tr>
 <tr>
-<td>Monitoring server</td>
-<td>All VMs</td>
-<td>TCP</td>
-<td>5672</td>
-<td>North-South</td>
+<td>All app VMs</td>
+<td>DNS, time, sign-in servers</td>
+<td>As designed</td>
+<td>Yes, infrastructure team</td>
 </tr>
 <tr>
-<td>All VMs</td>
-<td>AD servers</td>
-<td>TCP/UDP</td>
-<td>389, 53</td>
-<td>North-South</td>
+<td>Unknown PC</td>
+<td>Database</td>
+<td>TCP 5432</td>
+<td><strong>Ask before you allow it</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Even several weeks of data can miss rare traffic</strong>, such as quarterly jobs, failover and recovery. Ask every owner, and include management, DNS, sign-ins, backups, storage and monitoring.</p>
-<hr />
-<h2 id="3-create-nsx-security-groups">3. Create NSX Security Groups<a class="headerlink" href="#3-create-nsx-security-groups" title="Permanent link">&para;</a></h2>
-<p><strong>Group changes can change live access.</strong> First, find every rule that uses each group. Check its members with the owners, and get approval. If VMs join automatically, plan how to spot mistakes.</p>
-<p>NSX → <strong>Security</strong> → <strong>Inventory</strong> → <strong>Groups</strong> → <strong>Add Group</strong>.</p>
-<p>Preferred membership criteria (in order of preference):</p>
+<p><strong>Traffic that you saw isn't always good, and good traffic isn't always seen.</strong> Ask about month-end jobs, backups, monitoring, patching and disaster recovery.</p>
+<p>If a tool suggests rules, treat them as a <strong>draft</strong>. Check each one with the owner.</p>
+<h2 id="step-3-add-tags-and-groups">Step 3: Add tags and groups<a class="headerlink" href="#step-3-add-tags-and-groups" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In NSX Manager, go to <strong>Inventory → Virtual Machines</strong>, and add tags. For example, tag <code>web</code> with scope <code>tier</code>, and tag <code>shop</code> with scope <code>app</code>.</li>
+<li>Go to <strong>Inventory → Groups</strong>, and create groups that use those tags.</li>
+<li>Open <strong>View Members</strong> on each group. <strong>Every expected VM must be there, and no others.</strong></li>
+</ol>
+<p><strong>vCenter tags don't work here.</strong> NSX groups only see NSX tags (<a href="https://knowledge.broadcom.com/external/article/446869">KB 446869</a>).</p>
+<p>Before you tag a VM, check which groups and rules already use that tag. <strong>It can change live access straight away.</strong></p>
+<h2 id="step-4-add-the-rules">Step 4: Add the rules<a class="headerlink" href="#step-4-add-the-rules" title="Permanent link">&para;</a></h2>
+<p>NSX checks the categories from left to right, and each list from top to bottom. The first match wins.</p>
 <table>
 <thead>
 <tr>
-<th>Criteria type</th>
-<th>Example</th>
-<th>When to use</th>
+<th>Category</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VM tag</td>
-<td>Tag: <code>Environment:Production</code>, Tag: <code>Tier:Web</code></td>
-<td>Best — works across clusters and folders</td>
+<td><strong>Emergency</strong></td>
+<td>Isolating a VM during an attack</td>
 </tr>
 <tr>
-<td>VM folder</td>
-<td><code>/Production/WebServers</code></td>
-<td>Use if tags are not in use</td>
+<td><strong>Infrastructure</strong></td>
+<td>DNS, time, sign-in, backup and monitoring</td>
 </tr>
 <tr>
-<td>IP address range</td>
-<td><code>10.10.1.0/24</code></td>
-<td>Last resort — IPs change; tags do not</td>
+<td><strong>Environment</strong></td>
+<td>Between zones, such as production and test</td>
 </tr>
 <tr>
-<td>Static VM list</td>
-<td>Individual VM objects</td>
-<td>Avoid — new VMs are never included automatically</td>
+<td><strong>Application</strong></td>
+<td>Inside and between apps</td>
 </tr>
 </tbody>
 </table>
-<p>Example groups for a three-tier application:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Group: WebTier       — Membership: VM Tag = "Tier:Web"
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Group: AppTier       — Membership: VM Tag = "Tier:App"
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Group: DBTier        — Membership: VM Tag = "Tier:DB"
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Group: Monitoring    — Membership: VM Tag = "Role:Monitoring"
+<p>For your app, create a policy in <strong>Application</strong>:</p>
+<ol>
+<li>One narrow <strong>Allow</strong> rule for each line that was approved in step 2.</li>
+<li>A <strong>last rule</strong>: any traffic to and from the app group, action <strong>Allow</strong>, <strong>logging on</strong>.</li>
+<li>Set <strong>Applied To</strong> to the app's group, so other apps aren't touched. Don't use a group that has only IP addresses. Rules with such a group in <strong>Applied To</strong> aren't enforced (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/inventory/add-a-group.html">NSX groups guide</a>).</li>
+</ol>
+<p>Broadcom's own design guide uses the same order: start with <strong>Allow + Log</strong>, check, then change to <strong>Drop + Log</strong> (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/security-and-load-balancing/vdefend/design-library-for-vdefend/design-library-for-vdefend.pdf">vDefend design library</a>).</p>
+<h2 id="step-5-watch-the-last-rule">Step 5: Watch the last rule<a class="headerlink" href="#step-5-watch-the-last-rule" title="Permanent link">&para;</a></h2>
+<p>Look for hits on the last rule. Search by its rule ID in your log server, or on a host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-1/administration-guide/security/distributed-firewall/firewall-packet-logs.html">NSX firewall log guide</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>grep<span class="w"> </span><span class="s2">"/&lt;rule-id&gt; "</span><span class="w"> </span>/var/log/dfwpktlogs.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
 </code></pre></div>
-<p>Check each group by name. <strong>Every expected VM must be there, with no unexpected ones.</strong> Missing VMs could be blocked, and unexpected ones could get access they shouldn't have.</p>
-<hr />
-<h2 id="4-tag-vms-in-vcenter">4. Tag VMs in vCenter<a class="headerlink" href="#4-tag-vms-in-vcenter" title="Permanent link">&para;</a></h2>
-<p><strong>Adding a tag can put a VM in a live firewall group straight away.</strong></p>
+<p>Each hit is traffic that has no rule yet. Decide with the owner: add a rule, or leave it out.</p>
+<p><strong>Test that logging works.</strong> Make a connection that should hit the rule, and find it in the log. An empty log can also mean that logging is broken.</p>
+<h2 id="step-6-block">Step 6: Block<a class="headerlink" href="#step-6-block" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Check each VM's exact name, ID, owner, tags and groups with a second person. Find every rule that uses them.</li>
-<li>Save the current settings. Plan how to undo each change, and get approval.</li>
-<li>Test one VM that isn't in use. Check its exact groups and rules.</li>
-<li><strong>Stop if a VM is missing, unexpected or in more than one group.</strong> Test access that should work <strong>and</strong> access that should be blocked after each change.</li>
+<li>Get approval from the app owner and the security team.</li>
+<li>Choose a quiet time, with the app team ready to test.</li>
+<li>Change the last rule from <strong>Allow</strong> to <strong>Drop</strong>. Keep logging on. <strong>Publish.</strong></li>
+<li>Test the app, admin access, backup and monitoring.</li>
+<li><strong>If something breaks</strong>, set that one rule back to <strong>Allow</strong>, and publish. Then look in the log for what was missing.</li>
 </ol>
-<hr />
-<h2 id="5-test-the-rules-safely">5. Test the Rules Safely<a class="headerlink" href="#5-test-the-rules-safely" title="Permanent link">&para;</a></h2>
-<p><strong>Don't put draft rules on a live system, even if they look like they'll only watch traffic.</strong></p>
-<ol>
-<li>Check which options your exact NSX version supports. <strong>Don't assume that a saved, disabled or new rule can't affect traffic.</strong></li>
-<li>In a separate test area, test the exact groups, services, scope and rule order. Check every other rule that could apply first, and the built-in default rule.</li>
-<li>Test every needed connection <strong>and</strong> ones that should be blocked. Include admin access, DNS, sign-ins, backups, storage, monitoring, failover and recovery.</li>
-<li>Test emergency access and the plan for undoing the change from a <strong>separate</strong> session.</li>
-<li>Get the owners and the security team to approve every result. <strong>Don't use wide rules such as "Any" to every sign-in server.</strong> Use only the exact systems and services that need access.</li>
-</ol>
-<hr />
-<h2 id="6-check-what-the-tests-missed">6. Check What the Tests Missed<a class="headerlink" href="#6-check-what-the-tests-missed" title="Permanent link">&para;</a></h2>
-<p><strong>A blank log or a zero count doesn't prove that nothing is missing.</strong> Logging may be off, the search may be wrong, or the connection may not have happened yet.</p>
-<ol>
-<li>Check that the right rules and hosts are logging. Use a <strong>known test connection</strong> to make sure the log records it.</li>
-<li>Match each test to the right rule and time on every host that can run the VMs.</li>
-<li>Ask every owner about jobs that run rarely, backups, failover and recovery.</li>
-<li><strong>If a result is old, blank, incomplete or unexpected, the test failed.</strong> Find out why before any live change.</li>
-<li>Don't add an allow rule just to clear a log entry. Check whether the security team wants that traffic blocked.</li>
-</ol>
-<hr />
-<h2 id="7-review-aria-networks-suggestions">7. Review Aria Networks Suggestions<a class="headerlink" href="#7-review-aria-networks-suggestions" title="Permanent link">&para;</a></h2>
-<p><strong>Don't export suggested rules straight to a live system.</strong> They're based on traffic that was seen, so they can allow unsafe access or miss rare connections.</p>
-<ol>
-<li>Check the exact source, destination, service, scope and order of each suggestion with its owner and the security team.</li>
-<li>Test approved rules in a separate test area. Include access that should be blocked.</li>
-<li>Check whether an export publishes rules or changes existing ones. <strong>If you aren't sure, don't export them.</strong></li>
-<li>Get approval for each live change.</li>
-</ol>
-<hr />
-<h2 id="8-make-one-small-change-at-a-time">8. Make One Small Change at a Time<a class="headerlink" href="#8-make-one-small-change-at-a-time" title="Permanent link">&para;</a></h2>
-<p><strong>Keep allow rules and block rules in separate changes.</strong></p>
-<ol>
-<li>Get approval for one small group. Have the app, network and security teams ready, with Broadcom support contacts.</li>
-<li>Save the exact rules and order. Make sure the team can reach the tested recovery plan if the network fails.</li>
-<li>Follow Broadcom's guide for your exact version. Add the allow rules, then confirm that they're active and tested. <strong>Don't add a block rule yet.</strong></li>
-<li>Get separate approval for a limited block rule with an exact scope. <strong>Never use an Any-to-Any rule to test or undo a change.</strong></li>
-<li>Test every app, admin access and needed service, plus access that should be blocked. If anything is blank, unexpected or wrong, <strong>stop and follow only the tested plan</strong>.</li>
-<li><strong>Don't promise how quickly access will return.</strong> Keep watching, and don't start the next group until every owner agrees.</li>
-</ol>
-<hr />
-<h2 id="post-task-validation">Post-Task Validation<a class="headerlink" href="#post-task-validation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>What must be true</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Rules</td>
-<td>The exact approved rules, order, groups, services and scope are active on every host</td>
-</tr>
-<tr>
-<td>Groups</td>
-<td>Every expected VM is included, and no unexpected VMs are</td>
-</tr>
-<tr>
-<td>Apps</td>
-<td>Each owner has tested the app, including scheduled jobs, backups and failover</td>
-</tr>
-<tr>
-<td>Admin access</td>
-<td>Normal and emergency access work from a separate session</td>
-</tr>
-<tr>
-<td>Security</td>
-<td>Access that should be blocked is blocked by the <strong>right rule</strong></td>
-</tr>
-<tr>
-<td>Logs</td>
-<td>A recent, known test appears on each host that should log it</td>
-</tr>
-</tbody>
-</table>
-<p><strong>A total, a hit count, a health score or a blank log isn't enough.</strong> If any check is missing or unclear, get help before making another change.</p>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Don't do this</p>
 <ul>
-<li><strong>Trusting a setting you haven't checked.</strong> Make sure it exists in your version, and test what it does in a separate test area.</li>
-<li><strong>Allowing everything you see.</strong> Traffic may be unsafe, and rare connections may be missing.</li>
-<li><strong>Letting VMs join groups automatically without checking.</strong> One wrong tag can open or block access. A missing one can leave a VM without the right protection.</li>
-<li><strong>Adding allow and block rules together.</strong> If the allow rules fail, a block rule could still cause an outage.</li>
-<li><strong>Treating a blank log as a pass.</strong> Use a known test to check that logging works.</li>
-<li><strong>Relying on an untested rollback.</strong> Test recovery and emergency access before every change.</li>
+<li><strong>Don't change the default rule for the whole data center</strong> while some apps have no rules yet. It would block them.</li>
+<li><strong>Don't roll back by publishing an old draft</strong> unless you've read the changes. It replaces the whole firewall configuration (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/firewall-drafts.html">NSX drafts guide</a>).</li>
+<li><strong>Don't add allow rules just to make the log quiet.</strong> Ask first.</li>
 </ul>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DFW</td>
-<td>Distributed Firewall — the NSX stateful firewall implemented in the ESXi hypervisor kernel on every host; enforces rules on VM traffic at the vNIC level before it enters or leaves the virtual switch</td>
-</tr>
-<tr>
-<td>Microsegmentation</td>
-<td>A security model that applies granular east-west firewall rules between workloads at the hypervisor level, without requiring physical firewall changes or network re-architecture</td>
-</tr>
-<tr>
-<td>IPFIX</td>
-<td>IP Flow Information Export — the protocol NSX uses to send VDS flow records to Aria Networks; each record describes a traffic flow between two endpoints with protocol, port, and byte count</td>
-</tr>
-<tr>
-<td>NSX security group</td>
-<td>A logical container for VMs used as DFW rule source or destination; membership can be dynamic (by tag, folder, or IP range) so new VMs inherit rules automatically</td>
-</tr>
-<tr>
-<td>Dynamic membership</td>
-<td>Adds or removes VMs from a group when they match, or stop matching, its settings. This can change live access straight away</td>
-</tr>
-<tr>
-<td>Policy priority</td>
-<td>The order in which DFW policies are evaluated top-to-bottom; a rule in a higher-priority policy overrides matching rules in lower-priority policies</td>
-</tr>
-<tr>
-<td>East-west traffic</td>
-<td>VM-to-VM traffic flowing within the same data centre, typically between application tiers; DFW intercepts this traffic at the hypervisor before it reaches any physical switch</td>
-</tr>
-<tr>
-<td>Aria Networks</td>
-<td>VMware Aria Operations for Networks — the network observability product that collects IPFIX flows, maps application dependencies, and generates DFW rule recommendations based on observed traffic</td>
-</tr>
-<tr>
-<td>Application discovery</td>
-<td>The Aria Networks process of building a traffic-flow map for an application by analysing IPFIX data; used to identify all east-west connections before writing microsegmentation rules</td>
-</tr>
-<tr>
-<td>Rule recommendation</td>
-<td>A suggestion based on traffic that was seen. It can miss rare traffic or include unsafe access, so it must be reviewed and tested</td>
-</tr>
-<tr>
-<td>dfwpktlogs</td>
-<td>A firewall log on ESXi hosts. Only use it after a known test shows that the right rule is being logged</td>
-</tr>
-</tbody>
-</table>
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
-<ul>
-<li>NSX Edge Failure / BGP Down</li>
-<li>NSX Connectivity Broken</li>
-<li>Add ESXi Host to Cluster</li>
-<li>VM Performance Degraded</li>
+</div>
+<h2 id="step-7-next-app">Step 7: Next app<a class="headerlink" href="#step-7-next-app" title="Permanent link">&para;</a></h2>
+<p>Wait for a full business cycle, such as a month-end. Then take the next app. Only when <strong>all</strong> apps have rules, think about changing the default rule to drop. Broadcom recommends that as the final state (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/security-and-load-balancing/vdefend/vdefend-firewall/vmware-vdefend-firewall-9-1.pdf">vDefend Firewall 9.1 manual</a>).</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every group has the right members</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The app works, including jobs, backup and failover</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A connection that should be blocked <strong>is</strong> blocked, by the right rule</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The rules have an owner and a review date</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../internals/nsx-data-plane/">NSX Data Plane — Internals</a></li>
-<li><a href="../nsx-dfw-blocking-application-traffic/">Scenarios — NSX DFW Blocking</a></li>
-<li><a href="../../../products/nsx/deploy/">NSX — Deploy</a></li>
+<li><a href="../nsx-dfw-blocking-application-traffic/">DFW blocking application traffic</a></li>
+<li><a href="../../../products/nsx/operations/procedures/">NSX Procedures</a></li>
+<li><a href="../../../products/nsx/security/hardening/">NSX Hardening</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9738,7 +9511,7 @@ Test the rules in a separate test area. Then change one small approved group at 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 21:47:27 UTC"><span class="timeago" datetime="2026-12-01T21:47:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 21:47:27 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:49:58 UTC"><span class="timeago" datetime="2026-12-28T22:49:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:49:58 UTC">2026-12-28</span>
   </span>
 
     
@@ -9775,7 +9548,7 @@ Test the rules in a separate test area. Then change one small approved group at 
     
     <a href="../nsx-edge-failure-bgp-down/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">NSX Edge Failure / BGP Down</span>
+      <span class="kb-topnav__title">NSX Edge Failure and BGP Down</span>
     </a>
     
 
@@ -9786,7 +9559,7 @@ Test the rules in a separate test area. Then change one small approved group at 
 
     
     <a href="../nsx-transport-node-prep-failed/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NSX Transport Node Preparation Failed</span>
+      <span class="kb-topnav__title">NSX Host Preparation Failed</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9795,7 +9568,7 @@ Test the rules in a separate test area. Then change one small approved group at 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../nsx-edge-failure-bgp-down/" class="kb-mobile-nav__btn" title="Previous: NSX Edge Failure / BGP Down">
+    <a href="../nsx-edge-failure-bgp-down/" class="kb-mobile-nav__btn" title="Previous: NSX Edge Failure and BGP Down">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9805,7 +9578,7 @@ Test the rules in a separate test area. Then change one small approved group at 
     </a>
 
     
-    <a href="../nsx-transport-node-prep-failed/" class="kb-mobile-nav__btn" title="Next: NSX Transport Node Preparation Failed">
+    <a href="../nsx-transport-node-prep-failed/" class="kb-mobile-nav__btn" title="Next: NSX Host Preparation Failed">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9833,7 +9606,7 @@ Test the rules in a separate test area. Then change one small approved group at 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../nsx-edge-failure-bgp-down/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NSX Edge Failure / BGP Down">
+          <a href="../nsx-edge-failure-bgp-down/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NSX Edge Failure and BGP Down">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9843,20 +9616,20 @@ Test the rules in a separate test area. Then change one small approved group at 
                 Previous
               </span>
               <div class="md-ellipsis">
-                NSX Edge Failure / BGP Down
+                NSX Edge Failure and BGP Down
               </div>
             </div>
           </a>
         
         
           
-          <a href="../nsx-transport-node-prep-failed/" class="md-footer__link md-footer__link--next" aria-label="Next: NSX Transport Node Preparation Failed">
+          <a href="../nsx-transport-node-prep-failed/" class="md-footer__link md-footer__link--next" aria-label="Next: NSX Host Preparation Failed">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NSX Transport Node Preparation Failed
+                NSX Host Preparation Failed
               </div>
             </div>
             <div class="md-footer__button md-icon">

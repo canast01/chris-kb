@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An RPO violation means replicated VMs are falling behind their target recovery point — the DR copy is more than X minutes behind the production VM. If the...">
+        <meta name="description" content="vSphere Replication is behind its target: find out how old the copy is, why it is late, and how to catch up safely.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>SRM Replication Lag / RPO Violation - Chris KB</title>
+        <title>Replication Lag and RPO Violation - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SRM Replication Lag / RPO Violation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An RPO violation means replicated VMs are falling behind their target recovery point — the DR copy is more than X minutes behind the production VM. If the...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Replication Lag and RPO Violation", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere Replication is behind its target: find out how old the copy is, why it is late, and how to catch up safely.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="SRM Replication Lag / RPO Violation - Chris KB" />
-<meta property="og:description" content="An RPO violation means replicated VMs are falling behind their target recovery point — the DR copy is more than X minutes behind the production VM. If the..." />
+<meta property="og:title" content="Replication Lag and RPO Violation - Chris KB" />
+<meta property="og:description" content="vSphere Replication is behind its target: find out how old the copy is, why it is late, and how to catch up safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="SRM Replication Lag / RPO Violation - Chris KB" />
-<meta property="twitter:description" content="An RPO violation means replicated VMs are falling behind their target recovery point — the DR copy is more than X minutes behind the production VM. If the..." />
+<meta property="twitter:title" content="Replication Lag and RPO Violation - Chris KB" />
+<meta property="twitter:description" content="vSphere Replication is behind its target: find out how old the copy is, why it is late, and how to catch up safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#srm-replication-lag-rpo-violation" class="md-skip">
+        <a href="#replication-lag-and-rpo-violation" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              SRM Replication Lag / RPO Violation
+              Replication Lag and RPO Violation
             
           </span>
         </div>
@@ -2449,7 +2449,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2505,7 +2505,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2626,7 +2626,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -2644,7 +2644,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -2670,10 +2670,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#step-1-how-bad-is-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Step 1: How bad is it?
       
     </span>
   </a>
@@ -2681,10 +2681,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-identify-which-vms-are-lagging" class="md-nav__link">
+  <a href="#step-2-find-the-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Identify Which VMs Are Lagging
+        Step 2: Find the pattern
       
     </span>
   </a>
@@ -2692,10 +2692,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-check-vsphere-replication-appliance-health" class="md-nav__link">
+  <a href="#step-3-check-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Check vSphere Replication Appliance Health
+        Step 3: Check the network
       
     </span>
   </a>
@@ -2703,10 +2703,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-check-inter-site-replication-network" class="md-nav__link">
+  <a href="#step-4-check-the-target" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Check Inter-Site Replication Network
+        Step 4: Check the target
       
     </span>
   </a>
@@ -2714,10 +2714,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-check-vm-change-rate" class="md-nav__link">
+  <a href="#step-5-is-the-link-big-enough" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Check VM Change Rate
+        Step 5: Is the link big enough?
       
     </span>
   </a>
@@ -2725,10 +2725,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-enable-compression-or-adjust-throttle-settings" class="md-nav__link">
+  <a href="#step-6-catch-up" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Enable Compression or Adjust Throttle Settings
+        Step 6: Catch up
       
     </span>
   </a>
@@ -2736,10 +2736,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-force-a-manual-sync-to-catch-up" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Force a Manual Sync to Catch Up
+        Verify
       
     </span>
   </a>
@@ -2747,10 +2747,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-verify-nsx-inter-site-management-connectivity" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Verify NSX Inter-Site Management Connectivity
+        Prevent it
       
     </span>
   </a>
@@ -2758,43 +2758,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-run-an-srm-test-recovery-to-validate-rpo-is-met" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. Run an SRM Test Recovery to Validate RPO Is Met
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -9383,262 +9350,131 @@
   
 
 
-<h1 id="srm-replication-lag-rpo-violation">SRM Replication Lag / RPO Violation<a class="headerlink" href="#srm-replication-lag-rpo-violation" title="Permanent link">&para;</a></h1>
+<h1 id="replication-lag-and-rpo-violation">Replication Lag and RPO Violation<a class="headerlink" href="#replication-lag-and-rpo-violation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>An RPO violation means replicated VMs are falling behind their target recovery point — the DR copy
-is more than X minutes behind the production VM. If the production site fails during an RPO
-violation, more data will be lost than your SLA allows. This scenario covers identifying which VMs
-are lagging, diagnosing the cause (bandwidth, change rate, or appliance health), and restoring
-replication to within RPO before verifying with an SRM test recovery.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A VM's copy at the recovery site is older than allowed. Find out how old it is, find the cause, and let it catch up.</p>
+<p><em>Applies to: Site Recovery Manager 8.8 / Live Site Recovery 9.x and vSphere Replication, checked against Broadcom's guides</em></p>
 </div>
-<p><img alt="SRM Replication Lag / RPO Violation diagram: Products Involved, 1. Identify Which VMs Are Lagging, 2. Check vSphere Replication Appliance Health" src="kroki-generated-6c88ceb4-3f8b-3390-97a3-530e67c41df0.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p>The <em>RPO</em> is the most data, in time, that you accept to lose. With an RPO of 1 hour, the copy must never be older than 1 hour. An <strong>RPO violation</strong> means that it is. <strong>If the main site fails now, you lose more than agreed.</strong></p>
+<p>This page is for <strong>vSphere Replication</strong>. If your storage array does the replication, check it on the array.</p>
+<p><img alt="Replication Lag and RPO Violation diagram: RPO violation, How old is the copy? Tell the owner, Which VMs?, One VM, All VMs of one host, Many VMs" src="kroki-generated-6ba15c8d-1481-32bb-89e0-67ee398c79cd.svg" /></p>
+<h2 id="step-1-how-bad-is-it">Step 1: How bad is it?<a class="headerlink" href="#step-1-how-bad-is-it" title="Permanent link">&para;</a></h2>
+<p>In <strong>Site Recovery → Replications</strong>, look at the status and the <strong>last sync</strong> time of each VM. Also open <strong>Site Pair → Issues</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VMware Site Recovery Manager (SRM)</td>
-<td>Recovery plan orchestration; RPO monitoring; test recovery execution</td>
-</tr>
-<tr>
-<td>vSphere Replication (vSR)</td>
-<td>Changed-block replication between production and DR vCenter; RPO tracking</td>
-</tr>
-<tr>
-<td>vCenter (both sites)</td>
-<td>VM inventory, vSR appliance registration, host and datastore health</td>
-</tr>
-<tr>
-<td>Aria Operations</td>
-<td>RPO alert generation; capacity trending on DR datastores</td>
-</tr>
-<tr>
-<td>NSX</td>
-<td>Stretched overlay segments — management connectivity between sites must be healthy</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="1-identify-which-vms-are-lagging">1. Identify Which VMs Are Lagging<a class="headerlink" href="#1-identify-which-vms-are-lagging" title="Permanent link">&para;</a></h2>
-<p>Navigate to vCenter (production site) → <strong>Site Recovery</strong> → <strong>Replication</strong> → <strong>vSphere Replication</strong> → <strong>Outgoing</strong> tab → sort by <strong>RPO Status</strong>.</p>
-<table>
-<thead>
-<tr>
-<th>RPO status</th>
+<th>Status</th>
 <th>Meaning</th>
-<th>Priority</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Met</td>
-<td>Replication within RPO window</td>
-<td>Normal — no action</td>
+<td><strong>OK</strong></td>
+<td>Replication is running</td>
 </tr>
 <tr>
-<td>Warning</td>
-<td>Within 20% of RPO limit</td>
-<td>Monitor; check bandwidth</td>
+<td><strong>OK (RPO violation)</strong></td>
+<td>It runs, but too slowly</td>
 </tr>
 <tr>
-<td>Exceeded</td>
-<td>Replication behind RPO window</td>
-<td>Investigate now</td>
+<td><strong>Not Active</strong></td>
+<td>It isn't running now. For example, the VM is powered off</td>
 </tr>
 <tr>
-<td>Error</td>
-<td>Replication stopped</td>
-<td>Urgent — check vSR appliance</td>
+<td><strong>Error</strong></td>
+<td>It stopped. Read the error first</td>
 </tr>
 </tbody>
 </table>
-<p>Look for: all lagging VMs on the same ESXi host = host-level NIC or VMkernel issue; lagging VMs spread across hosts = inter-site link is the cause.</p>
-<hr />
-<h2 id="2-check-vsphere-replication-appliance-health">2. Check vSphere Replication Appliance Health<a class="headerlink" href="#2-check-vsphere-replication-appliance-health" title="Permanent link">&para;</a></h2>
-<p>Both the production and DR vSR appliances must be healthy — check via vCenter → <strong>Site Recovery</strong> → <strong>Configure</strong> → <strong>vSphere Replication Servers</strong>.</p>
-<p>If an appliance shows a fault:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to vSR appliance — check service status</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-hbrsrv
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-hbr-cloudagent
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check replication server logs for errors</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/hbr/hbrServer.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>error
-</code></pre></div>
-<p>Look for: certificate mismatch errors after a vCenter SSL renewal — fix by re-registering: vCenter → Site Recovery → Configure → vSphere Replication Servers → select appliance → <strong>Reconnect</strong>.</p>
-<hr />
-<h2 id="3-check-inter-site-replication-network">3. Check Inter-Site Replication Network<a class="headerlink" href="#3-check-inter-site-replication-network" title="Permanent link">&para;</a></h2>
-<p>Replication traffic flows from the production ESXi host VMkernel (tagged for vSphere Replication) to the DR vSR appliance — total bandwidth equals the combined changed-block rate of all replicating VMs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From ESXi host — check which VMkernel is used for vSphere Replication</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"vSphereReplication"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check NIC traffic on the replication VMkernel's physical NIC</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>&lt;vmnic-name&gt;
-</code></pre></div>
-<p>Look for: replication NIC at or near 100% utilisation = link saturated; options: enable network compression (20–40% reduction), throttle low-priority VMs, or request a bandwidth increase.</p>
-<hr />
-<h2 id="4-check-vm-change-rate">4. Check VM Change Rate<a class="headerlink" href="#4-check-vm-change-rate" title="Permanent link">&para;</a></h2>
-<p>High-write VMs — databases, transaction logs, large file servers — can outrun available replication bandwidth.</p>
-<p>Check: vCenter → Site Recovery → Replication → select the lagging VM → <strong>Details</strong> → compare <strong>Current replication rate</strong> vs <strong>Average replication rate</strong>.</p>
-<p>Look for: rate significantly above average = recent backup/log flush/app burst (transient); persistently elevated = VM needs a higher RPO target or dedicated bandwidth.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vsr-appliance-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Check replication rate from vSR appliance</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># vSR REST API — get replication instance details for a specific VM</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="s2">"https://vsr-appliance.domain.local/api/replication/instances"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A10<span class="w"> </span><span class="s2">"vm-name"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>Tell the app owner how old the copy is now.</strong> They may want to delay risky work.</p>
+<h2 id="step-2-find-the-pattern">Step 2: Find the pattern<a class="headerlink" href="#step-2-find-the-pattern" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Pattern</th>
+<th>Likely cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>One VM</td>
+<td>It changes a lot of data, or its first full sync isn't finished</td>
+</tr>
+<tr>
+<td>All VMs on <strong>one host</strong></td>
+<td>That host's network for replication</td>
+</tr>
+<tr>
+<td>Many VMs since a certain time</td>
+<td>The link, a firewall change, a new IP address, or full storage at the target</td>
+</tr>
+<tr>
+<td>Every day at the same time</td>
+<td>Backup jobs or batch jobs use the link</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="5-enable-compression-or-adjust-throttle-settings">5. Enable Compression or Adjust Throttle Settings<a class="headerlink" href="#5-enable-compression-or-adjust-throttle-settings" title="Permanent link">&para;</a></h2>
-<p>For VMs with persistently high change rates, edit the replication settings: vCenter → Site Recovery → Replication → select VM → <strong>Edit</strong> → enable <strong>Network Compression</strong> or set a <strong>Bandwidth Throttle</strong> (Mbps limit per VM).</p>
-<p>For VMs where the RPO target is genuinely unachievable given change rate and link capacity, adjust the RPO target to a realistic value — this is a formal change requiring SLA review.</p>
-<hr />
-<h2 id="6-force-a-manual-sync-to-catch-up">6. Force a Manual Sync to Catch Up<a class="headerlink" href="#6-force-a-manual-sync-to-catch-up" title="Permanent link">&para;</a></h2>
-<p>Force an immediate changed-block sync for a specific lagging VM: vCenter → Site Recovery → Replication → select the VM → <strong>Sync Now</strong>.</p>
-<p>Look for: status returning to <strong>Met</strong> after the sync completes — monitor until confirmed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vsr-appliance-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Verify replication status via vSR REST API after manual sync</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="s2">"https://vsr-appliance.domain.local/api/replication/instances?state=REPLICATING"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'"vmName"|"rpoStatus"|"rpoViolation"'</span>
+<h2 id="step-3-check-the-network">Step 3: Check the network<a class="headerlink" href="#step-3-check-the-network" title="Permanent link">&para;</a></h2>
+<p>Classic replication traffic uses TCP <strong>31031</strong> and <strong>32032</strong> (<a href="https://knowledge.broadcom.com/external/article/388929">KB 388929</a>). With <em>enhanced</em> replication, the data goes to the <strong>ESXi hosts</strong> at the other site instead of the replication server: see <a href="../../../products/vsphere-replication/architecture/ports/">the port list</a>. From the source host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Which VMkernel adapter carries replication? Look for vSphereReplication in the tags</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>vmk2
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Can it reach the other site? Use the replication server, or a target host for enhanced</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>&lt;target-ip&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="7-verify-nsx-inter-site-management-connectivity">7. Verify NSX Inter-Site Management Connectivity<a class="headerlink" href="#7-verify-nsx-inter-site-management-connectivity" title="Permanent link">&para;</a></h2>
-<p>If VMs use NSX stretched overlay segments, a broken NSX management connection does not stop replication but prevents SRM from reconfiguring network mappings during failover.</p>
-<p>Check: NSX Manager → <strong>System</strong> → <strong>Fabric</strong> — both sites' transport nodes must be visible and green before running any SRM test or real failover.</p>
-<hr />
-<h2 id="8-run-an-srm-test-recovery-to-validate-rpo-is-met">8. Run an SRM Test Recovery to Validate RPO Is Met<a class="headerlink" href="#8-run-an-srm-test-recovery-to-validate-rpo-is-met" title="Permanent link">&para;</a></h2>
-<p>First, check the latest replica time for <strong>every</strong> affected VM. Don't start a test just to
-clear an RPO alarm. If a test is approved, follow the <a href="../../../products/srm/operations/procedures/#safe-recovery-test">safe test steps</a>.
-<strong>Custom steps can change production</strong>, even when the test VMs are on an isolated network.</p>
-<p>Look for: all VMs powering on, RPO status <strong>Met</strong>, and application connectivity confirmed inside the bubble.</p>
-<p>After validation run <strong>Cleanup Test</strong> immediately — leaving test replicas running consumes DR resources and can interfere with real replication.</p>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<p>Then search the source host for errors:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>grep<span class="w"> </span>-i<span class="w"> </span>hbr<span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/run/log/hbr-agent.log
+</code></pre></div>
+<p>On the replication server, look in <code>/var/log/vmware/hbrsrv.log</code> for timeouts and "broken pipe" (<a href="https://knowledge.broadcom.com/external/article/388929">KB 388929</a>).</p>
+<p>Ask the network team if port 31031 or 32032 has a <strong>low priority</strong>. Traffic rules on the link can slow replication down (<a href="https://knowledge.broadcom.com/external/article/312689">KB 312689</a>). Check for errors on the network cards too, at <strong>both</strong> sites (<a href="https://knowledge.broadcom.com/external/article/436606">KB 436606</a>).</p>
+<h2 id="step-4-check-the-target">Step 4: Check the target<a class="headerlink" href="#step-4-check-the-target" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Confusing RTO and RPO.</strong> RPO (Recovery Point Objective) is the maximum acceptable data
-  loss — how old the DR copy can be. RTO (Recovery Time Objective) is the maximum acceptable
-  downtime — how long recovery takes. vSphere Replication manages RPO. SRM recovery plan
-  execution time determines whether RTO is met.</li>
-<li><strong>Not reserving inter-site bandwidth for replication.</strong> Backup jobs, log shipping, and ad hoc
-  file transfers compete for the same inter-site link as vSphere Replication. Without a QoS
-  policy or dedicated bandwidth allocation, replication loses during peak traffic and RPO is
-  violated.</li>
-<li><strong>Forgetting to clean up after SRM test recovery.</strong> Test replicas left running consume DR site
-  compute and datastore resources. If enough tests are left uncleaned, the DR site runs out of
-  capacity for a real failover.</li>
-<li><strong>Re-configuring replication without checking the DR datastore capacity.</strong> If the DR datastore
-  is near full, vSphere Replication cannot write replicated data. Always verify DR site capacity
-  before troubleshooting replication lag — the lag may be caused by a full DR datastore, not the
-  inter-site network.</li>
+<li>Does the target datastore have free space? Can the replication server reach it?</li>
+<li>Is the target storage slow?</li>
+<li>Is the replication server short of CPU or memory?</li>
 </ul>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SRM (Site Recovery Manager)</td>
-<td>VMware DR orchestration product that automates failover and failback of VMs between sites; manages recovery plans and integrates with vSphere Replication for RPO tracking</td>
-</tr>
-<tr>
-<td>vSphere Replication (vSR)</td>
-<td>The VMware replication engine built into vCenter; tracks changed blocks on production VMs and transfers them to a vSR appliance at the DR site on a configurable sync interval</td>
-</tr>
-<tr>
-<td>RPO (Recovery Point Objective)</td>
-<td>The maximum acceptable data loss expressed as time — if RPO is 15 minutes, the DR copy must never be more than 15 minutes behind the production VM</td>
-</tr>
-<tr>
-<td>RTO (Recovery Time Objective)</td>
-<td>The maximum acceptable time for recovery to complete after a failure; vSphere Replication manages RPO, while SRM recovery plan execution determines whether RTO is met</td>
-</tr>
-<tr>
-<td>Replication appliance</td>
-<td>The vSR virtual appliance deployed at each site that receives changed-block data from ESXi hosts and writes it to the DR datastore; must be healthy on both production and DR sides</td>
-</tr>
-<tr>
-<td>Changed block tracking</td>
-<td>The vSphere mechanism that records which disk sectors have been written since the last replication sync; allows vSR to send only the delta rather than the full disk each cycle</td>
-</tr>
-<tr>
-<td>Sync interval</td>
-<td>The configured frequency at which vSphere Replication performs a changed-block transfer; must be equal to or shorter than the VM's RPO target</td>
-</tr>
-<tr>
-<td>Replication lag</td>
-<td>The time gap between the last completed sync and the current time; exceeds RPO when bandwidth, change rate, or appliance health prevents syncs from completing on schedule</td>
-</tr>
-<tr>
-<td>Test recovery</td>
-<td>A check of a recovery plan that leaves the protected VMs running. <strong>Its custom steps can still change production</strong>, and it doesn't prove that the RPO is being met</td>
-</tr>
-<tr>
-<td>Bubble network</td>
-<td>The isolated network created by SRM during a test recovery; check that it can't reach production. <strong>It doesn't stop custom steps from changing live systems</strong></td>
-</tr>
-<tr>
-<td>Failback</td>
-<td>The process of replicating VMs back from the DR site to the production site after a failover; requires re-enabling vSphere Replication in the reverse direction</td>
-</tr>
-<tr>
-<td>Reprotect</td>
-<td>The SRM operation that reverses the replication direction after a failover — makes the DR site the new source and the original production site the new DR target</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="step-5-is-the-link-big-enough">Step 5: Is the link big enough?<a class="headerlink" href="#step-5-is-the-link-big-enough" title="Permanent link">&para;</a></h2>
+<p>You need this much, for all replicated VMs together:</p>
+<blockquote>
+<p><strong>data changed in one RPO period ÷ length of that period</strong></p>
+</blockquote>
+<p>Example: 18 GB of changes in 1 hour is 18 × 8000 ÷ 3600 = <strong>40 Mbit/s</strong>, all the time, only for replication. Add room for peaks. See <a href="https://knowledge.broadcom.com/external/article/317503">KB 317503</a>.</p>
+<p>If the link is too small, you have four choices (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/8-8/vr-help-plug-in-8-8/monitoring-and-managing-replication-in-vsphere-replication/view-replication-reports-for-a-site/interpreting-replication-statistics-for-a-site.html">replication statistics guide</a>):</p>
+<ol>
+<li>Get more bandwidth.</li>
+<li>Switch on <strong>network compression</strong>: select the replication, then <strong>Reconfigure</strong> (<a href="https://knowledge.broadcom.com/external/article/404557">KB 404557</a>). It uses more CPU.</li>
+<li>Use a <strong>longer RPO</strong> for this VM. The owner must agree, because more data can be lost.</li>
+<li>Stop replicating VMs that don't need it, with approval.</li>
+</ol>
+<p><strong>A shorter RPO never fixes lag.</strong> It makes it worse.</p>
+<h2 id="step-6-catch-up">Step 6: Catch up<a class="headerlink" href="#step-6-catch-up" title="Permanent link">&para;</a></h2>
+<p>When the cause is fixed, select the replication, then <strong>Sync Now</strong>. Watch the last sync time. A large backlog needs time, and uses the same link as the other VMs, so do the most important VMs first.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't remove the replication to start again</p>
+<p>It can delete <strong>your only copy</strong> at the recovery site, and then needs a full sync. While it runs, you have no good copy. See <a href="../../../products/vsphere-replication/operations/procedures/#fix-a-replication-problem">replication problems</a>.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The status is <strong>OK</strong>, without a violation, for at least a few RPO periods</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The last sync time moves forward for <strong>every</strong> affected VM</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It stays OK during the busiest hour of the day</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The app owner knows that the risk is over</li>
+</ul>
+<p>A sync that worked doesn't prove that the VM starts. For that, plan a <a href="../dr-test-planned-failover/">recovery test</a>.</p>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../datastore-full-capacity-alarm/">Datastore Full / Capacity Alarm</a> — A full DR datastore is a hidden cause of replication lag; vSphere Replication silently queues when the DR datastore cannot accept writes.</li>
-<li><a href="../nsx-edge-failure-bgp-down/">NSX Edge Failure / BGP Down</a> — A BGP failure at the DR site prevents SRM from establishing network connectivity for recovered VMs.</li>
-<li><a href="../vsan-stretched-cluster-split-brain/">vSAN Stretched Cluster Split-Brain</a> — A site partition that triggers stretched cluster split-brain also disrupts vSphere Replication traffic flowing over the same inter-site link.</li>
+<li>Set an alarm for RPO violations, and send it to the people on call</li>
+<li>Choose the RPO for each app. One value for all VMs doesn't work</li>
+<li>Check the bandwidth again before you add VMs</li>
+<li>Tell backup and database teams when replication shares their link</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../dr-test-planned-failover/">DR test and planned failover</a></li>
+<li><a href="../../../products/vsphere-replication/operations/procedures/">vSphere Replication Procedures</a></li>
+<li><a href="../../../products/vsphere-replication/troubleshooting/common-issues/">vSphere Replication Common Issues</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9662,7 +9498,7 @@ clear an RPO alarm. If a test is approved, follow the <a href="../../../products
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:49:58 UTC"><span class="timeago" datetime="2026-12-28T22:49:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:49:58 UTC">2026-12-28</span>
   </span>
 
     

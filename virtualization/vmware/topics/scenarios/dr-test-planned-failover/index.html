@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A DR test starts replicated VMs at the DR site while production keeps running. Check every custom step first, because it could change production...">
+        <meta name="description" content="Test a recovery plan without touching production, or move VMs to the recovery site on purpose: what differs, and how to do both safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DR Test and Planned Failover", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/dr-test-planned-failover/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A DR test starts replicated VMs at the DR site while production keeps running. Check every custom step first, because it could change production...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DR Test and Planned Failover", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/dr-test-planned-failover/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Test a recovery plan without touching production, or move VMs to the recovery site on purpose: what differs, and how to do both safely.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DR Test and Planned Failover - Chris KB" />
-<meta property="og:description" content="A DR test starts replicated VMs at the DR site while production keeps running. Check every custom step first, because it could change production..." />
+<meta property="og:description" content="Test a recovery plan without touching production, or move VMs to the recovery site on purpose: what differs, and how to do both safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/dr-test-planned-failover.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/dr-test-planned-failover/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DR Test and Planned Failover - Chris KB" />
-<meta property="twitter:description" content="A DR test starts replicated VMs at the DR site while production keeps running. Check every custom step first, because it could change production..." />
+<meta property="twitter:description" content="Test a recovery plan without touching production, or move VMs to the recovery site on purpose: what differs, and how to do both safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/dr-test-planned-failover.png" />
 </head>
   
@@ -2250,10 +2250,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#before-both-check-these" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Before both: check these
       
     </span>
   </a>
@@ -2261,154 +2261,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dr-test-recovery-validation" class="md-nav__link">
+  <a href="#run-a-test" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DR Test — Recovery Validation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DR Test — Recovery Validation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-verify-replication-health-before-the-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1. Verify Replication Health Before the Test
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-run-the-dr-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Run the DR Test
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-validate-application-functionality" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Validate Application Functionality
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-clean-up-after-the-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Clean Up After the Test
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#planned-failover-graceful-production-migration-to-dr-site" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Planned Failover — Graceful Production Migration to DR Site
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Planned Failover — Graceful Production Migration to DR Site">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-pre-failover-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1. Pre-Failover Checks
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-initiate-planned-failover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Initiate Planned Failover
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-nsx-network-configuration-at-the-dr-site" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. NSX Network Configuration at the DR Site
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-dns-after-planned-failover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. DNS After Planned Failover
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-post-failover-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Post-Failover Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-failback-to-primary-site" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Failback to Primary Site
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-task-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Task Validation
+        Run a test
       
     </span>
   </a>
@@ -2416,10 +2272,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
+  <a href="#do-a-planned-migration" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Terms
+        Do a planned migration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Move back
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prevent-surprises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prevent surprises
       
     </span>
   </a>
@@ -2684,7 +2573,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2740,7 +2629,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2852,7 +2741,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -9422,6 +9311,13 @@
       
       
       
+        <span class="md-tag">srm</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">vmware</span>
       
     
@@ -9434,244 +9330,133 @@
 
 <h1 id="dr-test-and-planned-failover">DR Test and Planned Failover<a class="headerlink" href="#dr-test-and-planned-failover" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>A DR test starts replicated VMs at the DR site while production keeps running. <strong>Custom steps can
-still change production</strong>, so check them all first. A planned failover is a real
-migration with graceful shutdown at the primary site, used for site maintenance or data centre
-migrations. Both operations are orchestrated by SRM, but they differ significantly in scope,
-risk, and required preparation. This scenario covers both paths and the common mistakes that cause
-them to fail.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Test your recovery plan, or move VMs to the other site on purpose. A test leaves production running. A planned migration really moves it.</p>
+<p><em>Applies to: Site Recovery Manager 8.8 / Live Site Recovery 9.x and vSphere Replication, checked against Broadcom's guides</em></p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Production traffic cutover</p>
-<p>Executing a planned failover transfers production traffic to the recovery site. Confirm all replication groups are synchronised (RPO = 0) and stakeholders are notified before starting.</p>
-</div>
-<p><img alt="DR Test and Planned Failover diagram: Products Involved, DR Test — Recovery Validation, Planned Failover — Graceful Production Migration to DR Site" src="kroki-generated-d2dc9a7b-7ab4-3b87-b0e3-fb5ac61ceb1c.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p><strong>Know which one you're starting.</strong> Both use the same recovery plan in Site Recovery Manager (SRM), now called Live Site Recovery.</p>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th></th>
+<th>Test</th>
+<th>Planned migration</th>
+<th>Disaster recovery</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VMware SRM</td>
-<td>Orchestrates both DR test and planned failover; manages recovery plan execution and cleanup</td>
+<td>Use it when</td>
+<td>You want to check the plan</td>
+<td>You want to move, and both sites work</td>
+<td>The main site has failed</td>
 </tr>
 <tr>
-<td>vSphere Replication</td>
-<td>Replicates VM data from primary to DR site at the configured RPO interval</td>
+<td>Production VMs</td>
+<td>Keep running</td>
+<td><strong>Shut down</strong></td>
+<td>Shut down, if SRM can reach them</td>
 </tr>
 <tr>
-<td>vCenter Server</td>
-<td>Present at both sites; SRM is a vCenter plugin at each site</td>
+<td>Network</td>
+<td>Test network</td>
+<td>Real network</td>
+<td>Real network</td>
 </tr>
 <tr>
-<td>NSX</td>
-<td>Provides matching network segments at the DR site; SRM integrates with NSX for segment mapping</td>
+<td>If there's an error at the main site</td>
+<td>Doesn't apply</td>
+<td><strong>The plan stops</strong></td>
+<td>It continues</td>
 </tr>
 <tr>
-<td>Aria Operations</td>
-<td>Post-failover health validation; connected to DR site vCenter to monitor recovered VMs</td>
+<td>Afterwards</td>
+<td>Clean up</td>
+<td>Reprotect</td>
+<td>Reprotect, when the site is back</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="dr-test-recovery-validation">DR Test — Recovery Validation<a class="headerlink" href="#dr-test-recovery-validation" title="Permanent link">&para;</a></h2>
-<p>A DR test boots replicated VM snapshots in an isolated test network at the DR site while production VMs at the primary site continue running throughout.</p>
-<h3 id="1-verify-replication-health-before-the-test">1. Verify Replication Health Before the Test<a class="headerlink" href="#1-verify-replication-health-before-the-test" title="Permanent link">&para;</a></h3>
-<p>Confirm all VMs in the recovery plan are within their RPO before starting the test.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Confirm all VMs in the recovery plan are at RPO — must show OK, not Warning or Error</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># SRM → Site Recovery → Replication → review status column for all protected VMs</span>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html">Site Recovery test guide</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/create-test-and-run-a-recovery-plan/run-a-recovery-plan.html">Site Recovery run guide</a>.</p>
+<p><img alt="DR Test and Planned Failover diagram: What do you need?, Test, Planned migration, Check replication and custom steps, Test in an isolated network, Clean up" src="kroki-generated-78f0f5ab-2ff3-342d-9b98-fc24f929ec46.svg" /></p>
+<h2 id="before-both-check-these">Before both: check these<a class="headerlink" href="#before-both-check-these" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every VM in the plan is replicated, with no error and no <a href="../srm-replication-lag-rpo-violation/">RPO violation</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The two sites are connected, and there are no warnings on the protection groups and the plan</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The recovery site has enough CPU, memory and storage, <strong>also for its own VMs</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every network has a mapping, for the test and for the real run</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You've read <strong>every custom step</strong>, and know what it changes</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The app owners are ready to test, with a written list of checks</li>
+</ul>
+<p>A simple look at the free capacity at the recovery site:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Cluster</span> <span class="s2">"DR-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'FreeCpuMhz'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuTotalMhz</span> <span class="p">-</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuUsageMhz</span><span class="p">}},</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'FreeMemGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span> <span class="p">-</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span><span class="p">)}}</span>
 </code></pre></div>
-<p>Expected: every VM shows status <strong>OK</strong> and last sync time within the configured RPO window. A VM showing <strong>RPO Violated</strong> or <strong>Not Responding</strong> will fail to power on during the test.</p>
-<h3 id="2-run-the-dr-test">2. Run the DR Test<a class="headerlink" href="#2-run-the-dr-test" title="Permanent link">&para;</a></h3>
+<p>Keep the capacity that vSphere HA needs. Compare the rest with the VMs in the plan.</p>
+<h2 id="run-a-test">Run a test<a class="headerlink" href="#run-a-test" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">A test can still change production</p>
-<p>Check every custom step in the plan and on each VM. <strong>If a step could change
-production, or you're not sure, don't start the test.</strong></p>
+<p>Custom steps are <strong>really run</strong> during a test. A plan can also <strong>suspend VMs</strong> at the recovery site, and a test does that for real too (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/testing-a-recovery-plan.html">Site Recovery testing overview</a>). If you aren't sure what a step does, don't start.</p>
 </div>
-<p>Follow the <a href="../../../products/srm/operations/procedures/#safe-recovery-test">safe test steps</a>. They cover the test network, VMs that could be
-suspended, permissions, prompts and cleanup. An automatic test network is isolated <strong>only
-if there are no site-level mappings</strong>.</p>
-<h3 id="3-validate-application-functionality">3. Validate Application Functionality<a class="headerlink" href="#3-validate-application-functionality" title="Permanent link">&para;</a></h3>
-<p>Log into each test VM and run application smoke tests:
-- Can the application start and respond?
-- Can it reach its database (if also in the recovery plan)?
-- Are application-layer health checks passing?</p>
-<p>Document any failures — the DR test is only valuable if results are recorded and acted on.</p>
-<h3 id="4-clean-up-after-the-test">4. Clean Up After the Test<a class="headerlink" href="#4-clean-up-after-the-test" title="Permanent link">&para;</a></h3>
-<p>SRM → <strong>Recovery Plans</strong> → select the plan → <strong>Cleanup</strong>.</p>
-<p>SRM powers off all test VMs and removes the isolated test network. <strong>Do not skip the cleanup step.</strong> Test VMs left running consume DR site capacity and may interfere with a real failover.</p>
-<hr />
-<h2 id="planned-failover-graceful-production-migration-to-dr-site">Planned Failover — Graceful Production Migration to DR Site<a class="headerlink" href="#planned-failover-graceful-production-migration-to-dr-site" title="Permanent link">&para;</a></h2>
-<p>A planned failover gracefully migrates all protected workloads from the primary to the DR site with typically zero data loss if replication is current at the time of failover.</p>
-<h3 id="1-pre-failover-checks">1. Pre-Failover Checks<a class="headerlink" href="#1-pre-failover-checks" title="Permanent link">&para;</a></h3>
-<p>Confirm DR site capacity and replication currency before initiating failover.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check replication status — all VMs must be at RPO before initiating planned failover</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># SRM → Replication → confirm all statuses show OK</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Check DR site cluster has sufficient capacity for all failed-over VMs</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Cluster</span> <span class="s2">"DR-Cluster"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"EffectiveCPUMHz"</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-View</span><span class="p">).</span><span class="n">Summary</span><span class="p">.</span><span class="n">EffectiveCpu</span><span class="p">}},</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"EffectiveMemMB"</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-View</span><span class="p">).</span><span class="n">Summary</span><span class="p">.</span><span class="n">EffectiveMemory</span><span class="p">}}</span>
+<ol>
+<li>Follow the <a href="../../../products/srm/operations/procedures/#safe-recovery-test">safe test steps</a>. They cover the network, permissions and prompts.</li>
+<li>Check that the test network <strong>can't reach production</strong>. The automatic network is only isolated if there are no site-level mappings (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html">Site Recovery test guide</a>).</li>
+<li>Select <strong>Replicate recent changes</strong> if you want the newest data. It takes longer.</li>
+<li>Select <strong>Test</strong>, not <strong>Run</strong>.</li>
+<li>Let the app owners sign in and work through their list. Write down what fails, and <strong>how long everything took</strong>.</li>
+<li>Run <strong>Cleanup</strong>. The plan isn't ready for a real recovery until this is done.</li>
+</ol>
+<p><strong>What a test doesn't prove:</strong> that users can connect after a real move, or that DNS, firewalls and links to other systems work. Plan those checks separately.</p>
+<h2 id="do-a-planned-migration">Do a planned migration<a class="headerlink" href="#do-a-planned-migration" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">This stops production</p>
+<p>Users can't work from the moment the VMs shut down until the apps run at the other site. Use the times from your last test to plan the window.</p>
+</div>
+<ol>
+<li>Check that a recent test passed. Get the final approval.</li>
+<li>Follow the <a href="../../../products/srm/operations/procedures/#planned-migration">planned migration steps</a>. SRM copies the latest changes, shuts down the VMs, copies again, and starts them at the other site.</li>
+<li><strong>If there's an error, the plan stops.</strong> Find the cause before you run it again. <strong>Don't switch to Disaster Recovery to get past an error.</strong> It ignores problems at the main site, and you can lose data.</li>
+<li>
+<p>Check the VMs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># VMs in the recovery cluster that aren't running. Compare with the plan</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"DR-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Where-Object</span> <span class="n">PowerState</span> <span class="o">-ne</span> <span class="s1">'PoweredOn'</span> <span class="p">|</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span>
 </code></pre></div>
-<p>Expected: all VMs at RPO; DR cluster effective CPU and memory headroom sufficient for all recovery plan VMs plus HA admission control reservation.</p>
-<h3 id="2-initiate-planned-failover">2. Initiate Planned Failover<a class="headerlink" href="#2-initiate-planned-failover" title="Permanent link">&para;</a></h3>
-<p>SRM → <strong>Recovery Plans</strong> → select the plan → <strong>Run</strong> → select <strong>Planned Migration</strong>.</p>
-<p>What SRM does during a planned migration (in order):
-1. Quiesces and powers off primary site VMs gracefully (in the order defined by the recovery plan)
-2. Triggers a final vSphere Replication sync to capture any remaining changed blocks
-3. Powers on DR site VMs in the order defined by the recovery plan (priority groups)
-4. Applies network customisation: maps primary site networks to DR site networks using the
-   Network Mapping configured in SRM</p>
-<h3 id="3-nsx-network-configuration-at-the-dr-site">3. NSX Network Configuration at the DR Site<a class="headerlink" href="#3-nsx-network-configuration-at-the-dr-site" title="Permanent link">&para;</a></h3>
-<p>Verify all required NSX segments exist and are mapped in SRM before initiating failover.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Verify required segments exist at DR site NSX Manager before failover</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># NSX Manager (DR site) → Networking → Segments → confirm all required segments are present</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># SRM → Site Recovery → Network Mappings → confirm all primary segments have a DR mapping</span>
+</li>
+<li>
+<p><strong>If the IP addresses changed</strong>, update DNS, load balancers and firewall rules. Then test a name from a user's PC:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nslookup<span class="w"> </span>app.example.com
 </code></pre></div>
-<p>Expected: every primary segment has a corresponding DR segment and an SRM network mapping entry. Missing mappings cause VMs to power on with disconnected NICs.</p>
-<h3 id="4-dns-after-planned-failover">4. DNS After Planned Failover<a class="headerlink" href="#4-dns-after-planned-failover" title="Permanent link">&para;</a></h3>
-<p>Update DNS only if VMs receive new IP addresses at the DR site (different subnet — no stretched L2).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Update DNS A records to point to the new DR IP for each application FQDN</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># If using Active Directory DNS — run on a DC at the DR site after VMs are up:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># dnscmd /recorddelete &lt;zone&gt; &lt;hostname&gt; A &lt;old-IP&gt;</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># dnscmd /recordadd &lt;zone&gt; &lt;hostname&gt; A &lt;new-DR-IP&gt;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Verify resolution from a DR site client after DNS update</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>nslookup<span class="w"> </span>app.domain.local<span class="w"> </span>&lt;DR-DNS-server-IP&gt;
-</code></pre></div>
-<p>Expected: <code>nslookup</code> returns the DR site IP for each application FQDN.</p>
-<h3 id="5-post-failover-validation">5. Post-Failover Validation<a class="headerlink" href="#5-post-failover-validation" title="Permanent link">&para;</a></h3>
-<p>Confirm all VMs are powered on and connect Aria Operations to the DR site vCenter.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Verify all VMs in the recovery plan are powered on at the DR site</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"DR-Cluster"</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-ne</span> <span class="s2">"PoweredOn"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span>
-</code></pre></div>
-<p>Expected: zero VMs returned (all are PoweredOn). Aria Operations manual collection returns no critical alerts.</p>
-<h3 id="6-failback-to-primary-site">6. Failback to Primary Site<a class="headerlink" href="#6-failback-to-primary-site" title="Permanent link">&para;</a></h3>
-<p>Check <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html">Broadcom's requirements</a> before you run Reprotect. After a disaster recovery, first run a planned migration until it succeeds. Reprotect reverses replication, so you can then run a planned migration back.</p>
-<p>SRM → <strong>Recovery Plans</strong> → <strong>Reprotect</strong> — this reconfigures the recovery plan for DR-to-Primary
-direction. Then run the plan as a planned migration from DR back to primary.</p>
-<p>Confirm that primary site hosts, storage, and networking are fully healthy before initiating
-failback. A failback to a site still under maintenance causes an immediate second failover.</p>
-<hr />
-<h2 id="post-task-validation">Post-Task Validation<a class="headerlink" href="#post-task-validation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Method</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All VMs powered on at DR</td>
-<td>vCenter DR site → Cluster → VMs</td>
-<td>100% PoweredOn</td>
-</tr>
-<tr>
-<td>Application connectivity</td>
-<td>Application smoke test per app</td>
-<td>All apps responding on expected URLs</td>
-</tr>
-<tr>
-<td>DNS resolving to DR IPs</td>
-<td><code>nslookup &lt;app-fqdn&gt;</code> from client</td>
-<td>Returns DR site IP</td>
-</tr>
-<tr>
-<td>NSX segment connectivity</td>
-<td>Ping test between VMs on same segment</td>
-<td>Reachable</td>
-</tr>
-<tr>
-<td>Replication reversed (post-failback)</td>
-<td>SRM → Replication</td>
-<td>DR→Primary direction, status OK</td>
-</tr>
-<tr>
-<td>Aria Ops — no critical alerts</td>
-<td>Aria Ops against DR vCenter</td>
-<td>No critical alerts on recovered VMs</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SRM</td>
-<td>Site Recovery Manager — the VMware product that orchestrates DR tests, planned failovers, and failbacks by executing recovery plans that define VM startup order, network mappings, and IP customisation</td>
-</tr>
-<tr>
-<td>DR</td>
-<td>Disaster Recovery — the practice of restoring IT service at a secondary site after the primary site becomes unavailable, using replicated data and a tested recovery plan</td>
-</tr>
-<tr>
-<td>vSR</td>
-<td>vSphere Replication — the VMware-native replication engine that continuously replicates VM changed blocks from the primary site to the DR site at a configured RPO interval</td>
-</tr>
-<tr>
-<td>RPO</td>
-<td>Recovery Point Objective — the maximum acceptable age of data at the DR site after a failure; a 15-minute RPO means replication must transfer changed blocks at least every 15 minutes</td>
-</tr>
-<tr>
-<td>RTO</td>
-<td>Recovery Time Objective — the maximum acceptable time from a failure event to workloads being accessible at the DR site; RTO is reduced by pre-staging VMs and having tested recovery plans</td>
-</tr>
-<tr>
-<td>bubble network</td>
-<td>A test network that must have no route to production. Check this yourself; allows DR-site VMs to power on and be tested without creating IP conflicts with their running production counterparts</td>
-</tr>
-<tr>
-<td>test recovery</td>
-<td>The SRM execution mode that powers on replicated VM snapshots at the DR site while the protected VMs keep running. Custom steps can still change production — used for regular DR testing</td>
-</tr>
-<tr>
-<td>planned migration</td>
-<td>The SRM execution mode that gracefully shuts down primary site VMs, performs a final replication sync, then powers on VMs at the DR site with production IPs — used for scheduled maintenance or migrations</td>
-</tr>
-<tr>
-<td>reprotect</td>
-<td>The SRM operation that reverses the replication direction after a failover, making the DR site the new replication source so that changes made at DR are replicated back to the primary site before failback</td>
-</tr>
-<tr>
-<td>failback</td>
-<td>The process of returning workloads from the DR site back to the primary site after a failover; requires a Reprotect operation to reverse replication first</td>
-</tr>
-<tr>
-<td>NSX stretched network</td>
-<td>An NSX-T configuration where the same logical segment (same IP subnet) spans both primary and DR sites, allowing VMs to retain their IP addresses after failover without DNS changes</td>
-</tr>
-<tr>
-<td>recovery plan</td>
-<td>An SRM object that defines which VMs are protected, their startup order and priority groups, network mappings, and any pre/post-power-on scripts — the unit of execution for both DR tests and failovers</td>
-</tr>
-<tr>
-<td>HA admission control</td>
-<td>vCenter HA mechanism that reserves cluster capacity for VM restarts after a host failure; the DR site cluster's effective capacity after HA reservation must be checked before failover to confirm it can host all failed-over VMs</td>
-</tr>
-</tbody>
-</table>
-<hr />
+</li>
+<li>
+<p>Let the app owners test and approve.</p>
+</li>
+<li><strong>Reprotect.</strong> Until that works, the VMs have <strong>no protection</strong> at another site. It can overwrite the old copies, so read the <a href="../../../products/srm/operations/procedures/#reprotect">reprotect steps</a> first.</li>
+</ol>
+<p>If NSX is used, check that the segments, gateways and firewall rules at the recovery site are ready. <strong>NSX tags matter too:</strong> without them, a recovered VM may not be in its firewall groups.</p>
+<h2 id="move-back">Move back<a class="headerlink" href="#move-back" title="Permanent link">&para;</a></h2>
+<p>Moving back is another planned migration, in the other direction. Reprotect first, check the main site, run a test, then follow the <a href="../../../products/srm/operations/procedures/#failback">failback steps</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Test:</strong> cleanup finished without errors, and production wasn't touched</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Migration:</strong> every app is approved by its owner, and reprotect finished without errors</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup and monitoring work at the new site</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The report is exported from the plan's <strong>History</strong>, with the times and problems</li>
+</ul>
+<h2 id="prevent-surprises">Prevent surprises<a class="headerlink" href="#prevent-surprises" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Test at least as often as your policy says, and after every big change</li>
+<li>Update the plan when VMs, networks or apps change</li>
+<li>Fix what failed, then <strong>test again</strong>. A failed test without a retest isn't a pass</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../products/srm/operations/">SRM — Operations</a></li>
-<li><a href="../../../products/vsphere-replication/operations/">vSphere Replication — Operations</a></li>
-<li><a href="../srm-replication-lag-rpo-violation/">Scenarios — SRM RPO Violation</a></li>
+<li><a href="../../../products/srm/operations/procedures/">SRM Procedures</a></li>
+<li><a href="../srm-replication-lag-rpo-violation/">Replication lag and RPO violation</a></li>
+<li><a href="https://knowledge.broadcom.com/external/article/426549">Broadcom's checklist (KB 426549)</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9695,7 +9480,7 @@ failback. A failback to a site still under maintenance causes an immediate secon
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:49:58 UTC"><span class="timeago" datetime="2026-12-28T22:49:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:49:58 UTC">2026-12-28</span>
   </span>
 
     

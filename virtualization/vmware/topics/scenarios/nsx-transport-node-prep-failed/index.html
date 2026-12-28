@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="During NSX host preparation, the transport node transitions to Failed state and the host does not join the NSX fabric. This scenario covers reading the...">
+        <meta name="description" content="NSX will not install on an ESXi host: read the error, check ports and old packages, retry with Resolve, and remove NSX cleanly if needed.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>NSX Transport Node Preparation Failed - Chris KB</title>
+        <title>NSX Host Preparation Failed - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Transport Node Preparation Failed", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-transport-node-prep-failed/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "During NSX host preparation, the transport node transitions to Failed state and the host does not join the NSX fabric. This scenario covers reading the...", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Host Preparation Failed", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-transport-node-prep-failed/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NSX will not install on an ESXi host: read the error, check ports and old packages, retry with Resolve, and remove NSX cleanly if needed.", "dateModified": "2026-12-28", "datePublished": "2026-06-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NSX Transport Node Preparation Failed - Chris KB" />
-<meta property="og:description" content="During NSX host preparation, the transport node transitions to Failed state and the host does not join the NSX fabric. This scenario covers reading the..." />
+<meta property="og:title" content="NSX Host Preparation Failed - Chris KB" />
+<meta property="og:description" content="NSX will not install on an ESXi host: read the error, check ports and old packages, retry with Resolve, and remove NSX cleanly if needed." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-transport-node-prep-failed.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-transport-node-prep-failed/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="NSX Transport Node Preparation Failed - Chris KB" />
-<meta property="twitter:description" content="During NSX host preparation, the transport node transitions to Failed state and the host does not join the NSX fabric. This scenario covers reading the..." />
+<meta property="twitter:title" content="NSX Host Preparation Failed - Chris KB" />
+<meta property="twitter:description" content="NSX will not install on an ESXi host: read the error, check ports and old packages, retry with Resolve, and remove NSX cleanly if needed." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-transport-node-prep-failed.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#nsx-transport-node-preparation-failed" class="md-skip">
+        <a href="#nsx-host-preparation-failed" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              NSX Transport Node Preparation Failed
+              NSX Host Preparation Failed
             
           </span>
         </div>
@@ -2449,7 +2449,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2514,7 +2514,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2532,7 +2532,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2558,10 +2558,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
+  <a href="#step-1-read-the-error" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Symptoms
+        Step 1: Read the error
       
     </span>
   </a>
@@ -2569,10 +2569,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-read-the-exact-error-from-nsx-manager" class="md-nav__link">
+  <a href="#step-2-check-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Read the Exact Error from NSX Manager
+        Step 2: Check the network
       
     </span>
   </a>
@@ -2580,10 +2580,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-check-for-conflicting-vibs" class="md-nav__link">
+  <a href="#step-3-check-the-software-on-the-host" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Check for Conflicting VIBs
+        Step 3: Check the software on the host
       
     </span>
   </a>
@@ -2591,10 +2591,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-verify-host-acceptance-level" class="md-nav__link">
+  <a href="#step-4-retry-with-resolve" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Verify Host Acceptance Level
+        Step 4: Retry with Resolve
       
     </span>
   </a>
@@ -2602,10 +2602,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-verify-port-reachability" class="md-nav__link">
+  <a href="#step-5-remove-nsx-and-start-again" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Verify Port Reachability
+        Step 5: Remove NSX and start again
       
     </span>
   </a>
@@ -2613,10 +2613,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-check-esxupdatelog-for-vib-install-errors" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Check esxupdate.log for VIB Install Errors
+        Verify
       
     </span>
   </a>
@@ -2624,82 +2624,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-resolution" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Resolution
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="6. Resolution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#remove-conflicting-nsx-v-vibs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remove Conflicting NSX-V VIBs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#remove-stale-nsx-t-vibs-partial-install" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remove Stale NSX-T VIBs (Partial Install)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#return-host-to-normal-mode-and-retry-preparation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Return Host to Normal Mode and Retry Preparation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#address-vib-version-mismatch" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Address VIB Version Mismatch
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#open-firewall-port-1235" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Open Firewall Port 1235
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Verification
+        Prevent it
       
     </span>
   </a>
@@ -2707,21 +2635,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-prevention" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. Prevention
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2835,7 +2752,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -9405,13 +9322,6 @@
       
       
       
-        <span class="md-tag">nsx-4</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">scenarios</span>
       
     
@@ -9429,264 +9339,113 @@
   
 
 
-<h1 id="nsx-transport-node-preparation-failed">NSX Transport Node Preparation Failed<a class="headerlink" href="#nsx-transport-node-preparation-failed" title="Permanent link">&para;</a></h1>
+<h1 id="nsx-host-preparation-failed">NSX Host Preparation Failed<a class="headerlink" href="#nsx-host-preparation-failed" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>During NSX host preparation, the transport node transitions to Failed state and the host does not join
-the NSX fabric. This scenario covers reading the exact error from NSX Manager, removing conflicting
-NSX-V VIBs or stale NSX-T state, validating port reachability between the host and NSX Manager, and
-retrying preparation cleanly. A staged rollout process prevents cascading failures across an entire
-host cluster.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>NSX won't install on an ESXi host. Read the exact error, check the network ports, then retry the supported way.</p>
+<p><em>Applies to: NSX 4.x, checked against Broadcom's NSX guides and support articles</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="NSX Transport Node Preparation Failed diagram: Stop: don&#x27;t change anything yet, Record the exact errors and what&#x27;s affected" src="kroki-generated-3003ba50-7125-3e09-bff7-3ff99e017a81.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NSX Manager UI</td>
-<td><code>System → Fabric → Hosts → &lt;host&gt;</code> shows Configuration Status = <code>Failed</code> or <code>Not Configured</code></td>
-</tr>
-<tr>
-<td>NSX Manager UI</td>
-<td>Error banner visible on transport node detail page with error code and message</td>
-</tr>
-<tr>
-<td>Missing VIBs</td>
-<td><code>esxcli software vib list</code> on host does not show <code>nsx-aggservice</code>, <code>nsx-context-mux</code>, etc.</td>
-</tr>
-<tr>
-<td>ESXi log</td>
-<td><code>/var/log/esxupdate.log</code> contains VIB installation error messages</td>
-</tr>
-<tr>
-<td>NSX syslog</td>
-<td><code>/var/log/nsx/nsx-syslog.log</code> shows connection refused or timeout to NSX Manager</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="1-read-the-exact-error-from-nsx-manager">1. Read the Exact Error from NSX Manager<a class="headerlink" href="#1-read-the-exact-error-from-nsx-manager" title="Permanent link">&para;</a></h2>
-<p>Navigate to: <strong>NSX Manager → System → Fabric → Hosts → <code>&lt;host-name&gt;</code></strong></p>
-<p>Expand the <strong>Errors</strong> accordion. Note:</p>
+<p>Before a host can use NSX networks, NSX installs its software on it. NSX calls a prepared host a <em>transport node</em>.</p>
+<p><img alt="NSX Host Preparation Failed diagram: Host shows Install Failed, Read the full error, What does it say?, Timed out joining NSX Manager, Software install failed" src="kroki-generated-1ab5a2eb-c5c8-354e-847b-0af573edd8f3.svg" /></p>
+<h2 id="step-1-read-the-error">Step 1: Read the error<a class="headerlink" href="#step-1-read-the-error" title="Permanent link">&para;</a></h2>
+<p><strong>NSX Manager → System → Fabric → Hosts → Clusters.</strong> Select the <strong>Failed</strong> status of the host, then the step that failed. <strong>Copy the whole message</strong> before you retry.</p>
+<p>Check these too:</p>
 <ul>
-<li>Error code (e.g., <code>10020</code>, <code>10044</code>)</li>
-<li>Full message text — do not dismiss until you have copied it</li>
-<li>Timestamp — cross-reference with <code>/var/log/esxupdate.log</code> on the host</li>
+<li><strong>System → Fabric → Compute Managers:</strong> is vCenter <strong>Up</strong>? If not, fix that first (<a href="https://knowledge.broadcom.com/external/article/378075">KB 378075</a>)</li>
+<li>Does the <a href="https://interopmatrix.broadcom.com/Interoperability">Interoperability Matrix</a> allow this ESXi version with this NSX version?</li>
 </ul>
-<p>Common error patterns:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Error 10020: VIB install failed: incompatible VIBs present
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Error 10044: Unable to establish message bus connection to NSX Manager
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Error 10012: Host acceptance level too restrictive for partner VIBs
+<h2 id="step-2-check-the-network">Step 2: Check the network<a class="headerlink" href="#step-2-check-the-network" title="Permanent link">&para;</a></h2>
+<p>"<strong>Time out waiting for host to join NSX Manager</strong>" usually means blocked ports. The host needs TCP <strong>443</strong>, <strong>1234</strong> and <strong>1235</strong> to <strong>every</strong> NSX Manager node (<a href="https://knowledge.broadcom.com/external/article/398453">KB 398453</a>). On the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nsx-manager-ip&gt;<span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nsx-manager-ip&gt;<span class="w"> </span><span class="m">1234</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;nsx-manager-ip&gt;<span class="w"> </span><span class="m">1235</span>
 </code></pre></div>
-<hr />
-<h2 id="2-check-for-conflicting-vibs">2. Check for Conflicting VIBs<a class="headerlink" href="#2-check-for-conflicting-vibs" title="Permanent link">&para;</a></h2>
-<p>SSH to the affected ESXi host:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check for stale NSX-V VIBs (block NSX-T installation)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"esx-vsip|esx-vxlan|vmware-nsx"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check for partial NSX-T VIBs (failed mid-install)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
+<p>Repeat this for each manager. Also check that <code>vmk0</code> has a working address that can reach them. If several VMkernel adapters are marked for <strong>Management</strong>, NSX may try one that can't be reached. Broadcom recommends only one (<a href="https://knowledge.broadcom.com/external/article/399712">KB 399712</a>).</p>
+<h2 id="step-3-check-the-software-on-the-host">Step 3: Check the software on the host<a class="headerlink" href="#step-3-check-the-software-on-the-host" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|fail|conflict"</span><span class="w"> </span>/var/log/esxupdate.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-40
 </code></pre></div>
-<p>NSX-V VIBs (<code>esx-vsip</code>, <code>esx-vxlan</code>) are incompatible with NSX-T and must be removed before retrying.</p>
-<hr />
-<h2 id="3-verify-host-acceptance-level">3. Verify Host Acceptance Level<a class="headerlink" href="#3-verify-host-acceptance-level" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span>get
-</code></pre></div>
-<p>NSX-T VIBs are <code>PartnerSupported</code> — the host acceptance level must be <code>PartnerSupported</code> or lower
-(i.e., <code>CommunitySupported</code>). If the host is set to <code>VMwareCertified</code> or <code>VMwareAccepted</code>, NSX VIBs
-will be rejected:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span>PartnerSupported
-</code></pre></div>
-<hr />
-<h2 id="4-verify-port-reachability">4. Verify Port Reachability<a class="headerlink" href="#4-verify-port-reachability" title="Permanent link">&para;</a></h2>
-<p>From the ESXi host, confirm both required ports reach NSX Manager:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Port 443 — NSX Manager API and VIB download</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nc<span class="w"> </span>-z<span class="w"> </span>&lt;nsx-manager-vip&gt;<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>diag<span class="w"> </span>ping<span class="w"> </span>-H<span class="w"> </span>&lt;nsx-manager-vip&gt;<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>-c<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Port 1235 — NSX messaging bus (host to NSX Manager)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>nc<span class="w"> </span>-z<span class="w"> </span>&lt;nsx-manager-vip&gt;<span class="w"> </span><span class="m">1235</span>
-</code></pre></div>
-<p>If <code>nc</code> is unavailable on the ESXi host, check from a jump host on the same management network. Any
-failure here points to a firewall or routing issue rather than a VIB conflict.</p>
-<hr />
-<h2 id="5-check-esxupdatelog-for-vib-install-errors">5. Check esxupdate.log for VIB Install Errors<a class="headerlink" href="#5-check-esxupdatelog-for-vib-install-errors" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|fail|conflict|reject"</span><span class="w"> </span>/var/log/esxupdate.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-40
-</code></pre></div>
-<p>Representative failure entries:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>2026-06-11T03:10:05Z esxupdate: ERROR: VIB esx-vsip conflicts with nsx-aggservice
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>2026-06-11T03:10:06Z esxupdate: ERROR: Installation aborted; rollback initiated
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>2026-06-11T03:15:22Z esxupdate: ERROR: Package download from &lt;nsx-mgr&gt;:443 timed out after 30s
-</code></pre></div>
-<hr />
-<h2 id="6-resolution">6. Resolution<a class="headerlink" href="#6-resolution" title="Permanent link">&para;</a></h2>
-<h3 id="remove-conflicting-nsx-v-vibs">Remove Conflicting NSX-V VIBs<a class="headerlink" href="#remove-conflicting-nsx-v-vibs" title="Permanent link">&para;</a></h3>
-<p>Put the host into maintenance mode first if VMs are running:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Via PowerCLI</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Set-VMHost<span class="w"> </span>-VMHost<span class="w"> </span>&lt;host-fqdn&gt;<span class="w"> </span>-State<span class="w"> </span>Maintenance
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Via ESXi CLI (if vCenter unreachable)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>maintenanceMode<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">true</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>What you see</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connect-VIServer : Cannot find a valid certificate.</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it.</td>
+<td>No NSX packages</td>
+<td>Nothing was installed. Look at the network and the error</td>
+</tr>
+<tr>
+<td>Some NSX packages, wrong version</td>
+<td>An old or half-finished install. See step 5</td>
+</tr>
+<tr>
+<td>Package conflict in the log</td>
+<td>Another package blocks it. Write down its name, and check with its vendor</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>Remove NSX-V VIBs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>remove<span class="w"> </span>-n<span class="w"> </span>esx-vsip<span class="w"> </span>-n<span class="w"> </span>esx-vxlan<span class="w"> </span>--maintenance-mode
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option: --maintenance-mode</code></td>
-<td><strong>Stop. Don't use a force option.</strong> Make sure the host is in maintenance mode and has no running VMs. Check the guide for your exact version, or contact Broadcom support.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="remove-stale-nsx-t-vibs-partial-install">Remove Stale NSX-T VIBs (Partial Install)<a class="headerlink" href="#remove-stale-nsx-t-vibs-partial-install" title="Permanent link">&para;</a></h3>
-<p>If a previous preparation attempt left partial NSX-T VIBs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>remove<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>-n<span class="w"> </span>nsx-aggservice<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>-n<span class="w"> </span>nsx-context-mux<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span>-n<span class="w"> </span>nsx-exporter<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span>-n<span class="w"> </span>nsx-sfhc<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>--maintenance-mode
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: VIB nsx-aggservice could not be removed. VIB is in use by running processes.</code></td>
-<td><strong>Stop. Don't stop NSX services to clear this error.</strong> VMs could lose their network. Check that the host has no running VMs, then contact Broadcom support.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>After removal, reboot the host to clear any loaded kernel modules:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>reboot
-</code></pre></div>
-<h3 id="return-host-to-normal-mode-and-retry-preparation">Return Host to Normal Mode and Retry Preparation<a class="headerlink" href="#return-host-to-normal-mode-and-retry-preparation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>maintenanceMode<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<p>In NSX Manager: <strong>System → Fabric → Hosts → <code>&lt;host&gt;</code> → Actions → Force Sync</strong></p>
-<p>Monitor the preparation task in NSX Manager — it typically completes within 5–10 minutes.</p>
-<h3 id="address-vib-version-mismatch">Address VIB Version Mismatch<a class="headerlink" href="#address-vib-version-mismatch" title="Permanent link">&para;</a></h3>
-<p>If the error indicates a version mismatch between the VIB bundle and NSX Manager:</p>
+<h2 id="step-4-retry-with-resolve">Step 4: Retry with Resolve<a class="headerlink" href="#step-4-retry-with-resolve" title="Permanent link">&para;</a></h2>
+<p>When the cause is fixed, open the error again, and select <strong>Resolve</strong>. NSX then tries the install again. It takes about 10 minutes (<a href="https://knowledge.broadcom.com/external/article/378075">KB 378075</a>).</p>
+<p>If the install stays at <strong>0%</strong>, a host restart can help. Put the host into maintenance mode first.</p>
+<h2 id="step-5-remove-nsx-and-start-again">Step 5: Remove NSX and start again<a class="headerlink" href="#step-5-remove-nsx-and-start-again" title="Permanent link">&para;</a></h2>
+<p>If Resolve doesn't work, do this for <strong>one host at a time</strong> (<a href="https://knowledge.broadcom.com/external/article/378075">KB 378075</a>, <a href="https://knowledge.broadcom.com/external/article/375111">KB 375111</a>):</p>
 <ol>
-<li>Confirm NSX Manager version: <strong>System → Appliances → <code>&lt;manager&gt;</code> → Version</strong></li>
-<li>Check the <a href="https://interopmatrix.broadcom.com/Interoperability">Product Interoperability Matrix</a> for the correct ESXi
-   host version.</li>
-<li>Either upgrade NSX Manager to a version compatible with the host ESXi version, or patch the host to
-   match the NSX compatibility requirement before retrying.</li>
+<li>Put the host into <strong>maintenance mode</strong>. No VM may run on it.</li>
+<li>In vCenter, move the host <strong>out of the cluster</strong>, to the data center level. If the cluster uses a <em>transport node profile</em>, NSX starts to uninstall by itself.</li>
+<li>In NSX Manager, open <strong>System → Fabric → Hosts → Other Nodes</strong>. If the host isn't <strong>Not Configured</strong>, select it, then <strong>Remove NSX</strong>. Try it <strong>without</strong> Force Delete first.</li>
+<li>
+<p>Check on the host that nothing is left:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
+</code></pre></div>
+</li>
+<li>
+<p>Move the host back into the cluster, still in maintenance mode. NSX installs again.</p>
+</li>
+<li>Check that it worked, before you end maintenance mode.</li>
 </ol>
-<h3 id="open-firewall-port-1235">Open Firewall Port 1235<a class="headerlink" href="#open-firewall-port-1235" title="Permanent link">&para;</a></h3>
-<p>If port 1235 is blocked between hosts and NSX Manager VIPs, add a firewall rule:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Source: ESXi management VMkernel subnet
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Destination: NSX Manager VIP (all three nodes if cluster)
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Port: TCP 1235
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>Direction: Outbound from hosts
-</code></pre></div>
-<hr />
-<h2 id="7-verification">7. Verification<a class="headerlink" href="#7-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Confirm NSX VIBs are installed on host</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
-</code></pre></div>
-<p>Expected VIBs (version strings vary by NSX release):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>nsx-aggservice     &lt;version&gt;   Partner   PartnerSupported
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>nsx-context-mux   &lt;version&gt;   Partner   PartnerSupported
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>nsx-exporter       &lt;version&gt;   Partner   PartnerSupported
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>nsx-sfhc           &lt;version&gt;   Partner   PartnerSupported
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>nsx-ids            &lt;version&gt;   Partner   PartnerSupported
-</code></pre></div>
-<p>In NSX Manager, confirm:</p>
+<p>If NSX Manager can't remove it, Broadcom's guide has a command for the host: <code>nsxcli -c del nsx</code>. <strong>It has conditions</strong>, such as moving VMkernel adapters off NSX port groups first. Read them in full (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/installation-guide/uninstall-nsx-from-a-host-transport-node/remove-nsx-from-a-cluster.html">NSX removal guide</a>).</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't remove NSX packages by hand</p>
 <ul>
-<li>Transport node status = <code>Success</code> (green check icon)</li>
-<li><strong>Transport Nodes → <code>&lt;host&gt;</code> → BFD Status</strong> = <code>Up</code> (Geneve tunnel established)</li>
+<li><strong>Don't use <code>esxcli software vib remove</code> for NSX packages.</strong> Removing them while they're in use can break the host's network (<a href="https://knowledge.broadcom.com/external/article/420603">KB 420603</a>).</li>
+<li><strong>Don't use a force option</strong> to get past an error. Contact Broadcom support.</li>
+<li><strong>Don't do this on a host that runs VMs.</strong> VMs on NSX segments lose their network.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Confirm TEP VMkernel adapter is present and has an IP</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>tep
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;tep-vmkernel&gt;<span class="w"> </span>&lt;peer-tep-ip&gt;<span class="w"> </span>-c<span class="w"> </span><span class="m">4</span>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host shows <strong>Success</strong>, and its status is <strong>Up</strong></li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> On the host, both connections are up:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nsxcli<span class="w"> </span>-c<span class="w"> </span>get<span class="w"> </span>managers
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>nsxcli<span class="w"> </span>-c<span class="w"> </span>get<span class="w"> </span>controllers
 </code></pre></div>
-<hr />
-<h2 id="8-prevention">8. Prevention<a class="headerlink" href="#8-prevention" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Pre-check: VIB audit</td>
-<td>Before NSX preparation, run <code>esxcli software vib list grep -i nsx</code> on all target hosts; confirm no NSX-V VIBs present</td>
-</tr>
-<tr>
-<td>Compatibility matrix</td>
-<td>Validate ESXi version against NSX compatibility matrix before beginning host preparation; pin ESXi baseline if needed</td>
-</tr>
-<tr>
-<td>Staged rollout</td>
-<td>Prepare one host, validate BFD tunnel and application connectivity, then proceed to remaining hosts in the cluster</td>
-</tr>
-<tr>
-<td>Port validation</td>
-<td>Include TCP 443 and 1235 reachability in the pre-work checklist for any NSX deployment or upgrade</td>
-</tr>
-<tr>
-<td>Acceptance level</td>
-<td>Set host acceptance level to <code>PartnerSupported</code> as a pre-requisite step in the runbook before triggering NSX preparation</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A large ping to another host's tunnel address works:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>&lt;remote-tep-ip&gt;
+</code></pre></div>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test VM on this host can reach a VM on another host</p>
+</li>
+</ul>
+<p>A new host has <strong>no active tunnels until a VM uses an overlay segment</strong> (<a href="https://knowledge.broadcom.com/external/article/379112">KB 379112</a>). That isn't an error.</p>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../nsx-connectivity-broken/">NSX Connectivity Broken</a> — once hosts are prepared, this covers
-  data-plane connectivity failures in the overlay network.</li>
-<li><a href="../nsx-dfw-blocking-application-traffic/">NSX DFW Blocking Application Traffic</a> — after
-  successful preparation, DFW policy misconfigurations are a common next issue.</li>
-<li><a href="../nsx-edge-failure-bgp-down/">NSX Edge Failure / BGP Down</a> — edge node failures often
-  surface after transport node preparation when edge nodes share host clusters.</li>
+<li>Check versions, ports, DNS, time and MTU before you add a host</li>
+<li>Prepare one host, test it, then do the others</li>
+<li>Make sure the pool of tunnel IP addresses has free addresses</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../nsx-connectivity-broken/">NSX connectivity broken</a></li>
+<li><a href="../../../products/nsx/architecture/ports/">NSX Ports</a></li>
+<li><a href="../add-esxi-host-to-cluster/">Add an ESXi host to a cluster</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9710,7 +9469,7 @@ failure here points to a firewall or routing issue rather than a VIB conflict.</
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:49:58 UTC"><span class="timeago" datetime="2026-12-28T22:49:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:49:58 UTC">2026-12-28</span>
   </span>
 
     

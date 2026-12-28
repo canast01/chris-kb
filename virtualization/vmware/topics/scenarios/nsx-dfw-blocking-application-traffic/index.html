@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An application suddenly cannot reach its database or a dependent service after an NSX DFW rule change or a new workload is deployed. This scenario covers...">
+        <meta name="description" content="An app stops working because of the NSX distributed firewall: prove it, find the rule, and make the smallest safe fix.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX DFW Blocking Application Traffic", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-dfw-blocking-application-traffic/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An application suddenly cannot reach its database or a dependent service after an NSX DFW rule change or a new workload is deployed. This scenario covers...", "dateModified": "2026-12-22", "datePublished": "2026-06-11"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX DFW Blocking Application Traffic", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-dfw-blocking-application-traffic/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An app stops working because of the NSX distributed firewall: prove it, find the rule, and make the smallest safe fix.", "dateModified": "2026-12-28", "datePublished": "2026-06-11"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX DFW Blocking Application Traffic - Chris KB" />
-<meta property="og:description" content="An application suddenly cannot reach its database or a dependent service after an NSX DFW rule change or a new workload is deployed. This scenario covers..." />
+<meta property="og:description" content="An app stops working because of the NSX distributed firewall: prove it, find the rule, and make the smallest safe fix." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-dfw-blocking-application-traffic.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-dfw-blocking-application-traffic/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX DFW Blocking Application Traffic - Chris KB" />
-<meta property="twitter:description" content="An application suddenly cannot reach its database or a dependent service after an NSX DFW rule change or a new workload is deployed. This scenario covers..." />
+<meta property="twitter:description" content="An app stops working because of the NSX distributed firewall: prove it, find the rule, and make the smallest safe fix." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-dfw-blocking-application-traffic.png" />
 </head>
   
@@ -2474,10 +2474,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#step-1-prove-its-the-firewall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Step 1: Prove it's the firewall
       
     </span>
   </a>
@@ -2485,10 +2485,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-confirm-dfw-is-the-cause" class="md-nav__link">
+  <a href="#step-2-look-at-the-rule" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Confirm DFW Is the Cause
+        Step 2: Look at the rule
       
     </span>
   </a>
@@ -2496,10 +2496,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-identify-the-blocking-rule" class="md-nav__link">
+  <a href="#step-3-read-the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Identify the Blocking Rule
+        Step 3: Read the log
       
     </span>
   </a>
@@ -2507,10 +2507,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-check-group-membership" class="md-nav__link">
+  <a href="#step-4-check-the-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Check Group Membership
+        Step 4: Check the groups
       
     </span>
   </a>
@@ -2518,10 +2518,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-resolve-rule-group-or-tag-fix" class="md-nav__link">
+  <a href="#step-5-make-the-smallest-fix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Resolve: Rule, Group, or Tag Fix
+        Step 5: Make the smallest fix
       
     </span>
   </a>
@@ -2529,10 +2529,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-packet-capture-at-vnic-level" class="md-nav__link">
+  <a href="#if-you-need-a-packet-capture" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Packet Capture at vNIC Level
+        If you need a packet capture
       
     </span>
   </a>
@@ -2540,10 +2540,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Terms
+        Verify
       
     </span>
   </a>
@@ -2551,10 +2551,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Common Mistakes
+        Prevent it
       
     </span>
   </a>
@@ -2562,10 +2562,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2595,7 +2595,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2651,7 +2651,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2763,7 +2763,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -9311,7 +9311,7 @@
 
     
     <a href="../nsx-edge-failure-bgp-down/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">NSX Edge Failure / BGP Down</span>
+      <span class="kb-topnav__title">NSX Edge Failure and BGP Down</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9327,13 +9327,6 @@
       
       
         <span class="md-tag">nsx</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">nsx-4</span>
       
     
       
@@ -9359,235 +9352,99 @@
 
 <h1 id="nsx-dfw-blocking-application-traffic">NSX DFW Blocking Application Traffic<a class="headerlink" href="#nsx-dfw-blocking-application-traffic" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>An application suddenly cannot reach its database or a dependent service after an NSX DFW
-rule change or a new workload is deployed. This scenario covers how to determine whether
-DFW is causing the block, identify the specific rule responsible, and resolve it without
-opening broad exceptions — using Traceflow, hit count analysis, and packet capture.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>An app can't connect, and the NSX firewall may be the cause. Prove it first, find the exact rule, then fix only that.</p>
+<p><em>Applies to: NSX 4.x, checked against Broadcom's NSX guides and support articles</em></p>
 </div>
-<p><img alt="NSX DFW Blocking Application Traffic diagram: Products Involved, 1. Confirm DFW Is the Cause, 2. Identify the Blocking Rule, 3. Check Group Membership" src="kroki-generated-2b8838e6-4c52-3770-bb89-432572352375.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p>The <em>distributed firewall</em> (DFW) checks traffic at each VM's network adapter, on the ESXi host. <strong>Both the source and the destination VM are checked.</strong> Traffic can leave one VM and still be blocked at the other.</p>
+<p><img alt="NSX DFW Blocking Application Traffic diagram: App can&#x27;t connect, Traceflow with the real port, Dropped by a firewall rule?" src="kroki-generated-65cc2f51-b163-3392-9893-e4aa98e56a02.svg" /></p>
+<h2 id="step-1-prove-its-the-firewall">Step 1: Prove it's the firewall<a class="headerlink" href="#step-1-prove-its-the-firewall" title="Permanent link">&para;</a></h2>
+<p>Run <strong>Plan &amp; Troubleshoot → Traceflow</strong> from the source VM to the destination, with the <strong>real protocol and port</strong>. A ping test doesn't tell you anything about port 443.</p>
+<p>If the result says <strong>Dropped</strong> with the reason <code>FW_RULE</code>, write down the <strong>rule ID</strong> (<a href="https://knowledge.broadcom.com/external/article/441571">KB 441571</a>). If it's delivered, the DFW isn't blocking that packet. Look at the VM's own firewall and the app.</p>
+<h2 id="step-2-look-at-the-rule">Step 2: Look at the rule<a class="headerlink" href="#step-2-look-at-the-rule" title="Permanent link">&para;</a></h2>
+<p>In <strong>Security → Distributed Firewall</strong>, search for the rule ID.</p>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>Rule</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NSX Manager</td>
-<td>DFW policy management; Traceflow; group and tag configuration</td>
+<td><strong>Default Layer 3 rule</strong> (ID 2)</td>
+<td>No earlier rule allowed the traffic. A rule is missing, or a VM isn't in the group</td>
 </tr>
 <tr>
-<td>vCenter</td>
-<td>VM inventory; VM-to-host mapping for DFW context</td>
+<td>A rule with <strong>Drop</strong> or <strong>Reject</strong></td>
+<td>Someone blocked it on purpose, or the group is too wide</td>
 </tr>
 <tr>
-<td>ESXi</td>
-<td>DFW kernel module; packet capture at vNIC level</td>
-</tr>
-<tr>
-<td>Aria Operations for Networks</td>
-<td>Flow visibility; rule hit analysis; topology view</td>
+<td>An allow rule exists, but <strong>lower</strong> in the list</td>
+<td>The first match wins. Something above it matched</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-confirm-dfw-is-the-cause">1. Confirm DFW Is the Cause<a class="headerlink" href="#1-confirm-dfw-is-the-cause" title="Permanent link">&para;</a></h2>
-<p>Before touching any rule, confirm that DFW is responsible and not a routing issue, firewall appliance, or OS-level firewall on the VM.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Quick elimination checklist:
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  VM OS firewall (iptables/Windows Firewall)?
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>      → Test: temporarily disable inside the guest and retry
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  NSX Edge firewall (not DFW)?
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>      → Only applies if traffic crosses a T0 or T1 gateway
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  Physical firewall / ACL?
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>      → Trace the path — is the destination on the same overlay segment?
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  DFW (distributed, per-vNIC)?
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>      → Applies to ALL VM-to-VM traffic regardless of IP subnet
+<p>To see the rules that a VM <strong>really</strong> has, log in to its ESXi host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Find the filter name of the VM: it looks like nic-1234567-eth0-vmware-sfw.2</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">10</span><span class="w"> </span>&lt;vm-name&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show its rules, then the same rules with counters</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;<span class="w"> </span>-s
 </code></pre></div>
-<p>Run <strong>Traceflow</strong> in NSX Manager to get a definitive answer:</p>
-<p><strong>NSX Manager → Plan &amp; Troubleshoot → Traceflow</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Traceflow settings:
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Source:       Select the source VM vNIC
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Destination:  Enter the destination VM vNIC or IP address
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  Protocol:     Layer 4 — TCP, UDP, or ICMP
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  Port:         Destination port (e.g., 1433 for SQL, 5432 for PostgreSQL)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  Direction:    Unidirectional (source to destination only)
+<p>If your rule isn't in that list, check three things: is it <strong>published</strong>, does <strong>Applied To</strong> include this VM, and is the VM in the <strong>exclusion list</strong>? VMs in the exclusion list aren't filtered at all (<a href="https://knowledge.broadcom.com/external/article/410529">KB 410529</a>).</p>
+<h2 id="step-3-read-the-log">Step 3: Read the log<a class="headerlink" href="#step-3-read-the-log" title="Permanent link">&para;</a></h2>
+<p>If the rule has logging switched on, each new connection is written on the ESXi host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-1/administration-guide/security/distributed-firewall/firewall-packet-logs.html">NSX firewall log guide</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>grep<span class="w"> </span>&lt;vm-ip-address&gt;<span class="w"> </span>/var/log/dfwpktlogs.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 </code></pre></div>
-<p>Look for: a result showing <strong>Dropped — DFW</strong> at the source vNIC confirms DFW is the blocker. The output includes the rule ID that caused the drop.</p>
-<hr />
-<h2 id="2-identify-the-blocking-rule">2. Identify the Blocking Rule<a class="headerlink" href="#2-identify-the-blocking-rule" title="Permanent link">&para;</a></h2>
-<p>Traceflow output includes the NSX rule ID. Use this to locate the exact rule in the DFW policy table.</p>
-<p><strong>NSX Manager → Security → Distributed Firewall → find rule by ID</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>DFW rule table — columns to check:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Rule ID      — matches Traceflow output exactly
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Action       — DROP or REJECT (REJECT sends TCP RST; DROP silently discards)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Source       — group, IP set, or Any
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Destination  — group, IP set, or Any
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  Service      — port/protocol; check if the required port is included
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  Applied To   — which transport zone, DFW section, or specific group the rule applies to
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  Hit Count    — number of times this rule has been matched; confirms it is active
+<div class="highlight"><span class="filename">Example of a blocked connection</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>2018-07-03T19:46:02.338Z 7396c504 INET match DROP mainrs/1024 OUT 52 TCP 192.168.4.3/49676-&gt;192.168.4.4/135 SEW
 </code></pre></div>
-<p>Check hit count on the suspect rule to confirm it is matching traffic (not just a theoretical match). A recent spike in hit count correlates with when the connectivity issue started.</p>
-<p>Look for: <strong>Default Drop</strong> rules at the bottom of a section are the most common culprit when a new VM is deployed or a group membership changes — the VM falls outside all allow rules and hits the implicit deny.</p>
-<hr />
-<h2 id="3-check-group-membership">3. Check Group Membership<a class="headerlink" href="#3-check-group-membership" title="Permanent link">&para;</a></h2>
-<p>The most common cause of unexpected DFW drops is a VM not being a member of the group targeted by the allow rule.</p>
-<p><strong>NSX Manager → Inventory → Groups → select group → View Members</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Group membership types and how to check:
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Static members    → look for the specific VM in the member list
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  Dynamic criteria  → check if the VM satisfies the criteria (name pattern, OS, tag)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  IP set            → confirm the VM's IP is in the set; check for IP change
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  VM tag            → confirm the correct NSX tag is applied to the VM
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Check NSX tags on a VM via NSX Manager API</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/fabric/virtual-machines?display_name=&lt;vm-name&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"tags"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Look for: a recently changed IP address on the source or destination VM will invalidate an IP-set-based group membership. Dynamic tag criteria are the most fragile — confirm the tag is still present and spelled correctly.</p>
-<hr />
-<h2 id="4-resolve-rule-group-or-tag-fix">4. Resolve: Rule, Group, or Tag Fix<a class="headerlink" href="#4-resolve-rule-group-or-tag-fix" title="Permanent link">&para;</a></h2>
-<p>Choose the fix based on the root cause identified in Step 3.</p>
-<p><strong>Option A — Add a targeted allow rule above the deny:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>New rule placement (most specific first):
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  Priority  Action  Source               Destination          Service
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  100       Allow   App-Server-Group     DB-Server-Group      TCP:5432
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  200       Drop    Any                  DB-Server-Group      Any          ← existing deny
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  999       Drop    Any                  Any                  Any          ← default deny
-</code></pre></div>
-<p>The new allow rule must be placed at a higher priority (lower number) than the blocking rule. Rules are evaluated top to bottom; the first match wins.</p>
-<p><strong>Option B — Fix group membership:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>For static groups: add the VM directly to the group via NSX Manager UI
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>For dynamic groups: apply the correct NSX tag to the VM
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>For IP-set groups: update the IP set with the VM's current IP address
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Apply an NSX tag to a VM via API</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"external_id":"&lt;vm-moid&gt;","tags":[{"scope":"app","tag":"web-tier"}]}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/fabric/virtual-machines?action=update_tags"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>After any rule or group change, re-run Traceflow to confirm the packet now shows <strong>Delivered</strong> at the destination.</p>
-<p>Look for: if Traceflow shows Delivered but the application still fails — the issue is now above Layer 4 (application layer, TLS, auth) rather than DFW.</p>
-<hr />
-<h2 id="5-packet-capture-at-vnic-level">5. Packet Capture at vNIC Level<a class="headerlink" href="#5-packet-capture-at-vnic-level" title="Permanent link">&para;</a></h2>
-<p>If Traceflow is inconclusive, capture at the ESXi vNIC level to see the raw traffic.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># SSH to the ESXi host running the source VM</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># List VM vNIC interfaces to find the right port</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vm<span class="w"> </span>list
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vm<span class="w"> </span>port<span class="w"> </span>list<span class="w"> </span>-w<span class="w"> </span>&lt;WorldID&gt;
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Capture traffic on the vNIC (pktcap-uw)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>pktcap-uw<span class="w"> </span>--switchport<span class="w"> </span>&lt;SwitchPort&gt;<span class="w"> </span>--proto<span class="w"> </span><span class="m">6</span><span class="w"> </span>--dstport<span class="w"> </span><span class="m">5432</span><span class="w"> </span>-c<span class="w"> </span><span class="m">200</span><span class="w"> </span>-o<span class="w"> </span>/tmp/cap.pcap
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Transfer and analyse in Wireshark</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Filter in Wireshark: tcp.port==5432 and tcp.flags.reset==1</span>
-</code></pre></div>
-<p>Look for: TCP RST packets in the capture confirm the DFW is sending a reset (REJECT rule). No response at all confirms a DROP rule. If neither appears and traffic is flowing out the vNIC, the issue is downstream.</p>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DFW</td>
-<td>Distributed Firewall — NSX-T stateful firewall implemented in the ESXi kernel at the vNIC of every VM; inspects all East-West traffic</td>
-</tr>
-<tr>
-<td>Traceflow</td>
-<td>NSX diagnostic tool that injects a test packet into the data plane and reports which component (DFW rule, routing, physical) handled or dropped it</td>
-</tr>
-<tr>
-<td>Applied-To</td>
-<td>DFW setting that scopes which VMs or transport zones a rule applies to; misconfigured applied-to is a common source of unexpected rule matches</td>
-</tr>
-<tr>
-<td>Group</td>
-<td>NSX logical construct containing VMs, IP sets, MAC addresses, or dynamic criteria; used as source/destination in DFW rules</td>
-</tr>
-<tr>
-<td>NSX tag</td>
-<td>Label applied to a VM via NSX inventory; used as dynamic group membership criteria; applied independently of vCenter tags</td>
-</tr>
-<tr>
-<td>Hit count</td>
-<td>Number of packets matched by a DFW rule; visible per-rule in NSX Manager; useful for identifying which rule is actively blocking traffic</td>
-</tr>
-<tr>
-<td>REJECT vs DROP</td>
-<td>REJECT sends TCP RST back to the source (visible to the application); DROP silently discards the packet (application sees timeout)</td>
-</tr>
-<tr>
-<td>T0/T1 gateway</td>
-<td>NSX logical routers; East-West traffic between VMs on the same overlay segment does NOT traverse the gateway — only DFW applies</td>
-</tr>
-<tr>
-<td>Implicit deny</td>
-<td>Default behaviour of a DFW section configured in Allow-Listed mode; any traffic not matching an explicit allow rule is dropped</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<p>Here, rule <strong>1024</strong> dropped traffic to port <strong>135</strong>. <strong>An empty log doesn't prove that nothing is blocked.</strong> Logging is set for each rule, and may be off. The counters in NSX Manager are also up to about 15 minutes behind (<a href="https://knowledge.broadcom.com/external/article/412847">KB 412847</a>).</p>
+<h2 id="step-4-check-the-groups">Step 4: Check the groups<a class="headerlink" href="#step-4-check-the-groups" title="Permanent link">&para;</a></h2>
+<p>Open the group used by the rule, then <strong>View Members</strong>. Is the VM there?</p>
+<p><strong>NSX groups use NSX tags, not vCenter tags.</strong> They are separate, and nothing copies one to the other. A VM that is only tagged in vCenter won't join the group (<a href="https://knowledge.broadcom.com/external/article/446869">KB 446869</a>).</p>
+<p>To fix a missing tag: <strong>Inventory → Virtual Machines → the VM → Edit → add the tag and scope</strong>. Find every rule that uses that tag first, because <strong>a tag can open or block access straight away</strong>.</p>
+<h2 id="step-5-make-the-smallest-fix">Step 5: Make the smallest fix<a class="headerlink" href="#step-5-make-the-smallest-fix" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Agree the change with the app owner and the security team: exact source, destination and port.</li>
+<li>Write down the current state. NSX also saves an <em>auto draft</em> of each change by default (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/firewall-drafts.html">NSX drafts guide</a>).</li>
+<li>Fix the group, or add <strong>one narrow rule</strong> in the right place.</li>
+<li>Set <strong>Applied To</strong> to the VMs involved: source <strong>and</strong> destination.</li>
+<li><strong>Publish</strong>, then run Traceflow again.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Don't do this</p>
 <ul>
-<li><strong>Assuming routing or a physical firewall is the cause before checking DFW.</strong> DFW blocks at the vNIC level — traffic never leaves the ESXi host. Checking a perimeter firewall will show no traffic at all, which does not rule out DFW.</li>
-<li><strong>Adding a broad "Any → Any → Allow" rule to fix connectivity.</strong> This bypasses all microsegmentation. Always add the minimum specific rule needed (source group, destination group, required port).</li>
-<li><strong>Not checking Applied-To scope.</strong> A rule scoped to one section or segment will not apply to VMs on a different segment. The VM may have moved or a new segment was created.</li>
-<li><strong>Forgetting rule ordering.</strong> Rules are evaluated top to bottom; the first match wins. Placing an allow rule below the deny rule it is meant to override has no effect.</li>
-<li><strong>Confusing NSX tags with vCenter tags.</strong> They are separate systems. DFW group dynamic criteria use NSX tags only; vCenter tags are not directly visible in NSX group membership.</li>
+<li><strong>Don't add an Any-to-Any allow rule</strong> as a quick fix. It opens everything, and people forget to remove it.</li>
+<li><strong>Don't put the VM in the exclusion list.</strong> That removes all DFW protection from it.</li>
+<li><strong>Don't publish an old draft without reading it.</strong> It replaces the whole firewall configuration, including other people's changes (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/firewall-drafts.html">NSX drafts guide</a>).</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+</div>
+<h2 id="if-you-need-a-packet-capture">If you need a packet capture<a class="headerlink" href="#if-you-need-a-packet-capture" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vm<span class="w"> </span>list
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vm<span class="w"> </span>port<span class="w"> </span>list<span class="w"> </span>-w<span class="w"> </span>&lt;world-id&gt;
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>pktcap-uw<span class="w"> </span>--switchport<span class="w"> </span>&lt;port-id&gt;<span class="w"> </span>--capture<span class="w"> </span>VnicTx,VnicRx<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span><span class="p">|</span><span class="w"> </span>tcpdump-uw<span class="w"> </span>-r<span class="w"> </span>-<span class="w"> </span>-enn
+</code></pre></div>
+<p>This shows traffic at the VM's network adapter (<a href="https://knowledge.broadcom.com/external/article/341568">KB 341568</a>). Stop it with <strong>Ctrl+C</strong>. Captures can contain private data, so get approval first.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Traceflow shows <strong>Delivered</strong> for the real port</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The app owner confirms that the app works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Traffic that <strong>should</strong> be blocked is still blocked</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Extra logging is switched off again, and the change is recorded</li>
+</ul>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../nsx-connectivity-broken/">NSX Connectivity Broken</a> — broader NSX connectivity failures including routing, transport zones, and TEP misconfiguration.</li>
-<li><a href="../nsx-edge-failure-bgp-down/">NSX Edge Failure / BGP Down</a> — North-South traffic failures when the T0/T1 gateway is unavailable.</li>
-<li><a href="../nsx-microsegmentation-rollout/">NSX Microsegmentation Rollout</a> — planned procedure for designing and deploying DFW rules across a cluster.</li>
-<li><a href="../vm-performance-degraded/">VM Performance Degraded</a> — DFW hit count overhead can contribute to latency in high-traffic VMs.</li>
+<li>Add the NSX tag as a step when you build a VM</li>
+<li>Switch on logging for narrow app rules. For the default rule, use it only while you troubleshoot</li>
+<li>Test rule changes with Traceflow before you close the change</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../nsx-microsegmentation-rollout/">Microsegmentation rollout</a></li>
+<li><a href="../nsx-connectivity-broken/">NSX connectivity broken</a></li>
+<li><a href="../../../products/nsx/operations/procedures/">NSX Procedures</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9611,7 +9468,7 @@ opening broad exceptions — using Traceflow, hit count analysis, and packet cap
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:49:58 UTC"><span class="timeago" datetime="2026-12-28T22:49:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:49:58 UTC">2026-12-28</span>
   </span>
 
     
@@ -9659,7 +9516,7 @@ opening broad exceptions — using Traceflow, hit count analysis, and packet cap
 
     
     <a href="../nsx-edge-failure-bgp-down/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">NSX Edge Failure / BGP Down</span>
+      <span class="kb-topnav__title">NSX Edge Failure and BGP Down</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9678,7 +9535,7 @@ opening broad exceptions — using Traceflow, hit count analysis, and packet cap
     </a>
 
     
-    <a href="../nsx-edge-failure-bgp-down/" class="kb-mobile-nav__btn" title="Next: NSX Edge Failure / BGP Down">
+    <a href="../nsx-edge-failure-bgp-down/" class="kb-mobile-nav__btn" title="Next: NSX Edge Failure and BGP Down">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9723,13 +9580,13 @@ opening broad exceptions — using Traceflow, hit count analysis, and packet cap
         
         
           
-          <a href="../nsx-edge-failure-bgp-down/" class="md-footer__link md-footer__link--next" aria-label="Next: NSX Edge Failure / BGP Down">
+          <a href="../nsx-edge-failure-bgp-down/" class="md-footer__link md-footer__link--next" aria-label="Next: NSX Edge Failure and BGP Down">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                NSX Edge Failure / BGP Down
+                NSX Edge Failure and BGP Down
               </div>
             </div>
             <div class="md-footer__button md-icon">

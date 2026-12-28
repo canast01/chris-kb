@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A VM or workload loses network connectivity on an NSX-T overlay network. This scenario establishes a scoping method to determine whether the problem is a...">
+        <meta name="description" content="VMs on NSX segments cannot reach each other or the outside: find the layer that fails with Traceflow, TEP tests and edge checks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Connectivity Broken", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-connectivity-broken/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A VM or workload loses network connectivity on an NSX-T overlay network. This scenario establishes a scoping method to determine whether the problem is a...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Connectivity Broken", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-connectivity-broken/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VMs on NSX segments cannot reach each other or the outside: find the layer that fails with Traceflow, TEP tests and edge checks.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX Connectivity Broken - Chris KB" />
-<meta property="og:description" content="A VM or workload loses network connectivity on an NSX-T overlay network. This scenario establishes a scoping method to determine whether the problem is a..." />
+<meta property="og:description" content="VMs on NSX segments cannot reach each other or the outside: find the layer that fails with Traceflow, TEP tests and edge checks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-connectivity-broken.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-connectivity-broken/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX Connectivity Broken - Chris KB" />
-<meta property="twitter:description" content="A VM or workload loses network connectivity on an NSX-T overlay network. This scenario establishes a scoping method to determine whether the problem is a..." />
+<meta property="twitter:description" content="VMs on NSX segments cannot reach each other or the outside: find the layer that fails with Traceflow, TEP tests and edge checks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-connectivity-broken.png" />
 </head>
   
@@ -2446,10 +2446,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#step-1-find-the-pattern" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Step 1: Find the pattern
       
     </span>
   </a>
@@ -2457,10 +2457,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-scope-the-problem-before-touching-anything" class="md-nav__link">
+  <a href="#step-2-run-traceflow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Scope the Problem Before Touching Anything
+        Step 2: Run Traceflow
       
     </span>
   </a>
@@ -2468,10 +2468,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-aria-networks-path-trace-first-tool-to-use" class="md-nav__link">
+  <a href="#step-3-test-the-tunnels-between-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Aria Networks Path Trace — First Tool to Use
+        Step 3: Test the tunnels between hosts
       
     </span>
   </a>
@@ -2479,10 +2479,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-dfw-rule-investigation" class="md-nav__link">
+  <a href="#step-4-check-the-edge-and-routing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. DFW Rule Investigation
+        Step 4: Check the edge and routing
       
     </span>
   </a>
@@ -2490,10 +2490,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-segment-and-transport-node-check" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Segment and Transport Node Check
+        Verify
       
     </span>
   </a>
@@ -2501,10 +2501,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-t1t0-routing-check" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. T1/T0 Routing Check
+        Prevent it
       
     </span>
   </a>
@@ -2512,54 +2512,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-edge-node-health-check" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Edge Node Health Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-tep-tunnel-endpoint-connectivity-from-esxi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. TEP (Tunnel Endpoint) Connectivity from ESXi
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2617,7 +2573,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2673,7 +2629,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2785,7 +2741,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -9355,13 +9311,6 @@
       
       
       
-        <span class="md-tag">nsx-4</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">scenarios</span>
       
     
@@ -9381,325 +9330,148 @@
 
 <h1 id="nsx-connectivity-broken">NSX Connectivity Broken<a class="headerlink" href="#nsx-connectivity-broken" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>A VM or workload loses network connectivity on an NSX-T overlay network. This scenario establishes a
-scoping method to determine whether the problem is a single VM (DFW rule), a segment (overlay binding),
-inter-segment routing (T1 gateway), or north-south external traffic (T0/edge BGP), then provides the
-exact commands and UI paths to isolate and resolve each layer.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>VMs on NSX networks can't talk. Find out which traffic fails, run Traceflow, then check only the layer it points to.</p>
+<p><em>Applies to: NSX 4.x, checked against Broadcom's NSX guides and support articles</em></p>
 </div>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p><img alt="NSX Connectivity Broken diagram: VMs can&#x27;t connect, Which traffic fails?, VM to VM, In or out of NSX, Run Traceflow, Where does it stop?" src="kroki-generated-b304ae0c-6a6e-3539-9507-bf2b97bef70e.svg" /></p>
+<h2 id="step-1-find-the-pattern">Step 1: Find the pattern<a class="headerlink" href="#step-1-find-the-pattern" title="Permanent link">&para;</a></h2>
+<p>Get one exact example: <strong>source VM, destination, port and time</strong>. Then compare:</p>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>What fails</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NSX Manager</td>
-<td>DFW rules; T0/T1 gateways; segment config; edge nodes; TEP</td>
+<td>Two VMs on <strong>different</strong> hosts, but fine on the <strong>same</strong> host</td>
+<td>Tunnels between hosts (step 3)</td>
 </tr>
 <tr>
-<td>Aria Operations for Networks</td>
-<td>Path analysis (path trace); flow analysis; DFW rule ID lookup</td>
+<td>Two VMs, even on the same host</td>
+<td>Firewall, segment or the VM itself (step 2)</td>
 </tr>
 <tr>
-<td>vCenter</td>
-<td>Host transport node state; edge VM power state</td>
+<td>Everything in and out, VM to VM is fine</td>
+<td>Edge nodes and routing (step 4)</td>
 </tr>
 <tr>
-<td>ESXi</td>
-<td>NSX kernel modules (VIBs); TEP VMkernel connectivity</td>
+<td>One VM only</td>
+<td>Its network adapter, segment, IP address and firewall rules</td>
+</tr>
+<tr>
+<td>Large transfers hang, small ones work</td>
+<td>MTU (step 3)</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-scope-the-problem-before-touching-anything">1. Scope the Problem Before Touching Anything<a class="headerlink" href="#1-scope-the-problem-before-touching-anything" title="Permanent link">&para;</a></h2>
-<p>Determine the blast radius first — scope tells you which layer to investigate.</p>
+<p>Also ask what changed: firewall rules, switch ports, VLANs, host upgrades. Look at <strong>NSX Manager → Alarms</strong> too.</p>
+<h2 id="step-2-run-traceflow">Step 2: Run Traceflow<a class="headerlink" href="#step-2-run-traceflow" title="Permanent link">&para;</a></h2>
+<p><strong>NSX Manager → Plan &amp; Troubleshoot → Traceflow.</strong> Choose the source VM, the destination, and the <strong>real protocol and port</strong>. It sends a test packet, and shows where the packet stops. It also works for a destination outside NSX (<a href="https://knowledge.broadcom.com/external/article/381235">KB 381235</a>).</p>
 <table>
 <thead>
 <tr>
-<th>Scope</th>
-<th>Most Likely Cause</th>
-<th>First Check</th>
+<th>Result</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>One VM, one direction</td>
-<td>DFW rule blocking specific traffic</td>
-<td>Aria Networks path trace</td>
+<td><strong>Dropped</strong>, reason <code>FW_RULE</code></td>
+<td>A firewall rule blocked it. The result gives the rule ID (<a href="https://knowledge.broadcom.com/external/article/441571">KB 441571</a>). Go to <a href="../nsx-dfw-blocking-application-traffic/">DFW blocking traffic</a></td>
 </tr>
 <tr>
-<td>All VMs on one segment</td>
-<td>Segment not bound to transport node</td>
-<td>NSX → Networking → Segments</td>
+<td>Leaves the first host, never arrives</td>
+<td>Tunnel problem. Go to step 3</td>
 </tr>
 <tr>
-<td>All east-west across segments</td>
-<td>T1 gateway issue or T1→T0 uplink down</td>
-<td>T1 route table</td>
+<td>Stops at a Tier-0 or Tier-1 gateway</td>
+<td>Routing. Go to step 4</td>
 </tr>
 <tr>
-<td>North-south broken only</td>
-<td>T0 BGP session down or edge node degraded</td>
-<td>T0 BGP neighbor summary</td>
-</tr>
-<tr>
-<td>All VMs on one ESXi host</td>
-<td>TEP connectivity lost or NSX VIB not loaded</td>
-<td>vmkping from TEP vmk; esxcli vib list</td>
+<td><strong>Delivered</strong></td>
+<td>NSX passed the test packet. Check the VM's own firewall, IP settings and app</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="2-aria-networks-path-trace-first-tool-to-use">2. Aria Networks Path Trace — First Tool to Use<a class="headerlink" href="#2-aria-networks-path-trace-first-tool-to-use" title="Permanent link">&para;</a></h2>
-<p>Run a path trace before touching any DFW rules or routing config — it pinpoints the exact hop and rule ID causing the drop.</p>
-<p>Navigate to <strong>Aria Networks → Path Analysis → enter source IP and destination IP → Run</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Path trace output shows each hop:
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  VM NIC → DFW (per vNIC) → Logical Switch → T1 Gateway → T0 Gateway → Physical
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>If the path shows "Blocked by DFW Rule ID: XXXX":
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  Note the rule ID — go to NSX Manager → Security → Distributed Firewall
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  Search for that rule ID to see the exact source, destination, service, and action.
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>If the path shows "Segment not found" or "MAC not in forwarding table":
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  The VM's MAC has not been learned on the logical switch.
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  Check segment binding and transport node status.
+<h2 id="step-3-test-the-tunnels-between-hosts">Step 3: Test the tunnels between hosts<a class="headerlink" href="#step-3-test-the-tunnels-between-hosts" title="Permanent link">&para;</a></h2>
+<p>NSX wraps VM traffic and sends it between <em>tunnel endpoints</em> (TEPs). On the source ESXi host, list the tunnels that are down:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nsxdp-cli<span class="w"> </span>bfd<span class="w"> </span>sessions<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>down
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
 </code></pre></div>
-<hr />
-<h2 id="3-dfw-rule-investigation">3. DFW Rule Investigation<a class="headerlink" href="#3-dfw-rule-investigation" title="Permanent link">&para;</a></h2>
-<p>DFW evaluates rules top-to-bottom within each category — a correct allow rule lower in the list can be shadowed by a deny rule above it.</p>
-<p>Navigate to <strong>NSX Manager → Security → Distributed Firewall</strong> and search by the rule ID from path trace.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>DFW Rule Evaluation Order (top to bottom within each category):
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  ┌────────────────────────────────────────────────── ┬ ──────────────────────────────────────────────────┐
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  │ Category        │ Typical Use                                            │
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  ├─────────────────┼────────────────────────────────────────────────────────┤
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  │ Emergency       │ Breakglass allow/deny; applied first globally          │
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  │ Infrastructure  │ DC infrastructure: DNS (53), NTP (123), vCenter (443) │
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  │ Environment     │ Environment-level segment isolation rules              │
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  │ Application     │ Microsegmentation — app-tier allow rules               │
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  │ Default         │ Implicit drop if no rule above matches                 │
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+<p>Then ping the other host's TEP. <strong>TEPs use their own network stack</strong>, so <code>-S vxlan</code> is required. Without it, the test uses the wrong network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Small packet: is there a path at all?</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>&lt;remote-tep-ip&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Large packet, no splitting: is the MTU big enough? (1572 + 28 = 1600)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>&lt;remote-tep-ip&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># From ESXi host where the affected VM runs — dump all DFW rules applied to the VM's vNIC</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Get the VM world ID first</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>esxcli<span class="w"> </span>vm<span class="w"> </span>process<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"&lt;vm-name&gt;"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Note the WorldID</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Dump DFW rules for that VM (requires knowing vNIC slot, typically 0)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>/&lt;world-id&gt;/0
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Count total rules applied to this VM's vNIC (high count = performance overhead)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>/&lt;world-id&gt;/0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"rule"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Get hit count for a specific DFW rule — confirms if rule is actively matching traffic</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/firewall/stats/rules/&lt;rule-id&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><code>vmk10</code> is typical for the first TEP. A host with two TEPs also has <code>vmk11</code>: test both.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Small ping</th>
+<th>Large ping</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Fails</td>
+<td>Fails</td>
+<td>VLAN, switch port or routing between the TEP networks</td>
+</tr>
+<tr>
+<td>Works</td>
+<td>Fails</td>
+<td>A device on the path has too small an <strong>MTU</strong>. It must be at least 1600 everywhere, and 1700 is recommended (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/transport-zones-and-transport-nodes/mtu-guidance.html">MTU guide</a>)</td>
+</tr>
+<tr>
+<td>Works</td>
+<td>Works</td>
+<td>The path is fine. If the tunnel is still down, check that UDP <strong>6081</strong>, <strong>3784</strong>, <strong>3785</strong> and <strong>4784</strong> are open (<a href="https://knowledge.broadcom.com/external/article/455157">KB 455157</a>)</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>Look for: a high-hit-count deny rule in a higher category (Emergency/Infrastructure) that matches the source or destination — this shadows any allow rule lower in the list.</p>
-<hr />
-<h2 id="4-segment-and-transport-node-check">4. Segment and Transport Node Check<a class="headerlink" href="#4-segment-and-transport-node-check" title="Permanent link">&para;</a></h2>
-<p>If Aria Networks shows the segment unreachable or the VM's MAC is unknown, verify the segment is bound to the affected host.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># NSX Manager REST API — check transport node status for the segment (logical switch)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># First get the logical switch ID from NSX Manager UI → Networking → Segments</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/logical-switches/&lt;ls-id&gt;/transport-node-status"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"status|transport_node_id|display_name"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Expected: all transport nodes for the segment show "UP"</span>
+<p>A host that has <strong>no VMs on overlay segments has no active tunnels</strong>. That's normal (<a href="https://knowledge.broadcom.com/external/article/379112">KB 379112</a>).</p>
+<h2 id="step-4-check-the-edge-and-routing">Step 4: Check the edge and routing<a class="headerlink" href="#step-4-check-the-edge-and-routing" title="Permanent link">&para;</a></h2>
+<p>For traffic in and out, log in to the edge node's command line as <code>admin</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>get edge-cluster status
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>get logical-routers
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vrf &lt;number of the Tier-0 service router&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>get bgp neighbor summary
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>get route
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>From vCenter, go to <strong>NSX → System → Fabric → Nodes → Host Transport Nodes</strong> and check configuration state. If the host shows "Failed" or "Pending":</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check NSX VIBs installed on the host — all should match the same version</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
-</code></pre></div>
-<p>Look for: any NSX VIB at a different version than the rest indicates a partial upgrade or failed re-apply — re-apply the transport node profile from NSX Manager.</p>
-<hr />
-<h2 id="5-t1t0-routing-check">5. T1/T0 Routing Check<a class="headerlink" href="#5-t1t0-routing-check" title="Permanent link">&para;</a></h2>
-<p>For inter-segment routing failures, check the T1 route table and T1→T0 uplink from the edge node CLI.</p>
-<p>Navigate to <strong>NSX Manager → Networking → Tier-1 Gateways → select T1 → Route Table</strong>, or SSH to the edge node:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># SSH to the NSX edge node (via vCenter console or direct SSH)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># List logical routers on the edge node</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>get<span class="w"> </span>logical-routers
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Output shows VRF IDs:</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">#   VRF 0 — management plane</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">#   VRF 1 — T0 uplink (SR — service router)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1">#   VRF 2 — T1 DR (distributed router)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Enter the T1 VRF</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>vrf<span class="w"> </span>&lt;t1-vrf-id&gt;
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Check route table on the T1</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>get<span class="w"> </span>route
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># If the connected subnet for the source or destination segment is missing:</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># the T1 is not connected to that segment — verify segment is attached to this T1</span>
-</code></pre></div>
-<p>Check the T1 → T0 uplink and BGP state:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Enter the T0 VRF</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>vrf<span class="w"> </span>&lt;t0-vrf-id&gt;
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Check BGP neighbor state (for external/north-south connectivity)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Fields to check:</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1">#   State    — Established (healthy) vs Active/Connect (session down)</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1">#   Up/Down  — time since BGP session last changed state</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># If BGP is down with upstream router: check IP reachability from edge to router</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>ping<span class="w"> </span>&lt;upstream-router-ip&gt;<span class="w"> </span><span class="nb">source</span><span class="w"> </span>&lt;t0-uplink-ip&gt;
-</code></pre></div>
-<p>Look for: <code>State = Active</code> or <code>Connect</code> on any BGP neighbor means the session is down — check IP reachability and AS/password configuration on both sides.</p>
-<hr />
-<h2 id="6-edge-node-health-check">6. Edge Node Health Check<a class="headerlink" href="#6-edge-node-health-check" title="Permanent link">&para;</a></h2>
-<p>If north-south traffic is broken and T0 BGP is down, verify the edge VM itself is healthy and its TEP connectivity is intact.</p>
-<p>In vCenter, confirm the edge VM is powered on: <strong>NSX → Fabric → Nodes → Edge Transport Nodes</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># From edge node CLI — check overall system status</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>get<span class="w"> </span>system<span class="w"> </span>health<span class="w"> </span>status
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Check interfaces on the edge</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>get<span class="w"> </span>interfaces
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Verify TEP connectivity from the edge node to ESXi host TEPs</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>get<span class="w"> </span>tunnel-port<span class="w"> </span>interface
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>ping<span class="w"> </span>&lt;esxi-tep-ip&gt;<span class="w"> </span><span class="nb">source</span><span class="w"> </span>&lt;edge-tep-ip&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># If edge TEP has a stale ARP entry after a recent migration or network event:</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>clear<span class="w"> </span>arp
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Then re-test BGP and TEP connectivity</span>
-</code></pre></div>
-<hr />
-<h2 id="7-tep-tunnel-endpoint-connectivity-from-esxi">7. TEP (Tunnel Endpoint) Connectivity from ESXi<a class="headerlink" href="#7-tep-tunnel-endpoint-connectivity-from-esxi" title="Permanent link">&para;</a></h2>
-<p>GENEVE tunnels between ESXi hosts use TEP VMkernel interfaces — if TEP is unreachable, all overlay traffic between affected hosts is broken.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Identify the TEP VMkernel IP on the source host</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>vmk10
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Test GENEVE tunnel path to a remote TEP IP (use 1572-byte payload: GENEVE overhead ~50 bytes)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>&lt;remote-tep-ip&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># If this fails: check that the physical underlay (VLAN, MTU, routing) allows</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># UDP port 6081 (GENEVE) between hosts</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Confirm GENEVE firewall rule is enabled on both hosts</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>geneve
-</code></pre></div>
-<p>Look for: <code>vmkping -I vmk10 -d -s 1572</code> success to all remote TEPs confirms the GENEVE underlay is healthy; failure points to VLAN, MTU, or routing issues in the physical network.</p>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DFW (Distributed Firewall)</td>
-<td>NSX kernel-level stateful firewall enforced per vNIC on every ESXi host; rules follow the VM at vMotion; evaluated top-to-bottom by category with first-match-wins logic</td>
-</tr>
-<tr>
-<td>T0 (Tier-0 Gateway)</td>
-<td>The NSX north-south router that connects the overlay network to the physical underlay; runs BGP with upstream physical routers; deployed on edge nodes</td>
-</tr>
-<tr>
-<td>T1 (Tier-1 Gateway)</td>
-<td>The NSX inter-segment router that connects logical segments to each other and uplinks to the T0; can be distributed (runs on ESXi hosts) or centralized (runs on edge nodes)</td>
-</tr>
-<tr>
-<td>TEP</td>
-<td>Tunnel Endpoint — VMkernel interface (typically vmk10 on ESXi, vmk0 on edge nodes) used to originate and terminate GENEVE overlay tunnels between transport nodes</td>
-</tr>
-<tr>
-<td>GENEVE</td>
-<td>Generic Network Virtualization Encapsulation — UDP-based tunnel protocol (port 6081) used by NSX-T to carry overlay traffic between TEPs; requires MTU ~1600 in the underlay</td>
-</tr>
-<tr>
-<td>BGP</td>
-<td>Border Gateway Protocol — routing protocol used between NSX T0 gateways and physical routers to advertise VM subnet prefixes north-south; session state is key to external connectivity</td>
-</tr>
-<tr>
-<td>Segment</td>
-<td>An NSX logical Layer-2 network backed by GENEVE tunnels; VMs on the same segment communicate without routing; must be bound to each host transport node that runs its VMs</td>
-</tr>
-<tr>
-<td>Transport node</td>
-<td>An ESXi host or NSX edge node that has been configured with NSX VIBs and TEP VMkernel interfaces; only transport nodes can carry overlay traffic</td>
-</tr>
-<tr>
-<td>Path analysis</td>
-<td>Aria Networks feature that traces the forwarding path between two IPs hop-by-hop through DFW, logical switches, T1, and T0; returns the exact rule ID causing a block</td>
-</tr>
-<tr>
-<td>Aria Networks</td>
-<td>VMware network observability product (formerly vRealize Network Insight); used here for path trace, flow analysis, and DFW rule lookup</td>
-</tr>
-<tr>
-<td>Edge node</td>
-<td>Dedicated NSX VM or bare-metal appliance that hosts the T0 and T1 service router (SR) components; required for stateful north-south services and BGP peering</td>
-</tr>
-<tr>
-<td>Rule priority</td>
-<td>The position of a DFW rule within its category; lower position = evaluated first; a high-priority deny in Emergency or Infrastructure shadows allow rules in Application</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<p><strong>The VRF numbers are different on every edge.</strong> Always read them from <code>get logical-routers</code>. If a BGP neighbor isn't <code>Estab</code>, go to <a href="../nsx-edge-failure-bgp-down/">Edge failure and BGP down</a>.</p>
+<p>If routing looks fine, check in NSX Manager that the segment is connected to the right gateway, and that the Tier-1 gateway <strong>advertises</strong> its connected segments.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't do this</p>
 <ul>
-<li><strong>Assuming the firewall is the problem without running path trace first.</strong> A routing issue at T1 or T0 looks identical to a DFW drop from the VM's perspective. Path trace distinguishes them in seconds.</li>
-<li><strong>Not checking rule order.</strong> A correct allow rule in the Application category may be shadowed by an overly broad deny rule in the Infrastructure or Environment category. Always look at what comes above the matched rule.</li>
-<li><strong>Forgetting that DFW follows the VM, not the host.</strong> After a vMotion, DFW rules are re-enforced on the destination host's vNIC. If the destination host's transport node is in a bad state, DFW enforcement may fail silently.</li>
-<li><strong>Clearing ARP or BGP state on a production edge without checking both T0s.</strong> In an active-standby T0 pair, the standby takes over when the active is disrupted. Clearing state on the active without checking failover impact can cause an unnecessary cutover.</li>
+<li><strong>Don't turn off the firewall for everyone</strong> to test. Traceflow tells you which rule it is.</li>
+<li><strong>Don't restart edge nodes or managers to see if it helps.</strong> You could cut off the traffic that still works.</li>
+<li><strong>Don't uninstall NSX from a host</strong> that runs VMs on NSX segments.</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Traceflow shows <strong>Delivered</strong>, in both directions</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The large ping works between the TEPs, if tunnels were the cause</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The app owner confirms with real traffic</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The NSX alarms are cleared</li>
+</ul>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vm-performance-degraded/">VM Performance Degraded</a> — DFW rule overhead on east-west traffic is a common but overlooked cause of VM network latency and dropped packets.</li>
-<li><a href="../vmotion-failing/">vMotion Failing</a> — NSX TEP and segment availability issues cause vMotion failures; the vMotion scenario covers TEP vmkping in context.</li>
-<li><a href="../vm-inaccessible-ha-failover/">VM Inaccessible / HA Failover</a> — After HA restarts a VM on a new host, NSX transport node state on that host must be healthy for connectivity to restore.</li>
+<li>Set the same MTU on every switch and router between hosts and edges, and test it after every network change</li>
+<li>Send NSX alarms to the people on call</li>
+<li>Keep saved Traceflow examples for important apps, so you know what "good" looks like</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../../products/nsx/troubleshooting/common-issues/">NSX Common Issues</a></li>
+<li><a href="../../../products/nsx/troubleshooting/diagnostics/">NSX Diagnostics</a></li>
+<li><a href="../nsx-transport-node-prep-failed/">Host preparation failed</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9723,7 +9495,7 @@ exact commands and UI paths to isolate and resolve each layer.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:49:58 UTC"><span class="timeago" datetime="2026-12-28T22:49:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:49:58 UTC">2026-12-28</span>
   </span>
 
     

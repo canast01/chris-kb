@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="NSX edge nodes carry all north-south traffic in and out of the datacenter. When an edge node fails or its BGP session to the upstream router drops, every...">
+        <meta name="description" content="Traffic in and out of NSX stops: check the edge nodes, the BGP sessions and the physical network, and know when an edge fails over.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>NSX Edge Failure / BGP Down - Chris KB</title>
+        <title>NSX Edge Failure and BGP Down - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Edge Failure / BGP Down", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-edge-failure-bgp-down/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NSX edge nodes carry all north-south traffic in and out of the datacenter. When an edge node fails or its BGP session to the upstream router drops, every...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Edge Failure and BGP Down", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-edge-failure-bgp-down/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Traffic in and out of NSX stops: check the edge nodes, the BGP sessions and the physical network, and know when an edge fails over.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NSX Edge Failure / BGP Down - Chris KB" />
-<meta property="og:description" content="NSX edge nodes carry all north-south traffic in and out of the datacenter. When an edge node fails or its BGP session to the upstream router drops, every..." />
+<meta property="og:title" content="NSX Edge Failure and BGP Down - Chris KB" />
+<meta property="og:description" content="Traffic in and out of NSX stops: check the edge nodes, the BGP sessions and the physical network, and know when an edge fails over." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-edge-failure-bgp-down.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/nsx-edge-failure-bgp-down/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="NSX Edge Failure / BGP Down - Chris KB" />
-<meta property="twitter:description" content="NSX edge nodes carry all north-south traffic in and out of the datacenter. When an edge node fails or its BGP session to the upstream router drops, every..." />
+<meta property="twitter:title" content="NSX Edge Failure and BGP Down - Chris KB" />
+<meta property="twitter:description" content="Traffic in and out of NSX stops: check the edge nodes, the BGP sessions and the physical network, and know when an edge fails over." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/nsx-edge-failure-bgp-down.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#nsx-edge-failure-bgp-down" class="md-skip">
+        <a href="#nsx-edge-failure-and-bgp-down" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              NSX Edge Failure / BGP Down
+              NSX Edge Failure and BGP Down
             
           </span>
         </div>
@@ -2458,7 +2458,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2476,7 +2476,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Edge Failure / BGP Down
+    NSX Edge Failure and BGP Down
   
 
     
@@ -2502,10 +2502,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#step-1-how-much-is-down" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Step 1: How much is down?
       
     </span>
   </a>
@@ -2513,10 +2513,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-determine-scope-all-vms-or-specific-vms" class="md-nav__link">
+  <a href="#step-2-check-the-edge-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Determine Scope — All VMs or Specific VMs
+        Step 2: Check the edge node
       
     </span>
   </a>
@@ -2524,10 +2524,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-check-edge-cluster-health-in-nsx-manager" class="md-nav__link">
+  <a href="#step-3-check-bgp" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Check Edge Cluster Health in NSX Manager
+        Step 3: Check BGP
       
     </span>
   </a>
@@ -2535,10 +2535,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-check-bgp-neighbor-state-on-the-t0-gateway" class="md-nav__link">
+  <a href="#step-4-test-the-path-to-the-router" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Check BGP Neighbor State on the T0 Gateway
+        Step 4: Test the path to the router
       
     </span>
   </a>
@@ -2546,10 +2546,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-ssh-to-the-edge-node-check-bgp-and-routes" class="md-nav__link">
+  <a href="#step-5-bgp-is-up-but-traffic-still-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. SSH to the Edge Node — Check BGP and Routes
+        Step 5: BGP is up, but traffic still fails
       
     </span>
   </a>
@@ -2557,10 +2557,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-check-tep-connectivity-edge-to-esxi-host-tunnels" class="md-nav__link">
+  <a href="#when-does-an-edge-fail-over" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Check TEP Connectivity — Edge to ESXi Host Tunnels
+        When does an edge fail over?
       
     </span>
   </a>
@@ -2568,10 +2568,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-check-the-edge-vm-in-vcenter" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Check the Edge VM in vCenter
+        Verify
       
     </span>
   </a>
@@ -2579,10 +2579,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-verify-failover-active-standby-edge-pair" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Verify Failover — Active-Standby Edge Pair
+        Prevent it
       
     </span>
   </a>
@@ -2590,43 +2590,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-physical-switch-upstream-bgp-peer" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. Physical Switch — Upstream BGP Peer
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2684,7 +2651,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Transport Node Preparation Failed
+    NSX Host Preparation Failed
   
 
     
@@ -2796,7 +2763,7 @@
   <span class="md-ellipsis">
     
   
-    SRM Replication Lag / RPO Violation
+    Replication Lag and RPO Violation
   
 
     
@@ -9366,13 +9333,6 @@
       
       
       
-        <span class="md-tag">nsx-4</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">scenarios</span>
       
     
@@ -9390,284 +9350,174 @@
   
 
 
-<h1 id="nsx-edge-failure-bgp-down">NSX Edge Failure / BGP Down<a class="headerlink" href="#nsx-edge-failure-bgp-down" title="Permanent link">&para;</a></h1>
+<h1 id="nsx-edge-failure-and-bgp-down">NSX Edge Failure and BGP Down<a class="headerlink" href="#nsx-edge-failure-and-bgp-down" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>NSX edge nodes carry all north-south traffic in and out of the datacenter. When an edge node fails
-or its BGP session to the upstream router drops, every VM using that T0 gateway loses external
-connectivity. This scenario covers identifying the failure layer — NSX edge, TEP tunnels, or
-the physical network — and restoring connectivity with minimal downtime.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Traffic in and out of NSX is down. Check the edge nodes, then BGP, then the physical switch.</p>
+<p><em>Applies to: NSX 4.x, checked against Broadcom's NSX guides and support articles</em></p>
 </div>
-<p><img alt="NSX Edge Failure / BGP Down diagram: Products Involved, 1. Determine Scope — All VMs or Specific VMs, 2. Check Edge Cluster Health in NSX Manager" src="kroki-generated-e2d358b4-35bf-39c7-be31-3460b2d579cf.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p><em>Edge nodes</em> connect NSX to the physical network. They exchange routes with the physical routers using <em>BGP</em>. If BGP is down on every edge, nothing gets in or out. Traffic between VMs inside NSX can still work.</p>
+<p><img alt="NSX Edge Failure and BGP Down diagram: No traffic in or out, Edge node status, Edge is down: check its VM, host and tunnels, BGP neighbor state" src="kroki-generated-c12ee866-986e-3f36-9a53-8583638186b3.svg" /></p>
+<h2 id="step-1-how-much-is-down">Step 1: How much is down?<a class="headerlink" href="#step-1-how-much-is-down" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>What you see</th>
+<th>Likely cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NSX Manager</td>
-<td>Edge cluster health, T0 gateway BGP state, TEP configuration</td>
+<td>Everything in and out is down</td>
+<td>All edges, all BGP sessions, or the physical routers</td>
 </tr>
 <tr>
-<td>vCenter</td>
-<td>Edge VM power state and host placement; ESXi host health for the edge VM</td>
+<td>Some apps only</td>
+<td>One gateway, one edge, or a firewall rule</td>
 </tr>
 <tr>
-<td>Aria Operations for Networks</td>
-<td>North-south topology view, path trace from VM to upstream router</td>
-</tr>
-<tr>
-<td>Physical switches (ToR)</td>
-<td>BGP peer for the NSX T0 uplink; source of physical network failures</td>
+<td>It was down for a short time, then came back</td>
+<td>An edge failed over</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-determine-scope-all-vms-or-specific-vms">1. Determine Scope — All VMs or Specific VMs<a class="headerlink" href="#1-determine-scope-all-vms-or-specific-vms" title="Permanent link">&para;</a></h2>
-<p>Use the symptom to identify the failure layer before diving deeper:</p>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely layer</th>
-<th>First check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All VMs on the datacenter lose external connectivity</td>
-<td>T0 gateway or edge cluster</td>
-<td>NSX Manager → edge nodes</td>
-</tr>
-<tr>
-<td>Only VMs in one tenant segment lose connectivity</td>
-<td>T1 gateway or DFW rule</td>
-<td>NSX → T1 routing, DFW</td>
-</tr>
-<tr>
-<td>Specific IP destinations unreachable</td>
-<td>BGP prefix advertisement</td>
-<td>T0 → BGP neighbor → received routes</td>
-</tr>
-<tr>
-<td>Intermittent external connectivity</td>
-<td>Active-standby edge failover loop</td>
-<td>Edge node stability in NSX</td>
-</tr>
-</tbody>
-</table>
-<p>Look for: global outage → proceed to Step 2; partial outage → check the T1 gateway for that tenant and the relevant DFW rules first.</p>
-<hr />
-<h2 id="2-check-edge-cluster-health-in-nsx-manager">2. Check Edge Cluster Health in NSX Manager<a class="headerlink" href="#2-check-edge-cluster-health-in-nsx-manager" title="Permanent link">&para;</a></h2>
-<p>Navigate to NSX Manager → <strong>System</strong> → <strong>Fabric</strong> → <strong>Nodes</strong> → <strong>Edge Transport Nodes</strong> and check each node's status indicator.</p>
-<p>Look for: any node showing <strong>Degraded</strong> or <strong>Down</strong> — the standby should have taken over; confirm which node is currently active on the T0 gateway.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># NSX Manager REST API — list all edge nodes and their status</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="s2">"https://nsx-manager.domain.local/api/v1/transport-nodes?node_type=EdgeNode"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'"display_name"|"status"'</span>
+<p>In NSX Manager, look at <strong>Alarms</strong> and <strong>System → Fabric → Nodes → Edge Transport Nodes</strong>.</p>
+<h2 id="step-2-check-the-edge-node">Step 2: Check the edge node<a class="headerlink" href="#step-2-check-the-edge-node" title="Permanent link">&para;</a></h2>
+<p>Log in to each edge's command line as <code>admin</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>get edge-cluster status
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get edge-cluster history state
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get bfd-sessions
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>If the status is <code>Down</code>, the output gives a reason (<a href="https://knowledge.broadcom.com/external/article/422576">KB 422576</a>). For example:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Reason</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td><code>VTEP device down</code></td>
+<td>All tunnel network cards of the edge are down. Check its port groups, VLANs and host uplinks</td>
+</tr>
+<tr>
+<td>Maintenance mode</td>
+<td>Someone put it there. Ask why before you change it</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="3-check-bgp-neighbor-state-on-the-t0-gateway">3. Check BGP Neighbor State on the T0 Gateway<a class="headerlink" href="#3-check-bgp-neighbor-state-on-the-t0-gateway" title="Permanent link">&para;</a></h2>
-<p>Navigate to NSX Manager → <strong>Networking</strong> → <strong>Tier-0 Gateways</strong> → select T0 → <strong>BGP</strong> → <strong>Neighbors</strong>.</p>
-<p>Look for: each upstream router peer showing <strong>Established</strong>; any other state means the BGP session is down and routes are not being exchanged.</p>
+<p>If you can't log in, open the edge VM in vCenter. Is it powered on? Does its host work? Is the host short of CPU?</p>
+<h2 id="step-3-check-bgp">Step 3: Check BGP<a class="headerlink" href="#step-3-check-bgp" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>get logical-routers
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vrf &lt;number of the Tier-0 service router&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>get bgp neighbor summary
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>get bgp neighbor &lt;router-ip&gt;
+</code></pre></div>
+<p>In NSX Manager, you can see the same in <strong>Networking → Tier-0 Gateways → ⋮ → Generate BGP Summary</strong> (<a href="https://knowledge.broadcom.com/external/article/339392">KB 339392</a>).</p>
 <table>
 <thead>
 <tr>
-<th>BGP state</th>
+<th>State</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Established</td>
-<td>Healthy — routes are being exchanged</td>
+<td><code>Estab</code></td>
+<td>The session is up. Go to step 5</td>
 </tr>
 <tr>
-<td>Idle</td>
-<td>BGP is not attempting to connect — check edge node health first</td>
+<td><code>Idle</code>, <code>Connect</code> or <code>Active</code></td>
+<td>There is no connection to the router. Test the path</td>
 </tr>
 <tr>
-<td>Active</td>
-<td>BGP is attempting to connect but not succeeding — check network reachability</td>
-</tr>
-<tr>
-<td>Connect</td>
-<td>TCP connection initiated but not yet acknowledged — usually a transient state</td>
+<td><code>OpenSent</code> or <code>OpenConfirm</code></td>
+<td>They can connect, but don't agree. Compare the settings</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="4-ssh-to-the-edge-node-check-bgp-and-routes">4. SSH to the Edge Node — Check BGP and Routes<a class="headerlink" href="#4-ssh-to-the-edge-node-check-bgp-and-routes" title="Permanent link">&para;</a></h2>
-<p>SSH to the edge node and run the BGP and route commands in sequence:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From NSX edge node CLI — list logical routers (VRFs)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>get<span class="w"> </span>logical-routers
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Switch to the uplink VRF (note the UUID from the output above)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vrf<span class="w"> </span>&lt;uplink-vrf-uuid&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Check BGP neighbor summary — look for State = Established</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Check the route table for default route (0.0.0.0/0) and uplink prefixes</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>get<span class="w"> </span>route
+<h2 id="step-4-test-the-path-to-the-router">Step 4: Test the path to the router<a class="headerlink" href="#step-4-test-the-path-to-the-router" title="Permanent link">&para;</a></h2>
+<p>Stay in the same VRF:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>get interfaces
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>get route &lt;router-ip&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ping &lt;router-ip&gt;
 </code></pre></div>
-<p>Look for: <strong>Established</strong> state and a non-zero <strong>PfxRcd</strong> (prefixes received from upstream router).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Ping the upstream router from the edge node uplink interface</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ping<span class="w"> </span>&lt;upstream-router-ip&gt;<span class="w"> </span>interface<span class="w"> </span>&lt;uplink-interface-name&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check interface status on the edge node</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>get<span class="w"> </span>interfaces
-</code></pre></div>
-<hr />
-<h2 id="5-check-tep-connectivity-edge-to-esxi-host-tunnels">5. Check TEP Connectivity — Edge to ESXi Host Tunnels<a class="headerlink" href="#5-check-tep-connectivity-edge-to-esxi-host-tunnels" title="Permanent link">&para;</a></h2>
-<p>TEP tunnels carry overlay traffic between edge nodes and ESXi hosts via GENEVE; broken TEPs mean VMs cannot be reached even if the edge node and BGP are healthy.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># From edge node — list all tunnel ports and their state</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>get<span class="w"> </span>tunnel-ports
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check GENEVE tunnel state to each ESXi host TEP</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Look for tunnel state: UP</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>port<span class="w"> </span>&lt;port-id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># From an ESXi host — verify TEP reachability to the edge node TEP IP</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>&lt;edge-tep-ip&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># vmk10 = TEP VMkernel interface (check your environment for the correct vmk)</span>
-</code></pre></div>
-<p>Look for: failed large-packet pings between ESXi hosts and the edge node TEP IPs — this points to the underlay VLAN carrying TEP traffic; check the physical switch port.</p>
-<hr />
-<h2 id="6-check-the-edge-vm-in-vcenter">6. Check the Edge VM in vCenter<a class="headerlink" href="#6-check-the-edge-vm-in-vcenter" title="Permanent link">&para;</a></h2>
-<p>Edge nodes run as VMs; a powered-off or mis-placed edge VM takes down the node entirely.</p>
-<p>In vCenter navigate to the edge VM (typically named <code>edge-&lt;uuid&gt;</code>) and verify power state, host placement, and vNIC port group assignments.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># PowerCLI — find edge VMs and their host placement</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-like</span> <span class="s2">"edge-*"</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">PowerState</span><span class="p">,</span> <span class="n">VMHost</span>
-</code></pre></div>
-<p>Look for: edge VM on a failed or maintenance-mode host — vSphere HA will restart it elsewhere; wait for HA to complete, then recheck BGP state.</p>
-<hr />
-<h2 id="7-verify-failover-active-standby-edge-pair">7. Verify Failover — Active-Standby Edge Pair<a class="headerlink" href="#7-verify-failover-active-standby-edge-pair" title="Permanent link">&para;</a></h2>
-<p>When the active edge node fails, the standby should take over in ~1 second with BFD-assisted BGP reconvergence.</p>
-<p>Check which node is active: NSX Manager → <strong>Networking</strong> → <strong>Tier-0 Gateways</strong> → T0 → <strong>Configuration</strong> → <strong>Edge Cluster Member</strong> column.</p>
-<p>Look for: if failover did not occur, verify BFD is enabled on the T0 uplink interfaces and the edge cluster configuration is correct.</p>
-<hr />
-<h2 id="8-physical-switch-upstream-bgp-peer">8. Physical Switch — Upstream BGP Peer<a class="headerlink" href="#8-physical-switch-upstream-bgp-peer" title="Permanent link">&para;</a></h2>
-<p>If both edge nodes show non-Established BGP and TEPs and edge VMs are healthy, the problem is the upstream physical switch or router.</p>
-<p>Check on the ToR switch: BGP neighbor state for the NSX T0 uplink IPs, port state for edge uplink ports, and MTU (GENEVE requires MTU 1600 or higher — mismatched MTU causes intermittent tunnel failures that destabilise BGP).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On Cisco Nexus — check BGP summary for NSX edge peers</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>show<span class="w"> </span>bgp<span class="w"> </span>ipv4<span class="w"> </span>unicast<span class="w"> </span>summary<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;edge-uplink-ip&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check port state for edge-connected ports</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>show<span class="w"> </span>interface<span class="w"> </span>eth1/10<span class="w"> </span>status
-</code></pre></div>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<p><strong>If the ping fails</strong>, check with the network team (<a href="https://knowledge.broadcom.com/external/article/450574">KB 450574</a>):</p>
 <ul>
-<li><strong>Restarting both edge nodes simultaneously.</strong> In an active-standby pair, this causes a complete
-  north-south outage. Always restart one edge at a time and confirm the standby has taken over
-  before touching the second node.</li>
-<li><strong>Not checking TEP connectivity.</strong> An edge node can show green in NSX Manager while TEP tunnels
-  to ESXi hosts are broken. Overlay traffic cannot reach VMs without working TEPs.</li>
-<li><strong>Ignoring the upstream physical switch.</strong> The NSX edge may be perfectly healthy while the ToR
-  switch BGP peer is misconfigured or has flapped. Always verify the physical layer before
-  concluding it is an NSX problem.</li>
-<li><strong>Forgetting BFD configuration.</strong> Without BFD, BGP failover after an edge failure can take 30–90
-  seconds (standard BGP keepalive timer). With BFD, convergence is sub-second. If failover is slow,
-  check whether BFD is enabled on the T0 uplinks.</li>
+<li>Is the edge uplink VLAN allowed on the switch port of <strong>every</strong> host that can run the edge?</li>
+<li>Does the VLAN in NSX match the switch? Is it tagged twice, or not at all?</li>
+<li>Are the IP address and subnet mask right on both sides?</li>
 </ul>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
+<p><strong>If the ping works</strong>, compare the BGP settings on both sides: AS numbers, neighbor address, password and timers. Check that <strong>TCP port 179</strong> isn't blocked. If BFD is used, both sides need it.</p>
+<h2 id="step-5-bgp-is-up-but-traffic-still-fails">Step 5: BGP is up, but traffic still fails<a class="headerlink" href="#step-5-bgp-is-up-but-traffic-still-fails" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>get route</code> in the Tier-0 VRF: is there a default route, or a route to the destination?</li>
+<li>Ask the network team if they receive the NSX routes</li>
+<li>Check <strong>route redistribution</strong> on the Tier-0, and the route advertisement on the Tier-1</li>
+<li>Check the <strong>gateway firewall</strong>, then run Traceflow</li>
+</ul>
+<h2 id="when-does-an-edge-fail-over">When does an edge fail over?<a class="headerlink" href="#when-does-an-edge-fail-over" title="Permanent link">&para;</a></h2>
+<p><strong>Losing one network isn't always enough</strong> (<a href="https://knowledge.broadcom.com/external/article/376948">KB 376948</a>):</p>
 <table>
 <thead>
 <tr>
-<th>Term</th>
-<th>Definition</th>
+<th>What the edge loses</th>
+<th>Fails over?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Edge node</td>
-<td>An NSX-T VM that provides gateway services — routing, NAT, load balancing, and VPN — at the boundary between the NSX overlay and the physical network</td>
+<td>Only the management network</td>
+<td>No</td>
 </tr>
 <tr>
-<td>Edge cluster</td>
-<td>A logical group of one or more edge nodes; T0 gateways are bound to an edge cluster and use active-standby failover between its members</td>
+<td>Only the tunnel network</td>
+<td>No</td>
 </tr>
 <tr>
-<td>T0 (Tier-0 Gateway)</td>
-<td>The NSX gateway that connects the overlay network to the physical network; runs eBGP with upstream routers and handles all north-south traffic</td>
+<td>Management <strong>and</strong> tunnel network</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>NSX</td>
-<td>VMware's software-defined networking platform — provides overlay networking, distributed firewall, and gateway services independent of the physical network hardware</td>
+<td><strong>All</strong> BGP or OSPF neighbors on <strong>all</strong> uplinks</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>SSH</td>
-<td>Secure Shell — the encrypted remote command-line protocol used to access edge node and host consoles for direct troubleshooting</td>
-</tr>
-<tr>
-<td>BGP (Border Gateway Protocol)</td>
-<td>The routing protocol used between the NSX T0 gateway and the upstream physical router to exchange reachable prefixes; session state must be Established for traffic to flow</td>
-</tr>
-<tr>
-<td>TEP (Tunnel Endpoint)</td>
-<td>VMkernel IP address on each ESXi host and edge node used to originate and terminate GENEVE overlay tunnels; TEP reachability is required for overlay traffic</td>
-</tr>
-<tr>
-<td>GENEVE</td>
-<td>Generic Network Virtualization Encapsulation — the overlay protocol used by NSX to carry VM traffic over the physical underlay between TEPs (replaces VXLAN)</td>
-</tr>
-<tr>
-<td>Active-standby</td>
-<td>NSX edge cluster failover mode where one edge node handles all traffic; the standby takes over in ~1 second when the active node fails</td>
-</tr>
-<tr>
-<td>VRF (Virtual Routing and Forwarding)</td>
-<td>A separate routing table instance on the edge node; each T0 uplink uses a dedicated VRF — use <code>vrf &lt;uuid&gt;</code> on the edge CLI to switch context</td>
-</tr>
-<tr>
-<td>eBGP</td>
-<td>External BGP — the BGP session type between the NSX T0 gateway and the upstream physical router; used because they are in different autonomous systems</td>
-</tr>
-<tr>
-<td>BGP neighbor</td>
-<td>A router peer configured to exchange routes via BGP; in this scenario the T0 gateway's BGP neighbors are the upstream ToR switches</td>
-</tr>
-<tr>
-<td>Uplink</td>
-<td>The edge node network interface that connects the NSX overlay to the physical network; carries BGP and routed north-south traffic to the ToR switch</td>
-</tr>
-<tr>
-<td>North-south traffic</td>
-<td>Traffic between VMs inside the NSX overlay and destinations outside the datacenter (internet, WAN, or other networks); all flows through the T0 gateway edge node</td>
+<td>Some BGP neighbors</td>
+<td>No</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<p>BGP neighbors that are only reachable through a VPN tunnel don't count.</p>
+<p>With active/standby and <em>preemptive</em> failover, traffic moves back when the first edge returns. The standby edge then <strong>drops its BGP sessions for 30 seconds</strong>. That's expected (<a href="https://knowledge.broadcom.com/external/article/392361">KB 392361</a>), but can cause another short interruption.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't do this</p>
 <ul>
-<li><a href="../aria-ops-alert-storm/">Aria Ops Alert Storm</a> — An NSX edge failure generates a cascade of east-west latency alerts across all VMs that transit the edge, producing a classic alert storm.</li>
-<li><a href="../nsx-connectivity-broken/">NSX Connectivity Broken</a> — Broader NSX connectivity troubleshooting covering DFW, T1 routing, and overlay fabric.</li>
-<li><a href="../vm-performance-degraded/">VM Performance Degraded</a> — VM performance issues caused by network congestion are investigated via Aria Networks path traces that traverse edge nodes.</li>
+<li><strong>Don't restart all edges at once.</strong> Work on one, and only when another one is healthy and carries traffic.</li>
+<li><strong>Don't change BGP settings on both sides at the same time.</strong> You won't know what fixed it.</li>
+<li><strong>Don't delete an edge node to "clean up".</strong> Open a support case first.</li>
+</ul>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every expected BGP neighbor is <code>Estab</code>, on <strong>every</strong> edge</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>get edge-cluster status</code> shows each edge up</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test from outside reaches an app, and a VM can reach the outside</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down, not only "failover fixed it"</li>
+</ul>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Run the edges on different hosts, with a DRS anti-affinity rule</li>
+<li>Connect them to two physical routers</li>
+<li>Send alarms for BGP, edge status and tunnels to the people on call</li>
+<li>Test failover in a maintenance window</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../nsx-connectivity-broken/">NSX connectivity broken</a></li>
+<li><a href="../../../products/nsx/operations/procedures/#put-an-edge-node-into-maintenance-mode">NSX Procedures: edge maintenance mode</a></li>
+<li><a href="../../../products/nsx/troubleshooting/diagnostics/">NSX Diagnostics</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9691,7 +9541,7 @@ the physical network — and restoring connectivity with minimal downtime.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:49:58 UTC"><span class="timeago" datetime="2026-12-28T22:49:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:49:58 UTC">2026-12-28</span>
   </span>
 
     
