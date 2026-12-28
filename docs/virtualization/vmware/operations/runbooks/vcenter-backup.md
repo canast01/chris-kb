@@ -4,168 +4,100 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "How to run a file-based backup of vCenter, with the risk, approval and impact."
+description: "How to back up vCenter from its management page, set a schedule, check the backup and restore it."
 ---
 # vCenter File-Based Backup Runbook
 
 <div class="kb-summary">
+Back up vCenter before every change, and on a schedule. vCenter keeps running during the backup.
 
-| Field | Value |
-|---|---|
-| Risk | Low — read-only operation on the VCSA |
-| Approval | No formal change required for scheduled backups; ad-hoc backup before major changes is best practice |
-| Estimated time | 15–45 minutes depending on VCSA size |
-| Impact | No service interruption; vCenter remains fully operational during backup |
-
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: down
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+v: "vCenter"
+p: "Management page\nport 5480"
+s: "Backup server\nSFTP, NFS, SMB..."
+i: "vCenter installer\nof the same version"
+n: "New vCenter"
 
-A -> B: Run This Routine
-B --> A: OK
-A -> B: Verify Backup Integrity
-B --> A: OK
-A -> B: Restore Procedure (Summary)
-B --> A: OK
-A -> B: Troubleshooting
-B --> A: OK
-
-@enduml
+p -> v: "starts the backup"
+v -> s: "sends the files"
+s -> i: "restore reads them"
+i -> n: "deploys, then copies\nthe data"
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the vCenter `root` password
+- **Backup server:** the folder must exist, and the account must be able to read and write. The server must allow at least 10 connections at the same time for each vCenter
+- **Protocol:** SFTP, FTPS, HTTPS, NFS, SMB, FTP or HTTP. **FTP and HTTP aren't secure**
+- **User name and password:** plain ASCII characters only
+- **Encryption password:** store it in your password vault. **Without it, you can't restore an encrypted backup**
 
----
+## Back up now
 
-!!! warning "vCenter downtime"
-    Restoring vCenter from backup replaces the running instance. The environment will be unmanaged for the duration of the restore (typically 20–60 minutes).
+1. Open `https://<vcenter-fqdn>:5480` and log in as `root`.
+2. Select **Backup → Backup Now**.
+3. Enter the location, for example `sftp://<server>/<folder>`, and the account.
+4. Enter an encryption password.
+5. Choose whether to include **Stats, Events, and Tasks**. This makes the backup larger.
+6. Start it, and wait until **Activity** shows that it's complete.
 
-## Run This Routine
+For automation, use [the API example](../../products/vcenter/operations/procedures.md).
 
-### Ad-hoc backup via VAMI
+## Set a schedule
 
-1. **Open VAMI** — navigate to `https://<vcenter-fqdn>:5480` and log in as `root`.
+1. Select **Backup → Configure**.
+2. Enter the same details, and choose daily, weekly or custom.
+3. Choose how many backups to keep. This number also applies to backups that you start by hand.
 
-2. **Navigate to backup** — left menu → **Backup** → **Backup Now**.
+There can be only one schedule.
 
-3. **Configure backup target**:
-   - Protocol: `SFTP` (recommended) or `NFS`
-   - Server: backup server FQDN or IP
-   - Directory path: `/backups/vcenter/`
-   - Username and password for the SFTP target
-   - Backup password (encryption token): set a strong passphrase and record it in the password vault — required for any future restore
+## Check the backup
 
-4. **Enable data options** — select "Include statistics, events, and tasks" for a full backup.
+- [ ] **Activity** shows the newest backup as complete
+- [ ] The files are on the backup server, with today's date
+- [ ] The encryption password is in the vault
+- [ ] The vCenter installer ISO of **the same version and build** is saved
+- [ ] The distributed switch settings are exported separately
+- [ ] You've tested a restore, in a separate network
 
-5. **Start backup** — click **Start**. Progress appears in the VAMI.
+## Restore
 
-6. **Verify backup file** — on the SFTP target, confirm a new directory like `sn-vcenter01-<timestamp>/` was created and contains `.bak` files.
+!!! danger "A restore replaces vCenter"
+    Changes made after the backup are lost. Try to repair vCenter first, and open a support case. **Power off the old vCenter before you start.** If you use vCenter HA, power off all three nodes.
 
-### Ad-hoc backup via API
+You need: the ISO of the same version, the backup location, the encryption password, and working forward and reverse DNS. The target host can't be in lockdown mode, in maintenance mode or in a cluster with fully automated DRS.
 
-```bash
-CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Trigger backup via REST API
-VCENTER="vcenter.example.local"
-TOKEN=$(curl -s --cacert "$CA" -X POST -u administrator@vsphere.local \
-  "https://$VCENTER/rest/com/vmware/cis/session" | jq -r '.value')
+1. Mount the ISO, and start the installer in the `vcsa-ui-installer` folder.
+2. Select **Restore**, and enter the backup location and password.
+3. **Stage 1** deploys a new vCenter. Choose a storage size that is large enough for the old data.
+4. **Stage 2** copies the data from the backup.
 
-curl -s --cacert "$CA" -X POST \
-  -H "vmware-api-session-id: $TOKEN" \
-  -H "Content-Type: application/json" \
-  "https://$VCENTER/rest/appliance/recovery/backup/job" \
-  -d '{
-    "piece": {
-      "location_type": "SFTP",
-      "location": "sftp://backup-server.example.local/backups/vcenter/",
-      "location_user": "vcbackup",
-      "location_password": "<sftp-password>",
-      "parts": ["seat","common"],
-      "comment": "pre-change backup",
-      "password": "<backup-encryption-password>"
-    }
-  }' | jq .
-```
+**After the restore, check these.** They go back to the time of the backup:
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+- Hosts that were added to or removed from clusters
+- DRS rules, resource pools and VM resource settings
+- Storage policies
+- VMs that were created, moved or deleted since then. They can appear as *orphaned* or be missing
+- vCenter HA. Set it up again
 
-### Scheduled backup via VAMI
+Source for this page: "File-Based Backup and Restore" in the [vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf).
 
-1. VAMI → Backup → **Schedule**.
-2. Enable the schedule.
-3. Set frequency: **Daily**, retention count: **3** (keeps last 3 backups; older are auto-deleted).
-4. Configure the SFTP target (same fields as ad-hoc above).
-5. Save — confirm the next scheduled run time is shown.
+## If the backup fails
 
----
-
-## Verify Backup Integrity
-
-After each backup, confirm:
-
-```bash
-# List backup files on SFTP target
-ls -lh /backups/vcenter/sn-*/
-
-# Check the manifest file — lists all backup components and sizes
-cat /backups/vcenter/sn-<timestamp>/manifest.json
-```
-
-A valid backup contains:
-- `manifest.json` — metadata and component list
-- `*.bak` — encrypted backup data files
-- Total size typically 1–10 GB depending on VCSA configuration and history
-
----
-
-## Restore Procedure (Summary)
-
-Full restore requires a complete re-deploy — do not attempt during normal operations without a DR plan:
-
-```text
-1. Mount the VCSA installer ISO
-2. Run the VCSA installer → Stage 1: Deploy new VCSA appliance
-   (deploy to same ESXi host; use same FQDN as original)
-3. Stage 2: restore from backup
-   — Choose "Restore" mode
-   — Enter SFTP backup location and backup encryption password
-   — Wait for restore to complete (30–90 minutes)
-4. After restore: DNS must resolve the VCSA FQDN to the new appliance IP
-5. Verify all hosts reconnect and inventory is intact
-```
-
----
-
-## Troubleshooting
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| Backup fails with "SFTP connection refused" | SFTP target unreachable from VCSA management network | Verify firewall rule: VCSA mgmt IP → backup server TCP 22; test with `nc -vz backup-server 22` from VCSA shell |
-| Backup fails with "Insufficient disk space" | Target directory full | Clean up old backup directories; ensure 20+ GB free on SFTP target |
-| Backup job shows "Running" but no progress | VCSA services under load | Check VAMI → Monitor → CPU/memory; wait 15 min before cancelling |
-| Cannot find backup encryption password | Password not recorded at setup | Without the password the backup cannot be restored; re-establish a fresh scheduled backup with a recorded password |
-
----
+| Problem | Check |
+|---|---|
+| Can't connect | From vCenter: DNS, firewall and port of the backup server |
+| Login or write error | The account, the folder and its permissions |
+| Fails with several vCenters | The connection limit of the server |
+| A service isn't healthy | [Services](vcenter-outage.md#step-3-are-the-services-running) |
 
 ## See also
 
-- [vCenter — Operations](../../../products/vcenter/operations/)
-- [Scenarios — vCenter Down](../../../topics/scenarios/vcenter-down/)
-- [VMware Morning Health Check](../../morning-health-check/)
+- [vCenter Outage](vcenter-outage.md)
+- [vCenter backup and restore](../../products/vcenter/operations/backup-restore.md)
+- [Runbooks](index.md)

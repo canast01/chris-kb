@@ -1,101 +1,104 @@
 ---
 tags:
   - operations
-description: "Virtualization Storage Path Validation reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections."
+description: "How to check that every ESXi host sees its storage through all expected paths."
 ---
-# Virtualization Storage Path Validation
+# Storage Path Validation Runbook
 
 <div class="kb-summary">
-Virtualization Storage Path Validation reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.
+Check after SAN, array, cabling or host work that every host still has all its paths.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: right
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+h: "ESXi host"
+a1: "Adapter 1"
+a2: "Adapter 2"
+f1: "Switch A"
+f2: "Switch B"
+c1: "Array port 1"
+c2: "Array port 2"
+l: "Datastore"
 
-A -> B: Pre-Checks
-B --> A: OK
-A -> B: Steps
-B --> A: OK
-A -> B: Validation
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-A -> B: Verify
-B --> A: OK
-
-@enduml
+h -> a1 -> f1 -> c1 -> l
+h -> a2 -> f2 -> c2 -> l
 ```
+
+**One working path is enough for a green datastore.** So the datastore looks fine while half the paths are gone. Count the paths.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Know the right number.** Take it from your design, or from a healthy host
+- **Access:** vCenter, and SSH to the hosts
+- **Use it on SAN and iSCSI storage.** vSAN and NFS work differently
 
----
+## Step 1: Save the state before the work
 
-## Overview
+Run this on each host, before **and** after:
 
-Use this after SAN changes, storage maintenance, host work, or datastore alerts.
+```bash
+esxcli storage core path list > /tmp/paths-$(hostname)-$(date +%Y%m%d-%H%M).txt
+esxcli storage core path list | grep -c 'State: active'
+esxcli storage core path list | grep -c 'State: dead'
+```
 
-## Pre-Checks
+Compare the numbers. Dead must be `0`. Command reference: [ESXCLI storage reference](https://developer.broadcom.com/xapis/esxcli-command-reference/latest/namespace/esxcli_storage.html).
 
-- Confirm affected hosts and datastores.
-- Confirm storage array status.
-- Confirm SAN zoning or masking changes.
-- Confirm no active datastore outage.
-- Confirm maintenance window if changes are planned.
+## Step 2: Check one datastore
 
-## Steps
+1. Select the datastore, then **Configure → Connectivity and Multipathing**.
+2. Select a host, and look at **Paths**.
 
-1. Check datastore visibility.
-2. Check host storage adapters.
-3. Check path count and path state.
-4. Check multipathing policy.
-5. Review storage latency.
-6. Confirm VMs can access datastores.
-7. Compare against expected path design.
+| State | Meaning |
+|---|---|
+| **Active (I/O)** | In use |
+| **Standby** | Ready, used if the active path fails. Normal on some arrays |
+| **Disabled** | Somebody switched it off |
+| **Dead** | Broken. Find out why |
 
-## Validation
+## Step 3: Check the path policy
 
-- Expected paths are visible.
-- No dead paths remain unless expected.
-- Datastores are mounted.
-- Latency is normal.
-- No new storage alarms.
+```bash
+esxcli storage nmp device list
+```
 
-## Rollback
+Compare `Path Selection Policy` and `Storage Array Type` with your **array vendor's** guide. The right policy depends on the array. It must be the same on every host.
 
-- Stop the change if impact increases.
-- Return settings to the last known good state where possible.
-- Reconnect affected systems if disconnected.
-- Escalate with logs, timestamps, screenshots, and task IDs.
+## Step 4: Missing or dead paths
 
-## Notes
+| You see | Look at |
+|---|---|
+| All paths of one adapter are gone | Cable, optic, switch port, adapter |
+| One path on every host is gone | Array port, zoning |
+| One host sees nothing | Zoning, host group or LUN mapping on the array |
+| Paths are fixed, but the host doesn't show them | Rescan: `esxcli storage core adapter rescan --all` |
 
-Keep this page updated with local commands, screenshots, system names, and known environment quirks.
+## If all paths are down
 
----
+| State | Meaning | Then |
+|---|---|---|
+| **APD** (all paths down) | The storage is gone, maybe for a short time | The host waits 140 seconds by default, then stops its own requests. VMs keep trying |
+| **PDL** (permanent loss) | The array says that the device is gone for good | The host closes all I/O. HA can restart the VMs elsewhere |
+
+!!! danger "Before you remove a LUN"
+    Move the VMs, **unmount** the datastore and **detach** the device on **every** host. Only then remove it on the array. Otherwise you cause this problem yourself.
+
+See [Scenario: datastore not accessible](../../topics/scenarios/storage-apd-datastore-inaccessible.md).
 
 ## Verify
 
-- All ESXi hosts show 4+ active paths per LUN (`esxcli storage nmp path list`)
-- No APD (All Paths Down) or PDL (Permanent Device Loss) conditions in vCenter events
-- Datastore is accessible and VMs are reading/writing without latency spikes
-- Multipathing policy matches the storage vendor's recommendation (RR for most arrays)
+- [ ] Every host has the expected number of paths, and no dead ones
+- [ ] The policy is the same on all hosts
+- [ ] No new storage events or alarms
+- [ ] VMs read and write with normal latency
+
+Source: "Understanding Multipathing and Failover" in the [vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf).
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Datastore inventory](../../reference/inventory/datastore-inventory.md)
+- [Decision tree: storage latency](../../reference/quick-reference/decision-tree-storage-latency.md)
+- [Runbooks](index.md)

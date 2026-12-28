@@ -2,180 +2,147 @@
 tags:
   - operations
   - vmware
-description: "How to rotate vCenter certificates, with the risk, approval and service interruption to plan for."
+description: "How to renew vCenter and ESXi certificates, which certificate-manager option to use, and how to check the result."
 ---
 # vCenter Certificate Rotation Runbook
 
 <div class="kb-summary">
+Renew vCenter and host certificates. vCenter services restart, so users are logged out. VMs keep running.
 
-| Field | Value |
-|---|---|
-| Risk | High — certificate replacement causes brief service interruption; all agents must re-register |
-| Approval | Change ticket required; schedule during a maintenance window |
-| Estimated time | 1–3 hours for full VMCA-signed rotation; 2–4 hours for custom CA |
-| Impact | All vSphere agents and vCenter services restart; 5–10 minute service interruption per node |
-
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: down
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+q: "What do you\nneed to renew?" {shape: diamond}
+m: "vCenter certificate\nsigned by VMCA"
+c: "vCenter certificate\nfrom your own CA"
+r: "VMCA root"
+s: "Login (STS)\ncertificate"
+h: "ESXi host"
+m2: "vSphere Client: Renew\nor option 3"
+c2: "Create a request, get it\nsigned, import it. Option 1"
+r2: "Option 4\nReplaces everything"
+s2: "STS Signing:\nRefresh"
+h2: "Host: Certificate >\nManage with VMCA > Renew"
 
-A -> B: Run This Routine
-B --> A: OK
-A -> B: Post-rotation verification
-B --> A: OK
-A -> B: Troubleshooting
-B --> A: OK
-A -> B: Verify
-B --> A: OK
-
-@enduml
+q -> m -> m2
+q -> c -> c2
+q -> r -> r2
+q -> s -> s2
+q -> h -> h2
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Plan first:** [Certificate Renewal Planning](certificate-renewal-planning.md)
+- **Backup:** a new, checked [vCenter backup](vcenter-backup.md)
+- **Access:** `administrator@vsphere.local` and the vCenter `root` password
+- **Timing:** an approved change window
+- **Host name:** it must match the certificate. If it doesn't, vCenter can become unstable
 
----
+## Step 1: Check the dates
 
-!!! warning "Service interruption"
-    Certificate rotation restarts vCenter SSO and platform services. All vSphere Client sessions will disconnect. Allow 15–30 minutes and schedule a maintenance window.
+In the vSphere Client: **Administration → Certificates → Certificate Management**.
 
-## Run This Routine
-
-### Pre-rotation checks
-
-1. **Take a VCSA backup** — run the [vCenter File-Based Backup Runbook](../vcenter-backup/) before any certificate change.
-
-2. **Check current certificate expiry**:
-   ```bash
-   # SSH to VCSA as root
-   for cert in /etc/vmware-vpx/ssl/rui.crt /etc/vmware/vmca/cacert.pem; do
-     echo "=== $cert ==="; openssl x509 -in $cert -noout -dates; done
-   ```
-
-3. **Check vCenter services are healthy** — all services must be Running before rotation:
-   ```bash
-   service-control --status --all | grep -v running
-   ```
-   No output = all services running. Address any stopped services before continuing.
-
-4. **Check replication partners** — if PSC replication is in use, confirm all nodes are in sync.
-
----
-
-### Option A — Renew VMCA-signed Machine SSL (most common)
-
-Used when: Machine SSL cert is expiring; VMCA root is still valid.
+If you can't log in, connect to vCenter with SSH as `root` ([KB 343041](https://knowledge.broadcom.com/external/article/343041)):
 
 ```bash
-# On the VCSA via SSH:
-/usr/lib/vmware-vmca/bin/certificate-manager
+for store in $(/usr/lib/vmware-vmafd/bin/vecs-cli store list | grep -v TRUSTED_ROOT_CRLS); do
+  echo "[*] Store: $store"
+  /usr/lib/vmware-vmafd/bin/vecs-cli entry list --store "$store" --text | grep -e Alias -e 'Not After'
+done
 ```
 
-Choose option **3** (Replace Machine SSL certificate with VMCA Certificate):
-- Confirm environment details when prompted
-- The tool replaces the Machine SSL cert, restarts `nginx` and `vsphere-client`
-- vCenter will be briefly unreachable (~2–5 min)
+This doesn't show the STS certificate. Broadcom's free [vCert tool](https://knowledge.broadcom.com/external/article/385107) checks all of them, and can also replace them.
 
-Verify:
-```bash
-echo | openssl s_client -connect vcenter.example.local:443 2>/dev/null | openssl x509 -noout -dates
-```
+Also check that the services run: [how](vcenter-outage.md#step-3-are-the-services-running).
 
----
+## Step 2: Renew
 
-### Option B — Renew VMCA root and all dependent certificates
+### vCenter certificate signed by VMCA
 
-Used when: VMCA root itself is expiring or needs to be replaced.
+1. Open **Certificate Management → Machine SSL**.
+2. Select the certificate, then **Renew**.
+3. Enter the number of days, confirm that you have a backup, and select **Renew**.
+4. Refresh the browser.
+
+### vCenter certificate from your own CA
+
+1. In **Machine SSL**, select **Generate Certificate Signing Request (CSR)**.
+2. Send the request to your CA. The certificate needs:
+    - the vCenter host name in *SubjectAltName*
+    - a key of 2048 to 8192 bits
+    - PEM format, x509 version 3
+    - the key usages *Digital Signature* and *Key Encipherment*
+3. Get the signed certificate **and** the CA chain.
+4. Import both in the same place.
+
+### Command line
+
+Use this when the vSphere Client doesn't work:
 
 ```bash
 /usr/lib/vmware-vmca/bin/certificate-manager
 ```
 
-Choose option **8** (Reset all certificates) — this:
-1. Generates a new VMCA root
-2. Re-issues all Machine SSL and Solution User certs
-3. Restarts all vCenter services
-4. All ESXi hosts re-register with the new certs (may take 5–15 min per host)
+| Option | What it does |
+|---|---|
+| 1 | Machine SSL from your own CA. First choice: create the request. Second choice: import |
+| 2 | Makes VMCA use a signing certificate from your CA |
+| **3** | Machine SSL, signed by VMCA |
+| **4** | **New VMCA root, and replaces all certificates** |
+| 5 / 6 | Solution users: from your CA / from VMCA |
+| 7 | Undoes the last action. Only one step back |
+| 8 | Resets **all** certificates. **Overwrites your own CA certificates** |
 
-**Expected downtime:** ~10–20 minutes for vCenter services to restart.
+The tool stops and starts the services itself.
 
----
+!!! danger "Options 4 and 8 change everything"
+    After option 4 or 8, each connected product must trust the new root. With Enhanced Linked Mode, the other vCenters must restart too. Use option 8 only when support tells you to, or when several certificates have expired.
 
-### Option C — Replace Machine SSL with a custom CA certificate
+### Login (STS) certificate
 
-Used when: corporate policy requires certs from an internal CA (not VMCA).
+From vSphere 8.0, vCenter renews it itself if VMCA created it. For others, open the **STS Signing** tab and select **Refresh with vCenter Certificate**. **Force Refresh** means that you must restart every linked vCenter.
 
-1. **Generate a CSR on the VCSA**:
-   ```bash
-   /usr/lib/vmware-vmca/bin/certificate-manager
-   # Option 1: Generate CSR
-   # Fill in: FQDN, IP SANs, org details
-   # Output: /tmp/ssl/machine_ssl.csr
-   ```
+If it has already expired and nobody can log in, use vCert ([KB 318968](https://knowledge.broadcom.com/external/article/318968)).
 
-2. **Submit the CSR to your internal CA** and obtain the signed cert + CA chain.
+### ESXi host certificate
 
-3. **Import the signed cert**:
-   ```bash
-   /usr/lib/vmware-vmca/bin/certificate-manager
-   # Option 1: Replace Machine SSL cert → Import certificate
-   # Provide: signed cert file, private key file, CA chain file
-   ```
+The host must be connected, and **not** in maintenance mode. Time and DNS must be right.
 
----
+1. Select the host, then **Configure → System → Certificate**.
+2. Select **Manage with VMCA → Renew**.
 
-## Post-rotation verification
+After a new VMCA root, use **Refresh CA Certificates** in the same menu. If you use your own CA for hosts, import the new certificate instead.
+
+Source: "vSphere Certificate Management" in the [vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf).
+
+## Step 3: Verify
 
 ```bash
-# 1. Confirm Machine SSL cert is new
-echo | openssl s_client -connect vcenter.example.local:443 2>/dev/null | openssl x509 -noout -subject -dates
-
-# 2. Confirm all services are running
-service-control --status --all | grep -v running
-
-# 3. Log into vCenter Web Client — confirm login works without cert warning
-# If browser shows a cert warning: import the new VMCA root into trusted CAs in browser/OS
-
-# 4. Check ESXi host connection state
-esxcli system certificate list  # run on each host
+echo | openssl s_client -connect <vcenter-fqdn>:443 -servername <vcenter-fqdn> 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates
 ```
 
----
+- [ ] The dates are new, and the issuer is the one that you expect
+- [ ] You can log in, and all hosts are **Connected**
+- [ ] The connected products work: [test list](certificate-renewal-planning.md#step-5-renew-then-test)
+- [ ] The certificate alarm is gone
 
-## Troubleshooting
+## If something goes wrong
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Certificate manager exits with error "Certificate mismatch" | Private key does not match the certificate | Re-generate CSR and re-issue the cert; never reuse a private key from a different CSR |
-| vCenter UI unreachable after cert rotation | Service failed to restart | SSH to VCSA: `service-control --start --all`; check `/var/log/vmware/vmca/vmcad.log` |
-| ESXi hosts show "Disconnected" after VMCA root rotation | Hosts have stale VMCA trust | Wait 15 min for auto-reconciliation; if persistent: reconnect host from vCenter → right-click → Reconnect |
-| SSO login fails after STS cert rotation | Browser cached SSO token is invalid | Clear browser cookies and session; re-login |
-| `certificate-manager` prompts for SSO admin password repeatedly | Wrong password format | Use full UPN: `administrator@vsphere.local` |
-
----
+| Problem | Do this |
+|---|---|
+| Services don't start | Note the first service that fails, then see [vCenter Outage](vcenter-outage.md) |
+| The new certificate is wrong | `certificate-manager` option 7, before you do anything else with the tool |
+| A host is disconnected | Right-click it, then **Connection → Connect**. Enter the host's password if asked |
+| Another product can't connect | Make it trust the new certificate in that product |
+| The alarm stays | An old, expired certificate may still be in a store. Remove it only with the Broadcom article for that store |
 
 ## See also
 
-- [Certificate Chain — Internals](../../../internals/certificate-chain/)
-- [Scenarios — Certificate Expiry and Rotation](../../../topics/scenarios/certificate-expiry-rotation/)
-- [vCenter — Security](../../../products/vcenter/security/)
-
----
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [Certificate chain](../../internals/certificate-chain/index.md)
+- [vCenter security](../../products/vcenter/security/index.md)
+- [Runbooks](index.md)

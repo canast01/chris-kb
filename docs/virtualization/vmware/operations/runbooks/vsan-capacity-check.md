@@ -4,159 +4,103 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "How to review vSAN capacity, with the approval, time and impact."
+description: "How to review vSAN capacity, read the thresholds, forecast growth and decide when to expand."
 ---
 # vSAN Capacity Review Runbook
 
 <div class="kb-summary">
+Check how full vSAN is, how fast it grows, and when you need more. The review changes nothing.
 
-| Field | Value |
-|---|---|
-| Risk | Low — read-only capacity audit; no changes made during the review step |
-| Approval | No change required for the review; procurement request required if expansion is needed |
-| Estimated time | 30–60 minutes for a full capacity review and forecast |
-| Impact | None — review is non-disruptive |
-
-*Applies to: vSAN 7.x / 8.x*
+*Applies to: vSAN 8.0, checked against the 8.0 manual*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+vSAN needs free space **for itself**: to move data, to change policies, and to rebuild after a failure. Full is full long before 100%.
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+```d2
+direction: right
 
-A -> B: Run This Routine
-B --> A: OK
-A -> B: Expansion Options
-B --> A: OK
-A -> B: Capacity Alarms
-B --> A: OK
-A -> B: Troubleshooting
-B --> A: OK
-A -> B: Verify
-B --> A: OK
+u: "Your data\nall copies"
+f: "Free for growth"
+h: "Host rebuild:\none host can fail"
+o: "Operations:\nvSAN's own work"
 
-@enduml
+u -> f -> h -> o: "fills up this way"
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access to vCenter is enough
+- **Wait** until no resync is running. It uses extra space for a while
 
----
+## Step 1: Read the thresholds
 
-## Run This Routine
+Open **Cluster → Monitor → vSAN → Capacity**.
 
-1. **Check current capacity** — vCenter → Cluster → Monitor → vSAN → Capacity:
-   - Note: Used, Free, and Reserved (slack) values
-   - Note: Efficiency ratio if dedup/compression is enabled
+| Marker | If you go above it |
+|---|---|
+| **Host rebuild threshold** | After a host failure, vSAN may not be able to rebuild all data. Chart turns **yellow** |
+| **Operations threshold** | Rebalancing and policy changes may stop working. Chart turns **red** |
 
-2. **CLI capacity summary**:
-   ```bash
-   # SSH to any ESXi host in the cluster
-   esxcli vsan storage list
-   esxcli vsan cluster get
-   python3 /usr/lib/vmware/products/vsan/bin/vsan-health-status.py -c
-   ```
+- Any single disk that reaches **80%** starts an automatic rebalance.
+- Broadcom advises keeping about **30%** free ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf)).
+- With *reserved capacity* switched on, vSAN blocks new VMs before it's too late. It isn't available for stretched clusters, clusters with fault domains, or fewer than four hosts.
 
-3. **Check disk group health** — confirm no disks are in a degraded state:
-   ```bash
-   esxcli vsan storage list | grep -E "^Disk|Status|Tier"
-   ```
-   All cache and capacity disks must show `Status: Normal`.
+Note the numbers: total, used, free and both thresholds.
 
-4. **Review object policy compliance** — vCenter → Cluster → Monitor → vSAN → Virtual Objects:
-   - Objects showing "Non-compliant" or "Degraded" are consuming slack space for rebuilds
-
-5. **Check for snapshots older than 72 hours**:
-   ```powershell
-   Connect-VIServer -Server vcenter.example.local
-   Get-VM | Get-Snapshot | Where-Object { $_.Created -lt (Get-Date).AddDays(-3) } |
-     Select VM, Name, Created, @{N="SizeGB";E={[math]::Round($_.SizeGB,1)}} |
-     Sort-Object SizeGB -Descending
-   ```
-   Old snapshots are a common cause of unexpected capacity growth.
-
-6. **Check for orphaned VMs** — vCenter → Storage → select vSAN datastore → Files tab → look for `.vmdk` files with no associated VM.
-
-7. **Calculate growth rate** — compare this week's usage with last week (from Aria Operations or vCenter capacity history):
-   ```text
-   Growth rate example:
-     Week 1: 12.4 TB used / 20 TB usable = 62%
-     Week 2: 12.9 TB used / 20 TB usable = 64.5%
-     Weekly growth: 0.5 TB/week → time-to-80%: (20×0.8 - 12.9) / 0.5 = ~9 weeks
-   ```
-
-8. **Record findings** and raise a procurement request if time-to-80% is less than 90 days.
-
----
-
-## Expansion Options
-
-### Option A — Add capacity disks to existing disk groups
-
-Prerequisites: available NVMe/SSD slots in existing hosts; same disk model recommended.
+## Step 2: Check the health
 
 ```bash
-# After physically installing the disk, claim it in vSAN
-esxcli vsan storage add -s <device-id> -d <cache-device-id>
-# or use vCenter: Cluster → Configure → vSAN → Disk Management → claim unclaimed disks
+esxcli vsan debug object health summary get
+esxcli vsan debug resync summary get
 ```
 
-### Option B — Add a new host to the cluster
+Objects that aren't healthy need space to rebuild. Fix them before you plan: [vSAN Degraded Objects](vsan-degraded-objects.md).
 
-1. Follow the [ESXi Host Maintenance Mode Runbook](../esxi-host-maintenance/) for any pre-work on the new host.
-2. Add host to cluster in vCenter: Cluster → Add Host.
-3. vSAN auto-discovers the new host's disks; claim them via Disk Management.
-4. Policy rebalance runs automatically; monitor object rebuild in vSAN Health.
+## Step 3: What uses the space?
 
----
+- **Usage breakdown** on the same page: VMs, snapshots, file shares, overhead
+- **Old snapshots:** [Snapshot Cleanup](snapshot-cleanup.md)
+- **Storage policies:** two copies need twice the space. RAID-5/6 needs less
+- **VMs that nobody needs:** [VM Lifecycle](vm-lifecycle.md)
 
-## Capacity Alarms
+!!! danger "Don't delete files that look unused"
+    A disk without a VM can belong to a backup, a replica, a container volume or a template. Check with the owners and with support first. Deleted vSAN objects can't be brought back.
 
-Default vSAN capacity alarms (set in vCenter):
-- `vSAN datastore disk usage` — triggers at 70% and 80%
+## Step 4: Forecast
 
-Custom alarm via PowerCLI:
-```powershell
-# Create a custom alarm on the cluster for vSAN capacity > 75%
-$alarmMgr = Get-View AlarmManager
-$spec = New-Object VMware.Vim.AlarmSpec
-$spec.Name = "vSAN Capacity > 75%"
-$spec.Description = "Capacity review runbook trigger"
-$spec.Enabled = $true
-# ... (configure expression, action, and register alarm on cluster object)
+Open **Capacity History**, and compare today with a month ago.
+
+```text
+Example, with invented numbers
+Used today              12.9 TB
+Used a month ago        10.9 TB   -> grows 2.0 TB per month
+Host rebuild threshold  16.0 TB
+Time left               (16.0 - 12.9) / 2.0 = about 1.5 months
 ```
 
----
+Compare the time left with how long it takes to **order, deliver and install** hardware.
 
-## Troubleshooting
+## Step 5: Add capacity
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Capacity shows 100% but VMs are healthy | Resync consuming slack | Check Objects view — degraded objects cause resync; wait for resync to complete; do not add load |
-| Dedup/compression ratio < 1.1× | Workload not compressible (databases, encrypted disks) | This is expected for some workloads; do not rely on efficiency for capacity planning |
-| Capacity drops sharply after snapshot deletion | Snapshots were large | Normal; delta disks are freed on deletion; verify with `esxcli storage vmfs extent list` |
-| New disks not claimed after adding to host | Disks not visible to vSAN | Check disk health in BIOS; verify disk is not in a foreign state: `esxcli vsan storage list` |
+| Option | How |
+|---|---|
+| Add disks | Same type in every host. Then **Configure → vSAN → Disk Management**, select the disk group, **Add Disks** |
+| Add a host | Same hardware and version. Add it to the cluster, then claim its disks |
 
----
+Check every part in the [Broadcom Compatibility Guide](https://compatibilityguide.broadcom.com/). On VxRail, use the VxRail procedure. This is a change, so plan a window.
+
+## Alarms
+
+vSAN has default alarms. You can't change or delete them, but you can add your own under **Configure → Alarm Definitions**. Set yours **below** the host rebuild threshold.
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] Numbers and date are written down
+- [ ] Used space is below the host rebuild threshold
+- [ ] The time left is longer than your delivery time, or an order is raised
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Scenario: vSAN capacity alarm](../../topics/scenarios/vsan-capacity-alarm.md)
+- [vSAN procedures](../../products/vsan/operations/procedures.md)
+- [Runbooks](index.md)

@@ -1,100 +1,100 @@
 ---
 tags:
   - operations
-description: "Virtualization Evidence Collection reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections."
+description: "What to collect before a support case or incident review, and how to export vCenter and ESXi logs."
 ---
-# Virtualization Evidence Collection
+# Evidence Collection Runbook
 
 <div class="kb-summary">
-Virtualization Evidence Collection reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.
+Collect the facts and the logs before they're overwritten, for a support case or an incident review.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: right
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+t: "Facts\ntime, scope, error"
+s: "Screenshots\nalarms, tasks, events"
+l: "Logs\nvCenter, hosts"
+c: "Check for\npasswords"
+u: "Upload to\nthe case"
 
-A -> B: Pre-Checks
-B --> A: OK
-A -> B: Steps
-B --> A: OK
-A -> B: Validation
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-A -> B: Verify
-B --> A: OK
-
-@enduml
+t -> s -> l -> c -> u
 ```
+
+!!! danger "Check for passwords before you share anything"
+    Logs, screenshots and support bundles can contain passwords, keys and customer data. Follow [these rules](../../reference/quick-reference/escalation-checklist.md) first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Service comes first,** but collect what you can **before a reboot**. A reboot can delete the cause
+- **Access:** *Global → Diagnostics* in vCenter, or `root`
+- **Space:** log bundles are large
 
----
+## Step 1: Write down the facts
 
-## Overview
+- When did it start and end? Include the **time zone**
+- What's affected: VMs, hosts, cluster, datastore, network?
+- What's the exact error text?
+- What changed in the last days?
+- What have you already tried, and when?
 
-Use this before vendor escalation, RCA work, or major incident review.
+## Step 2: Screenshots
 
-## Pre-Checks
+- [ ] Triggered alarms
+- [ ] **Monitor → Tasks** and **Monitor → Events** for the affected object
+- [ ] Performance charts for the time of the problem
+- [ ] The host's console, if it shows a purple screen
 
-- Confirm issue scope.
-- Confirm affected objects.
-- Confirm timestamps.
-- Confirm recent changes.
-- Confirm ticket or case number if available.
+Vendors can't search in a picture, so copy the error text too.
 
-## Steps
+## Step 3: Logs
 
-1. Capture screenshots of alarms.
-2. Export recent tasks and events.
-3. Capture affected object names.
-4. Capture timestamps and timezone.
-5. Collect support bundles if needed.
-6. Record commands already run.
-7. Record impact and current status.
+### vCenter
 
-## Validation
+**In the vSphere Client:** right-click vCenter, then **Export System Logs**. Select the affected hosts, and include the vCenter and client logs.
 
-- Evidence is complete enough for handoff.
-- Timeline is clear.
-- Affected systems are listed.
-- Next owner has what they need.
+**If the client doesn't open:** log in to `https://<vcenter-fqdn>:5480`, then **Actions → Create Support Bundle**.
 
-## Rollback
+**If that doesn't work either,** use SSH as `root`, then `shell`:
 
-- Stop the change if impact increases.
-- Return settings to the last known good state where possible.
-- Reconnect affected systems if disconnected.
-- Escalate with logs, timestamps, screenshots, and task IDs.
+```bash
+df -h /storage/log /storage/core
+vc-support -l
+```
 
-## Notes
+The file is in `/storage/log`. If that disk is nearly full, write to another one: `vc-support -w /storage/core`. A full log disk stops vCenter ([KB 418919](https://knowledge.broadcom.com/external/article/418919)).
 
-Keep this page updated with local commands, screenshots, system names, and known environment quirks.
+All three ways: [KB 330178](https://knowledge.broadcom.com/external/article/330178).
 
----
+### ESXi host without vCenter
+
+```bash
+vm-support -w /vmfs/volumes/<datastore>
+```
+
+Core dumps can contain data from memory. Tell support and your security team if you include them.
+
+### Hardware
+
+Export the hardware log from the server's remote console (iDRAC, iLO).
+
+## Step 4: Hand it over
+
+1. Name the files with the ticket number, the host and the date.
+2. Check them for passwords.
+3. Upload them with the vendor's official upload, to the right case.
+4. Delete large bundles from vCenter afterwards. Old ones fill the log disk.
 
 ## Verify
 
-- Log bundle is collected and stored in the designated evidence folder with the incident number
-- Screenshots include timestamps and are named with the incident ID
-- vCenter log bundle export completed without errors
-- All evidence referenced in the incident ticket is accessible to the team
+- [ ] Somebody who wasn't there can understand the notes
+- [ ] Times in the notes and logs match, or the difference is written down
+- [ ] The files open, and support confirms that they arrived
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Escalation checklist](../../reference/quick-reference/escalation-checklist.md)
+- [Incident Response](incident-response.md)
+- [RCA Template](rca-template.md)

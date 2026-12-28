@@ -1,104 +1,101 @@
 ---
 tags:
   - operations
-description: "VM Lifecycle Runbook reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections."
+description: "How to request, build, review and retire virtual machines without leaving forgotten ones behind."
 ---
 # VM Lifecycle Runbook
 
 <div class="kb-summary">
-VM Lifecycle Runbook reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.
+From the request to the removal of a VM. Every VM needs an owner and an end date or a review date.
 
 *Applies to: vSphere 7.x / 8.x*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: right
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+q: "Request\nowner, purpose, size"
+b: "Build\nfrom a template"
+u: "Use\npatch, back up, monitor"
+r: "Review\nstill needed?" {shape: diamond}
+o: "Switch off,\nthen wait"
+d: "Delete"
 
-A -> B: Pre-Checks
-B --> A: OK
-A -> B: Steps
-B --> A: OK
-A -> B: Validation
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-A -> B: Verify
-B --> A: OK
-
-@enduml
+q -> b -> u -> r
+r -> u: yes
+r -> o: no
+o -> d
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Naming rule** and **tags** are agreed: owner, application, environment, end date
+- **Templates** are patched
+- **Access:** permission to create VMs in the right folder, network and datastore
 
----
+## Step 1: Request
 
-## Overview
+No build without these answers:
 
-Use this for VM build, change, ownership, review, retirement, and cleanup.
+- [ ] Owner, and a deputy
+- [ ] What it's for, and when it ends or gets reviewed
+- [ ] CPU, memory and disk. **Start small,** growing is easy
+- [ ] Network, firewall and security level
+- [ ] Backup: how often, and how long to keep
+- [ ] Who patches the operating system?
 
-## Pre-Checks
+## Step 2: Build
 
-- Confirm VM owner.
-- Confirm business purpose.
-- Confirm sizing.
-- Confirm backup policy.
-- Confirm monitoring.
-- Confirm network and security requirements.
-- Confirm naming standard.
+1. Deploy from the template: [Scenario: provision a new workload](../../topics/scenarios/provision-new-workload.md).
+2. Set the name, tags, folder and storage policy.
+3. Install or update VMware Tools.
+4. Add backup and monitoring. **Do this now, not later.**
 
-## Steps
+**Verify:** the VM starts, Tools are running, the network and DNS work, the first backup is complete, and the owner can log in.
 
-1. Validate request details.
-2. Build or update VM.
-3. Apply naming and tagging standards.
-4. Confirm backup and monitoring.
-5. Validate access and connectivity.
-6. Record owner and lifecycle notes.
-7. Review unused VMs regularly.
-8. Decommission cleanly when approved.
+## Step 3: Review
 
-## Validation
+Every three to six months, or as your rules say:
 
-- VM has owner.
-- VM follows naming standard.
-- Backup is assigned.
-- Monitoring is active.
-- Tags or inventory notes are current.
+- [ ] Does the owner still work here, and still need it?
+- [ ] Is the size right?
+- [ ] Is the operating system still supported?
+- [ ] Is there a current backup, and no old snapshot?
 
-## Rollback
+This lists VMs that are off:
 
-- Stop the change if impact increases.
-- Return settings to the last known good state where possible.
-- Reconnect affected systems if disconnected.
-- Escalate with logs, timestamps, screenshots, and task IDs.
+```powershell
+Get-VM | Where-Object PowerState -eq 'PoweredOff' |
+  Select-Object Name, Folder, UsedSpaceGB, Notes | Sort-Object UsedSpaceGB -Descending
+```
 
-## Notes
+A VM that's off isn't always unused. It can be a replica, a template or a yearly job. **Ask.**
 
-Keep this page updated with local commands, screenshots, system names, and known environment quirks.
+## Step 4: Retire
 
----
+1. Get **written approval** from the owner.
+2. Make a last backup, and **test a restore**. Agree how long to keep it.
+3. Shut the VM down, and disconnect its network card.
+4. **Wait** for an agreed time, for example 30 days. Somebody may notice.
+5. Remove it from backup jobs, monitoring, DNS, Active Directory, firewall and load balancer.
+6. Delete it.
 
-## Verify
+| Command | What happens |
+|---|---|
+| **Remove from Inventory** | The files stay on the datastore. You can register the VM again |
+| **Delete from Disk** | The files are **gone for good** |
 
-- New VM: powered on, OS boots, guest OS tools show running, IP is assigned
-- Decommissioned VM: removed from inventory and no orphaned VMDK files remain on datastores
-- Migrated VM: running on target host/datastore with no configuration changes
-- Template updated: version suffix updated, old template snapshot removed
+!!! danger "Before you select Delete from Disk"
+    Check the name with a second person. Make sure that no other VM uses its disks, and that the backup can be restored. Raw disks (RDM) on the array need their own clean-up.
+
+## Verify after removal
+
+- [ ] The VM isn't in vCenter, and its folder on the datastore is gone
+- [ ] Its address, DNS name and licences are free again
+- [ ] The inventory is updated, and the ticket has the approval
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Backup coverage](../../reference/inventory/backup-coverage.md)
+- [Snapshot Cleanup](snapshot-cleanup.md)
+- [Runbooks](index.md)

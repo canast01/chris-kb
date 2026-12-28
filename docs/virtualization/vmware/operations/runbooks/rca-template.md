@@ -1,97 +1,98 @@
 ---
-title: RCA Template
 tags:
   - operations
-description: "RCA Template reference covering Summary, Impact, Timeline, Root Cause, Resolution and 2 more sections."
+description: "Template for a root cause analysis after a virtualization incident, with an example of each part."
 ---
-
 # RCA Template
 
 <div class="kb-summary">
-RCA Template reference covering Summary, Impact, Timeline, Root Cause, Resolution and 2 more sections.
+Copy this after an incident. It answers: what happened, why, and how do we stop it from happening again?
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: Any virtualization incident*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: right
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+w: "What happened?\ntimeline"
+y: "Why?\nask again and again"
+r: "Root cause"
+f: "Actions\nowner and date"
+c: "Check that\nthey worked"
 
-A -> B: Summary
-B --> A: OK
-A -> B: Impact
-B --> A: OK
-A -> B: Timeline
-B --> A: OK
-A -> B: Root Cause
-B --> A: OK
-A -> B: Resolution
-B --> A: OK
-A -> B: Prevention
-B --> A: OK
-
-@enduml
+w -> y -> r -> f -> c
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **The service is stable.** Review afterwards, not during the incident
+- **Collect the facts first:** [Evidence Collection](evidence-collection.md)
+- **Look for causes, not for somebody to blame.** "Someone made a mistake" isn't a root cause. Why was the mistake possible?
+- **No passwords or customer data** in the document
 
----
+## The template
 
-## Summary
+```text
+ROOT CAUSE ANALYSIS
 
-Brief description of what happened.
+Title:            <one line>
+Ticket / case:    <numbers>
+Author, date:     <name, date>
+Status:           Draft | Reviewed | Closed
 
-## Impact
+SUMMARY (3 sentences: what broke, for whom, why)
 
-Systems, users, applications, or services affected.
+IMPACT
+  Start - end:         <date, time, time zone>
+  Affected:            <users, services, VMs, hosts>
+  Data lost:           yes / no, <what>
 
-## Timeline
+TIMELINE
+  HH:MM  First sign of the problem
+  HH:MM  Somebody noticed (how?)
+  HH:MM  Work started
+  HH:MM  Cause found
+  HH:MM  Fix applied
+  HH:MM  Users confirmed that it works
 
-| Time | Event |
+ROOT CAUSE
+  What failed:         <component>
+  Why it failed:       <reason, with evidence>
+  Why it hurt so much: <missing redundancy, alarm, test...>
+  Proven or likely?    <say it honestly>
+
+WHAT WENT WELL / WHAT WENT BADLY
+
+FIX
+  Short-term:          <what brought the service back>
+  Long-term:           <what removes the cause>
+
+ACTIONS
+  <action>  |  owner  |  due date  |  status
+
+EVIDENCE
+  <links to logs, screenshots, events, support case>
+```
+
+## Example: ask "why" until it helps
+
+| Question | Answer |
 |---|---|
-| HH:MM | Issue detected |
-| HH:MM | Investigation started |
-| HH:MM | Cause identified |
-| HH:MM | Fix applied |
-| HH:MM | Service restored |
-
-## Root Cause
-
-Explain the actual cause of the issue.
-
-## Resolution
-
-Explain what was done to fix it.
-
-## Prevention
-
-List steps to reduce the chance of the issue happening again.
-
-## Evidence
-
-Attach logs, screenshots, events, support case numbers, and validation results.
-
----
+| Why did the VMs stop? | The datastore was full |
+| Why was it full? | A snapshot had grown for three weeks |
+| Why was it still there? | Nobody removed it after a change |
+| Why did nobody notice? | There's no snapshot report and no alarm |
+| **Actions** | Weekly [snapshot list](snapshot-cleanup.md), alarm on free space, "remove snapshot" in the change template |
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] Every statement about the cause has evidence, or is marked as *likely*
+- [ ] Every action has **one** owner and a date
+- [ ] The people involved have read it
+- [ ] Someone checks later that the actions are done, and that they work
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Incident Response](incident-response.md)
+- [Evidence Collection](evidence-collection.md)
+- [Runbooks](index.md)

@@ -7,136 +7,111 @@ description: "How to take, revert and remove VM snapshots. Snapshots are not bac
 # VM Snapshot Runbook
 
 <div class="kb-summary">
-How to take, revert and remove VM snapshots. Snapshots are not backups.
+Take a snapshot before a change, and remove it when the change works. Snapshots are not backups.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-| Field | Value |
-|---|---|
-| Risk | Low (taking) / Medium (removing) |
-| Approval | No formal change required to take; revert requires change ticket |
-| Estimated time | 2–5 minutes to create; 10–30 minutes to remove (consolidation) |
-| Impact | None during creation (brief I/O stun < 1s); performance degraded while snapshot exists |
+!!! warning "Keep snapshots short"
+    Broadcom's advice is **no longer than 72 hours**, and at most **2 to 3** in a chain ([KB 318825](https://knowledge.broadcom.com/external/article/318825)). A snapshot grows until you remove it, slows the VM down, and can fill the datastore.
 
-!!! warning
-    Snapshots are **not backups**. Delta disks grow continuously and degrade performance. Remove within **24–72 hours** — never leave snapshots over a weekend.
+```d2
+direction: down
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+a: "Snapshot already there?" {shape: diamond}
+s: "Stop. Ask who owns it"
+b: "Enough free space?" {shape: diamond}
+f: "Stop. Free space first"
+t: "Take the snapshot"
+c: "Do the change"
+o: "Does the app work?" {shape: diamond}
+r: "Remove the snapshot"
+v: "Go back to the snapshot.\nNeeds approval"
+k: "Check: needs\nconsolidation?"
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
-
-A -> B: Process Flow
-B --> A: OK
-A -> B: Step 2  Create Snapshot
-B --> A: OK
-A -> B: Step 3  Revert to Snapshot (if change fails)
-B --> A: OK
-A -> B: Step 4  Remove Snapshot (after successful change)
-B --> A: OK
-A -> B: Common Issues
-B --> A: OK
-A -> B: Checklist
-B --> A: OK
-
-@enduml
+a -> s: yes
+a -> b: no
+b -> f: no
+b -> t: yes
+t -> c -> o
+o -> r: yes
+o -> v: no
+v -> r
+r -> k
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **A real backup** exists, from today if possible
+- **Access:** the snapshot permissions on this VM
+- **The app owner agrees.** For databases and domain controllers, ask how they want to roll back
+- **Not supported:** physical-mode raw disks (RDM), shared-bus disks, passthrough PCI devices, and iSCSI disks connected inside the guest
 
----
+## Step 1: Check first
 
-## Process Flow
-
-## Step 2 — Create Snapshot
-
-**PowerCLI — crash-consistent:**
 ```powershell
-New-Snapshot -VM <vmname> `
-    -Name "pre-change-$(Get-Date -Format yyyyMMdd-HHmm)" `
-    -Description "Before <change description>"
+$vm = Get-VM -Name '<vm-name>' -ErrorAction Stop
+Get-Snapshot -VM $vm | Select-Object Name, Created, SizeGB, Description
+Get-Datastore -RelatedObject $vm | Select-Object Name, CapacityGB, FreeSpaceGB
+$vm.ExtensionData.Runtime.ConsolidationNeeded
 ```
 
-**PowerCLI — app-consistent (quiesced, requires VMware Tools):**
+Go on only if there's no snapshot, the last line is `False`, and there's plenty of free space. A snapshot can grow as large as the disks themselves.
+
+## Step 2: Take the snapshot
+
+1. Select the VM, open the **Snapshots** tab, and select **Take Snapshot**.
+2. Use a clear name, such as `CHG12345 before patch`. Write the owner and the removal date in the description.
+3. Choose one:
+
+| Choice | When you go back |
+|---|---|
+| Neither box | The VM is **off**. Its disks are as after a power cut |
+| **Quiesce guest file system** | The VM is **off**. Its files are in a clean state. Needs VMware Tools |
+| **Include memory** | The VM is **running**, as it was. Takes longer, and the VM may pause for a moment |
+
+You can't use both boxes together. With PowerCLI:
+
 ```powershell
-New-Snapshot -VM <vmname> `
-    -Name "pre-change-$(Get-Date -Format yyyyMMdd-HHmm)" `
-    -Quiesce -Memory:$false
+New-Snapshot -VM $vm -Name 'CHG12345 before patch' -Description 'Owner: <name>. Remove by <date>' -Quiesce
 ```
 
-**ESXi CLI:**
-```bash
-# Args: VMID, name, description, memory (0=no), quiesce (0=no)
-vim-cmd vmsvc/snapshot.create <VMID> "pre-change" "Before change" 0 0
-```
-
-## Step 3 — Revert to Snapshot (if change fails)
+## Step 3: The change failed: go back
 
 !!! danger "Going back to a snapshot loses newer changes"
-    It discards the VM's changes since then, so the command was removed. Protect the current data first, check the exact VM and snapshot with a second person, and get the app owner's approval. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.
+    Everything written since the snapshot is gone. Save the current data first, check the VM and the snapshot with a second person, and get the app owner's approval.
 
-After an approved rollback, have the app and data owners check the VM.
+On the **Snapshots** tab, select the right snapshot, then **Revert**. Start the VM if it's off, and let the owner test it. **The snapshot is still there.** Remove it too.
 
-## Step 4 — Remove Snapshot (after successful change)
+## Step 4: The change worked: remove it
 
-!!! danger "Command removed: it deleted every snapshot on the VM"
-    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+!!! danger "Remove one snapshot at a time"
+    Don't delete in bulk. Make sure that no backup job uses the snapshot, and check free space: removing also needs space. If the datastore is nearly full, get help first.
 
-After an approved removal, check whether the disks need consolidation:
+Select the snapshot, then **Delete**. This keeps the current state of the VM. You can't undo it. The PowerCLI steps are in [remove one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot).
 
-```powershell
-# Confirm no consolidation needed
-(Get-VM <vmname>).Extensiondata.Runtime.ConsolidationNeeded
-# Must return: False
-```
-
-**If consolidation is needed:**
-```powershell
-(Get-VM <vmname>).Extensiondata.ConsolidateVMDisks_Task()
-# Monitor in vSphere Client → Tasks
-```
-
-## Common Issues
-
-| Issue | Check | Action |
-|---|---|---|
-| Snapshot creation fails | Datastore space | Free space; relocate VM or use different datastore |
-| Quiesce fails | VMware Tools not running | Use crash-consistent snapshot; fix Tools after |
-| Old snapshot found | Previous cleanup missed | Don't delete it just because it's old. Check with the app and backup teams, then follow Step 4 |
-| ConsolidationNeeded = True after removal | Consolidation didn't run | Trigger manually via PowerCLI or vSphere Client |
-| VM performance degraded | Snapshot chain too deep or too old | Remove snapshot immediately; consolidate |
-
-## Checklist
-
-- [ ] No existing snapshots on VM
-- [ ] Datastore ≥ 20% free
-- [ ] Snapshot created and ID/name recorded
-- [ ] Change performed
-- [ ] Application validated (or revert taken)
-- [ ] Snapshot removed within change window
-- [ ] `ConsolidationNeeded` confirmed False
-
----
+Large snapshots take a long time and slow the VM down. **Don't cancel or reboot.** Watch the task.
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] The **Snapshots** tab is empty
+- [ ] `ConsolidationNeeded` is `False`
+- [ ] The app owner says that the VM is fine
+
+## Problems
+
+| Problem | Do this |
+|---|---|
+| Can't take a snapshot | Check free space, and the unsupported disks above |
+| Quiesce fails | Check VMware Tools. Ask the app owner before you go on without it |
+| *Consolidation is required* | Check space and backup jobs, then select **Consolidate** on the same tab |
+| VM is slow with a snapshot | Plan the removal with the owner. Removing also adds load, so choose a quiet time |
+| Old snapshots | [Snapshot Cleanup](snapshot-cleanup.md) |
+
+Source: "Using Snapshots To Manage Virtual Machines" in the [vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf).
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Snapshot Cleanup](snapshot-cleanup.md)
+- [Snapshot quick reference](../../reference/quick-reference/snapshot-quick-reference.md)
+- [Scenario: consolidation required](../../topics/scenarios/vm-snapshot-consolidation-required.md)

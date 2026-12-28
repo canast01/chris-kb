@@ -1,88 +1,93 @@
 ---
 tags:
   - operations
-description: "vSAN Degraded Object Runbook reference covering Confirm vSAN Health State, Identify Affected Objects, Check Failed Disks, Check Host Availability, Check..."
+description: "How to find old VM snapshots, check who needs them, and remove them one at a time."
 ---
-# vSAN Degraded Object Runbook
+# VM Snapshot Cleanup Runbook
 
 <div class="kb-summary">
-vSAN Degraded Object Runbook reference covering Confirm vSAN Health State, Identify Affected Objects, Check Failed Disks, Check Host Availability, Check Resync Status and 5 more sections.
+Find old snapshots, ask who needs them, and remove them one at a time.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-Active resync is expected after a host returns from maintenance — wait for it to complete before taking further action.
+```d2
+direction: right
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+l: "List old\nsnapshots"
+o: "Ask the owner and\nthe backup team"
+n: "Still needed?" {shape: diamond}
+k: "Keep it, with\nan end date"
+s: "Check space\nand load"
+r: "Remove one"
+c: "Check the VM"
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
-
-A -> B: Check Capacity
-B --> A: OK
-A -> B: Review Storage Policy
-B --> A: OK
-A -> B: Avoid Unsafe Actions
-B --> A: OK
-A -> B: Engage VMware Support
-B --> A: OK
-A -> B: Validate Object Compliance After Recovery
-B --> A: OK
-A -> B: Verify
-B --> A: OK
-
-@enduml
+l -> o -> n
+n -> k: yes
+n -> s: no
+s -> r -> c
+c -> s: next
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access for the list, and *Remove Snapshot* permission to delete
+- **Backup software** creates snapshots too. Find out which names it uses, and when it runs
+- **Timing:** a quiet time, with an approved change. Removing adds storage load
 
----
+## Step 1: List them
 
-## Check Capacity
+This only reads. Three days matches Broadcom's 72-hour advice ([KB 318825](https://knowledge.broadcom.com/external/article/318825)).
 
-- Confirm vSAN usable capacity is within safe limits
-- If capacity is the cause of non-compliance, expansion may be needed
+```powershell
+Get-VM | Get-Snapshot | Where-Object Created -lt (Get-Date).AddDays(-3) |
+  Select-Object VM, Name, Created, @{N='SizeGB';E={[math]::Round($_.SizeGB,1)}}, Description |
+  Sort-Object Created | Export-Csv .\old-snapshots.csv -NoTypeInformation
+```
 
-## Review Storage Policy
+Also find VMs with leftover snapshot files, which the list above can miss:
 
-- Confirm the storage policy assigned to affected objects is achievable with current cluster state
-- If FTT=1 and only one host or disk is available, the policy cannot be met
+```powershell
+Get-VM | Where-Object { $_.ExtensionData.Runtime.ConsolidationNeeded } | Select-Object Name, VMHost
+```
 
-## Avoid Unsafe Actions
+## Step 2: Ask before you delete
 
-- Do not take additional hosts into maintenance mode while objects are degraded
-- Do not delete VMs or disks without VMware support guidance
+**Old doesn't mean unused.** For each snapshot:
 
-## Engage VMware Support
+- [ ] The app owner doesn't need to go back
+- [ ] No backup, replication or migration job is using it
+- [ ] The datastore has enough free space. Removing needs some too
 
-- Collect a vSAN support bundle if objects remain degraded after the expected recovery period
-- Open a VMware support case and provide the bundle, timeline, and Skyline Health screenshots
+!!! danger "Get help first if"
+    - the datastore is nearly full
+    - the chain has many snapshots, or the snapshot is very large
+    - the snapshot belongs to backup or replication software. Clean it up in **that** product
 
-## Validate Object Compliance After Recovery
+## Step 3: Remove one at a time
 
-- Return to Virtual Objects view and confirm all objects are Healthy
-- Run Skyline Health and confirm no remaining failures
+Use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). Start with a small one. Wait until the task is finished before the next, and don't cancel it.
 
----
+## Step 4: Consolidate, if vSphere asks
+
+Open the VM's **Snapshots** tab. If you see *Consolidation is required*, check space and backup jobs, then select **Consolidate**.
+
+## Stop it from coming back
+
+- Every snapshot gets an owner and a removal date in its description
+- Run the list each week, and send it to the owners
+- vSphere 8 can delete on a schedule: VM → **Configure → Scheduled Tasks → New Scheduled Task → Delete Snapshots**
+- Add an alarm for snapshot size
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The list is empty, or every entry has an owner and an end date
+- [ ] No VM needs consolidation
+- [ ] Free space went up
+- [ ] The next backup of these VMs works
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [VM Snapshot Runbook](vm-snapshot.md)
+- [Scenario: datastore full](../../topics/scenarios/datastore-full-capacity-alarm.md)
+- [Runbooks](index.md)

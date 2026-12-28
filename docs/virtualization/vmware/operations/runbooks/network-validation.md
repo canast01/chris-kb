@@ -1,101 +1,106 @@
 ---
 tags:
   - operations
-description: "Virtualization Network Validation reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections."
+description: "How to check the vSphere network after a change: links, VLANs, VMkernel ports, MTU and VM traffic."
 ---
-# Virtualization Network Validation
+# Network Validation Runbook
 
 <div class="kb-summary">
-Virtualization Network Validation reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.
+Check the network after VLAN, switch, host or NSX changes, from the cable up to the VM.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+Start at the bottom. If a lower layer is broken, tests higher up only confuse you.
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+```d2
+direction: up
 
-A -> B: Pre-Checks
-B --> A: OK
-A -> B: Steps
-B --> A: OK
-A -> B: Validation
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-A -> B: Verify
-B --> A: OK
+l: "1. Cable and link\nesxcli network nic list"
+v: "2. VLAN and\nport group"
+k: "3. VMkernel ports\nvmkping"
+m: "4. VM traffic\nping, then the app"
+n: "5. NSX, if you use it"
 
-@enduml
+l -> v -> k -> m -> n
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Know what changed,** and which VLANs, hosts and VMs it touches
+- **Choose test VMs:** one that is affected and one that isn't
+- **Access:** vCenter, SSH to the hosts, and someone from the network team
 
----
+## Step 1: Links
 
-## Overview
+```bash
+esxcli network nic list
+```
 
-Use this after network changes, VLAN changes, host work, NSX changes, or VM connectivity issues.
+Every used network card must be **Up**, with the expected speed. Then check **both** uplinks of each switch. One missing uplink doesn't stop traffic, so nobody notices it.
 
-## Pre-Checks
+## Step 2: VLAN and port group
 
-- Confirm affected VLANs or segments.
-- Confirm port groups or NSX segments.
-- Confirm uplink status.
-- Confirm recent switch or firewall changes.
-- Confirm affected VM scope.
+- [ ] The VM is on the right port group
+- [ ] The VLAN ID is the same in vSphere and on the switch
+- [ ] The VLAN is allowed on **every** uplink of **every** host
+- [ ] Distributed switch: if its health check is on, look at **Monitor → Health**
 
-## Steps
+**Typical sign of a missing VLAN on one host:** the VM works on host A and loses its network after a move to host B.
 
-1. Check VM network assignment.
-2. Check port group or segment configuration.
-3. Check host uplinks.
-4. Check VLAN or overlay configuration.
-5. Check gateway reachability.
-6. Check NSX edge and routing if used.
-7. Test from affected and unaffected VMs.
+## Step 3: VMkernel ports
 
-## Validation
+These carry management, vMotion, vSAN and storage. List them, then test from one host to another:
 
-- VM connectivity works.
-- Uplinks are healthy.
-- VLAN or segment config is correct.
-- Routing is working.
-- No new network alarms.
+```bash
+esxcli network ip interface ipv4 get
+vmkping -I <vmk> -c 3 <other-host-ip>
+```
 
-## Rollback
+If you use jumbo frames (MTU 9000), test the full size too. `-d` means *don't split the packet*:
 
-- Stop the change if impact increases.
-- Return settings to the last known good state where possible.
-- Reconnect affected systems if disconnected.
-- Escalate with logs, timestamps, screenshots, and task IDs.
+```bash
+vmkping -I <vmk> -d -s 8972 -c 3 <other-host-ip>
+```
 
-## Notes
+For MTU 1500, use `-s 1472`. It's always the MTU minus 28 ([KB 344313](https://knowledge.broadcom.com/external/article/344313)). **If the small ping works and the large one fails, the MTU is wrong somewhere on the way.**
 
-Keep this page updated with local commands, screenshots, system names, and known environment quirks.
+For the separate vMotion network stack, add `-S vmotion`.
 
----
+## Step 4: VM traffic
+
+From the affected VM **and** from the healthy VM, test in this order:
+
+1. its gateway
+2. a VM in the same VLAN, on **another** host
+3. a VM in another VLAN
+4. a name (DNS)
+5. the real application port
+
+The first test that fails shows where to look. Ping can be blocked by a firewall, so test the application too.
+
+## Step 5: NSX
+
+- [ ] Transport nodes and tunnels are up in NSX Manager
+- [ ] The segment is connected to the right gateway
+- [ ] The distributed firewall allows the traffic
+- [ ] Routing to the outside works on the edges
+
+See [NSX troubleshooting](../../products/nsx/troubleshooting/index.md).
+
+## If it's broken after a change
+
+**Undo the change first**, then look for the cause. Be careful with the management network: a mistake can cut the host off from vCenter. Have the remote console ready.
 
 ## Verify
 
-- All vSS/vDS port groups show expected uplink connectivity in vCenter
-- VMkernel adapters (management, vMotion, vSAN) ping their gateway successfully
-- VM network traffic is flowing — no packet loss from a test VM
-- vSAN storage traffic is healthy — no resync objects related to network issues
+- [ ] All links are up on all hosts
+- [ ] `vmkping` works for every VMkernel network, with the full MTU
+- [ ] Test VMs work on **each** host, not only on one
+- [ ] vSAN health and the cluster have no new alarms
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Decision tree: network](../../reference/quick-reference/decision-tree-network.md)
+- [Network inventory](../../reference/inventory/network-inventory.md)
+- [Runbooks](index.md)

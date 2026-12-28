@@ -4,146 +4,119 @@ tags:
   - operations
   - vmware
   - vsphere-8
-description: "How to put an ESXi host into maintenance mode, with the risk, approval and impact to plan for."
+description: "How to put an ESXi host into maintenance mode safely, including the vSAN options, and bring it back."
 ---
 # ESXi Host Maintenance Mode Runbook
 
 <div class="kb-summary">
+Take one host out of use for patches or repairs, without stopping VMs.
 
-| Field | Value |
-|---|---|
-| Risk | Medium — VMs migrated off host; cluster capacity temporarily reduced |
-| Approval | Change ticket required for production hosts |
-| Estimated time | 15–60 minutes (DRS drain depends on VM count) |
-| Impact | Host-local VMs migrate; no service interruption when DRS is enabled |
-
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+Maintenance mode **doesn't reboot** the host. It only moves work away and stops new VMs from starting there.
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+```d2
+direction: down
 
-A -> B: Run This Routine
-B --> A: OK
-A -> B: vLCM Remediation Path
-B --> A: OK
-A -> B: Troubleshooting
-B --> A: OK
-A -> B: Verify
-B --> A: OK
+a: "Cluster healthy?\nEnough free capacity?" {shape: diamond}
+s: "Stop. Fix it first"
+v: "vSAN: run the\nData Migration Pre-check"
+e: "Enter maintenance mode\n1 host only"
+w: "VMs move away"
+m: "Do the work"
+x: "Exit maintenance mode"
+r: "Wait until vSAN\nresync is finished"
+n: "Next host"
 
-@enduml
+a -> s: no
+a -> v: yes
+v -> e -> w -> m -> x -> r -> n
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Approval:** a change ticket and an approved window
+- **Access:** a vCenter account that can manage hosts, plus the server's remote console (iDRAC, iLO)
+- **One host at a time,** unless your design allows more
+- **Never start** while vSAN objects are resyncing or a host is already down
 
----
+## Step 1: Check the cluster
 
-!!! warning "Host enters maintenance mode — VMs evacuate and the host reboots"
-    Placing a host in maintenance mode triggers DRS to vMotion all VMs to other cluster members. Verify the cluster has sufficient CPU and memory headroom to absorb the workload before proceeding. If HA admission control is tight, maintenance mode will be blocked until you increase headroom or temporarily adjust the HA policy.
+- [ ] All hosts are **Connected**, with no red alarms
+- [ ] The other hosts have enough CPU and memory for these VMs
+- [ ] **Cluster → Configure → vSphere Availability**: HA can still handle a host failure with one host less
+- [ ] **Cluster → Configure → VM Overrides**: VMs listed here may not move by themselves
+- [ ] vMotion works. Move one VM by hand to test it
 
-## Run This Routine
+HA can stop the evacuation: DRS doesn't move VMs away if this would break the HA failover level. **Don't weaken HA to get past this.** Add capacity, or shut down VMs with their owners' approval.
 
-1. **Check cluster capacity** — confirm the remaining hosts can absorb the host's workload:
-   ```powershell
-   Connect-VIServer -Server vcenter.example.local
-   Get-Cluster "Production" | Get-VMHost | Select Name, CpuUsageMhz, MemoryUsageMB, ConnectionState
-   ```
-   Rule of thumb: cluster CPU and RAM usage must be below 70% before removing a host.
+## Step 2: vSAN only: choose what happens to the data
 
-2. **Check HA admission control** — in vCenter: Cluster → Configure → vSphere Availability → Admission Control. Confirm the policy will still be satisfied with N-1 hosts.
+First run **Cluster → Monitor → vSAN → Data Migration Pre-check** for this host. Also check that **Resyncing Objects** is empty.
 
-3. **Check vSAN health** (if vSAN cluster):
-   ```bash
-   esxcli vsan cluster get
-   esxcli vsan health cluster list
-   ```
-   All health checks must be green before entering maintenance mode.
+| Option | Use it for | Risk |
+|---|---|---|
+| **Ensure accessibility** (default) | Short work, such as a patch and reboot | Some data has fewer copies. **If another host or disk fails now, you can lose data** |
+| **Full data migration** | Long work, or removing the host | Slow, and needs free capacity and enough hosts |
+| **No data migration** | Rarely | VMs can become **inaccessible** |
 
-4. **Check for VMs with DRS override set to Manual or Disabled** — these will not auto-migrate:
-   ```powershell
-   Get-VM | Where-Object { $_.DrsAutomationLevel -ne "FullyAutomated" }
-   ```
-   Manually vMotion any VMs that DRS will not migrate.
+A cluster with three hosts can only use *Ensure accessibility* ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf)).
 
-5. **Enter maintenance mode** — via vCenter UI: right-click host → Enter Maintenance Mode → select "Move powered-on virtual machines to other hosts in the cluster" → OK.
+## Step 3: Enter maintenance mode
 
-   Or via PowerCLI:
-   ```powershell
-   Get-VMHost "esxi-01.example.local" | Set-VMHost -State Maintenance
-   ```
+1. Right-click the host, then **Maintenance Mode → Enter Maintenance Mode**.
+2. On vSAN, choose the option from step 2.
+3. If DRS isn't fully automated, open **Cluster → Monitor → DRS → Recommendations** and apply them.
+4. Wait. The host shows *Entering Maintenance Mode* until every running VM has moved or is off.
 
-6. **Monitor DRS migration** — vCenter Events tab or:
-   ```powershell
-   Get-VMHost "esxi-01.example.local" | Get-VM
-   ```
-   Wait until no VMs remain on the host. Duration depends on VM count and network bandwidth.
+With PowerCLI, always name the vSAN option ([Set-VMHost reference](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/set-vmhost)):
 
-7. **Confirm maintenance mode state**:
-   ```powershell
-   Get-VMHost "esxi-01.example.local" | Select Name, ConnectionState, PowerState
-   ```
-   Expected: `ConnectionState = Connected`, `PowerState = PoweredOn`, state = Maintenance.
-
-8. **Perform host work** — apply patch, replace hardware, update firmware, etc.
-
-9. **Exit maintenance mode** — via vCenter UI: right-click host → Exit Maintenance Mode.
-
-   Or via PowerCLI:
-   ```powershell
-   Get-VMHost "esxi-01.example.local" | Set-VMHost -State Connected
-   ```
-
-10. **Verify host rejoins cluster** — confirm host shows Connected and DRS re-balances VMs within a few minutes.
-
----
-
-## vLCM Remediation Path
-
-When using vLCM (Lifecycle Manager) to patch a host, the remediation workflow handles maintenance mode automatically:
-
-```text
-Cluster → Updates → Hosts → check host compliance
-  Non-compliant hosts → Remediate
-  vLCM enters maintenance mode → applies patch → exits maintenance mode
-  Each host remediated sequentially by default (parallel optional)
+```powershell
+$h = Get-VMHost -Name '<host-fqdn>' -ErrorAction Stop
+Set-VMHost -VMHost $h -State Maintenance -VsanDataMigrationMode EnsureAccessibility -WhatIf
+# Check the host name in the output. Then run it again without -WhatIf
 ```
 
-Monitor progress: Cluster → Monitor → Tasks.
+Without vSAN, leave `-VsanDataMigrationMode` out. The other values are `Full` and `NoDataMigration`.
 
----
+```powershell
+Get-VMHost -Name '<host-fqdn>' | Select-Object Name, ConnectionState
+Get-VMHost -Name '<host-fqdn>' | Get-VM | Where-Object PowerState -eq 'PoweredOn'
+```
 
-## Troubleshooting
+The state must be `Maintenance`, and the second command must show nothing.
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Host stuck entering maintenance | VM cannot be migrated (anti-affinity rule, no datastore space at destination) | Check DRS migration recommendations; override manually |
-| vSAN health goes degraded | Object rebuilding paused during maintenance | Use vSAN "No data migration" mode only for very brief hardware tasks with no risk; ensure full evacuation for longer work |
-| HA admission control prevents maintenance | Cluster would violate HA policy | Temporarily adjust admission control policy (record original values) or migrate some VMs to another cluster |
-| PowerCLI Set-VMHost hangs | DRS not completing evacuation | Verify no VM is stuck in vMotion; check DRS history for migration failures |
+## Step 4: Do the work
 
----
+For patches, let vSphere Lifecycle Manager do steps 3 to 5: **Cluster → Updates → Remediate**. Run its pre-check first.
+
+## Step 5: Bring the host back
+
+1. Right-click the host, then **Maintenance Mode → Exit Maintenance Mode**.
+2. On vSAN, wait until **Resyncing Objects** is empty and Skyline Health is good.
+3. Only then start with the next host.
+
+## If it's stuck
+
+| Problem | Do this |
+|---|---|
+| A VM doesn't move | Read the error in **Tasks**. Common causes: a connected ISO or USB device, a rule, local storage, a different CPU type |
+| DRS moves nothing | Check that DRS is on, the VM overrides, and HA capacity |
+| vSAN data move is slow or fails | Check the pre-check result and free space. Cancel with **Exit Maintenance Mode** if needed |
+
+More: [Host Evacuation](host-evacuation.md).
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] The host is **Connected**, with the right version and no new alarms
+- [ ] VMs run on it again
+- [ ] Storage paths and network links are up
+- [ ] vSAN has no resync and no unhealthy objects
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Host Evacuation](host-evacuation.md)
+- [Maintenance Window](maintenance-window.md)
+- [ESXi procedures](../../products/esxi/operations/procedures.md)
+- [Scenario: host maintenance and patching](../../topics/scenarios/host-maintenance-patching.md)

@@ -1,117 +1,89 @@
 ---
 tags:
   - operations
-description: "ESXi Host Failure Runbook reference covering Confirm Impact, Check Power State, Check Management Network, Check Hardware Management Interface, Review..."
+description: "How to move every VM off an ESXi host, and what to do with VMs that do not move."
 ---
-# ESXi Host Failure Runbook
+# Host Evacuation Runbook
 
 <div class="kb-summary">
-ESXi Host Failure Runbook reference covering Confirm Impact, Check Power State, Check Management Network, Check Hardware Management Interface, Review vCenter Alarms and 4 more sections.
+Move all VMs off one host, including the ones that DRS leaves behind.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+This page is about **moving the VMs**. For the whole maintenance job, see [ESXi Host Maintenance](esxi-host-maintenance.md). If the host has already failed, see [ESXi Host Failure](host-failure.md).
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+```d2
+direction: down
 
-A -> B: Confirm Impact
-B --> A: OK
-A -> B: Check Power State
-B --> A: OK
-A -> B: Check Management Network
-B --> A: OK
-A -> B: Check Hardware Management Interface
-B --> A: OK
-A -> B: Review vCenter Alarms
-B --> A: OK
-A -> B: Identify Affected VMs
-B --> A: OK
+h: "Host to empty"
+d: "DRS fully automated?" {shape: diamond}
+a: "Enter maintenance mode.\nDRS moves the VMs"
+r: "Apply the DRS\nrecommendations, or\nmigrate by hand"
+l: "VMs left?" {shape: diamond}
+f: "Find the reason\nfor each VM"
+o: "Host is empty"
 
-@enduml
+h -> d
+d -> a: yes
+d -> r: no
+a -> l
+r -> l
+l -> f: yes
+f -> l
+l -> o: no
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Capacity:** the other hosts must have room for these VMs
+- **Access:** a vCenter account that can migrate VMs and manage hosts
+- **vSAN:** choose the data option first: [table](esxi-host-maintenance.md#step-2-vsan-only-choose-what-happens-to-the-data)
+- **Tell the owners** of VMs that must be shut down
 
----
+## Step 1: List the VMs
 
-## Confirm Impact
+Save this list. You need it to check the result.
 
-- Identify the affected host
-- Check vCenter — is the host Disconnected, Not Responding, or in Error?
-- Identify which VMs were running on the host
-- Confirm HA status — have VMs been restarted on other hosts?
+```powershell
+Get-VMHost -Name '<host-fqdn>' | Get-VM |
+  Select-Object Name, PowerState, NumCpu, MemoryGB |
+  Sort-Object PowerState, Name | Export-Csv .\before-evacuation.csv -NoTypeInformation
+```
 
-## Check Power State
+## Step 2: Move them
 
-- Log into iDRAC and confirm power state
-- If powered off unexpectedly, check power supply health and power events in iDRAC
+- **DRS fully automated:** enter [maintenance mode](esxi-host-maintenance.md#step-3-enter-maintenance-mode). DRS moves the running VMs.
+- **DRS manual or partly automated:** apply the recommendations in **Cluster → Monitor → DRS → Recommendations**.
+- **No DRS:** right-click each VM, then **Migrate**.
 
-## Check Management Network
+To move VMs that are off too, select **Move powered-off and suspended virtual machines to other hosts in the cluster**.
 
-- Ping the host management IP
-- Check DNS forward and reverse lookup for the hostname
-- Confirm the management switch port is active
+## Step 3: VMs that stay
 
-## Check Hardware Management Interface
+| Reason | What to do |
+|---|---|
+| CD-ROM or USB device of the host is connected | Disconnect it |
+| VM is on local storage | Move the storage too, or shut the VM down |
+| *Must* rule ties it to this host | Ask the owner of the rule. Change it only with approval, then change it back |
+| Passthrough device (PCI) | Shut the VM down, with approval |
+| Not enough capacity, or HA would be broken | Free capacity. Don't switch off HA |
+| Network or datastore is missing on the other host | Fix the other host first |
 
-- Log into iDRAC and review hardware health
-- Check for disk, memory, NIC, or PSU failures
-- Review Lifecycle Controller logs for recent hardware events
-
-## Review vCenter Alarms
-
-- Confirm which alarms are active on the host
-- Check related cluster and datastore alarms
-
-## Identify Affected VMs
-
-- Confirm which VMs were running on the failed host
-- Verify HA has restarted critical VMs on other hosts
-- Check application owners for any workloads that did not restart
-
-## Logs to Collect
-
-- iDRAC hardware logs and screenshots
-- vCenter events from the time of the failure
-- ESXi host logs if accessible via SSH or support bundle
-- Aria Operations alerts at the time of failure
-
-## Engage Hardware Support
-
-- Open a Dell support case if hardware failure is confirmed
-- Provide iDRAC logs, hardware event screenshots, and host serial number
-
-## Validate Cluster Health After Recovery
-
-- Confirm all remaining hosts are Connected
-- Confirm HA and DRS are active
-- Confirm vSAN object health is green if vSAN is used
-- Confirm VMs are running on healthy hosts
-- Update the change or incident ticket with findings
-
----
+vCLS VMs belong to vSphere. Leave them alone, vCenter handles them.
 
 ## Verify
 
-- Target host shows 0 running VMs in vCenter inventory
-- All evacuated VMs are in Powered On state on remaining cluster hosts
-- vSAN health is green — no component degradation from the host removal
-- HA and DRS are enabled on the cluster
+- [ ] No running VM is on the host
+- [ ] Every VM in your list runs on another host
+- [ ] The VMs answer on the network
+- [ ] HA is on, with no capacity warning
+- [ ] vSAN: no inaccessible objects
+
+Source: "Place a Host in Maintenance Mode" in the [vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf).
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [ESXi Host Maintenance](esxi-host-maintenance.md)
+- [ESXi Host Failure](host-failure.md)
+- [Scenario: vMotion fails](../../topics/scenarios/vmotion-failing.md)

@@ -1,84 +1,81 @@
 ---
 tags:
   - operations
-description: "Incident Response Runbook reference covering Steps, Evidence to Capture."
+description: "First steps in a virtualization incident: scope, stabilise, find the cause, recover and report."
 ---
 # Incident Response Runbook
 
 <div class="kb-summary">
-Incident Response Runbook reference covering Steps, Evidence to Capture.
+Something is broken right now. Work from top to bottom, and write down the time of each step.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 7.x / 8.x. General good practice*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+```d2
+direction: right
 
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
+a: "1. Scope"
+b: "2. Tell people"
+c: "3. Look for\nthe shared part"
+d: "4. Fix or\nundo"
+e: "5. Check"
+f: "6. Review"
 
-A -> B: Steps
-B --> A: OK
-A -> B: Evidence to Capture
-B --> A: OK
-A -> B: Verify
-B --> A: OK
-
-@enduml
+a -> b -> c -> d -> e -> f
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **One person leads.** Another one writes the timeline
+- **Change one thing at a time,** and note it
+- **Security incident?** Unknown logins, encrypted files, deleted VMs or backups: **stop, call the security team, and don't reboot or delete anything**
 
----
+## Step 1: Scope (first minutes)
 
-## Steps
+- What exactly doesn't work, and since when?
+- One VM, one host, one datastore, one cluster, or everything?
+- Is it getting worse?
+- What changed today?
 
-1. Confirm the issue scope
-2. Identify impacted systems
-3. Check vCenter availability
-4. Check host and cluster health
-5. Review active alarms
-6. Check recent tasks and events
-7. Check datastore and vSAN health
-8. Check network health
-9. Check hardware alerts
-10. Review logs
-11. Escalate if needed
-12. Document findings
-13. Confirm recovery
-14. Communicate status
-15. Complete RCA if required
+## Step 2: Tell people
 
-## Evidence to Capture
+Open the ticket. Say what's affected, who works on it, and **when the next update comes**. Do this even if you don't know the cause.
 
-- Date and time of issue
-- Impacted VMs, hosts, clusters, or datastores
-- Screenshots of alarms
-- Recent vCenter events
-- Logs from vCenter or ESXi
-- Support bundles if needed
-- Timeline of actions taken
-- Validation after recovery
+## Step 3: Look for the shared part
 
----
+| Affected | Start here |
+|---|---|
+| Only the vSphere Client | [vCenter Outage](vcenter-outage.md). VMs are probably fine |
+| All VMs on one host | [ESXi Host Failure](host-failure.md) |
+| VMs on one datastore | [Storage Path Validation](storage-path-validation.md) |
+| VMs on vSAN | [vSAN Degraded Objects](vsan-degraded-objects.md) |
+| VMs in one VLAN, or after a move | [Network Validation](network-validation.md) |
+| One VM is slow | [Decision tree: slow VM](../../reference/quick-reference/decision-tree-vm-slow.md) |
+| Logins fail everywhere | Time, DNS, Active Directory, [certificates](certificate-rotation.md) |
 
-## Verify
+Look at **triggered alarms**, then at **Tasks and Events** from just before the start.
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+## Step 4: Fix it, or undo it
+
+- If a change caused it, **undo the change**.
+- Before a reboot, take screenshots and logs: [Evidence Collection](evidence-collection.md).
+- Don't delete snapshots, files or VMs under pressure.
+- No progress, or data at risk? **Open a support case early.** Use the [Escalation Checklist](../../reference/quick-reference/escalation-checklist.md).
+
+## Step 5: Verify
+
+- [ ] The **users** say that it works, not only the dashboard
+- [ ] All hosts are connected, and HA is on
+- [ ] No resync, no dead paths, no new alarms
+- [ ] Anything that you switched off for the fix is on again
+- [ ] The next backup works
+
+## Step 6: Afterwards
+
+Send the final message, close the ticket with the cause, and write the [review](rca-template.md) while everybody still remembers.
 
 ## See also
 
-- [VMware Backup Failure Runbook](backup-failure.md)
-- [VMware Certificate Renewal Runbook](certificate-renewal-planning.md)
-- [vCenter Certificate Rotation Runbook](certificate-rotation.md)
-- [Virtualization Runbooks](index.md)
+- [Emergency checks](../../reference/quick-reference/emergency-checks.md)
+- [Evidence Collection](evidence-collection.md)
+- [Runbooks](index.md)

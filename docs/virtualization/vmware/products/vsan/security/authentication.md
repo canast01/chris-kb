@@ -212,24 +212,9 @@ vSphere Client → vCenter → Permissions → Add → select identity source �
 
 vCenter's VMware Certificate Authority (VMCA) issues certificates to all ESXi hosts during cluster onboarding. These certificates authenticate host-to-host vSAN communications (CMMDS cluster membership protocol).
 
-Verify certificate status:
+Check a host's certificate in the vSphere Client: select the host, then **Configure → System → Certificate**. You see the issuer and the end date.
 
-```bash
-# Check host certificate
-esxcli system certificate info list
-
-# Check VMCA certificate chain
-/usr/lib/vmware/vmca/bin/certool --status
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to localhost:443` | Verify the ESXi host management network is reachable and restart the host management agent with `/etc/init.d/hostd restart` ([Broadcom KB 320280](https://knowledge.broadcom.com/external/article/320280)). |
-
-**Custom CA certificates:** Replace VMCA-issued certificates with certificates from an enterprise CA (Microsoft CA, HashiCorp Vault PKI) if your security policy requires it. vSAN continues to function after certificate replacement — vCenter orchestrates the replacement rolling.
-
-vSphere Client → vCenter → Administration → Certificate Management → Replace VMCA Root Certificate
+**Certificates from your own CA:** you can use them for vCenter and the hosts if your security policy requires it. Follow the [Certificate Rotation Runbook](../../../operations/runbooks/certificate-rotation.md).
 
 ### TLS Configuration
 
@@ -254,5 +239,5 @@ vSphere Client → vCenter → Configure → Advanced Settings → `config.tls.m
 
 ## See also
 
-- [vSAN — Access Control](../access-control/)
-- [vSAN — Hardening](../hardening/)
+- [vSAN — Access Control](access-control.md)
+- [vSAN — Hardening](hardening.md)

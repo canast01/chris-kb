@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-27 — VMware runbooks
+
+- All 17 [VMware runbooks](virtualization/vmware/operations/runbooks/index.md) are rewritten, with real steps and diagrams. Many had only placeholders.
+- **New:** [ESXi Host Failure](virtualization/vmware/operations/runbooks/host-failure.md) and [vSAN Degraded Objects](virtualization/vmware/operations/runbooks/vsan-degraded-objects.md). Their text was hidden on the *Host Evacuation* and *Snapshot Cleanup* pages, which now cover their own topic.
+- **Corrected:** a new VMCA root is `certificate-manager` [option 4](virtualization/vmware/operations/runbooks/certificate-rotation.md#command-line), not option 8. Option 8 also overwrites certificates from your own CA.
+- **Corrected:** the vSAN pages used commands that don't exist, and a service check that could never find a problem.
+- [Management tools](virtualization/vmware/reference/inventory/management-tools.md), [version inventory](virtualization/vmware/reference/inventory/version-inventory.md) and the [escalation checklist](virtualization/vmware/reference/quick-reference/escalation-checklist.md) are now usable tables and templates.
+- Checked against the vSphere 8.0 and vSAN 8.0 manuals and Broadcom support articles. The steps weren't run on a real vSphere system.
+
 ### 2026-12-27 — Summary boxes display correctly
 
 - The summary box at the top of each page now shows formatting properly. Before, about 2,300 pages showed raw asterisks around the product version, and some links, tables and diagrams in these boxes didn't work.
