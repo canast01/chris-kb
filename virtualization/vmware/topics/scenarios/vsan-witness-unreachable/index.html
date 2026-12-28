@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="In a 2-node vSAN cluster, the witness host provides the tiebreaker vote for quorum. When the witness loses connectivity, the cluster degrades silently —...">
+        <meta name="description" content="The vSAN witness host is gone: why the VMs still run, how to bring it back, and how to replace it.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSAN 2-Node — Witness Host Unreachable - Chris KB</title>
+        <title>vSAN Witness Unreachable - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN 2-Node — Witness Host Unreachable", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vsan-witness-unreachable/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "In a 2-node vSAN cluster, the witness host provides the tiebreaker vote for quorum. When the witness loses connectivity, the cluster degrades silently —...", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Witness Unreachable", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vsan-witness-unreachable/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The vSAN witness host is gone: why the VMs still run, how to bring it back, and how to replace it.", "dateModified": "2026-12-28", "datePublished": "2026-06-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSAN 2-Node — Witness Host Unreachable - Chris KB" />
-<meta property="og:description" content="In a 2-node vSAN cluster, the witness host provides the tiebreaker vote for quorum. When the witness loses connectivity, the cluster degrades silently —..." />
+<meta property="og:title" content="vSAN Witness Unreachable - Chris KB" />
+<meta property="og:description" content="The vSAN witness host is gone: why the VMs still run, how to bring it back, and how to replace it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vsan-witness-unreachable.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vsan-witness-unreachable/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSAN 2-Node — Witness Host Unreachable - Chris KB" />
-<meta property="twitter:description" content="In a 2-node vSAN cluster, the witness host provides the tiebreaker vote for quorum. When the witness loses connectivity, the cluster degrades silently —..." />
+<meta property="twitter:title" content="vSAN Witness Unreachable - Chris KB" />
+<meta property="twitter:description" content="The vSAN witness host is gone: why the VMs still run, how to bring it back, and how to replace it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vsan-witness-unreachable.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsan-2-node-witness-host-unreachable" class="md-skip">
+        <a href="#vsan-witness-unreachable" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSAN 2-Node — Witness Host Unreachable
+              vSAN Witness Unreachable
             
           </span>
         </div>
@@ -2813,7 +2813,7 @@
   <span class="md-ellipsis">
     
   
-    VM CPU and Memory Contention — Balloon and Swap
+    VM CPU and Memory Contention
   
 
     
@@ -3009,7 +3009,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Split-Brain
+    vSAN Stretched Cluster — Sites Disconnected
   
 
     
@@ -3046,7 +3046,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN 2-Node — Witness Host Unreachable
+    vSAN Witness Unreachable
   
 
     
@@ -3064,7 +3064,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN 2-Node — Witness Host Unreachable
+    vSAN Witness Unreachable
   
 
     
@@ -3090,10 +3090,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
+  <a href="#step-1-check-the-risk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Symptoms
+        Step 1: Check the risk
       
     </span>
   </a>
@@ -3101,10 +3101,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-confirm-witness-is-disconnected" class="md-nav__link">
+  <a href="#step-2-does-the-witness-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Confirm Witness Is Disconnected
+        Step 2: Does the witness run?
       
     </span>
   </a>
@@ -3112,10 +3112,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-check-network-connectivity-to-witness" class="md-nav__link">
+  <a href="#step-3-repair-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Check Network Connectivity to Witness
+        Step 3: Repair the network
       
     </span>
   </a>
@@ -3123,10 +3123,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-audit-affected-objects" class="md-nav__link">
+  <a href="#step-4-replace-the-witness" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Audit Affected Objects
+        Step 4: Replace the witness
       
     </span>
   </a>
@@ -3134,10 +3134,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-review-witness-logs" class="md-nav__link">
+  <a href="#do-you-have-to-change-the-repair-timer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Review Witness Logs
+        Do you have to change the repair timer?
       
     </span>
   </a>
@@ -3145,71 +3145,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-resolution" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Resolution
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="5. Resolution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#network-partition-restore-l2l3-connectivity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Partition — Restore L2/L3 Connectivity
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#witness-vm-or-host-down-power-on" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Witness VM or Host Down — Power On
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#witness-disk-full-expand-datastore" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Witness Disk Full — Expand Datastore
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#temporary-workaround-defer-rebuild-timer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Temporary Workaround — Defer Rebuild Timer
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Verification
+        Verify
       
     </span>
   </a>
@@ -3217,10 +3156,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-prevention" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Prevention
+        Prevent it
       
     </span>
   </a>
@@ -3228,10 +3167,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -9350,7 +9289,7 @@
     
     <a href="../vsan-stretched-cluster-split-brain/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">vSAN Stretched Cluster Split-Brain</span>
+      <span class="kb-topnav__title">vSAN Stretched Cluster — Sites Disconnected</span>
     </a>
     
 
@@ -9393,13 +9332,6 @@
         <span class="md-tag">vsan</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9407,193 +9339,107 @@
   
 
 
-<h1 id="vsan-2-node-witness-host-unreachable">vSAN 2-Node — Witness Host Unreachable<a class="headerlink" href="#vsan-2-node-witness-host-unreachable" title="Permanent link">&para;</a></h1>
+<h1 id="vsan-witness-unreachable">vSAN Witness Unreachable<a class="headerlink" href="#vsan-witness-unreachable" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>In a 2-node vSAN cluster, the witness host provides the tiebreaker vote for quorum. When the witness
-loses connectivity, the cluster degrades silently — VMs continue running as long as both data nodes are
-healthy, but the cluster cannot tolerate a simultaneous data-node failure. This scenario covers detecting
-witness loss, restoring connectivity or the witness host, and applying a temporary workaround to prevent
-unnecessary data rebuilds while the witness is being restored.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>The witness of a two-node or stretched vSAN cluster is gone. The VMs still run, but a second failure stops them.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="vSAN 2-Node — Witness Host Unreachable diagram: Stop: don&#x27;t change anything yet, Record the exact errors and what&#x27;s affected" src="kroki-generated-3003ba50-7125-3e09-bff7-3ff99e017a81.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSAN Health</td>
-<td>"Witness host component health" = red under <code>Monitor → vSAN → Health Service</code></td>
-</tr>
-<tr>
-<td>vSAN Health</td>
-<td>"Component metadata health" may show degraded or absent witness components</td>
-</tr>
-<tr>
-<td><code>esxcli</code> output</td>
-<td><code>esxcli vsan debug object list</code> shows witness components in ABSENT state</td>
-</tr>
-<tr>
-<td>Cluster still running</td>
-<td>VMs remain accessible if both data nodes are healthy (FTT=1 satisfied with 2 data copies)</td>
-</tr>
-<tr>
-<td>Hostd log</td>
-<td><code>/var/log/hostd.log</code> on witness shows repeated heartbeat timeout messages</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="1-confirm-witness-is-disconnected">1. Confirm Witness Is Disconnected<a class="headerlink" href="#1-confirm-witness-is-disconnected" title="Permanent link">&para;</a></h2>
-<p>Run on either data node:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>list
+<p>The witness holds a vote, no VM data. Without it the VMs <strong>keep running</strong>, but the cluster has no reserve. Repair it soon, and don't touch the data hosts until then.</p>
+<p><img alt="vSAN Witness Unreachable diagram: Witness unreachable, Are both data hosts or sites healthy?, Incident. Support case, Does the witness run?, Start it" src="kroki-generated-c163b06f-b9ad-3b3c-a75f-fd1640b86b4a.svg" /></p>
+<h2 id="step-1-check-the-risk">Step 1: Check the risk<a class="headerlink" href="#step-1-check-the-risk" title="Permanent link">&para;</a></h2>
+<p>On a data host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
 </code></pre></div>
-<p>Output shows 3 members when healthy. With witness unreachable, the witness UUID appears as disconnected
-or absent from the member list:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cluster Information
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>   Enabled: true
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>   Current master UUID: &lt;data-node-uuid&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>   Local node UUID: &lt;data-node-uuid&gt;
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>   Local node type: NORMAL
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>   Local node state: MASTER
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>   Local node health state: HEALTHY
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>   Sub-Cluster Master UUID: &lt;data-node-uuid&gt;
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>   Sub-Cluster Backup UUID: &lt;data-node-uuid&gt;
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>   Sub-Cluster UUID: &lt;cluster-uuid&gt;
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>   Sub-Cluster Membership Entry Revision: 5
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>   Sub-Cluster Member Count: 2       &lt;-- only 2 when witness is gone
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>   Sub-Cluster Member UUIDs: &lt;node-a-uuid&gt; &lt;node-b-uuid&gt;
-</code></pre></div>
-<hr />
-<h2 id="2-check-network-connectivity-to-witness">2. Check Network Connectivity to Witness<a class="headerlink" href="#2-check-network-connectivity-to-witness" title="Permanent link">&para;</a></h2>
-<p>From a data node, ping the witness TEP and management IPs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Ping witness management IP from data node management VMkernel</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>&lt;witness-mgmt-ip&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Ping witness TEP from data node vSAN VMkernel</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>&lt;witness-tep-ip&gt;
-</code></pre></div>
-<p>If pings fail to the TEP (vmk1) but succeed to management (vmk0), the vSAN witness traffic VLAN or
-routing is broken. If both fail, the witness host or VM is down.</p>
-<hr />
-<h2 id="3-audit-affected-objects">3. Audit Affected Objects<a class="headerlink" href="#3-audit-affected-objects" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>--cluster-uuid<span class="w"> </span>&lt;cluster-uuid&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ABSENT|DEGRADED"</span>
-</code></pre></div>
-<p>Objects with only witness components ABSENT are tolerable (VMs still running). Objects with a data
-component ABSENT are at risk — a second failure causes immediate inaccessibility.</p>
-<p>To get the cluster UUID:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Sub-Cluster UUID"</span>
-</code></pre></div>
-<hr />
-<h2 id="4-review-witness-logs">4. Review Witness Logs<a class="headerlink" href="#4-review-witness-logs" title="Permanent link">&para;</a></h2>
-<p>SSH to the witness host (if reachable via management network):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"heartbeat"</span><span class="w"> </span>/var/log/hostd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"vsan"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"partition\|disconnect\|timeout"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-</code></pre></div>
-<p>Look for repeated entries:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>WARNING: Heartbeat to cluster master lost (attempt 3 of 3)
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ERROR: vSAN witness partition: unable to reach data nodes on vmk_witness
-</code></pre></div>
-<hr />
-<h2 id="5-resolution">5. Resolution<a class="headerlink" href="#5-resolution" title="Permanent link">&para;</a></h2>
-<h3 id="network-partition-restore-l2l3-connectivity">Network Partition — Restore L2/L3 Connectivity<a class="headerlink" href="#network-partition-restore-l2l3-connectivity" title="Permanent link">&para;</a></h3>
-<p>If the witness host is running but isolated by a network change:</p>
-<ol>
-<li>Identify the network segment carrying witness traffic (typically a dedicated VLAN or routed subnet).</li>
-<li>Check switch port state, VLAN membership, and any firewall/ACL changes applied to the witness subnet.</li>
-<li>Restore connectivity — vSAN self-heals automatically once the witness rejoins. No manual object
-   rebuild is required.</li>
-<li>Confirm in <code>esxcli vsan cluster list</code> that member count returns to 3.</li>
-</ol>
-<h3 id="witness-vm-or-host-down-power-on">Witness VM or Host Down — Power On<a class="headerlink" href="#witness-vm-or-host-down-power-on" title="Permanent link">&para;</a></h3>
-<p>If using the VMware vSAN Witness Appliance (OVA-deployed VM):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Via vCenter or directly on the vSphere cluster hosting the witness VM</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Get-VM<span class="w"> </span>-Name<span class="w"> </span><span class="s2">"vSAN-Witness-*"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Start-VM
-</code></pre></div>
-<p>After power-on, allow 2–3 minutes for ESXi services and vSAN witness participation to initialise
-before checking cluster membership.</p>
-<h3 id="witness-disk-full-expand-datastore">Witness Disk Full — Expand Datastore<a class="headerlink" href="#witness-disk-full-expand-datastore" title="Permanent link">&para;</a></h3>
-<p>Witness appliance needs ~10 GB minimum for component metadata. Check:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>df<span class="w"> </span>-h<span class="w">   </span><span class="c1"># run on witness ESXi via SSH</span>
-</code></pre></div>
-<p>If the witness datastore is full, expand the witness VM disk via vSphere Client and extend the
-filesystem inside the witness appliance:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># On witness ESXi — rescan storage</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-</code></pre></div>
-<h3 id="temporary-workaround-defer-rebuild-timer">Temporary Workaround — Defer Rebuild Timer<a class="headerlink" href="#temporary-workaround-defer-rebuild-timer" title="Permanent link">&para;</a></h3>
-<p>If restoring the witness will take more than 60 minutes and both data nodes are healthy, prevent
-unnecessary data moves during the outage window:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Run on each data node ESXi</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/VSAN/ClomRepairDelay<span class="w"> </span>-i<span class="w"> </span><span class="m">480</span>
-</code></pre></div>
-<p>This sets the rebuild delay to 480 minutes. Reset to default (60) once the witness is restored:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/VSAN/ClomRepairDelay<span class="w"> </span>-i<span class="w"> </span><span class="m">60</span>
-</code></pre></div>
-<hr />
-<h2 id="6-verification">6. Verification<a class="headerlink" href="#6-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c"># PowerCLI — run the vSAN health test</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">Test-VsanClusterHealth</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster-name&gt;"</span><span class="p">)</span>
-</code></pre></div>
-<p>Expected: no failed tests.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># ESXi — confirm 3-member cluster</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Sub-Cluster Member Count"</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Expected: Sub-Cluster Member Count: 3</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># ESXi — confirm no ABSENT witness components</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ABSENT"</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Expected: 0</span>
-</code></pre></div>
-<hr />
-<h2 id="7-prevention">7. Prevention<a class="headerlink" href="#7-prevention" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Witness placement</td>
-<td>Separate L3 network from data site; routed over WAN or dedicated management VLAN; never same physical host as data nodes</td>
-</tr>
-<tr>
-<td>Witness appliance sizing</td>
-<td>4 vCPU / 8 GB RAM / 50 GB disk minimum; use VMware-provided witness OVA to ensure correct component counts</td>
-</tr>
-<tr>
-<td>Monitoring</td>
-<td>Alert immediately on vSAN health degradation — witness partition is silent at the VM level until a data node also fails</td>
-</tr>
-<tr>
-<td>Witness VM HA</td>
-<td>Run witness appliance on a separate vSphere cluster with HA enabled; ensure the cluster has capacity to restart the witness VM</td>
-</tr>
-<tr>
-<td>Network validation</td>
-<td>Test witness TEP connectivity (<code>vmkping</code>) after any network maintenance; include in change-window verification checklist</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vsan-disk-component-failure/">vSAN Disk or Component Failure</a> — a disk failure on a data
-  node combined with witness loss is the highest-risk event for a 2-node cluster.</li>
-<li><a href="../vsan-stretched-cluster-split-brain/">vSAN Stretched Cluster Split Brain</a> — stretched
-  cluster quorum failure shares root cause patterns with 2-node witness loss.</li>
-<li><a href="../storage-apd-datastore-inaccessible/">Storage APD — Datastore Inaccessible</a> — if vSAN
-  objects become inaccessible after quorum loss, APD handling is triggered on the ESXi hosts.</li>
+<li><strong><code>inaccessible</code> is 0:</strong> the VMs are safe for now. Continue</li>
+<li><strong><code>inaccessible</code> is above 0:</strong> more than the witness is gone. Open a support case</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Until the witness is back</p>
+<p>Don't restart a data host, and don't put one into maintenance mode. In a two-node cluster, that can stop <strong>all</strong> VMs on vSAN.</p>
+</div>
+<h2 id="step-2-does-the-witness-run">Step 2: Does the witness run?<a class="headerlink" href="#step-2-does-the-witness-run" title="Permanent link">&para;</a></h2>
+<p>The witness is usually a VM that runs ESXi. It runs on <strong>another</strong> cluster.</p>
+<ul>
+<li><strong>It's off:</strong> find out why, then start it. Give it a few minutes</li>
+<li><strong>It's on, but disconnected in vCenter:</strong> <a href="../esxi-host-disconnected/">host disconnected</a></li>
+<li><strong>It's on and connected:</strong> the vSAN network is the problem. Go to step 3</li>
+</ul>
+<p>Also ask if somebody put it into maintenance mode, or patched it.</p>
+<h2 id="step-3-repair-the-network">Step 3: Repair the network<a class="headerlink" href="#step-3-repair-the-network" title="Permanent link">&para;</a></h2>
+<p>On a data host, find the adapter that carries the witness traffic, then test:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;witness-vsan-ip&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>list
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>unicastagent<span class="w"> </span>list
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If it's wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No route to the witness network</td>
+<td>Add a static route on <strong>each</strong> data host <strong>and</strong> on the witness (<a href="https://knowledge.broadcom.com/external/article/448609">KB 448609</a>)</td>
+</tr>
+<tr>
+<td>UDP 12321 is blocked</td>
+<td>Open it both ways. A ping alone doesn't prove this (<a href="https://knowledge.broadcom.com/external/article/326958">KB 326958</a>)</td>
+</tr>
+<tr>
+<td>MTU differs</td>
+<td>Use the same MTU, or a separate adapter for witness traffic (<a href="https://knowledge.broadcom.com/external/article/410552">KB 410552</a>)</td>
+</tr>
+<tr>
+<td>Slow link</td>
+<td>The delay must stay below 200 ms, or 500 ms for two-node clusters (<a href="https://knowledge.broadcom.com/external/article/315546">KB 315546</a>)</td>
+</tr>
+<tr>
+<td>Address missing in the list</td>
+<td>The list must hold every member except the host itself</td>
+</tr>
+</tbody>
+</table>
+<p>When the network works, the witness joins again by itself.</p>
+<h2 id="step-4-replace-the-witness">Step 4: Replace the witness<a class="headerlink" href="#step-4-replace-the-witness" title="Permanent link">&para;</a></h2>
+<p>If it can't be repaired, a new one is quick, because it holds no VM data (<a href="https://knowledge.broadcom.com/external/article/384420">KB 384420</a>):</p>
+<ol>
+<li>Download the witness appliance with the <strong>same ESXi build</strong> as the data hosts. If there is none, take a lower build and update it.</li>
+<li>Deploy it <strong>outside</strong> this vSAN cluster, and add it to vCenter as a host outside of any cluster.</li>
+<li>Set up its vSAN network and the static routes.</li>
+<li>Assign it:<ul>
+<li>Stretched cluster: <strong>Configure → vSAN → Fault Domains → Change</strong></li>
+<li>Two nodes: right-click the cluster, <strong>vSAN → Assign Shared Witness</strong></li>
+</ul>
+</li>
+<li>In Skyline Health, select <strong>Repair objects immediately</strong>, or wait. vSAN creates the witness data again.</li>
+</ol>
+<h2 id="do-you-have-to-change-the-repair-timer">Do you have to change the repair timer?<a class="headerlink" href="#do-you-have-to-change-the-repair-timer" title="Permanent link">&para;</a></h2>
+<p>Usually not. The <em>Object Repair Timer</em> (60 minutes) decides when vSAN starts to rebuild missing parts. In a two-node cluster there is no other place to rebuild them.</p>
+<p>If support asks you to change it, use <strong>Configure → vSAN → Services → Advanced Options</strong>, wait 180 seconds before other work, and set it back to 60 afterwards (<a href="https://knowledge.broadcom.com/external/article/327031">KB 327031</a>).</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>esxcli vsan cluster get</code> shows all members, with the witness, on every host</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All objects are healthy, and nothing is resyncing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Skyline Health has no red results. Select <strong>Retest</strong></li>
+</ul>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Never run the witness on the cluster that it protects</li>
+<li>Set an alarm for the witness. The VMs don't show that it's gone</li>
+<li>Tell the network team that this link matters</li>
+<li>Update the witness together with the data hosts</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../vsan-stretched-cluster-split-brain/">Stretched cluster: sites disconnected</a></li>
+<li><a href="../../../operations/runbooks/vsan-degraded-objects/">vSAN Degraded Objects</a></li>
+<li><a href="../vsan-disk-component-failure/">vSAN disk or component failure</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9617,7 +9463,7 @@ unnecessary data moves during the outage window:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
   </span>
 
     
@@ -9654,7 +9500,7 @@ unnecessary data moves during the outage window:</p>
     
     <a href="../vsan-stretched-cluster-split-brain/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">vSAN Stretched Cluster Split-Brain</span>
+      <span class="kb-topnav__title">vSAN Stretched Cluster — Sites Disconnected</span>
     </a>
     
 
@@ -9674,7 +9520,7 @@ unnecessary data moves during the outage window:</p>
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../vsan-stretched-cluster-split-brain/" class="kb-mobile-nav__btn" title="Previous: vSAN Stretched Cluster Split-Brain">
+    <a href="../vsan-stretched-cluster-split-brain/" class="kb-mobile-nav__btn" title="Previous: vSAN Stretched Cluster — Sites Disconnected">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -9712,7 +9558,7 @@ unnecessary data moves during the outage window:</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../vsan-stretched-cluster-split-brain/" class="md-footer__link md-footer__link--prev" aria-label="Previous: vSAN Stretched Cluster Split-Brain">
+          <a href="../vsan-stretched-cluster-split-brain/" class="md-footer__link md-footer__link--prev" aria-label="Previous: vSAN Stretched Cluster — Sites Disconnected">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -9722,7 +9568,7 @@ unnecessary data moves during the outage window:</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                vSAN Stretched Cluster Split-Brain
+                vSAN Stretched Cluster — Sites Disconnected
               </div>
             </div>
           </a>

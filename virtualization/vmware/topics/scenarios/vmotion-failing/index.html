@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A vMotion or Storage vMotion operation fails before completing. This scenario maps the most common failure modes — MTU mismatch, CPU incompatibility...">
+        <meta name="description" content="A vMotion fails: use the error to find the cause, then check compatibility, network and storage.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vMotion Failing", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vmotion-failing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A vMotion or Storage vMotion operation fails before completing. This scenario maps the most common failure modes — MTU mismatch, CPU incompatibility...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vMotion Failing", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vmotion-failing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A vMotion fails: use the error to find the cause, then check compatibility, network and storage.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vMotion Failing - Chris KB" />
-<meta property="og:description" content="A vMotion or Storage vMotion operation fails before completing. This scenario maps the most common failure modes — MTU mismatch, CPU incompatibility..." />
+<meta property="og:description" content="A vMotion fails: use the error to find the cause, then check compatibility, network and storage." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vmotion-failing.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vmotion-failing/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vMotion Failing - Chris KB" />
-<meta property="twitter:description" content="A vMotion or Storage vMotion operation fails before completing. This scenario maps the most common failure modes — MTU mismatch, CPU incompatibility..." />
+<meta property="twitter:description" content="A vMotion fails: use the error to find the cause, then check compatibility, network and storage." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vmotion-failing.png" />
 </head>
   
@@ -2813,7 +2813,7 @@
   <span class="md-ellipsis">
     
   
-    VM CPU and Memory Contention — Balloon and Swap
+    VM CPU and Memory Contention
   
 
     
@@ -2978,10 +2978,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#step-1-read-the-error" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Step 1: Read the error
       
     </span>
   </a>
@@ -2989,10 +2989,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-read-the-error-message-first" class="md-nav__link">
+  <a href="#cpu-doesnt-match" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Read the Error Message First
+        CPU doesn't match
       
     </span>
   </a>
@@ -3000,10 +3000,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-evc-mode-check-cpu-incompatibility-errors" class="md-nav__link">
+  <a href="#a-device-is-connected" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. EVC Mode Check (CPU Incompatibility Errors)
+        A device is connected
       
     </span>
   </a>
@@ -3011,10 +3011,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-vmkernel-mtu-check-most-common-cause" class="md-nav__link">
+  <a href="#network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. VMkernel MTU Check (Most Common Cause)
+        Network
       
     </span>
   </a>
@@ -3022,10 +3022,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-vmkernel-routing-check" class="md-nav__link">
+  <a href="#its-too-slow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. VMkernel Routing Check
+        It's too slow
       
     </span>
   </a>
@@ -3033,10 +3033,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-nic-and-driver-validation" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. NIC and Driver Validation
+        Verify
       
     </span>
   </a>
@@ -3044,54 +3044,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-nsx-segment-check-vm-on-nsx-t-overlay-network" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. NSX Segment Check (VM on NSX-T Overlay Network)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-large-vm-memory-bandwidth-timeout" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Large VM / Memory Bandwidth Timeout
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -3177,7 +3133,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Split-Brain
+    vSAN Stretched Cluster — Sites Disconnected
   
 
     
@@ -3205,7 +3161,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN 2-Node — Witness Host Unreachable
+    vSAN Witness Unreachable
   
 
     
@@ -9367,270 +9323,128 @@
 
 <h1 id="vmotion-failing">vMotion Failing<a class="headerlink" href="#vmotion-failing" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>A vMotion or Storage vMotion operation fails before completing. This scenario maps the most common failure
-modes — MTU mismatch, CPU incompatibility, VMkernel routing gaps, and NSX segment availability — and gives
-the exact CLI commands and vCenter checks to isolate and fix each one.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A VM does not move to another host. Read the error first. It tells you which part to check.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="vMotion Failing diagram: Products Involved, 1. Read the Error Message First, 2. EVC Mode Check (CPU Incompatibility Errors)" src="kroki-generated-107b8ed2-cdfa-3885-b9fd-2bfe9f2ca373.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p>A failed vMotion almost never harms the VM. It keeps running on the old host. So take your time.</p>
+<p><img alt="vMotion Failing diagram: vMotion fails, When?, Before it starts: compatibility check, While it copies: network or storage" src="kroki-generated-35ea0304-9797-3fab-9c81-edc2c1946e82.svg" /></p>
+<h2 id="step-1-read-the-error">Step 1: Read the error<a class="headerlink" href="#step-1-read-the-error" title="Permanent link">&para;</a></h2>
+<p>Select the failed task in <strong>Recent Tasks</strong>, and open the error details.</p>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>Error contains</th>
+<th>Cause</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter</td>
-<td>vMotion initiation; EVC mode; licence validation; Recent Tasks</td>
+<td><em>CPU ... incompatible</em>, <em>current hardware requirements</em></td>
+<td>The processors differ</td>
+<td><a href="#cpu-doesnt-match">CPU</a></td>
 </tr>
 <tr>
-<td>ESXi</td>
-<td>VMkernel ports; MTU; NIC driver; vMotion routing</td>
+<td><em>Currently connected device ... uses backing ... not accessible</em></td>
+<td>A CD image or other device is connected</td>
+<td><a href="#a-device-is-connected">Device</a></td>
 </tr>
 <tr>
-<td>vSAN</td>
-<td>Storage vMotion component relocation during cross-host migration</td>
+<td><em>The VMotion interface is not configured</em></td>
+<td>No vMotion adapter on a host</td>
+<td><a href="#network">Network</a></td>
 </tr>
 <tr>
-<td>NSX</td>
-<td>Segment availability on destination transport node; DFW follows the VM</td>
+<td><em>did not receive data from the source host on the vMotion network</em></td>
+<td>Network, but also lost storage (<a href="https://knowledge.broadcom.com/external/article/411637">KB 411637</a>)</td>
+<td><a href="#network">Network</a></td>
+</tr>
+<tr>
+<td><em>exceeded the maximum switchover time</em></td>
+<td>Network or storage too slow</td>
+<td><a href="#its-too-slow">Too slow</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-read-the-error-message-first">1. Read the Error Message First<a class="headerlink" href="#1-read-the-error-message-first" title="Permanent link">&para;</a></h2>
-<p>Go to <strong>vCenter → Recent Tasks</strong>, find the failed vMotion, and note the exact error string — it is the fastest path to the root cause.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Common vMotion error messages:
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  "A general system error occurred"
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>      → Usually a network problem: MTU mismatch, firewall blocking port 8000/902, or
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        no route between vmk1 addresses of source and destination.
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  "The migration was canceled by the source host"
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>      → Timeout during memory copy. Common on VMs with &gt; 32 GB RAM or with
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        high memory write rate (database, in-memory cache). Check network bandwidth.
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  "The virtual machine is incompatible with the destination host"
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  "CPU instruction set incompatibility"
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>      → CPU feature mismatch. Check EVC mode.
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  "The host is not licensed for vMotion"
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>      → Licence assignment issue. Check vCenter Administration → Licences.
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  "No VMkernel adapter with the required tag was found"
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>      → VMkernel port on source or destination has no vMotion tag set.
-</code></pre></div>
-<hr />
-<h2 id="2-evc-mode-check-cpu-incompatibility-errors">2. EVC Mode Check (CPU Incompatibility Errors)<a class="headerlink" href="#2-evc-mode-check-cpu-incompatibility-errors" title="Permanent link">&para;</a></h2>
-<p>If the error references CPU compatibility, check and set the cluster EVC baseline so all hosts present an identical CPU feature set.</p>
-<p>Navigate to <strong>Cluster → Configure → VMware EVC</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>EVC modes (Intel, ascending):
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Merom, Penryn, Nehalem, Westmere, Sandy Bridge, Ivy Bridge,
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Haswell, Broadwell, Skylake, Cascade Lake, Ice Lake ...
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>A destination host must be at or above the cluster's EVC baseline.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>If a new host generation was added without setting EVC, vMotion to
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>that host will fail for any running VM with CPU features exposed.
-</code></pre></div>
-<p>If EVC is disabled or the destination host is below the baseline:</p>
-<ol>
-<li>Power off VMs on the new host</li>
-<li>Set cluster EVC to a baseline supported by all hosts</li>
-<li>Power VMs back on — they will resume with the masked CPU feature set</li>
-</ol>
-<hr />
-<h2 id="3-vmkernel-mtu-check-most-common-cause">3. VMkernel MTU Check (Most Common Cause)<a class="headerlink" href="#3-vmkernel-mtu-check-most-common-cause" title="Permanent link">&para;</a></h2>
-<p>MTU mismatch between the vMotion VMkernel and the physical switch causes the generic "system error" — test with a jumbo-frame ping before checking anything else.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On source host — identify vMotion VMkernel port</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Output example:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># vmk0  Management</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># vmk1  VMotion</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># vmk2  vSAN</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Test path from vmk1 to destination host vmk1 with jumbo frame (no-fragment flag)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># -d = do not fragment; -s = payload size 8972 (8972 + 28 byte header = 9000 byte frame)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;destination-vmk1-ip&gt;
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># If this fails but -s 1472 succeeds: MTU set to 1500 on switch or vSwitch</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Fix: set vSwitch MTU to 9000 on source AND destination AND physical switch port</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Verify current MTU on the VMkernel port</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>vmk1
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Verify vSwitch MTU</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|MTU"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># For VDS — check MTU from vCenter:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># vCenter → Networking → VDS → Configure → Properties → MTU</span>
-</code></pre></div>
-<p>Look for: <code>vmkping -d -s 8972</code> succeeds = MTU is correct end-to-end; failure with large frame but success with 1472-byte frame = switch or vDS MTU set to 1500.</p>
-<hr />
-<h2 id="4-vmkernel-routing-check">4. VMkernel Routing Check<a class="headerlink" href="#4-vmkernel-routing-check" title="Permanent link">&para;</a></h2>
-<p>The vMotion VMkernel must have a route to the destination host's vMotion VMkernel IP — missing routes silently block vMotion on multi-subnet designs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List all IPv4 routes on the host</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>list
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># If the destination vmk1 subnet has no route, add a static route:</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>&lt;destination-subnet&gt;/&lt;prefix&gt;<span class="w"> </span>-g<span class="w"> </span>&lt;gateway-ip&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Verify the VMkernel firewall allows vMotion traffic (port 8000)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>vmotion
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Status should be "true" (enabled)</span>
-</code></pre></div>
-<hr />
-<h2 id="5-nic-and-driver-validation">5. NIC and Driver Validation<a class="headerlink" href="#5-nic-and-driver-validation" title="Permanent link">&para;</a></h2>
-<p>Check the physical NIC backing the vMotion VMkernel for speed, duplex, and error counters before investigating higher layers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check NIC driver, link speed, and duplex on the vMotion uplink</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic1
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Key fields:</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1">#   Speed           — should be 10000 Mb/s or higher for vMotion</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#   Duplex          — Full</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">#   Driver Version  — compare against VMware HCL if suspect</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Check for NIC errors on the vMotion uplink</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Rx|Tx|Drop|Error"</span>
-</code></pre></div>
-<p>Look for: any non-zero <code>Drop</code> or <code>Error</code> counter on the vMotion uplink vmnic indicates NIC or cable issues that will cause vMotion timeouts.</p>
-<hr />
-<h2 id="6-nsx-segment-check-vm-on-nsx-t-overlay-network">6. NSX Segment Check (VM on NSX-T Overlay Network)<a class="headerlink" href="#6-nsx-segment-check-vm-on-nsx-t-overlay-network" title="Permanent link">&para;</a></h2>
-<p>If the VM is on an NSX segment, confirm the segment is bound to the destination host's transport node — missing binding silently fails vMotion.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># From NSX Manager UI: Networking → Segments → select the segment</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check "Transport Nodes" tab — destination host must appear as bound</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># From NSX Manager CLI or API — list transport nodes for a segment</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/logical-switches/&lt;ls-id&gt;/transport-node-status"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"status|transport_node_id"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Also verify the destination host's NSX kernel modules are loaded:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># From destination ESXi host</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Check TEP (tunnel endpoint) connectivity from destination host</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>vmk
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># vmk10 is typically the TEP VMkernel</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>&lt;remote-tep-ip&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># 1572 = 1600 byte GENEVE frame minus headers</span>
-</code></pre></div>
-<p>Look for: all NSX VIBs at matching versions; <code>vmkping -I vmk10 -d -s 1572</code> succeeds to all remote TEP IPs.</p>
-<hr />
-<h2 id="7-large-vm-memory-bandwidth-timeout">7. Large VM / Memory Bandwidth Timeout<a class="headerlink" href="#7-large-vm-memory-bandwidth-timeout" title="Permanent link">&para;</a></h2>
-<p>For VMs over 32 GB RAM that time out during the memory copy phase, verify the vMotion network can outpace the VM's memory write rate.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>vMotion memory copy phases:
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  1. Pre-copy: pages copied while VM runs; dirty pages tracked
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  2. Iterative copy: dirty pages re-copied; repeat until convergence
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  3. Switchover: VM briefly stunned; final pages copied; VM resumes on destination
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Timeout occurs when the VM writes memory faster than the network can copy it.
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Requirement: vMotion network bandwidth &gt; VM memory write rate.
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Test actual throughput between hosts using iperf (if available)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># On destination host (as server):</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>iperf<span class="w"> </span>-s<span class="w"> </span>-B<span class="w"> </span>&lt;destination-vmk1-ip&gt;<span class="w"> </span>-p<span class="w"> </span><span class="m">5201</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># On source host (as client):</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>iperf<span class="w"> </span>-c<span class="w"> </span>&lt;destination-vmk1-ip&gt;<span class="w"> </span>-B<span class="w"> </span>&lt;source-vmk1-ip&gt;<span class="w"> </span>-p<span class="w"> </span><span class="m">5201</span><span class="w"> </span>-t<span class="w"> </span><span class="m">30</span>
-</code></pre></div>
-<p>Look for: throughput well below expected link speed (e.g., 2 Gbps on a 10 Gbps link) indicates a shared uplink with insufficient bandwidth — dedicate a higher-speed uplink to vMotion or increase streams in <strong>Cluster → Configure → vSphere DRS → Advanced Options</strong>.</p>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vMotion</td>
-<td>Live migration feature that moves a powered-on VM between ESXi hosts with no downtime; requires compatible VMkernel networking, CPU baseline, and licensing</td>
-</tr>
-<tr>
-<td>EVC</td>
-<td>Enhanced vMotion Compatibility — cluster-level CPU masking that hides newer CPU features so VMs remain compatible with the oldest host in the cluster</td>
-</tr>
-<tr>
-<td>VMkernel (vmk)</td>
-<td>ESXi logical network interface used for host services; vmk0 = management, vmk1 = vMotion, vmk2 = vSAN, vmk10 = NSX TEP; each tagged for its role</td>
-</tr>
-<tr>
-<td>MTU</td>
-<td>Maximum Transmission Unit — frame size in bytes; vMotion with jumbo frames requires MTU 9000 end-to-end (vSwitch, vDS, physical switch); mismatch silently drops frames</td>
-</tr>
-<tr>
-<td>vmkping</td>
-<td>ESXi CLI tool to test connectivity from a specific VMkernel interface; <code>-d -s 8972</code> tests jumbo frame path without fragmentation</td>
-</tr>
-<tr>
-<td>DFW</td>
-<td>Distributed Firewall — NSX kernel-level firewall; follows the VM after vMotion by re-enforcing rules on the destination host's vNIC automatically</td>
-</tr>
-<tr>
-<td>NSX segment</td>
-<td>An overlay logical network backed by GENEVE tunnels; the destination host must be a transport node with the segment bound before vMotion can complete</td>
-</tr>
-<tr>
-<td>TEP</td>
-<td>Tunnel Endpoint — VMkernel interface (typically vmk10) used by NSX to encapsulate overlay traffic in GENEVE tunnels between ESXi hosts</td>
-</tr>
-<tr>
-<td>vmnic</td>
-<td>Physical NIC on the ESXi host; the vmnic backing the vMotion VMkernel must have sufficient speed, full duplex, and no error counters</td>
-</tr>
-<tr>
-<td>vDS</td>
-<td>vSphere Distributed Switch — cluster-wide virtual switch managed from vCenter; MTU and port group settings here affect all hosts connected to it</td>
-</tr>
-<tr>
-<td>VMotion tag</td>
-<td>The network service tag assigned to a VMkernel port that marks it as eligible for vMotion traffic; missing tag produces "No VMkernel adapter" error</td>
-</tr>
-<tr>
-<td>thumbprint</td>
-<td>SSL certificate fingerprint; vMotion uses certificate validation between hosts; a mismatched or expired thumbprint can block migration in secure environments</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<p>The full list of compatibility errors: <a href="https://knowledge.broadcom.com/external/article/310835">KB 310835</a>.</p>
+<p><strong>Does it fail for one VM, or for all VMs on one host?</strong> One VM: look at the VM. All: look at the host and its network.</p>
+<h2 id="cpu-doesnt-match">CPU doesn't match<a class="headerlink" href="#cpu-doesnt-match" title="Permanent link">&para;</a></h2>
+<p>vMotion needs the same processor features on both sides. <strong>EVC</strong> hides the differences between generations of the <strong>same vendor</strong>. It can't mix Intel and AMD (<a href="https://knowledge.broadcom.com/external/article/313545">KB 313545</a>).</p>
 <ul>
-<li><strong>Testing ping to the management IP instead of the vmk1 IP.</strong> Management (vmk0) and vMotion (vmk1) are on different VMkernel ports and may have different routes. Always test to the vmk1 address specifically.</li>
-<li><strong>Fixing MTU on vSwitch but not on the physical switch.</strong> MTU must match end-to-end: vSwitch → distributed switch → physical switch port → ToR switch. One mismatched hop breaks jumbo frames.</li>
-<li><strong>Not checking EVC mode first when mixing host hardware generations.</strong> A new host added to a cluster without EVC configured will silently block vMotion for all VMs that have been powered on since a CPU-feature-exposing operation.</li>
-<li><strong>Overlooking NSX transport node binding.</strong> On NSX-T overlay networks, the destination host must be a transport node with the segment bound to it. This is easy to miss when adding new hosts to a cluster.</li>
+<li><strong>EVC is off:</strong> switch it on with a mode that <strong>all</strong> hosts support. VMs that use newer features must be <strong>powered off</strong> first</li>
+<li><strong>EVC is on, and one VM fails:</strong> it was started with a higher mode. Shut it down and power it on again. A restart inside the guest isn't enough (<a href="https://knowledge.broadcom.com/external/article/390403">KB 390403</a>)</li>
+<li><strong>It's urgent:</strong> shut the VM down, and move it while it's off</li>
+<li><strong>Same processors, but still an error:</strong> the hosts may have different patch levels (<a href="https://knowledge.broadcom.com/external/article/425015">KB 425015</a>)</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<p>EVC is in <strong>Cluster → Configure → VMware EVC</strong>. Plan it as a change.</p>
+<h2 id="a-device-is-connected">A device is connected<a class="headerlink" href="#a-device-is-connected" title="Permanent link">&para;</a></h2>
+<p>In <strong>Edit Settings</strong>, disconnect the CD drive, or set it to <em>Client Device</em>. Also check floppy, serial, parallel and USB devices (<a href="https://knowledge.broadcom.com/external/article/324829">KB 324829</a>).</p>
+<p>These also stop or limit a vMotion:</p>
 <ul>
-<li><a href="../vm-performance-degraded/">VM Performance Degraded</a> — DRS triggers vMotion to rebalance load; understanding when vMotion fails under load is connected to performance investigations.</li>
-<li><a href="../vm-inaccessible-ha-failover/">VM Inaccessible / HA Failover</a> — HA-initiated restarts and DRS rebalancing after failover both rely on vMotion working correctly.</li>
-<li><a href="../nsx-connectivity-broken/">NSX Connectivity Broken</a> — NSX TEP or segment issues that cause vMotion failures overlap with the broader NSX connectivity troubleshooting flow.</li>
+<li>PCI passthrough devices</li>
+<li>Disks on a local datastore. Move the storage too</li>
+<li>CPU affinity</li>
+<li>Clustered VMs with shared disks. These have special rules, so ask the owner</li>
+</ul>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<p>Find the vMotion adapter on <strong>both</strong> hosts: <strong>Host → Configure → VMkernel adapters</strong>. Then test from one host to the other (<a href="https://knowledge.broadcom.com/external/article/321012">KB 321012</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;vmotion-ip-of-the-other-host&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-z<span class="w"> </span>&lt;vmotion-ip-of-the-other-host&gt;<span class="w"> </span><span class="m">8000</span>
+</code></pre></div>
+<ul>
+<li>With jumbo frames (MTU 9000), use <code>-s 8972</code></li>
+<li>If the adapter uses the vMotion TCP/IP stack, add <code>-S vmotion</code> to <code>vmkping</code></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No ping at all</td>
+<td>Wrong VLAN, cable, switch port or route</td>
+</tr>
+<tr>
+<td>Small ping works, large one fails</td>
+<td>MTU differs on the path</td>
+</tr>
+<tr>
+<td>Ping works, port 8000 fails</td>
+<td>A firewall blocks TCP 8000</td>
+</tr>
+<tr>
+<td>It works only sometimes</td>
+<td>Two hosts with the same IP address, or a bad cable (<a href="https://knowledge.broadcom.com/external/article/328814">KB 328814</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>The network must also give each vMotion at least <strong>250 Mbps</strong> (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>).</p>
+<p>Is the VM's own network or datastore missing on the other host? The compatibility check names it. On an NSX segment, check that the host is prepared: <a href="../nsx-transport-node-prep-failed/">transport node</a>.</p>
+<h2 id="its-too-slow">It's too slow<a class="headerlink" href="#its-too-slow" title="Permanent link">&para;</a></h2>
+<p>A VM that changes its memory very fast is hard to copy.</p>
+<ol>
+<li>Try again at a quiet time.</li>
+<li>Move fewer VMs at once. The rest waits by itself: a host moves up to <strong>4</strong> at a time with 1 GbE, and <strong>8</strong> with 10 GbE.</li>
+<li>Check the storage. Slow or lost storage gives the same error (<a href="https://knowledge.broadcom.com/external/article/314376">KB 314376</a>).</li>
+<li>Give vMotion more bandwidth: a faster card, or a second adapter.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The VM moved to the other host <strong>and</strong> back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The application still answers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vMotion works between <strong>all</strong> hosts, not only these two</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DRS has no open errors</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../storage-vmotion-datastore-migration/">Storage vMotion</a></li>
+<li><a href="../../../operations/runbooks/host-evacuation/">Host Evacuation</a></li>
+<li><a href="../../../operations/runbooks/network-validation/">Network validation</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9654,7 +9468,7 @@ the exact CLI commands and vCenter checks to isolate and fix each one.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="VMs on a host or cluster experience degraded performance. ESXtop shows balloon memory inflated and swap activity. This scenario covers identifying which...">
+        <meta name="description" content="VMs fight for processor time or memory on a host: how to see it, how to relieve it now, and how to prevent it.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>VM CPU and Memory Contention — Balloon and Swap - Chris KB</title>
+        <title>VM CPU and Memory Contention - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VM CPU and Memory Contention — Balloon and Swap", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vm-cpu-memory-contention/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VMs on a host or cluster experience degraded performance. ESXtop shows balloon memory inflated and swap activity. This scenario covers identifying which...", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VM CPU and Memory Contention", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vm-cpu-memory-contention/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VMs fight for processor time or memory on a host: how to see it, how to relieve it now, and how to prevent it.", "dateModified": "2026-12-28", "datePublished": "2026-06-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="VM CPU and Memory Contention — Balloon and Swap - Chris KB" />
-<meta property="og:description" content="VMs on a host or cluster experience degraded performance. ESXtop shows balloon memory inflated and swap activity. This scenario covers identifying which..." />
+<meta property="og:title" content="VM CPU and Memory Contention - Chris KB" />
+<meta property="og:description" content="VMs fight for processor time or memory on a host: how to see it, how to relieve it now, and how to prevent it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vm-cpu-memory-contention.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vm-cpu-memory-contention/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="VM CPU and Memory Contention — Balloon and Swap - Chris KB" />
-<meta property="twitter:description" content="VMs on a host or cluster experience degraded performance. ESXtop shows balloon memory inflated and swap activity. This scenario covers identifying which..." />
+<meta property="twitter:title" content="VM CPU and Memory Contention - Chris KB" />
+<meta property="twitter:description" content="VMs fight for processor time or memory on a host: how to see it, how to relieve it now, and how to prevent it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vm-cpu-memory-contention.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vm-cpu-and-memory-contention-balloon-and-swap" class="md-skip">
+        <a href="#vm-cpu-and-memory-contention" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              VM CPU and Memory Contention — Balloon and Swap
+              VM CPU and Memory Contention
             
           </span>
         </div>
@@ -2822,7 +2822,7 @@
   <span class="md-ellipsis">
     
   
-    VM CPU and Memory Contention — Balloon and Swap
+    VM CPU and Memory Contention
   
 
     
@@ -2840,7 +2840,7 @@
   <span class="md-ellipsis">
     
   
-    VM CPU and Memory Contention — Balloon and Swap
+    VM CPU and Memory Contention
   
 
     
@@ -2866,10 +2866,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
+  <a href="#what-esxi-does-when-memory-gets-short" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Symptoms
+        What ESXi does when memory gets short
       
     </span>
   </a>
@@ -2877,10 +2877,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-identify-balloon-and-swap-in-esxtop" class="md-nav__link">
+  <a href="#step-1-look" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Identify Balloon and Swap in ESXtop
+        Step 1: Look
       
     </span>
   </a>
@@ -2888,10 +2888,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-collect-host-level-statistics-via-powercli" class="md-nav__link">
+  <a href="#step-2-is-there-a-limit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Collect Host-Level Statistics via PowerCLI
+        Step 2: Is there a limit?
       
     </span>
   </a>
@@ -2899,10 +2899,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-check-drs-migration-history" class="md-nav__link">
+  <a href="#step-3-relieve-it-now" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Check DRS Migration History
+        Step 3: Relieve it now
       
     </span>
   </a>
@@ -2910,10 +2910,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-identify-a-specific-vms-memory-profile" class="md-nav__link">
+  <a href="#step-4-right-size" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Identify a Specific VM's Memory Profile
+        Step 4: Right size
       
     </span>
   </a>
@@ -2921,82 +2921,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-resolution" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Resolution
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="5. Resolution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#short-term-drs-rebalance-or-manual-vmotion" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Short-Term — DRS Rebalance or Manual vMotion
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#set-memory-reservation-on-critical-vms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Set Memory Reservation on Critical VMs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#reduce-vram-allocation-right-sizing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reduce vRAM Allocation (Right-Sizing)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolve-cpu-ready-reduce-vcpu-count" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolve CPU Ready — Reduce vCPU Count
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#emergency-suspend-non-critical-vms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Emergency — Suspend Non-Critical VMs
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Verification
+        Verify
       
     </span>
   </a>
@@ -3004,10 +2932,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-prevention" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Prevention
+        Prevent it
       
     </span>
   </a>
@@ -3015,10 +2943,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -3216,7 +3144,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Split-Brain
+    vSAN Stretched Cluster — Sites Disconnected
   
 
     
@@ -3244,7 +3172,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN 2-Node — Witness Host Unreachable
+    vSAN Witness Unreachable
   
 
     
@@ -9404,274 +9332,170 @@
   
 
 
-<h1 id="vm-cpu-and-memory-contention-balloon-and-swap">VM CPU and Memory Contention — Balloon and Swap<a class="headerlink" href="#vm-cpu-and-memory-contention-balloon-and-swap" title="Permanent link">&para;</a></h1>
+<h1 id="vm-cpu-and-memory-contention">VM CPU and Memory Contention<a class="headerlink" href="#vm-cpu-and-memory-contention" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>VMs on a host or cluster experience degraded performance. ESXtop shows balloon memory inflated and swap
-activity. This scenario covers identifying which VMs are consuming excess memory, distinguishing balloon
-from swap pressure, resolving the immediate contention via DRS or vMotion, and right-sizing VM
-allocations to prevent recurrence. CPU ready time analysis is included because high I/O swap latency
-is frequently misread as a CPU bottleneck.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>The host has too little CPU or memory for its VMs. Relieve it now, then size the VMs correctly.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="VM CPU and Memory Contention — Balloon and Swap diagram: Threshold boundary" src="kroki-generated-b20e403e-3a52-3a4d-85f3-cd110493d08f.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
+<p>ESXi can promise the VMs more than it has. That's normal. It becomes a problem when they all want it <strong>at the same time</strong>.</p>
+<p><img alt="VM CPU and Memory Contention diagram: VMs on a host are slow, Limit on the VM or resource pool?, Remove the limit, Other hosts have room?" src="kroki-generated-877bff24-3d08-3915-a6a9-983e08910692.svg" /></p>
+<h2 id="what-esxi-does-when-memory-gets-short">What ESXi does when memory gets short<a class="headerlink" href="#what-esxi-does-when-memory-gets-short" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Indicator</th>
-<th>Detail</th>
+<th>Order</th>
+<th>Method</th>
+<th>For the VM</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Application response time elevated</td>
-<td>Guest OS shows high I/O wait or slow response; application team reports latency</td>
+<td>1</td>
+<td>Shares equal memory pages</td>
+<td>Not noticeable</td>
 </tr>
 <tr>
-<td>ESXtop <code>%RDY</code> &gt; 5%</td>
-<td>CPU ready time per vCPU exceeds threshold; VM is waiting for physical CPU time</td>
+<td>2</td>
+<td><strong>Balloon:</strong> asks the guest to give memory back. Needs VMware Tools</td>
+<td>Often fine. Slow if the guest needs it</td>
 </tr>
 <tr>
-<td>ESXtop <code>MCTLSZ</code> &gt; 0 MB</td>
-<td>Balloon driver is inflated inside the guest VM</td>
+<td>3</td>
+<td><strong>Compresses</strong> memory</td>
+<td>Slower</td>
 </tr>
 <tr>
-<td>ESXtop <code>SWPRD</code> / <code>SWPWT</code> &gt; 0</td>
-<td>Host is reading from or writing to the <code>.vswp</code> file — most severe form of memory pressure</td>
-</tr>
-<tr>
-<td>vSphere Performance chart</td>
-<td>Host-level <code>Memory Balloon</code> counter rising; <code>Memory Swap In Rate</code> &gt; 0</td>
-</tr>
-<tr>
-<td>DRS recommendations pending</td>
-<td>Cluster DRS is suggesting migrations due to resource imbalance</td>
+<td>4</td>
+<td><strong>Swaps</strong> to disk</td>
+<td><strong>Very slow</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-identify-balloon-and-swap-in-esxtop">1. Identify Balloon and Swap in ESXtop<a class="headerlink" href="#1-identify-balloon-and-swap-in-esxtop" title="Permanent link">&para;</a></h2>
-<p>Connect to the ESXi host via SSH and launch esxtop:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxtop
-</code></pre></div>
-<p>Press <code>m</code> to switch to memory view. Key columns:</p>
+<h2 id="step-1-look">Step 1: Look<a class="headerlink" href="#step-1-look" title="Permanent link">&para;</a></h2>
+<p>SSH to the host, start <code>esxtop</code>, and press <code>m</code>:</p>
 <table>
 <thead>
 <tr>
 <th>Column</th>
 <th>Meaning</th>
-<th>Threshold</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>MCTLSZ</code></td>
-<td>Balloon size in MB — memory reclaimed from guest</td>
-<td>&gt; 0 MB indicates pressure</td>
+<td>MB taken back by the balloon</td>
 </tr>
 <tr>
-<td><code>SWPRD</code></td>
-<td>Swap read rate MB/s — host reading from .vswp</td>
-<td>&gt; 0 indicates active swap</td>
+<td><code>SWCUR</code></td>
+<td>MB that are swapped. Can be <strong>left over</strong> from an earlier problem</td>
 </tr>
 <tr>
-<td><code>SWPWT</code></td>
-<td>Swap write rate MB/s — host writing to .vswp</td>
-<td>&gt; 0 indicates active swap</td>
-</tr>
-<tr>
-<td><code>GRANT</code></td>
-<td>Memory granted to VM in MB</td>
-<td>Below configured size = constrained</td>
-</tr>
-<tr>
-<td><code>SZTGT</code></td>
-<td>Target balloon size — how much VMkernel wants to reclaim</td>
-<td>Rising = increasing pressure</td>
+<td><code>SWR/s</code>, <code>SWW/s</code></td>
+<td>Swapping <strong>now</strong>. This is what hurts</td>
 </tr>
 </tbody>
 </table>
-<p>Sort by <code>MCTLSZ</code> descending (press <code>F</code> then select column, then <code>R</code> to reverse sort) to identify the
-top balloon consumers.</p>
-<p>Press <code>v</code> to switch to VM CPU view. Key column:</p>
+<p>Press <code>c</code> for the processor:</p>
 <table>
 <thead>
 <tr>
 <th>Column</th>
 <th>Meaning</th>
-<th>Threshold</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>%RDY</code></td>
-<td>CPU ready time as percentage — time VM waited for a physical CPU</td>
-<td>&gt; 5% per vCPU is contention</td>
+<td>Waited for a processor. Divide by the number of vCPUs: below 5% is normal (<a href="https://knowledge.broadcom.com/external/article/304594">KB 304594</a>), above 10% is too long (<a href="https://knowledge.broadcom.com/external/article/308290">KB 308290</a>)</td>
+</tr>
+<tr>
+<td><code>%MLMTD</code></td>
+<td>Waited because of a <strong>limit</strong></td>
+</tr>
+<tr>
+<td><code>%CSTP</code></td>
+<td>Waited because the VM has several vCPUs that must run together</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="2-collect-host-level-statistics-via-powercli">2. Collect Host-Level Statistics via PowerCLI<a class="headerlink" href="#2-collect-host-level-statistics-via-powercli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Memory pressure indicators — last 5 samples (20-second intervals)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-Stat</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="n">-Stat</span> <span class="n">mem</span><span class="p">.</span><span class="n">usage</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">swapinRate</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">balloonRate</span><span class="p">.</span><span class="n">average</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="n">-MaxSamples</span> <span class="n">5</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Entity</span><span class="p">,</span> <span class="n">MetricId</span><span class="p">,</span> <span class="n">Value</span><span class="p">,</span> <span class="n">Unit</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Identify top balloon consumers across cluster</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Stat</span> <span class="p">`</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  <span class="n">-Stat</span> <span class="n">mem</span><span class="p">.</span><span class="n">active</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">overhead</span><span class="p">.</span><span class="n">average</span> <span class="p">`</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  <span class="n">-MaxSamples</span> <span class="n">10</span> <span class="p">|</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  <span class="nb">Sort-Object</span> <span class="n">Value</span> <span class="n">-Descending</span> <span class="p">|</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  <span class="nb">Format-Table</span> <span class="n">Entity</span><span class="p">,</span> <span class="n">MetricId</span><span class="p">,</span> <span class="n">Value</span><span class="p">,</span> <span class="n">Unit</span>
+<p>Or for all VMs that run, with PowerCLI:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$vms</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s1">'PoweredOn'</span> <span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$vms</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nv">$q</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">QuickStats</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">VM</span><span class="p">=</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">Host</span><span class="p">=</span><span class="nv">$_</span><span class="p">.</span><span class="n">VMHost</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">BalloonMB</span><span class="p">=</span><span class="nv">$q</span><span class="p">.</span><span class="n">BalloonedMemory</span><span class="p">;</span> <span class="n">SwappedMB</span><span class="p">=</span><span class="nv">$q</span><span class="p">.</span><span class="n">SwappedMemory</span> <span class="p">}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">BalloonMB</span> <span class="o">-gt</span> <span class="n">0</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">SwappedMB</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">SwappedMB</span> <span class="n">-Descending</span>
 </code></pre></div>
-<hr />
-<h2 id="3-check-drs-migration-history">3. Check DRS Migration History<a class="headerlink" href="#3-check-drs-migration-history" title="Permanent link">&para;</a></h2>
-<p>In vSphere Client: <strong>Cluster → Monitor → DRS → Migration History</strong></p>
-<p>If DRS is moving VMs frequently, the cluster is genuinely overcommitted and individual VM remediation
-will not resolve the root cause — capacity must be added or VMs powered off.</p>
-<p>Check DRS recommendations not yet executed (if DRS is in Manual mode):</p>
-<p>vSphere Client → <strong>Cluster → Monitor → DRS → Recommendations</strong> — apply pending recommendations
-immediately if cluster is in active contention.</p>
-<hr />
-<h2 id="4-identify-a-specific-vms-memory-profile">4. Identify a Specific VM's Memory Profile<a class="headerlink" href="#4-identify-a-specific-vms-memory-profile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VM</span> <span class="p">&lt;</span><span class="n">vm-name</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Get-Stat</span> <span class="p">`</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="n">-Stat</span> <span class="n">mem</span><span class="p">.</span><span class="n">active</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">overhead</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">consumed</span><span class="p">.</span><span class="n">average</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">-MaxSamples</span> <span class="n">60</span> <span class="p">|</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="nb">Sort-Object</span> <span class="n">Timestamp</span> <span class="p">|</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="nb">Format-Table</span> <span class="n">Timestamp</span><span class="p">,</span> <span class="n">MetricId</span><span class="p">,</span> <span class="n">Value</span><span class="p">,</span> <span class="n">Unit</span>
+<h2 id="step-2-is-there-a-limit">Step 2: Is there a limit?<a class="headerlink" href="#step-2-is-there-a-limit" title="Permanent link">&para;</a></h2>
+<p>A forgotten limit makes a VM swap on a host that has <strong>plenty</strong> of free memory. So check it first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemLimitGB</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuLimitMhz</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">MemLimitGB</span><span class="p">,</span> <span class="n">CpuLimitMhz</span>
 </code></pre></div>
-<p>Active memory below 60% of configured vRAM indicates the VM is over-provisioned and is a candidate
-for right-sizing. Overhead memory above 5% of configured vRAM indicates the hypervisor itself is
-consuming excessive memory for VM metadata — this increases with higher vCPU counts.</p>
-<hr />
-<h2 id="5-resolution">5. Resolution<a class="headerlink" href="#5-resolution" title="Permanent link">&para;</a></h2>
-<h3 id="short-term-drs-rebalance-or-manual-vmotion">Short-Term — DRS Rebalance or Manual vMotion<a class="headerlink" href="#short-term-drs-rebalance-or-manual-vmotion" title="Permanent link">&para;</a></h3>
-<p>If the cluster has DRS in Manual or Partially Automated mode, switch to Fully Automated temporarily:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster-name&gt;"</span><span class="p">).</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">ReconfigureComputeResource</span><span class="p">(</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="p">(</span><span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterConfigSpecEx</span> <span class="n">-Property</span> <span class="p">@{</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">DrsConfig</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDrsConfigInfo</span> <span class="n">-Property</span> <span class="p">@{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>      <span class="n">DefaultVmBehavior</span> <span class="p">=</span> <span class="s2">"fullyAutomated"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      <span class="n">Enabled</span> <span class="p">=</span> <span class="nv">$true</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="p">}</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  <span class="p">}),</span> <span class="nv">$true</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">)</span>
-</code></pre></div>
-<p>Or manually vMotion the highest balloon-consumer VMs to less-loaded hosts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Identify least-loaded host by memory usage</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">MemoryUsageGB</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">3</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">MemoryUsageGB</span><span class="p">,</span> <span class="n">MemoryTotalGB</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Move top balloon VM to least-loaded host</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="p">&lt;</span><span class="n">vm-name</span><span class="p">&gt;</span> <span class="n">-Destination</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="p">&lt;</span><span class="n">target-host</span><span class="p">&gt;)</span>
-</code></pre></div>
-<h3 id="set-memory-reservation-on-critical-vms">Set Memory Reservation on Critical VMs<a class="headerlink" href="#set-memory-reservation-on-critical-vms" title="Permanent link">&para;</a></h3>
-<p>Prevents balloon and swap for tier-1 workloads, at the cost of reduced DRS flexibility:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Set-VM</span> <span class="n">-VM</span> <span class="p">&lt;</span><span class="n">vm-name</span><span class="p">&gt;</span> <span class="n">-MemoryReservationGB</span> <span class="p">&lt;</span><span class="n">reservation-GB</span><span class="p">&gt;</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<p>Do not set reservations on all VMs — this eliminates the overcommit benefit entirely.</p>
-<h3 id="reduce-vram-allocation-right-sizing">Reduce vRAM Allocation (Right-Sizing)<a class="headerlink" href="#reduce-vram-allocation-right-sizing" title="Permanent link">&para;</a></h3>
-<p>For VMs where active memory is consistently below 60% of configured vRAM:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Check active vs configured</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-VM</span> <span class="p">&lt;</span><span class="n">vm-name</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"ConfiguredGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryGB</span><span class="p">}},</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"ActiveGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="nv">$_</span> <span class="n">-Stat</span> <span class="n">mem</span><span class="p">.</span><span class="n">active</span><span class="p">.</span><span class="n">average</span> <span class="n">-MaxSamples</span> <span class="n">5</span> <span class="p">|</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span><span class="p">).</span><span class="n">Average</span> <span class="p">/</span> <span class="n">1MB</span><span class="p">}}</span>
-</code></pre></div>
-<p>Power off the VM, reduce vRAM to 110% of peak active memory, power back on.</p>
-<h3 id="resolve-cpu-ready-reduce-vcpu-count">Resolve CPU Ready — Reduce vCPU Count<a class="headerlink" href="#resolve-cpu-ready-reduce-vcpu-count" title="Permanent link">&para;</a></h3>
-<p>VMs with <code>%RDY</code> &gt; 5% and configured vCPUs significantly exceeding the workload thread count:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Check per-VM CPU ready summation (ms per 20s interval — divide by 200 for %)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Stat</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">summation</span> <span class="n">-MaxSamples</span> <span class="n">3</span> <span class="p">|</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="nb">Sort-Object</span> <span class="n">Value</span> <span class="n">-Descending</span> <span class="p">|</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="p">|</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  <span class="nb">Format-Table</span> <span class="n">Entity</span><span class="p">,</span> <span class="n">Value</span><span class="p">,</span> <span class="n">Unit</span>
-</code></pre></div>
-<p>Reduce vCPU count for over-vCPUd VMs — more vCPUs create more scheduling pressure on the host,
-not less. A single-threaded application gains nothing from 8 vCPUs but creates 7 extra scheduling
-units the host must satisfy.</p>
-<h3 id="emergency-suspend-non-critical-vms">Emergency — Suspend Non-Critical VMs<a class="headerlink" href="#emergency-suspend-non-critical-vms" title="Permanent link">&para;</a></h3>
-<p>If all hosts in the cluster are memory-pressured and vMotion cannot solve it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Suspend non-critical VMs to release memory immediately</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-VM</span> <span class="n">-Name</span> <span class="s2">"&lt;dev-vm-*&gt;"</span> <span class="p">|</span> <span class="nb">Suspend-VM</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<hr />
-<h2 id="6-verification">6. Verification<a class="headerlink" href="#6-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># ESXtop — confirm balloon and swap cleared on host</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Press m in esxtop → check MCTLSZ = 0 and SWPRD = 0 for all VMs</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>esxtop
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># PowerCLI — confirm host memory usage below 90%</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="n">Host</span>     <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="n">UsedPct</span>  <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span> <span class="p">*</span> <span class="n">100</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  <span class="p">}</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">UsedPct</span> <span class="o">-gt</span> <span class="n">85</span> <span class="p">}</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c"># Confirm CPU ready below 5% for top VMs</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Stat</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">summation</span> <span class="n">-MaxSamples</span> <span class="n">3</span> <span class="p">|</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>  <span class="nb">Sort-Object</span> <span class="n">Value</span> <span class="n">-Descending</span> <span class="p">|</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>  <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="p">|</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>      <span class="n">VM</span>      <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Entity</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>      <span class="n">ReadyPct</span> <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Value</span> <span class="p">/</span> <span class="n">200</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>    <span class="p">}</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>  <span class="p">}</span>
-</code></pre></div>
-<p>Validate with the application team that response times have normalised. For database workloads, run a
-synthetic transaction test (e.g., <code>sysbench</code> or application-specific benchmark) before closing the
-incident.</p>
-<hr />
-<h2 id="7-prevention">7. Prevention<a class="headerlink" href="#7-prevention" title="Permanent link">&para;</a></h2>
+<p>Check the resource pools too. Ask why the limit exists before you remove it.</p>
+<h2 id="step-3-relieve-it-now">Step 3: Relieve it now<a class="headerlink" href="#step-3-relieve-it-now" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>DRS:</strong> open <strong>Cluster → Monitor → vSphere DRS → Recommendations</strong>, and apply them.</li>
+<li><strong>Without DRS,</strong> move VMs with vMotion to a host with more free resources.</li>
+<li><strong>No host has room:</strong> ask the owners which VMs can be shut down.</li>
+</ol>
+<p>Is a host missing, or in maintenance mode? Then bring it back first. That may be the whole cause.</p>
+<p>Moving a VM doesn't always clear old swap at once. If <code>SWCUR</code> stays, but <code>SWR/s</code> is 0, the VM isn't suffering now.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't</p>
+<ul>
+<li><strong>Don't switch off HA admission control</strong> to make room. Then VMs may not start after a host failure</li>
+<li><strong>Don't reserve memory for every VM.</strong> Then DRS and HA have no room to work</li>
+<li><strong>Don't suspend VMs</strong> without the owner. Databases and clusters can break</li>
+</ul>
+</div>
+<h2 id="step-4-right-size">Step 4: Right size<a class="headerlink" href="#step-4-right-size" title="Permanent link">&para;</a></h2>
+<p>Use numbers from at least a <strong>full month</strong>, so that you see the busy days. Ask the owner about year-end too.</p>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Implementation</th>
+<th>VM has</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Memory overcommit ratio</td>
-<td>Keep host memory overcommit below 1.2× for production clusters; measure as <code>sum(VM configured RAM) / host physical RAM</code></td>
+<td>Too many vCPUs</td>
+<td>Reduce them. The VM can even get <strong>faster</strong></td>
 </tr>
 <tr>
-<td>Tier-1 reservations</td>
-<td>Set memory reservations for database and middleware VMs; prevents balloon at the cost of reduced overcommit benefit</td>
+<td>Too much memory</td>
+<td>Reduce it, but look <strong>inside the guest</strong> first. The <em>active</em> memory in vSphere is only an estimate, and databases use memory as a cache</td>
 </tr>
 <tr>
-<td>Monitoring — swap alert</td>
-<td>Alert on <code>mem.swapinRate.average &gt; 100 KBps</code> per host; swap indicates severe pressure requiring immediate action</td>
-</tr>
-<tr>
-<td>Monitoring — CPU ready alert</td>
-<td>Alert on <code>cpu.ready.summation</code> equivalent to &gt; 5% per vCPU; sample every 5 minutes</td>
-</tr>
-<tr>
-<td>Quarterly right-sizing</td>
-<td>Review VM active memory vs configured memory quarterly; reclaim unused vRAM; typical overprovision factor is 30–40% for general workloads</td>
-</tr>
-<tr>
-<td>DRS automation level</td>
-<td>Keep production clusters on Fully Automated DRS; Manual mode allows imbalances to accumulate silently</td>
+<td>A really important workload</td>
+<td>Reserve memory for this VM only</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<p>Reducing needs a power-off, so plan a window. To reserve memory:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-VM</span> <span class="s1">'&lt;vm&gt;'</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span> <span class="nb">Set-VMResourceConfiguration</span> <span class="n">-MemReservationGB</span> <span class="p">&lt;</span><span class="n">gb</span><span class="p">&gt;</span>
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>SWR/s</code> and <code>SWW/s</code> are 0</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>%RDY</code> for each vCPU is below 5%, also at the busy time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cluster can still lose one host: <a href="../ha-admission-control-breach/">HA admission control</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The users agree that it's fast again</li>
+</ul>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vm-performance-degraded/">VM Performance Degraded</a> — broader VM performance triage
-  including storage and network latency contributors.</li>
-<li><a href="../vsan-capacity-alarm/">vSAN Capacity Alarm</a> — swap file growth can rapidly consume vSAN
-  datastore capacity on HCI deployments.</li>
-<li><a href="../storage-apd-datastore-inaccessible/">Storage APD — Datastore Inaccessible</a> — <code>.vswp</code>
-  files on an APD datastore cause immediate VM freeze; distinguish from memory contention.</li>
+<li>DRS on <em>Fully Automated</em></li>
+<li>No limits, unless there is a written reason</li>
+<li>VMware Tools on every VM</li>
+<li><a href="../capacity-planning/">Capacity planning</a> every quarter</li>
+</ul>
+<p>Source for the columns: "Performance Monitoring Utilities: resxtop and esxtop" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../vm-performance-degraded/">VM performance degraded</a></li>
+<li><a href="../../../operations/troubleshooting/vm-performance-issue/">VM Performance</a></li>
+<li><a href="../ha-admission-control-breach/">HA admission control</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9695,7 +9519,7 @@ incident.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
   </span>
 
     

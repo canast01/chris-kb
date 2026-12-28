@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A vSAN disk fails or a component becomes absent, leaving one or more VMs with reduced fault tolerance. This scenario covers how to identify the failed...">
+        <meta name="description" content="A vSAN disk has failed: check the risk, find the right disk, and replace it without losing data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Disk or Component Failure", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vsan-disk-component-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A vSAN disk fails or a component becomes absent, leaving one or more VMs with reduced fault tolerance. This scenario covers how to identify the failed...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Disk or Component Failure", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vsan-disk-component-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A vSAN disk has failed: check the risk, find the right disk, and replace it without losing data.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN Disk or Component Failure - Chris KB" />
-<meta property="og:description" content="A vSAN disk fails or a component becomes absent, leaving one or more VMs with reduced fault tolerance. This scenario covers how to identify the failed..." />
+<meta property="og:description" content="A vSAN disk has failed: check the risk, find the right disk, and replace it without losing data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vsan-disk-component-failure.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vsan-disk-component-failure/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN Disk or Component Failure - Chris KB" />
-<meta property="twitter:description" content="A vSAN disk fails or a component becomes absent, leaving one or more VMs with reduced fault tolerance. This scenario covers how to identify the failed..." />
+<meta property="twitter:description" content="A vSAN disk has failed: check the risk, find the right disk, and replace it without losing data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vsan-disk-component-failure.png" />
 </head>
   
@@ -2813,7 +2813,7 @@
   <span class="md-ellipsis">
     
   
-    VM CPU and Memory Contention — Balloon and Swap
+    VM CPU and Memory Contention
   
 
     
@@ -3034,10 +3034,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#step-1-is-the-data-safe" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Step 1: Is the data safe?
       
     </span>
   </a>
@@ -3045,10 +3045,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-identify-the-alarm-skyline-health" class="md-nav__link">
+  <a href="#step-2-degraded-or-absent" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Identify the Alarm — Skyline Health
+        Step 2: Degraded or absent?
       
     </span>
   </a>
@@ -3056,10 +3056,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-identify-the-failed-component" class="md-nav__link">
+  <a href="#step-3-find-the-right-disk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Identify the Failed Component
+        Step 3: Find the right disk
       
     </span>
   </a>
@@ -3067,10 +3067,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-assess-the-risk-window" class="md-nav__link">
+  <a href="#step-4-how-much-must-be-removed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Assess the Risk Window
+        Step 4: How much must be removed?
       
     </span>
   </a>
@@ -3078,10 +3078,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-check-physical-disk-health" class="md-nav__link">
+  <a href="#step-5-replace-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Check Physical Disk Health
+        Step 5: Replace it
       
     </span>
   </a>
@@ -3089,10 +3089,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-initiate-or-monitor-rebuild" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Initiate or Monitor Rebuild
+        Verify
       
     </span>
   </a>
@@ -3100,43 +3100,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-powercli-disk-group-and-health-queries" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. PowerCLI — Disk Group and Health Queries
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -3166,7 +3133,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Split-Brain
+    vSAN Stretched Cluster — Sites Disconnected
   
 
     
@@ -3194,7 +3161,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN 2-Node — Witness Host Unreachable
+    vSAN Witness Unreachable
   
 
     
@@ -9322,7 +9289,7 @@
 
     
     <a href="../vsan-stretched-cluster-split-brain/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">vSAN Stretched Cluster Split-Brain</span>
+      <span class="kb-topnav__title">vSAN Stretched Cluster — Sites Disconnected</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9354,13 +9321,6 @@
         <span class="md-tag">vsan</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9370,244 +9330,121 @@
 
 <h1 id="vsan-disk-or-component-failure">vSAN Disk or Component Failure<a class="headerlink" href="#vsan-disk-or-component-failure" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>A vSAN disk fails or a component becomes absent, leaving one or more VMs with reduced fault tolerance.
-This scenario covers how to identify the failed component, assess the risk window based on FTT policy,
-initiate or monitor rebuild after disk replacement, and use VxRail Manager for hardware-assisted workflows
-on HCI deployments.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A disk in the vSAN cluster has failed. Check that the data is safe, then replace the right disk.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="vSAN Disk or Component Failure diagram: Products Involved, 1. Identify the Alarm — Skyline Health, 2. Identify the Failed Component, 3. Assess the Risk Window" src="kroki-generated-da726782-41d4-3390-829a-939eac2aa24f.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p>vSAN usually rebuilds the data by itself. Your job is to <strong>not make it worse</strong>, and to replace the right disk.</p>
+<p><img alt="vSAN Disk or Component Failure diagram: vSAN disk alarm, Any object inaccessible?, Stop. Support case. Change nothing, Wait for the rebuild" src="kroki-generated-f02d044c-4828-3950-915d-ac48c2e40233.svg" /></p>
+<h2 id="step-1-is-the-data-safe">Step 1: Is the data safe?<a class="headerlink" href="#step-1-is-the-data-safe" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>Result</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter</td>
-<td>vSAN health alarms; Virtual Objects view; cluster monitoring</td>
+<td><code>inaccessible</code> above 0</td>
+<td><strong>Stop.</strong> Open a support case. Don't remove or restart anything</td>
 </tr>
 <tr>
-<td>vSAN</td>
-<td>Component health; disk group management; resync queue</td>
+<td><code>reduced-availability...</code> above 0</td>
+<td>The VMs work, but with fewer copies. <strong>Another failure can lose data</strong></td>
 </tr>
 <tr>
-<td>ESXi</td>
-<td>Disk health via esxcli; disk group operations</td>
-</tr>
-<tr>
-<td>VxRail Manager</td>
-<td>Disk replacement wizard; iDRAC hardware event correlation</td>
-</tr>
-<tr>
-<td>OMIVV (Dell)</td>
-<td>Surfaces iDRAC hardware alerts as vCenter alarms</td>
+<td>Only <code>healthy</code></td>
+<td>The data is safe. Continue</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-identify-the-alarm-skyline-health">1. Identify the Alarm — Skyline Health<a class="headerlink" href="#1-identify-the-alarm-skyline-health" title="Permanent link">&para;</a></h2>
-<p>Navigate to <strong>vCenter → Cluster → Monitor → vSAN → Skyline Health</strong> to find the specific failing check before touching any disk.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Common red health checks and their meaning:
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  Disk capacity utilisation  — overall capacity above threshold (&gt;70% warn, &gt;80% crit)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  vSAN disk balance          — uneven data distribution across disk groups
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Component health           — one or more components in Absent or Degraded state
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  Disk group health          — disk group error; possible disk failure on cache or capacity tier
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  Physical disk health       — SMART errors or disk returned hardware error
-</code></pre></div>
-<p>Look for: the <strong>Virtual Objects</strong> view (<strong>vSAN → Monitor → Virtual Objects</strong>) filtered by "Non-compliant" shows exactly which VMs have a live protection gap.</p>
-<hr />
-<h2 id="2-identify-the-failed-component">2. Identify the Failed Component<a class="headerlink" href="#2-identify-the-failed-component" title="Permanent link">&para;</a></h2>
-<p>Expand a non-compliant VM in Virtual Objects to see its component map, then correlate with CLI output to confirm which disk.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List all vSAN objects and their health on the host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"UUID|Health|Host|Disk"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># List vSAN storage devices and disk group membership on the affected host</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Identify which disk group is affected</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"DiskGroupUUID|SSD|Capacity|State"</span>
-</code></pre></div>
-<p>Look for: note which host the absent component lives on, which disk group it belongs to, and whether the state is <code>Absent</code> (disk gone) or <code>Degraded</code> (disk present but component needs rebuild).</p>
-<hr />
-<h2 id="3-assess-the-risk-window">3. Assess the Risk Window<a class="headerlink" href="#3-assess-the-risk-window" title="Permanent link">&para;</a></h2>
-<p>Before touching anything, determine whether the cluster can survive another failure during the rebuild.</p>
+<p>Until everything is healthy: no maintenance mode, no restarts and no other disk work in this cluster.</p>
+<h2 id="step-2-degraded-or-absent">Step 2: Degraded or absent?<a class="headerlink" href="#step-2-degraded-or-absent" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>FTT</th>
-<th>Policy</th>
-<th>Failures Tolerated</th>
-<th>VM State with 1 Absent Component</th>
-<th>Action</th>
+<th>State</th>
+<th>Meaning</th>
+<th>vSAN rebuilds</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>RAID-1 (mirroring)</td>
-<td>1</td>
-<td>Still compliant — 1 replica remains</td>
-<td>Monitor; replace within maintenance window</td>
+<td><strong>Degraded</strong></td>
+<td>The disk or controller has failed for good</td>
+<td>At once</td>
 </tr>
 <tr>
-<td>1</td>
-<td>RAID-5 (erasure coding)</td>
-<td>1</td>
-<td>Still compliant — parity intact</td>
-<td>Monitor; do not remove another host</td>
-</tr>
-<tr>
-<td>2</td>
-<td>RAID-6 (erasure coding)</td>
-<td>2</td>
-<td>Still compliant after first failure</td>
-<td>Monitor; urgent if second failure occurs</td>
-</tr>
-<tr>
-<td>1</td>
-<td>RAID-1</td>
-<td>1</td>
-<td>Second component absent</td>
-<td>Non-compliant — data risk; act immediately</td>
+<td><strong>Absent</strong></td>
+<td>Something is gone, but may come back: a pulled disk, a host, the network</td>
+<td>After 60 minutes</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Risk window = time between first failure and rebuild completion.
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>During this window, a second disk or host failure may cause data loss.
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Do NOT put other hosts into maintenance mode during an active risk window.
+<p>Source: "Failure States of Components" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf">vSAN 8.0 manual</a>.</p>
+<p>If many components are absent, the cause is probably a <strong>host or the network</strong>, not a disk: <a href="../esxi-host-disconnected/">host disconnected</a>.</p>
+<h2 id="step-3-find-the-right-disk">Step 3: Find the right disk<a class="headerlink" href="#step-3-find-the-right-disk" title="Permanent link">&para;</a></h2>
+<p>In <strong>Skyline Health → Physical disk → Operation health</strong>, or on the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list
 </code></pre></div>
-<hr />
-<h2 id="4-check-physical-disk-health">4. Check Physical Disk Health<a class="headerlink" href="#4-check-physical-disk-health" title="Permanent link">&para;</a></h2>
-<p>SSH to the affected ESXi host to confirm whether the disk has truly failed or is merely disconnected before ordering a replacement.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List all storage devices visible to ESXi</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Display|State|Device"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check SMART health data for the specific device</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Replace naa.&lt;device-id&gt; with the actual NAA identifier from the list above</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>smart<span class="w"> </span>get<span class="w"> </span>-d<span class="w"> </span>naa.&lt;device-id&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Key SMART attributes to check:</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Reallocated Sector Count &gt; 0    — sectors remapped; disk degrading</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Uncorrectable Sector Count &gt; 0  — data loss risk</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># SSD Wear Indicator &lt; 5%         — flash near end of life</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Drive Temperature &gt; 55°C        — thermal issue</span>
+<p>Then check the disk itself (<a href="https://knowledge.broadcom.com/external/article/391710">KB 391710</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>localcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>smart<span class="w"> </span>get<span class="w"> </span>-d<span class="w"> </span>&lt;device-id&gt;
 </code></pre></div>
-<p>For VxRail deployments, check iDRAC before acting — OMIVV surfaces hardware events as vCenter alarms:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># SSH to iDRAC (or use web UI at https://&lt;idrac-ip&gt;)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>racadm<span class="w"> </span>getsel<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"storage\|disk\|drive"</span>
-</code></pre></div>
-<p>Look for: cross-reference <strong>vCenter → Alarms → Triggered Alarms</strong> for any Dell OMIVV alarm correlated with the vSAN alert to confirm the physical disk identity.</p>
-<hr />
-<h2 id="5-initiate-or-monitor-rebuild">5. Initiate or Monitor Rebuild<a class="headerlink" href="#5-initiate-or-monitor-rebuild" title="Permanent link">&para;</a></h2>
-<p>Replace the failed disk — vSAN automatically detects the new disk and begins rebuilding absent components; do not manually re-add it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Monitor resync progress from ESXi CLI</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Output fields:</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1">#   BytesToResync     — remaining data to rebuild</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#   ResyncType        — REPAIR (failed component) / REBALANCE / POLICY_CHANGE</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">#   ObjectsToResync   — number of VM disk objects still rebuilding</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1">#   ActiveResyncETA   — estimated completion time</span>
-</code></pre></div>
-<p>Look for: <code>ResyncType = REPAIR</code> with decreasing <code>BytesToResync</code> confirms rebuild is in progress. For VxRail, use <strong>VxRail Manager → Maintenance → Disk Replacement</strong> wizard — it verifies cluster capacity before removal and monitors rebuild post-replacement.</p>
-<hr />
-<h2 id="6-powercli-disk-group-and-health-queries">6. PowerCLI — Disk Group and Health Queries<a class="headerlink" href="#6-powercli-disk-group-and-health-queries" title="Permanent link">&para;</a></h2>
-<p>Pull disk group and cluster health state programmatically for post-replacement validation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Get all disk groups for a specific ESXi host</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-VsanDiskGroup</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host.domain.local"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c"># List all disks in each disk group with health status</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">Get-VsanDiskGroup</span> <span class="n">-VMHost</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host.domain.local"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  <span class="p">|</span> <span class="nb">Get-VsanDisk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">Vendor</span><span class="p">,</span> <span class="n">IsSsd</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c"># Query cluster-level vSAN health summary via API</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nv">$vsanHealth</span> <span class="p">=</span> <span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nv">$spec</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vimautomation</span><span class="p">.</span><span class="n">Storage</span><span class="p">.</span><span class="n">Impl</span><span class="p">.</span><span class="n">V1</span><span class="p">.</span><span class="n">VsanQueryVcClusterHealthSummarySpec</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nv">$vsanHealth</span><span class="p">.</span><span class="n">VsanQueryVcClusterHealthSummary</span><span class="p">(</span><span class="nv">$cluster</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">MoRef</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$true</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="s2">"defaultView"</span><span class="p">)</span>
-</code></pre></div>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
+<p>Write down the <strong>device name, serial number, host and slot</strong>. Compare them with the server's own hardware log. If the disk looks healthy there, check the controller, its driver and its firmware first.</p>
+<h2 id="step-4-how-much-must-be-removed">Step 4: How much must be removed?<a class="headerlink" href="#step-4-how-much-must-be-removed" title="Permanent link">&para;</a></h2>
+<p>This table is for the <strong>Original Storage Architecture</strong> (OSA), with disk groups (<a href="https://knowledge.broadcom.com/external/article/326859">KB 326859</a>):</p>
 <table>
 <thead>
 <tr>
-<th>Term</th>
-<th>Definition</th>
+<th>Failed</th>
+<th>Deduplication off</th>
+<th>Deduplication on</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSAN</td>
-<td>VMware's hyperconverged storage layer that pools local disks across cluster hosts into a shared datastore; data is distributed as objects and components across hosts</td>
+<td>Capacity disk</td>
+<td>Only this disk</td>
+<td>The <strong>whole disk group</strong></td>
 </tr>
 <tr>
-<td>OSA</td>
-<td>Original Storage Architecture — the vSAN disk group model using a dedicated cache disk (SSD) plus capacity disks; used in vSAN 7 and earlier by default</td>
-</tr>
-<tr>
-<td>ESA</td>
-<td>Express Storage Architecture — vSAN 8+ all-NVMe model that eliminates the cache tier; each disk contributes directly to both capacity and performance</td>
-</tr>
-<tr>
-<td>FTT</td>
-<td>Failures to Tolerate — the SPBM policy attribute that defines how many simultaneous host or disk failures a VM's data can survive; determines the minimum host count required</td>
-</tr>
-<tr>
-<td>RAID-1</td>
-<td>vSAN mirroring protection; writes N+1 full copies of each object across different fault domains; FTT=1 RAID-1 requires 3 hosts and uses 2x capacity overhead</td>
-</tr>
-<tr>
-<td>RAID-5</td>
-<td>vSAN erasure coding for FTT=1; distributes data + parity across 4 hosts; uses 1.33x capacity overhead compared to RAID-1's 2x</td>
-</tr>
-<tr>
-<td>Disk group</td>
-<td>OSA grouping of one cache SSD plus 1–7 capacity disks on a single ESXi host; all capacity disks in the group share the cache tier</td>
-</tr>
-<tr>
-<td>Component</td>
-<td>The smallest unit of a vSAN object; a single VM disk (VMDK) is split into one or more components distributed across different hosts according to the FTT policy</td>
-</tr>
-<tr>
-<td>Resync</td>
-<td>The rebuild process vSAN runs after a disk or host failure to recreate absent components on surviving hosts and restore the configured FTT level</td>
-</tr>
-<tr>
-<td>SPBM</td>
-<td>Storage Policy-Based Management — vSphere framework where VM storage rules (FTT, RAID level, encryption) are defined as policies and applied per VM or VMDK</td>
-</tr>
-<tr>
-<td>Skyline Health</td>
-<td>The vSAN health monitoring dashboard in vCenter; runs continuous health checks across disk, capacity, network, and cluster configuration categories</td>
-</tr>
-<tr>
-<td>OMIVV</td>
-<td>OpenManage Integration for VMware vCenter — Dell plugin that forwards iDRAC hardware alerts (disk failures, SMART errors) into vCenter as native alarms</td>
-</tr>
-<tr>
-<td>iDRAC</td>
-<td>Integrated Dell Remote Access Controller — out-of-band management interface on Dell servers; provides hardware-level disk and controller event logs independent of the OS</td>
+<td>Cache disk</td>
+<td>The <strong>whole disk group</strong></td>
+<td>The <strong>whole disk group</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Replacing a disk before checking whether another component is already absent.</strong> If the cluster already has one absent component and you place the affected host in maintenance mode to replace the disk, you may create a second absent component — making some VMs non-compliant or causing data loss.</li>
-<li><strong>Not monitoring resync ETA before other maintenance.</strong> Any host maintenance during an active resync reduces the protection level further. Always check resync queue first.</li>
-<li><strong>Confusing "Absent" with "Degraded."</strong> Absent means the physical disk or host is gone — the component cannot serve reads or writes. Degraded means the component is present but needs to be rebuilt. The urgency is different.</li>
-<li><strong>Skipping iDRAC/OMIVV for VxRail.</strong> vSAN may show a component absent before the iDRAC alarm fires. Checking both sources prevents misidentifying which physical disk to replace.</li>
+<p>The <strong>Express Storage Architecture</strong> (ESA) has no disk groups and no cache disk.</p>
+<h2 id="step-5-replace-it">Step 5: Replace it<a class="headerlink" href="#step-5-replace-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Wait until the rebuild has finished. If it can't finish because there is no space or no spare host, ask support before you go on.</li>
+<li><strong>Configure → vSAN → Disk Management</strong>, select the host and the disk or disk group. Run <strong>Go To Pre-Check</strong> to see what the removal would do.</li>
+<li><strong>Remove</strong> it from vSAN <strong>before</strong> you pull it out. If the disk still works, choose <em>Full data migration</em>.</li>
+<li>Replace the disk. Check the slot twice.</li>
+<li>Add the new disk to vSAN: <a href="../../../products/vsan/operations/procedures/#replace-a-failed-capacity-disk">step by step</a>.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Removing the wrong disk can lose data</p>
+<p>Broadcom warns about this for the <code>esxcli vsan storage remove</code> command. With <code>-m noAction</code>, vSAN deletes the disk group <strong>without</strong> moving its data first. Use it only with support.</p>
+</div>
+<p><strong>On VxRail</strong>, use the disk replacement in the VxRail plug-in, not these steps.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The new disk is in Disk Management, without errors</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All objects are healthy, and nothing is resyncing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Skyline Health has no red results. Select <strong>Retest</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The disk alarm is gone in the server's hardware log too</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vm-inaccessible-ha-failover/">VM Inaccessible / HA Failover</a> — Host failure produces the same vSAN resync queue as a disk failure; HA adds VM restart complexity.</li>
-<li><a href="../vm-performance-degraded/">VM Performance Degraded</a> — Active vSAN resync increases disk latency for all VMs sharing the disk group, causing performance complaints.</li>
-<li><a href="../vmotion-failing/">vMotion Failing</a> — DRS may attempt to evacuate VMs from a host with a degraded disk group; Storage vMotion failures can occur if vSAN components are non-compliant.</li>
+<li><a href="../../../operations/runbooks/vsan-degraded-objects/">vSAN Degraded Objects</a></li>
+<li><a href="../vsan-capacity-alarm/">vSAN capacity alarm</a></li>
+<li><a href="../../../operations/runbooks/evidence-collection/">Collecting Evidence</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9631,7 +9468,7 @@ on HCI deployments.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
   </span>
 
     
@@ -9679,7 +9516,7 @@ on HCI deployments.</p>
 
     
     <a href="../vsan-stretched-cluster-split-brain/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">vSAN Stretched Cluster Split-Brain</span>
+      <span class="kb-topnav__title">vSAN Stretched Cluster — Sites Disconnected</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9698,7 +9535,7 @@ on HCI deployments.</p>
     </a>
 
     
-    <a href="../vsan-stretched-cluster-split-brain/" class="kb-mobile-nav__btn" title="Next: vSAN Stretched Cluster Split-Brain">
+    <a href="../vsan-stretched-cluster-split-brain/" class="kb-mobile-nav__btn" title="Next: vSAN Stretched Cluster — Sites Disconnected">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9743,13 +9580,13 @@ on HCI deployments.</p>
         
         
           
-          <a href="../vsan-stretched-cluster-split-brain/" class="md-footer__link md-footer__link--next" aria-label="Next: vSAN Stretched Cluster Split-Brain">
+          <a href="../vsan-stretched-cluster-split-brain/" class="md-footer__link md-footer__link--next" aria-label="Next: vSAN Stretched Cluster — Sites Disconnected">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                vSAN Stretched Cluster Split-Brain
+                vSAN Stretched Cluster — Sites Disconnected
               </div>
             </div>
             <div class="md-footer__button md-icon">

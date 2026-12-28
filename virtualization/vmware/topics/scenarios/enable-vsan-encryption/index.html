@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Enabling vSAN data-at-rest encryption triggers a full rebuild of the entire vSAN datastore. Every object on every disk is re-encrypted end-to-end. On a...">
+        <meta name="description" content="Switch on vSAN data-at-rest encryption on a running cluster: key provider, backup of the key, checks and verification.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Enable vSAN Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/enable-vsan-encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Enabling vSAN data-at-rest encryption triggers a full rebuild of the entire vSAN datastore. Every object on every disk is re-encrypted end-to-end. On a...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Enable vSAN Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/enable-vsan-encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Switch on vSAN data-at-rest encryption on a running cluster: key provider, backup of the key, checks and verification.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Enable vSAN Encryption - Chris KB" />
-<meta property="og:description" content="Enabling vSAN data-at-rest encryption triggers a full rebuild of the entire vSAN datastore. Every object on every disk is re-encrypted end-to-end. On a..." />
+<meta property="og:description" content="Switch on vSAN data-at-rest encryption on a running cluster: key provider, backup of the key, checks and verification." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/enable-vsan-encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/enable-vsan-encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Enable vSAN Encryption - Chris KB" />
-<meta property="twitter:description" content="Enabling vSAN data-at-rest encryption triggers a full rebuild of the entire vSAN datastore. Every object on every disk is re-encrypted end-to-end. On a..." />
+<meta property="twitter:description" content="Switch on vSAN data-at-rest encryption on a running cluster: key provider, backup of the key, checks and verification." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/enable-vsan-encryption.png" />
 </head>
   
@@ -2278,10 +2278,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#is-it-the-right-encryption" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Is it the right encryption?
       
     </span>
   </a>
@@ -2289,10 +2289,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-choose-the-key-provider" class="md-nav__link">
+  <a href="#step-1-choose-the-key-provider" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Choose the Key Provider
+        Step 1: Choose the key provider
       
     </span>
   </a>
@@ -2300,10 +2300,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-configure-native-key-provider-nkp" class="md-nav__link">
+  <a href="#step-2-back-up-the-key" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Configure Native Key Provider (NKP)
+        Step 2: Back up the key
       
     </span>
   </a>
@@ -2311,10 +2311,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-configure-external-kms-if-using-external" class="md-nav__link">
+  <a href="#step-3-check-the-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Configure External KMS (If Using External)
+        Step 3: Check the cluster
       
     </span>
   </a>
@@ -2322,10 +2322,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-pre-encryption-checks" class="md-nav__link">
+  <a href="#step-4-switch-it-on" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Pre-Encryption Checks
+        Step 4: Switch it on
       
     </span>
   </a>
@@ -2333,10 +2333,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-enable-encryption" class="md-nav__link">
+  <a href="#step-5-wait" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Enable Encryption
+        Step 5: Wait
       
     </span>
   </a>
@@ -2344,10 +2344,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-monitor-the-rebuild" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Monitor the Rebuild
+        Verify
       
     </span>
   </a>
@@ -2355,65 +2355,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-verify-encryption-status-after-rebuild" class="md-nav__link">
+  <a href="#later" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Verify Encryption Status After Rebuild
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#8-post-encryption-key-backup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        8. Post-Encryption Key Backup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-task-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Task Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        Later
       
     </span>
   </a>
@@ -3014,7 +2959,7 @@
   <span class="md-ellipsis">
     
   
-    VM CPU and Memory Contention — Balloon and Swap
+    VM CPU and Memory Contention
   
 
     
@@ -3210,7 +3155,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Split-Brain
+    vSAN Stretched Cluster — Sites Disconnected
   
 
     
@@ -3238,7 +3183,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN 2-Node — Witness Host Unreachable
+    vSAN Witness Unreachable
   
 
     
@@ -9398,13 +9343,6 @@
         <span class="md-tag">vsan</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9414,325 +9352,125 @@
 
 <h1 id="enable-vsan-encryption">Enable vSAN Encryption<a class="headerlink" href="#enable-vsan-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Enabling vSAN data-at-rest encryption triggers a full rebuild of the entire vSAN datastore. Every
-object on every disk is re-encrypted end-to-end. On a large cluster this takes hours to days and
-must not be interrupted. The key provider must be configured and backed up before starting — losing
-the key means losing access to all encrypted data. Plan for a dedicated maintenance window and
-ensure the cluster has at least 30% free space before enabling.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Encrypt a running vSAN cluster. Back up the key first. Without the key, the data is lost.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Full data rebuild required</p>
-<p>Enabling or disabling vSAN encryption triggers a full data migration across all disk groups. This can take hours on large clusters. Do not proceed without confirming available capacity and a tested rollback snapshot of vCenter.</p>
+<p>The VMs keep running. vSAN reformats the disks <strong>one after the other</strong>, and moves the data around. That takes hours or days, and makes storage slower.</p>
+<p><img alt="Enable vSAN Encryption diagram: Set up a key provider, Back up the key. Store it outside vSAN, Cluster healthy, enough free space?, Fix that first" src="kroki-generated-cba81cee-7d20-3d6f-a171-a3e4e56ee5be.svg" /></p>
+<h2 id="is-it-the-right-encryption">Is it the right encryption?<a class="headerlink" href="#is-it-the-right-encryption" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You want to protect</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disks that leave the data centre</td>
+<td><strong>Data-at-rest</strong> encryption, this page</td>
+</tr>
+<tr>
+<td>Traffic between the vSAN hosts</td>
+<td><strong>Data-in-transit</strong> encryption. A separate switch, and it needs no key provider</td>
+</tr>
+<tr>
+<td>One VM, wherever it's stored</td>
+<td>VM encryption</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-choose-the-key-provider">Step 1: Choose the key provider<a class="headerlink" href="#step-1-choose-the-key-provider" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Native Key Provider</th>
+<th>Standard key provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td>Built into vCenter</td>
+<td>Your own key server (KMS), with KMIP 1.1</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>Most sites</td>
+<td>Rules that demand a separate key server</td>
+</tr>
+<tr>
+<td>Watch out</td>
+<td>You must back it up</td>
+<td>The key server must be up when a host starts</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Never run the key server on the vSAN datastore that it encrypts.</strong> After a power failure, nothing would start.</p>
+<p>If only some hosts have a TPM chip, clear the option <em>Use key provider only with TPM protected ESXi hosts</em>. Otherwise, encryption can fail with <em>Key provider is not available on host</em> (<a href="https://knowledge.broadcom.com/external/article/420417">KB 420417</a>).</p>
+<p>Set it up in <strong>vCenter → Configure → Key Providers</strong>.</p>
+<h2 id="step-2-back-up-the-key">Step 2: Back up the key<a class="headerlink" href="#step-2-back-up-the-key" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Select the Native Key Provider, then <strong>Back Up</strong>. Set a password.</li>
+<li>Store the file and the password in <strong>two separate</strong>, safe places. Not on vCenter, and not on this vSAN.</li>
+<li>Check that somebody else can find them.</li>
+</ol>
+<p>vSAN refuses the change if the Native Key Provider has no backup. For your own key server, ask its team for <strong>their</strong> backup and restore test.</p>
+<div class="admonition danger">
+<p class="admonition-title">No key means no data</p>
+<p>If the key is lost, the data on the disks can't be read again. Treat the backup of the key like the backup of the data.</p>
 </div>
-<p><img alt="Enable vSAN Encryption diagram: Products Involved, 1. Choose the Key Provider, 2. Configure Native Key Provider (NKP)" src="kroki-generated-ae19c3f1-7cd5-3a22-b297-59902b1c7c09.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSAN</td>
-<td>Applies data-at-rest encryption to all objects; manages the rebuild process</td>
-</tr>
-<tr>
-<td>vCenter Server</td>
-<td>Cluster configuration entry point; hosts Key Provider management UI</td>
-</tr>
-<tr>
-<td>Native Key Provider (NKP)</td>
-<td>vCenter-managed key provider — no external KMS required; keys stored in vCenter DB</td>
-</tr>
-<tr>
-<td>External KMS</td>
-<td>Third-party key management server (KMIP protocol) for FIPS/compliance environments</td>
-</tr>
-<tr>
-<td>ESXi</td>
-<td>Executes the encryption I/O on each host's disk groups during the rebuild</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="1-choose-the-key-provider">1. Choose the Key Provider<a class="headerlink" href="#1-choose-the-key-provider" title="Permanent link">&para;</a></h2>
-<p>Select NKP for general use or an external KMS only when FIPS compliance or independent key management is a hard requirement.</p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>When to use</th>
-<th>Dependency</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Native Key Provider (NKP)</td>
-<td>General use — simplest setup; keys managed by vCenter</td>
-<td>vCenter must be healthy at all times to decrypt data</td>
-</tr>
-<tr>
-<td>External KMS</td>
-<td>FIPS 140-2 compliance, KMIP standard required, or key management must be separate from VMware</td>
-<td>Dedicated KMS appliance required; must be highly available</td>
-</tr>
-</tbody>
-</table>
-<p>If unsure: use NKP. The external KMS path adds operational complexity (KMS HA, certificate management, firewall rules) that is only warranted for specific compliance requirements.</p>
-<hr />
-<h2 id="2-configure-native-key-provider-nkp">2. Configure Native Key Provider (NKP)<a class="headerlink" href="#2-configure-native-key-provider-nkp" title="Permanent link">&para;</a></h2>
-<p>Create the NKP in vCenter, then immediately export and store the backup — losing the key means losing access to all encrypted data permanently.</p>
-<p>vCenter → select the vSAN cluster → <strong>Configure</strong> → <strong>Key Providers</strong> → <strong>Add</strong> → <strong>Native Key Provider</strong> → name it (e.g., <code>vSAN-NKP-prod</code>).</p>
-<p>vCenter → <strong>Key Providers</strong> → select the NKP → <strong>Back Up</strong> → set a strong password → download the file.</p>
-<p>Store the backup:</p>
-<ul>
-<li><strong>Not on the vCenter VM</strong> — if vCenter is lost, you cannot access the backup</li>
-<li><strong>Not on the vSAN datastore</strong> — if encryption is the problem, the datastore may be inaccessible</li>
-<li><strong>On an offline secure medium</strong> — USB drive or file share outside the VMware environment, access restricted to backup administrators</li>
+<h2 id="step-3-check-the-cluster">Step 3: Check the cluster<a class="headerlink" href="#step-3-check-the-cluster" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All objects are healthy, and nothing is resyncing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are connected. None is in maintenance mode</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Skyline Health has no red results</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> There is enough free space: <a href="../../../operations/runbooks/vsan-capacity-check/">Capacity Review</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The processors have AES-NI, and it's switched on in the BIOS</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A good backup of the VMs exists</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The change is approved, for a quiet time</li>
 </ul>
-<p>Expected: backup file downloaded and stored off-system before proceeding to the next step.</p>
-<hr />
-<h2 id="3-configure-external-kms-if-using-external">3. Configure External KMS (If Using External)<a class="headerlink" href="#3-configure-external-kms-if-using-external" title="Permanent link">&para;</a></h2>
-<p>Add the KMS server to vCenter and verify connectivity before proceeding — the Test Connection check must return green.</p>
-<p>vCenter → select the cluster → <strong>Configure</strong> → <strong>Key Providers</strong> → <strong>Add</strong> → <strong>Standard Key Provider</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify KMS port is reachable from vCenter appliance shell</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;kms-server-ip&gt;<span class="w"> </span><span class="m">5696</span>
-</code></pre></div>
-<p>Expected: connection succeeds on TCP 5696 (KMIP standard port). Import the KMS TLS certificate into vCenter to establish trust. If the KMS is clustered, add both nodes — vCenter uses the first available.</p>
-<hr />
-<h2 id="4-pre-encryption-checks">4. Pre-Encryption Checks<a class="headerlink" href="#4-pre-encryption-checks" title="Permanent link">&para;</a></h2>
-<p>Confirm all five requirements are met before enabling encryption — the rebuild cannot be paused once started.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check vSAN cluster health — all tests must be green</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span> <span class="p">|</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Select </span><span class="n">-ExpandProperty</span> <span class="n">OverallHealth</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Check current vSAN capacity — need at least 30% free before starting</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Get-Datastore</span> <span class="s2">"vsanDatastore"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">FreeSpaceGB</span><span class="p">,</span> <span class="n">CapacityGB</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check resync queue — must be 0 before enabling encryption</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSAN Skyline Health</td>
-<td>All tests green — no warnings or errors</td>
-</tr>
-<tr>
-<td>vSAN resync queue</td>
-<td>0 bytes remaining</td>
-</tr>
-<tr>
-<td>vSAN free space</td>
-<td>At least 30% free (rebuild requires scratch space for re-encryption)</td>
-</tr>
-<tr>
-<td>Key provider status</td>
-<td>Connected and tested (green)</td>
-</tr>
-<tr>
-<td>Cluster hosts</td>
-<td>All hosts connected — no hosts in maintenance mode</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="5-enable-encryption">5. Enable Encryption<a class="headerlink" href="#5-enable-encryption" title="Permanent link">&para;</a></h2>
-<p>Enable data-at-rest encryption via the cluster vSAN configuration — a full rebuild begins immediately on all hosts.</p>
-<p>vCenter → select the vSAN cluster → <strong>Configure</strong> → <strong>vSAN</strong> → <strong>Services</strong> → <strong>Data-At-Rest Encryption</strong> → <strong>Edit</strong> → toggle <strong>Encryption</strong> enabled → select the Key Provider → <strong>Apply</strong>.</p>
-<p>Expected: vCenter displays a warning that the rebuild cannot be paused — confirm to proceed. All VMs continue running during the rebuild, but no other storage maintenance should be performed concurrently.</p>
-<hr />
-<h2 id="6-monitor-the-rebuild">6. Monitor the Rebuild<a class="headerlink" href="#6-monitor-the-rebuild" title="Permanent link">&para;</a></h2>
-<p>Monitor the resyncing objects queue until it reaches 0 — do not perform any storage maintenance operations while the rebuild is in progress.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-</code></pre></div>
-<p>Also monitor: vCenter → <strong>vSAN</strong> → <strong>Monitor</strong> → <strong>Resyncing Objects</strong> (updates every few minutes).</p>
-<p>Reference rebuild times:</p>
-<table>
-<thead>
-<tr>
-<th>Cluster used capacity</th>
-<th>Approximate rebuild time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 TB</td>
-<td>1-3 hours</td>
-</tr>
-<tr>
-<td>5 TB</td>
-<td>4-10 hours</td>
-</tr>
-<tr>
-<td>10 TB</td>
-<td>8-24 hours</td>
-</tr>
-<tr>
-<td>50 TB+</td>
-<td>Multiple days</td>
-</tr>
-</tbody>
-</table>
-<p>During the rebuild, do not: put any host in maintenance mode, add or remove disks, run policy changes on large VMs, or run svMotion on large VMDKs. Any concurrent resync operation extends rebuild time and may stall the rebuild entirely.</p>
-<hr />
-<h2 id="7-verify-encryption-status-after-rebuild">7. Verify Encryption Status After Rebuild<a class="headerlink" href="#7-verify-encryption-status-after-rebuild" title="Permanent link">&para;</a></h2>
-<p>Once the resync queue reaches 0, confirm encryption is active and vSAN health is all green.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>encrypt
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>encryption<span class="w"> </span>get
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span> <span class="p">|</span> <span class="p">`</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  <span class="nb">Select </span><span class="n">-ExpandProperty</span> <span class="n">OverallHealth</span>
-</code></pre></div>
-<p>Expected: vCenter → <strong>Cluster</strong> → <strong>Configure</strong> → <strong>vSAN</strong> → <strong>Services</strong> → <strong>Data-At-Rest Encryption</strong> shows <strong>Enabled</strong> with key provider status <strong>Active</strong>, and all Skyline Health tests return green.</p>
-<hr />
-<h2 id="8-post-encryption-key-backup">8. Post-Encryption Key Backup<a class="headerlink" href="#8-post-encryption-key-backup" title="Permanent link">&para;</a></h2>
-<p>Export a fresh NKP backup now that encryption is active — this replaces the pre-encryption backup and captures the key in its current in-use state.</p>
-<p>vCenter → <strong>Key Providers</strong> → select the NKP → <strong>Back Up</strong> → download and store per the guidance in Step 2.</p>
-<p>Expected: backup file labelled with date and cluster name, stored off-system. Establish a schedule to refresh the backup whenever the key is rotated.</p>
-<hr />
-<h2 id="post-task-validation">Post-Task Validation<a class="headerlink" href="#post-task-validation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Location</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Encryption status</td>
-<td>vCenter → Cluster → vSAN → Services</td>
-<td>Enabled, key provider Active</td>
-</tr>
-<tr>
-<td>vSAN Skyline Health</td>
-<td>vCenter → Cluster → vSAN → Skyline Health</td>
-<td>All tests green</td>
-</tr>
-<tr>
-<td>Resync queue</td>
-<td><code>esxcli vsan debug resync summary get</code></td>
-<td>0 bytes remaining</td>
-</tr>
-<tr>
-<td>Key provider connectivity</td>
-<td>vCenter → Key Providers</td>
-<td>Connected, no errors</td>
-</tr>
-<tr>
-<td>NKP backup stored</td>
-<td>Offline secure storage</td>
-<td>Post-encryption backup saved</td>
-</tr>
-<tr>
-<td>vSAN free space</td>
-<td>vCenter → Datastore</td>
-<td>Within normal range (no unexpected consumption)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Starting encryption without 30% free space.</strong> The rebuild requires scratch space to create
-  re-encrypted copies of objects before removing the originals. If space runs out mid-rebuild, the
-  cluster enters a critically degraded state that requires emergency intervention to resolve.</li>
-<li><strong>Not backing up the NKP before enabling encryption.</strong> If vCenter is lost before the backup is
-  taken and the NKP key is gone, all encrypted data is permanently unrecoverable.</li>
-<li><strong>Interrupting the rebuild by putting a host in maintenance mode.</strong> Entering maintenance mode
-  during the encryption rebuild causes objects on that host's disk group to become temporarily
-  inaccessible. In a stretched cluster or a cluster already at minimum fault tolerance, this causes
-  VM unavailability.</li>
-<li><strong>Using vSAN encryption when VM encryption was actually needed.</strong> vSAN encryption protects data
-  at rest on the disk — it does not encrypt data in memory or in transit. If the requirement is to
-  encrypt specific VMs independently (for multi-tenancy or compliance per-VM), use VM Encryption
-  Storage Policy instead of vSAN cluster-level encryption.</li>
+<p><strong>With ESA, check your version first.</strong> Before 8.0 Update 2, you can choose encryption only when you create the cluster. With Update 2 you can switch it on later, but <strong>not off again</strong>. From Update 3, you can do both.</p>
+<h2 id="step-4-switch-it-on">Step 4: Switch it on<a class="headerlink" href="#step-4-switch-it-on" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Cluster → Configure → vSAN → Services → Data Services → Edit</strong></li>
+<li>Switch on <strong>Data-At-Rest Encryption</strong>, and select the key provider.</li>
+<li>Leave these off, unless you know that you need them:<ul>
+<li><em>Wipe residual data</em>: much slower. Only for disks that held sensitive data before</li>
+<li><em>Allow reduced redundancy</em>: <strong>fewer copies during the change.</strong> A disk failure can then lose data. Small clusters may not work without it, so ask support first</li>
 </ul>
-<hr />
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NKP</td>
-<td>Native Key Provider — a vCenter-managed key provider introduced in vSphere 7.0 U2 that stores encryption keys in the vCenter database; no external KMS appliance required</td>
-</tr>
-<tr>
-<td>KMS</td>
-<td>Key Management Server — an external appliance that stores and serves encryption keys to vCenter via the KMIP protocol; required for FIPS-compliant environments</td>
-</tr>
-<tr>
-<td>KMIP</td>
-<td>Key Management Interoperability Protocol — the OASIS standard protocol (default port TCP 5696) used for communication between vCenter and an external KMS</td>
-</tr>
-<tr>
-<td>FIPS</td>
-<td>Federal Information Processing Standard — US government cryptographic standard (FIPS 140-2) that mandates specific approved algorithms and independent key management; requires an external KMS, not NKP</td>
-</tr>
-<tr>
-<td>Data-at-rest encryption</td>
-<td>Encryption applied to data stored on disk so that physically removed drives cannot be read without the key; vSAN data-at-rest encryption protects all objects on all disk groups in the cluster</td>
-</tr>
-<tr>
-<td>vSAN full rebuild</td>
-<td>The process triggered by enabling vSAN encryption where every object is re-encrypted on disk end-to-end; all data is read, encrypted, and written back — cannot be paused once started</td>
-</tr>
-<tr>
-<td>SPBM encryption policy</td>
-<td>A storage policy that includes an encryption rule, applied per-VM to enforce VM Encryption at the VMDK level; separate from and not a substitute for vSAN cluster-level encryption</td>
-</tr>
-<tr>
-<td>VM Encryption</td>
-<td>A per-VM encryption feature (distinct from vSAN encryption) that encrypts VM home files and VMDKs individually via a storage policy; used when per-VM key isolation is required</td>
-</tr>
-<tr>
-<td>Key backup</td>
-<td>The password-protected export of the NKP or KMS credentials used to recover encrypted data if vCenter is rebuilt; must be stored offline, not on the vSAN datastore or vCenter VM</td>
-</tr>
-<tr>
-<td>Resync queue</td>
-<td>The set of vSAN object components that need to be rebuilt or relocated; must be 0 before enabling encryption and is monitored throughout the rebuild to track progress</td>
-</tr>
-<tr>
-<td>vSAN slack space</td>
-<td>The free capacity vSAN reserves for rebuild operations; at least 30% free space is required before enabling encryption so the rebuild has room to create re-encrypted copies before removing originals</td>
-</tr>
-<tr>
-<td>vCenter Key Provider</td>
-<td>The umbrella vCenter feature that manages both NKP and external KMS configurations; accessed at cluster level under Configure → Key Providers</td>
-</tr>
-</tbody>
-</table>
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Host Maintenance and Patching</li>
-<li>vSAN Disk or Component Failure</li>
-<li>Storage vMotion / Datastore Migration</li>
-<li>Capacity Planning</li>
+</li>
+<li><strong>Apply</strong></li>
+</ol>
+<h2 id="step-5-wait">Step 5: Wait<a class="headerlink" href="#step-5-wait" title="Permanent link">&para;</a></h2>
+<p>Watch <strong>Recent Tasks</strong> and <strong>Monitor → vSAN → Resyncing Objects</strong>. Until it has finished: no maintenance mode, no disk changes, no updates.</p>
+<p>How long it takes depends on the amount of data and on the disks. Watch the progress for an hour, then calculate.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>encryption<span class="w"> </span>info<span class="w"> </span>get
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Encryption is on, on <strong>every</strong> host</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The task is finished, and nothing is resyncing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Skyline Health has no red results, also for encryption</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Restart test:</strong> put one host into maintenance mode and restart it. Its disks must come back. This can take some minutes, because the host waits for the key</li>
 </ul>
-<hr />
+<h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>New keys:</strong> <em>Generate new encryption keys</em> changes only the outer key, and is quick. With <em>re-encrypt all data</em>, it's another full reformat</li>
+<li><strong>New Native Key Provider:</strong> back it up again</li>
+<li><strong>Support bundles:</strong> core dumps are encrypted. Set a password when you create the bundle</li>
+</ul>
+<p>Source: "Using Encryption in a vSAN Cluster" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf">vSAN 8.0 manual</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../internals/vsan-cluster-health/">vSAN Cluster Health — Internals</a></li>
-<li><a href="../../../products/vsan/security/">vSAN — Security</a></li>
-<li><a href="../../../products/vsan/operations/">vSAN — Operations</a></li>
+<li><a href="../../../products/vsan/security/encryption/">vSAN encryption</a></li>
+<li><a href="../../../operations/runbooks/vsan-capacity-check/">vSAN Capacity Review</a></li>
+<li><a href="../../../operations/runbooks/maintenance-window/">Maintenance Window</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9756,7 +9494,7 @@ ensure the cluster has at least 30% free space before enabling.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
   </span>
 
     

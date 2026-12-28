@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Storage vMotion (svMotion) migrates a VM's VMDKs from one datastore to another while the VM stays powered on and serving workloads. It is the correct tool...">
+        <meta name="description" content="Move running VMs to another datastore, then remove the old datastore without losing files.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage vMotion / Datastore Migration", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/storage-vmotion-datastore-migration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Storage vMotion (svMotion) migrates a VM's VMDKs from one datastore to another while the VM stays powered on and serving workloads. It is the correct tool...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage vMotion / Datastore Migration", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/storage-vmotion-datastore-migration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Move running VMs to another datastore, then remove the old datastore without losing files.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Storage vMotion / Datastore Migration - Chris KB" />
-<meta property="og:description" content="Storage vMotion (svMotion) migrates a VM's VMDKs from one datastore to another while the VM stays powered on and serving workloads. It is the correct tool..." />
+<meta property="og:description" content="Move running VMs to another datastore, then remove the old datastore without losing files." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/storage-vmotion-datastore-migration.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/storage-vmotion-datastore-migration/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Storage vMotion / Datastore Migration - Chris KB" />
-<meta property="twitter:description" content="Storage vMotion (svMotion) migrates a VM's VMDKs from one datastore to another while the VM stays powered on and serving workloads. It is the correct tool..." />
+<meta property="twitter:description" content="Move running VMs to another datastore, then remove the old datastore without losing files." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/storage-vmotion-datastore-migration.png" />
 </head>
   
@@ -2726,10 +2726,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Before you begin
       
     </span>
   </a>
@@ -2737,10 +2737,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-pre-migration-checks" class="md-nav__link">
+  <a href="#step-1-check" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Pre-Migration Checks
+        Step 1: Check
       
     </span>
   </a>
@@ -2748,10 +2748,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-choose-storage-policy-for-destination" class="md-nav__link">
+  <a href="#step-2-move-one-vm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Choose Storage Policy for Destination
+        Step 2: Move one VM
       
     </span>
   </a>
@@ -2759,10 +2759,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-initiate-svmotion-via-vcenter-ui" class="md-nav__link">
+  <a href="#step-3-move-the-rest" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Initiate svMotion via vCenter UI
+        Step 3: Move the rest
       
     </span>
   </a>
@@ -2770,10 +2770,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-initiate-svmotion-via-powercli" class="md-nav__link">
+  <a href="#if-it-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Initiate svMotion via PowerCLI
+        If it fails
       
     </span>
   </a>
@@ -2781,10 +2781,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-monitor-migration-progress" class="md-nav__link">
+  <a href="#step-4-retire-the-old-datastore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Monitor Migration Progress
+        Step 4: Retire the old datastore
       
     </span>
   </a>
@@ -2792,10 +2792,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-decommission-the-old-datastore-if-applicable" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Decommission the Old Datastore (if Applicable)
+        Verify
       
     </span>
   </a>
@@ -2803,43 +2803,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-task-validation" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Task Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2981,7 +2948,7 @@
   <span class="md-ellipsis">
     
   
-    VM CPU and Memory Contention — Balloon and Swap
+    VM CPU and Memory Contention
   
 
     
@@ -3177,7 +3144,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN Stretched Cluster Split-Brain
+    vSAN Stretched Cluster — Sites Disconnected
   
 
     
@@ -3205,7 +3172,7 @@
   <span class="md-ellipsis">
     
   
-    vSAN 2-Node — Witness Host Unreachable
+    vSAN Witness Unreachable
   
 
     
@@ -9367,283 +9334,152 @@
 
 <h1 id="storage-vmotion-datastore-migration">Storage vMotion / Datastore Migration<a class="headerlink" href="#storage-vmotion-datastore-migration" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Storage vMotion (svMotion) migrates a VM's VMDKs from one datastore to another while the VM stays
-powered on and serving workloads. It is the correct tool for rebalancing vSAN capacity, migrating
-from traditional SAN to vSAN, and decommissioning old datastores. The migration uses the ESXi
-storage I/O path and has a measurable performance cost — plan migrations during off-peak hours for
-large VMDKs and always verify destination capacity and storage policy before starting.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Move VMs to another datastore while they run, then retire the old datastore safely.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Increased I/O load</p>
-<p>Storage vMotion generates sustained read/write I/O on both source and destination datastores. Run during a low-traffic window and monitor vSAN resync latency throughout.</p>
-</div>
-<p><img alt="Storage vMotion / Datastore Migration diagram: Products Involved, 1. Pre-Migration Checks, 2. Choose Storage Policy for Destination" src="kroki-generated-6dee3da8-96e9-3b6b-8086-f7117ce28e0b.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter Server</td>
-<td>svMotion orchestration — manages the migration task and tracks progress</td>
-</tr>
-<tr>
-<td>ESXi</td>
-<td>Executes the I/O path during migration; hosts both source and destination datastores</td>
-</tr>
-<tr>
-<td>vSAN</td>
-<td>Acts as source or destination datastore; storage policy enforcement on migrated VMDKs</td>
-</tr>
-<tr>
-<td>Aria Operations</td>
-<td>Performance monitoring during migration; confirms no latency spikes affecting other VMs</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="1-pre-migration-checks">1. Pre-Migration Checks<a class="headerlink" href="#1-pre-migration-checks" title="Permanent link">&para;</a></h2>
-<p>Verify destination free space and VMDK format before starting — thin-provisioned disks inflate to their full provisioned size during migration.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check destination datastore free space</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Datastore</span> <span class="s2">"destination-datastore"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">FreeSpaceGB</span><span class="p">,</span> <span class="n">CapacityGB</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Check source VM disk sizes and current format</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VM</span> <span class="s2">"vm-name"</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">CapacityGB</span><span class="p">,</span> <span class="n">StorageFormat</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># List available storage policies (required if destination is vSAN)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-SpbmStoragePolicy</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Description</span>
+<p>The VMs keep running, but the storage has more work to do. Move a small VM first, then the rest in groups.</p>
+<p><img alt="Storage vMotion / Datastore Migration diagram: Check space, snapshots, disks, Move one test VM, Move the rest in groups, Datastore really empty?" src="kroki-generated-3a04ef47-fef3-3d67-8b1f-7d31bdd3f3cf.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> a host that sees <strong>both</strong> datastores</li>
+<li><strong>Timing:</strong> not during backups</li>
+<li><strong>Backup:</strong> a recent one for each VM</li>
+<li><strong>Tell</strong> the storage and backup teams. Backup jobs that use the datastore's name need a change</li>
+</ul>
+<h2 id="step-1-check">Step 1: Check<a class="headerlink" href="#step-1-check" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Datastore</span> <span class="s1">'&lt;old&gt;'</span><span class="p">,</span><span class="s1">'&lt;new&gt;'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">FreeSpaceGB</span><span class="p">,</span> <span class="n">CapacityGB</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Datastore</span> <span class="s1">'&lt;old&gt;'</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Select-Object</span> <span class="n">Parent</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CapacityGB</span><span class="p">,</span> <span class="n">StorageFormat</span><span class="p">,</span> <span class="n">Persistence</span><span class="p">,</span> <span class="n">DiskType</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-Datastore</span> <span class="s1">'&lt;old&gt;'</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span>
 </code></pre></div>
-<p>Expected: destination free space ≥ 1.5× total provisioned VMDK capacity. The 0.5× overhead covers swap file, snapshot delta files, and the temporary mirror copy delta.</p>
-<hr />
-<h2 id="2-choose-storage-policy-for-destination">2. Choose Storage Policy for Destination<a class="headerlink" href="#2-choose-storage-policy-for-destination" title="Permanent link">&para;</a></h2>
-<p>Always select an explicit SPBM storage policy when migrating to vSAN — omitting one applies the vSAN default policy, which may not match the VM's requirements.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Store target policy in a variable for use in the migration command</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$policy</span> <span class="p">=</span> <span class="nb">Get-SpbmStoragePolicy</span> <span class="s2">"Production-Standard"</span>
-</code></pre></div>
-<p><strong>Special case — policy change within the same vSAN datastore:</strong> svMotion is not needed. Right-click the VM → <strong>VM Policies</strong> → <strong>Edit VM Storage Policies</strong> → select the new policy → <strong>Apply to All</strong>. vSAN resyncs components in the background to satisfy the new policy.</p>
-<hr />
-<h2 id="3-initiate-svmotion-via-vcenter-ui">3. Initiate svMotion via vCenter UI<a class="headerlink" href="#3-initiate-svmotion-via-vcenter-ui" title="Permanent link">&para;</a></h2>
-<p>Right-click the VM → <strong>Migrate</strong> → select the migration type, then choose the destination datastore and storage policy.</p>
-<table>
-<thead>
-<tr>
-<th>Migration type</th>
-<th>When to use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Change storage only</td>
-<td>Move VMDKs to a different datastore; VM stays on the same host</td>
-</tr>
-<tr>
-<td>Change compute resource and storage</td>
-<td>Move VM to a different host AND different datastore simultaneously</td>
-</tr>
-<tr>
-<td>Change compute resource only</td>
-<td>Standard vMotion — compute only, no disk movement</td>
-</tr>
-</tbody>
-</table>
-<p>Expected: migration task appears in vCenter Recent Tasks as <strong>Relocate virtual machine</strong> with a progress percentage.</p>
-<hr />
-<h2 id="4-initiate-svmotion-via-powercli">4. Initiate svMotion via PowerCLI<a class="headerlink" href="#4-initiate-svmotion-via-powercli" title="Permanent link">&para;</a></h2>
-<p>Use <code>Move-VM</code> to migrate via PowerCLI, including bulk migrations of all VMs on a source datastore.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Migrate VMDK to a different datastore (keep same disk format)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"vm-name"</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"destination-datastore"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="n">-DiskStorageFormat</span> <span class="n">Thin</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># Migrate to vSAN datastore and apply a specific storage policy</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"vm-name"</span> <span class="p">`</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"vsanDatastore"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">-StoragePolicy</span> <span class="p">(</span><span class="nb">Get-SpbmStoragePolicy</span> <span class="s2">"Production-Standard"</span><span class="p">)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Migrate multiple VMs to a destination datastore in sequence</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Get-Datastore</span> <span class="s2">"source-datastore"</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="nv">$_</span> <span class="n">-Datastore</span> <span class="p">(</span><span class="nb">Get-Datastore</span> <span class="s2">"destination-datastore"</span><span class="p">)</span> <span class="n">-DiskStorageFormat</span> <span class="n">Thin</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">}</span>
-</code></pre></div>
-<p>Reference migration times:</p>
-<table>
-<thead>
-<tr>
-<th>VMDK size</th>
-<th>Typical migration time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>100 GB</td>
-<td>10-25 minutes</td>
-</tr>
-<tr>
-<td>500 GB</td>
-<td>30-90 minutes</td>
-</tr>
-<tr>
-<td>2 TB</td>
-<td>2-6 hours</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="5-monitor-migration-progress">5. Monitor Migration Progress<a class="headerlink" href="#5-monitor-migration-progress" title="Permanent link">&para;</a></h2>
-<p>Watch disk latency during migration to detect storage pressure that affects other VMs on the same datastore.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Press 'u' in esxtop to switch to disk view; DAVG = average device latency in ms</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxtop
-</code></pre></div>
-<p>Look for: DAVG stays below 30 ms. If DAVG exceeds 30 ms consistently: throttle concurrent workloads, reschedule to off-peak hours, or stagger multi-VM migrations to run sequentially. Monitor Aria Operations → <strong>Workload</strong> → <strong>VMs</strong> for disk latency alerts on neighbouring VMs.</p>
-<hr />
-<h2 id="6-decommission-the-old-datastore-if-applicable">6. Decommission the Old Datastore (if Applicable)<a class="headerlink" href="#6-decommission-the-old-datastore-if-applicable" title="Permanent link">&para;</a></h2>
-<p>Verify the source datastore is completely empty before unmounting — orphaned VMDKs and swap files are not visible in standard inventory views.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Verify no VMs remain on the old datastore</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Datastore</span> <span class="s2">"old-datastore"</span> <span class="p">|</span> <span class="nb">Get-VM</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Check for orphaned VMDKs not attached to any VM</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Get-Datastore</span> <span class="s2">"old-datastore"</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Unmount datastore from all hosts</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nv">$ds</span> <span class="p">=</span> <span class="nb">Get-Datastore</span> <span class="s2">"old-datastore"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nv">$ds</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="nv">$storSys</span> <span class="p">=</span> <span class="nb">Get-View</span> <span class="n">-Id</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">ConfigManager</span><span class="p">.</span><span class="n">DatastoreSystem</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="nv">$storSys</span><span class="p">.</span><span class="n">RemoveDatastore</span><span class="p">(</span><span class="nv">$ds</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">MoRef</span><span class="p">)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">}</span>
-</code></pre></div>
-<p>Expected: all three checks return empty results. Also browse the datastore in vCenter to confirm no <code>.vswp</code> swap files remain — <code>Get-HardDisk</code> does not return swap files.</p>
-<hr />
-<h2 id="post-task-validation">Post-Task Validation<a class="headerlink" href="#post-task-validation" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command / Location</th>
-<th>Expected Result</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VM on new datastore</td>
-<td><code>Get-VM "vm-name" \| Get-HardDisk</code></td>
-<td>New datastore name shown</td>
+<td>Free space on the new datastore</td>
+<td>It must hold all disks, plus the swap files, and room to grow. On vSAN, count <strong>all copies</strong></td>
 </tr>
 <tr>
-<td>Storage policy applied</td>
-<td><code>Get-SpbmEntityConfiguration -Entity (Get-VM "vm-name")</code></td>
-<td>Target policy, Compliant</td>
+<td>Snapshots</td>
+<td>Remove old ones first: <a href="../../../operations/runbooks/snapshot-cleanup/">Snapshot Cleanup</a></td>
 </tr>
 <tr>
-<td>VM still running</td>
-<td>vCenter inventory</td>
-<td>Powered On, no alarms</td>
+<td>Persistence</td>
+<td>Disks must be <em>Persistent</em>, or RDMs</td>
 </tr>
 <tr>
-<td>No disk errors on host</td>
-<td><code>esxcli storage core device list</code></td>
-<td>No error state on any device</td>
+<td>Raw disks (RDM)</td>
+<td>With <em>physical</em> mode, only the small mapping file moves. The data stays on its LUN</td>
 </tr>
 <tr>
-<td>Old datastore empty</td>
-<td><code>Get-Datastore "old-ds" \| Get-VM</code></td>
-<td>No output</td>
-</tr>
-<tr>
-<td>Aria Ops alerts</td>
-<td>Aria Operations → Alerts</td>
-<td>No new storage latency alerts</td>
+<td>VMware Tools</td>
+<td>Not possible while Tools is being installed</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Not checking destination free space before starting.</strong> If the destination runs out of space
-  mid-migration, the task fails while the mirror copy is in a partial state. The VM remains on the
-  source but may show storage errors. Recovery requires cleaning up the partial destination files
-  manually.</li>
-<li><strong>Forgetting to update the storage policy after migration.</strong> The VM migrates successfully but
-  retains the old policy. On vSAN, this means the VM may be running with different redundancy or
-  caching settings than intended. The policy mismatch only surfaces when vSAN evaluates compliance.</li>
-<li><strong>Decommissioning the source datastore before verifying all files have moved.</strong> VM swap files,
-  memory snapshots, and orphaned VMDKs are not always visible in standard inventory views.
-  Decommissioning with files remaining causes data loss.</li>
-<li><strong>Running parallel svMotions on the same datastore.</strong> Multiple simultaneous migrations to or
-  from the same datastore compound I/O pressure and can cause DAVG spikes that affect all VMs on
-  that datastore, not just the ones being migrated.</li>
-</ul>
-<hr />
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
+<p>Source: "Storage vMotion Requirements and Limitations" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>.</p>
+<h2 id="step-2-move-one-vm">Step 2: Move one VM<a class="headerlink" href="#step-2-move-one-vm" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Right-click the VM, then <strong>Migrate → Change storage only</strong>.</li>
+<li>Select the new datastore, and the <strong>storage policy</strong>. On vSAN, don't leave this to the default without checking.</li>
+<li>Keep the disk format, unless you want to change it. A thin disk stays thin if you choose <em>Same format as source</em>.</li>
+<li>Test the application, and note how long it took. Now you can plan the rest.</li>
+</ol>
+<h2 id="step-3-move-the-rest">Step 3: Move the rest<a class="headerlink" href="#step-3-move-the-rest" title="Permanent link">&para;</a></h2>
+<p>vSphere limits this by itself. The others wait:</p>
 <table>
 <thead>
 <tr>
-<th>Term</th>
-<th>Definition</th>
+<th>Limit</th>
+<th>Storage vMotions at once</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>svMotion</td>
-<td>Storage vMotion — the vSphere feature that migrates a VM's VMDKs between datastores while the VM remains powered on and serving workloads without interruption</td>
+<td>For each host</td>
+<td>2</td>
 </tr>
 <tr>
-<td>SPBM</td>
-<td>Storage Policy-Based Management — the vSphere framework that defines and enforces VM storage requirements (redundancy, caching, encryption) via named policies assigned to VMDKs</td>
-</tr>
-<tr>
-<td>Thin provisioning</td>
-<td>A VMDK format that allocates disk space on demand as data is written, rather than reserving the full provisioned size upfront; inflates toward full provisioned size during svMotion</td>
-</tr>
-<tr>
-<td>Thick eager zeroed</td>
-<td>A VMDK format where the full provisioned size is allocated and zeroed at creation time; required for some workloads (e.g. VMware Fault Tolerance); migrates as-is, not inflated</td>
-</tr>
-<tr>
-<td>VMDK</td>
-<td>Virtual Machine Disk — the file format that stores a VM's disk data on a datastore; each virtual hard disk attached to a VM is a VMDK file</td>
-</tr>
-<tr>
-<td>Delta file</td>
-<td>A snapshot delta disk that captures writes made to a VMDK after a snapshot is taken; active delta files are included in the space overhead during svMotion</td>
-</tr>
-<tr>
-<td>Datastore decommission</td>
-<td>The process of unmounting a datastore from all hosts and removing the underlying LUN or NFS export after all VMs and files have been migrated off</td>
-</tr>
-<tr>
-<td>DAVG</td>
-<td>Device Average latency — the average I/O completion time in milliseconds for a storage device, visible in esxtop disk view; a value above 30 ms during svMotion indicates storage pressure</td>
-</tr>
-<tr>
-<td>vSAN policy compliance</td>
-<td>The state of a VM's storage policy requirements being met by vSAN component placement; a non-compliant state means vSAN cannot fulfil the requested redundancy or caching settings</td>
-</tr>
-<tr>
-<td>Orphaned VMDK</td>
-<td>A VMDK file that exists on a datastore but is not registered to any VM in vCenter inventory; invisible to <code>Get-VM</code> but still consumes space and blocks datastore decommission</td>
-</tr>
-<tr>
-<td>NFC</td>
-<td>Network File Copy — the ESXi protocol used to transfer VMDK data between datastores during svMotion; operates over the management or vMotion VMkernel network</td>
-</tr>
-<tr>
-<td>Datastore browser</td>
-<td>The vCenter UI view (right-click datastore → Browse Files) that shows all files on a datastore regardless of whether they are attached to a VM — the only view that reveals orphaned VMDKs and swap files</td>
+<td>For each datastore</td>
+<td>8</td>
 </tr>
 </tbody>
 </table>
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<p>Start with fewer, one after the other:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$target</span> <span class="p">=</span> <span class="nb">Get-Datastore</span> <span class="s1">'&lt;new&gt;'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$name</span> <span class="k">in</span> <span class="s1">'vm1'</span><span class="p">,</span><span class="s1">'vm2'</span><span class="p">,</span><span class="s1">'vm3'</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="nv">$name</span><span class="p">)</span> <span class="n">-Datastore</span> <span class="nv">$target</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>It stops at the first error, so you can look at it. Use a list of names that you have checked, not <em>all VMs</em>.</p>
+<p>Watch the latency in <code>esxtop</code> (press <code>u</code>, <code>DAVG/cmd</code>). If other VMs become slow, pause.</p>
+<h2 id="if-it-fails">If it fails<a class="headerlink" href="#if-it-fails" title="Permanent link">&para;</a></h2>
+<p>The VM keeps running from the old datastore. Look in the <code>vmware.log</code> of the VM.</p>
+<table>
+<thead>
+<tr>
+<th>Error or sign</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Times out, and the VM has <strong>many disks</strong></td>
+<td>Move the disks in smaller groups, or raise <code>fsr.maxSwitchoverSeconds</code> while the VM is off (<a href="https://knowledge.broadcom.com/external/article/1010045">KB 1010045</a>)</td>
+</tr>
+<tr>
+<td><em>Failed to copy one or more disks</em>, <em>Disk transfer rate slow</em></td>
+<td>Storage or SAN problem. Give the log to the storage team (<a href="https://knowledge.broadcom.com/external/article/431786">KB 431786</a>)</td>
+</tr>
+<tr>
+<td><em>exceeded the maximum switchover time</em></td>
+<td>Slow storage. Try at a quiet time (<a href="https://knowledge.broadcom.com/external/article/314376">KB 314376</a>)</td>
+</tr>
+<tr>
+<td>Very slow, with VAAI</td>
+<td>The array does the copy, so look there (<a href="https://knowledge.broadcom.com/external/article/424090">KB 424090</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Files can be left behind on the <strong>new</strong> datastore. Check carefully that no VM uses them before you delete anything.</p>
+<h2 id="step-4-retire-the-old-datastore">Step 4: Retire the old datastore<a class="headerlink" href="#step-4-retire-the-old-datastore" title="Permanent link">&para;</a></h2>
+<p>An empty VM list does <strong>not</strong> mean that the datastore is empty. Open <strong>Datastore → Files</strong>, and look for:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Templates and ISO images</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Disks without a VM. Ask who owns them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Logs, scratch and core dump folders of the hosts (<code>.locker</code>, <code>vmkdump</code>)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter or NSX backups, and content libraries</li>
+</ul>
+<p>Then:</p>
+<ol>
+<li>Remove it from its datastore cluster, and switch off Storage I/O Control for it.</li>
+<li>Check that <strong>HA doesn't use it</strong> for heartbeats: <strong>Cluster → Configure → vSphere Availability → Heartbeat Datastores</strong>. If it does, unmounting can make a host fail and restart its VMs.</li>
+<li><strong>Unmount</strong> it from all hosts.</li>
+<li><strong>Wait some days.</strong> If somebody misses something, you can mount it again.</li>
+<li><strong>Detach</strong> the device on every host. Only then may the storage team remove the LUN.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Unmount and detach before the LUN goes away</p>
+<p>If the storage team removes a LUN that is still in use, hosts can hang: <a href="../storage-apd-datastore-inaccessible/">Storage APD</a>. Don't choose <em>Delete Datastore</em>. That destroys the data at once.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every VM is on the new datastore, with the right storage policy, and <em>Compliant</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The applications work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The backup of each VM worked once from the new datastore</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No host shows a dead path</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Host Maintenance and Patching</li>
-<li>vSAN Disk or Component Failure</li>
-<li>Capacity Planning</li>
-<li>Enable vSAN Encryption</li>
+<li><a href="../datastore-full-capacity-alarm/">Datastore full</a></li>
+<li><a href="../vmotion-failing/">vMotion failing</a></li>
+<li><a href="../../../operations/runbooks/storage-path-validation/">Storage Path Validation</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9667,7 +9503,7 @@ large VMDKs and always verify destination capacity and storage policy before sta
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 22:26:07 UTC"><span class="timeago" datetime="2026-12-28T22:26:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 22:26:07 UTC">2026-12-28</span>
   </span>
 
     
