@@ -309,9 +309,9 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 ```bash
 # SSH to each ESXi host — ping all other TEP IPs
 # TEP vmkernel is typically vmk10 after NSX preparation
-vmkping -I vmk10 -d -s 1500 192.168.100.11
-vmkping -I vmk10 -d -s 1500 192.168.100.12
-vmkping -I vmk10 -d -s 1500 192.168.100.13
+vmkping -S vxlan -I vmk10 -d -s 1572 192.168.100.11
+vmkping -S vxlan -I vmk10 -d -s 1572 192.168.100.12
+vmkping -S vxlan -I vmk10 -d -s 1572 192.168.100.13
 # 0% loss required on all tests
 # If loss: check TEP VLAN tagging on uplink profile and switch trunk config
 ```
@@ -518,7 +518,7 @@ get bgp neighbor summary
 | NSX Manager cluster | `get cluster status` | STABLE — 3 members |
 | vCenter compute manager | System → Fabric → Compute Managers | Status: Registered |
 | All transport nodes UP | `get transport-nodes status` | All hosts: UP |
-| TEP connectivity | `vmkping -I vmk10 -d -s 1500 <peer-TEP>` | 0% loss |
+| TEP connectivity | `vmkping -S vxlan -I vmk10 -d -s 1572 <peer-TEP>` | 0% loss |
 | Edge cluster health | `get edge-cluster status` | Active/Standby confirmed |
 | BGP sessions | `get bgp neighbor summary` (Edge CLI) | All peers: Established |
 | T0 route table | `get route` (Edge CLI) | Default + fabric routes present |

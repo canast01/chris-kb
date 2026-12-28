@@ -1,269 +1,141 @@
 ---
 tags:
-  - nsx
-  - nsx-4
   - scenarios
   - vmware
-description: "During NSX host preparation, the transport node transitions to Failed state and the host does not join the NSX fabric. This scenario covers reading the..."
+  - nsx
+description: "NSX will not install on an ESXi host: read the error, check ports and old packages, retry with Resolve, and remove NSX cleanly if needed."
 ---
-# NSX Transport Node Preparation Failed
+# NSX Host Preparation Failed
 
 <div class="kb-summary">
-During NSX host preparation, the transport node transitions to Failed state and the host does not join
-the NSX fabric. This scenario covers reading the exact error from NSX Manager, removing conflicting
-NSX-V VIBs or stale NSX-T state, validating port reachability between the host and NSX Manager, and
-retrying preparation cleanly. A staged rollout process prevents cascading failures across an entire
-host cluster.
+NSX won't install on an ESXi host. Read the exact error, check the network ports, then retry the supported way.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: NSX 4.x, checked against Broadcom's NSX guides and support articles*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+Before a host can use NSX networks, NSX installs its software on it. NSX calls a prepared host a *transport node*.
 
 ```d2
-direction: right
+direction: down
 
-stop: "Stop: don't change anything yet" {shape: rectangle}
-record: "Record the exact errors and what's affected" {shape: rectangle}
-help: "Contact your incident lead and Broadcom support" {shape: rectangle}
-plan: "Agree on a safe plan and how to undo it" {shape: rectangle}
+a: "Host shows\nInstall Failed"
+b: "Read the full error"
+c: "What does it say?" {shape: diamond}
+d: "Timed out joining\nNSX Manager"
+e: "Software install failed"
+f: "Open ports\n443, 1234 and 1235"
+g: "Check versions, disk space\nand old NSX software"
+h: "Resolve"
+i: "Fixed?" {shape: diamond}
+j: "Verify"
+k: "Maintenance mode, move out of\nthe cluster, Remove NSX, move back"
 
-stop -> record -> help -> plan
+a -> b
+b -> c
+c -> d
+c -> e
+d -> f
+e -> g
+f -> h
+g -> h
+h -> i
+i -> j: yes
+i -> k: no
 ```
 
-## Symptoms
+## Step 1: Read the error
 
-| Indicator | Detail |
-|---|---|
-| NSX Manager UI | `System → Fabric → Hosts → <host>` shows Configuration Status = `Failed` or `Not Configured` |
-| NSX Manager UI | Error banner visible on transport node detail page with error code and message |
-| Missing VIBs | `esxcli software vib list` on host does not show `nsx-aggservice`, `nsx-context-mux`, etc. |
-| ESXi log | `/var/log/esxupdate.log` contains VIB installation error messages |
-| NSX syslog | `/var/log/nsx/nsx-syslog.log` shows connection refused or timeout to NSX Manager |
+**NSX Manager → System → Fabric → Hosts → Clusters.** Select the **Failed** status of the host, then the step that failed. **Copy the whole message** before you retry.
 
----
+Check these too:
 
-## 1. Read the Exact Error from NSX Manager
+- **System → Fabric → Compute Managers:** is vCenter **Up**? If not, fix that first ([KB 378075](https://knowledge.broadcom.com/external/article/378075))
+- Does the [Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) allow this ESXi version with this NSX version?
 
-Navigate to: **NSX Manager → System → Fabric → Hosts → `<host-name>`**
+## Step 2: Check the network
 
-Expand the **Errors** accordion. Note:
-
-- Error code (e.g., `10020`, `10044`)
-- Full message text — do not dismiss until you have copied it
-- Timestamp — cross-reference with `/var/log/esxupdate.log` on the host
-
-Common error patterns:
-
-```text
-Error 10020: VIB install failed: incompatible VIBs present
-Error 10044: Unable to establish message bus connection to NSX Manager
-Error 10012: Host acceptance level too restrictive for partner VIBs
-```
-
----
-
-## 2. Check for Conflicting VIBs
-
-SSH to the affected ESXi host:
+"**Time out waiting for host to join NSX Manager**" usually means blocked ports. The host needs TCP **443**, **1234** and **1235** to **every** NSX Manager node ([KB 398453](https://knowledge.broadcom.com/external/article/398453)). On the host:
 
 ```bash
-# Check for stale NSX-V VIBs (block NSX-T installation)
-esxcli software vib list | grep -iE "esx-vsip|esx-vxlan|vmware-nsx"
+nc -zv <nsx-manager-ip> 443
+nc -zv <nsx-manager-ip> 1234
+nc -zv <nsx-manager-ip> 1235
+```
 
-# Check for partial NSX-T VIBs (failed mid-install)
+Repeat this for each manager. Also check that `vmk0` has a working address that can reach them. If several VMkernel adapters are marked for **Management**, NSX may try one that can't be reached. Broadcom recommends only one ([KB 399712](https://knowledge.broadcom.com/external/article/399712)).
+
+## Step 3: Check the software on the host
+
+```bash
 esxcli software vib list | grep -i nsx
+esxcli system version get
+grep -iE "error|fail|conflict" /var/log/esxupdate.log | tail -40
 ```
 
-NSX-V VIBs (`esx-vsip`, `esx-vxlan`) are incompatible with NSX-T and must be removed before retrying.
-
----
-
-## 3. Verify Host Acceptance Level
-
-```bash
-esxcli software acceptance get
-```
-
-NSX-T VIBs are `PartnerSupported` — the host acceptance level must be `PartnerSupported` or lower
-(i.e., `CommunitySupported`). If the host is set to `VMwareCertified` or `VMwareAccepted`, NSX VIBs
-will be rejected:
-
-```bash
-esxcli software acceptance set --level PartnerSupported
-```
-
----
-
-## 4. Verify Port Reachability
-
-From the ESXi host, confirm both required ports reach NSX Manager:
-
-```bash
-# Port 443 — NSX Manager API and VIB download
-nc -z <nsx-manager-vip> 443
-esxcli network diag ping -H <nsx-manager-vip> -I vmk0 -c 4
-
-# Port 1235 — NSX messaging bus (host to NSX Manager)
-nc -z <nsx-manager-vip> 1235
-```
-
-If `nc` is unavailable on the ESXi host, check from a jump host on the same management network. Any
-failure here points to a firewall or routing issue rather than a VIB conflict.
-
----
-
-## 5. Check esxupdate.log for VIB Install Errors
-
-```bash
-grep -iE "error|fail|conflict|reject" /var/log/esxupdate.log | tail -40
-```
-
-Representative failure entries:
-
-```text
-2026-06-11T03:10:05Z esxupdate: ERROR: VIB esx-vsip conflicts with nsx-aggservice
-2026-06-11T03:10:06Z esxupdate: ERROR: Installation aborted; rollback initiated
-2026-06-11T03:15:22Z esxupdate: ERROR: Package download from <nsx-mgr>:443 timed out after 30s
-```
-
----
-
-## 6. Resolution
-
-### Remove Conflicting NSX-V VIBs
-
-Put the host into maintenance mode first if VMs are running:
-
-```bash
-# Via PowerCLI
-Set-VMHost -VMHost <host-fqdn> -State Maintenance
-
-# Via ESXi CLI (if vCenter unreachable)
-esxcli system maintenanceMode set --enable true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connect-VIServer : Cannot find a valid certificate.` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
-
-Remove NSX-V VIBs:
-
-```bash
-esxcli software vib remove -n esx-vsip -n esx-vxlan --maintenance-mode
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option: --maintenance-mode` | **Stop. Don't use a force option.** Make sure the host is in maintenance mode and has no running VMs. Check the guide for your exact version, or contact Broadcom support. |
-
-### Remove Stale NSX-T VIBs (Partial Install)
-
-If a previous preparation attempt left partial NSX-T VIBs:
-
-```bash
-esxcli software vib remove \
-  -n nsx-aggservice \
-  -n nsx-context-mux \
-  -n nsx-exporter \
-  -n nsx-sfhc \
-  --maintenance-mode
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: VIB nsx-aggservice could not be removed. VIB is in use by running processes.` | **Stop. Don't stop NSX services to clear this error.** VMs could lose their network. Check that the host has no running VMs, then contact Broadcom support. |
-
-After removal, reboot the host to clear any loaded kernel modules:
-
-```bash
-reboot
-```
-
-### Return Host to Normal Mode and Retry Preparation
-
-```bash
-esxcli system maintenanceMode set --enable false
-```
-
-In NSX Manager: **System → Fabric → Hosts → `<host>` → Actions → Force Sync**
-
-Monitor the preparation task in NSX Manager — it typically completes within 5–10 minutes.
-
-### Address VIB Version Mismatch
-
-If the error indicates a version mismatch between the VIB bundle and NSX Manager:
-
-1. Confirm NSX Manager version: **System → Appliances → `<manager>` → Version**
-2. Check the [Product Interoperability Matrix](https://interopmatrix.broadcom.com/Interoperability) for the correct ESXi
-   host version.
-3. Either upgrade NSX Manager to a version compatible with the host ESXi version, or patch the host to
-   match the NSX compatibility requirement before retrying.
-
-### Open Firewall Port 1235
-
-If port 1235 is blocked between hosts and NSX Manager VIPs, add a firewall rule:
-
-```text
-Source: ESXi management VMkernel subnet
-Destination: NSX Manager VIP (all three nodes if cluster)
-Port: TCP 1235
-Direction: Outbound from hosts
-```
-
----
-
-## 7. Verification
-
-```bash
-# Confirm NSX VIBs are installed on host
-esxcli software vib list | grep -i nsx
-```
-
-Expected VIBs (version strings vary by NSX release):
-
-```text
-nsx-aggservice     <version>   Partner   PartnerSupported
-nsx-context-mux   <version>   Partner   PartnerSupported
-nsx-exporter       <version>   Partner   PartnerSupported
-nsx-sfhc           <version>   Partner   PartnerSupported
-nsx-ids            <version>   Partner   PartnerSupported
-```
-
-In NSX Manager, confirm:
-
-- Transport node status = `Success` (green check icon)
-- **Transport Nodes → `<host>` → BFD Status** = `Up` (Geneve tunnel established)
-
-```bash
-# Confirm TEP VMkernel adapter is present and has an IP
-esxcli network ip interface list | grep -i tep
-vmkping -I <tep-vmkernel> <peer-tep-ip> -c 4
-```
-
----
-
-## 8. Prevention
-
-| Control | Implementation |
+| What you see | Meaning |
 |---|---|
-| Pre-check: VIB audit | Before NSX preparation, run `esxcli software vib list grep -i nsx` on all target hosts; confirm no NSX-V VIBs present |
-| Compatibility matrix | Validate ESXi version against NSX compatibility matrix before beginning host preparation; pin ESXi baseline if needed |
-| Staged rollout | Prepare one host, validate BFD tunnel and application connectivity, then proceed to remaining hosts in the cluster |
-| Port validation | Include TCP 443 and 1235 reachability in the pre-work checklist for any NSX deployment or upgrade |
-| Acceptance level | Set host acceptance level to `PartnerSupported` as a pre-requisite step in the runbook before triggering NSX preparation |
+| No NSX packages | Nothing was installed. Look at the network and the error |
+| Some NSX packages, wrong version | An old or half-finished install. See step 5 |
+| Package conflict in the log | Another package blocks it. Write down its name, and check with its vendor |
 
----
+## Step 4: Retry with Resolve
 
-## Related Scenarios
+When the cause is fixed, open the error again, and select **Resolve**. NSX then tries the install again. It takes about 10 minutes ([KB 378075](https://knowledge.broadcom.com/external/article/378075)).
 
-- [NSX Connectivity Broken](nsx-connectivity-broken.md) — once hosts are prepared, this covers
-  data-plane connectivity failures in the overlay network.
-- [NSX DFW Blocking Application Traffic](nsx-dfw-blocking-application-traffic.md) — after
-  successful preparation, DFW policy misconfigurations are a common next issue.
-- [NSX Edge Failure / BGP Down](nsx-edge-failure-bgp-down.md) — edge node failures often
-  surface after transport node preparation when edge nodes share host clusters.
+If the install stays at **0%**, a host restart can help. Put the host into maintenance mode first.
+
+## Step 5: Remove NSX and start again
+
+If Resolve doesn't work, do this for **one host at a time** ([KB 378075](https://knowledge.broadcom.com/external/article/378075), [KB 375111](https://knowledge.broadcom.com/external/article/375111)):
+
+1. Put the host into **maintenance mode**. No VM may run on it.
+2. In vCenter, move the host **out of the cluster**, to the data center level. If the cluster uses a *transport node profile*, NSX starts to uninstall by itself.
+3. In NSX Manager, open **System → Fabric → Hosts → Other Nodes**. If the host isn't **Not Configured**, select it, then **Remove NSX**. Try it **without** Force Delete first.
+4. Check on the host that nothing is left:
+
+    ```bash
+    esxcli software vib list | grep -i nsx
+    ```
+
+5. Move the host back into the cluster, still in maintenance mode. NSX installs again.
+6. Check that it worked, before you end maintenance mode.
+
+If NSX Manager can't remove it, Broadcom's guide has a command for the host: `nsxcli -c del nsx`. **It has conditions**, such as moving VMkernel adapters off NSX port groups first. Read them in full ([NSX removal guide](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/installation-guide/uninstall-nsx-from-a-host-transport-node/remove-nsx-from-a-cluster.html)).
+
+!!! danger "Don't remove NSX packages by hand"
+    - **Don't use `esxcli software vib remove` for NSX packages.** Removing them while they're in use can break the host's network ([KB 420603](https://knowledge.broadcom.com/external/article/420603)).
+    - **Don't use a force option** to get past an error. Contact Broadcom support.
+    - **Don't do this on a host that runs VMs.** VMs on NSX segments lose their network.
+
+## Verify
+
+- [ ] The host shows **Success**, and its status is **Up**
+- [ ] On the host, both connections are up:
+
+    ```bash
+    nsxcli -c get managers
+    nsxcli -c get controllers
+    ```
+
+- [ ] A large ping to another host's tunnel address works:
+
+    ```bash
+    vmkping -S vxlan -I vmk10 -d -s 1572 <remote-tep-ip>
+    ```
+
+- [ ] A test VM on this host can reach a VM on another host
+
+A new host has **no active tunnels until a VM uses an overlay segment** ([KB 379112](https://knowledge.broadcom.com/external/article/379112)). That isn't an error.
+
+## Prevent it
+
+- Check versions, ports, DNS, time and MTU before you add a host
+- Prepare one host, test it, then do the others
+- Make sure the pool of tunnel IP addresses has free addresses
+
+## See also
+
+- [NSX connectivity broken](nsx-connectivity-broken.md)
+- [NSX Ports](../../products/nsx/architecture/ports.md)
+- [Add an ESXi host to a cluster](add-esxi-host-to-cluster.md)
+- [Scenarios](index.md)

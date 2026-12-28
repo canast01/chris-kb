@@ -24,10 +24,10 @@ curl -s --cacert "$CA" -u admin \
 # SSH to the ESXi host running the VM
 summarize-dvfilter | grep <vm-name>
 vsipioctl getrules -f <filter-name>
-vsipioctl getstats -f <filter-name>
+vsipioctl getrules -f <filter-name> -s
 
 # Look for a DENY or DROP rule with non-zero packet count
-# The last rule (65535) being hit with high counts = default deny is blocking
+# The default rule (ID 2) being hit with high counts = default deny is blocking
 
 # Step 3 — Traceflow from the VM to the gateway
 # NSX Manager UI: Plan & Troubleshoot → Traceflow
@@ -52,10 +52,10 @@ get bfd-sessions
 esxcli network ip interface ipv4 get | grep vmk
 
 # Test TEP reachability
-vmkping -I vmk<n> <remote-tep-ip>
+vmkping -S vxlan -I vmk<n> <remote-tep-ip>
 
 # Test with the right MTU
-vmkping -I vmk<n> -d -s 1572 <remote-tep-ip>
+vmkping -S vxlan -I vmk<n> -d -s 1572 <remote-tep-ip>
 ```
 
 ```text title="Expected output"

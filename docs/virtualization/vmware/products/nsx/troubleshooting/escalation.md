@@ -75,7 +75,7 @@ Run these before opening the SR. Many NSX issues are resolvable without Broadcom
 | Manager cluster health | NSX Manager UI → System → Overview | All nodes show green |
 | Manager cluster | Check in NSX Manager, or sign in securely and run `get cluster status` | Every expected manager is listed and healthy. **A blank result isn't a pass** |
 | Transport nodes | NSX Manager UI → Fabric → Nodes → Transport Nodes | All nodes Connected |
-| TEP reachability | SSH to ESXi: `vmkping -I vmk10 <remote-tep-ip> -d -s 1500` | Replies received; increase to 8972 for jumbo |
+| TEP reachability | SSH to ESXi: `vmkping -S vxlan -I vmk10 -d -s 1572 <remote-tep-ip>` | Replies received; use `-s 8972` if the MTU is 9000 |
 | BGP sessions | SSH to Edge: `get bgp neighbor summary` | All peers in Established state |
 | Alarms | NSX Manager UI → Alarms → Active | Note all CRITICAL alarms |
 | NSX-vCenter sync | NSX Manager UI → System → vCenter → Registration status | Status: Connected |

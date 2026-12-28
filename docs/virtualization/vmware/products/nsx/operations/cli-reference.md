@@ -433,10 +433,10 @@ vsipioctl getrules -f <filter_name>
 vsipioctl getaddrsets -f <filter_name>
 
 # Per-rule hit statistics for a filter
-vsipioctl getstats -f <filter_name>
+vsipioctl getrules -f <filter_name> -s
 
-# Show service / port-protocol objects
-vsipioctl getservices -f <filter_name>
+# Show rules, address sets and containers together
+vsipioctl getfwconfig -f <filter_name>
 ```
 
 ```bash
@@ -454,7 +454,7 @@ vsipioctl getrules -f <filter_name_from_step2>
 ruleset domain-c12:500  {
   rule 1234 at 1 inout protocol any from any to any accept;
   rule 1235 at 2 inout protocol tcp from addrset sg-web to addrset sg-db port {3306} accept;
-  rule 65535 at 99 inout protocol any from any to any drop;
+  rule 2 at 99 inout protocol any from any to any drop;
 }
 ```
 ```bash
@@ -462,7 +462,7 @@ ruleset domain-c12:500  {
 summarize-dvfilter | grep -c <vm_name>
 
 # Check if a rule is being hit (non-zero pkt count)
-vsipioctl getstats -f <filter_name> | grep -v " 0 pkts"
+vsipioctl getrules -f <filter_name> -s | grep <rule_id>
 
 # Add VM to DFW exclusion list (NSX Manager only, not CLI)
 # System → Fabric → Nodes → Host Transport Nodes → DFW Exclusion List

@@ -152,17 +152,17 @@ esxcli software vib list | grep -i nsx
 
 # TEP vmkernel interface IP
 esxcli network ip interface ipv4 get
-# Look for: vmk2 or vmk10 with the TEP IP assigned
+# Look for: vmk10 (and vmk11 with two TEPs) with the TEP IP assigned
 
 # TEP route to reach remote TEPs
 esxcli network ip route ipv4 list | grep <tep-subnet>
 
 # Test TEP connectivity to a remote ESXi host TEP
-vmkping -I vmk2 <remote-tep-ip>
+vmkping -S vxlan -I vmk10 <remote-tep-ip>
 # Expected: 0% loss
 
 # Test MTU — Geneve requires 1600 bytes; test with DF bit set
-vmkping -I vmk2 -d -s 1572 <remote-tep-ip>
+vmkping -S vxlan -I vmk10 -d -s 1572 <remote-tep-ip>
 # -d = DF bit; -s 1572 = data payload (adds 28 bytes = 1600 total)
 # Problem: packet loss = MTU mismatch on the physical underlay
 ```
@@ -185,14 +185,14 @@ vsipioctl getrules -f <filter-name>
 # Shows: rule ID, action (pass/drop), source/dest IPs, ports, direction
 
 # View rule hit statistics (to identify which rule is blocking)
-vsipioctl getstats -f <filter-name>
+vsipioctl getrules -f <filter-name> -s
 # Shows: per-rule packet/byte counters — high counts on a drop rule = culprit
 
 # View security group members (address sets) used in this filter
 vsipioctl getaddrsets -f <filter-name>
 
-# View service definitions
-vsipioctl getservices -f <filter-name>
+# View the full firewall configuration of the filter
+vsipioctl getfwconfig -f <filter-name>
 
 # VDS and VNI mapping (overlay to host port mapping)
 net-vdl2 -M all -s 0
@@ -363,7 +363,7 @@ Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broad
 | Audit log | `/var/log/vmware/nsx-manager/audit.log` | Admin actions, role changes |
 | BFD (routing) | `/var/log/bfd.log` (on Manager/Edge) | Fast link failure detection events |
 | NSX syslog | `/var/log/nsx-syslog` | Aggregated events; forward to SIEM |
-| ESXi DFW | `vsipioctl getstats -f <filter>` on ESXi | Per-rule drop hit counts |
+| ESXi DFW | `vsipioctl getrules -f <filter> -s` on ESXi | Per-rule drop hit counts |
 | Edge | `/var/log/nsx-*.log` on Edge VM | BGP, routing, packet forwarding errors |
 | Support bundle | `POST /api/v1/administration/support-bundles?action=collect` | All-in-one — required for VMware SR |
 

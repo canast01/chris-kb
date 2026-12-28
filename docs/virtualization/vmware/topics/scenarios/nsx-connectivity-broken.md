@@ -1,276 +1,135 @@
 ---
 tags:
-  - nsx
-  - nsx-4
   - scenarios
   - vmware
-description: "A VM or workload loses network connectivity on an NSX-T overlay network. This scenario establishes a scoping method to determine whether the problem is a..."
+  - nsx
+description: "VMs on NSX segments cannot reach each other or the outside: find the layer that fails with Traceflow, TEP tests and edge checks."
 ---
 # NSX Connectivity Broken
 
 <div class="kb-summary">
-A VM or workload loses network connectivity on an NSX-T overlay network. This scenario establishes a
-scoping method to determine whether the problem is a single VM (DFW rule), a segment (overlay binding),
-inter-segment routing (T1 gateway), or north-south external traffic (T0/edge BGP), then provides the
-exact commands and UI paths to isolate and resolve each layer.
+VMs on NSX networks can't talk. Find out which traffic fails, run Traceflow, then check only the layer it points to.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: NSX 4.x, checked against Broadcom's NSX guides and support articles*
 </div>
 
-## Products Involved
+```d2
+direction: down
 
-| Product | Role in This Scenario |
+a: "VMs can't connect"
+b: "Which traffic fails?" {shape: diamond}
+c: "VM to VM"
+d: "In or out of NSX"
+t: "Run Traceflow"
+r: "Where does it stop?" {shape: diamond}
+f: "Firewall rule:\nsee the DFW page"
+h: "Between hosts:\ntest the tunnels"
+e: "At the edge:\ncheck routing and BGP"
+g: "Delivered:\ncheck inside the VM"
+
+a -> b
+b -> c
+b -> d
+c -> t
+d -> t
+t -> r
+r -> f: dropped by a rule
+r -> h: never arrives
+r -> e: edge or gateway
+r -> g: delivered
+```
+
+## Step 1: Find the pattern
+
+Get one exact example: **source VM, destination, port and time**. Then compare:
+
+| What fails | Look at |
 |---|---|
-| NSX Manager | DFW rules; T0/T1 gateways; segment config; edge nodes; TEP |
-| Aria Operations for Networks | Path analysis (path trace); flow analysis; DFW rule ID lookup |
-| vCenter | Host transport node state; edge VM power state |
-| ESXi | NSX kernel modules (VIBs); TEP VMkernel connectivity |
+| Two VMs on **different** hosts, but fine on the **same** host | Tunnels between hosts (step 3) |
+| Two VMs, even on the same host | Firewall, segment or the VM itself (step 2) |
+| Everything in and out, VM to VM is fine | Edge nodes and routing (step 4) |
+| One VM only | Its network adapter, segment, IP address and firewall rules |
+| Large transfers hang, small ones work | MTU (step 3) |
 
----
+Also ask what changed: firewall rules, switch ports, VLANs, host upgrades. Look at **NSX Manager → Alarms** too.
 
-## 1. Scope the Problem Before Touching Anything
+## Step 2: Run Traceflow
 
-Determine the blast radius first — scope tells you which layer to investigate.
+**NSX Manager → Plan & Troubleshoot → Traceflow.** Choose the source VM, the destination, and the **real protocol and port**. It sends a test packet, and shows where the packet stops. It also works for a destination outside NSX ([KB 381235](https://knowledge.broadcom.com/external/article/381235)).
 
-| Scope | Most Likely Cause | First Check |
+| Result | Meaning |
+|---|---|
+| **Dropped**, reason `FW_RULE` | A firewall rule blocked it. The result gives the rule ID ([KB 441571](https://knowledge.broadcom.com/external/article/441571)). Go to [DFW blocking traffic](nsx-dfw-blocking-application-traffic.md) |
+| Leaves the first host, never arrives | Tunnel problem. Go to step 3 |
+| Stops at a Tier-0 or Tier-1 gateway | Routing. Go to step 4 |
+| **Delivered** | NSX passed the test packet. Check the VM's own firewall, IP settings and app |
+
+## Step 3: Test the tunnels between hosts
+
+NSX wraps VM traffic and sends it between *tunnel endpoints* (TEPs). On the source ESXi host, list the tunnels that are down:
+
+```bash
+nsxdp-cli bfd sessions list | grep down
+esxcli network ip interface ipv4 get
+```
+
+Then ping the other host's TEP. **TEPs use their own network stack**, so `-S vxlan` is required. Without it, the test uses the wrong network:
+
+```bash
+# Small packet: is there a path at all?
+vmkping -S vxlan -I vmk10 <remote-tep-ip>
+
+# Large packet, no splitting: is the MTU big enough? (1572 + 28 = 1600)
+vmkping -S vxlan -I vmk10 -d -s 1572 <remote-tep-ip>
+```
+
+`vmk10` is typical for the first TEP. A host with two TEPs also has `vmk11`: test both.
+
+| Small ping | Large ping | Cause |
 |---|---|---|
-| One VM, one direction | DFW rule blocking specific traffic | Aria Networks path trace |
-| All VMs on one segment | Segment not bound to transport node | NSX → Networking → Segments |
-| All east-west across segments | T1 gateway issue or T1→T0 uplink down | T1 route table |
-| North-south broken only | T0 BGP session down or edge node degraded | T0 BGP neighbor summary |
-| All VMs on one ESXi host | TEP connectivity lost or NSX VIB not loaded | vmkping from TEP vmk; esxcli vib list |
+| Fails | Fails | VLAN, switch port or routing between the TEP networks |
+| Works | Fails | A device on the path has too small an **MTU**. It must be at least 1600 everywhere, and 1700 is recommended ([MTU guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/transport-zones-and-transport-nodes/mtu-guidance.html)) |
+| Works | Works | The path is fine. If the tunnel is still down, check that UDP **6081**, **3784**, **3785** and **4784** are open ([KB 455157](https://knowledge.broadcom.com/external/article/455157)) |
 
----
+A host that has **no VMs on overlay segments has no active tunnels**. That's normal ([KB 379112](https://knowledge.broadcom.com/external/article/379112)).
 
-## 2. Aria Networks Path Trace — First Tool to Use
+## Step 4: Check the edge and routing
 
-Run a path trace before touching any DFW rules or routing config — it pinpoints the exact hop and rule ID causing the drop.
-
-Navigate to **Aria Networks → Path Analysis → enter source IP and destination IP → Run**.
+For traffic in and out, log in to the edge node's command line as `admin`:
 
 ```text
-Path trace output shows each hop:
-  VM NIC → DFW (per vNIC) → Logical Switch → T1 Gateway → T0 Gateway → Physical
-
-If the path shows "Blocked by DFW Rule ID: XXXX":
-  Note the rule ID — go to NSX Manager → Security → Distributed Firewall
-  Search for that rule ID to see the exact source, destination, service, and action.
-
-If the path shows "Segment not found" or "MAC not in forwarding table":
-  The VM's MAC has not been learned on the logical switch.
-  Check segment binding and transport node status.
-```
-
----
-
-## 3. DFW Rule Investigation
-
-DFW evaluates rules top-to-bottom within each category — a correct allow rule lower in the list can be shadowed by a deny rule above it.
-
-Navigate to **NSX Manager → Security → Distributed Firewall** and search by the rule ID from path trace.
-
-```text
-DFW Rule Evaluation Order (top to bottom within each category):
-  ┌────────────────────────────────────────────────── ┬ ──────────────────────────────────────────────────┐
-  │ Category        │ Typical Use                                            │
-  ├─────────────────┼────────────────────────────────────────────────────────┤
-  │ Emergency       │ Breakglass allow/deny; applied first globally          │
-  │ Infrastructure  │ DC infrastructure: DNS (53), NTP (123), vCenter (443) │
-  │ Environment     │ Environment-level segment isolation rules              │
-  │ Application     │ Microsegmentation — app-tier allow rules               │
-  │ Default         │ Implicit drop if no rule above matches                 │
-  └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-```bash
-# From ESXi host where the affected VM runs — dump all DFW rules applied to the VM's vNIC
-# Get the VM world ID first
-esxcli vm process list | grep -A5 "<vm-name>"
-# Note the WorldID
-
-# Dump DFW rules for that VM (requires knowing vNIC slot, typically 0)
-vsipioctl getrules -f /<world-id>/0
-
-# Count total rules applied to this VM's vNIC (high count = performance overhead)
-vsipioctl getrules -f /<world-id>/0 | grep -c "rule"
-```
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Get hit count for a specific DFW rule — confirms if rule is actively matching traffic
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/firewall/stats/rules/<rule-id>" \
-  | python3 -m json.tool
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-Look for: a high-hit-count deny rule in a higher category (Emergency/Infrastructure) that matches the source or destination — this shadows any allow rule lower in the list.
-
----
-
-## 4. Segment and Transport Node Check
-
-If Aria Networks shows the segment unreachable or the VM's MAC is unknown, verify the segment is bound to the affected host.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# NSX Manager REST API — check transport node status for the segment (logical switch)
-# First get the logical switch ID from NSX Manager UI → Networking → Segments
-
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/logical-switches/<ls-id>/transport-node-status" \
-  | python3 -m json.tool | grep -E "status|transport_node_id|display_name"
-
-# Expected: all transport nodes for the segment show "UP"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-From vCenter, go to **NSX → System → Fabric → Nodes → Host Transport Nodes** and check configuration state. If the host shows "Failed" or "Pending":
-
-```bash
-# Check NSX VIBs installed on the host — all should match the same version
-esxcli software vib list | grep -i nsx
-```
-
-Look for: any NSX VIB at a different version than the rest indicates a partial upgrade or failed re-apply — re-apply the transport node profile from NSX Manager.
-
----
-
-## 5. T1/T0 Routing Check
-
-For inter-segment routing failures, check the T1 route table and T1→T0 uplink from the edge node CLI.
-
-Navigate to **NSX Manager → Networking → Tier-1 Gateways → select T1 → Route Table**, or SSH to the edge node:
-
-```bash
-# SSH to the NSX edge node (via vCenter console or direct SSH)
-# List logical routers on the edge node
+get edge-cluster status
 get logical-routers
-
-# Output shows VRF IDs:
-#   VRF 0 — management plane
-#   VRF 1 — T0 uplink (SR — service router)
-#   VRF 2 — T1 DR (distributed router)
-
-# Enter the T1 VRF
-vrf <t1-vrf-id>
-
-# Check route table on the T1
-get route
-
-# If the connected subnet for the source or destination segment is missing:
-# the T1 is not connected to that segment — verify segment is attached to this T1
-```
-
-Check the T1 → T0 uplink and BGP state:
-
-```bash
-# Enter the T0 VRF
-vrf <t0-vrf-id>
-
-# Check BGP neighbor state (for external/north-south connectivity)
+vrf <number of the Tier-0 service router>
 get bgp neighbor summary
-
-# Fields to check:
-#   State    — Established (healthy) vs Active/Connect (session down)
-#   Up/Down  — time since BGP session last changed state
-
-# If BGP is down with upstream router: check IP reachability from edge to router
-ping <upstream-router-ip> source <t0-uplink-ip>
+get route
 ```
 
-Look for: `State = Active` or `Connect` on any BGP neighbor means the session is down — check IP reachability and AS/password configuration on both sides.
+**The VRF numbers are different on every edge.** Always read them from `get logical-routers`. If a BGP neighbor isn't `Estab`, go to [Edge failure and BGP down](nsx-edge-failure-bgp-down.md).
 
----
+If routing looks fine, check in NSX Manager that the segment is connected to the right gateway, and that the Tier-1 gateway **advertises** its connected segments.
 
-## 6. Edge Node Health Check
+!!! danger "Don't do this"
+    - **Don't turn off the firewall for everyone** to test. Traceflow tells you which rule it is.
+    - **Don't restart edge nodes or managers to see if it helps.** You could cut off the traffic that still works.
+    - **Don't uninstall NSX from a host** that runs VMs on NSX segments.
 
-If north-south traffic is broken and T0 BGP is down, verify the edge VM itself is healthy and its TEP connectivity is intact.
+## Verify
 
-In vCenter, confirm the edge VM is powered on: **NSX → Fabric → Nodes → Edge Transport Nodes**.
+- [ ] Traceflow shows **Delivered**, in both directions
+- [ ] The large ping works between the TEPs, if tunnels were the cause
+- [ ] The app owner confirms with real traffic
+- [ ] The NSX alarms are cleared
 
-```bash
-# From edge node CLI — check overall system status
-get system health status
+## Prevent it
 
-# Check interfaces on the edge
-get interfaces
+- Set the same MTU on every switch and router between hosts and edges, and test it after every network change
+- Send NSX alarms to the people on call
+- Keep saved Traceflow examples for important apps, so you know what "good" looks like
 
-# Verify TEP connectivity from the edge node to ESXi host TEPs
-get tunnel-port interface
-ping <esxi-tep-ip> source <edge-tep-ip>
-```
+## See also
 
-```bash
-# If edge TEP has a stale ARP entry after a recent migration or network event:
-clear arp
-# Then re-test BGP and TEP connectivity
-```
-
----
-
-## 7. TEP (Tunnel Endpoint) Connectivity from ESXi
-
-GENEVE tunnels between ESXi hosts use TEP VMkernel interfaces — if TEP is unreachable, all overlay traffic between affected hosts is broken.
-
-```bash
-# Identify the TEP VMkernel IP on the source host
-esxcli network ip interface list | grep -i vmk10
-
-# Test GENEVE tunnel path to a remote TEP IP (use 1572-byte payload: GENEVE overhead ~50 bytes)
-vmkping -I vmk10 <remote-tep-ip> -d -s 1572
-
-# If this fails: check that the physical underlay (VLAN, MTU, routing) allows
-# UDP port 6081 (GENEVE) between hosts
-
-# Confirm GENEVE firewall rule is enabled on both hosts
-esxcli network firewall ruleset list | grep -i geneve
-```
-
-Look for: `vmkping -I vmk10 -d -s 1572` success to all remote TEPs confirms the GENEVE underlay is healthy; failure points to VLAN, MTU, or routing issues in the physical network.
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| DFW (Distributed Firewall) | NSX kernel-level stateful firewall enforced per vNIC on every ESXi host; rules follow the VM at vMotion; evaluated top-to-bottom by category with first-match-wins logic |
-| T0 (Tier-0 Gateway) | The NSX north-south router that connects the overlay network to the physical underlay; runs BGP with upstream physical routers; deployed on edge nodes |
-| T1 (Tier-1 Gateway) | The NSX inter-segment router that connects logical segments to each other and uplinks to the T0; can be distributed (runs on ESXi hosts) or centralized (runs on edge nodes) |
-| TEP | Tunnel Endpoint — VMkernel interface (typically vmk10 on ESXi, vmk0 on edge nodes) used to originate and terminate GENEVE overlay tunnels between transport nodes |
-| GENEVE | Generic Network Virtualization Encapsulation — UDP-based tunnel protocol (port 6081) used by NSX-T to carry overlay traffic between TEPs; requires MTU ~1600 in the underlay |
-| BGP | Border Gateway Protocol — routing protocol used between NSX T0 gateways and physical routers to advertise VM subnet prefixes north-south; session state is key to external connectivity |
-| Segment | An NSX logical Layer-2 network backed by GENEVE tunnels; VMs on the same segment communicate without routing; must be bound to each host transport node that runs its VMs |
-| Transport node | An ESXi host or NSX edge node that has been configured with NSX VIBs and TEP VMkernel interfaces; only transport nodes can carry overlay traffic |
-| Path analysis | Aria Networks feature that traces the forwarding path between two IPs hop-by-hop through DFW, logical switches, T1, and T0; returns the exact rule ID causing a block |
-| Aria Networks | VMware network observability product (formerly vRealize Network Insight); used here for path trace, flow analysis, and DFW rule lookup |
-| Edge node | Dedicated NSX VM or bare-metal appliance that hosts the T0 and T1 service router (SR) components; required for stateful north-south services and BGP peering |
-| Rule priority | The position of a DFW rule within its category; lower position = evaluated first; a high-priority deny in Emergency or Infrastructure shadows allow rules in Application |
-
----
-
-## Common Mistakes
-
-- **Assuming the firewall is the problem without running path trace first.** A routing issue at T1 or T0 looks identical to a DFW drop from the VM's perspective. Path trace distinguishes them in seconds.
-- **Not checking rule order.** A correct allow rule in the Application category may be shadowed by an overly broad deny rule in the Infrastructure or Environment category. Always look at what comes above the matched rule.
-- **Forgetting that DFW follows the VM, not the host.** After a vMotion, DFW rules are re-enforced on the destination host's vNIC. If the destination host's transport node is in a bad state, DFW enforcement may fail silently.
-- **Clearing ARP or BGP state on a production edge without checking both T0s.** In an active-standby T0 pair, the standby takes over when the active is disrupted. Clearing state on the active without checking failover impact can cause an unnecessary cutover.
-
----
-
-## Related Scenarios
-
-- [VM Performance Degraded](vm-performance-degraded.md) — DFW rule overhead on east-west traffic is a common but overlooked cause of VM network latency and dropped packets.
-- [vMotion Failing](vmotion-failing.md) — NSX TEP and segment availability issues cause vMotion failures; the vMotion scenario covers TEP vmkping in context.
-- [VM Inaccessible / HA Failover](vm-inaccessible-ha-failover.md) — After HA restarts a VM on a new host, NSX transport node state on that host must be healthy for connectivity to restore.
+- [NSX Common Issues](../../products/nsx/troubleshooting/common-issues.md)
+- [NSX Diagnostics](../../products/nsx/troubleshooting/diagnostics.md)
+- [Host preparation failed](nsx-transport-node-prep-failed.md)
+- [Scenarios](index.md)

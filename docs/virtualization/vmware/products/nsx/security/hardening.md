@@ -19,10 +19,11 @@ curl -s --cacert "$CA" -u admin \
 import sys, json
 d = json.load(sys.stdin)
 for r in d.get('results', []):
-    if r.get('sequence_number', 0) == 65535:
-        print(f'Rule 65535: action={r.get(\"action\")}')
+    if r.get('id') == 'default-layer3-rule':
+        print(f'Default rule: action={r.get(\"action\")}')
 "
-# Expected: action=DROP
+# Expected: action=DROP (or REJECT). ALLOW is the factory setting.
+# No output means the check failed, not that it passed
 ```
 
 !!! warning "Common errors"

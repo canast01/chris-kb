@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — VMware scenarios: NSX and disaster recovery
+
+- Seven more [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, each with a diagram: five for NSX, one for late replication, and one for disaster recovery tests and planned moves.
+- **Corrected:** [NSX groups](virtualization/vmware/topics/scenarios/nsx-microsegmentation-rollout.md) use NSX tags only. Two pages said that they also read vCenter tags, so a VM tagged only in vCenter could be left out of its firewall groups.
+- **Corrected:** the check of the default firewall rule in [NSX Hardening](virtualization/vmware/products/nsx/security/hardening.md) looked for a rule that doesn't exist, so it never showed a result.
+- **Corrected:** tunnel tests on several NSX pages used the wrong network stack, and some used packets too small to test the MTU.
+- **Corrected:** [Host preparation failed](virtualization/vmware/topics/scenarios/nsx-transport-node-prep-failed.md) told you to remove NSX packages by hand, which can break the host's network. It also left out port 1234.
+- **Corrected:** [Edge failure and BGP down](virtualization/vmware/topics/scenarios/nsx-edge-failure-bgp-down.md) now shows when an edge fails over, and when it doesn't.
+- **Removed:** [Replication lag](virtualization/vmware/topics/scenarios/srm-replication-lag-rpo-violation.md) had commands and a limit for each VM that we couldn't confirm.
+- Checked against Broadcom's guides and support articles. The steps weren't run on a real NSX or recovery system.
+
 ### 2026-12-28 — VMware scenarios: vSAN and performance
 
 - Nine more [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, each with a diagram: five for vSAN, and four for slow VMs, vMotion and Storage vMotion.

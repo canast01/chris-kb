@@ -2,212 +2,136 @@
 tags:
   - scenarios
   - vmware
-description: "A DR test starts replicated VMs at the DR site while production keeps running. Check every custom step first, because it could change production..."
+  - srm
+description: "Test a recovery plan without touching production, or move VMs to the recovery site on purpose: what differs, and how to do both safely."
 ---
 # DR Test and Planned Failover
 
 <div class="kb-summary">
-A DR test starts replicated VMs at the DR site while production keeps running. **Custom steps can
-still change production**, so check them all first. A planned failover is a real
-migration with graceful shutdown at the primary site, used for site maintenance or data centre
-migrations. Both operations are orchestrated by SRM, but they differ significantly in scope,
-risk, and required preparation. This scenario covers both paths and the common mistakes that cause
-them to fail.
+Test your recovery plan, or move VMs to the other site on purpose. A test leaves production running. A planned migration really moves it.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: Site Recovery Manager 8.8 / Live Site Recovery 9.x and vSphere Replication, checked against Broadcom's guides*
 </div>
 
-!!! warning "Production traffic cutover"
-    Executing a planned failover transfers production traffic to the recovery site. Confirm all replication groups are synchronised (RPO = 0) and stakeholders are notified before starting.
+**Know which one you're starting.** Both use the same recovery plan in Site Recovery Manager (SRM), now called Live Site Recovery.
+
+| | Test | Planned migration | Disaster recovery |
+|---|---|---|---|
+| Use it when | You want to check the plan | You want to move, and both sites work | The main site has failed |
+| Production VMs | Keep running | **Shut down** | Shut down, if SRM can reach them |
+| Network | Test network | Real network | Real network |
+| If there's an error at the main site | Doesn't apply | **The plan stops** | It continues |
+| Afterwards | Clean up | Reprotect | Reprotect, when the site is back |
+
+Sources: [Site Recovery test guide](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html) and [Site Recovery run guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/create-test-and-run-a-recovery-plan/run-a-recovery-plan.html).
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-dr_test_nondisruptive_recovery_valid: "DR Test — Recovery Validation" {shape: rectangle}
-planned_failover_graceful_production: "Planned Failover — Graceful Production Migration\nto DR Site" {shape: rectangle}
-posttask_validation: "Post-Task Validation" {shape: rectangle}
-key_terms: "Key Terms" {shape: rectangle}
+a: "What do you need?" {shape: diamond}
+t: "Test"
+p: "Planned migration"
+t1: "Check replication\nand custom steps"
+t2: "Test in an\nisolated network"
+t3: "Clean up"
+p1: "A recent test passed,\nand owners approve"
+p2: "Run: Planned Migration"
+p3: "Test the apps"
+p4: "Reprotect"
 
-products_involved -> dr_test_nondisruptive_recovery_valid: uses
-dr_test_nondisruptive_recovery_valid -> planned_failover_graceful_production: uses
-planned_failover_graceful_production -> posttask_validation: uses
-posttask_validation -> key_terms: uses
+a -> t: check the plan
+a -> p: move for real
+t -> t1
+t1 -> t2
+t2 -> t3
+p -> p1
+p1 -> p2
+p2 -> p3
+p3 -> p4
 ```
 
-## Products Involved
+## Before both: check these
 
-| Product | Role in This Scenario |
-|---|---|
-| VMware SRM | Orchestrates both DR test and planned failover; manages recovery plan execution and cleanup |
-| vSphere Replication | Replicates VM data from primary to DR site at the configured RPO interval |
-| vCenter Server | Present at both sites; SRM is a vCenter plugin at each site |
-| NSX | Provides matching network segments at the DR site; SRM integrates with NSX for segment mapping |
-| Aria Operations | Post-failover health validation; connected to DR site vCenter to monitor recovered VMs |
+- [ ] Every VM in the plan is replicated, with no error and no [RPO violation](srm-replication-lag-rpo-violation.md)
+- [ ] The two sites are connected, and there are no warnings on the protection groups and the plan
+- [ ] The recovery site has enough CPU, memory and storage, **also for its own VMs**
+- [ ] Every network has a mapping, for the test and for the real run
+- [ ] You've read **every custom step**, and know what it changes
+- [ ] The app owners are ready to test, with a written list of checks
 
----
-
-## DR Test — Recovery Validation
-
-A DR test boots replicated VM snapshots in an isolated test network at the DR site while production VMs at the primary site continue running throughout.
-
-### 1. Verify Replication Health Before the Test
-
-Confirm all VMs in the recovery plan are within their RPO before starting the test.
+A simple look at the free capacity at the recovery site:
 
 ```powershell
-# Confirm all VMs in the recovery plan are at RPO — must show OK, not Warning or Error
-# SRM → Site Recovery → Replication → review status column for all protected VMs
+Get-Cluster "DR-Cluster" | Get-VMHost |
+  Select-Object Name, ConnectionState,
+    @{N='FreeCpuMhz';E={$_.CpuTotalMhz - $_.CpuUsageMhz}},
+    @{N='FreeMemGB';E={[math]::Round($_.MemoryTotalGB - $_.MemoryUsageGB)}}
 ```
 
-Expected: every VM shows status **OK** and last sync time within the configured RPO window. A VM showing **RPO Violated** or **Not Responding** will fail to power on during the test.
+Keep the capacity that vSphere HA needs. Compare the rest with the VMs in the plan.
 
-### 2. Run the DR Test
+## Run a test
 
 !!! danger "A test can still change production"
-    Check every custom step in the plan and on each VM. **If a step could change
-    production, or you're not sure, don't start the test.**
+    Custom steps are **really run** during a test. A plan can also **suspend VMs** at the recovery site, and a test does that for real too ([Site Recovery testing overview](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/testing-a-recovery-plan.html)). If you aren't sure what a step does, don't start.
 
-Follow the [safe test steps](../../products/srm/operations/procedures.md#safe-recovery-test). They cover the test network, VMs that could be
-suspended, permissions, prompts and cleanup. An automatic test network is isolated **only
-if there are no site-level mappings**.
+1. Follow the [safe test steps](../../products/srm/operations/procedures.md#safe-recovery-test). They cover the network, permissions and prompts.
+2. Check that the test network **can't reach production**. The automatic network is only isolated if there are no site-level mappings ([Site Recovery test guide](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0-3/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/creating-testing-and-running-recovery-plans/differences-between-testing-and-running-a-recovery-plan.html)).
+3. Select **Replicate recent changes** if you want the newest data. It takes longer.
+4. Select **Test**, not **Run**.
+5. Let the app owners sign in and work through their list. Write down what fails, and **how long everything took**.
+6. Run **Cleanup**. The plan isn't ready for a real recovery until this is done.
 
-### 3. Validate Application Functionality
+**What a test doesn't prove:** that users can connect after a real move, or that DNS, firewalls and links to other systems work. Plan those checks separately.
 
-Log into each test VM and run application smoke tests:
-- Can the application start and respond?
-- Can it reach its database (if also in the recovery plan)?
-- Are application-layer health checks passing?
+## Do a planned migration
 
-Document any failures — the DR test is only valuable if results are recorded and acted on.
+!!! warning "This stops production"
+    Users can't work from the moment the VMs shut down until the apps run at the other site. Use the times from your last test to plan the window.
 
-### 4. Clean Up After the Test
+1. Check that a recent test passed. Get the final approval.
+2. Follow the [planned migration steps](../../products/srm/operations/procedures.md#planned-migration). SRM copies the latest changes, shuts down the VMs, copies again, and starts them at the other site.
+3. **If there's an error, the plan stops.** Find the cause before you run it again. **Don't switch to Disaster Recovery to get past an error.** It ignores problems at the main site, and you can lose data.
+4. Check the VMs:
 
-SRM → **Recovery Plans** → select the plan → **Cleanup**.
+    ```powershell
+    # VMs in the recovery cluster that aren't running. Compare with the plan
+    Get-Cluster "DR-Cluster" | Get-VM |
+      Where-Object PowerState -ne 'PoweredOn' |
+      Select-Object Name, PowerState
+    ```
 
-SRM powers off all test VMs and removes the isolated test network. **Do not skip the cleanup step.** Test VMs left running consume DR site capacity and may interfere with a real failover.
+5. **If the IP addresses changed**, update DNS, load balancers and firewall rules. Then test a name from a user's PC:
 
----
+    ```bash
+    nslookup app.example.com
+    ```
 
-## Planned Failover — Graceful Production Migration to DR Site
+6. Let the app owners test and approve.
+7. **Reprotect.** Until that works, the VMs have **no protection** at another site. It can overwrite the old copies, so read the [reprotect steps](../../products/srm/operations/procedures.md#reprotect) first.
 
-A planned failover gracefully migrates all protected workloads from the primary to the DR site with typically zero data loss if replication is current at the time of failover.
+If NSX is used, check that the segments, gateways and firewall rules at the recovery site are ready. **NSX tags matter too:** without them, a recovered VM may not be in its firewall groups.
 
-### 1. Pre-Failover Checks
+## Move back
 
-Confirm DR site capacity and replication currency before initiating failover.
+Moving back is another planned migration, in the other direction. Reprotect first, check the main site, run a test, then follow the [failback steps](../../products/srm/operations/procedures.md#failback).
 
-```powershell
-# Check replication status — all VMs must be at RPO before initiating planned failover
-# SRM → Replication → confirm all statuses show OK
+## Verify
 
-# Check DR site cluster has sufficient capacity for all failed-over VMs
-Get-Cluster "DR-Cluster" | Select Name,
-  @{N="EffectiveCPUMHz";E={($_ | Get-View).Summary.EffectiveCpu}},
-  @{N="EffectiveMemMB";E={($_ | Get-View).Summary.EffectiveMemory}}
-```
+- [ ] **Test:** cleanup finished without errors, and production wasn't touched
+- [ ] **Migration:** every app is approved by its owner, and reprotect finished without errors
+- [ ] Backup and monitoring work at the new site
+- [ ] The report is exported from the plan's **History**, with the times and problems
 
-Expected: all VMs at RPO; DR cluster effective CPU and memory headroom sufficient for all recovery plan VMs plus HA admission control reservation.
+## Prevent surprises
 
-### 2. Initiate Planned Failover
-
-SRM → **Recovery Plans** → select the plan → **Run** → select **Planned Migration**.
-
-What SRM does during a planned migration (in order):
-1. Quiesces and powers off primary site VMs gracefully (in the order defined by the recovery plan)
-2. Triggers a final vSphere Replication sync to capture any remaining changed blocks
-3. Powers on DR site VMs in the order defined by the recovery plan (priority groups)
-4. Applies network customisation: maps primary site networks to DR site networks using the
-   Network Mapping configured in SRM
-
-### 3. NSX Network Configuration at the DR Site
-
-Verify all required NSX segments exist and are mapped in SRM before initiating failover.
-
-```bash
-# Verify required segments exist at DR site NSX Manager before failover
-# NSX Manager (DR site) → Networking → Segments → confirm all required segments are present
-# SRM → Site Recovery → Network Mappings → confirm all primary segments have a DR mapping
-```
-
-Expected: every primary segment has a corresponding DR segment and an SRM network mapping entry. Missing mappings cause VMs to power on with disconnected NICs.
-
-### 4. DNS After Planned Failover
-
-Update DNS only if VMs receive new IP addresses at the DR site (different subnet — no stretched L2).
-
-```bash
-# Update DNS A records to point to the new DR IP for each application FQDN
-# If using Active Directory DNS — run on a DC at the DR site after VMs are up:
-# dnscmd /recorddelete <zone> <hostname> A <old-IP>
-# dnscmd /recordadd <zone> <hostname> A <new-DR-IP>
-
-# Verify resolution from a DR site client after DNS update
-nslookup app.domain.local <DR-DNS-server-IP>
-```
-
-Expected: `nslookup` returns the DR site IP for each application FQDN.
-
-### 5. Post-Failover Validation
-
-Confirm all VMs are powered on and connect Aria Operations to the DR site vCenter.
-
-```powershell
-# Verify all VMs in the recovery plan are powered on at the DR site
-Get-Cluster "DR-Cluster" | Get-VM |
-  Where-Object {$_.PowerState -ne "PoweredOn"} |
-  Select Name, PowerState
-```
-
-Expected: zero VMs returned (all are PoweredOn). Aria Operations manual collection returns no critical alerts.
-
-### 6. Failback to Primary Site
-
-Check [Broadcom's requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/protection-and-recovery/9-1/about-vmware-live-site-recovery-installation-and-configuration/how-do-i-protect-my-environment/reprotecting-virtual-machines-after-a-recovery/preconditions-for-performing-reprotection.html) before you run Reprotect. After a disaster recovery, first run a planned migration until it succeeds. Reprotect reverses replication, so you can then run a planned migration back.
-
-SRM → **Recovery Plans** → **Reprotect** — this reconfigures the recovery plan for DR-to-Primary
-direction. Then run the plan as a planned migration from DR back to primary.
-
-Confirm that primary site hosts, storage, and networking are fully healthy before initiating
-failback. A failback to a site still under maintenance causes an immediate second failover.
-
----
-
-## Post-Task Validation
-
-| Check | Method | Expected Result |
-|---|---|---|
-| All VMs powered on at DR | vCenter DR site → Cluster → VMs | 100% PoweredOn |
-| Application connectivity | Application smoke test per app | All apps responding on expected URLs |
-| DNS resolving to DR IPs | `nslookup <app-fqdn>` from client | Returns DR site IP |
-| NSX segment connectivity | Ping test between VMs on same segment | Reachable |
-| Replication reversed (post-failback) | SRM → Replication | DR→Primary direction, status OK |
-| Aria Ops — no critical alerts | Aria Ops against DR vCenter | No critical alerts on recovered VMs |
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| SRM | Site Recovery Manager — the VMware product that orchestrates DR tests, planned failovers, and failbacks by executing recovery plans that define VM startup order, network mappings, and IP customisation |
-| DR | Disaster Recovery — the practice of restoring IT service at a secondary site after the primary site becomes unavailable, using replicated data and a tested recovery plan |
-| vSR | vSphere Replication — the VMware-native replication engine that continuously replicates VM changed blocks from the primary site to the DR site at a configured RPO interval |
-| RPO | Recovery Point Objective — the maximum acceptable age of data at the DR site after a failure; a 15-minute RPO means replication must transfer changed blocks at least every 15 minutes |
-| RTO | Recovery Time Objective — the maximum acceptable time from a failure event to workloads being accessible at the DR site; RTO is reduced by pre-staging VMs and having tested recovery plans |
-| bubble network | A test network that must have no route to production. Check this yourself; allows DR-site VMs to power on and be tested without creating IP conflicts with their running production counterparts |
-| test recovery | The SRM execution mode that powers on replicated VM snapshots at the DR site while the protected VMs keep running. Custom steps can still change production — used for regular DR testing |
-| planned migration | The SRM execution mode that gracefully shuts down primary site VMs, performs a final replication sync, then powers on VMs at the DR site with production IPs — used for scheduled maintenance or migrations |
-| reprotect | The SRM operation that reverses the replication direction after a failover, making the DR site the new replication source so that changes made at DR are replicated back to the primary site before failback |
-| failback | The process of returning workloads from the DR site back to the primary site after a failover; requires a Reprotect operation to reverse replication first |
-| NSX stretched network | An NSX-T configuration where the same logical segment (same IP subnet) spans both primary and DR sites, allowing VMs to retain their IP addresses after failover without DNS changes |
-| recovery plan | An SRM object that defines which VMs are protected, their startup order and priority groups, network mappings, and any pre/post-power-on scripts — the unit of execution for both DR tests and failovers |
-| HA admission control | vCenter HA mechanism that reserves cluster capacity for VM restarts after a host failure; the DR site cluster's effective capacity after HA reservation must be checked before failover to confirm it can host all failed-over VMs |
-
----
+- Test at least as often as your policy says, and after every big change
+- Update the plan when VMs, networks or apps change
+- Fix what failed, then **test again**. A failed test without a retest isn't a pass
 
 ## See also
 
-- [SRM — Operations](../../../products/srm/operations/)
-- [vSphere Replication — Operations](../../../products/vsphere-replication/operations/)
-- [Scenarios — SRM RPO Violation](../srm-replication-lag-rpo-violation/)
+- [SRM Procedures](../../products/srm/operations/procedures.md)
+- [Replication lag and RPO violation](srm-replication-lag-rpo-violation.md)
+- [Broadcom's checklist (KB 426549)](https://knowledge.broadcom.com/external/article/426549)
+- [Scenarios](index.md)

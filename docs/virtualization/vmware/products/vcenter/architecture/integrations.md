@@ -78,7 +78,7 @@ For vCenter appliance-level syslog, configure at **VAMI → Syslog**.
 NSX registers vCenter as a **Compute Manager**. This enables:
 
 - NSX automatically discovers ESXi hosts from vCenter inventory
-- vCenter tags flow into NSX for dynamic security group membership (DFW policies)
+- NSX sees the VMs of this vCenter. **vCenter tags are not copied:** NSX groups only use [NSX tags](https://knowledge.broadcom.com/external/article/446869)
 - VDS (vSphere Distributed Switch) is used as the NSX data plane transport on ESXi (VDS 7.0+)
 - NSX segments appear as vCenter port groups
 

@@ -160,7 +160,7 @@ esxcli network ip interface list | grep -i tep
 esxcli network ip interface ipv4 get -i <tep-vmk>
 
 # From ESXi SSH — verify Geneve connectivity (ping remote TEP IP)
-vmkping -d -s 1572 -I <tep-vmk> <remote-tep-ip>
+vmkping -S vxlan -d -s 1572 -I <tep-vmk> <remote-tep-ip>
 # -d = do-not-fragment; -s 1572 = checks jumbo frame path
 
 # From NSX Manager — check transport node status

@@ -206,7 +206,7 @@ summarize-dvfilter
 vsipioctl getrules -f nic-12345-eth0-vmware-sfw.2
 
 # Show rule hit counts
-vsipioctl getstats -f nic-12345-eth0-vmware-sfw.2
+vsipioctl getrules -f nic-12345-eth0-vmware-sfw.2 -s
 
 # Show security groups (address sets) in use
 vsipioctl getaddrsets -f nic-12345-eth0-vmware-sfw.2
