@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="An ESXi host shows 'Disconnected' or 'Not Responding' in vCenter. This scenario walks through confirming whether VMs are still running, testing management...">
+        <meta name="description" content="A host shows Disconnected or Not responding in vCenter: check the VMs first, then find out whether the network, an agent or the host has failed.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Disconnected from vCenter", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/esxi-host-disconnected/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "An ESXi host shows 'Disconnected' or 'Not Responding' in vCenter. This scenario walks through confirming whether VMs are still running, testing management...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Disconnected from vCenter", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/esxi-host-disconnected/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A host shows Disconnected or Not responding in vCenter: check the VMs first, then find out whether the network, an agent or the host has failed.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi Host Disconnected from vCenter - Chris KB" />
-<meta property="og:description" content="An ESXi host shows 'Disconnected' or 'Not Responding' in vCenter. This scenario walks through confirming whether VMs are still running, testing management..." />
+<meta property="og:description" content="A host shows Disconnected or Not responding in vCenter: check the VMs first, then find out whether the network, an agent or the host has failed." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/esxi-host-disconnected.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/esxi-host-disconnected/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi Host Disconnected from vCenter - Chris KB" />
-<meta property="twitter:description" content="An ESXi host shows 'Disconnected' or 'Not Responding' in vCenter. This scenario walks through confirming whether VMs are still running, testing management..." />
+<meta property="twitter:description" content="A host shows Disconnected or Not responding in vCenter: check the VMs first, then find out whether the network, an agent or the host has failed." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/esxi-host-disconnected.png" />
 </head>
   
@@ -2306,10 +2306,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#two-states-two-meanings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Two states, two meanings
       
     </span>
   </a>
@@ -2317,10 +2317,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-confirm-vm-status-before-doing-anything-else" class="md-nav__link">
+  <a href="#step-1-do-the-vms-answer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Confirm VM Status Before Doing Anything Else
+        Step 1: Do the VMs answer?
       
     </span>
   </a>
@@ -2328,10 +2328,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-attempt-reconnect-from-vcenter" class="md-nav__link">
+  <a href="#step-2-does-the-host-answer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Attempt Reconnect from vCenter
+        Step 2: Does the host answer?
       
     </span>
   </a>
@@ -2339,10 +2339,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-test-management-network-reachability" class="md-nav__link">
+  <a href="#step-3-connect-it-again" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Test Management Network Reachability
+        Step 3: Connect it again
       
     </span>
   </a>
@@ -2350,10 +2350,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-check-and-restart-vpxa-and-hostd-agents" class="md-nav__link">
+  <a href="#step-4-restart-the-agents-only-if-needed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Check and Restart vpxa and hostd Agents
+        Step 4: Restart the agents, only if needed
       
     </span>
   </a>
@@ -2361,10 +2361,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-verify-management-network-configuration" class="md-nav__link">
+  <a href="#step-5-check-nsx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Verify Management Network Configuration
+        Step 5: Check NSX
       
     </span>
   </a>
@@ -2372,10 +2372,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-verify-dns-resolution" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Verify DNS Resolution
+        Verify
       
     </span>
   </a>
@@ -2383,65 +2383,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-check-ntp-time-drift-causes-ssl-failures" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Check NTP — Time Drift Causes SSL Failures
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#8-read-logs-for-root-cause" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        8. Read Logs for Root Cause
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#9-nsx-transport-node-impact" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        9. NSX Transport Node Impact
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2779,7 +2724,7 @@
   <span class="md-ellipsis">
     
   
-    PSOD — ESXi Kernel Panic (Purple Screen of Death)
+    PSOD — ESXi Kernel Panic
   
 
     
@@ -9403,220 +9348,115 @@
 
 <h1 id="esxi-host-disconnected-from-vcenter">ESXi Host Disconnected from vCenter<a class="headerlink" href="#esxi-host-disconnected-from-vcenter" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>An ESXi host shows "Disconnected" or "Not Responding" in vCenter. This scenario walks through confirming
-whether VMs are still running, testing management network reachability, restarting vpxa and hostd agents,
-diagnosing NTP and DNS as silent causes, and identifying the impact on NSX transport nodes.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A host shows <em>Disconnected</em> or <em>Not responding</em>. Check its VMs first, then find the cause.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="ESXi Host Disconnected from vCenter diagram: Products Involved, 1. Confirm VM Status Before Doing Anything Else, 2. Attempt Reconnect from vCenter" src="kroki-generated-573aa64f-f8e6-3579-af4e-6ab422cdc32a.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p><strong>The VMs may be running fine.</strong> vCenter lost contact with the host. That doesn't mean that the host has failed.</p>
+<p><img alt="ESXi Host Disconnected from vCenter diagram: Host not responding, Do its VMs answer?, Host is down. Use the host failure runbook, Does https://host/ui open?" src="kroki-generated-4e912ac0-651f-37c1-a1f5-47878d5a98ee.svg" /></p>
+<h2 id="two-states-two-meanings">Two states, two meanings<a class="headerlink" href="#two-states-two-meanings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>State</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter</td>
-<td>Displays host state; used to attempt reconnect and review Recent Tasks</td>
+<td><strong>Not responding</strong></td>
+<td>vCenter got no heartbeat for 60 seconds. It keeps trying</td>
 </tr>
 <tr>
-<td>ESXi</td>
-<td>Source of disconnect; management network, vpxa and hostd agents, NTP, DNS</td>
-</tr>
-<tr>
-<td>NSX</td>
-<td>If host is a transport node, disconnect also disrupts NSX control plane for hosted VMs</td>
-</tr>
-<tr>
-<td>Aria Operations</td>
-<td>Raises initial alert; shows host connectivity state and timeline</td>
+<td><strong>Disconnected</strong></td>
+<td>Somebody disconnected the host, or vCenter can't log in to it. It stays like this until you connect it</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-confirm-vm-status-before-doing-anything-else">1. Confirm VM Status Before Doing Anything Else<a class="headerlink" href="#1-confirm-vm-status-before-doing-anything-else" title="Permanent link">&para;</a></h2>
-<p>Before touching the host, confirm whether VMs are still running — if only the management network dropped, guests are unaffected.</p>
-<p>Check the host's VM list in vCenter for last-known power state, then check <strong>Recent Tasks</strong> for HA events and <strong>Monitor → vSphere HA → VM Restarts</strong> for restart attempts in the last 10 minutes.</p>
-<hr />
-<h2 id="2-attempt-reconnect-from-vcenter">2. Attempt Reconnect from vCenter<a class="headerlink" href="#2-attempt-reconnect-from-vcenter" title="Permanent link">&para;</a></h2>
-<p>Right-click the host → <strong>Connection → Reconnect</strong> to rule out a transient management blip.</p>
-<p>If reconnect fails, note the error:</p>
-<table>
-<thead>
-<tr>
-<th>Error Message</th>
-<th>Likely Cause</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>"Unable to contact host"</td>
-<td>Management network unreachable</td>
-</tr>
-<tr>
-<td>"SSL certificate verification failed"</td>
-<td>NTP drift or certificate mismatch</td>
-</tr>
-<tr>
-<td>"VpxClient: Unable to connect to host"</td>
-<td>vpxa agent down or crashed</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="3-test-management-network-reachability">3. Test Management Network Reachability<a class="headerlink" href="#3-test-management-network-reachability" title="Permanent link">&para;</a></h2>
-<p>Ping the host's vmk0 IP from a jump host on the management VLAN to determine whether the issue is network or agent.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ping<span class="w"> </span>&lt;esxi-mgmt-ip&gt;
-</code></pre></div>
+<p>A disconnected host's VMs aren't protected by HA (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>). So don't leave it like that.</p>
+<h2 id="step-1-do-the-vms-answer">Step 1: Do the VMs answer?<a class="headerlink" href="#step-1-do-the-vms-answer" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Reachable</strong> → host is up; issue is vpxa/hostd or SSL.</li>
-<li><strong>Unreachable</strong> → network is down or host crashed; use iDRAC/iLO console.</li>
+<li><strong>No:</strong> the host is probably down. Go to <a href="../../../operations/runbooks/host-failure/">ESXi Host Failure</a>.</li>
+<li><strong>Yes:</strong> continue here, and <strong>don't reboot the host</strong>.</li>
 </ul>
-<hr />
-<h2 id="4-check-and-restart-vpxa-and-hostd-agents">4. Check and Restart vpxa and hostd Agents<a class="headerlink" href="#4-check-and-restart-vpxa-and-hostd-agents" title="Permanent link">&para;</a></h2>
-<p>Read the logs before restarting — the lines immediately before a crash identify the disconnect reason.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/etc/init.d/vpxa<span class="w"> </span>status
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/etc/init.d/hostd<span class="w"> </span>status
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vpxa.log
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/hostd.log
-</code></pre></div>
-<p>If an agent is stopped or crashed, restart it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/etc/init.d/vpxa<span class="w"> </span>restart
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/etc/init.d/hostd<span class="w"> </span>restart
-</code></pre></div>
-<p>Wait 60–90 seconds, then attempt the vCenter Reconnect action again.</p>
-<hr />
-<h2 id="5-verify-management-network-configuration">5. Verify Management Network Configuration<a class="headerlink" href="#5-verify-management-network-configuration" title="Permanent link">&para;</a></h2>
-<p>Confirm vmk0 IP, gateway, and DNS have not drifted after a failed configuration change or DHCP interference.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ipv4<span class="w"> </span>list
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>hostname<span class="w"> </span>get
-</code></pre></div>
-<p>Look for: vmk0 shows the correct static IP, default gateway is present, FQDN matches what vCenter has registered. Any mismatch prevents reconnection even after agent restarts.</p>
-<hr />
-<h2 id="6-verify-dns-resolution">6. Verify DNS Resolution<a class="headerlink" href="#6-verify-dns-resolution" title="Permanent link">&para;</a></h2>
-<p>ESXi must resolve the vCenter FQDN — a broken DNS lookup blocks vpxa even when IP connectivity is fine.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>nslookup<span class="w"> </span>vcenter.domain.local
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cat<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>list
-</code></pre></div>
-<p>Correct a missing DNS server:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>dns<span class="w"> </span>server<span class="w"> </span>add<span class="w"> </span>--server<span class="w"> </span>&lt;dns-ip&gt;
-</code></pre></div>
-<p>Look for: <code>nslookup</code> returns the correct vCenter IP; no "NXDOMAIN" or timeout errors.</p>
-<hr />
-<h2 id="7-check-ntp-time-drift-causes-ssl-failures">7. Check NTP — Time Drift Causes SSL Failures<a class="headerlink" href="#7-check-ntp-time-drift-causes-ssl-failures" title="Permanent link">&para;</a></h2>
-<p>A time difference of more than 60 seconds between the host and vCenter causes TLS handshake failures that look identical to certificate errors.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ntpq<span class="w"> </span>-p
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>date
-</code></pre></div>
-<p>Look for: offset column in <code>ntpq -p</code> output beyond ±60,000 ms (60 seconds) from the reference server. Compare <code>date</code> output on the host with vCenter system time to confirm drift.</p>
-<p>Fix NTP if drifted — see the
-<a href="../ntp-drift-sso-certificate/">NTP Drift Scenario</a> for the full remediation procedure.</p>
-<hr />
-<h2 id="8-read-logs-for-root-cause">8. Read Logs for Root Cause<a class="headerlink" href="#8-read-logs-for-root-cause" title="Permanent link">&para;</a></h2>
-<p>After any restarts, read logs to confirm the error is resolved and document the root cause.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/hostd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|ssl|certificate|timeout|refused"</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vpxa.log<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|ssl|certificate|timeout|refused"</span>
-</code></pre></div>
-<p>Common patterns:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[error] SSL Exception: error:14090086 — certificate verify failed → NTP drift or cert expiry
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[error] Connection refused on port 902              → firewall blocking vCenter → host traffic
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>[error] vpxa failed to connect: timeout             → network path issue between host and vCenter
-</code></pre></div>
-<hr />
-<h2 id="9-nsx-transport-node-impact">9. NSX Transport Node Impact<a class="headerlink" href="#9-nsx-transport-node-impact" title="Permanent link">&para;</a></h2>
-<p>If the disconnected host is an NSX transport node, NSX Manager loses its control channel and new policy pushes queue until the host reconnects.</p>
-<p>Check NSX Manager → <strong>Fabric → Transport Nodes → select host</strong>. If state remains "Down" after vCenter reconnect:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>/etc/init.d/nsx-opsagent<span class="w"> </span>restart
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>/etc/init.d/nsx-mpa<span class="w"> </span>restart
-</code></pre></div>
-<p>Look for: transport node state transitions to "Up" in NSX Manager within 60–90 seconds.</p>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
+<p>Several hosts at once? Then look at the network, or at <a href="../vcenter-down/">vCenter itself</a>.</p>
+<h2 id="step-2-does-the-host-answer">Step 2: Does the host answer?<a class="headerlink" href="#step-2-does-the-host-answer" title="Permanent link">&para;</a></h2>
+<p>Open <code>https://&lt;host&gt;/ui</code>.</p>
+<p>If it doesn't open, use the server's remote console:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is there a <a href="../psod-esxi-kernel-panic/">purple screen</a>?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> In the yellow console screen: <strong>Test Management Network</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Management address, VLAN and network card are right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The switch port is up. Ask what the network team changed</li>
+</ul>
+<h2 id="step-3-connect-it-again">Step 3: Connect it again<a class="headerlink" href="#step-3-connect-it-again" title="Permanent link">&para;</a></h2>
+<p>Right-click the host, then <strong>Connection → Connect</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Term</th>
-<th>Definition</th>
+<th>Result</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vpxa</td>
-<td>VMware vCenter Agent — the ESXi daemon that maintains the persistent connection to vCenter; if it crashes, vCenter shows the host as Disconnected</td>
+<td>Connects, then drops after about a minute</td>
+<td>UDP port <strong>902</strong> from the host to vCenter is blocked (<a href="https://knowledge.broadcom.com/external/article/318647">KB 318647</a>)</td>
 </tr>
 <tr>
-<td>hostd</td>
-<td>Host Management Daemon — the primary ESXi management service that handles local host operations and API calls; must be running for vpxa to function</td>
+<td>Certificate or SSL error</td>
+<td><a href="../ntp-drift-sso-certificate/">Time</a> first, then the <a href="../certificate-expiry-rotation/">certificate</a></td>
 </tr>
 <tr>
-<td>vmware-fdm</td>
-<td>vSphere HA Fault Domain Manager — the HA agent on each ESXi host; monitors cluster membership and triggers VM restarts when a host disconnects</td>
+<td>Asks for a password</td>
+<td>Enter the host's <code>root</code> password</td>
 </tr>
 <tr>
-<td>DCUI</td>
-<td>Direct Console User Interface — the local console accessible via physical keyboard or iDRAC/iLO used to diagnose and recover a host without network access</td>
+<td>Name not found</td>
+<td>DNS in both directions</td>
 </tr>
 <tr>
-<td>vmk0</td>
-<td>Management VMkernel port — the primary network interface ESXi uses for management traffic including vCenter communication, SSH, and vSAN</td>
-</tr>
-<tr>
-<td>vCenter</td>
-<td>VMware vCenter Server — the centralised management platform that monitors host connectivity, runs HA orchestration, and provides the vSphere UI</td>
-</tr>
-<tr>
-<td>Lockdown mode</td>
-<td>ESXi security feature that restricts management access to vCenter only; if vCenter is unreachable while lockdown is enabled, SSH and DCUI access may also be blocked</td>
-</tr>
-<tr>
-<td>DNS PTR record</td>
-<td>Reverse DNS record mapping an IP address back to a hostname; ESXi uses PTR lookups to verify its own identity with vCenter during reconnection</td>
-</tr>
-<tr>
-<td>NTP drift</td>
-<td>Time difference between a host and a reference server; drift beyond 60 seconds causes TLS certificate validation failures that appear as SSL errors</td>
-</tr>
-<tr>
-<td>SSH</td>
-<td>Secure Shell — the remote shell protocol used to log into ESXi for CLI-level diagnosis of vpxa, hostd, NTP, and log files</td>
-</tr>
-<tr>
-<td>Management network</td>
-<td>The dedicated VLAN and vmk0 interface used for vCenter-to-ESXi control traffic; separate from VM traffic and vSAN traffic</td>
-</tr>
-<tr>
-<td>Transport node</td>
-<td>NSX term for an ESXi host that runs the NSX data plane (TEP interfaces, Geneve encapsulation); losing vCenter connectivity also impacts NSX control channel on that node</td>
+<td>Time-out</td>
+<td>Firewall, or an agent on the host</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Rebooting the host before confirming VM status.</strong> If VMs are running and management network just
-  dropped, a reboot causes unnecessary guest downtime. Always confirm VM state first.</li>
-<li><strong>Restarting hostd before reading the log.</strong> The log lines immediately before the crash or failure
-  are the diagnosis. Restarting clears the context in memory and rotates the log file.</li>
-<li><strong>Ignoring NTP as a root cause.</strong> SSL handshake failures caused by time drift look identical to
-  certificate expiry errors. Always check <code>ntpq -p</code> offset before assuming a cert problem.</li>
-<li><strong>Not checking DNS after a network change.</strong> A recent VLAN migration or IP change may leave DNS
-  entries stale. ESXi resolving vCenter to an old IP causes silent connection failures.</li>
+<p>On the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nslookup<span class="w"> </span>&lt;vcenter-fqdn&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>date<span class="w"> </span>-u
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/run/log/vpxa.log
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/run/log/hostd.log
+</code></pre></div>
+<h2 id="step-4-restart-the-agents-only-if-needed">Step 4: Restart the agents, only if needed<a class="headerlink" href="#step-4-restart-the-agents-only-if-needed" title="Permanent link">&para;</a></h2>
+<p><code>hostd</code> manages the host, and <code>vpxa</code> talks to vCenter. Read the logs <strong>before</strong> the restart.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/etc/init.d/hostd<span class="w"> </span>restart
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/etc/init.d/vpxa<span class="w"> </span>restart
+</code></pre></div>
+<p>This doesn't stop VMs. Tasks that run on the host are interrupted, so check that no backup or migration is running.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't use <code>services.sh restart</code> with vSAN, NSX, LACP or shared graphics</p>
+<p>It restarts <strong>all</strong> services, also the ones for storage and network. Broadcom warns against it on these hosts, and against <strong>Restart Management Agents</strong> in the console too (<a href="https://knowledge.broadcom.com/external/article/320280">KB 320280</a>).</p>
+</div>
+<p>If <code>hostd</code> doesn't start, check whether a disk of the host or a datastore is full: <code>df -h</code>. A full datastore can make hosts stop responding (<a href="https://knowledge.broadcom.com/external/article/343612">KB 343612</a>).</p>
+<h2 id="step-5-check-nsx">Step 5: Check NSX<a class="headerlink" href="#step-5-check-nsx" title="Permanent link">&para;</a></h2>
+<p>If the host uses NSX, check <strong>System → Fabric → Hosts</strong> in NSX Manager. The state must go back to <strong>Up</strong> or <strong>Success</strong>. If it doesn't, see <a href="../../../products/nsx/troubleshooting/">NSX troubleshooting</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't remove the host from vCenter</p>
+<p>Removing deletes its settings and history in vCenter. <strong>Disconnect</strong> is enough.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host stays <strong>Connected</strong> for at least ten minutes</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSphere HA shows no error on it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN and NSX are healthy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<p>More: <a href="https://knowledge.broadcom.com/external/article/344682">KB 344682</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vcenter-down/">vCenter Down / Unreachable</a> — when multiple hosts disconnect simultaneously,
-  vCenter itself may be the failing component rather than the individual hosts.</li>
-<li><a href="../ntp-drift-sso-certificate/">NTP Drift Causing SSO or Certificate Errors</a> — the full NTP
-  diagnosis and remediation procedure referenced in Step 7.</li>
-<li><a href="../psod-esxi-kernel-panic/">PSOD — ESXi Kernel Panic</a> — if the host is unreachable at the
-  network layer with no management network response, a PSOD may be the cause.</li>
+<li><a href="../../../operations/runbooks/host-failure/">ESXi Host Failure Runbook</a></li>
+<li><a href="../../../reference/quick-reference/decision-tree-host-down/">Decision tree: host down</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9640,7 +9480,7 @@ diagnosing NTP and DNS as silent causes, and identifying the impact on NSX trans
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 04:28:46 UTC"><span class="timeago" datetime="2026-12-28T04:28:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 04:28:46 UTC">2026-12-28</span>
   </span>
 
     

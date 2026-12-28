@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Time synchronisation failures across VMware products cause a cascade of symptoms: SSO login failures, SSL handshake errors, vCenter showing hosts as 'Not...">
+        <meta name="description" content="Wrong time on vCenter or ESXi hosts looks like a login or certificate problem: how to check it and how to correct it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Drift Causing SSO or Certificate Errors", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/ntp-drift-sso-certificate/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Time synchronisation failures across VMware products cause a cascade of symptoms: SSO login failures, SSL handshake errors, vCenter showing hosts as 'Not...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NTP Drift Causing SSO or Certificate Errors", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/ntp-drift-sso-certificate/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Wrong time on vCenter or ESXi hosts looks like a login or certificate problem: how to check it and how to correct it.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NTP Drift Causing SSO or Certificate Errors - Chris KB" />
-<meta property="og:description" content="Time synchronisation failures across VMware products cause a cascade of symptoms: SSO login failures, SSL handshake errors, vCenter showing hosts as 'Not..." />
+<meta property="og:description" content="Wrong time on vCenter or ESXi hosts looks like a login or certificate problem: how to check it and how to correct it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/ntp-drift-sso-certificate.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/ntp-drift-sso-certificate/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NTP Drift Causing SSO or Certificate Errors - Chris KB" />
-<meta property="twitter:description" content="Time synchronisation failures across VMware products cause a cascade of symptoms: SSO login failures, SSL handshake errors, vCenter showing hosts as 'Not..." />
+<meta property="twitter:description" content="Wrong time on vCenter or ESXi hosts looks like a login or certificate problem: how to check it and how to correct it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/ntp-drift-sso-certificate.png" />
 </head>
   
@@ -2586,10 +2586,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#what-does-it-look-like" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        What does it look like?
       
     </span>
   </a>
@@ -2597,10 +2597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-understand-why-ntp-matters-in-vmware" class="md-nav__link">
+  <a href="#step-1-compare-the-clocks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Understand Why NTP Matters in VMware
+        Step 1: Compare the clocks
       
     </span>
   </a>
@@ -2608,10 +2608,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-check-time-on-vcenter-vcsa" class="md-nav__link">
+  <a href="#step-2-is-ntp-working" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Check Time on vCenter VCSA
+        Step 2: Is NTP working?
       
     </span>
   </a>
@@ -2619,10 +2619,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-check-time-on-esxi-hosts" class="md-nav__link">
+  <a href="#step-3-find-the-cause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Check Time on ESXi Hosts
+        Step 3: Find the cause
       
     </span>
   </a>
@@ -2630,10 +2630,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-check-time-on-nsx-manager" class="md-nav__link">
+  <a href="#step-4-correct-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Check Time on NSX Manager
+        Step 4: Correct it
       
     </span>
   </a>
@@ -2641,10 +2641,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-fix-ntp-on-esxi-hosts" class="md-nav__link">
+  <a href="#step-5-if-login-still-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Fix NTP on ESXi Hosts
+        Step 5: If login still fails
       
     </span>
   </a>
@@ -2652,10 +2652,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-fix-ntp-on-vcsa" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Fix NTP on VCSA
+        Verify
       
     </span>
   </a>
@@ -2663,76 +2663,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-fix-ntp-on-nsx-manager" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Fix NTP on NSX Manager
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#8-restart-sso-after-time-is-fixed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        8. Restart SSO After Time Is Fixed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#9-verify-vsan-time-skew-health-check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        9. Verify vSAN Time Skew Health Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ntp-requirement-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NTP Requirement Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2790,7 +2724,7 @@
   <span class="md-ellipsis">
     
   
-    PSOD — ESXi Kernel Panic (Purple Screen of Death)
+    PSOD — ESXi Kernel Panic
   
 
     
@@ -9400,287 +9334,145 @@
 
 <h1 id="ntp-drift-causing-sso-or-certificate-errors">NTP Drift Causing SSO or Certificate Errors<a class="headerlink" href="#ntp-drift-causing-sso-or-certificate-errors" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Time synchronisation failures across VMware products cause a cascade of symptoms: SSO login failures,
-SSL handshake errors, vCenter showing hosts as "Not Responding", and vSAN health warnings. This scenario
-covers identifying which components have drifted, correcting NTP on ESXi hosts, VCSA, and NSX Manager,
-and recovering SSO and certificate services after time is fixed.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Logins fail or certificates look invalid, but the real cause is a wrong clock. Check and correct the time.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="NTP Drift Causing SSO or Certificate Errors diagram: Products Involved, 1. Understand Why NTP Matters in VMware, 2. Check Time on vCenter VCSA" src="kroki-generated-210d6d24-8c3b-3bd6-9430-5e12ccd96bae.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p><strong>Check the time first. It takes one minute.</strong> A wrong clock makes good passwords and good certificates look bad.</p>
+<p><img alt="NTP Drift Causing SSO or Certificate Errors diagram: Your time servers at least three, vCenter, ESXi hosts, Active Directory, Login fails" src="kroki-generated-8057b535-c600-35c7-a318-ddb07fd95409.svg" /></p>
+<h2 id="what-does-it-look-like">What does it look like?<a class="headerlink" href="#what-does-it-look-like" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>You see</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ESXi</td>
-<td>NTP client on each host; drift causes disconnection from vCenter and vSAN health warnings</td>
+<td>Right password, but login fails</td>
+<td>A login token is only valid for a short time</td>
 </tr>
 <tr>
-<td>vCenter VCSA</td>
-<td>NTP client; SSO token validity and TLS certificates are time-bound</td>
+<td>Certificate <em>expired</em> or <em>not yet valid</em></td>
+<td>The clock is compared with the dates in the certificate</td>
 </tr>
 <tr>
-<td>NSX Manager</td>
-<td>NTP client; drift causes control plane instability and API authentication failures</td>
+<td>Only domain users can't log in</td>
+<td>Kerberos needs the same time on vCenter and the domain controllers</td>
 </tr>
 <tr>
-<td>Aria Operations</td>
-<td>NTP client; metric gaps and false-positive alerts when time diverges from vCenter</td>
+<td><em>Time is synchronized across hosts and VC</em> in Skyline Health</td>
+<td>More than 60 seconds between vCenter and a host (<a href="https://knowledge.broadcom.com/external/article/326424">KB 326424</a>)</td>
 </tr>
 <tr>
-<td>vSAN</td>
-<td>Uses timestamps for component reconciliation; "time divergence" health check flags skew</td>
+<td>vCenter's main service doesn't start</td>
+<td>Named as a possible result in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-understand-why-ntp-matters-in-vmware">1. Understand Why NTP Matters in VMware<a class="headerlink" href="#1-understand-why-ntp-matters-in-vmware" title="Permanent link">&para;</a></h2>
-<p>Every VMware product validates time before accepting connections — the 60-second threshold comes from the SAML token validity window used by SSO.</p>
+<h2 id="step-1-compare-the-clocks">Step 1: Compare the clocks<a class="headerlink" href="#step-1-compare-the-clocks" title="Permanent link">&para;</a></h2>
+<p>Run this at the same moment on vCenter, on each host and on a domain controller or time server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>date<span class="w"> </span>-u
+</code></pre></div>
+<p>All must show the same time. Time zones don't matter, because <code>-u</code> shows UTC.</p>
+<h2 id="step-2-is-ntp-working">Step 2: Is NTP working?<a class="headerlink" href="#step-2-is-ntp-working" title="Permanent link">&para;</a></h2>
+<p>This works on vCenter (type <code>shell</code> first) and on ESXi:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ntpq<span class="w"> </span>-pn
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Mechanism</th>
-<th>Time dependency</th>
-<th>Symptom of drift</th>
+<th>Column</th>
+<th>Good</th>
+<th>Bad</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SSO tokens (SAML)</td>
-<td>Token validity window is clock-based</td>
-<td>"Token expired" at login even with correct credentials</td>
+<td>First character</td>
+<td><code>*</code> marks the server in use</td>
+<td>No <code>*</code> at all</td>
 </tr>
 <tr>
-<td>TLS certificates</td>
-<td>notBefore / notAfter fields are clock-checked</td>
-<td>SSL handshake failure; "certificate not yet valid"</td>
+<td><code>refid</code></td>
+<td>An address or name</td>
+<td><code>.INIT.</code> means no answer</td>
 </tr>
 <tr>
-<td>vSAN component heartbeats</td>
-<td>Reconciliation uses timestamps</td>
-<td>vSAN health "time divergence" warning; resync anomalies</td>
+<td><code>reach</code></td>
+<td><code>377</code> means that the last eight checks worked</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>A small number. The unit is <strong>milliseconds</strong></td>
+<td>Thousands</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="2-check-time-on-vcenter-vcsa">2. Check Time on vCenter VCSA<a class="headerlink" href="#2-check-time-on-vcenter-vcsa" title="Permanent link">&para;</a></h2>
-<p>SSH to the VCSA and check current synchronisation state.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chronyc<span class="w"> </span>tracking
-</code></pre></div>
-<p>Expected output:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Reference ID    : 10.0.0.1 (ntp1.domain.local)
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Stratum         : 3
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>System time     : 0.000123456 seconds fast of NTP time
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Last offset     : +0.000234567 seconds
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>RMS offset      : 0.000345678 seconds
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Frequency       : 12.345 ppm slow
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Residual freq   : -0.001 ppm
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Skew            : 0.012 ppm
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Root delay      : 0.003456 seconds
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Root dispersion : 0.001234 seconds
-</code></pre></div>
-<p>Look for: System time offset beyond ±60 seconds. An offset beyond ±300 seconds means chrony will not self-correct and <code>chronyc makestep</code> is required.</p>
-<hr />
-<h2 id="3-check-time-on-esxi-hosts">3. Check Time on ESXi Hosts<a class="headerlink" href="#3-check-time-on-esxi-hosts" title="Permanent link">&para;</a></h2>
-<p>Check each ESXi host that vCenter reports as "Not Responding" or that shows vSAN time warnings.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ntpq<span class="w"> </span>-p
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>date
-</code></pre></div>
-<p>Expected <code>ntpq -p</code> output:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>     remote           refid      st t when poll reach   delay   offset  jitter
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>==============================================================================
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>*ntp1.domain.loca .GPS.            1 u   45   64  377    0.832   -0.245   0.187
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+ntp2.domain.loca .GPS.            1 u   47   64  377    1.123    0.398   0.211
-</code></pre></div>
-<p>Look for: offset column beyond ±60,000 ms (60 seconds). The <code>*</code> prefix marks the currently selected NTP peer; if no peer has <code>*</code>, the host has no active time source.</p>
-<hr />
-<h2 id="4-check-time-on-nsx-manager">4. Check Time on NSX Manager<a class="headerlink" href="#4-check-time-on-nsx-manager" title="Permanent link">&para;</a></h2>
-<p>SSH to NSX Manager (admin credentials) and check current time and NTP configuration.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>get<span class="w"> </span>system<span class="w"> </span>clock
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>get<span class="w"> </span>ntp-server
-</code></pre></div>
-<p>Look for: system clock time matching vCenter within 60 seconds, and NTP servers matching the environment's authoritative sources.</p>
-<hr />
-<h2 id="5-fix-ntp-on-esxi-hosts">5. Fix NTP on ESXi Hosts<a class="headerlink" href="#5-fix-ntp-on-esxi-hosts" title="Permanent link">&para;</a></h2>
-<p>Configure NTP and force an immediate sync on each drifted host.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.domain.local<span class="w"> </span>--server<span class="w"> </span>ntp2.domain.local
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>ntpdate<span class="w"> </span>-u<span class="w"> </span>ntp1.domain.local
-</code></pre></div>
-<p>Confirm the fix:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ntpq<span class="w"> </span>-p
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>date
-</code></pre></div>
-<p>Repeat for every ESXi host in the cluster — NTP must be applied per host unless a Host Profile enforces it cluster-wide.</p>
-<hr />
-<h2 id="6-fix-ntp-on-vcsa">6. Fix NTP on VCSA<a class="headerlink" href="#6-fix-ntp-on-vcsa" title="Permanent link">&para;</a></h2>
-<p>Configure NTP via VAMI (<code>https://vcenter-fqdn:5480</code> → <strong>Time → Edit NTP Servers</strong>) for persistence across reboots.</p>
-<p>To fix immediately via SSH:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>timedatectl<span class="w"> </span>set-ntp<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>chronyc<span class="w"> </span>makestep
-</code></pre></div>
-<p><code>chronyc makestep</code> forces an immediate step adjustment rather than the gradual slew — without this, SSL failures continue for minutes or hours while drift corrects naturally.</p>
-<p>Confirm:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>timedatectl<span class="w"> </span>status
-</code></pre></div>
-<hr />
-<h2 id="7-fix-ntp-on-nsx-manager">7. Fix NTP on NSX Manager<a class="headerlink" href="#7-fix-ntp-on-nsx-manager" title="Permanent link">&para;</a></h2>
-<p>SSH to NSX Manager and reconfigure NTP, then force synchronisation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">set</span><span class="w"> </span>ntp-server<span class="w"> </span>ntp1.domain.local
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">set</span><span class="w"> </span>ntp-server<span class="w"> </span>ntp2.domain.local
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>restart<span class="w"> </span>service<span class="w"> </span>ntpd
-</code></pre></div>
-<p>Verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>get<span class="w"> </span>system<span class="w"> </span>clock
-</code></pre></div>
-<p>Look for: clock time within 60 seconds of vCenter after <code>ntpd</code> restarts.</p>
-<hr />
-<h2 id="8-restart-sso-after-time-is-fixed">8. Restart SSO After Time Is Fixed<a class="headerlink" href="#8-restart-sso-after-time-is-fixed" title="Permanent link">&para;</a></h2>
-<p>If SSO token errors persist after NTP is corrected, stale tokens remain invalid until the STS service is restarted.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>service-control<span class="w"> </span>--restart<span class="w"> </span>vmware-stsd
-</code></pre></div>
-<p>Wait 60–90 seconds after restart before attempting login — STS generates new signing keys on startup, which invalidates all cached tokens; this is expected behaviour.</p>
-<hr />
-<h2 id="9-verify-vsan-time-skew-health-check">9. Verify vSAN Time Skew Health Check<a class="headerlink" href="#9-verify-vsan-time-skew-health-check" title="Permanent link">&para;</a></h2>
-<p>Re-run the vSAN health check after fixing NTP on all hosts to confirm the cluster is clean.</p>
-<p>Navigate in vCenter to <strong>Cluster → Monitor → vSAN → Skyline Health</strong> and re-run the
-<strong>"vSAN cluster member hosts time divergence"</strong> check.</p>
-<p>If a host still fails after NTP is configured, force a sync:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ntpdate<span class="w"> </span>-u<span class="w"> </span>ntp1.domain.local
-</code></pre></div>
-<p>Then re-run the health check from vCenter.</p>
-<hr />
-<h2 id="ntp-requirement-reference">NTP Requirement Reference<a class="headerlink" href="#ntp-requirement-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Product</th>
-<th>Max Allowed Skew</th>
-<th>Consequence of Drift</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ESXi</td>
-<td>60 seconds from vCenter</td>
-<td>Host disconnects from vCenter; vpxa SSL failure</td>
-</tr>
-<tr>
-<td>vCenter VCSA</td>
-<td>60 seconds from all hosts</td>
-<td>SSO tokens invalid; hosts show "Not Responding"</td>
-</tr>
-<tr>
-<td>vSAN</td>
-<td>60 seconds between nodes</td>
-<td>Component health warnings; resync anomalies</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td>60 seconds from controllers</td>
-<td>Control plane instability; API auth failures</td>
-</tr>
-<tr>
-<td>Aria Operations</td>
-<td>60 seconds from vCenter</td>
-<td>Metric collection gaps; false-positive alerts</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NTP</td>
-<td>Network Time Protocol — the standard protocol used to synchronise clocks across hosts, appliances, and network devices to a common time source</td>
-</tr>
-<tr>
-<td>chronyc</td>
-<td>Command-line client for the chrony NTP daemon used on the VCSA; <code>chronyc tracking</code> shows current offset and <code>chronyc makestep</code> forces an immediate clock correction</td>
-</tr>
-<tr>
-<td>VCSA</td>
-<td>vCenter Server Appliance — the Linux-based virtual appliance that runs vCenter; hosts the SSO domain and issues certificates whose validity depends on accurate appliance time</td>
-</tr>
-<tr>
-<td>timedatectl</td>
-<td>Linux systemd utility on the VCSA for displaying and configuring the system clock, NTP status, and timezone</td>
-</tr>
-<tr>
-<td>SSO</td>
-<td>Single Sign-On — VMware's authentication service that issues SAML tokens for all vSphere and NSX logins; token validity is clock-bound, so any time skew invalidates active sessions</td>
-</tr>
-<tr>
-<td>STS</td>
-<td>Security Token Service — the component within SSO (vmware-stsd) that generates and validates SAML tokens; must be restarted after large time corrections to clear stale in-memory token state</td>
-</tr>
-<tr>
-<td>vmware-stsd</td>
-<td>The systemd service name for the VMware Security Token Service on the VCSA; restarting it forces new signing key generation and clears invalid token caches</td>
-</tr>
-<tr>
-<td>Time skew</td>
-<td>The measured difference between a system's local clock and the NTP reference time; skew beyond 60 seconds breaks VMware TLS and SSO validation</td>
-</tr>
-<tr>
-<td>ntpdate</td>
-<td>Command-line tool used on ESXi hosts to force an immediate one-shot time synchronisation, bypassing the gradual correction that the NTP daemon applies</td>
-</tr>
-<tr>
-<td>NTP stratum</td>
-<td>A number indicating how many hops away a time source is from a hardware reference clock; stratum 1 = GPS/atomic clock, stratum 2 = synced to stratum 1; lower stratum = higher accuracy</td>
-</tr>
-<tr>
-<td>Certificate validity window</td>
-<td>The time range between a certificate's notBefore and notAfter fields; if the system clock is outside this window, TLS handshakes fail with "not yet valid" or "expired" errors</td>
-</tr>
-<tr>
-<td>Aria Operations</td>
-<td>VMware's observability and monitoring platform; also an NTP client — if its clock drifts, metric timestamps diverge from vCenter and trigger false-positive connectivity alerts</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td>The NSX control plane appliance that manages overlay networking and security policy; NTP drift on NSX Manager causes API authentication failures and control plane instability</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Fixing NTP on vCenter but not on ESXi hosts.</strong> vCenter and ESXi must both be synced. Fixing only
-  one side does not resolve SSL handshake failures between them.</li>
-<li><strong>Not running <code>chronyc makestep</code> after configuring NTP on VCSA.</strong> Without a forced step, chrony
-  corrects large drift gradually over minutes or hours. Errors continue during the slew period.</li>
-<li><strong>Not restarting SSO after time is fixed.</strong> Stale tokens in the SSO service memory remain invalid
-  even after the clock is corrected. Restart <code>vmware-stsd</code> to clear them.</li>
-<li><strong>Applying NTP to only one ESXi host in the cluster.</strong> vSAN time skew is measured between all
-  cluster members. All hosts must be synced, not just the one flagged in the initial alert.</li>
+<p>vCenter 8 uses <code>ntpd</code>, so <code>chronyc</code> isn't the right tool here (<a href="https://knowledge.broadcom.com/external/article/429860">KB 429860</a>, <a href="https://knowledge.broadcom.com/external/article/389172">KB 389172</a>).</p>
+<h2 id="step-3-find-the-cause">Step 3: Find the cause<a class="headerlink" href="#step-3-find-the-cause" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> UDP port 123 is open to the time servers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The names of the time servers resolve</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The time servers themselves are right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> ESXi firewall: the <code>ntpClient</code> rule allows your servers (<a href="https://knowledge.broadcom.com/external/article/443386">KB 443386</a>)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter and hosts use the <strong>same</strong> servers</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<p>More for ESXi: <a href="https://knowledge.broadcom.com/external/article/312204">KB 312204</a>.</p>
+<h2 id="step-4-correct-it">Step 4: Correct it<a class="headerlink" href="#step-4-correct-it" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">ESXi host</label><label for="__tabbed_1_2">vCenter</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<ol>
+<li>Select the host, then <strong>Configure → System → Time Configuration</strong>.</li>
+<li>Add or edit <strong>Network Time Protocol</strong>. Broadcom advises at least three servers.</li>
+<li>Select <strong>Test Services</strong>.</li>
+</ol>
+</div>
+<div class="tabbed-block">
+<ol>
+<li>Open <code>https://&lt;vcenter-fqdn&gt;:5480</code> and log in as <code>root</code>.</li>
+<li>Go to <strong>Time → Edit</strong>, choose <strong>NTP</strong>, and enter the servers with commas between them.</li>
+<li>Save (<a href="https://knowledge.broadcom.com/external/article/313945">KB 313945</a>).</li>
+</ol>
+<p>Without the web page, in the appliance shell:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ntp.test --servers &lt;server1&gt;,&lt;server2&gt;,&lt;server3&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ntp.set --servers &lt;server1&gt;,&lt;server2&gt;,&lt;server3&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>timesync.set --mode NTP
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ntp.get
+</code></pre></div>
+<p><code>ntp.set</code> <strong>replaces</strong> the old list.</p>
+</div>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">A big jump is a change</p>
+<p>If a clock is wrong by hours, tell the owners first. Logs, scheduled jobs, backups and domain logins on it are affected.</p>
+</div>
+<h2 id="step-5-if-login-still-fails">Step 5: If login still fails<a class="headerlink" href="#step-5-if-login-still-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Wait a few minutes, and use a new browser window.</li>
+<li>Restart the vCenter services in a quiet moment: <a href="../../../operations/runbooks/vcenter-outage/#step-3-are-the-services-running">how</a>.</li>
+<li>Still not working? Then it wasn't only the time. Check the <a href="../certificate-expiry-rotation/">certificates</a>.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Don't raise the clock tolerance</p>
+<p>Single Sign-On has a <em>Clock Tolerance</em> setting. Raising it only hides the problem.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>date -u</code> is the same everywhere</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ntpq -pn</code> shows a <code>*</code> line on vCenter and on every host</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The vSAN time check is green</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Local and domain users can log in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A monitor checks the time from now on</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../esxi-host-disconnected/">ESXi Host Disconnected from vCenter</a> — NTP drift is one of the
-  silent causes of host disconnection covered in Step 7 of that scenario.</li>
-<li><a href="../vcenter-down/">vCenter Down / Unreachable</a> — if the VCSA itself has drifted severely,
-  vpxd refuses to start and the full vCenter recovery procedure applies.</li>
-<li><a href="../vxrail-lcm-upgrade-failure/">VxRail LCM Upgrade Failure</a> — NTP skew is one of the
-  pre-check failures that blocks a VxRail LCM upgrade from starting.</li>
+<li><a href="../../time-dns-validation/">Time and DNS validation</a></li>
+<li><a href="../vcenter-down/">vCenter down</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9704,7 +9496,7 @@ and recovering SSO and certificate services after time is fixed.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 04:28:46 UTC"><span class="timeago" datetime="2026-12-28T04:28:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 04:28:46 UTC">2026-12-28</span>
   </span>
 
     

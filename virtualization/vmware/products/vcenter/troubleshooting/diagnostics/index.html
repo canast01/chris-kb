@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter Server diagnostic commands: check disk partitions and service health with vmon-cli, tail vpxd.log and SSO logs, validate DNS and NTP, check...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter Server diagnostic commands: check disk partitions and service health with vmon-cli, tail vpxd.log and SSO logs, validate DNS and NTP, check...", "dateModified": "2026-12-28", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -9348,12 +9348,9 @@
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># NTP status</span>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>timedatectl
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># Expected: System time offset &lt; 1 second</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># Force NTP sync if drift &gt; 5 minutes (breaks Kerberos)</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>chronyc<span class="w"> </span>makestep
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>ntpq<span class="w"> </span>-pn
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Expected: one line starts with *, reach is 377, offset is small (milliseconds)</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># To correct the time: https://&lt;vcenter-fqdn&gt;:5480 &gt; Time &gt; Edit</span>
 </code></pre></div>
 <p>NTP drift over 5 minutes breaks Kerberos — SSO login failures for AD-backed accounts will occur. Fix NTP before investigating SSO.</p>
 <hr />
@@ -9611,7 +9608,7 @@
 <li><code>df -h</code> shows all <code>/storage/*</code> partitions below 80% used</li>
 <li><code>GET /api/appliance/health/system</code> returns <code>green</code></li>
 <li>SSO login test: log out and log back in to vSphere Client — authentication succeeds</li>
-<li><code>nslookup &lt;vcenter-fqdn&gt;</code> and reverse PTR match; <code>chronyc tracking</code> shows time offset &lt; 1s</li>
+<li><code>nslookup &lt;vcenter-fqdn&gt;</code> and reverse PTR match; <code>ntpq -pn</code> shows a line with <code>*</code> and a small offset</li>
 <li>The triggering event or alarm no longer appears in vCenter → Monitor → Events</li>
 </ul>
 
@@ -9636,7 +9633,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 04:28:46 UTC"><span class="timeago" datetime="2026-12-28T04:28:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 04:28:46 UTC">2026-12-28</span>
   </span>
 
     

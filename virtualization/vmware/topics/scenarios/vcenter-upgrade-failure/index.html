@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A vCenter upgrade using the VCSA installer or the in-place upgrade wizard fails partway through, leaving vCenter in a partially upgraded, non-functional...">
+        <meta name="description" content="A vCenter upgrade failed: which stage it was in, how to go back to the old appliance, and what to check before the next try.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Upgrade Failure / Rollback", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vcenter-upgrade-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A vCenter upgrade using the VCSA installer or the in-place upgrade wizard fails partway through, leaving vCenter in a partially upgraded, non-functional...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Upgrade Failure / Rollback", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vcenter-upgrade-failure/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A vCenter upgrade failed: which stage it was in, how to go back to the old appliance, and what to check before the next try.", "dateModified": "2026-12-28", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter Upgrade Failure / Rollback - Chris KB" />
-<meta property="og:description" content="A vCenter upgrade using the VCSA installer or the in-place upgrade wizard fails partway through, leaving vCenter in a partially upgraded, non-functional..." />
+<meta property="og:description" content="A vCenter upgrade failed: which stage it was in, how to go back to the old appliance, and what to check before the next try." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vcenter-upgrade-failure.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vcenter-upgrade-failure/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter Upgrade Failure / Rollback - Chris KB" />
-<meta property="twitter:description" content="A vCenter upgrade using the VCSA installer or the in-place upgrade wizard fails partway through, leaving vCenter in a partially upgraded, non-functional..." />
+<meta property="twitter:description" content="A vCenter upgrade failed: which stage it was in, how to go back to the old appliance, and what to check before the next try." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vcenter-upgrade-failure.png" />
 </head>
   
@@ -2589,7 +2589,7 @@
   <span class="md-ellipsis">
     
   
-    PSOD — ESXi Kernel Panic (Purple Screen of Death)
+    PSOD — ESXi Kernel Panic
   
 
     
@@ -2810,10 +2810,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#how-far-did-it-get" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        How far did it get?
       
     </span>
   </a>
@@ -2821,10 +2821,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-understand-the-vcsa-upgrade-stages" class="md-nav__link">
+  <a href="#before-you-go-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Understand the VCSA Upgrade Stages
+        Before you go back
       
     </span>
   </a>
@@ -2832,10 +2832,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-pre-upgrade-checklist-failures-prevented-here" class="md-nav__link">
+  <a href="#go-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Pre-Upgrade Checklist — Failures Prevented Here
+        Go back
       
     </span>
   </a>
@@ -2843,10 +2843,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-stage-1-failure-source-vcsa-still-running" class="md-nav__link">
+  <a href="#reduced-downtime-upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Stage 1 Failure — Source VCSA Still Running
+        Reduced downtime upgrade
       
     </span>
   </a>
@@ -2854,10 +2854,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-stage-2-failure-rollback-the-new-vcsa" class="md-nav__link">
+  <a href="#common-causes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Stage 2 Failure — Rollback the New VCSA
+        Common causes
       
     </span>
   </a>
@@ -2865,10 +2865,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-stage-2-failure-read-the-upgrade-logs" class="md-nav__link">
+  <a href="#before-the-next-try" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Stage 2 Failure — Read the Upgrade Logs
+        Before the next try
       
     </span>
   </a>
@@ -2876,10 +2876,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-post-upgrade-validation-new-vcsa-accessible-but-issues-remain" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Post-Upgrade Validation — New VCSA Accessible But Issues Remain
+        Verify
       
     </span>
   </a>
@@ -2887,43 +2887,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-aria-suitelc-upgrade-path" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Aria SuiteLC Upgrade Path
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -9381,260 +9348,128 @@
 
 <h1 id="vcenter-upgrade-failure-rollback">vCenter Upgrade Failure / Rollback<a class="headerlink" href="#vcenter-upgrade-failure-rollback" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>A vCenter upgrade using the VCSA installer or the in-place upgrade wizard fails partway through, leaving
-vCenter in a partially upgraded, non-functional, or non-booting state. This scenario covers the upgrade
-stages, where failures occur, how to use the auto-snapshot rollback built into the VCSA upgrade process,
-how to fall back to the source appliance when rollback is not available, and what to fix before retrying.
-ESXi hosts and running VMs are unaffected during a vCenter upgrade — only management is disrupted.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A vCenter upgrade failed. Find out how far it got, and go back safely if you need to.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="vCenter Upgrade Failure / Rollback diagram: Products Involved, 1. Understand the VCSA Upgrade Stages, 2. Pre-Upgrade Checklist — Failures Prevented Here" src="kroki-generated-55b7c171-50d8-3f51-9b7a-ce8099dd4a36.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p><strong>The upgrade builds a new vCenter next to the old one.</strong> Going back means: switch the new one off, and switch the old one on (<a href="https://knowledge.broadcom.com/external/article/320223">KB 320223</a>).</p>
+<p><img alt="vCenter Upgrade Failure / Rollback diagram: Upgrade failed, In which stage?, Stage 2: save the logs and the support bundle, Switch the NEW appliance off" src="kroki-generated-fe07b2d2-8dab-3e33-a259-f6e1bab7b6fb.svg" /></p>
+<h2 id="how-far-did-it-get">How far did it get?<a class="headerlink" href="#how-far-did-it-get" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>Stage</th>
+<th>What happens</th>
+<th>If it fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter VCSA</td>
-<td>Upgrading appliance (source and destination)</td>
+<td><strong>1. Deploy</strong></td>
+<td>A new, empty appliance is created. The old vCenter isn't changed</td>
+<td>Fix the cause, delete the new VM, start again</td>
 </tr>
 <tr>
-<td>ESXi (host running VCSA)</td>
-<td>Hosts the VCSA VM; snapshot rollback requires host access</td>
-</tr>
-<tr>
-<td>vSAN</td>
-<td>VCSA may run on vSAN datastore; space and health affect upgrade success</td>
-</tr>
-<tr>
-<td>Aria SuiteLC</td>
-<td>Manages VCSA lifecycle in Aria Suite deployments; alternative upgrade path</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td>Does not upgrade with VCSA; NSX compatibility matrix must be checked before starting</td>
+<td><strong>2. Copy data</strong></td>
+<td>A pre-check runs. Then the data is copied, and the new appliance takes over the old one's name and address</td>
+<td>If the pre-check shows errors, nothing was moved: fix them. Later than that, go back as described below</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-understand-the-vcsa-upgrade-stages">1. Understand the VCSA Upgrade Stages<a class="headerlink" href="#1-understand-the-vcsa-upgrade-stages" title="Permanent link">&para;</a></h2>
-<p>The VCSA upgrade uses a two-stage process from the installer ISO. Understanding which stage failed determines the recovery path.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Stage 1 — Deploy new appliance
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  A new VCSA VM is deployed alongside the source VCSA.
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  The source VCSA continues running — management is fully available throughout Stage 1.
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Stage 1 can fail and be re-run any number of times without impact.
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Stage 2 — Migrate data and cutover
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  Source VCSA is shut down.
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  All inventory, permissions, certificates, and configuration are copied to the new appliance.
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  The new VCSA takes over the same IP/hostname as the source.
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  Management is DOWN for 15–90 minutes during this stage.
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  A snapshot is taken of the new VCSA at the start of Stage 2 to enable rollback.
+<p>Source: "Stage 2 - Transfer the Data" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>.</p>
+<p>If you closed the installer after stage 1, continue at <code>https://&lt;temporary-address&gt;:5480</code> on the new appliance.</p>
+<h2 id="before-you-go-back">Before you go back<a class="headerlink" href="#before-you-go-back" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Write down the error, and take a screenshot.</li>
+<li>On the <strong>new</strong> appliance, collect a <a href="../../../operations/runbooks/evidence-collection/">support bundle</a>.</li>
+<li>
+<p>See which first-start step failed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cat<span class="w"> </span>/var/log/firstboot/firstbootStatus.json
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>/var/log/vmware/upgrade/
 </code></pre></div>
-<p>Look for: always confirm Stage 1 completed successfully before beginning Stage 2. Do not start Stage 2 without a verified backup of the source VCSA from VAMI.</p>
-<hr />
-<h2 id="2-pre-upgrade-checklist-failures-prevented-here">2. Pre-Upgrade Checklist — Failures Prevented Here<a class="headerlink" href="#2-pre-upgrade-checklist-failures-prevented-here" title="Permanent link">&para;</a></h2>
-<p>Most upgrade failures are caused by conditions that could be caught before starting. Review these before retry.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[ ] vCenter version supports direct upgrade path to target version
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    (check VMware Product Interoperability Matrix — some versions require an intermediate hop)
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>[ ] Source VCSA disk space: all partitions below 70% (especially /storage/log, /storage/db)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>[ ] NTP is synchronised on source VCSA (check: timedatectl status)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>[ ] SSO password policy is met — default SSO admin password expiry causes Stage 2 auth failures
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>[ ] DNS forward and reverse resolution working for both source and new VCSA FQDN
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>[ ] All ESXi hosts in the inventory are connected and not in maintenance mode
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>[ ] vSAN health is green — any degraded components may cause Stage 2 data migration to fail
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>[ ] NSX and other products checked against the vCenter compatibility matrix for the target version
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>[ ] Backup of source VCSA via VAMI is complete and tested within the last 24 hours
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>[ ] Snapshot of source VCSA VM taken on the ESXi host (additional rollback option)
-</code></pre></div>
-<hr />
-<h2 id="3-stage-1-failure-source-vcsa-still-running">3. Stage 1 Failure — Source VCSA Still Running<a class="headerlink" href="#3-stage-1-failure-source-vcsa-still-running" title="Permanent link">&para;</a></h2>
-<p>If Stage 1 (deploy new appliance) fails, the source VCSA is unaffected. Read the installer log to find the exact error.</p>
-<p>Installer log location on the machine running the installer:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Windows: %TEMP%\vcsaInstallXXXXX\
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>macOS / Linux: /tmp/vcsaInstallXXXXX/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Common Stage 1 failures:
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  "No space left on datastore"           → target datastore has insufficient free space
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  "Failed to connect to host"            → installer cannot reach the target ESXi host; check credentials, firewall
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  "Certificate verification failed"      → ESXi thumbprint changed; re-enter the correct thumbprint
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  "Timeout waiting for appliance start"  → new VCSA VM deployed but didn't boot; check ESXi host resources
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  "Network configuration failed"         → IP/hostname conflict; DNS not resolving new VCSA FQDN
-</code></pre></div>
-<p>After fixing the root cause, simply re-run the installer — Stage 1 can be repeated as many times as needed.</p>
-<hr />
-<h2 id="4-stage-2-failure-rollback-the-new-vcsa">4. Stage 2 Failure — Rollback the New VCSA<a class="headerlink" href="#4-stage-2-failure-rollback-the-new-vcsa" title="Permanent link">&para;</a></h2>
-<p>If Stage 2 fails, the installer automatically prompts to roll back via the snapshot taken at Stage 2 start. This restores the source VCSA to its pre-upgrade state.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Rollback options the installer presents:
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  1. Roll back source VCSA from snapshot (restore original appliance)
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  2. Keep the failed new VCSA (not recommended unless data migration completed)
-</code></pre></div>
-<p>If the installer rollback prompt is not available (installer was closed, network failure), roll back manually:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># SSH to the ESXi host running the VCSA VMs</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>vim-cmd<span class="w"> </span>vmsvc/getallvms<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>vcenter
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List snapshots for the source VCSA VM ID (replace &lt;vmid&gt;)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>vim-cmd<span class="w"> </span>vmsvc/snapshot.get<span class="w"> </span>&lt;vmid&gt;
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Revert to the pre-Stage-2 snapshot</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>vim-cmd<span class="w"> </span>vmsvc/snapshot.revert<span class="w"> </span>&lt;vmid&gt;<span class="w"> </span>&lt;snapshot-id&gt;<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Power on the source VCSA</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>vim-cmd<span class="w"> </span>vmsvc/power.on<span class="w"> </span>&lt;vmid&gt;
-</code></pre></div>
-<p>After rollback, SSH to the source VCSA and confirm all services are running:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>stopped
-</code></pre></div>
-<hr />
-<h2 id="5-stage-2-failure-read-the-upgrade-logs">5. Stage 2 Failure — Read the Upgrade Logs<a class="headerlink" href="#5-stage-2-failure-read-the-upgrade-logs" title="Permanent link">&para;</a></h2>
-<p>If rollback succeeds but you need to understand the failure before retrying, read the upgrade logs on the new VCSA before rolling it back.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># SSH to the new (failed) VCSA</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># Upgrade logs are in:</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>ls<span class="w"> </span>/var/log/vmware/upgrade/
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Main upgrade orchestration log</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/upgrade/vcsa-upgrade.log
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Stage 2 data migration log</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/upgrade/dbmigration.log
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Certificate migration log</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/upgrade/certmigration.log
-</code></pre></div>
-<p>Common Stage 2 failure patterns:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>"Database migration failed: out of disk space"
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  → /storage/db partition on new VCSA too small; re-deploy with larger storage profile
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>"SSO authentication failed during migration"
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  → SSO administrator@vsphere.local password expired on source VCSA before migration
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  → Fix: unlock SSO admin account on source VCSA before retrying
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>"Failed to configure network: IP already in use"
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  → Source VCSA did not shut down cleanly; old IP still responding
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  → Fix: force power off source VCSA, wait 60 seconds, retry cutover
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>"Certificate migration failed: chain validation error"
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>  → Expired certificates on source VCSA; renew with certificate-manager before retrying
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>"Services failed to start: address already in use"
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>  → Port conflict; another appliance (PSC, old VCSA) still active on same IP
-</code></pre></div>
-<hr />
-<h2 id="6-post-upgrade-validation-new-vcsa-accessible-but-issues-remain">6. Post-Upgrade Validation — New VCSA Accessible But Issues Remain<a class="headerlink" href="#6-post-upgrade-validation-new-vcsa-accessible-but-issues-remain" title="Permanent link">&para;</a></h2>
-<p>If Stage 2 completed but the new VCSA has service or connectivity issues, use the standard VCSA diagnostic tools before rolling back.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># On the new VCSA — check services</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>stopped
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Check disk space</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>df<span class="w"> </span>-h
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Check NTP synchronisation</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Check SSO health</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>/usr/lib/vmware-vmafd/bin/vmafd-cli<span class="w"> </span>get-domain-state<span class="w"> </span>--server-name<span class="w"> </span>localhost
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># Check certificate validity</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="k">for</span><span class="w"> </span>svc<span class="w"> </span><span class="k">in</span><span class="w"> </span>vpxd-extension<span class="w"> </span>machine<span class="w"> </span>vsphere-webclient<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">    </span>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span><span class="nv">$svc</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Alias|Not After"</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="k">done</span>
-</code></pre></div>
-<p>If the new VCSA boots but hosts are not reconnecting within 15 minutes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Re-trigger reconnect for all hosts via PowerCLI on the new vCenter</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Get-VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span>.ConnectionState<span class="w"> </span>-eq<span class="w"> </span><span class="s2">"Disconnected"</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>ForEach-Object<span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nv">$_</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Set-VMHost<span class="w"> </span>-State<span class="w"> </span>Connected<span class="w"> </span><span class="o">}</span>
-</code></pre></div>
-<hr />
-<h2 id="7-aria-suitelc-upgrade-path">7. Aria SuiteLC Upgrade Path<a class="headerlink" href="#7-aria-suitelc-upgrade-path" title="Permanent link">&para;</a></h2>
-<p>If vCenter is managed by Aria Suite Lifecycle (SuiteLC), do not use the standalone VCSA installer ISO — use SuiteLC's built-in upgrade orchestration.</p>
-<p>Navigate to <strong>Aria SuiteLC → Lifecycle Operations → Environments → [Environment] → View Details → Upgrade</strong>.</p>
-<p>SuiteLC handles:
-- Pre-upgrade compatibility checks across all Aria Suite products
-- Sequential upgrade orchestration (upgrade order matters: vCenter → NSX → Aria Operations)
-- Snapshot and backup coordination before upgrade
-- Post-upgrade health validation</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Upgrade order for Aria Suite environments:
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  1. vCenter (VCSA)
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  2. NSX Manager (after vCenter upgrade completes)
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  3. Aria Operations, Aria Logs, Aria Networks (after NSX)
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>  4. VxRail Manager (if present — must be last)
-</code></pre></div>
-<p>Look for: never upgrade NSX before vCenter — NSX compatibility is validated against the running vCenter version. Always check the Aria Suite Compatibility Matrix before starting any product upgrade.</p>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Stage 1</td>
-<td>The first phase of the VCSA two-stage upgrade: deploying a new VCSA appliance VM alongside the source; source remains running and management is fully available</td>
-</tr>
-<tr>
-<td>Stage 2</td>
-<td>The second phase: source VCSA shuts down, data migrates to new appliance, IP/hostname cutover happens; management is unavailable for the duration</td>
-</tr>
-<tr>
-<td>Rollback snapshot</td>
-<td>An automatic VM snapshot taken of the new VCSA at the start of Stage 2; used to revert to the pre-migration state if Stage 2 fails</td>
-</tr>
-<tr>
-<td>Source VCSA</td>
-<td>The existing vCenter appliance being upgraded; remains running during Stage 1; shuts down only during Stage 2 cutover</td>
-</tr>
-<tr>
-<td>Destination VCSA</td>
-<td>The newly deployed VCSA VM that receives the migrated inventory and configuration during Stage 2</td>
-</tr>
-<tr>
-<td>SuiteLC</td>
-<td>Aria Suite Lifecycle — the VMware lifecycle management platform that orchestrates upgrades for all Aria Suite and vCenter components in a coordinated, dependency-aware order</td>
-</tr>
-<tr>
-<td>SSO admin expiry</td>
-<td>The SSO administrator@vsphere.local account has a configurable password expiry (default 90 days); expired SSO admin credentials cause Stage 2 authentication failures during data migration</td>
-</tr>
-<tr>
-<td>VCSA installer ISO</td>
-<td>The VMware-provided installer disc image containing both the Stage 1 appliance deploy wizard and the Stage 2 migration engine; must match the exact target vCenter version</td>
-</tr>
-<tr>
-<td>Product Interoperability Matrix</td>
-<td>VMware's online compatibility tool that defines which source-to-target upgrade paths are supported and which products require intermediate version stops</td>
-</tr>
-<tr>
-<td>timedatectl</td>
-<td>The Linux system tool on VCSA for checking NTP synchronisation status; critical to verify before upgrade since NTP drift causes certificate and SSO failures</td>
-</tr>
-<tr>
-<td>vecs-cli</td>
-<td>VMware Endpoint Certificate Store CLI; used to inspect certificate validity dates for all VCSA-managed certificates</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+</li>
+</ol>
+<p>Do this first. When the new appliance is deleted, its logs are gone.</p>
+<h2 id="go-back">Go back<a class="headerlink" href="#go-back" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Never run both</p>
+<p>Both appliances use the same name and address. Switch the new one off <strong>before</strong> you switch the old one on.</p>
+</div>
+<ol>
+<li>Log in to the host of the new appliance: <code>https://&lt;host&gt;/ui</code>. <strong>Power off the new vCenter.</strong></li>
+<li>On the host of the old appliance, <strong>power on the old vCenter</strong>. If it is already on, restart it.</li>
+<li>Wait until all services run, then log in and check the inventory.</li>
+<li>If the old vCenter was in an Active Directory domain, it may need to join again.</li>
+</ol>
+<p>If that fails, use the snapshot that was taken with vCenter <strong>powered off</strong>, or the backup.</p>
+<div class="admonition warning">
+<p class="admonition-title">Linked vCenters</p>
+<p>With Enhanced Linked Mode, all linked vCenters must go back to the <strong>same point in time</strong> (<a href="https://knowledge.broadcom.com/external/article/372863">KB 372863</a>). Ask Broadcom support before you revert one of them.</p>
+</div>
+<h2 id="reduced-downtime-upgrade">Reduced downtime upgrade<a class="headerlink" href="#reduced-downtime-upgrade" title="Permanent link">&para;</a></h2>
+<p>This newer method works differently (<a href="https://knowledge.broadcom.com/external/article/313288">KB 313288</a>):</p>
 <ul>
-<li><strong>Starting Stage 2 without a VAMI backup.</strong> Stage 2 shuts down the source VCSA. If rollback fails (host crash, storage outage, snapshot corruption), without a VAMI backup the only recovery is a rebuild. Always have a tested backup before Stage 2.</li>
-<li><strong>Not checking DNS before Stage 1.</strong> If the new VCSA's FQDN does not resolve in both directions (forward and reverse), Stage 2 will fail at network cutover even though Stage 1 succeeded. DNS check takes 30 seconds.</li>
-<li><strong>Upgrading NSX before vCenter.</strong> NSX Manager validates its compatibility against the running vCenter version. Upgrading NSX first with an older vCenter may break connectivity or leave NSX in an unsupported state.</li>
-<li><strong>Using the standalone installer when SuiteLC manages the environment.</strong> Running the VCSA installer ISO outside SuiteLC bypasses SuiteLC's compatibility checks and breaks the managed lifecycle model — SuiteLC will no longer recognise the vCenter version and future upgrades will fail.</li>
-<li><strong>Closing the upgrade installer browser tab during Stage 2.</strong> The installer orchestrates Stage 2 from the browser session. Closing it does not stop Stage 2 but removes the automatic rollback prompt if failure occurs mid-migration.</li>
+<li>If it fails, it goes back to the old vCenter <strong>by itself</strong>.</li>
+<li>After it succeeds, <strong>disconnect the network adapter of the old VM</strong>. If somebody powers the old VM on, it deletes the new one.</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="common-causes">Common causes<a class="headerlink" href="#common-causes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Error or sign</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login error in the pre-check</td>
+<td>The password of <code>administrator@&lt;your-sso-domain&gt;</code>. Has it expired?</td>
+</tr>
+<tr>
+<td>The source can't reach its time servers</td>
+<td>Time service on the old vCenter (<a href="https://knowledge.broadcom.com/external/article/314352">KB 314352</a>)</td>
+</tr>
+<tr>
+<td>A service doesn't start</td>
+<td>Time on the hosts of both appliances, DNS in both directions</td>
+</tr>
+<tr>
+<td>Certificate errors</td>
+<td><a href="../certificate-expiry-rotation/">Expired certificates</a> on the old vCenter</td>
+</tr>
+<tr>
+<td>Copying takes very long</td>
+<td>How much history you chose to copy. Configuration only is the fastest</td>
+</tr>
+<tr>
+<td>Port 5480 says <em>Update installation in progress</em> after going back</td>
+<td><a href="https://knowledge.broadcom.com/external/article/320702">KB 320702</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="before-the-next-try">Before the next try<a class="headerlink" href="#before-the-next-try" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The upgrade path is allowed: <a href="https://interopmatrix.broadcom.com/Upgrade">interoperability matrix</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Other products (NSX, backup, Aria) support the new version, and you know the right order</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A new file-based backup, plus a snapshot of the powered-off vCenter VM</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DNS works forwards and backwards</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Hosts and vCenter use the same time source</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No disk is nearly full, and no certificate expires soon</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DRS can't move the vCenter VMs during the upgrade</li>
+</ul>
+<p>On VxRail and VMware Cloud Foundation, use their own upgrade process, not the vCenter installer.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only one vCenter is on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Login works, and all hosts are <strong>Connected</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup, NSX and monitoring can connect</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A new backup of the working vCenter exists</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vcenter-down/">vCenter Down / Unreachable</a> — Post-upgrade service failures use the same VCSA diagnostic tools (VAMI, service-control, vpxd.log); reference this scenario for service recovery steps.</li>
-<li><a href="../ntp-drift-sso-certificate/">NTP Drift / SSO and Certificate Errors</a> — NTP drift and certificate expiry are pre-conditions that cause Stage 2 failures; resolve them before upgrading.</li>
-<li><a href="../vxrail-lcm-upgrade-failure/">VxRail LCM Upgrade Failure</a> — VxRail LCM orchestrates vCenter upgrades on VxRail clusters; a VxRail LCM upgrade failure has the same rollback mechanics described here.</li>
+<li><a href="../../../products/vcenter/operations/install-upgrade/">vCenter install and upgrade</a></li>
+<li><a href="../vcenter-down/">vCenter down</a></li>
+<li><a href="../vxrail-lcm-upgrade-failure/">VxRail upgrade failure</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9658,7 +9493,7 @@ ESXi hosts and running VMs are unaffected during a vCenter upgrade — only mana
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 04:28:46 UTC"><span class="timeago" datetime="2026-12-28T04:28:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 04:28:46 UTC">2026-12-28</span>
   </span>
 
     

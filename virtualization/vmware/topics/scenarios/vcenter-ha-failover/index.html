@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The vCenter HA passive node is promoted to active after the active node becomes unreachable. Operators observe a vSphere Client session drop lasting...">
+        <meta name="description" content="vCenter HA switched to the other node: what the states mean, how the cluster heals, and what to do when it does not.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter HA — Passive Node Failover", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vcenter-ha-failover/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The vCenter HA passive node is promoted to active after the active node becomes unreachable. Operators observe a vSphere Client session drop lasting...", "dateModified": "2026-12-22", "datePublished": "2026-06-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter HA — Passive Node Failover", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vcenter-ha-failover/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter HA switched to the other node: what the states mean, how the cluster heals, and what to do when it does not.", "dateModified": "2026-12-28", "datePublished": "2026-06-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter HA — Passive Node Failover - Chris KB" />
-<meta property="og:description" content="The vCenter HA passive node is promoted to active after the active node becomes unreachable. Operators observe a vSphere Client session drop lasting..." />
+<meta property="og:description" content="vCenter HA switched to the other node: what the states mean, how the cluster heals, and what to do when it does not." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vcenter-ha-failover.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/vcenter-ha-failover/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter HA — Passive Node Failover - Chris KB" />
-<meta property="twitter:description" content="The vCenter HA passive node is promoted to active after the active node becomes unreachable. Operators observe a vSphere Client session drop lasting..." />
+<meta property="twitter:description" content="vCenter HA switched to the other node: what the states mean, how the cluster heals, and what to do when it does not." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/vcenter-ha-failover.png" />
 </head>
   
@@ -2589,7 +2589,7 @@
   <span class="md-ellipsis">
     
   
-    PSOD — ESXi Kernel Panic (Purple Screen of Death)
+    PSOD — ESXi Kernel Panic
   
 
     
@@ -2782,10 +2782,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
+  <a href="#what-does-the-state-mean" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Symptoms
+        What does the state mean?
       
     </span>
   </a>
@@ -2793,49 +2793,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-confirm-vcha-state-after-failover" class="md-nav__link">
+  <a href="#after-a-failover" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Confirm VCHA State After Failover
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="1. Confirm VCHA State After Failover">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#powercli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PowerCLI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#rest-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        REST API
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#2-check-vchalog-for-promotion-entry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Check vcha.log for Promotion Entry
+        After a failover
       
     </span>
   </a>
@@ -2843,10 +2804,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-verify-db-sync-lag-was-acceptable" class="md-nav__link">
+  <a href="#a-node-doesnt-come-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Verify DB Sync Lag Was Acceptable
+        A node doesn't come back
       
     </span>
   </a>
@@ -2854,10 +2815,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-verify-witness-connectivity" class="md-nav__link">
+  <a href="#isolated-vcenter-doesnt-answer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Verify Witness Connectivity
+        Isolated: vCenter doesn't answer
       
     </span>
   </a>
@@ -2865,60 +2826,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-resolution-paths" class="md-nav__link">
+  <a href="#planned-failover-test" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Resolution Paths
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="5. Resolution Paths">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#clean-failover-re-add-old-active-as-passive" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Clean Failover — Re-add Old Active as Passive
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#vcha-stuck-in-isolated-state" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VCHA Stuck in "Isolated" State
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#db-sync-lag-disk-space-on-passive" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DB Sync Lag — Disk Space on Passive
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#6-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Verification
+        Planned failover test
       
     </span>
   </a>
@@ -2926,10 +2837,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-prevention" class="md-nav__link">
+  <a href="#backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Prevention
+        Backup
       
     </span>
   </a>
@@ -2937,10 +2848,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Scenarios
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9426,196 +9348,86 @@
 
 <h1 id="vcenter-ha-passive-node-failover">vCenter HA — Passive Node Failover<a class="headerlink" href="#vcenter-ha-passive-node-failover" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>The vCenter HA passive node is promoted to active after the active node becomes unreachable. Operators
-observe a vSphere Client session drop lasting approximately 4 minutes, then a successful reconnect.
-ESXi hosts and running VMs are unaffected — this is a control-plane event only. This scenario covers
-confirming the failover completed cleanly, re-adding the old active as a new passive node, and handling
-edge cases where VCHA gets stuck in Isolated state.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>vCenter HA switched to its second copy. Check that it is healthy again, or repair it.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="vCenter HA — Passive Node Failover diagram" src="kroki-generated-458ec2f6-c689-3583-8343-7b8faebf824e.svg" /></p>
-<h2 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h2>
+<p>vCenter HA has three VMs. They only talk to each other over a <strong>private vCenter HA network</strong>.</p>
+<p><img alt="vCenter HA — Passive Node Failover diagram: Users and hosts, vCenter HA network less than 10 ms, Active the vCenter you use, Passive a live copy" src="kroki-generated-5b53a51b-fe48-3160-982c-f4b2153b8049.svg" /></p>
+<p>If the active node fails, the passive node takes over the vCenter address. Running VMs aren't affected.</p>
+<h2 id="what-does-the-state-mean">What does the state mean?<a class="headerlink" href="#what-does-the-state-mean" title="Permanent link">&para;</a></h2>
+<p>Select the vCenter, then <strong>Configure → vCenter HA</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Indicator</th>
-<th>Detail</th>
+<th>State</th>
+<th>Meaning</th>
+<th>Can it fail over?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSphere Client session drops</td>
-<td>Browser shows "Service unavailable"; reconnect succeeds after ~4 min</td>
+<td><strong>Healthy</strong></td>
+<td>All three nodes work and the data is in sync</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>VCHA status</td>
-<td>"Passive node is primary" shown in vCenter HA cluster status panel</td>
+<td><strong>Degraded</strong></td>
+<td>One node is missing, or copying fails</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>vCenter alarm</td>
-<td><code>vCenter High Availability state changed</code> fires on VCHA state transition</td>
-</tr>
-<tr>
-<td>ESXi hosts</td>
-<td>Hosts and VMs continue running normally — no VM impact during control-plane outage</td>
-</tr>
-<tr>
-<td>DNS / VIP</td>
-<td>Virtual IP (or DNS A-record) resolves to promoted passive node after failover</td>
+<td><strong>Isolated</strong></td>
+<td>The nodes can't reach each other. The active node <strong>stops working</strong></td>
+<td>No</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-confirm-vcha-state-after-failover">1. Confirm VCHA State After Failover<a class="headerlink" href="#1-confirm-vcha-state-after-failover" title="Permanent link">&para;</a></h2>
-<h3 id="powercli">PowerCLI<a class="headerlink" href="#powercli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">vcenter-fqdn</span><span class="p">&gt;</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VchaState</span>
-</code></pre></div>
-<p>Expected output after successful failover:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ClusterState : HEALTHY
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ActiveNode   : &lt;former-passive-ip&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>PassiveNode  : &lt;former-active-ip&gt;   # may show as "not connected" initially
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>WitnessNode  : &lt;witness-ip&gt;
-</code></pre></div>
-<h3 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vcenter-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>administrator@vsphere.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>https://&lt;vcenter-fqdn&gt;/api/vcenter/vcha/cluster/active<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: </span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>administrator@vsphere.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span>-X<span class="w"> </span>POST<span class="w"> </span>https://&lt;vcenter-fqdn&gt;/api/session<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'"'</span><span class="k">)</span><span class="s2">"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Response field <code>state</code> must be <code>HEALTHY</code>; <code>active_node.ha_ip.ipv4.address</code> must show the promoted node IP.</p>
-<hr />
-<h2 id="2-check-vchalog-for-promotion-entry">2. Check vcha.log for Promotion Entry<a class="headerlink" href="#2-check-vchalog-for-promotion-entry" title="Permanent link">&para;</a></h2>
-<p>SSH to the currently active (promoted) node:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ssh<span class="w"> </span>root@&lt;promoted-vcenter-ip&gt;
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"Promotion complete"</span><span class="w"> </span>/var/log/vcha/vcha.log
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"sync lag"</span><span class="w"> </span>/var/log/vcha/vcha.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<p>Confirm the <code>Promotion complete</code> entry is present. The sync lag lines before failover must show lag was
-below 60 seconds — if lag exceeded 60 s, inspect whether any DB transactions were lost.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>2026-06-11T03:42:17.123Z INFO vcha: Heartbeat timeout from active node (3 consecutive misses)
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>2026-06-11T03:42:17.124Z INFO vcha: Quorum reached — witness voted PASSIVE
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>2026-06-11T03:42:18.001Z INFO vcha: Promotion complete. Node role: ACTIVE
-</code></pre></div>
-<hr />
-<h2 id="3-verify-db-sync-lag-was-acceptable">3. Verify DB Sync Lag Was Acceptable<a class="headerlink" href="#3-verify-db-sync-lag-was-acceptable" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"replication lag"</span><span class="w"> </span>/var/log/vcha/vcha.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-</code></pre></div>
-<p>Lag values below 30 s indicate a clean failover. Values between 30–60 s are acceptable but warrant
-investigation. Values above 60 s indicate the passive may have missed recent transactions; check whether
-any tasks or events appear missing from the vCenter inventory after reconnect.</p>
-<hr />
-<h2 id="4-verify-witness-connectivity">4. Verify Witness Connectivity<a class="headerlink" href="#4-verify-witness-connectivity" title="Permanent link">&para;</a></h2>
-<p>From the promoted active node, ping the witness over the HA network:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>&lt;witness-ha-ip&gt;<span class="w"> </span>-c<span class="w"> </span><span class="m">5</span>
-</code></pre></div>
-<p>Confirm packet loss = 0%. If the witness is unreachable, VCHA cannot perform automatic failover for
-future failures — restore witness connectivity immediately.</p>
-<hr />
-<h2 id="5-resolution-paths">5. Resolution Paths<a class="headerlink" href="#5-resolution-paths" title="Permanent link">&para;</a></h2>
-<h3 id="clean-failover-re-add-old-active-as-passive">Clean Failover — Re-add Old Active as Passive<a class="headerlink" href="#clean-failover-re-add-old-active-as-passive" title="Permanent link">&para;</a></h3>
-<p>If the auto-failover completed without errors and the old active node is recoverable:</p>
+<p>Source for this page: "vCenter High Availability" in the <a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>.</p>
+<h2 id="after-a-failover">After a failover<a class="headerlink" href="#after-a-failover" title="Permanent link">&para;</a></h2>
+<p><strong>Degraded is normal at first.</strong> The old active node is missing. When it is back, it becomes the new passive node by itself, copies the data, and the state goes back to healthy.</p>
 <ol>
-<li>In vSphere Client: <strong>vCenter HA → Configure → Add Node</strong>.</li>
-<li>Provide the old active's management IP and HA network IP.</li>
-<li>VCHA re-syncs the DB to the rejoining node and places it in Passive role.</li>
-<li>Allow sync to complete (monitor <code>/var/log/vcha/vcha.log</code> for <code>Sync complete</code> on the new passive).</li>
-</ol>
-<h3 id="vcha-stuck-in-isolated-state">VCHA Stuck in "Isolated" State<a class="headerlink" href="#vcha-stuck-in-isolated-state" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Commands to start or force a failover removed</p>
-<p>The old commands started an <strong>unplanned failover</strong> when vCenter couldn't agree which copy should be active. They could also <strong>skip the witness check</strong>, even if both copies thought they were active. <strong>That could make the problem worse and put the vCenter database at risk.</strong> <strong>If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.</strong> Say what was run and when. <strong>Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.</strong> Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>While you wait for support:</strong></p>
-<ol>
-<li>Record the state shown in vCenter HA, and what each copy and the witness shows. <strong>Only look. Don't change anything.</strong></li>
-<li>Have the network team check the links between all three, without changing them.</li>
-<li>Find the latest good backup. Don't restore it or change any copy.</li>
-<li>Let support confirm which copy is safe to use and what to do next. <strong>If you aren't sure, don't start a failover.</strong></li>
-</ol>
-<h3 id="db-sync-lag-disk-space-on-passive">DB Sync Lag — Disk Space on Passive<a class="headerlink" href="#db-sync-lag-disk-space-on-passive" title="Permanent link">&para;</a></h3>
-<p>If sync lag was high, check <code>/storage/db/</code> utilisation on the passive (now active) node:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/storage/db
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>du<span class="w"> </span>-sh<span class="w"> </span>/storage/db/vpostgres/*
+<li>Check that you can log in, and that all hosts are <strong>Connected</strong>.</li>
+<li>Find the old active VM. Is it on? Is its host healthy?</li>
+<li>Repair the cause: host, storage or network.</li>
+<li>Wait until the state is <strong>Healthy</strong>.</li>
+<li>
+<p>Find out why it happened. On each node:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'isolated|lost master|timed out|timeout'</span><span class="w"> </span>/var/log/vmware/vcha/vcha.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-40
 </code></pre></div>
-<p><strong>If it's nearly full, get help before you change anything:</strong></p>
+</li>
+</ol>
+<p><code>Node is isolated</code> on the old active node points to the network (<a href="https://knowledge.broadcom.com/external/article/431234">KB 431234</a>). If the roles keep changing, check the vCenter HA network for lost packets and delay (<a href="https://knowledge.broadcom.com/external/article/430364">KB 430364</a>).</p>
+<h2 id="a-node-doesnt-come-back">A node doesn't come back<a class="headerlink" href="#a-node-doesnt-come-back" title="Permanent link">&para;</a></h2>
+<p><strong>Only if vCenter HA was set up automatically:</strong> in <strong>Configure → vCenter HA</strong>, select <strong>Redeploy</strong> next to the passive or witness node.</p>
+<p>If it was set up by hand, the node must be created by hand too. Plan that as a change.</p>
+<h2 id="isolated-vcenter-doesnt-answer">Isolated: vCenter doesn't answer<a class="headerlink" href="#isolated-vcenter-doesnt-answer" title="Permanent link">&para;</a></h2>
+<p><strong>First repair the network.</strong> When the nodes see each other again, they rejoin by themselves and vCenter works again.</p>
 <div class="admonition danger">
-<p class="admonition-title">Log delete command removed</p>
-<p>The old command deleted log archives that could help <strong>show what went wrong</strong>. It looked in <code>/storage/log</code>, but the space check was for <code>/storage/db</code>, so it might not have helped. <strong>Don't delete logs or database files to fix a sync problem.</strong> Contact the VMware team and Broadcom support. Keep the logs, and ask them how to add space safely. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
+<p class="admonition-title">Only if the network can't be repaired: call Broadcom support first</p>
+<p>The manual describes how to remove vCenter HA from one node, so that it runs alone. It deletes the other nodes, and the wrong choice loses data. <strong>Don't delete a node or force a failover</strong> while you aren't sure which copy is the newest.</p>
 </div>
-<hr />
-<h2 id="6-verification">6. Verification<a class="headerlink" href="#6-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># PowerCLI — confirm HEALTHY state</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-VchaState</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClusterState</span><span class="p">,</span> <span class="n">ActiveNode</span><span class="p">,</span> <span class="n">PassiveNode</span><span class="p">,</span> <span class="n">WitnessNode</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c"># Confirm both data nodes and witness are green</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="p">(</span><span class="nb">Get-VchaState</span><span class="p">).</span><span class="n">ClusterState</span> <span class="o">-eq</span> <span class="s2">"HEALTHY"</span>
-</code></pre></div>
-<p><strong>Don't start a failover as a health check.</strong> It needs its own plan, approval, tested backup and Broadcom support contact:</p>
-<div class="admonition danger">
-<p class="admonition-title">Test failover command removed</p>
-<p>We couldn't confirm the old <code>Test-VchaFailover</code> command. The page also said it caused a short outage, and that vCenter would go back to the original copy. <strong>A test failover can interrupt vCenter, so never run one just to check that a problem is fixed.</strong> <strong>If a failover was started, or both copies may be active, contact the VMware team and Broadcom support immediately.</strong> Say what was run and when. <strong>Don't start another failover, fail back, or restart, turn on or turn off any vCenter copy or the witness.</strong> Don't remove or rebuild vCenter HA. Pause vCenter changes and automation with their owners, but leave running VMs alone. Keep every copy, log and backup. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>Don't clear the alarm just because one check says HEALTHY.</strong> Check all three copies, the sync, vCenter services and backups first. Record the alarm, and get the VMware team to agree that the cause is fixed:
-vSphere Client → <strong>Alarms → vCenter High Availability state changed → Reset to Green</strong>.</p>
-<hr />
-<h2 id="7-prevention">7. Prevention<a class="headerlink" href="#7-prevention" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HA network isolation</td>
-<td>Dedicated 1 GbE (minimum) or 10 GbE vNIC for VCHA replication; no routing hops between active and passive; VLAN separation from management</td>
-</tr>
-<tr>
-<td>DB sync lag alerting</td>
-<td>Monitor <code>replication lag</code> in vcha.log via syslog pipeline; alert if lag exceeds 30 s</td>
-</tr>
-<tr>
-<td>Witness placement</td>
-<td>Deploy witness in a third availability zone or physical site; never co-locate witness with active or passive on the same host</td>
-</tr>
-<tr>
-<td><code>/storage/db</code> monitoring</td>
-<td>Alert when DB partition exceeds 70% capacity; VCHA replication stalls when disk is full</td>
-</tr>
-<tr>
-<td>Scheduled health checks</td>
-<td>Run <code>Get-VchaState</code> weekly as part of platform health routine; validate all three nodes report green</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="planned-failover-test">Planned failover test<a class="headerlink" href="#planned-failover-test" title="Permanent link">&para;</a></h2>
+<p>Do this only with an approved change, a new backup and a <strong>Healthy</strong> state: <strong>Configure → vCenter HA → Initiate Failover</strong>. Let it synchronise first. vCenter is away for some minutes.</p>
+<p>For work on a node, use <strong>Edit → Maintenance Mode</strong>. Copying continues, but nothing fails over by itself.</p>
+<h2 id="backup">Backup<a class="headerlink" href="#backup" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vcenter-down/">vCenter Down / Unreachable</a> — covers active vCenter failures where VCHA is
-  not configured or did not complete auto-failover.</li>
-<li><a href="../ntp-drift-sso-certificate/">NTP Drift Causing SSO or Certificate Errors</a> — NTP skew
-  between VCHA nodes can cause replication and quorum failures.</li>
+<li>Back up only the <strong>active</strong> node.</li>
+<li>Before a restore, switch off and delete <strong>all three</strong> nodes. The restored vCenter runs alone, then you set up vCenter HA again.</li>
+<li>vCenter HA isn't a backup. Mistakes are copied too.</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The state is <strong>Healthy</strong>, with three nodes</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each node runs on a different host</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The delay between the nodes is below 10 ms</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A new file-based backup exists</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../vcenter-down/">vCenter down</a></li>
+<li><a href="../../../operations/runbooks/vcenter-backup/">vCenter Backup</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9639,7 +9451,7 @@ vSphere Client → <strong>Alarms → vCenter High Availability state changed �
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 04:28:46 UTC"><span class="timeago" datetime="2026-12-28T04:28:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 04:28:46 UTC">2026-12-28</span>
   </span>
 
     

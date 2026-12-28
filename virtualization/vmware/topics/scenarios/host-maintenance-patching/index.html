@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Host maintenance and patching is the most common planned task in VMware operations. Done correctly it produces zero VM downtime — DRS vMotions all VMs off...">
+        <meta name="description" content="Patch the hosts of a cluster one after the other without stopping VMs, with vSphere Lifecycle Manager or by command line.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Host Maintenance and Patching", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/host-maintenance-patching/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Host maintenance and patching is the most common planned task in VMware operations. Done correctly it produces zero VM downtime — DRS vMotions all VMs off...", "dateModified": "2026-12-22", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Host Maintenance and Patching", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/host-maintenance-patching/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Patch the hosts of a cluster one after the other without stopping VMs, with vSphere Lifecycle Manager or by command line.", "dateModified": "2026-12-28", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Host Maintenance and Patching - Chris KB" />
-<meta property="og:description" content="Host maintenance and patching is the most common planned task in VMware operations. Done correctly it produces zero VM downtime — DRS vMotions all VMs off..." />
+<meta property="og:description" content="Patch the hosts of a cluster one after the other without stopping VMs, with vSphere Lifecycle Manager or by command line." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/host-maintenance-patching.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/host-maintenance-patching/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Host Maintenance and Patching - Chris KB" />
-<meta property="twitter:description" content="Host maintenance and patching is the most common planned task in VMware operations. Done correctly it produces zero VM downtime — DRS vMotions all VMs off..." />
+<meta property="twitter:description" content="Patch the hosts of a cluster one after the other without stopping VMs, with vSphere Lifecycle Manager or by command line." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/host-maintenance-patching.png" />
 </head>
   
@@ -2390,10 +2390,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Before you begin
       
     </span>
   </a>
@@ -2401,10 +2401,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-pre-maintenance-checks" class="md-nav__link">
+  <a href="#step-1-pre-check" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Pre-Maintenance Checks
+        Step 1: Pre-check
       
     </span>
   </a>
@@ -2412,10 +2412,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-evacuate-vms" class="md-nav__link">
+  <a href="#step-2-remediate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Evacuate VMs
+        Step 2: Remediate
       
     </span>
   </a>
@@ -2423,10 +2423,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-vsan-maintenance-mode-choose-the-right-data-migration-option" class="md-nav__link">
+  <a href="#without-lifecycle-manager" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. vSAN Maintenance Mode — Choose the Right Data Migration Option
+        Without Lifecycle Manager
       
     </span>
   </a>
@@ -2434,10 +2434,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-apply-patches-via-lifecycle-manager" class="md-nav__link">
+  <a href="#step-3-check-each-host" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Apply Patches via Lifecycle Manager
+        Step 3: Check each host
       
     </span>
   </a>
@@ -2445,10 +2445,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-manual-patch-via-esxcli-when-lcm-is-not-available" class="md-nav__link">
+  <a href="#if-it-goes-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Manual Patch via esxcli (When LCM Is Not Available)
+        If it goes wrong
       
     </span>
   </a>
@@ -2456,10 +2456,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-exit-maintenance-mode" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Exit Maintenance Mode
+        Verify
       
     </span>
   </a>
@@ -2467,32 +2467,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-post-patch-validation" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Post-Patch Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-task-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Post-Task Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
+        See also
       
     </span>
   </a>
@@ -2746,7 +2724,7 @@
   <span class="md-ellipsis">
     
   
-    PSOD — ESXi Kernel Panic (Purple Screen of Death)
+    PSOD — ESXi Kernel Panic
   
 
     
@@ -9356,279 +9334,129 @@
 
 <h1 id="host-maintenance-and-patching">Host Maintenance and Patching<a class="headerlink" href="#host-maintenance-and-patching" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Host maintenance and patching is the most common planned task in VMware operations. Done correctly
-it produces zero VM downtime — DRS vMotions all VMs off the host before any disruption occurs.
-Done incorrectly it causes vSAN data unavailability, stuck resync queues, or VM outages. This
-scenario covers the full procedure from pre-flight checks through post-patch validation.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Patch all hosts of a cluster, one after the other, without stopping VMs.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="Host Maintenance and Patching diagram: Products Involved, 1. Pre-Maintenance Checks, 2. Evacuate VMs" src="kroki-generated-e5fe8763-07dc-31a6-9c56-95e06661da44.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p>Let <strong>vSphere Lifecycle Manager</strong> do the work. It empties each host, patches it, restarts it and takes it back.</p>
+<p><img alt="Host Maintenance and Patching diagram: Cluster healthy?, Pre-check, Empty the host: maintenance mode, Patch and restart, Host back, checks good" src="kroki-generated-6bdda7dc-a373-3019-8ef9-4f67db8089fd.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Approved window: <a href="../../../operations/runbooks/maintenance-window/">Maintenance Window</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter is at the same or a newer version than the hosts will be</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A new vCenter backup</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The rest of the cluster has room for one host less</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vMotion works, tested with one VM</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No red alarms, and vSAN isn't resyncing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Drivers and firmware are supported with the new version</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup jobs are paused for the window, if they use these VMs</li>
+</ul>
+<p>Not for you if you run <strong>VxRail</strong> or <strong>VMware Cloud Foundation</strong>. Use their own update process.</p>
+<h2 id="step-1-pre-check">Step 1: Pre-check<a class="headerlink" href="#step-1-pre-check" title="Permanent link">&para;</a></h2>
+<p><strong>Cluster → Updates</strong>, then run the pre-check. Repair everything that it finds. Look at these by hand:</p>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>Blocks the evacuation</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter Server</td>
-<td>Maintenance mode entry, DRS automation, inventory visibility during patching</td>
+<td>Connected ISO or USB device</td>
+<td>Disconnect it</td>
 </tr>
 <tr>
-<td>ESXi</td>
-<td>The host being patched; receives updates and reboots</td>
+<td>VM on local storage</td>
+<td>Move it, or plan to stop it</td>
 </tr>
 <tr>
-<td>vSAN</td>
-<td>Data migration during maintenance mode; resync monitoring before and after</td>
+<td>Rules that tie a VM to the host</td>
+<td>Ask the owner</td>
 </tr>
 <tr>
-<td>Lifecycle Manager (LCM) / VUM</td>
-<td>Patch baseline management and remediation orchestration</td>
-</tr>
-<tr>
-<td>Aria Operations</td>
-<td>Pre-maintenance alert check; post-patch health validation</td>
+<td>Too little HA capacity</td>
+<td>Add capacity or stop VMs. More: <a href="../../../operations/runbooks/host-evacuation/">Host Evacuation</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-pre-maintenance-checks">1. Pre-Maintenance Checks<a class="headerlink" href="#1-pre-maintenance-checks" title="Permanent link">&para;</a></h2>
-<p>Confirm the cluster is in a healthy baseline state before touching any host.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Check cluster DRS and HA state</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">DrsEnabled</span><span class="p">,</span> <span class="n">DrsAutomationLevel</span><span class="p">,</span> <span class="n">HAEnabled</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Check vSAN cluster configuration (must show health: green before proceeding)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span><span class="p">)</span>
+<h2 id="step-2-remediate">Step 2: Remediate<a class="headerlink" href="#step-2-remediate" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Cluster → Updates</strong>. Clusters with one image: <strong>Image</strong>. Older clusters: <strong>Baselines</strong>.</li>
+<li>Check compliance, then select <strong>Remediate</strong>.</li>
+<li>Start with <strong>one</strong> host. Check it, then do the rest.</li>
+</ol>
+<p>On vSAN, <em>Ensure accessibility</em> is the default for the data. During the restart, some data has fewer copies: <a href="../../../operations/runbooks/esxi-host-maintenance/#step-2-vsan-only-choose-what-happens-to-the-data">the three options</a>.</p>
+<h2 id="without-lifecycle-manager">Without Lifecycle Manager<a class="headerlink" href="#without-lifecycle-manager" title="Permanent link">&para;</a></h2>
+<p>For a single host:</p>
+<ol>
+<li>Put it into <a href="../../../operations/runbooks/esxi-host-maintenance/">maintenance mode</a>.</li>
+<li>Copy the offline bundle (ZIP) to a datastore.</li>
+<li>
+<p>Find the profile name, test, then install:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>sources<span class="w"> </span>profile<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/&lt;bundle&gt;.zip
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>profile<span class="w"> </span>update<span class="w"> </span>--dry-run<span class="w"> </span>-d<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/&lt;bundle&gt;.zip<span class="w"> </span>-p<span class="w"> </span>&lt;profile&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>software<span class="w"> </span>profile<span class="w"> </span>update<span class="w"> </span>-d<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/&lt;bundle&gt;.zip<span class="w"> </span>-p<span class="w"> </span>&lt;profile&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check current vSAN resync queue — must be 0 bytes before entering maintenance</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+</li>
+<li>
+<p>Restart the host, check it, then leave maintenance mode.</p>
+</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Not with <code>esxcli software vib update</code></p>
+<p>From ESXi 8.0 Update 2, this fails with <em>ESXi version change is not allowed</em>. Use <code>profile update</code> (<a href="https://knowledge.broadcom.com/external/article/380215">KB 380215</a>).</p>
+</div>
+<h2 id="step-3-check-each-host">Step 3: Check each host<a class="headerlink" href="#step-3-check-each-host" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
 </code></pre></div>
-<p>Expected: resync queue output shows 0 bytes remaining on all components.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New version and build</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host is <strong>Connected</strong>, with no HA error</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All storage paths and network links are back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN: <code>esxcli vsan debug resync summary get</code> shows nothing left</li>
+</ul>
+<p><strong>Only then start the next host.</strong></p>
+<h2 id="if-it-goes-wrong">If it goes wrong<a class="headerlink" href="#if-it-goes-wrong" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Requirement</th>
+<th>Problem</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DRS mode</td>
-<td>At least Partially Automated</td>
+<td>The host stays in <em>Entering Maintenance Mode</em></td>
+<td><a href="../../../operations/runbooks/esxi-host-maintenance/#if-its-stuck">If it's stuck</a></td>
 </tr>
 <tr>
-<td>HA state</td>
-<td>Enabled and configured</td>
+<td>The host doesn't come back</td>
+<td>Remote console, then <a href="../esxi-host-disconnected/">host disconnected</a></td>
 </tr>
 <tr>
-<td>vSAN health</td>
-<td>All green in Skyline Health</td>
+<td>Purple screen after the patch</td>
+<td><a href="../psod-esxi-kernel-panic/">PSOD</a>. Stop the rollout</td>
 </tr>
 <tr>
-<td>vSAN resync queue</td>
-<td>0 bytes remaining</td>
-</tr>
-<tr>
-<td>Aria Ops alerts</td>
-<td>No critical alerts on the target host</td>
+<td>Remediation fails on one host</td>
+<td>Read the task error. Don't skip ahead to the others</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="2-evacuate-vms">2. Evacuate VMs<a class="headerlink" href="#2-evacuate-vms" title="Permanent link">&para;</a></h2>
-<p>Put the host into maintenance mode — DRS will vMotion all running VMs off automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># PowerCLI — evacuate all VMs and enter maintenance mode</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host.domain.local"</span> <span class="p">|</span> <span class="nb">Set-VMHost</span> <span class="n">-State</span> <span class="n">Maintenance</span>
-</code></pre></div>
-<p>Expected: host transitions to Maintenance state with zero powered-on VMs remaining.</p>
-<p>If DRS is Manual: vMotion each running VM individually before entering maintenance mode. Check
-vCenter → Host → VMs tab to confirm zero powered-on VMs remain on the host before proceeding.</p>
-<hr />
-<h2 id="3-vsan-maintenance-mode-choose-the-right-data-migration-option">3. vSAN Maintenance Mode — Choose the Right Data Migration Option<a class="headerlink" href="#3-vsan-maintenance-mode-choose-the-right-data-migration-option" title="Permanent link">&para;</a></h2>
-<p>When entering maintenance mode on a vSAN cluster, select the data migration option that matches the maintenance type.</p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Data movement</th>
-<th>Time to enter</th>
-<th>When to use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ensure Accessibility</td>
-<td>Migrates data so at least 1 accessible copy remains on other hosts</td>
-<td>Fast</td>
-<td>Standard patching — recommended default</td>
-</tr>
-<tr>
-<td>Full Data Migration</td>
-<td>Moves all data off this host to other hosts</td>
-<td>Slow</td>
-<td>Extended maintenance, host replacement, suspected disk failure</td>
-</tr>
-<tr>
-<td>No Data Migration</td>
-<td>Leaves data in place — no movement</td>
-<td>Instant</td>
-<td>BIOS update, NIC swap under 30 minutes maximum</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Do not use No Data Migration for patching.</strong> Patching requires a reboot. During the reboot,
-vSAN has zero redundancy for objects with components on that host. A second host failure during
-that window causes data unavailability.</p>
-<hr />
-<h2 id="4-apply-patches-via-lifecycle-manager">4. Apply Patches via Lifecycle Manager<a class="headerlink" href="#4-apply-patches-via-lifecycle-manager" title="Permanent link">&para;</a></h2>
-<p>Remediate the host through vCenter LCM — it handles maintenance mode entry, patch application, and reboot automatically.</p>
-<p>In vCenter: <strong>Lifecycle Manager</strong> → select the host → <strong>Remediate</strong>.</p>
-<p>For VxRail nodes: use <strong>VxRail Manager LCM</strong>, not vCenter LCM directly. VxRail Manager ensures
-the new ESXi version matches the VxRail bundle and that firmware, drivers, and vSAN configuration
-are applied in the correct order. Using vCenter LCM directly on VxRail breaks the support matrix.</p>
-<hr />
-<h2 id="5-manual-patch-via-esxcli-when-lcm-is-not-available">5. Manual Patch via esxcli (When LCM Is Not Available)<a class="headerlink" href="#5-manual-patch-via-esxcli-when-lcm-is-not-available" title="Permanent link">&para;</a></h2>
-<p>Upload the patch ZIP to a datastore first, then apply from the ESXi shell.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Apply patch from a datastore path</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>update<span class="w"> </span>-d<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/patch.zip
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Confirm what was installed</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>&lt;patch-name&gt;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Ensure maintenance mode is active, then reboot</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>maintenanceMode<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>reboot
-</code></pre></div>
-<p>Expected: host reconnects to vCenter after reboot showing <strong>Connected</strong> with no maintenance mode banner.</p>
-<hr />
-<h2 id="6-exit-maintenance-mode">6. Exit Maintenance Mode<a class="headerlink" href="#6-exit-maintenance-mode" title="Permanent link">&para;</a></h2>
-<p>After reboot and vCenter reconnection, exit maintenance mode to allow DRS to rebalance VMs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Exit maintenance mode via PowerCLI</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-VMHost</span> <span class="s2">"esxi-host.domain.local"</span> <span class="p">|</span> <span class="nb">Set-VMHost</span> <span class="n">-State</span> <span class="n">Connected</span>
-</code></pre></div>
-<p>Expected: host state changes to Connected; DRS begins rebalancing VMs back to the host.</p>
-<hr />
-<h2 id="7-post-patch-validation">7. Post-Patch Validation<a class="headerlink" href="#7-post-patch-validation" title="Permanent link">&para;</a></h2>
-<p>Confirm version, vSAN disk groups, HA agent, and resync queue after returning the host to service.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Verify ESXi version matches the target patch level</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Verify vSAN disk groups are present and healthy</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Confirm HA agent (fdm) is running — required for HA to protect VMs on this host</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>/etc/init.d/vmware-fdm<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Confirm vSAN resync queue has drained back to 0 after maintenance</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-</code></pre></div>
-<p>Expected: version string matches target patch, all disk groups listed, fdm reports running, resync = 0 bytes.</p>
-<hr />
-<h2 id="post-task-validation">Post-Task Validation<a class="headerlink" href="#post-task-validation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command / Location</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Host connected to vCenter</td>
-<td>vCenter inventory</td>
-<td>Connected, no warnings</td>
-</tr>
-<tr>
-<td>ESXi version updated</td>
-<td><code>esxcli system version get</code></td>
-<td>Target patch version string</td>
-</tr>
-<tr>
-<td>vSAN resync complete</td>
-<td><code>esxcli vsan debug resync summary get</code></td>
-<td>0 bytes remaining</td>
-</tr>
-<tr>
-<td>HA agent running</td>
-<td><code>/etc/init.d/vmware-fdm status</code></td>
-<td>Running</td>
-</tr>
-<tr>
-<td>VMs redistributed</td>
-<td>vCenter → Cluster → DRS → Faults</td>
-<td>No DRS faults</td>
-</tr>
-<tr>
-<td>Aria Ops alerts</td>
-<td>Aria Operations → Alerts</td>
-<td>No new alerts since maintenance</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DRS</td>
-<td>Distributed Resource Scheduler — vCenter feature that automatically vMotions VMs across hosts to balance CPU and memory load; required for automated VM evacuation during maintenance mode</td>
-</tr>
-<tr>
-<td>HA</td>
-<td>High Availability — vCenter cluster feature that restarts VMs on surviving hosts after a host failure; must be enabled before entering maintenance to ensure protection during the patching window</td>
-</tr>
-<tr>
-<td>vSAN maintenance mode</td>
-<td>A vSAN-specific state layered on top of ESXi maintenance mode that governs how vSAN handles data stored on the host's disk groups before the host goes offline</td>
-</tr>
-<tr>
-<td>Ensure Accessibility</td>
-<td>vSAN data migration option that moves enough data components off the host so every object retains at least one accessible copy on the remaining hosts — recommended for standard patching</td>
-</tr>
-<tr>
-<td>Full Data Migration</td>
-<td>vSAN data migration option that moves all data off the host to other hosts before entering maintenance; slowest option but safest for extended maintenance or suspected disk faults</td>
-</tr>
-<tr>
-<td>No Data Migration</td>
-<td>vSAN data migration option that leaves all data in place; instant entry but leaves zero redundancy for affected objects during a reboot — unsafe for any patching that requires a reboot</td>
-</tr>
-<tr>
-<td>FDM</td>
-<td>Fault Domain Manager — the HA agent process running on each ESXi host that communicates host liveness to vCenter; must be running post-patch for HA to protect VMs on that host</td>
-</tr>
-<tr>
-<td>LCM</td>
-<td>Lifecycle Manager — vCenter component (formerly vSphere Update Manager/VUM) that manages patch baselines, desired state images, and orchestrates host remediation including maintenance mode entry and reboot</td>
-</tr>
-<tr>
-<td>VUM</td>
-<td>vSphere Update Manager — the legacy name for Lifecycle Manager prior to vSphere 7; functionally equivalent for patch baseline management and remediation</td>
-</tr>
-<tr>
-<td>VxRail LCM</td>
-<td>Dell VxRail-specific lifecycle management workflow embedded in VxRail Manager that validates firmware, driver, and ESXi bundle alignment before applying patches to VxRail nodes</td>
-</tr>
-<tr>
-<td>resync queue</td>
-<td>The backlog of vSAN data components that need to be rebuilt or resynced across hosts after a failure or maintenance event; must be 0 bytes before entering maintenance on any additional host</td>
-</tr>
-<tr>
-<td>vMotion</td>
-<td>Live migration of a running VM from one ESXi host to another with no downtime; the mechanism DRS uses to evacuate VMs from a host entering maintenance mode</td>
-</tr>
-</tbody>
-</table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts have the same build</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cluster shows as compliant</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA and DRS are on, as before</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN health is good</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <a href="../../../reference/inventory/version-inventory/">version list</a> is updated</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../../operations/runbooks/esxi-host-maintenance/">ESXi Host Maintenance Mode Runbook</a></li>
+<li><a href="../../../products/esxi/operations/install-upgrade/">ESXi install and upgrade</a></li>
+<li><a href="../">Scenarios</a></li>
+</ul>
 
 
 
@@ -9651,7 +9479,7 @@ are applied in the correct order. Using vCenter LCM directly on VxRail breaks th
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 04:28:46 UTC"><span class="timeago" datetime="2026-12-28T04:28:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 04:28:46 UTC">2026-12-28</span>
   </span>
 
     

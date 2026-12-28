@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Multiple hosts fail simultaneously or in rapid succession, exhausting vSphere HA's reserved failover capacity. VMs cannot be restarted because no...">
+        <meta name="description" content="The cluster has too little capacity left for vSphere HA: what admission control really blocks, how to choose which VMs run, and how to get back to safe.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "HA Admission Control Breach / Failover Storm", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/ha-admission-control-breach/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Multiple hosts fail simultaneously or in rapid succession, exhausting vSphere HA's reserved failover capacity. VMs cannot be restarted because no...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "HA Admission Control Breach / Failover Storm", "url": "https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/ha-admission-control-breach/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The cluster has too little capacity left for vSphere HA: what admission control really blocks, how to choose which VMs run, and how to get back to safe.", "dateModified": "2026-12-28", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="HA Admission Control Breach / Failover Storm - Chris KB" />
-<meta property="og:description" content="Multiple hosts fail simultaneously or in rapid succession, exhausting vSphere HA's reserved failover capacity. VMs cannot be restarted because no..." />
+<meta property="og:description" content="The cluster has too little capacity left for vSphere HA: what admission control really blocks, how to choose which VMs run, and how to get back to safe." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/ha-admission-control-breach.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/topics/scenarios/ha-admission-control-breach/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="HA Admission Control Breach / Failover Storm - Chris KB" />
-<meta property="twitter:description" content="Multiple hosts fail simultaneously or in rapid succession, exhausting vSphere HA's reserved failover capacity. VMs cannot be restarted because no..." />
+<meta property="twitter:description" content="The cluster has too little capacity left for vSphere HA: what admission control really blocks, how to choose which VMs run, and how to get back to safe." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/topics/scenarios/ha-admission-control-breach.png" />
 </head>
   
@@ -2362,10 +2362,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#products-involved" class="md-nav__link">
+  <a href="#is-it-a-warning-or-an-outage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Products Involved
+        Is it a warning or an outage?
       
     </span>
   </a>
@@ -2373,10 +2373,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-confirm-the-breach-how-many-hosts-failed-and-what-remains" class="md-nav__link">
+  <a href="#step-1-what-is-off" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Confirm the Breach — How Many Hosts Failed and What Remains
+        Step 1: What is off?
       
     </span>
   </a>
@@ -2384,10 +2384,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-triage-which-vms-are-critical" class="md-nav__link">
+  <a href="#step-2-decide-what-must-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Triage — Which VMs Are Critical
+        Step 2: Decide what must run
       
     </span>
   </a>
@@ -2395,10 +2395,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-assess-remaining-cluster-resources" class="md-nav__link">
+  <a href="#step-3-make-room" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Assess Remaining Cluster Resources
+        Step 3: Make room
       
     </span>
   </a>
@@ -2406,10 +2406,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-option-a-recover-a-failed-host-best-path" class="md-nav__link">
+  <a href="#step-4-only-if-you-cant-start-a-critical-vm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Option A — Recover a Failed Host (Best Path)
+        Step 4: Only if you can't start a critical VM
       
     </span>
   </a>
@@ -2417,10 +2417,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-option-b-temporarily-lower-admission-control-reservation" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Option B — Temporarily Lower Admission Control Reservation
+        Verify
       
     </span>
   </a>
@@ -2428,10 +2428,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-option-c-add-an-emergency-host" class="md-nav__link">
+  <a href="#prevent-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Option C — Add an Emergency Host
+        Prevent it
       
     </span>
   </a>
@@ -2439,54 +2439,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-post-incident-prevent-recurrence" class="md-nav__link">
+  <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Post-Incident — Prevent Recurrence
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#8-post-recovery-validation-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        8. Post-Recovery Validation Checklist
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#common-mistakes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Mistakes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Scenarios
+        See also
       
     </span>
   </a>
@@ -2768,7 +2724,7 @@
   <span class="md-ellipsis">
     
   
-    PSOD — ESXi Kernel Panic (Purple Screen of Death)
+    PSOD — ESXi Kernel Panic
   
 
     
@@ -9378,288 +9334,97 @@
 
 <h1 id="ha-admission-control-breach-failover-storm">HA Admission Control Breach / Failover Storm<a class="headerlink" href="#ha-admission-control-breach-failover-storm" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Multiple hosts fail simultaneously or in rapid succession, exhausting vSphere HA's reserved failover
-capacity. VMs cannot be restarted because no surviving host has sufficient CPU and memory headroom. Aria
-Ops fires cascading alerts as powered-off VMs pile up. This scenario covers confirming the admission
-control breach, making hard decisions about which VMs to restart first, temporarily adjusting HA policy
-to allow restarts, recovering the cluster, and preventing a recurrence through proper headroom design.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Hosts have failed, and there isn't enough room left for all VMs. Choose what runs, and get capacity back.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="HA Admission Control Breach / Failover Storm diagram: Products Involved, 1. Confirm the Breach — How Many Hosts Failed and What Remai" src="kroki-generated-1fc17492-4ac8-35ce-bebc-845d471743b4.svg" /></p>
-<h2 id="products-involved">Products Involved<a class="headerlink" href="#products-involved" title="Permanent link">&para;</a></h2>
+<p><strong>Admission control doesn't stop HA.</strong> It stops <strong>you</strong>: from starting VMs, moving them or raising their reservations when that would use up the reserve (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>).</p>
+<p>HA itself checks something else. A host must have enough <strong>unreserved</strong> CPU and memory for the VM's reservation, a compatible host, and access to the VM's files.</p>
+<p><img alt="HA Admission Control Breach / Failover Storm diagram: Hosts failed, HA restarts VMs, highest priority first, Enough unreserved capacity?, VM starts" src="kroki-generated-a511ece5-4e71-3179-a7fd-3d794c829719.svg" /></p>
+<h2 id="is-it-a-warning-or-an-outage">Is it a warning or an outage?<a class="headerlink" href="#is-it-a-warning-or-an-outage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Product</th>
-<th>Role in This Scenario</th>
+<th>You see</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter</td>
-<td>HA restart status; admission control configuration; cluster resource view</td>
+<td><em>Insufficient resources to satisfy vSphere HA failover level</em>, and all VMs run</td>
+<td>A warning. The <strong>next</strong> failure may be a problem (<a href="https://knowledge.broadcom.com/external/article/396016">KB 396016</a>)</td>
 </tr>
 <tr>
-<td>ESXi</td>
-<td>Surviving hosts; CPU/memory headroom; host hardware recovery</td>
+<td>You can't start a VM, but hosts look fine</td>
+<td>Admission control protects the reserve</td>
 </tr>
 <tr>
-<td>vSphere HA</td>
-<td>Failover orchestration; restart priority; admission control enforcement</td>
+<td>VMs are off after a failure, with <em>not enough resources</em> events</td>
+<td>An outage. Continue below</td>
 </tr>
 <tr>
-<td>Aria Operations</td>
-<td>Alert storm; resource exhaustion dashboards; per-VM priority tagging</td>
-</tr>
-<tr>
-<td>VxRail Manager</td>
-<td>Node recovery status on HCI clusters; OMIVV hardware event correlation</td>
+<td>All VMs run, but everything is slow</td>
+<td>HA started them, but the hosts are overloaded. VMs without a reservation can start even on a full host</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="1-confirm-the-breach-how-many-hosts-failed-and-what-remains">1. Confirm the Breach — How Many Hosts Failed and What Remains<a class="headerlink" href="#1-confirm-the-breach-how-many-hosts-failed-and-what-remains" title="Permanent link">&para;</a></h2>
-<p>Go to <strong>vCenter → Cluster → Monitor → vSphere HA</strong> to see the current state of HA and which VMs could not be restarted.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Cluster → Monitor → vSphere HA → Summary
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  Protected VMs         — VMs monitored by HA and eligible for restart
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  Unprotected VMs       — VMs with HA restart priority = Disabled
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Current failover capacity (%) — how much capacity HA currently has available
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  Configured failover capacity (%) — your admission control reservation
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>If Current &lt; Configured: breach is active. HA is blocking or deferring restarts.
+<h2 id="step-1-what-is-off">Step 1: What is off?<a class="headerlink" href="#step-1-what-is-off" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Cluster</span> <span class="s1">'&lt;cluster&gt;'</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'MemoryFreeGB'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span> <span class="p">-</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span><span class="p">)}}</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-Cluster</span> <span class="s1">'&lt;cluster&gt;'</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">PowerState</span> <span class="o">-eq</span> <span class="s1">'PoweredOff'</span> <span class="p">|</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">MemoryGB</span><span class="p">,</span> <span class="n">HARestartPriority</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">HARestartPriority</span>
 </code></pre></div>
-<p>Navigate to <strong>Cluster → Monitor → vSphere HA → VM Restarts</strong> and filter by Status = "Insufficient resources" — this lists every VM HA tried to restart but could not place.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Get the HA cluster status including admission control state</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$das</span> <span class="p">=</span> <span class="nv">$cluster</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">DasConfig</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Write-Host</span> <span class="s2">"HA Enabled: </span><span class="p">$(</span><span class="nv">$das</span><span class="p">.</span><span class="n">Enabled</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Write-Host</span> <span class="s2">"Admission Control Enabled: </span><span class="p">$(</span><span class="nv">$das</span><span class="p">.</span><span class="n">AdmissionControlEnabled</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># List VMs that HA attempted but could not place</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nv">$cluster</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">`</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"PoweredOff"</span> <span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">NumCpu</span><span class="p">,</span> <span class="n">MemoryGB</span> <span class="p">`</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">MemoryGB</span> <span class="n">-Descending</span>
-</code></pre></div>
-<hr />
-<h2 id="2-triage-which-vms-are-critical">2. Triage — Which VMs Are Critical<a class="headerlink" href="#2-triage-which-vms-are-critical" title="Permanent link">&para;</a></h2>
-<p>Before touching HA policy or attempting manual placement, triage the powered-off VM list into priority tiers. Trying to restart everything at once when resources are constrained will cause all restarts to fail.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Priority tier framework:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Tier 1 — Production-impacting: databases, ERP, identity services, monitoring infrastructure
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Tier 2 — Business-impacting: email, file servers, internal tools
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Tier 3 — Non-critical: test, dev, batch, analytics
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>HA restart priority levels (configured per VM):
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  High        → HA restarts these first
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  Medium      → second priority
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  Low         → third priority
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  Disabled    → HA never restarts; manual action required
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  Cluster default → inherits cluster default restart priority setting
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># List all powered-off VMs with their HA restart priority</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">`</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"PoweredOff"</span> <span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="p">|</span> <span class="nb">Get-VMRestartPriority</span> <span class="p">`</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">RestartPriority</span> <span class="p">`</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">RestartPriority</span>
-</code></pre></div>
-<p>Look for: VMs with <code>RestartPriority = Disabled</code> will never be automatically restarted — these require manual intervention regardless of available capacity.</p>
-<hr />
-<h2 id="3-assess-remaining-cluster-resources">3. Assess Remaining Cluster Resources<a class="headerlink" href="#3-assess-remaining-cluster-resources" title="Permanent link">&para;</a></h2>
-<p>Calculate whether the surviving hosts can physically accommodate Tier 1 VMs even if admission control is temporarily relaxed.</p>
-<p>Navigate to <strong>Cluster → Monitor → Utilisation</strong> to view CPU and memory usage per host in real time.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Get per-host CPU and memory stats</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">`</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"CPU GHz Free"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuTotalMhz</span> <span class="p">-</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuUsageMhz</span><span class="p">)/</span><span class="n">1000</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span> <span class="p">}},</span> <span class="p">`</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"RAM GB Free"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span> <span class="p">-</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span> <span class="p">}},</span> <span class="p">`</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  <span class="n">ConnectionState</span> <span class="p">`</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="s2">"RAM GB Free"</span> <span class="n">-Descending</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Sum the CPU and RAM requirements of all powered-off priority VMs</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">`</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">PowerState</span> <span class="o">-eq</span> <span class="s2">"PoweredOff"</span> <span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">-Property</span> <span class="n">NumCpu</span><span class="p">,</span> <span class="n">MemoryGB</span> <span class="n">-Sum</span> <span class="p">`</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Property</span><span class="p">,</span> <span class="n">Sum</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Decision framework:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  Free RAM on surviving hosts &gt; Sum of Tier 1 VM RAM  → restart Tier 1 first; assess Tier 2 after
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  Free RAM barely covers Tier 1                       → restart Tier 1 only; hold Tier 2 until host recovered
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  Free RAM insufficient even for Tier 1               → emergency: need a host back or an emergency add
-</code></pre></div>
-<hr />
-<h2 id="4-option-a-recover-a-failed-host-best-path">4. Option A — Recover a Failed Host (Best Path)<a class="headerlink" href="#4-option-a-recover-a-failed-host-best-path" title="Permanent link">&para;</a></h2>
-<p>If the failed hosts are recoverable (power failure, management network loss, transient hardware error), restoring even one host is the fastest path to resolution because it restores both capacity and HA re-arms admission control.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check iDRAC/iLO status of failed hosts</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># For Dell VxRail hosts — check iDRAC chassis event log</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>racadm<span class="w"> </span>getsel<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># For standalone ESXi hosts — verify power state via iDRAC/iLO remote console</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Attempt remote power-on if host is off</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>racadm<span class="w"> </span>serveraction<span class="w"> </span>powerup
-</code></pre></div>
-<p>Once a host is recovered and reconnects to vCenter, HA automatically re-evaluates VM placement and restarts any VMs still in "Insufficient resources" state — you do not need to manually trigger restarts.</p>
-<p>Monitor reconnection:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># On the recovering host after SSH access restored</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>stopped
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>/etc/init.d/vmware-fdm<span class="w"> </span>status
-</code></pre></div>
-<hr />
-<h2 id="5-option-b-temporarily-lower-admission-control-reservation">5. Option B — Temporarily Lower Admission Control Reservation<a class="headerlink" href="#5-option-b-temporarily-lower-admission-control-reservation" title="Permanent link">&para;</a></h2>
-<p>If hosts cannot be immediately recovered and critical VMs must be restarted now, temporarily relax the admission control policy to allow HA to use the remaining capacity.</p>
-<p>Navigate to <strong>Cluster → Configure → vSphere Availability → Edit → Admission Control</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Admission control policy options:
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  Cluster resource percentage    → HA reserves X% of cluster CPU and RAM for failover
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  Slot policy (number of hosts)  → HA reserves capacity equal to N host failures
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  Dedicated failover hosts       → specific hosts kept empty as failover reservation
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>To temporarily allow restarts beyond the normal reservation:
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  1. Change "Host failures cluster tolerates" from 2 to 1 (or 1 to 0 for absolute emergency)
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  2. Or: temporarily disable admission control (set to "Disabled")
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  3. Power on Tier 1 VMs — HA will now allow placement
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  4. Restore admission control setting once a host is recovered
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Check current admission control setting</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"cluster-name"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">$das</span> <span class="p">=</span> <span class="nv">$cluster</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">DasConfig</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nv">$das</span><span class="p">.</span><span class="n">AdmissionControlPolicy</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c"># Disable admission control temporarily via SDK (requires vCenter SDK / REST API)</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c"># UI navigation is recommended for this one-time emergency action</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c"># Always document the change and set a calendar reminder to restore it</span>
-</code></pre></div>
-<p>Warning: with admission control disabled or reduced, the cluster has no guaranteed failover capacity. A second host failure during this window may cause further VM data loss or corruption. Restore the policy immediately after Tier 1 VMs are recovered.</p>
-<hr />
-<h2 id="6-option-c-add-an-emergency-host">6. Option C — Add an Emergency Host<a class="headerlink" href="#6-option-c-add-an-emergency-host" title="Permanent link">&para;</a></h2>
-<p>On VxRail or when spare hardware is available, adding a host to the cluster immediately expands capacity and re-arms HA admission control.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Emergency host addition paths:
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  VxRail: VxRail Manager → Cluster Expansion wizard (adds node with LCM-validated config)
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  Standalone ESXi: Install ESXi → Join vCenter → Join cluster → Wait for HA re-arm
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  Loaner host: ensure ESXi version matches cluster EVC baseline before joining
-</code></pre></div>
-<p>After a new host joins and HA re-arms:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>vCenter → Cluster → Monitor → vSphere HA → Summary
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  Current failover capacity should now show ≥ Configured failover capacity
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  VM Restarts list should show all VMs with status = Completed
-</code></pre></div>
-<hr />
-<h2 id="7-post-incident-prevent-recurrence">7. Post-Incident — Prevent Recurrence<a class="headerlink" href="#7-post-incident-prevent-recurrence" title="Permanent link">&para;</a></h2>
-<p>An admission control breach is a design failure: the cluster was not sized to tolerate the number of hosts that actually failed. Address the root cause before the next failure.</p>
-<p><strong>Correct HA restart priorities for every VM:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c"># Set restart priority to High for all VMs tagged as production in vCenter</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nv">$productionVMs</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="p">(</span><span class="nb">Get-TagAssignment</span> <span class="n">-Entity</span> <span class="nv">$_</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Tag</span><span class="p">.</span><span class="n">Name</span> <span class="o">-eq</span> <span class="s2">"Production"</span> <span class="p">})</span> <span class="p">}</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nv">$productionVMs</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="nv">$spec</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasVmConfigSpec</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="nv">$spec</span><span class="p">.</span><span class="n">Info</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasVmConfigInfo</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="nv">$spec</span><span class="p">.</span><span class="n">Info</span><span class="p">.</span><span class="n">DasSettings</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">ClusterDasVmSettings</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    <span class="nv">$spec</span><span class="p">.</span><span class="n">Info</span><span class="p">.</span><span class="n">DasSettings</span><span class="p">.</span><span class="n">RestartPriority</span> <span class="p">=</span> <span class="no">[VMware.Vim.ClusterDasVmSettingsRestartPriority]</span><span class="p">::</span><span class="n">high</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>    <span class="nv">$spec</span><span class="p">.</span><span class="n">Info</span><span class="p">.</span><span class="n">Key</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">MoRef</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>    <span class="nv">$spec</span><span class="p">.</span><span class="n">Operation</span> <span class="p">=</span> <span class="no">[VMware.Vim.ArrayUpdateOperation]</span><span class="p">::</span><span class="n">edit</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="nb">Write-Host</span> <span class="s2">"Setting High priority: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="p">}</span>
-</code></pre></div>
-<p><strong>Sizing rule for admission control:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>N+1 design: cluster must tolerate 1 host failure and still have capacity to run all VMs
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>N+2 design: tolerate 2 simultaneous host failures (required for stretched clusters)
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Minimum cluster size for N+1:
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  vSAN RAID-1 FTT=1: minimum 3 hosts — HA needs 4+ for comfortable headroom
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  vSAN RAID-5 FTT=1: minimum 4 hosts — HA needs 5+
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  Standard VMFS/NFS:  size based on VM resource demand + 1 host equivalent reservation
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Admission control percentage = (1 / number-of-hosts) × 100
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  4-host cluster: 25% reservation → 1 host failure tolerated
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  5-host cluster: 20% reservation → 1 host failure tolerated with headroom
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  6-host cluster: 33% reservation → 2 host failures tolerated
-</code></pre></div>
-<p><strong>Aria Operations alert configuration:</strong></p>
-<p>Navigate to <strong>Aria Ops → Alerts → Alert Definitions → New Alert Definition</strong>:
-- Symptom: Cluster <code>haCurrentFailoverLevel &lt; haConfiguredFailoverLevel</code>
-- Alert name: "HA Admission Control Breach — Insufficient Failover Capacity"
-- Severity: Critical
-- Action: Immediate page to on-call</p>
-<hr />
-<h2 id="8-post-recovery-validation-checklist">8. Post-Recovery Validation Checklist<a class="headerlink" href="#8-post-recovery-validation-checklist" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>[ ] All Tier 1 VMs running and application-verified by owner
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>[ ] HA VM Restarts list shows no VMs with status "Insufficient resources"
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>[ ] vCenter Cluster Summary shows Current failover capacity ≥ Configured failover capacity
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>[ ] vSAN resync queue is draining (host failures leave absent components)
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>[ ] Admission control policy restored to pre-incident setting (if temporarily relaxed)
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>[ ] Failed hosts: either repaired and returned, or permanently removed from cluster
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>[ ] HA restart priorities audited and corrected for all VMs
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>[ ] Post-incident review scheduled — root cause of multi-host failure documented
-</code></pre></div>
-<hr />
-<h2 id="key-terms">Key Terms<a class="headerlink" href="#key-terms" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Admission control</td>
-<td>vSphere HA feature that reserves a portion of cluster CPU and RAM to guarantee enough capacity to restart VMs after the configured number of host failures</td>
-</tr>
-<tr>
-<td>Admission control breach</td>
-<td>The state where the cluster no longer has enough reserved capacity to meet the configured failover guarantee; HA may block or defer VM power-ons to protect the reservation</td>
-</tr>
-<tr>
-<td>HA restart priority</td>
-<td>Per-VM setting (High / Medium / Low / Disabled / Cluster default) that determines the order in which HA restarts VMs after a host failure; VMs with Disabled priority are never restarted automatically</td>
-</tr>
-<tr>
-<td>Failover capacity</td>
-<td>The portion of cluster CPU and RAM that admission control holds in reserve; expressed as a percentage of total cluster resources or as a number of host failures to tolerate</td>
-</tr>
-<tr>
-<td>Slot policy</td>
-<td>An admission control model where HA calculates a "slot" size based on the largest VM reservation in the cluster and reserves enough slots for failover; can be overly conservative in clusters with a few large VMs</td>
-</tr>
-<tr>
-<td>Cluster resource percentage</td>
-<td>The admission control model that reserves a fixed percentage of total cluster CPU and RAM; more predictable than slot policy for mixed VM sizes</td>
-</tr>
-<tr>
-<td>FDM</td>
-<td>Fault Domain Manager — the HA agent running on each ESXi host; coordinates VM restart decisions and tracks heartbeat state for all hosts in the cluster</td>
-</tr>
-<tr>
-<td>N+1</td>
-<td>Cluster sizing philosophy where the cluster retains enough capacity across N surviving hosts to run all workloads after 1 host fails; the minimum acceptable HA design</td>
-</tr>
-<tr>
-<td>N+2</td>
-<td>Cluster sizing where capacity supports 2 simultaneous host failures; required for vSAN stretched cluster designs and high-availability SLAs</td>
-</tr>
-<tr>
-<td>Insufficient resources</td>
-<td>The HA restart status displayed in vCenter when a VM's restart attempt was made but no surviving host had enough free CPU or RAM to accommodate it</td>
-</tr>
-<tr>
-<td>EVC mode</td>
-<td>Enhanced vMotion Compatibility — a cluster-level CPU feature mask that allows VMs to vMotion between hosts with different CPU generations; new hosts added during an emergency must match the cluster EVC baseline</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Trying to restart all VMs simultaneously when resources are tight.</strong> Attempting to power on 50 VMs at once when the cluster has headroom for 20 means all 50 will fight for slots and most will fail. Stage restarts by priority tier.</li>
-<li><strong>Disabling admission control and forgetting to re-enable it.</strong> Admission control disabled means the next single host failure has no guaranteed restart capacity. Set a calendar reminder or a monitoring alert for this state.</li>
-<li><strong>Not having HA restart priorities set before an incident.</strong> If all VMs have "Cluster default" priority, HA has no way to prefer critical databases over test VMs. Set priorities during steady state, not during the incident.</li>
-<li><strong>Restoring failed hosts one at a time without checking vSAN resync first.</strong> Each failed host leaves vSAN components absent. Returning a host triggers resync. If the cluster is already resource-constrained, multiple simultaneous resyncs can worsen the CPU and network load.</li>
-<li><strong>Assuming vMotion DRS will fix the overloaded hosts automatically.</strong> DRS is disabled during HA restart operations. After HA completes, run DRS manually to rebalance VMs across recovered hosts before declaring the incident resolved.</li>
+<p>Not every VM in this list was running before. Compare it with the HA events: <a href="../vm-inaccessible-ha-failover/#step-2-what-did-ha-do">how</a>.</p>
+<h2 id="step-2-decide-what-must-run">Step 2: Decide what must run<a class="headerlink" href="#step-2-decide-what-must-run" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Infrastructure: domain controllers, DNS, vCenter</li>
+<li>Databases, then the applications that need them</li>
+<li>Everything else</li>
+</ol>
+<p>The business owners decide the order inside each group, not the VMware team.</p>
+<h2 id="step-3-make-room">Step 3: Make room<a class="headerlink" href="#step-3-make-room" title="Permanent link">&para;</a></h2>
+<p>From best to worst:</p>
+<ol>
+<li><strong>Bring a host back.</strong> Look at power, network and the remote console: <a href="../../../operations/runbooks/host-failure/">ESXi Host Failure</a>. When it joins, HA tries the waiting VMs again by itself.</li>
+<li><strong>Shut down unimportant VMs,</strong> with their owners' approval. Use the guest's shutdown, not power off.</li>
+<li><strong>Move VMs to another cluster,</strong> if storage and network allow it.</li>
+<li><strong>Add a host</strong> that is ready and compatible.</li>
+</ol>
+<h2 id="step-4-only-if-you-cant-start-a-critical-vm">Step 4: Only if you can't start a critical VM<a class="headerlink" href="#step-4-only-if-you-cant-start-a-critical-vm" title="Permanent link">&para;</a></h2>
+<p>If the host has room but vSphere refuses with an HA error, admission control is the reason.</p>
+<div class="admonition danger">
+<p class="admonition-title">Last choice, with approval</p>
+<p>You can switch it off in <strong>Cluster → Configure → vSphere Availability → Edit → Admission Control</strong>. From then on, <strong>nothing</strong> guarantees that VMs restart after the next failure. Write down the old values, start only the critical VMs, and switch it back on the same day.</p>
+</div>
+<p>It doesn't create capacity. It only lets you use the reserve.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All critical VMs run, tested by their owners</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Failed hosts are back, or replaced</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Admission control is on, with the old values</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vSAN has finished rebuilding</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The HA warning is gone</li>
 </ul>
-<hr />
-<h2 id="related-scenarios">Related Scenarios<a class="headerlink" href="#related-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="prevent-it">Prevent it<a class="headerlink" href="#prevent-it" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vm-inaccessible-ha-failover/">VM Inaccessible / HA Failover</a> — Single host failure with sufficient capacity; this scenario extends that to multi-host failure and capacity exhaustion.</li>
-<li><a href="../vsan-disk-component-failure/">vSAN Disk or Component Failure</a> — Multi-host failure leaves many vSAN components absent; the resync risk window compounds the admission control breach.</li>
-<li><a href="../aria-ops-alert-storm/">Aria Ops Alert Storm</a> — A failover storm fires dozens of alerts simultaneously; alert correlation and noise suppression are critical to triage quickly.</li>
-<li><a href="../capacity-planning/">Capacity Planning</a> — Correct N+1 sizing prevents admission control breaches; this scenario and capacity planning are tightly linked.</li>
+<li><strong>Admission control on,</strong> with at least one host failure tolerated. It needs at least three hosts.</li>
+<li>
+<p><strong>Restart priority</strong> set for the important VMs. The values are <em>Disabled, Lowest, Low, Medium, High, Highest</em> (<a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/set-vm">Set-VM reference</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-VM</span> <span class="n">-VM</span> <span class="s1">'&lt;vm&gt;'</span> <span class="n">-HARestartPriority</span> <span class="n">High</span> <span class="n">-WhatIf</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Restart order</strong> for VMs that need each other: <strong>VM/Host Rules</strong>, type <em>Virtual Machines to Virtual Machines</em>.</p>
+</li>
+<li><strong>Performance degradation VMs tolerate:</strong> the default of 100% never warns. Choose a lower value.</li>
+<li><strong>Real use counts.</strong> Admission control looks at reservations, not at used memory. Check that the VMs fit on one host less: <a href="../capacity-planning/">capacity planning</a>.</li>
+<li>With vSAN, reserve no fewer host failures here than the storage policy expects.</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../ha-admission-control/">HA admission control</a></li>
+<li><a href="../vm-inaccessible-ha-failover/">VM inaccessible / HA failover</a></li>
+<li><a href="../">Scenarios</a></li>
 </ul>
 
 
@@ -9683,7 +9448,7 @@ to allow restarts, recovering the cluster, and preventing a recurrence through p
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 04:28:46 UTC"><span class="timeago" datetime="2026-12-28T04:28:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 04:28:46 UTC">2026-12-28</span>
   </span>
 
     
