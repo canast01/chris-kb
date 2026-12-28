@@ -67,9 +67,8 @@ esxcli system ntp set --enabled=true
 
 ```bash
 # SSH to vCenter Appliance (VCSA)
-# Check chrony (VCSA 6.7+)
-chronyc tracking
-chronyc sources
+# vCenter 7 and 8 use ntpd. One line must start with *
+ntpq -pn
 
 # Check time synchronisation status
 timedatectl status

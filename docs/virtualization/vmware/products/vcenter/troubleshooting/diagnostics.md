@@ -168,12 +168,9 @@ nslookup esxi-01.example.local
 
 # NTP status
 timedatectl
-chronyc sources -v
-chronyc tracking
-# Expected: System time offset < 1 second
-
-# Force NTP sync if drift > 5 minutes (breaks Kerberos)
-chronyc makestep
+ntpq -pn
+# Expected: one line starts with *, reach is 377, offset is small (milliseconds)
+# To correct the time: https://<vcenter-fqdn>:5480 > Time > Edit
 ```
 
 NTP drift over 5 minutes breaks Kerberos — SSO login failures for AD-backed accounts will occur. Fix NTP before investigating SSO.
@@ -370,8 +367,8 @@ Evidence to collect before escalation:
 
 ## See also
 
-- [vCenter Troubleshooting — Common Issues](../common-issues/)
-- [vCenter — Escalation](../escalation/)
+- [vCenter Troubleshooting — Common Issues](common-issues.md)
+- [vCenter — Escalation](escalation.md)
 
 ## Verify resolution
 
@@ -379,5 +376,5 @@ Evidence to collect before escalation:
 - `df -h` shows all `/storage/*` partitions below 80% used
 - `GET /api/appliance/health/system` returns `green`
 - SSO login test: log out and log back in to vSphere Client — authentication succeeds
-- `nslookup <vcenter-fqdn>` and reverse PTR match; `chronyc tracking` shows time offset < 1s
+- `nslookup <vcenter-fqdn>` and reverse PTR match; `ntpq -pn` shows a line with `*` and a small offset
 - The triggering event or alarm no longer appears in vCenter → Monitor → Events

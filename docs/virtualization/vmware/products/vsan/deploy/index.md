@@ -204,12 +204,12 @@ vSphere Client → Administration → Licenses → Add License Key
 
 ### Configure vCenter NTP
 
-vCenter and all ESXi hosts must be synchronised to the same NTP source. Drift > 500 ms causes vSAN health warnings.
+vCenter and all ESXi hosts must be synchronised to the same NTP source. vSAN raises a health alarm when a host and vCenter differ by more than 60 seconds ([KB 326424](https://knowledge.broadcom.com/external/article/326424)).
 
 ```bash
 # Verify vCenter NTP from VCSA shell (SSH as root)
-chronyc tracking
-# Reference time must match ESXi hosts
+ntpq -pn
+# One line must start with *. The servers must be the same as on the ESXi hosts
 ```
 
 ---
@@ -554,9 +554,9 @@ Store the baseline numbers in a runbook. They become the reference for future tr
 
 ## See also
 
-- [vSAN — How It Works](../architecture/how-it-works/)
-- [vSAN — Health Checks](../operations/health-checks/)
-- [vSAN — Common Issues](../troubleshooting/common-issues/)
+- [vSAN — How It Works](../architecture/how-it-works.md)
+- [vSAN — Health Checks](../operations/health-checks.md)
+- [vSAN — Common Issues](../troubleshooting/common-issues.md)
 
 ## Verify
 

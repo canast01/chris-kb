@@ -2,226 +2,116 @@
 tags:
   - scenarios
   - vmware
-description: "Certificate expiry causes cascading failures across VMware products — SSO authentication breaks, product-to-product API calls fail, and browsers show..."
+description: "Certificates have expired or will soon: what breaks, the order to renew in, and which products need to trust the new certificate."
 ---
 # Certificate Expiry and Rotation
 
 <div class="kb-summary">
-Certificate expiry causes cascading failures across VMware products — SSO authentication breaks,
-product-to-product API calls fail, and browsers show trust warnings. Rotation must be done in the
-right order because each Aria product and ESXi host trusts the vCenter VMCA as its root authority.
-Replace the root before the leaf certs, or all products immediately distrust the new root and break
-again. This scenario covers identification, rotation order, and validation across all affected products.
+Certificates have expired, or will soon. Find all of them, renew in the right order, and repair the trust.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
+
+**Renewing is the easy part. Trust is the hard part.** Each product that connects to vCenter has to accept the new certificate.
+
+The steps are in the [Certificate Rotation Runbook](../../operations/runbooks/certificate-rotation.md). This page shows the whole picture.
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_identify_expiring_certificates: "1. Identify Expiring Certificates" {shape: rectangle}
-2_rotate_vcenter_vmca_certificate: "2. Rotate vCenter VMCA Certificate" {shape: rectangle}
-3_rotate_esxi_host_certificates: "3. Rotate ESXi Host Certificates" {shape: rectangle}
-4_rotate_nsx_manager_certificate: "4. Rotate NSX Manager Certificate" {shape: rectangle}
-5_rotate_aria_suite_product_certific: "5. Rotate Aria Suite Product Certificates via Aria\nSuiteLC" {shape: rectangle}
+root: "VMCA root\nor your own CA"
+vc: "vCenter\nMachine SSL and login (STS)"
+esx: "ESXi hosts"
+nsx: "NSX Manager\nhas its own certificates"
+aria: "Aria products\nhave their own certificates"
+bkp: "Backup and other tools"
 
-products_involved -> 1_identify_expiring_certificates: uses
-1_identify_expiring_certificates -> 2_rotate_vcenter_vmca_certificate: uses
-2_rotate_vcenter_vmca_certificate -> 3_rotate_esxi_host_certificates: uses
-3_rotate_esxi_host_certificates -> 4_rotate_nsx_manager_certificate: uses
-4_rotate_nsx_manager_certificate -> 5_rotate_aria_suite_product_certific: uses
+root -> vc: signs
+root -> esx: signs
+nsx -> vc: "must trust"
+aria -> vc: "must trust"
+bkp -> vc: "must trust"
 ```
 
-## Products Involved
+## What breaks?
 
-| Product | Role in This Scenario |
+| Expired | You see |
 |---|---|
-| Aria Suite Lifecycle | Certificate manager for all Aria products; manages rotation across the Aria Suite in sequence |
-| vCenter Server | VMCA (VMware Certificate Authority) — root CA for ESXi hosts and vCenter solution certs |
-| ESXi | Leaf certificates provisioned by VMCA; shows thumbprint warnings in vCenter if stale |
-| NSX Manager | TLS certificates for the Manager UI, API, and edge nodes — independent from VMCA |
+| vCenter Machine SSL | Browser warning. Other products can't connect |
+| STS signing certificate | **Nobody can log in** to vCenter |
+| Solution user certificates | vCenter services don't start or can't talk to each other |
+| ESXi host | The host can't be connected again |
+| NSX Manager | Browser warning, API connections fail |
 
----
+## Step 1: Find the dates
 
-## 1. Identify Expiring Certificates
+vCenter: [use the runbook](../../operations/runbooks/certificate-rotation.md#step-1-check-the-dates). It also finds the STS certificate, which the command below **can't** see.
 
-Certificates expiring within 60 days should be scheduled for rotation immediately — run this audit against every VMware product.
-
-```bash
-# vCenter certificate expiry
-echo | openssl s_client -connect vcenter.domain.local:443 2>/dev/null \
-  | openssl x509 -noout -dates
-
-# ESXi host certificate
-echo | openssl s_client -connect esxi-host.domain.local:443 2>/dev/null \
-  | openssl x509 -noout -dates
-
-# NSX Manager certificate
-echo | openssl s_client -connect nsxmanager.domain.local:443 2>/dev/null \
-  | openssl x509 -noout -dates
-
-# Aria Operations
-echo | openssl s_client -connect ariaops.domain.local:443 2>/dev/null \
-  | openssl x509 -noout -dates
-
-# Aria Operations for Logs
-echo | openssl s_client -connect arialogs.domain.local:443 2>/dev/null \
-  | openssl x509 -noout -dates
-```
+For every web address:
 
 ```bash
-# Batch audit across all known VMware hosts — outputs hostname and notAfter date
-for host in vcenter.domain.local nsxmanager.domain.local ariaops.domain.local arialogs.domain.local; do
-  printf "%-40s " "$host:"
-  echo | openssl s_client -connect $host:443 2>/dev/null \
-    | openssl x509 -noout -dates 2>/dev/null | grep notAfter
+for h in <vcenter-fqdn> <nsx-manager-fqdn> <host-fqdn>; do
+  printf '%-40s ' "$h"
+  echo | openssl s_client -connect "$h:443" -servername "$h" 2>/dev/null | openssl x509 -noout -enddate
 done
 ```
 
-Expected: each line prints the hostname and a `notAfter` date; any date within 60 days requires rotation.
+## Step 2: Plan the order
 
----
-
-## 2. Rotate vCenter VMCA Certificate
-
-Option A (CA-signed) is recommended for all production environments; Option B (self-signed renewal) is acceptable for isolated lab environments only.
-
-**Option A — Replace with CA-signed certificate (recommended):**
-
-```bash
-# SSH into vCenter VCSA, then run the certificate manager
-/usr/lib/vmware-vmca/bin/certificate-manager
-```
-
-In the certificate manager menu:
-
-1. Select **Option 1**: Replace Machine SSL Certificate with Custom Certificate
-2. Follow prompts to generate a CSR
-3. Sign the CSR with your internal CA (Active Directory CS, HashiCorp Vault, etc.)
-4. Import the signed certificate and CA chain
-5. The VCSA services restart automatically after import
-
-**Option B — Renew VMCA self-signed certificate (lab use only):**
-
-```bash
-/usr/lib/vmware-vmca/bin/certificate-manager
-# Select Option 8: Regenerate all certificates
-```
-
-Expected: VCSA services restart; `openssl s_client` against vCenter returns a `notAfter` date beyond 1 year from today.
-
----
-
-## 3. Rotate ESXi Host Certificates
-
-After replacing the VMCA cert, regenerate all ESXi host certificates so they are signed by the new VMCA root.
-
-```powershell
-# PowerCLI — renew ESXi certificates from vCenter for all hosts in a cluster
-foreach ($vmhost in Get-Cluster "cluster-name" | Get-VMHost) {
-    $certMgr = Get-View -Id $vmhost.ExtensionData.ConfigManager.CertificateManager
-    Write-Host "Renewing cert on $($vmhost.Name)"
-    $certMgr.InstallServerCertificate($null)
-}
-```
-
-Expected: thumbprint warning banner on each host in vCenter clears after renewal.
-
-Alternatively via the vCenter UI: **Administration → Certificate Management → Renew**. This
-triggers vCenter to push a new VMCA-signed cert to every connected ESXi host.
-
----
-
-## 4. Rotate NSX Manager Certificate
-
-NSX uses its own TLS certificate, independent from VMCA — replace it through the NSX Manager UI.
-
-1. NSX Manager → **System** → **Certificates** → **Import Certificate**
-2. Paste the signed certificate and private key
-3. After import, go to **Service Certificates** → **Edit** next to the API/Manager certificate
-4. Select the newly imported certificate and save
-5. NSX Manager UI and API will restart — the new cert is active after the restart
-
-Expected: `openssl s_client` against NSX Manager returns the new certificate with updated `notAfter` date.
-
-NSX edge node certificates (used for BGP and load balancer TLS) are managed separately under
-**System → Certificates → Node Certificates**.
-
----
-
-## 5. Rotate Aria Suite Product Certificates via Aria SuiteLC
-
-Aria SuiteLC coordinates certificate rotation for all registered Aria products as a single sequenced operation.
-
-Aria SuiteLC → **Lifecycle Operations** → **Environments** → select the Aria environment →
-**Certificates** → **Replace**.
-
-Aria SuiteLC will:
-1. Validate connectivity to each product
-2. Replace certificates in the correct dependency order within the Aria Suite
-3. Restart affected services per product
-4. Validate that each product is reachable with the new cert before proceeding to the next
-
-**Do not replace Aria product certificates individually outside Aria SuiteLC.** Manual replacement
-of individual product certs without updating the SuiteLC trust store causes the products to lose
-mutual trust with each other and with vCenter.
-
----
-
-## 6. Verify Rotation Order Was Followed
-
-The rotation order must be: CA trust store → vCenter VMCA → ESXi hosts → NSX → Aria Suite products.
-
-| Stage | What trusts what | Must come before |
+| Order | What | Why |
 |---|---|---|
-| Internal CA / SuiteLC store | Root of all trust chains | Everything else |
-| vCenter VMCA | Signs ESXi and solution certs | ESXi, Aria Suite |
-| ESXi host certs | Signed by VMCA | — |
-| NSX cert | Independent; trusts external CA | — |
-| Aria Suite certs | Trust vCenter VMCA | vCenter VMCA rotated first |
+| 1 | Backup of vCenter | Your way back |
+| 2 | Import a new CA root into all products, if the root changes | So they trust the new certificate from the first moment |
+| 3 | vCenter | Everything connects to it |
+| 4 | Products that connect to vCenter | Accept the new certificate there |
+| 5 | ESXi hosts, if VMCA has a new root | They need new certificates from it |
+| 6 | NSX and Aria | They have their own certificates, so they can also be done on another day |
 
-If you replace an Aria product cert before replacing the VMCA root, the Aria product receives a
-cert signed by the new VMCA root, but the product's trust store still contains only the old VMCA
-root — the new cert is immediately untrusted, breaking product-to-vCenter communication.
+**Usually you don't need a new root.** Renewing only the vCenter certificate changes much less. Never use `certificate-manager` option 8 just to renew one certificate: [what the options do](../../operations/runbooks/certificate-rotation.md#command-line).
 
----
+## Step 3: Renew
 
-## Post-Task Validation
+=== "vCenter"
 
-```bash
-# Verify new expiry dates on all products after rotation
-for host in vcenter.domain.local nsxmanager.domain.local ariaops.domain.local arialogs.domain.local; do
-  printf "%-40s " "$host:"
-  echo | openssl s_client -connect $host:443 2>/dev/null \
-    | openssl x509 -noout -dates 2>/dev/null | grep notAfter
-done
-```
+    [Runbook, step 2](../../operations/runbooks/certificate-rotation.md#step-2-renew)
 
-| Check | Location | Expected Result |
-|---|---|---|
-| vCenter cert expiry | `openssl s_client` against vCenter | notAfter > 1 year from today |
-| ESXi host thumbprint warnings | vCenter → Hosts → each host | No thumbprint warning banner |
-| NSX Manager cert | `openssl s_client` against NSX | notAfter > 1 year from today |
-| Aria Ops UI accessible | Browser to Aria Ops FQDN | No certificate warning |
-| vCenter → Aria Ops trust | Aria Ops → Administration → vCenter connection | Connected, no auth errors |
+=== "ESXi hosts"
 
----
+    One host at a time, connected and **not** in maintenance mode: **Configure → System → Certificate → Manage with VMCA → Renew**.
 
-## Key Terms
+    By default, vCenter also renews VMCA certificates of hosts that are about to expire, and when a host is connected again ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)). Hosts with a certificate from your own CA need a new import.
 
-| Term | Definition |
-|---|---|
-| VMCA | VMware Certificate Authority — the internal CA embedded in vCenter Server that signs ESXi host certificates and vCenter solution user certificates; acts as the root of trust for all managed hosts |
-| CSR | Certificate Signing Request — a file generated by the VMCA certificate-manager or openssl containing the public key and identity information that an external CA signs to produce a trusted certificate |
-| NSX | VMware's software-defined networking platform — its manager and edge nodes hold their own certificates that must be rotated on the same schedule as vCenter/ESXi certificates |
-| SAN | Subject Alternative Name — the X.509 certificate extension that lists all hostnames and IP addresses the certificate is valid for; vCenter and NSX certificates must include all FQDNs used to reach the service |
-| Aria SuiteLC | Aria Suite Lifecycle — the Dell/Broadcom lifecycle management product that handles installation, upgrades, and certificate rotation for all Aria Suite products in a coordinated sequence |
-| Locker | The credential and certificate store within Aria SuiteLC where imported CA certificates and product certificates are stored and referenced during rotation operations |
-| TLS/SSL | Transport Layer Security (formerly SSL) — the cryptographic protocol that secures HTTPS connections; all VMware product UIs and APIs communicate over TLS and fail if the certificate is expired or untrusted |
-| certificate-manager CLI | The `/usr/lib/vmware-vmca/bin/certificate-manager` command-line tool on the vCenter VCSA appliance used to generate CSRs, replace Machine SSL certificates, and regenerate solution user certificates |
-| trust store | The collection of CA certificates that a product uses to validate the certificates presented by other services; the SuiteLC trust store must contain the current CA root before new product certificates are deployed |
-| thumbprint | A hash fingerprint of a certificate used by vCenter to identify ESXi host certificates; a stale thumbprint warning appears in vCenter when the host's certificate no longer matches the recorded fingerprint |
-| SSO STS | Single Sign-On Security Token Service — the vCenter component that issues SAML tokens for inter-product authentication; SSO STS has its own signing certificate that must be renewed separately if it expires |
-| intermediate CA | A certificate authority that is itself signed by a root CA and in turn signs leaf certificates; VMware environments using a PKI hierarchy often use an intermediate CA so the offline root CA is never exposed |
-| vIDM | VMware Identity Manager — the identity and access management service used by Aria Suite products for SSO; vIDM has its own TLS certificate that Aria SuiteLC manages during rotation |
+=== "NSX Manager"
+
+    **System → Certificates**: create a request, import the signed certificate with **Service Certificate** switched **off**, then apply it to each manager node **and** to the cluster address ([KB 414001](https://knowledge.broadcom.com/external/article/414001)).
+
+=== "Aria"
+
+    Use Aria Suite Lifecycle if it manages the products: [Aria Suite Lifecycle](../../products/aria-suite-lifecycle/index.md).
+
+## Step 4: Repair the trust
+
+Test each connection, and accept the new certificate where asked:
+
+- [ ] NSX: **System → Fabric → Compute Managers**
+- [ ] Backup software
+- [ ] Aria products and monitoring
+- [ ] Storage plug-ins, SRM and vSphere Replication
+- [ ] Your own scripts
+
+## If nobody can log in
+
+An expired STS certificate is the usual cause. Use Broadcom's vCert tool ([KB 385107](https://knowledge.broadcom.com/external/article/385107), [KB 318968](https://knowledge.broadcom.com/external/article/318968)). Check the [time](ntp-drift-sso-certificate.md) first: with a wrong clock, a good certificate looks expired.
+
+## Verify
+
+- [ ] All dates are new
+- [ ] Login works, and all hosts are **Connected**
+- [ ] Every connected product works
+- [ ] The next renewal is in the calendar: [planning](../../operations/runbooks/certificate-renewal-planning.md)
+
+## See also
+
+- [Certificate Rotation Runbook](../../operations/runbooks/certificate-rotation.md)
+- [Certificate chain](../../internals/certificate-chain/index.md)
+- [Scenarios](index.md)

@@ -4,225 +4,122 @@ tags:
   - scenarios
   - vmware
   - vsphere-8
-description: "An ESXi host shows 'Disconnected' or 'Not Responding' in vCenter. This scenario walks through confirming whether VMs are still running, testing management..."
+description: "A host shows Disconnected or Not responding in vCenter: check the VMs first, then find out whether the network, an agent or the host has failed."
 ---
 # ESXi Host Disconnected from vCenter
 
 <div class="kb-summary">
-An ESXi host shows "Disconnected" or "Not Responding" in vCenter. This scenario walks through confirming
-whether VMs are still running, testing management network reachability, restarting vpxa and hostd agents,
-diagnosing NTP and DNS as silent causes, and identifying the impact on NSX transport nodes.
+A host shows *Disconnected* or *Not responding*. Check its VMs first, then find the cause.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
+
+**The VMs may be running fine.** vCenter lost contact with the host. That doesn't mean that the host has failed.
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_confirm_vm_status_before_doing_any: "1. Confirm VM Status Before Doing Anything Else" {shape: rectangle}
-2_attempt_reconnect_from_vcenter: "2. Attempt Reconnect from vCenter" {shape: rectangle}
-3_test_management_network_reachabili: "3. Test Management Network Reachability" {shape: rectangle}
-4_check_and_restart_vpxa_and_hostd_a: "4. Check and Restart vpxa and hostd Agents" {shape: rectangle}
-5_verify_management_network_configur: "5. Verify Management Network Configuration" {shape: rectangle}
+a: "Host not responding"
+b: "Do its VMs answer?" {shape: diamond}
+c: "Host is down.\nUse the host failure runbook"
+d: "Does https://host/ui\nopen?" {shape: diamond}
+e: "Management network\nor DNS"
+f: "Does it connect\nagain?" {shape: diamond}
+g: "Port 902, time,\ncertificate or agent"
+h: "Done. Find out why"
 
-products_involved -> 1_confirm_vm_status_before_doing_any: uses
-1_confirm_vm_status_before_doing_any -> 2_attempt_reconnect_from_vcenter: uses
-2_attempt_reconnect_from_vcenter -> 3_test_management_network_reachabili: uses
-3_test_management_network_reachabili -> 4_check_and_restart_vpxa_and_hostd_a: uses
-4_check_and_restart_vpxa_and_hostd_a -> 5_verify_management_network_configur: uses
+a -> b
+b -> c: no
+b -> d: yes
+d -> e: no
+d -> f: yes
+f -> g: no
+f -> h: yes
 ```
 
-## Products Involved
+## Two states, two meanings
 
-| Product | Role in This Scenario |
+| State | Meaning |
 |---|---|
-| vCenter | Displays host state; used to attempt reconnect and review Recent Tasks |
-| ESXi | Source of disconnect; management network, vpxa and hostd agents, NTP, DNS |
-| NSX | If host is a transport node, disconnect also disrupts NSX control plane for hosted VMs |
-| Aria Operations | Raises initial alert; shows host connectivity state and timeline |
+| **Not responding** | vCenter got no heartbeat for 60 seconds. It keeps trying |
+| **Disconnected** | Somebody disconnected the host, or vCenter can't log in to it. It stays like this until you connect it |
 
----
+A disconnected host's VMs aren't protected by HA ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)). So don't leave it like that.
 
-## 1. Confirm VM Status Before Doing Anything Else
+## Step 1: Do the VMs answer?
 
-Before touching the host, confirm whether VMs are still running — if only the management network dropped, guests are unaffected.
+- **No:** the host is probably down. Go to [ESXi Host Failure](../../operations/runbooks/host-failure.md).
+- **Yes:** continue here, and **don't reboot the host**.
 
-Check the host's VM list in vCenter for last-known power state, then check **Recent Tasks** for HA events and **Monitor → vSphere HA → VM Restarts** for restart attempts in the last 10 minutes.
+Several hosts at once? Then look at the network, or at [vCenter itself](vcenter-down.md).
 
----
+## Step 2: Does the host answer?
 
-## 2. Attempt Reconnect from vCenter
+Open `https://<host>/ui`.
 
-Right-click the host → **Connection → Reconnect** to rule out a transient management blip.
+If it doesn't open, use the server's remote console:
 
-If reconnect fails, note the error:
+- [ ] Is there a [purple screen](psod-esxi-kernel-panic.md)?
+- [ ] In the yellow console screen: **Test Management Network**
+- [ ] Management address, VLAN and network card are right
+- [ ] The switch port is up. Ask what the network team changed
 
-| Error Message | Likely Cause |
+## Step 3: Connect it again
+
+Right-click the host, then **Connection → Connect**.
+
+| Result | Look at |
 |---|---|
-| "Unable to contact host" | Management network unreachable |
-| "SSL certificate verification failed" | NTP drift or certificate mismatch |
-| "VpxClient: Unable to connect to host" | vpxa agent down or crashed |
+| Connects, then drops after about a minute | UDP port **902** from the host to vCenter is blocked ([KB 318647](https://knowledge.broadcom.com/external/article/318647)) |
+| Certificate or SSL error | [Time](ntp-drift-sso-certificate.md) first, then the [certificate](certificate-expiry-rotation.md) |
+| Asks for a password | Enter the host's `root` password |
+| Name not found | DNS in both directions |
+| Time-out | Firewall, or an agent on the host |
 
----
-
-## 3. Test Management Network Reachability
-
-Ping the host's vmk0 IP from a jump host on the management VLAN to determine whether the issue is network or agent.
+On the host:
 
 ```bash
-ping <esxi-mgmt-ip>
-```
-
-- **Reachable** → host is up; issue is vpxa/hostd or SSL.
-- **Unreachable** → network is down or host crashed; use iDRAC/iLO console.
-
----
-
-## 4. Check and Restart vpxa and hostd Agents
-
-Read the logs before restarting — the lines immediately before a crash identify the disconnect reason.
-
-```bash
-/etc/init.d/vpxa status
-/etc/init.d/hostd status
-tail -50 /var/log/vpxa.log
-tail -50 /var/log/hostd.log
-```
-
-If an agent is stopped or crashed, restart it:
-
-```bash
-/etc/init.d/vpxa restart
-/etc/init.d/hostd restart
-```
-
-Wait 60–90 seconds, then attempt the vCenter Reconnect action again.
-
----
-
-## 5. Verify Management Network Configuration
-
-Confirm vmk0 IP, gateway, and DNS have not drifted after a failed configuration change or DHCP interference.
-
-```bash
+nslookup <vcenter-fqdn>
+date -u
 esxcli network ip interface ipv4 get
-esxcli network ip route ipv4 list
-esxcli system hostname get
+tail -50 /var/run/log/vpxa.log
+tail -50 /var/run/log/hostd.log
 ```
 
-Look for: vmk0 shows the correct static IP, default gateway is present, FQDN matches what vCenter has registered. Any mismatch prevents reconnection even after agent restarts.
+## Step 4: Restart the agents, only if needed
 
----
-
-## 6. Verify DNS Resolution
-
-ESXi must resolve the vCenter FQDN — a broken DNS lookup blocks vpxa even when IP connectivity is fine.
+`hostd` manages the host, and `vpxa` talks to vCenter. Read the logs **before** the restart.
 
 ```bash
-nslookup vcenter.domain.local
-cat /etc/resolv.conf
-esxcli network ip dns server list
+/etc/init.d/hostd restart
+/etc/init.d/vpxa restart
 ```
 
-Correct a missing DNS server:
+This doesn't stop VMs. Tasks that run on the host are interrupted, so check that no backup or migration is running.
 
-```bash
-esxcli network ip dns server add --server <dns-ip>
-```
+!!! danger "Don't use `services.sh restart` with vSAN, NSX, LACP or shared graphics"
+    It restarts **all** services, also the ones for storage and network. Broadcom warns against it on these hosts, and against **Restart Management Agents** in the console too ([KB 320280](https://knowledge.broadcom.com/external/article/320280)).
 
-Look for: `nslookup` returns the correct vCenter IP; no "NXDOMAIN" or timeout errors.
+If `hostd` doesn't start, check whether a disk of the host or a datastore is full: `df -h`. A full datastore can make hosts stop responding ([KB 343612](https://knowledge.broadcom.com/external/article/343612)).
 
----
+## Step 5: Check NSX
 
-## 7. Check NTP — Time Drift Causes SSL Failures
+If the host uses NSX, check **System → Fabric → Hosts** in NSX Manager. The state must go back to **Up** or **Success**. If it doesn't, see [NSX troubleshooting](../../products/nsx/troubleshooting/index.md).
 
-A time difference of more than 60 seconds between the host and vCenter causes TLS handshake failures that look identical to certificate errors.
+!!! warning "Don't remove the host from vCenter"
+    Removing deletes its settings and history in vCenter. **Disconnect** is enough.
 
-```bash
-esxcli system ntp get
-ntpq -p
-date
-```
+## Verify
 
-Look for: offset column in `ntpq -p` output beyond ±60,000 ms (60 seconds) from the reference server. Compare `date` output on the host with vCenter system time to confirm drift.
+- [ ] The host stays **Connected** for at least ten minutes
+- [ ] vSphere HA shows no error on it
+- [ ] vSAN and NSX are healthy
+- [ ] The cause is written down
 
-Fix NTP if drifted — see the
-[NTP Drift Scenario](ntp-drift-sso-certificate.md) for the full remediation procedure.
+More: [KB 344682](https://knowledge.broadcom.com/external/article/344682).
 
----
+## See also
 
-## 8. Read Logs for Root Cause
-
-After any restarts, read logs to confirm the error is resolved and document the root cause.
-
-```bash
-tail -100 /var/log/hostd.log | grep -iE "error|ssl|certificate|timeout|refused"
-tail -100 /var/log/vpxa.log  | grep -iE "error|ssl|certificate|timeout|refused"
-```
-
-Common patterns:
-
-```text
-[error] SSL Exception: error:14090086 — certificate verify failed → NTP drift or cert expiry
-[error] Connection refused on port 902              → firewall blocking vCenter → host traffic
-[error] vpxa failed to connect: timeout             → network path issue between host and vCenter
-```
-
----
-
-## 9. NSX Transport Node Impact
-
-If the disconnected host is an NSX transport node, NSX Manager loses its control channel and new policy pushes queue until the host reconnects.
-
-Check NSX Manager → **Fabric → Transport Nodes → select host**. If state remains "Down" after vCenter reconnect:
-
-```bash
-/etc/init.d/nsx-opsagent restart
-/etc/init.d/nsx-mpa restart
-```
-
-Look for: transport node state transitions to "Up" in NSX Manager within 60–90 seconds.
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| vpxa | VMware vCenter Agent — the ESXi daemon that maintains the persistent connection to vCenter; if it crashes, vCenter shows the host as Disconnected |
-| hostd | Host Management Daemon — the primary ESXi management service that handles local host operations and API calls; must be running for vpxa to function |
-| vmware-fdm | vSphere HA Fault Domain Manager — the HA agent on each ESXi host; monitors cluster membership and triggers VM restarts when a host disconnects |
-| DCUI | Direct Console User Interface — the local console accessible via physical keyboard or iDRAC/iLO used to diagnose and recover a host without network access |
-| vmk0 | Management VMkernel port — the primary network interface ESXi uses for management traffic including vCenter communication, SSH, and vSAN |
-| vCenter | VMware vCenter Server — the centralised management platform that monitors host connectivity, runs HA orchestration, and provides the vSphere UI |
-| Lockdown mode | ESXi security feature that restricts management access to vCenter only; if vCenter is unreachable while lockdown is enabled, SSH and DCUI access may also be blocked |
-| DNS PTR record | Reverse DNS record mapping an IP address back to a hostname; ESXi uses PTR lookups to verify its own identity with vCenter during reconnection |
-| NTP drift | Time difference between a host and a reference server; drift beyond 60 seconds causes TLS certificate validation failures that appear as SSL errors |
-| SSH | Secure Shell — the remote shell protocol used to log into ESXi for CLI-level diagnosis of vpxa, hostd, NTP, and log files |
-| Management network | The dedicated VLAN and vmk0 interface used for vCenter-to-ESXi control traffic; separate from VM traffic and vSAN traffic |
-| Transport node | NSX term for an ESXi host that runs the NSX data plane (TEP interfaces, Geneve encapsulation); losing vCenter connectivity also impacts NSX control channel on that node |
-
----
-
-## Common Mistakes
-
-- **Rebooting the host before confirming VM status.** If VMs are running and management network just
-  dropped, a reboot causes unnecessary guest downtime. Always confirm VM state first.
-- **Restarting hostd before reading the log.** The log lines immediately before the crash or failure
-  are the diagnosis. Restarting clears the context in memory and rotates the log file.
-- **Ignoring NTP as a root cause.** SSL handshake failures caused by time drift look identical to
-  certificate expiry errors. Always check `ntpq -p` offset before assuming a cert problem.
-- **Not checking DNS after a network change.** A recent VLAN migration or IP change may leave DNS
-  entries stale. ESXi resolving vCenter to an old IP causes silent connection failures.
-
----
-
-## Related Scenarios
-
-- [vCenter Down / Unreachable](vcenter-down.md) — when multiple hosts disconnect simultaneously,
-  vCenter itself may be the failing component rather than the individual hosts.
-- [NTP Drift Causing SSO or Certificate Errors](ntp-drift-sso-certificate.md) — the full NTP
-  diagnosis and remediation procedure referenced in Step 7.
-- [PSOD — ESXi Kernel Panic](psod-esxi-kernel-panic.md) — if the host is unreachable at the
-  network layer with no management network response, a PSOD may be the cause.
+- [ESXi Host Failure Runbook](../../operations/runbooks/host-failure.md)
+- [Decision tree: host down](../../reference/quick-reference/decision-tree-host-down.md)
+- [Scenarios](index.md)

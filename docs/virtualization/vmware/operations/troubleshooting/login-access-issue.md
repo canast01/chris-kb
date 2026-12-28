@@ -63,10 +63,11 @@ service-control --status --all | grep -v "STOPPED\|running"
 
 # Check specifically the SSO/authentication services
 service-control --status vmware-sts-idmd
-service-control --status vmware-sso
+service-control --status vmware-stsd
 
 # Restart SSO services if they appear hung (will briefly interrupt all logins)
-service-control --restart vmware-sso
+service-control --stop vmware-stsd
+service-control --start vmware-stsd
 service-control --restart vmware-sts-idmd
 ```
 
@@ -164,7 +165,7 @@ vCenter → Administration → Single Sign-On → Configuration → Token Policy
 ```bash
 # On VCSA
 timedatectl status
-chronyc tracking
+ntpq -pn
 ```
 
 ---

@@ -140,7 +140,7 @@ symptom -> 6_esxi_host_psod_purple_screen_of_de: investigate
 | Check | Command | Expected Result |
 |---|---|---|
 | VAMI service health | Browse to `https://<vcsa-fqdn>:5480` → Monitor | All services show green |
-| SSO service status | SSH to VCSA: `service-control --status vmware-sso` | `Running` |
+| SSO service status | SSH to VCSA: `service-control --status vmware-stsd` | `Running` |
 | All service status | `service-control --status --all` | All services `Running` |
 | SSO certificate expiry | `for store in MACHINE_SSL_CERT trusted-roots; do /usr/lib/vmware-vmafd/bin/vecs-cli entry list --store $store --text; done \| grep -A2 "Not After"` | No certificates expired |
 | STS signing cert | `/usr/lib/vmware-vmafd/bin/dir-cli user find-by-name --account administrator --domain vsphere.local` | Returns user info without error |
@@ -155,7 +155,8 @@ symptom -> 6_esxi_host_psod_purple_screen_of_de: investigate
    ```
 2. If a specific service is failed, restart it individually and check its log:
    ```bash
-   service-control --restart vmware-sso
+   service-control --stop vmware-stsd
+   service-control --start vmware-stsd
    tail -f /var/log/vmware/sso/vmware-sts-idmd.log
    ```
 3. If certificates are expired, use the Certificate Manager to reissue:

@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-27 — VMware incident pages
+
+- 13 [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, with diagrams that help you decide what to do. They cover vCenter, ESXi hosts, storage, snapshots, vSphere HA, certificates and time.
+- **Corrected:** to go back after a [failed vCenter upgrade](virtualization/vmware/topics/scenarios/vcenter-upgrade-failure.md), switch the new appliance off and the old one on. The installer doesn't do this with a snapshot.
+- **Corrected:** switching off [HA admission control](virtualization/vmware/topics/scenarios/ha-admission-control-breach.md) doesn't help HA restart VMs. It only lets you start them by hand.
+- **Corrected:** [host patching](virtualization/vmware/topics/scenarios/host-maintenance-patching.md) uses `esxcli software profile update`. The old command fails from ESXi 8.0 Update 2. The host also has to be in maintenance mode **before** the patch.
+- **Removed:** a risky way to repair [snapshot files](virtualization/vmware/topics/scenarios/vm-snapshot-consolidation-required.md) by hand, and commands that we couldn't find in any manual.
+- Time checks on vCenter now use `ntpq`, not `chronyc`, also on four other pages.
+- Checked against the vSphere 8.0 manual and Broadcom support articles. The steps weren't run on a real vSphere system.
+
 ### 2026-12-27 — VMware runbooks
 
 - All 17 [VMware runbooks](virtualization/vmware/operations/runbooks/index.md) are rewritten, with real steps and diagrams. Many had only placeholders.

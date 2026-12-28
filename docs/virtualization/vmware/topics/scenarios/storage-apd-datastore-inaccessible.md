@@ -2,315 +2,131 @@
 tags:
   - scenarios
   - vmware
-description: "All storage paths to a VMFS or NFS datastore are lost. VMs freeze or become inaccessible, vCenter shows the datastore as unavailable, and ESXi enters the..."
+description: "All paths to a datastore are down: how to tell APD from PDL, what vSphere HA does, and how to recover the datastore and the VMs."
 ---
 # Storage APD — Datastore Inaccessible
 
 <div class="kb-summary">
-All storage paths to a VMFS or NFS datastore are lost. VMs freeze or become inaccessible, vCenter shows
-the datastore as unavailable, and ESXi enters the APD (All Paths Down) path-loss state. This scenario
-covers identifying the scope of path loss, distinguishing APD from PDL, responding to the VMCP timeout,
-restoring paths, and recovering VMs that were force-powered-off by VMCP.
+A datastore is gone. Find out if it is coming back, repair the storage, then recover the VMs.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
+
+Call the storage team **now**. The repair is almost always outside ESXi: a switch, a cable, the array or a change.
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_confirm_the_scope_how_many_hosts_a: "1. Confirm the Scope — How Many Hosts and\nDatastores Affecte" {shape: rectangle}
-2_check_path_state_on_esxi_apd_vs_pd: "2. Check Path State on ESXi — APD vs PDL" {shape: rectangle}
-3_read_vmkernellog_for_path_loss_eve: "3. Read vmkernel.log for Path Loss Events" {shape: rectangle}
-4_check_the_fabric_fc_iscsi_or_nfs_r: "4. Check the Fabric — FC, iSCSI, or NFS Root Cause" {shape: rectangle}
-5_vmcp_policy_apd_timeout_behaviour: "5. VMCP Policy — APD Timeout Behaviour" {shape: rectangle}
+a: "Datastore\ninaccessible"
+b: "What does the\nhost say?" {shape: diamond}
+c: "APD: all paths down.\nIt may come back"
+d: "PDL: the array says\nit is gone for good"
+e: "Repair the storage.\nHost retries"
+f: "Find out why. LUN\nremoved by mistake?"
+g: "Check VMs"
 
-products_involved -> 1_confirm_the_scope_how_many_hosts_a: uses
-1_confirm_the_scope_how_many_hosts_a -> 2_check_path_state_on_esxi_apd_vs_pd: uses
-2_check_path_state_on_esxi_apd_vs_pd -> 3_read_vmkernellog_for_path_loss_eve: uses
-3_read_vmkernellog_for_path_loss_eve -> 4_check_the_fabric_fc_iscsi_or_nfs_r: uses
-4_check_the_fabric_fc_iscsi_or_nfs_r -> 5_vmcp_policy_apd_timeout_behaviour: uses
+a -> b
+b -> c: "dead"
+b -> d: "not connected"
+c -> e
+d -> f
+e -> g
+f -> g
 ```
 
-## Products Involved
+## Step 1: How big is it?
 
-| Product | Role in This Scenario |
+| Affected | Look at |
 |---|---|
-| vCenter | Datastore status; VMCP configuration; HA restart coordination |
-| ESXi | Storage path state; HBA/NIC health; NFS mount state |
-| vSphere HA / VMCP | APD timeout policy; PDL immediate power-off; VM restart on surviving storage |
-| Aria Operations | Initial storage path loss alert; datastore availability dashboard |
-| Storage fabric (SAN/NAS) | Physical root cause: switch, HBA, array controller, NFS server |
+| One datastore, all hosts | The LUN, volume or export on the array |
+| One datastore, some hosts | Zoning, LUN mapping, host group |
+| All datastores, one host | The host's adapter, cable or switch port |
+| All datastores, all hosts | Storage network or the whole array |
 
----
+Ask first: **did somebody change something?** Removing a LUN without unmounting it causes exactly this.
 
-## 1. Confirm the Scope — How Many Hosts and Datastores Affected
+## Step 2: APD or PDL?
 
-Go to **vCenter → Storage → Datastores** and check which datastores are in an error state, then correlate with which hosts are affected.
-
-```text
-Datastore states in vCenter:
-  Normal (green)       — all paths healthy
-  Degraded (yellow)    — some paths lost but storage still accessible
-  Inaccessible (red)   — all paths lost; APD or PDL active
-  Unmounted            — intentional admin action; not a failure
+```bash
+esxcli storage core device list -d <device-id> | grep -i status
 ```
 
-| Scope | Likely Root Cause |
+| Status | Meaning |
 |---|---|
-| Single datastore, all hosts | Array LUN/volume offline; NFS export removed |
-| Single datastore, subset of hosts | Per-host HBA, cable, zone, or NFS mount failure |
-| All datastores, all hosts | Core fabric failure (top-of-rack switch, FC director) |
-| All datastores, one host | Local HBA failure, incorrect zoning, host NIC failure |
+| `on` | Connected |
+| `dead` | **APD.** The timer runs |
+| `dead timeout` | **APD**, and the 140 seconds are over |
+| `not connected` | **PDL** |
 
----
+Source: "Verify the Connection Status of a Storage Device" in the [vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf).
 
-## 2. Check Path State on ESXi — APD vs PDL
-
-SSH to an affected ESXi host and identify whether ESXi considers paths recoverable (APD) or permanently gone (PDL).
+Then find the first event:
 
 ```bash
-# List all storage devices and their path state
-esxcli storage core device list | grep -E "Display Name|State|Status"
-
-# Check path count per device — 0 active paths = APD in progress
-esxcli storage core path list | grep -E "Device|State|Runtime State"
-
-# For NFS — check mounted filesystems
-esxcli storage nfs list
-
-# Check APD timeout counter (how long paths have been down)
-esxcli storage core device list -d <device-id> | grep -i "APD"
+grep -iE 'apd|permanent|0x5 0x25 0x0' /var/run/log/vmkernel.log | tail -40
+grep -i 'storage.apd' /var/run/log/vobd.log | tail -20
 ```
 
-```text
-APD — All Paths Down (temporary)
-  State: off / dead but device known.
-  ESXi queues I/O internally and waits for the APD timeout (default 140 seconds).
-  After timeout, configurable VMCP response kicks in.
-  Root cause: switch, cable, fabric, or NFS server disruption — expected to recover.
+`0x5 0x25 0x0` (*Logical Unit Not Supported*) means PDL ([KB 318712](https://knowledge.broadcom.com/external/article/318712)).
 
-PDL — Permanent Device Loss
-  SCSI sense code 0x05/0x25 (logical unit not supported) received.
-  ESXi knows the device is permanently gone.
-  VMCP immediately powers off VMs using that device to enable HA restart.
-  Root cause: LUN deleted on array, volume decommissioned, NFS export removed.
-```
+## What do the VMs do?
 
-Look for: `State = dead` with no SCSI sense code typically means APD; a PDL SCSI sense code in `/var/log/vmkernel.log` confirms PDL.
+| | APD | PDL |
+|---|---|---|
+| Host | Retries for 140 seconds, then stops its own requests | Stops at once |
+| VMs | Keep trying. The guest may hang, or set its disk to read-only | Lose their disk |
+| HA can restart them elsewhere | If it is set up for APD, and another host still sees the datastore | If it is set up for PDL, and another host still sees the datastore |
 
----
+Check the setting: **Cluster → Configure → vSphere Availability → Edit → Failures and Responses**, *Datastore with PDL* and *Datastore with APD*. **Don't change it during the outage.**
 
-## 3. Read vmkernel.log for Path Loss Events
+If **no** host sees the datastore, HA can't help. Only the storage repair can.
 
-The vmkernel log is the ground truth for storage path events — read it to confirm the timeline and root cause before escalating to the storage team.
+## Step 3: Repair
+
+**APD:** repair the storage or the network. The host continues by itself when a path is back.
+
+**PDL:** if the LUN was removed by mistake, the storage team maps it again with the **same** identity. If it is really gone, restore the VMs from backup.
+
+!!! danger "Don't make it worse"
+    - **Don't format or create a new datastore** on the LUN when vSphere offers it. That destroys the data.
+    - **Don't remove or unregister** VMs just because they are *inaccessible*. They come back with the datastore.
+    - **Don't restart all hosts** as a first step.
+
+When the storage team says that it's repaired, rescan:
 
 ```bash
-# On the affected ESXi host:
-grep -i "APD\|PDL\|Lost Path\|path state change\|scsi sense" /var/log/vmkernel.log | tail -50
-
-# Look for the first occurrence to establish when paths were lost
-grep -i "APD\|path.*dead" /var/log/vmkernel.log | head -20
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/log/vmkernel.log: No such file or directory` | Verify you are running the command directly on the ESXi host (log files live under `/var/run/log/` on ESXi; `/var/log/vmkernel.log` is a symlink to it). |
-
-Common vmkernel.log entries:
-
-```text
-NMP: nmp_PathDetermineState: ... path state changed to dead
-     → Individual path to device marked dead
-
-vmw_psp_rr: psp_rr_get_path_fn: ... No more paths available
-     → All paths to a device exhausted — APD begins
-
-ScsiDeviceIO: ... Failed to complete IO: H:0x0 D:0x2 P:0x0
-     → I/O error being returned to guest; VM will freeze
-
-APD START ... device already in APD state for <N> seconds
-     → APD timer started; VMCP countdown begins
-```
-
----
-
-## 4. Check the Fabric — FC, iSCSI, or NFS Root Cause
-
-Work from ESXi outward to find where path loss originated.
-
-**Fibre Channel:**
-
-```bash
-# List FC HBAs and their link state
-esxcli storage san fc list | grep -E "HBA|LinkState|PortName"
-
-# Check FC target path status
-esxcli storage san fc events get
-
-# Log location for FC events
-grep -i "FC\|fibre\|hba" /var/log/vmkernel.log | tail -30
-```
-
-**iSCSI:**
-
-```bash
-# List iSCSI adapters and sessions
-esxcli iscsi adapter list
-esxcli iscsi session list
-
-# Check iSCSI discovery targets
-esxcli iscsi adapter discovery sendtarget list -A vmhba64
-
-# Verify vmknic used for iSCSI binding
-esxcli iscsi networkportal list
-```
-
-**NFS:**
-
-```bash
-# Check NFS mount status
-esxcli storage nfs list
-
-# Re-mount an NFS datastore that dropped
-esxcli storage nfs remove -v <volume-label>
-esxcli storage nfs add -H <nfs-server-ip> -s /path/to/export -v <volume-label>
-
-# Check NFS server connectivity
-vmkping -I vmk1 <nfs-server-ip>
-```
-
-Look for: if FC HBA shows `LinkState = Link Down`, the issue is the physical link or SFP. If iSCSI sessions are absent, check network reachability from the VMkernel port. For NFS, a ping failure to the NFS server confirms a network or server outage.
-
----
-
-## 5. VMCP Policy — APD Timeout Behaviour
-
-Check what your cluster is configured to do when APD timeout expires, so you understand whether VMCP has already acted on VMs.
-
-Navigate to **Cluster → Configure → vSphere Availability → Failures and Responses → Datastore with APD**.
-
-```text
-VMCP APD response options:
-  Disabled                         — ESXi queues I/O indefinitely; VMs freeze until paths recover
-  Issue events only                — alerts fire; no automatic action
-  Power off and restart VMs        — after APD timeout, power off VMs; HA restarts on hosts with storage access
-```
-
-```bash
-# Check VMCP configuration via PowerCLI
-$cluster = Get-Cluster "cluster-name"
-$das = $cluster.ExtensionData.Configuration.DasConfig
-$das.DefaultVmSettings.VmComponentProtectionSettings
-```
-
-Look for: `vmReactionOnAPDCleared = reset` means vCenter automatically restores VMs when paths recover — monitor whether this triggers correctly after fabric is restored.
-
----
-
-## 6. Restore Storage Paths
-
-Once the root cause is identified and remediated (fabric link up, switch recovered, NFS server back), force ESXi to re-scan for the recovered paths.
-
-```bash
-# Re-scan all HBAs on the host for storage devices
 esxcli storage core adapter rescan --all
-
-# Or target a specific HBA
-esxcli storage core adapter rescan -A vmhba0
-
-# For NFS — verify mount recovers automatically; if not, remount
-esxcli storage nfs list
+esxcli storage core path list | grep -c 'State: dead'
 ```
 
-In vCenter: **Storage → Datastores → right-click affected datastore → Rescan Storage**.
+For NFS, check with `esxcli storage nfs list` that the datastore is accessible and mounted.
 
-After paths recover, monitor vmkernel.log:
+If a host still shows the device as dead, it may need a restart ([KB 318850](https://knowledge.broadcom.com/external/article/318850)). Empty it first: [maintenance mode](../../operations/runbooks/esxi-host-maintenance.md).
 
-```bash
-grep -i "path.*active\|APD cleared\|PDL cleared" /var/log/vmkernel.log | tail -20
-```
+## Step 4: Recover the VMs
 
-Look for: `APD cleared` entries confirm all paths are restored. VMs that were not powered off by VMCP will resume I/O automatically within seconds.
+1. Check what HA restarted: [how](vm-inaccessible-ha-failover.md#step-2-what-did-ha-do).
+2. Test the other VMs from **inside**. A green VM can have a read-only disk. Restart those, after asking the owner.
+3. Have databases checked by their owners.
+4. Check for VMs that need [consolidation](vm-snapshot-consolidation-required.md). A backup may have been interrupted.
 
----
+## Verify
 
-## 7. Recover VMs Powered Off by VMCP
+- [ ] Every host sees the datastore, with the [expected number of paths](../../operations/runbooks/storage-path-validation.md)
+- [ ] No device is `dead` or `not connected`
+- [ ] All VMs work, tested by their owners
+- [ ] Backups run again
+- [ ] The cause is written down
 
-If VMCP issued a power-off (PDL or APD timeout with power-off policy), some VMs will be powered off and waiting for HA restart. Check HA restart status before manually powering on anything.
+## Prevent it
 
-Navigate to **Cluster → Monitor → vSphere HA → VM Restarts**.
+- Two separate paths, with separate switches
+- Before you remove a LUN: move the VMs, **unmount** the datastore, **detach** the device on every host
+- Decide how HA should react to APD and PDL, and write it down
 
-```text
-Check:
-  Restart Status = Completed     → VM is already running on another host; verify via console
-  Restart Status = Insufficient resources → HA could not find a host with storage access; manual action needed
-  Restart Status = Not Attempted → HA restart priority = Disabled on this VM; power on manually
-```
+## See also
 
-```powershell
-# List VMs in powered-off state after APD event
-Get-Cluster "cluster-name" | Get-VM | Where-Object { $_.PowerState -eq "PoweredOff" } `
-  | Select-Object Name, VMHost, PowerState
-
-# Check HA restart priority per VM
-Get-Cluster "cluster-name" | Get-VM `
-  | Get-VMRestartPriority `
-  | Where-Object { $_.RestartPriority -eq "Disabled" }
-```
-
-Look for: any VM with `RestartPriority = Disabled` will not be automatically restarted by HA — these require a manual power-on after storage is confirmed accessible from the target host.
-
----
-
-## 8. Post-Recovery Validation Checklist
-
-```text
-[ ] All storage paths showing Active (not dead/off) on all hosts
-[ ] Datastore shows green in vCenter Storage view
-[ ] esxcli storage core device list — no device in APD state
-[ ] All VMs are running (HA restarted or manual power-on confirmed)
-[ ] vmkernel.log shows "APD cleared" for all affected devices
-[ ] No VM is showing "Virtual machine disks consolidation is needed" (check after recovery)
-[ ] VMCP policy reviewed and set appropriately for your RTO requirements
-[ ] Root cause documented: switch port, HBA, cable, NFS server, or array LUN
-```
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| APD | All Paths Down — transient storage path loss; ESXi still knows the device identity and queues I/O internally while waiting for paths to recover |
-| PDL | Permanent Device Loss — storage device signals via SCSI sense code that it is permanently gone; ESXi stops queuing I/O immediately |
-| NFS | Network File System — a file-level storage protocol; NFS datastores can experience APD/PDL events the same way block-storage (FC/iSCSI) datastores do, though the failure signaling differs slightly |
-| VMCP | VM Component Protection — vSphere HA extension that responds to APD timeout and PDL events by powering off affected VMs to enable HA restart on hosts with storage access |
-| APD timeout | The configurable period (default 140 seconds) ESXi waits in APD state before allowing VMCP to take action; during this time VMs are frozen but data is safe |
-| vmkernel.log | Primary ESXi system log containing storage path events, SCSI sense codes, and network events; first diagnostic stop for any storage or network path issue |
-| SCSI sense code | Low-level SCSI response from a storage device indicating its state; sense code 0x05/0x25 (Illegal Request / Logical Unit Not Supported) is the definitive PDL indicator |
-| HBA | Host Bus Adapter — the physical FC or iSCSI adapter in an ESXi host that connects to the storage fabric |
-| FC zoning | Fibre Channel fabric access control that defines which HBA WWPNs can see which storage array ports; incorrect or missing zones are a common cause of path loss after changes |
-| NMP | Native Multipathing Plugin — the ESXi storage path management layer; logs path state changes and I/O errors; visible in vmkernel.log as `NMP:` prefixed lines |
-| PSP | Path Selection Policy — the per-device policy (Round Robin, Fixed, Most Recently Used) that determines which active path ESXi uses for I/O |
-| vmkping | VMware CLI tool to test VMkernel port connectivity (similar to ping but uses a specific VMkernel NIC); used to verify NFS server reachability from the storage VMkernel |
-
----
-
-## Common Mistakes
-
-- **Immediately powering VMs on manually when VMCP has already acted.** Check HA restart status first. VMCP may have powered VMs off and HA may have already restarted them on another host. Manual power-on creates a split-brain if the storage recovers and two instances run simultaneously.
-- **Not distinguishing APD from PDL before acting.** APD is "wait and recover" — the correct action is often to restore the fabric and let paths recover. PDL is "storage is gone" — waiting achieves nothing and prolongs the outage.
-- **Skipping vmkernel.log and going straight to the array.** The path loss timeline in vmkernel.log often points directly to whether the loss started at the host (HBA event) or at the fabric (all HBAs lost paths simultaneously).
-- **Not resetting VMCP policy after the incident.** The default VMCP policy is often "Disabled" — if you only reviewed it during the incident, update it to "Power off and restart VMs" for future protection.
-- **Rescanning storage while paths are still in APD.** A rescan during APD can generate I/O errors and stall. Wait for path recovery confirmation in vmkernel.log before triggering a rescan.
-
----
-
-## Related Scenarios
-
-- [VM Inaccessible / HA Failover](vm-inaccessible-ha-failover.md) — Host failure also triggers VMCP; the distinction is that APD/PDL affects VMs on the lost storage while host failure affects all VMs on that host.
-- [Datastore Full / Capacity Alarm](datastore-full-capacity-alarm.md) — A nearly full VMFS datastore can cause write failures that look like path issues; always check capacity alongside path state.
-- [vSAN Disk or Component Failure](vsan-disk-component-failure.md) — For vSAN clusters, the disk component failure scenario covers the equivalent storage loss scenario; APD/PDL applies to traditional SAN and NFS datastores.
-- [VM Snapshot Consolidation Required](vm-snapshot-consolidation-required.md) — APD events frequently leave orphaned snapshot delta files that trigger a consolidation-needed warning post-recovery.
+- [Storage Path Validation Runbook](../../operations/runbooks/storage-path-validation.md)
+- [VM inaccessible / HA failover](vm-inaccessible-ha-failover.md)
+- [vSAN disk or component failure](vsan-disk-component-failure.md) for vSAN
+- [Scenarios](index.md)

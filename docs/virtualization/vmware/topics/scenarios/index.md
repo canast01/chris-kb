@@ -23,7 +23,7 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="vm-inaccessible-ha-failover/">
   <strong>VM Inaccessible / HA Failover</strong>
-  <span>APD/PDL response, HA restart, post-failover validation.</span>
+  <span>What HA did, why a VM didn't start, how to start it safely.</span>
 </a>
 
 <a class="kb-card" href="vsan-disk-component-failure/">
@@ -43,22 +43,22 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="esxi-host-disconnected/">
   <strong>ESXi Host Disconnected</strong>
-  <span>HA isolation, management network, DNS/NTP, reconnect procedure.</span>
+  <span>VMs first, then network, port 902, time, agents.</span>
 </a>
 
 <a class="kb-card" href="vcenter-down/">
   <strong>vCenter Down / Unreachable</strong>
-  <span>VCSA services, VAMI, PSC, restore from backup.</span>
+  <span>What still works, and which layer failed.</span>
 </a>
 
 <a class="kb-card" href="ntp-drift-sso-certificate/">
   <strong>NTP Drift / SSO and Certificate Errors</strong>
-  <span>NTP sync, certificate validity, SSO token expiry chain.</span>
+  <span>A wrong clock that looks like a login or certificate problem.</span>
 </a>
 
 <a class="kb-card" href="psod-esxi-kernel-panic/">
   <strong>PSOD — ESXi Kernel Panic</strong>
-  <span>vmkernel.log, driver/firmware, iDRAC crash dump, GSS escalation.</span>
+  <span>Screenshot, core dump, VMs back, cause.</span>
 </a>
 
 <a class="kb-card" href="vxrail-lcm-upgrade-failure/">
@@ -83,7 +83,7 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="datastore-full-capacity-alarm/">
   <strong>Datastore Full / Capacity Alarm</strong>
-  <span>vSAN inflation, snapshot cleanup, SPBM remediation.</span>
+  <span>Get space back safely, then find what filled it.</span>
 </a>
 
 <a class="kb-card" href="srm-replication-lag-rpo-violation/">
@@ -93,17 +93,17 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="storage-apd-datastore-inaccessible/">
   <strong>Storage APD — Datastore Inaccessible</strong>
-  <span>All paths down, APD vs PDL, VMCP timeout, fabric recovery, VM restart.</span>
+  <span>APD or PDL, what HA does, how to recover.</span>
 </a>
 
 <a class="kb-card" href="vm-snapshot-consolidation-required/">
   <strong>VM Snapshot Consolidation Required</strong>
-  <span>Orphaned delta files, consolidation failure, vmkfstools repair, backup agent fix.</span>
+  <span>Consolidate safely, find the file lock, fix the backup.</span>
 </a>
 
 <a class="kb-card" href="ha-admission-control-breach/">
   <strong>HA Admission Control Breach</strong>
-  <span>Multi-host failure, capacity exhausted, restart triage, policy relaxation, N+1 sizing.</span>
+  <span>Not enough room for all VMs: what runs, what waits.</span>
 </a>
 
 <a class="kb-card" href="vsan-capacity-alarm/">
@@ -128,7 +128,7 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="vcenter-ha-failover/">
   <strong>vCenter HA — Passive Node Failover</strong>
-  <span>Confirm clean VCHA promotion, re-add old active as new passive, handle Isolated state.</span>
+  <span>Healthy, degraded or isolated: what to do.</span>
 </a>
 
 <a class="kb-card" href="vsan-witness-unreachable/">
@@ -154,7 +154,7 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="host-maintenance-patching/">
   <strong>Host Maintenance and Patching</strong>
-  <span>vMotion evacuation, maintenance mode, LCM patch, return and validate.</span>
+  <span>Patch a cluster host by host, without stopping VMs.</span>
 </a>
 
 <a class="kb-card" href="capacity-planning/">
@@ -169,7 +169,7 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="certificate-expiry-rotation/">
   <strong>Certificate Expiry and Rotation</strong>
-  <span>Aria SuiteLC cert rotation, vCenter, ESXi thumbprint.</span>
+  <span>What breaks, the right order, and repairing the trust.</span>
 </a>
 
 <a class="kb-card" href="dr-test-planned-failover/">
@@ -204,7 +204,7 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="vcenter-upgrade-failure/">
   <strong>vCenter Upgrade Failure / Rollback</strong>
-  <span>Stage 1 vs Stage 2, rollback snapshot, SuiteLC path, pre-upgrade checklist.</span>
+  <span>Which stage failed, and how to go back to the old vCenter.</span>
 </a>
 
 </div>
