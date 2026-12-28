@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Virtualization troubleshooting: VM power-on failures, network port-group misconfiguration, storage access loss, HA admission control issues, and...">
+        <meta name="description" content="Start here when something in vSphere is broken: find out how much is affected, then open the right page.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Virtualization Troubleshooting", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Virtualization troubleshooting: VM power-on failures, network port-group misconfiguration, storage access loss, HA admission control issues, and...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Virtualization Troubleshooting", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Start here when something in vSphere is broken: find out how much is affected, then open the right page.", "dateModified": "2026-12-28", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Virtualization Troubleshooting - Chris KB" />
-<meta property="og:description" content="Virtualization troubleshooting: VM power-on failures, network port-group misconfiguration, storage access loss, HA admission control issues, and..." />
+<meta property="og:description" content="Start here when something in vSphere is broken: find out how much is affected, then open the right page." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Virtualization Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Virtualization troubleshooting: VM power-on failures, network port-group misconfiguration, storage access loss, HA admission control issues, and..." />
+<meta property="twitter:description" content="Start here when something in vSphere is broken: find out how much is affected, then open the right page." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/index.png" />
 </head>
   
@@ -7717,173 +7717,135 @@
 
 <h1 id="virtualization-troubleshooting">Virtualization Troubleshooting<a class="headerlink" href="#virtualization-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Virtualization troubleshooting: VM power-on failures, network port-group misconfiguration, storage access loss, HA admission control issues, and escalation workflows.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Something is broken. Find out how much is affected, then open the page for your symptom.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<p><img alt="Virtualization Troubleshooting diagram: Troubleshooting Flow, Symptom Index, ESXi Host Diagnostics, vSAN Health Check, Horizon Connection Diagnosis" src="kroki-generated-d0f175dc-5e89-3d2b-b188-ae4d2327ce84.svg" /></p>
-<h2 id="troubleshooting-flow">Troubleshooting Flow<a class="headerlink" href="#troubleshooting-flow" title="Permanent link">&para;</a></h2>
-<p>Start by defining the scope, then work down through the stack.</p>
-<ol>
-<li><strong>Define scope</strong> — one VM, one host, one cluster, or full vCenter outage?</li>
-<li><strong>Check vCenter health</strong> — can you log in? Are services running? Any critical alarms?</li>
-<li><strong>Check host health</strong> — are all hosts connected? Any in warning or not responding?</li>
-<li><strong>Check storage and vSAN</strong> — are datastores accessible? Is vSAN Skyline Health green?</li>
-<li><strong>Check network</strong> — are VM and management networks reachable? Any vMotion failures?</li>
-<li><strong>Review recent tasks and events</strong> — what changed in the last 24 hours?</li>
-<li><strong>Check logs</strong> — hostd, vpxa, vmkernel, vCenter events, Aria for Logs</li>
-<li><strong>Escalate</strong> — open a Dell or VMware support case if the root cause is unclear</li>
-</ol>
+<p><img alt="Virtualization Troubleshooting diagram: What is affected?, One VM, One host, Several hosts or VMs, Only vCenter or the login, Slow, no network, or won&#x27;t start" src="kroki-generated-0248a9ab-1d1e-38bb-a6c2-111bda0baf9e.svg" /></p>
+<h2 id="first-questions">First questions<a class="headerlink" href="#first-questions" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Ask first: what changed?</strong> Look at <strong>Monitor → Tasks and Events</strong> for the last 24 hours</li>
+<li><strong>Write down</strong> the exact error, the time and the names of the affected objects</li>
+<li><strong>Access:</strong> vCenter, and SSH to the host if you need its logs</li>
+<li><strong>Read before you restart.</strong> A restart can remove the evidence: <a href="../runbooks/evidence-collection/">Evidence Collection</a></li>
+</ul>
+<h2 id="choose-your-symptom">Choose your symptom<a class="headerlink" href="#choose-your-symptom" title="Permanent link">&para;</a></h2>
 <div class="kb-grid kb-grid-7">
 
 <a class="kb-card" href="vm-performance-issue/">
   <strong>VM Performance Issue</strong>
-  <span>First-pass workflow for CPU, memory, storage, and network symptoms.</span>
+  <span>A VM is slow, doesn't start, or its disk is full.</span>
 </a>
 
 <a class="kb-card" href="host-disconnected/">
   <strong>Host Disconnected</strong>
-  <span>Workflow for disconnected or not responding ESXi hosts.</span>
+  <span>A host is disconnected or not responding.</span>
 </a>
 
 <a class="kb-card" href="datastore-inaccessible/">
-  <strong>Datastore Inaccessible</strong>
-  <span>Troubleshooting VMFS, NFS, vSAN, and storage visibility issues.</span>
+  <strong>Datastore Issues</strong>
+  <span>A datastore is gone, full or slow, or a file is locked.</span>
 </a>
 
 <a class="kb-card" href="network-connectivity-issue/">
   <strong>Network Connectivity Issue</strong>
-  <span>VM, host, VLAN, distributed switch, and NSX connectivity checks.</span>
+  <span>A VM or host has no network, or vMotion fails.</span>
 </a>
 
 <a class="kb-card" href="certificate-issue/">
   <strong>Certificate Issue</strong>
-  <span>vCenter, NSX, VxRail, and Aria certificate symptoms and workflow.</span>
+  <span>A certificate has expired, or a product no longer trusts vCenter.</span>
 </a>
 
 <a class="kb-card" href="login-access-issue/">
   <strong>Login or Access Issue</strong>
-  <span>SSO, LDAP, AD, permissions, MFA, and local account checks.</span>
+  <span>Nobody can log in, only domain users can't, or rights are missing.</span>
 </a>
 
 <a class="kb-card" href="known-issues/">
   <strong>Known Issues</strong>
-  <span>Known issues and workarounds.</span>
+  <span>Common problems, their usual cause and the safe fix.</span>
 </a>
 </div>
 
-<h2 id="symptom-index">Symptom Index<a class="headerlink" href="#symptom-index" title="Permanent link">&para;</a></h2>
+<h2 id="other-products">Other products<a class="headerlink" href="#other-products" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Component</th>
-<th>First steps</th>
+<th>Problem with</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host disconnected in vCenter</td>
-<td>ESXi</td>
-<td>Check host DCUI; ping host IP; <code>vim-cmd hostsvc/hostsummary</code></td>
-</tr>
-<tr>
-<td>VMs powered off unexpectedly</td>
-<td>ESXi / HA</td>
-<td>Check HA event log; check host hardware faults</td>
-</tr>
-<tr>
-<td>vSAN health red</td>
 <td>vSAN</td>
-<td>vCenter → vSAN → Skyline Health; <code>esxcli vsan health cluster</code></td>
+<td><a href="../runbooks/vsan-degraded-objects/">vSAN Degraded Objects</a>, <a href="../../products/vsan/troubleshooting/">vSAN troubleshooting</a></td>
 </tr>
 <tr>
-<td>vSAN disk offline</td>
-<td>vSAN</td>
-<td>Check disk group health; check disk hardware errors</td>
+<td>NSX</td>
+<td><a href="../../products/nsx/troubleshooting/">NSX troubleshooting</a></td>
 </tr>
 <tr>
-<td>Horizon connection failure</td>
 <td>Horizon</td>
-<td>Check Connection Server health; check Composer; test blast/pcoip ports</td>
+<td><a href="../../products/horizon/troubleshooting/">Horizon troubleshooting</a></td>
 </tr>
 <tr>
-<td>Tanzu cluster not ready</td>
 <td>Tanzu</td>
-<td><code>kubectl get nodes</code>; check Supervisor cluster VMs</td>
+<td><a href="../../products/tanzu/troubleshooting/">Tanzu troubleshooting</a></td>
 </tr>
 <tr>
-<td>VxRail upgrade stuck</td>
 <td>VxRail</td>
-<td>VxRail Manager → Upgrade History; check bundle download</td>
+<td><a href="../../products/vxrail/troubleshooting/">VxRail troubleshooting</a></td>
 </tr>
 <tr>
-<td>SRM recovery plan failed</td>
 <td>SRM</td>
-<td>Check SRM event log; verify VRMS connectivity</td>
+<td><a href="../../products/srm/troubleshooting/">SRM troubleshooting</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="esxi-host-diagnostics">ESXi Host Diagnostics<a class="headerlink" href="#esxi-host-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From ESXi SSH:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>stats<span class="w"> </span>uptime<span class="w">        </span><span class="c1"># uptime in seconds</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>ipmi<span class="w"> </span>sel<span class="w"> </span>list<span class="w">     </span><span class="c1"># IPMI hardware events</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>vim-cmd<span class="w"> </span>vmsvc/getallvms<span class="w">           </span><span class="c1"># list all VMs and states</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Active<span class="w">   </span><span class="c1"># check for dead paths</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>connection<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ESTABLISHED<span class="w">  </span><span class="c1"># active connections</span>
+<h2 id="first-look-at-a-host">First look at a host<a class="headerlink" href="#first-look-at-a-host" title="Permanent link">&para;</a></h2>
+<p>These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">'State: dead'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>ipmi<span class="w"> </span>sel<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-40
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>vm<span class="w"> </span>process<span class="w"> </span>list
 </code></pre></div>
-<p><strong>Expected output:</strong> <code>storage core path list | grep -v Active</code> returns no output (all paths active). <code>hardware ipmi sel list</code> returns no critical hardware events. IPMI critical events require hardware replacement ticket.</p>
-<h2 id="vsan-health-check">vSAN Health Check<a class="headerlink" href="#vsan-health-check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Via ESXi SSH:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>disk<span class="w"> </span>list
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w">    </span><span class="c1"># cluster UUID and node count</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Via DCLI / RVC (legacy):</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>rvc<span class="w"> </span>user@vcenter<span class="w"> </span>-c<span class="w"> </span><span class="s2">"vsan.health.health_summary /&lt;dc&gt;/computers/&lt;cluster&gt;"</span>
-</code></pre></div>
-<p><strong>Expected output:</strong> <code>vsan health cluster list</code> shows all checks as <code>green</code>. <code>vsan cluster get</code> confirms node count matches expected cluster size. Any <code>yellow</code> or <code>red</code> check requires investigation before any scheduled maintenance.</p>
-<h2 id="horizon-connection-diagnosis">Horizon Connection Diagnosis<a class="headerlink" href="#horizon-connection-diagnosis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><span class="filename">Diagnosis steps</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>1. Check Connection Server health: https://cs01.corp.local/broker/xml
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>2. Check event log in Horizon Admin console
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>3. Verify pool composition (desktops powered on)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>4. Test blast: nc -zv &lt;connection-server&gt; 8443
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>5. Test PCoIP: nc -zv &lt;connection-server&gt; 4172/udp
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>6. Check Horizon Composer service (if instant clone pool)
-</code></pre></div>
-<h2 id="tanzu-kubernetes-troubleshooting">Tanzu / Kubernetes Troubleshooting<a class="headerlink" href="#tanzu-kubernetes-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>wide<span class="w">                          </span><span class="c1"># node health</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Running<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>Completed<span class="w">   </span><span class="c1"># problem pods</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;ns&gt;<span class="w">                 </span><span class="c1"># pod events</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;ns&gt;<span class="w"> </span>--previous<span class="w">             </span><span class="c1"># previous container logs</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>&lt;ns&gt;<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Good</th>
+<th>Bad</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>error: the server doesn't have a resource type "pods"</code></td>
-<td>Verify the cluster context with <code>kubectl config current-context</code> and confirm you are pointed at a Kubernetes cluster, not a management endpoint.</td>
+<td>Every used network card is <strong>Up</strong></td>
+<td>A used card is <strong>Down</strong></td>
+</tr>
+<tr>
+<td><code>0</code> dead paths</td>
+<td>Any other number: <a href="datastore-inaccessible/">Datastore Issues</a></td>
+</tr>
+<tr>
+<td>No new hardware errors</td>
+<td>New errors for memory, power or disks: call the hardware vendor</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="vxrail-troubleshooting">VxRail Troubleshooting<a class="headerlink" href="#vxrail-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Collect support bundle</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/usr/lib/vmware-marvin/marvind.py<span class="w"> </span>collect_support_bundle
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># VxRail Manager service status</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>systemctl<span class="w"> </span>status<span class="w"> </span>vmware-marvin
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check VxRail log</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/vmware-vxrail-manager.log
-</code></pre></div>
+<h2 id="when-to-call-support">When to call support<a class="headerlink" href="#when-to-call-support" title="Permanent link">&para;</a></h2>
+<ul>
+<li>vSAN shows <strong>inaccessible</strong> objects</li>
+<li>The same host has crashed twice</li>
+<li>vCenter's database doesn't start</li>
+<li>You would have to delete or repair files by hand</li>
+</ul>
+<p>Prepare the case: <a href="../../reference/quick-reference/escalation-checklist/">Escalation Checklist</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../runbooks/incident-response/">Incident Response Runbook</a></li>
+<li><a href="../../topics/scenarios/">Scenarios</a></li>
+<li><a href="../../reference/quick-reference/emergency-checks/">Emergency checks</a></li>
+</ul>
 
 
 
@@ -7906,7 +7868,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 21:59:05 UTC"><span class="timeago" datetime="2026-12-28T21:59:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 21:59:05 UTC">2026-12-28</span>
   </span>
 
     

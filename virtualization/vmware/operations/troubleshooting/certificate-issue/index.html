@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Diagnosing and resolving certificate errors across the VMware platform — VCSA certificate expiry, ESXi thumbprint mismatches, NSX certificate chains, and...">
+        <meta name="description" content="A certificate has expired, nobody can log in, or a product no longer trusts vCenter after a renewal.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/certificate-issue/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnosing and resolving certificate errors across the VMware platform — VCSA certificate expiry, ESXi thumbprint mismatches, NSX certificate chains, and...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/certificate-issue/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A certificate has expired, nobody can log in, or a product no longer trusts vCenter after a renewal.", "dateModified": "2026-12-28", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificate Issues - Chris KB" />
-<meta property="og:description" content="Diagnosing and resolving certificate errors across the VMware platform — VCSA certificate expiry, ESXi thumbprint mismatches, NSX certificate chains, and..." />
+<meta property="og:description" content="A certificate has expired, nobody can log in, or a product no longer trusts vCenter after a renewal." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/certificate-issue.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/certificate-issue/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificate Issues - Chris KB" />
-<meta property="twitter:description" content="Diagnosing and resolving certificate errors across the VMware platform — VCSA certificate expiry, ESXi thumbprint mismatches, NSX certificate chains, and..." />
+<meta property="twitter:description" content="A certificate has expired, nobody can log in, or a product no longer trusts vCenter after a renewal." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/certificate-issue.png" />
 </head>
   
@@ -1455,10 +1455,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-diagnosis" class="md-nav__link">
+  <a href="#which-certificate-is-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick Diagnosis
+        Which certificate is it?
       
     </span>
   </a>
@@ -1466,10 +1466,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#browser-certificate-warning-on-vcenter-login" class="md-nav__link">
+  <a href="#nobody-can-log-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Browser Certificate Warning on vCenter Login
+        Nobody can log in
       
     </span>
   </a>
@@ -1477,10 +1477,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#login-failure-after-certificate-renewal" class="md-nav__link">
+  <a href="#a-product-cant-connect-after-a-renewal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Login Failure After Certificate Renewal
+        A product can't connect after a renewal
       
     </span>
   </a>
@@ -1488,43 +1488,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#product-integration-broken-after-certificate-change" class="md-nav__link">
+  <a href="#esxi-host-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Product Integration Broken After Certificate Change
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nsx-certificate-thumbprint-mismatch" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NSX Certificate Thumbprint Mismatch
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#esxi-host-certificate-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESXi Host Certificate Issues
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificate-expiry-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Expiry Monitoring
+        ESXi host certificate
       
     </span>
   </a>
@@ -7874,203 +7841,115 @@
 
 <h1 id="certificate-issues">Certificate Issues<a class="headerlink" href="#certificate-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Diagnosing and resolving certificate errors across the VMware platform — VCSA certificate expiry, ESXi thumbprint mismatches, NSX certificate chains, and Aria certificate rotation.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A certificate has expired, or a product no longer trusts vCenter. Find which one, and repair it.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<hr />
-<p><img alt="Certificate Issues diagram: Quick Diagnosis, Browser Certificate Warning on vCenter Login, Login Failure After Certificate Renewal" src="kroki-generated-c456c24f-bfc0-3af0-b4af-87ddf4fcdb4b.svg" /></p>
+<p><img alt="Certificate Issues diagram: Certificate error, Is the clock right?, Repair the time, Expired?, Renew it, Renewed a short time ago?" src="kroki-generated-9409eda0-6857-3479-8713-65a5799bbc6a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> <code>root</code> on the vCenter appliance</li>
+<li><strong>Way back:</strong> a new vCenter backup, or a <strong>powered-off</strong> snapshot. With Enhanced Linked Mode, do this for <strong>all</strong> linked vCenters at the same time</li>
+<li><strong>Check the time.</strong> With a wrong clock, a good certificate looks expired: <a href="../../../topics/scenarios/ntp-drift-sso-certificate/">Time problems</a></li>
 </ul>
-<hr />
-<h2 id="quick-diagnosis">Quick Diagnosis<a class="headerlink" href="#quick-diagnosis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check vCenter certificate expiry (run from VCSA shell)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">for</span><span class="w"> </span>store<span class="w"> </span><span class="k">in</span><span class="w"> </span>MACHINE_SSL_CERT<span class="w"> </span>VMCA_ROOT<span class="w"> </span>data-encipherment<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="nv">$store</span><span class="s2"> ==="</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span><span class="nv">$store</span><span class="w"> </span>--text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Not After"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">done</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check current Machine SSL cert expiry via OpenSSL</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates
+<h2 id="which-certificate-is-it">Which certificate is it?<a class="headerlink" href="#which-certificate-is-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>This shows only the web certificate. To see them all, also the STS certificate, use Broadcom's <strong>vCert</strong> tool (<a href="https://knowledge.broadcom.com/external/article/385107">KB 385107</a>): <a href="../../runbooks/certificate-rotation/#step-1-check-the-dates">step 1 of the runbook</a>.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You see</th>
+<th>Likely cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection refused</code></td>
-<td>Verify vCenter is running and accessible on port 443 by testing with <code>curl --cacert "$CA" https://&lt;vcenter-fqdn&gt;</code> first.</td>
+<td>Browser warning, date is good</td>
+<td>The browser doesn't know the CA. Install the CA root on the computers</td>
+</tr>
+<tr>
+<td>Browser warning, date is over</td>
+<td><a href="../../runbooks/certificate-rotation/#step-2-renew">Renew the vCenter certificate</a></td>
+</tr>
+<tr>
+<td><em>Signing certificate is not valid</em>, or <em>no healthy upstream</em></td>
+<td><a href="#nobody-can-log-in">STS certificate</a></td>
+</tr>
+<tr>
+<td>Only one product can't connect</td>
+<td><a href="#a-product-cant-connect-after-a-renewal">Trust after a renewal</a></td>
+</tr>
+<tr>
+<td>Only one host</td>
+<td><a href="#esxi-host-certificate">ESXi host</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="browser-certificate-warning-on-vcenter-login">Browser Certificate Warning on vCenter Login<a class="headerlink" href="#browser-certificate-warning-on-vcenter-login" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Browser shows <code>NET::ERR_CERT_AUTHORITY_INVALID</code> or an untrusted certificate warning when opening the vCenter FQDN.</p>
-<p><strong>Likely cause:</strong> Machine SSL certificate is self-signed, expired, or the CA is not trusted by the browser.</p>
-<p><strong>Step 1 — Check expiry:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-<p><strong>Step 2 — Renew via VAMI if expired:</strong></p>
+<h2 id="nobody-can-log-in">Nobody can log in<a class="headerlink" href="#nobody-can-log-in" title="Permanent link">&para;</a></h2>
+<p>The usual cause is an expired STS certificate (<a href="https://knowledge.broadcom.com/external/article/316619">KB 316619</a>).</p>
 <ol>
-<li>Browse to <code>https://&lt;vcenter-fqdn&gt;:5480</code></li>
-<li>Go to <strong>Certificate Management</strong></li>
-<li>Under Machine SSL Certificate, click <strong>Renew</strong> (VMCA-signed certs) or <strong>Import and Replace</strong> (custom CA)</li>
+<li>Take the powered-off snapshot or make sure that you have the backup.</li>
+<li>Download <strong>vCert</strong> (<a href="https://knowledge.broadcom.com/external/article/385107">KB 385107</a>), and copy it to vCenter.</li>
+<li>Run it as <code>root</code>, and check the status of all certificates.</li>
+<li>Replace <strong>only</strong> what has expired.</li>
+<li>Restart the services when vCert asks, then test the login.</li>
 </ol>
-<p><strong>Step 3 — If using custom CA</strong>, push the trusted root to client browsers via GPO or add to the OS trust store.</p>
-<hr />
-<h2 id="login-failure-after-certificate-renewal">Login Failure After Certificate Renewal<a class="headerlink" href="#login-failure-after-certificate-renewal" title="Permanent link">&para;</a></h2>
-<p>Renewing the Machine SSL cert can break SSO if the STS (Security Token Service) certificate is also expired or not updated.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check STS signing certificate expiry</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>TRUSTED_ROOTS<span class="w"> </span>--text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Not After"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Restart all vCenter services after cert changes</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>service-control<span class="w"> </span>--start<span class="w"> </span>--all
-</code></pre></div>
-<p><strong>If the STS signing certificate has expired:</strong></p>
-<ol>
-<li>Take a powered-off snapshot of vCenter, or make sure you have a good backup. If you use Enhanced Linked Mode, do this for <strong>every</strong> linked vCenter at the same time.</li>
-<li>Download <strong>vCert</strong> from <a href="https://knowledge.broadcom.com/external/article/385107">Broadcom KB 385107</a> and copy it to vCenter.</li>
-<li>Sign in to vCenter over SSH as root and run it.</li>
-<li>Use its menu to check the certificates, then replace the STS signing certificate.</li>
-<li>Restart the services when vCert asks, then test a sign-in.</li>
-</ol>
-<p>See <a href="../../../internals/certificate-chain/">Certificate Chain</a> for how the certificates fit together.</p>
-<hr />
-<h2 id="product-integration-broken-after-certificate-change">Product Integration Broken After Certificate Change<a class="headerlink" href="#product-integration-broken-after-certificate-change" title="Permanent link">&para;</a></h2>
-<p><strong>Affected integrations:</strong> Aria Operations, Aria Ops for Logs, Veeam, SRM, NSX, Horizon.</p>
-<p>When the Machine SSL cert is replaced, products registered against the old thumbprint will fail.</p>
-<p><strong>Step 1 — Get current cert thumbprint:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-fingerprint<span class="w"> </span>-sha256<span class="w"> </span>-noout
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>unable to load certificate</code></td>
-<td>The server is not responding with a valid SSL certificate; check that vCenter is running and accessible with <code>curl -v --cacert "$CA" https://&lt;vcenter-fqdn&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Step 2 — Re-register or accept the new certificate in each product:</strong></p>
+<p><strong>Don't use</strong> <code>certificate-manager</code> option 8 to repair one certificate. It replaces all of them. Broadcom recommends vCert, because of known problems with the built-in tool in vCenter 8.</p>
+<h2 id="a-product-cant-connect-after-a-renewal">A product can't connect after a renewal<a class="headerlink" href="#a-product-cant-connect-after-a-renewal" title="Permanent link">&para;</a></h2>
+<p>Each product stored the old certificate. Accept the new one there:</p>
 <table>
 <thead>
 <tr>
 <th>Product</th>
-<th>Where to update</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Aria Operations</td>
-<td>Admin → Solutions → Cloud Accounts → Edit vCenter → Accept new certificate</td>
-</tr>
-<tr>
-<td>Veeam B&amp;R</td>
-<td>Managed Servers → vCenter → Rescan → accept new fingerprint</td>
-</tr>
-<tr>
-<td>SRM</td>
-<td>SRM plugin → re-pair sites → accept new certs on both sides</td>
-</tr>
 <tr>
 <td>NSX</td>
-<td>Infrastructure → vCenter Server → Actions → Resync</td>
+<td><strong>System → Fabric → Compute Managers</strong>, select vCenter, <strong>Edit</strong>, <strong>Save</strong> without changes, then accept the new thumbprint (<a href="https://knowledge.broadcom.com/external/article/323341">KB 323341</a>)</td>
+</tr>
+<tr>
+<td>SRM and vSphere Replication</td>
+<td>Page on port 5480 of each appliance, <strong>Reconfigure</strong>. Then reconnect the site pair (<a href="https://knowledge.broadcom.com/external/article/320615">KB 320615</a>)</td>
+</tr>
+<tr>
+<td>Aria Operations for Logs</td>
+<td><strong>Integration → vSphere</strong>, edit the vCenter, <strong>Test connection</strong>, accept, <strong>Save</strong> (<a href="https://knowledge.broadcom.com/external/article/381451">KB 381451</a>)</td>
+</tr>
+<tr>
+<td>Aria Operations</td>
+<td>Validate the connection to vCenter again and accept the certificate (<a href="https://knowledge.broadcom.com/external/article/432916">KB 432916</a>)</td>
+</tr>
+<tr>
+<td>Backup software</td>
+<td>Open the vCenter entry and accept the new certificate</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="nsx-certificate-thumbprint-mismatch">NSX Certificate Thumbprint Mismatch<a class="headerlink" href="#nsx-certificate-thumbprint-mismatch" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check compute manager status via NSX API</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>GET<span class="w"> </span>/api/v1/fabric/compute-managers
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Look for connection_status — should be "UP"</span>
+<p>All of Broadcom's articles: <a href="https://knowledge.broadcom.com/external/article/367539">KB 367539</a>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't delete vCenter from NSX</p>
+<p>Removing and adding the compute manager again isn't needed. <strong>Edit</strong> and <strong>Save</strong> is enough.</p>
+</div>
+<h2 id="esxi-host-certificate">ESXi host certificate<a class="headerlink" href="#esxi-host-certificate" title="Permanent link">&para;</a></h2>
+<p>Check it from any computer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host-fqdn&gt;:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-issuer<span class="w"> </span>-enddate
 </code></pre></div>
-<p>If the thumbprint mismatch persists after resync:
-1. Remove the compute manager from NSX Manager (Infrastructure → vCenter Server → Delete).
-2. Re-add it — NSX will prompt to accept the new certificate.
-3. Allow time for transport node re-sync before making any NSX fabric changes.</p>
-<hr />
-<h2 id="esxi-host-certificate-issues">ESXi Host Certificate Issues<a class="headerlink" href="#esxi-host-certificate-issues" title="Permanent link">&para;</a></h2>
-<p>ESXi host certificates can expire independently. An expired host cert causes vCenter warnings, breaks vSAN encryption, and can disrupt HA heartbeats.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check ESXi host cert expiry from the host CLI</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;esxi-fqdn&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-<p><strong>Renew from vCenter UI:</strong>
-- Select host → Configure → Certificate → Renew</p>
-<p><strong>Bulk renewal via VCSA certificate-manager:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On VCSA — renew all host certificates (re-issues via VMCA)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Choose option 3 — Replace Machine SSL certificate with VMCA Certificate</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Or option 8 — Reset all certificates (use only in break-glass scenarios)</span>
-</code></pre></div>
-<hr />
-<h2 id="certificate-expiry-monitoring">Certificate Expiry Monitoring<a class="headerlink" href="#certificate-expiry-monitoring" title="Permanent link">&para;</a></h2>
-<p>Key lead times:</p>
-<table>
-<thead>
-<tr>
-<th>Timeline</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>60 days out</td>
-<td>Plan renewal, raise change ticket</td>
-</tr>
-<tr>
-<td>30 days out</td>
-<td>Schedule maintenance window</td>
-</tr>
-<tr>
-<td>7 days out</td>
-<td>Treat as P2 — renew immediately</td>
-</tr>
-<tr>
-<td>Expired</td>
-<td>Emergency procedure — services may already be failing</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># PowerCLI — quick check on vCenter Machine SSL expiry</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">$certBytes</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">vcenter-fqdn</span><span class="p">&gt;).</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">Certificate</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="no">[System.Security.Cryptography.X509Certificates.X509Certificate2]</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="no">[byte[]]</span><span class="nv">$certBytes</span><span class="p">)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">$cert</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Subject</span><span class="p">,</span> <span class="n">NotBefore</span><span class="p">,</span> <span class="n">NotAfter</span>
-</code></pre></div>
-<hr />
+<p>Renew it in vCenter, one host at a time, connected and <strong>not</strong> in maintenance mode: <strong>Configure → System → Certificate → Manage with VMCA → Renew</strong>. If your own CA signed it, import a new one instead.</p>
+<p><code>certificate-manager</code> on vCenter does <strong>not</strong> renew host certificates.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCert shows no expired certificate</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Local and domain users can log in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are <strong>Connected</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup, NSX, SRM and Aria work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The next date is in the calendar: <a href="../../runbooks/certificate-renewal-planning/">planning</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../datastore-inaccessible/">Datastore Issues</a></li>
-<li><a href="../host-disconnected/">Host Disconnected / Not Responding</a></li>
-<li><a href="../known-issues/">Known Issues and Fix Patterns</a></li>
+<li><a href="../../runbooks/certificate-rotation/">Certificate Rotation Runbook</a></li>
+<li><a href="../../../topics/scenarios/certificate-expiry-rotation/">Scenario: certificate expiry</a></li>
 <li><a href="../">Virtualization Troubleshooting</a></li>
 </ul>
 
@@ -8095,7 +7974,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 21:59:05 UTC"><span class="timeago" datetime="2026-12-28T21:59:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 21:59:05 UTC">2026-12-28</span>
   </span>
 
     

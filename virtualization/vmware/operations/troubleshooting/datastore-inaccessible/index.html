@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Diagnosing inaccessible datastores across VMFS, NFS, and vSAN — APD/PDL states, HBA path failures, NFS mount errors, and vSAN component health.">
+        <meta name="description" content="A datastore is gone, full or slow, or a VM file is locked: how to find the cause and what not to do.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Datastore Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/datastore-inaccessible/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnosing inaccessible datastores across VMFS, NFS, and vSAN — APD/PDL states, HBA path failures, NFS mount errors, and vSAN component health.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Datastore Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/datastore-inaccessible/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A datastore is gone, full or slow, or a VM file is locked: how to find the cause and what not to do.", "dateModified": "2026-12-28", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Datastore Issues - Chris KB" />
-<meta property="og:description" content="Diagnosing inaccessible datastores across VMFS, NFS, and vSAN — APD/PDL states, HBA path failures, NFS mount errors, and vSAN component health." />
+<meta property="og:description" content="A datastore is gone, full or slow, or a VM file is locked: how to find the cause and what not to do." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/datastore-inaccessible.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/datastore-inaccessible/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Datastore Issues - Chris KB" />
-<meta property="twitter:description" content="Diagnosing inaccessible datastores across VMFS, NFS, and vSAN — APD/PDL states, HBA path failures, NFS mount errors, and vSAN component health." />
+<meta property="twitter:description" content="A datastore is gone, full or slow, or a VM file is locked: how to find the cause and what not to do." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/datastore-inaccessible.png" />
 </head>
   
@@ -1483,10 +1483,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#datastore-inaccessible-apd-vs-pdl" class="md-nav__link">
+  <a href="#the-datastore-is-gone" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Datastore Inaccessible — APD vs PDL
+        The datastore is gone
       
     </span>
   </a>
@@ -1494,10 +1494,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#datastore-full" class="md-nav__link">
+  <a href="#the-datastore-is-full" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Datastore Full
+        The datastore is full
       
     </span>
   </a>
@@ -1505,10 +1505,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#high-datastore-latency" class="md-nav__link">
+  <a href="#the-datastore-is-slow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High Datastore Latency
+        The datastore is slow
       
     </span>
   </a>
@@ -1516,10 +1516,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vmfs-lock-failed-to-lock-the-file" class="md-nav__link">
+  <a href="#a-file-is-locked" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VMFS Lock — Failed to Lock the File
+        A file is locked
       
     </span>
   </a>
@@ -1527,10 +1527,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-object-non-compliant-or-degraded" class="md-nav__link">
+  <a href="#vsan" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSAN Object Non-Compliant or Degraded
+        vSAN
       
     </span>
   </a>
@@ -7852,200 +7852,119 @@
 
 <h1 id="datastore-issues">Datastore Issues<a class="headerlink" href="#datastore-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Diagnosing inaccessible datastores across VMFS, NFS, and vSAN — APD/PDL states, HBA path failures, NFS mount errors, and vSAN component health.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A datastore is gone, full or slow, or a file is locked. Find the cause without making it worse.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<hr />
-<p><img alt="Datastore Issues diagram: Datastore Inaccessible — APD vs PDL, Datastore Full, High Datastore Latency, VMFS Lock — Failed to Lock the File" src="kroki-generated-d80660f3-dbad-3306-bdb1-11b12f41e53a.svg" /></p>
+<p><img alt="Datastore Issues diagram: What&#x27;s wrong?, Gone, Full, Slow, File is locked, Call the storage team. APD or PDL?, Make space safely, Array or host? DAVG and KAVG" src="kroki-generated-fd683101-6f82-333c-9864-cb7bd7d6933c.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> vCenter, SSH to one affected host, and someone from the storage team</li>
+<li><strong>How big is it?</strong> One host or all hosts, one datastore or all</li>
+<li><strong>Never format</strong> a disk that vSphere offers as new. It may be your missing datastore</li>
 </ul>
-<hr />
-<h2 id="datastore-inaccessible-apd-vs-pdl">Datastore Inaccessible — APD vs PDL<a class="headerlink" href="#datastore-inaccessible-apd-vs-pdl" title="Permanent link">&para;</a></h2>
-<p>An inaccessible datastore is either <strong>APD (All Paths Down)</strong> — temporary, paths may recover — or <strong>PDL (Permanent Device Loss)</strong> — the storage array has returned SCSI sense codes indicating the LUN is gone.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From ESXi host — check path state for a specific device</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>&lt;naa.xxxx&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check for APD/PDL events in vmkernel log</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"APD\|PDL\|permanently"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check datastore status from vCenter (PowerCLI)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>Get-Datastore<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.State<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"Available"</span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>State
+<h2 id="the-datastore-is-gone">The datastore is gone<a class="headerlink" href="#the-datastore-is-gone" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>&lt;device-id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>status
 </code></pre></div>
-<p><strong>APD resolution:</strong></p>
-<ol>
-<li>Identify which hosts report the datastore as inaccessible — if only some hosts, isolate to a specific fabric path or HBA.</li>
-<li>Check SAN switch for zoning errors and ISL state.</li>
-<li>Check storage array for controller failover, LUN masking, or port errors.</li>
-<li>Rescan storage adapters from all affected hosts:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Rescan from ESXi CLI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>-A<span class="w"> </span>all
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Or from vCenter — right-click cluster → Storage → Rescan Storage</span>
-</code></pre></div>
-<ol>
-<li>If paths recover, verify VMs resume I/O and check for filesystem consistency warnings.</li>
-</ol>
-<p><strong>PDL action:</strong></p>
-<ul>
-<li>Do NOT rescan repeatedly into a PDL — it can cause VM kernel panics.</li>
-<li>Confirm with the storage team whether the LUN was decommissioned or is experiencing a controller failure.</li>
-<li>If unintentional, escalate to the storage team for LUN restoration before taking any ESXi action.</li>
-</ul>
-<hr />
-<h2 id="datastore-full">Datastore Full<a class="headerlink" href="#datastore-full" title="Permanent link">&para;</a></h2>
-<p><strong>Step 1 — Identify top consumers from vCenter:</strong></p>
-<p>Right-click datastore → Browse → sort by file size. Or use PowerCLI:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Find all snapshots across all VMs consuming space on a datastore</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">Files</span><span class="p">.</span><span class="n">SnapshotDirectory</span> <span class="o">-like</span> <span class="s2">"*DatastoreName*"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="nb">Select </span><span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
-</code></pre></div>
-<p><strong>Common culprits:</strong></p>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Where to Check</th>
-<th>Action</th>
+<th>Status</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Snapshots</td>
-<td>vCenter → VM → Snapshots</td>
-<td>Consolidate or delete stale snapshots</td>
+<td><code>dead</code> or <code>dead timeout</code></td>
+<td><strong>APD:</strong> all paths are down. It may come back</td>
 </tr>
 <tr>
-<td>ISO files</td>
-<td>Datastore browser → ISO folder</td>
-<td>Move ISOs to a dedicated ISO datastore</td>
-</tr>
-<tr>
-<td>Orphaned VMDKs</td>
-<td>Datastore browser — files with no associated VM</td>
-<td>Verify orphaned, then delete</td>
-</tr>
-<tr>
-<td>Old templates</td>
-<td>vCenter inventory</td>
-<td>Remove stale or duplicate templates</td>
-</tr>
-<tr>
-<td>Swap files (.vswp)</td>
-<td>One per powered-on VM</td>
-<td>Reduce memory overcommit or set swap to dedicated datastore</td>
+<td><code>not connected</code></td>
+<td><strong>PDL:</strong> the array says that the device is gone</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Step 2 — Snapshot cleanup:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Find all snapshots older than 3 days</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Created</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">3</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="nb">Select </span><span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Command removed. Read the warning below.</span>
+<p>The repair is almost always on the storage side. All steps: <a href="../../../topics/scenarios/storage-apd-datastore-inaccessible/">Datastore inaccessible</a>. Only some paths are missing? <a href="../../runbooks/storage-path-validation/">Storage Path Validation</a>.</p>
+<h2 id="the-datastore-is-full">The datastore is full<a class="headerlink" href="#the-datastore-is-full" title="Permanent link">&para;</a></h2>
+<p>VMs can stop when they need space and there's none. Find what grows, and make space in a safe order: <a href="../../../topics/scenarios/datastore-full-capacity-alarm/">Datastore full</a>.</p>
+<p>List the snapshots:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Datastore</span> <span class="s1">'&lt;datastore&gt;'</span> <span class="p">|</span> <span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Snapshot</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Created</span><span class="p">,</span> <span class="n">SizeGB</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
 </code></pre></div>
 <div class="admonition danger">
-<p class="admonition-title">Snapshot delete command removed</p>
-<p>Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use <a href="../../../products/powercli/operations/procedures/#remove-one-snapshot">the safe steps for one snapshot</a>. This is a general safety rule, not a vendor procedure.</p>
+<p class="admonition-title">Deleting a snapshot needs free space too</p>
+<p>On a full datastore, it can make things worse. Never delete snapshots in bulk or only because of their age: <a href="../../runbooks/snapshot-cleanup/">Snapshot Cleanup</a>.</p>
 </div>
-<p><strong>Step 3 — Check for delta VMDKs not visible in Snapshot Manager:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># From ESXi — look for delta VMDKs that should have been committed</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>find<span class="w"> </span>/vmfs/volumes/&lt;datastore-uuid&gt;/&lt;vmname&gt;/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-delta.vmdk"</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-000*.vmdk"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># If delta files exist but no snapshot shows in vCenter, run VM → Consolidate</span>
-</code></pre></div>
-<hr />
-<h2 id="high-datastore-latency">High Datastore Latency<a class="headerlink" href="#high-datastore-latency" title="Permanent link">&para;</a></h2>
-<p>Latency over 20ms for VMFS/SAN or 30ms for NFS is a concern. Over 50ms will impact most workloads.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check per-device latency from ESXi using esxtop</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxtop
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Press 'u' for storage device view — look at GAVG (guest average latency in ms)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># KAVG = kernel latency, DAVG = device latency; GAVG = KAVG + DAVG</span>
-</code></pre></div>
-<p><strong>Triage path:</strong></p>
-<ol>
-<li>Correlate the latency spike time — was a snapshot being committed, a backup running, or a replication cycle active?</li>
-<li>Check array-side performance counters (PowerMax Unisphere Performance, Pure1 Analytics, ONTAP Performance Manager).</li>
-<li>Check queue depth — if <code>QAVG</code> in esxtop is consistently high, the array is saturated:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check queue depth for a device</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>&lt;naa.xxxx&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>queue
-</code></pre></div>
-<ol>
-<li>Check for path imbalance — one path handling all I/O while others are idle.</li>
-</ol>
-<hr />
-<h2 id="vmfs-lock-failed-to-lock-the-file">VMFS Lock — Failed to Lock the File<a class="headerlink" href="#vmfs-lock-failed-to-lock-the-file" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> VM fails to power on with "Failed to lock the file" or "Unable to access a file since it is locked."</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Identify which host holds the lock</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>vmkfstools<span class="w"> </span>-D<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/&lt;vm&gt;/&lt;vmdk&gt;.vmdk
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Output shows the MAC address of the locking host</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Match MAC address to a hostname</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;mac-address&gt;
-</code></pre></div>
-<p>Once you identify the locking host:
-- If that host is not running the VM, restart its management agents (<code>/etc/init.d/hostd restart</code>)
-- If the locking host crashed, the lock is stale — power off the VM completely in vCenter, then power it back on</p>
-<hr />
-<h2 id="vsan-object-non-compliant-or-degraded">vSAN Object Non-Compliant or Degraded<a class="headerlink" href="#vsan-object-non-compliant-or-degraded" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check vSAN health from ESXi</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Check object compliance</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"non-compliant\|absent\|degraded"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Check active resync</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-</code></pre></div>
+<p>A disk file without a VM isn't always rubbish. It can belong to a backup, a replica or a container. Ask first.</p>
+<h2 id="the-datastore-is-slow">The datastore is slow<a class="headerlink" href="#the-datastore-is-slow" title="Permanent link">&para;</a></h2>
+<p>Run <code>esxtop</code> on the host, and press <code>u</code> for the devices:</p>
 <table>
 <thead>
 <tr>
-<th>State</th>
+<th>Column</th>
 <th>Meaning</th>
-<th>Action</th>
+<th>Look at it when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Non-compliant</td>
-<td>Does not meet storage policy</td>
-<td>Check if a host or disk is offline; restore host to restore compliance</td>
+<td><code>DAVG/cmd</code></td>
+<td>Time in the storage network and the array</td>
+<td>Above <strong>10 ms</strong> for a longer time</td>
 </tr>
 <tr>
-<td>Degraded</td>
-<td>A component is missing — fault tolerance is used up</td>
-<td>Restore the failed host/disk before another failure occurs</td>
+<td><code>KAVG/cmd</code></td>
+<td>Time inside ESXi</td>
+<td>Not close to <strong>0</strong></td>
 </tr>
 <tr>
-<td>Absent</td>
-<td>Component on a temporarily disconnected host</td>
-<td>Resync starts automatically after the host reconnects</td>
-</tr>
-<tr>
-<td>Inaccessible</td>
-<td>Quorum lost — cannot read the object</td>
-<td>Restore majority of cluster hosts; contact VMware GSS if unrecoverable</td>
+<td><code>GAVG/cmd</code></td>
+<td>What the VM feels: DAVG + KAVG</td>
+<td>Above <strong>10 ms</strong> for a longer time</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>The 10 ms is Broadcom's general value (<a href="https://knowledge.broadcom.com/external/article/344099">KB 344099</a>). Compare it with your own normal numbers.</p>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>DAVG is high:</strong> ask the storage team to compare it with the array (<a href="https://knowledge.broadcom.com/external/article/393266">KB 393266</a>)</li>
+<li><strong>KAVG is high:</strong> commands wait inside ESXi. Check the queue depth and the load on this host</li>
+<li><strong>Only at certain times:</strong> look for backups, snapshot removal or replication</li>
+</ul>
+<p>More: <a href="../../../reference/quick-reference/decision-tree-storage-latency/">Decision tree: storage latency</a>.</p>
+<h2 id="a-file-is-locked">A file is locked<a class="headerlink" href="#a-file-is-locked" title="Permanent link">&para;</a></h2>
+<p><em>Failed to lock the file</em>, or <em>file is locked</em>. Another host or a backup still uses the file.</p>
+<ol>
+<li>From ESXi 8.0 Update 2, the failed task shows who holds the lock: <strong>VM → Monitor → Tasks</strong>.</li>
+<li>
+<p>Or ask on a host (<a href="https://knowledge.broadcom.com/external/article/314365">KB 314365</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vmfsfilelockinfo<span class="w"> </span>-p<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/&lt;vm&gt;/&lt;vm&gt;-flat.vmdk
+</code></pre></div>
+<p>If the VM has a snapshot, test the newest snapshot disk instead.</p>
+</li>
+<li>
+<p>Go to that host, and see if the VM runs there:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>vm<span class="w"> </span>process<span class="w"> </span>list
+</code></pre></div>
+</li>
+<li>
+<p><strong>It runs there?</strong> Then the VM isn't broken. Find out why vCenter shows it somewhere else.</p>
+</li>
+<li><strong>A backup server holds the disk?</strong> Ask the backup team to end the job and detach the disk.</li>
+<li><strong>Nothing uses it?</strong> Collect logs and open a support case.</li>
+</ol>
+<p><strong>Don't delete lock files</strong>, and don't copy the disk to get around the lock.</p>
+<h2 id="vsan">vSAN<a class="headerlink" href="#vsan" title="Permanent link">&para;</a></h2>
+<p>vSAN has its own states and rules: <a href="../../runbooks/vsan-degraded-objects/">vSAN Degraded Objects</a> and <a href="../../runbooks/vsan-capacity-check/">vSAN Capacity Review</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every host sees the datastore, with all paths</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> There's enough free space</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The latency is back to normal</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VMs work, tested from the inside</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backups run again</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../certificate-issue/">Certificate Issues</a></li>
-<li><a href="../host-disconnected/">Host Disconnected / Not Responding</a></li>
-<li><a href="../known-issues/">Known Issues and Fix Patterns</a></li>
+<li><a href="../../../topics/storage-latency-troubleshooting/">Storage latency</a></li>
+<li><a href="../../../topics/scenarios/vm-snapshot-consolidation-required/">Snapshot consolidation</a></li>
 <li><a href="../">Virtualization Troubleshooting</a></li>
 </ul>
 
@@ -8070,7 +7989,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 21:59:05 UTC"><span class="timeago" datetime="2026-12-28T21:59:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 21:59:05 UTC">2026-12-28</span>
   </span>
 
     

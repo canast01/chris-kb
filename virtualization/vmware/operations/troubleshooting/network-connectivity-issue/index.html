@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Troubleshooting VM network connectivity failures — vSwitch/vDS configuration, portgroup VLAN mismatches, VMkernel routing, NSX segment issues, and...">
+        <meta name="description" content="A VM or host has no network, packets get lost, or vMotion fails: test from the VM outwards.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Connectivity Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/network-connectivity-issue/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Troubleshooting VM network connectivity failures — vSwitch/vDS configuration, portgroup VLAN mismatches, VMkernel routing, NSX segment issues, and...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Connectivity Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/network-connectivity-issue/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A VM or host has no network, packets get lost, or vMotion fails: test from the VM outwards.", "dateModified": "2026-12-28", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Network Connectivity Issues - Chris KB" />
-<meta property="og:description" content="Troubleshooting VM network connectivity failures — vSwitch/vDS configuration, portgroup VLAN mismatches, VMkernel routing, NSX segment issues, and..." />
+<meta property="og:description" content="A VM or host has no network, packets get lost, or vMotion fails: test from the VM outwards." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/network-connectivity-issue.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/troubleshooting/network-connectivity-issue/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Network Connectivity Issues - Chris KB" />
-<meta property="twitter:description" content="Troubleshooting VM network connectivity failures — vSwitch/vDS configuration, portgroup VLAN mismatches, VMkernel routing, NSX segment issues, and..." />
+<meta property="twitter:description" content="A VM or host has no network, packets get lost, or vMotion fails: test from the VM outwards." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/troubleshooting/network-connectivity-issue.png" />
 </head>
   
@@ -1595,10 +1595,21 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-vm-has-no-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A VM has no network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vmotion-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vMotion Fails
+        vMotion fails
       
     </span>
   </a>
@@ -1606,10 +1617,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-network-outage" class="md-nav__link">
+  <a href="#a-host-lost-its-management-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM Network Outage
+        A host lost its management network
       
     </span>
   </a>
@@ -1617,10 +1628,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#host-management-network-issue" class="md-nav__link">
+  <a href="#packets-get-lost" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Host Management Network Issue
+        Packets get lost
       
     </span>
   </a>
@@ -1628,21 +1639,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-issues" class="md-nav__link">
+  <a href="#nsx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX Issues
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#packet-loss-on-a-vm-or-host" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Packet Loss on a VM or Host
+        NSX
       
     </span>
   </a>
@@ -7852,183 +7852,106 @@
 
 <h1 id="network-connectivity-issues">Network Connectivity Issues<a class="headerlink" href="#network-connectivity-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Troubleshooting VM network connectivity failures — vSwitch/vDS configuration, portgroup VLAN mismatches, VMkernel routing, NSX segment issues, and physical uplink failures.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>A VM or host has no network, packets get lost, or vMotion fails. Test step by step.</p>
+<p><em>Applies to: vSphere 8.0, checked against the 8.0 manuals</em></p>
 </div>
-<hr />
-<p><img alt="Network Connectivity Issues diagram: vMotion Fails, VM Network Outage, Host Management Network Issue, NSX Issues, Packet Loss on a VM or Host, Verify" src="kroki-generated-de9db07b-c9f0-387f-abef-f9290e045a49.svg" /></p>
+<p><img alt="Network Connectivity Issues diagram: Who has no network?, One VM, All VMs on one host, All VMs in one VLAN, Network card, guest or firewall rule" src="kroki-generated-e1b61e2d-9c40-38a6-8e13-8e1c53cdb437.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Ask what changed:</strong> switch, VLAN, firewall, host or VM</li>
+<li><strong>Find a VM that works</strong> in the same VLAN, to compare</li>
+<li><strong>Access:</strong> vCenter, SSH to the host, someone from the network team, and the remote console if you touch the management network</li>
 </ul>
-<hr />
-<h2 id="vmotion-fails">vMotion Fails<a class="headerlink" href="#vmotion-fails" title="Permanent link">&para;</a></h2>
-<p><strong>Step 1 — Check the VMkernel adapter tagged for vMotion:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From ESXi — verify VMkernel adapters and their tags</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>vmk1<span class="w">  </span><span class="c1"># vmk1 is typically the vMotion vmk</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check vMotion is enabled on the vmk</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>vmk1
-</code></pre></div>
-<p><strong>Step 2 — Verify MTU consistency</strong> — vMotion requires jumbo frames (MTU 9000) if configured; a mismatch between the VMkernel adapter, vSwitch, and physical switch will cause failures:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check VMkernel MTU</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|MTU"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Test vMotion network reachability with correct MTU</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;destination-esxi-vmotion-ip&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># -d = don't fragment, -s 8972 = payload size (8972 + 28 byte header = 9000 MTU)</span>
-</code></pre></div>
-<p><strong>Step 3 — Check error details in vCenter Tasks:</strong></p>
-<ul>
-<li>"The migration was not attempted because no valid network is available" → No vMotion vmk on the destination</li>
-<li>"The host is not licensed for vMotion" → Check host licensing</li>
-<li>"EVC mismatch" → CPU feature compatibility; EVC cluster mode may need updating</li>
-<li>"The VM is using a device or file that is not accessible on the target host" → Local VMDK, local ISO, or CD-ROM still attached</li>
-</ul>
-<hr />
-<h2 id="vm-network-outage">VM Network Outage<a class="headerlink" href="#vm-network-outage" title="Permanent link">&para;</a></h2>
-<p><strong>Step 1 — Confirm the VM can ping its gateway</strong> from inside the guest. If not, check the virtual NIC is still connected:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># PowerCLI — check VM network adapter connection state</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VM</span> <span class="s2">"VMName"</span> <span class="p">|</span> <span class="nb">Get-NetworkAdapter</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">NetworkName</span><span class="p">,</span> <span class="n">ConnectionState</span>
-</code></pre></div>
-<p><strong>Step 2 — Check the port group:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># From ESXi — list port groups and VLAN IDs</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>portgroup<span class="w"> </span>list
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>dvs<span class="w"> </span>vmware<span class="w"> </span>portgroup<span class="w"> </span>list<span class="w">  </span><span class="c1"># For distributed vSwitch</span>
-</code></pre></div>
-<p>Confirm the port group VLAN ID matches the upstream switch configuration. A recent switch-side VLAN change will strand all VMs on that port group.</p>
-<p><strong>Step 3 — Check physical uplinks:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check vmnic link state</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Name|Link"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check which vmnics back the vSwitch</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>list
-</code></pre></div>
-<p><strong>Step 4 — Check NIC teaming policy</strong> — if an uplink failed and the teaming policy does not failover correctly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>policy<span class="w"> </span>failover<span class="w"> </span>get<span class="w"> </span>-v<span class="w"> </span>vSwitch0
-</code></pre></div>
-<hr />
-<h2 id="host-management-network-issue">Host Management Network Issue<a class="headerlink" href="#host-management-network-issue" title="Permanent link">&para;</a></h2>
-<p>If the host management network goes down, vCenter loses the host and SSH stops working.</p>
-<p><strong>Recovery path using DCUI (Direct Console User Interface):</strong></p>
+<h2 id="a-vm-has-no-network">A VM has no network<a class="headerlink" href="#a-vm-has-no-network" title="Permanent link">&para;</a></h2>
+<p>Follow the order. The first test that fails shows where to look (<a href="https://knowledge.broadcom.com/external/article/324542">KB 324542</a>):</p>
 <ol>
-<li>Connect to iDRAC/iLO virtual console → open host console.</li>
-<li>Press F2 to enter DCUI.</li>
-<li>Go to <strong>Configure Management Network</strong> → verify IP, subnet, gateway, DNS.</li>
-<li>Press <strong>Escape</strong> and select "Test Management Network" — this runs ping and DNS tests from the host.</li>
-<li>If the configuration was changed, confirm the management VLAN setting on the physical switch port.</li>
+<li>
+<p><strong>Is the card connected?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-VM</span> <span class="s1">'&lt;vm&gt;'</span> <span class="p">|</span> <span class="nb">Get-NetworkAdapter</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">NetworkName</span><span class="p">,</span> <span class="n">ConnectionState</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>In the guest:</strong> is the address right? Can it ping its gateway?</p>
+</li>
+<li><strong>Same host, same port group:</strong> can it ping another VM there?</li>
+<li><strong>Another host, same VLAN:</strong> if this fails, the VLAN or an uplink is the problem.</li>
+<li><strong>Another VLAN:</strong> if only this fails, look at routing or the firewall.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Once SSH access is restored — verify management vmk</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>vmk0
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>list
+<p><strong>It broke after a move to another host?</strong> Then the VLAN is probably missing on that host's switch ports.</p>
+<p>Check on the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vm<span class="w"> </span>list
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>portgroup<span class="w"> </span>list
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>dvs<span class="w"> </span>vmware<span class="w"> </span>list
 </code></pre></div>
-<hr />
-<h2 id="nsx-issues">NSX Issues<a class="headerlink" href="#nsx-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VMs on NSX segments cannot communicate</td>
-<td>TEP (Tunnel Endpoint) connectivity; VTEP MTU</td>
-</tr>
-<tr>
-<td>Edge gateway unreachable</td>
-<td>Edge node health; BGP peering state</td>
-</tr>
-<tr>
-<td>Distributed firewall blocking unexpected traffic</td>
-<td>DFW rule order; service tag definitions</td>
-</tr>
-<tr>
-<td>Transport node status red in NSX Manager</td>
-<td>Host preparation state; NSX agent on the ESXi host</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># From ESXi — check NSX VTEP interface</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>vmk
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Check TEP ping between two hosts</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>&lt;remote-tep-ip&gt;
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Check NSX agent status on ESXi host</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>/etc/init.d/nsx-opsagent<span class="w"> </span>status
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>/etc/init.d/nsx-mpa<span class="w"> </span>status
+<p>Two VMs with the same address or the same MAC cause drops that come and go. This happens when a clone runs next to its original.</p>
+<h2 id="vmotion-fails">vMotion fails<a class="headerlink" href="#vmotion-fails" title="Permanent link">&para;</a></h2>
+<p>Read the task error first. It often names the reason: a connected ISO, a local disk, or a different processor.</p>
+<p>If it's the network, test from the source host to the <strong>vMotion address</strong> of the other host (<a href="https://knowledge.broadcom.com/external/article/344313">KB 344313</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>get<span class="w"> </span>-i<span class="w"> </span>&lt;vmk&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;other-host-vmotion-ip&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;other-host-vmotion-ip&gt;<span class="w"> </span><span class="m">8000</span>
 </code></pre></div>
-<p>From NSX Manager UI:
-- System → Fabric → Hosts — check each transport node status
-- System → Fabric → Edges — check edge node status and tunnel state
-- Networking → Tier-0 Gateways → check BGP neighbor state</p>
-<hr />
-<h2 id="packet-loss-on-a-vm-or-host">Packet Loss on a VM or Host<a class="headerlink" href="#packet-loss-on-a-vm-or-host" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># From ESXi — check vmnic error counters</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic0
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Look for: rx_errors, tx_errors, rx_dropped, tx_dropped</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Check for CRC errors on physical switch port (from switch CLI)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Cisco: show interface GigabitEthernetX/X counters errors</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Test with vmkping to rule out congestion vs physical errors</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>-c<span class="w"> </span><span class="m">100</span><span class="w"> </span>&lt;destination-ip&gt;
-</code></pre></div>
-<p>Common causes:</p>
-<table>
-<thead>
-<tr>
-<th>Cause</th>
-<th>Indicator</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Duplex mismatch</td>
-<td>Incrementing rx/tx errors on vmnic</td>
-<td>Force speed/duplex on switch port to match NIC; or set both to auto</td>
-</tr>
-<tr>
-<td>MTU mismatch</td>
-<td>Large packets dropped silently</td>
-<td>Set MTU consistently end-to-end</td>
-</tr>
-<tr>
-<td>Physical cable / transceiver</td>
-<td>CRC errors on switch</td>
-<td>Reseat or replace cable/SFP</td>
-</tr>
-<tr>
-<td>NIC teaming imbalance</td>
-<td>One vmnic handling all traffic</td>
-<td>Review load balancing policy (Route Based on IP hash requires LACP)</td>
-</tr>
-<tr>
-<td>Congestion on shared path</td>
-<td>High latency and drops under load</td>
-<td>Check QoS settings; consider storage traffic isolation to a separate vmnic</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>With MTU 9000, use <code>-s 8972</code></li>
+<li>With the separate vMotion network stack, add <code>-S vmotion</code></li>
+<li>The small ping works and the large one fails? The MTU is wrong somewhere on the way</li>
+<li>Port 8000 must be open (<a href="https://knowledge.broadcom.com/external/article/376473">KB 376473</a>)</li>
+</ul>
+<p>Jumbo frames aren't required for vMotion. The MTU must only be the <strong>same</strong> everywhere.</p>
+<h2 id="a-host-lost-its-management-network">A host lost its management network<a class="headerlink" href="#a-host-lost-its-management-network" title="Permanent link">&para;</a></h2>
+<p>Go to <a href="../host-disconnected/#management-network-is-down">Host Disconnected</a>.</p>
+<h2 id="packets-get-lost">Packets get lost<a class="headerlink" href="#packets-get-lost" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>&lt;vmnic&gt;
+</code></pre></div>
+<p>Run it twice, some minutes apart. <strong>Only counters that grow matter</strong> (<a href="https://knowledge.broadcom.com/external/article/341594">KB 341594</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Counter that grows</th>
+<th>Usual cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Receive CRC errors</code></td>
+<td>Cable, optical module or switch port (<a href="https://knowledge.broadcom.com/external/article/391678">KB 391678</a>)</td>
+</tr>
+<tr>
+<td><code>Receive packets dropped</code></td>
+<td>The host can't take the packets fast enough. Check its CPU load</td>
+</tr>
+<tr>
+<td>Nothing grows, but packets get lost</td>
+<td>Look at the switch, the firewall or the guest</td>
+</tr>
+</tbody>
+</table>
+<p>Speed and duplex: use <em>auto</em> on <strong>both</strong> sides, or the same fixed values on both.</p>
+<div class="admonition warning">
+<p class="admonition-title">Load balancing by IP hash</p>
+<p><em>Route based on IP hash</em> works only if the switch ports form a matching EtherChannel. A standard switch doesn't support LACP (<a href="https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf">vSphere 8.0 manual</a>). If only one side is changed, VMs lose their network.</p>
+</div>
+<h2 id="nsx">NSX<a class="headerlink" href="#nsx" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>System → Fabric → Hosts:</strong> every host must be <strong>Up</strong>.</li>
+<li>Is the VM's segment connected to the right gateway?</li>
+<li>Does the distributed firewall allow the traffic?</li>
+<li>Do the edges and their routing work?</li>
+</ol>
+<p>Steps: <a href="../../../products/nsx/troubleshooting/">NSX troubleshooting</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The VM reaches its gateway, DNS and the application</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It also works on <strong>another</strong> host</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Error counters don't grow any more</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vMotion works in both directions</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../certificate-issue/">Certificate Issues</a></li>
-<li><a href="../datastore-inaccessible/">Datastore Issues</a></li>
-<li><a href="../host-disconnected/">Host Disconnected / Not Responding</a></li>
+<li><a href="../../runbooks/network-validation/">Network Validation Runbook</a></li>
+<li><a href="../../../reference/quick-reference/decision-tree-network/">Decision tree: network</a></li>
 <li><a href="../">Virtualization Troubleshooting</a></li>
 </ul>
 
@@ -8053,7 +7976,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 21:59:05 UTC"><span class="timeago" datetime="2026-12-28T21:59:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 21:59:05 UTC">2026-12-28</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware — Morning Health Check", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/morning-health-check/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Start-of-shift health check sequence for a VMware SDDC environment. Run these checks in order — vCenter → ESXi cluster → vSAN → NSX → Aria Operations...", "dateModified": "2026-12-22", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware — Morning Health Check", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/morning-health-check/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Start-of-shift health check sequence for a VMware SDDC environment. Run these checks in order — vCenter → ESXi cluster → vSAN → NSX → Aria Operations...", "dateModified": "2026-12-28", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -7567,10 +7567,10 @@
 <h2 id="1-vcenter">1. vCenter<a class="headerlink" href="#1-vcenter" title="Permanent link">&para;</a></h2>
 <p><strong>Goal:</strong> services healthy, no critical alarms, backup current.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to VCSA or use vCenter Shell</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>RUNNING<span class="w">   </span><span class="c1"># anything not RUNNING?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
 </code></pre></div>
-<p><strong>Expected output:</strong> No output (all services RUNNING). If any service appears, restart it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service-control<span class="w"> </span>--restart<span class="w"> </span>&lt;service-name&gt;
+<p><strong>Expected output:</strong> Two lists, <code>Running</code> and <code>Stopped</code>. These are normally stopped if you don't use them: <code>vmcam</code>, <code>vmware-imagebuilder</code>, <code>vmware-netdumper</code>, <code>vmware-rbd-watchdog</code>, <code>vmware-vcha</code> (<a href="https://knowledge.broadcom.com/external/article/328009">KB 328009</a>). If another service has stopped, read its log, then start it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>service-control<span class="w"> </span>--start<span class="w"> </span>&lt;service-name&gt;
 </code></pre></div>
 <p>Check alarms in vSphere Client: <strong>Home → Alarms → All Alarms</strong> — filter to <code>Critical</code>. Any critical alarm here blocks the rest of the routine until acknowledged or resolved.</p>
 <p>Verify backup:</p>
@@ -7579,7 +7579,7 @@
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>grep<span class="w"> </span><span class="s2">"Backup completed"</span><span class="w"> </span>/var/log/vmware/applmgmt/backup.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
 </code></pre></div>
 <p><strong>Expected output:</strong> Timestamp within last 24 hours.</p>
-<p><strong>Escalate if:</strong> Any service not running after restart · Last backup &gt; 24 h ago · Critical alarms present.</p>
+<p><strong>Escalate if:</strong> A needed service doesn't start · Last backup &gt; 24 h ago · Critical alarms present.</p>
 <hr />
 <h2 id="2-esxi-cluster">2. ESXi Cluster<a class="headerlink" href="#2-esxi-cluster" title="Permanent link">&para;</a></h2>
 <p><strong>Goal:</strong> all hosts connected, cluster features active, NTP in sync.</p>
@@ -7733,7 +7733,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 21:59:05 UTC"><span class="timeago" datetime="2026-12-28T21:59:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 21:59:05 UTC">2026-12-28</span>
   </span>
 
     
