@@ -123,7 +123,7 @@ Where `Total_Cluster_vRAM_Active` is the sum of memory actively consumed (not co
 | FTT=1 RAID-5 (Erasure Coding, 4-host min) | `Raw × 0.75 × 0.70` |
 | FTT=2 RAID-6 (Erasure Coding, 6-host min) | `Raw × 0.67 × 0.70` |
 
-The **30% slack** is mandatory — vSAN stops accepting writes and enters a read-only emergency state when free space drops below 25%. Maintain ≥30% to keep a safe operational buffer.
+The **30% slack** is a planning margin, not a hard limit. vSAN needs free space to repair data and to change policies. A disk between 80% and 95% full gives a warning, and VMs with data on a disk that is 99% full can't write ([KB 326603](https://knowledge.broadcom.com/external/article/326603)). See [vSAN capacity alarm](../../virtualization/vmware/topics/scenarios/vsan-capacity-alarm.md).
 
 **Raw → Usable reference table**
 

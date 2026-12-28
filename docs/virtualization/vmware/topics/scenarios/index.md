@@ -63,12 +63,12 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="vxrail-lcm-upgrade-failure/">
   <strong>VxRail LCM Upgrade Failure</strong>
-  <span>Pre-check failures, bundle validation, rollback, Dell support.</span>
+  <span>Don't retry. See what's running, keep the logs, call Dell.</span>
 </a>
 
 <a class="kb-card" href="aria-ops-alert-storm/">
   <strong>Aria Ops Alert Storm</strong>
-  <span>Noise filter, alert correlation, Aria Logs, root-cause vs suppress.</span>
+  <span>Find the first alert and the one cause behind hundreds.</span>
 </a>
 
 <a class="kb-card" href="nsx-edge-failure-bgp-down/">
@@ -118,12 +118,12 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="vcf-sddc-manager-upgrade-stalled/">
   <strong>VCF SDDC Manager Upgrade Stalled</strong>
-  <span>LCM task failure, SOS precheck, log analysis, retry after root-cause fix.</span>
+  <span>Failed precheck or failed upgrade, what to record, who to call.</span>
 </a>
 
 <a class="kb-card" href="host-profile-compliance-drift/">
   <strong>Host Profile Compliance Drift</strong>
-  <span>Identify drifted settings, classify intent, remediate or update reference profile.</span>
+  <span>What changed, who is right: the host or the profile.</span>
 </a>
 
 <a class="kb-card" href="vcenter-ha-failover/">
@@ -159,12 +159,12 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="capacity-planning/">
   <strong>Capacity Planning</strong>
-  <span>vSAN space trending, cluster CPU/RAM headroom, when to add a node.</span>
+  <span>Does it fit with one host missing, and when does it run out?</span>
 </a>
 
 <a class="kb-card" href="provision-new-workload/">
   <strong>Provision a New Workload</strong>
-  <span>VM sizing, vSAN policy, NSX segment, Aria Ops tagging.</span>
+  <span>Size, storage policy, network, firewall groups, backup, owner.</span>
 </a>
 
 <a class="kb-card" href="certificate-expiry-rotation/">
@@ -179,12 +179,12 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
 
 <a class="kb-card" href="add-esxi-host-to-cluster/">
   <strong>Add ESXi Host to Cluster</strong>
-  <span>Hardware readiness, install, network/storage, vCenter join, LCM baseline.</span>
+  <span>Join in maintenance mode, set up networks, test, then use it.</span>
 </a>
 
 <a class="kb-card" href="expand-vxrail-cluster/">
   <strong>Expand VxRail Cluster</strong>
-  <span>iDRAC readiness, VxRail Manager wizard, vSAN rebalance, validation.</span>
+  <span>Check that the node matches, add it with the wizard, check vSAN.</span>
 </a>
 
 <a class="kb-card" href="storage-vmotion-datastore-migration/">

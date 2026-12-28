@@ -2,235 +2,140 @@
 tags:
   - scenarios
   - vmware
-description: "Provisioning a new production VM correctly means more than clicking 'New Virtual Machine' and accepting defaults. Default settings give the VM no storage..."
+description: "Create a production VM properly: right size, storage policy, network, firewall groups, backup and an owner."
 ---
 # Provision a New Workload
 
 <div class="kb-summary">
-Provisioning a new production VM correctly means more than clicking "New Virtual Machine" and
-accepting defaults. Default settings give the VM no storage policy (zero redundancy on vSAN), no
-security group membership (DFW rules don't apply), and no tagging (invisible to Aria Operations).
-This scenario covers the full provisioning workflow: right-sizing, storage policy selection, NSX
-segment assignment, tagging, and post-provision compliance verification.
+Agree the size, storage, network, backup and owner before you create the VM. Then check that each one really works.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_rightsize_the_vm: "1. Right-Size the VM" {shape: rectangle}
-2_choose_the_vsan_storage_policy: "2. Choose the vSAN Storage Policy" {shape: rectangle}
-3_assign_the_nsx_network_segment: "3. Assign the NSX Network Segment" {shape: rectangle}
-4_create_the_vm: "4. Create the VM" {shape: rectangle}
-5_apply_spbm_storage_policy_to_all_d: "5. Apply SPBM Storage Policy to All Disks" {shape: rectangle}
+a: "Get the request:\nowner, size, dates"
+b: "Is there room\nin the cluster?" {shape: diamond}
+c: "Go to capacity\nplanning"
+d: "Choose the storage\npolicy and network"
+e: "Create the VM\nfrom a template"
+f: "Add NSX tags\nand vCenter tags"
+g: "Add backup and\nmonitoring"
+h: "Do all checks pass?" {shape: diamond}
+i: "Fix it"
+j: "Hand over\nto the owner"
 
-products_involved -> 1_rightsize_the_vm: uses
-1_rightsize_the_vm -> 2_choose_the_vsan_storage_policy: uses
-2_choose_the_vsan_storage_policy -> 3_assign_the_nsx_network_segment: uses
-3_assign_the_nsx_network_segment -> 4_create_the_vm: uses
-4_create_the_vm -> 5_apply_spbm_storage_policy_to_all_d: uses
+a -> b
+b -> c: no
+b -> d: yes
+d -> e
+e -> f
+f -> g
+g -> h
+h -> i: no
+i -> h
+h -> j: yes
 ```
 
-## Products Involved
+## Step 1: Get the facts
 
-| Product | Role in This Scenario |
+| Ask | Why |
 |---|---|
-| vCenter Server | VM creation, resource pool placement, tag management |
-| vSAN | Storage backend; every VM disk must have an explicit SPBM storage policy |
-| NSX | Network segment assignment; Distributed Firewall security group membership |
-| Aria Operations | Tag-based VM grouping for dashboards, alert routing, and capacity tracking |
+| Who owns it, and who pays? | Someone must answer when it breaks |
+| How much CPU, memory and disk does the app really use? | Too much is wasteful, and can make the VM slower |
+| Which systems does it talk to, on which ports? | For the firewall rules |
+| How much data can you lose, and how long can it be down? | For backup and disaster recovery |
+| When can it be removed? | Test VMs often stay forever |
 
----
+## Step 2: Choose the size
 
-## 1. Right-Size the VM
+- **Start small.** Adding CPU or memory later is easy. Taking it away usually needs downtime
+- **CPU:** more virtual CPUs than the app uses makes it wait longer for a free slot. Keep the VM inside one physical processor if you can
+- **Memory:** what the app needs, plus some room. Only add a **reservation** if the app needs one
+- **Disk:** separate disks for the system and the data. Check the free space, also for thin disks
 
-Match allocated resources to the application's actual working requirements — not to be generous.
+Then check that the cluster can still lose a host. See [Capacity planning](capacity-planning.md).
 
-| Resource | Sizing guideline |
-|---|---|
-| vCPU | Application peak CPU requirement, not average. Do not exceed 8 vCPU without testing NUMA impact on the target host |
-| RAM | Application working set plus 20% headroom. Set reservation only if the workload requires guaranteed memory |
-| Disk (OS) | Standard OS + swap — typically 60–80 GB |
-| Disk (data) | Application data requirement plus 3 months growth estimate |
-| NIC count | 1 vNIC per network segment — management, app tier, DB tier |
+## Step 3: Choose the storage policy
 
-Never set vCPU count to match the number of physical CPUs on the host. A VM with 32 vCPUs on a
-28-core host forces vCPU scheduling across NUMA domains, adding latency on every CPU-intensive
-operation.
+On vSAN, the policy decides how many failures the data survives. The normal default policy **survives one failure** ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf)). An older version of this page said that it had no protection, which was wrong.
 
----
+The usual choices on the original vSAN design (OSA):
 
-## 2. Choose the vSAN Storage Policy
-
-Every VM disk on vSAN must have an explicit SPBM policy — a VM with no policy gets the default, which is typically FTT=0 (no redundancy).
-
-Standard production policies:
-
-| Policy name | FTT | Method | Use case |
+| Policy | Survives | Hosts needed | Space for 100 GB |
 |---|---|---|---|
-| Production-Critical | 1 | RAID-1 (mirroring) | Databases, AD domain controllers, vCenter itself |
-| Production-Standard | 1 | RAID-5 (erasure coding) | General application VMs, web tier |
-| Development | 0 | None (no redundancy) | Dev and test environments only |
+| **RAID-1** | 1 failure | 3 | 200 GB |
+| **RAID-5** | 1 failure | 4 | 133 GB |
+| **RAID-6** | 2 failures | 6 | 150 GB |
+| **No protection** | **0** | 1 | 100 GB. Only for data that you can lose |
 
-RAID-5 requires a minimum of 4 hosts in the cluster. RAID-1 requires 3. If the cluster has fewer
-than the minimum host count for a policy tier, vSAN will not be able to satisfy it.
+The newer design (ESA) works differently. For example, RAID-5 can run on three hosts ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf)). **Have one host more than the minimum**, so vSAN can repair itself after a failure.
 
----
+## Step 4: Create the VM
 
-## 3. Assign the NSX Network Segment
-
-Confirm the correct NSX logical segment for the workload tier before creating the VM.
-
-```bash
-# Verify the target segment exists in NSX Manager before VM creation
-# NSX Manager → Networking → Segments → confirm segment name, VLAN binding, and connected T1 gateway
-```
-
-Expected: segment appears in NSX Manager with correct VLAN binding and T1 gateway attachment.
-
-Each tier of a multi-tier application should use a separate segment:
-
-| Tier | Example segment name |
-|---|---|
-| Management / jumpbox | mgmt-segment |
-| Web / presentation | web-segment |
-| Application logic | app-segment |
-| Database | db-segment |
-
----
-
-## 4. Create the VM
-
-Create the VM on the target host and vSAN datastore with the right-sized resources.
+Use an approved **template** and a customization specification. They give the VM a unique name and identity.
 
 ```powershell
-# PowerCLI — create VM on target host and vSAN datastore
-New-VM -Name "vm-name" `
-  -VMHost (Get-VMHost "esxi-host.domain.local") `
+$policy = Get-SpbmStoragePolicy -Name "Production-Standard"
+$spec   = Get-OSCustomizationSpec -Name "Linux-Prod"
+
+New-VM -Name "app-web-01" `
+  -Template (Get-Template "linux-golden") `
+  -OSCustomizationSpec $spec `
+  -ResourcePool (Get-Cluster "Prod-Cluster") `
   -Datastore (Get-Datastore "vsanDatastore") `
-  -MemoryGB 16 `
-  -NumCpu 4 `
-  -NetworkName "app-segment" `
-  -DiskGB 100 `
-  -DiskStorageFormat Thin
-
-# If using a resource pool, add the -ResourcePool parameter
-New-VM -Name "vm-name" -ResourcePool (Get-ResourcePool "Production") `
-  -VMHost (Get-VMHost "esxi-host.domain.local") `
-  -Datastore (Get-Datastore "vsanDatastore") `
-  -MemoryGB 16 -NumCpu 4 -DiskGB 100 -DiskStorageFormat Thin
+  -Location (Get-Folder "Web" -Type VM) `
+  -StoragePolicy $policy
 ```
 
----
+`-StoragePolicy` sets the policy while the VM is created ([New-VM reference](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/new-vm)). Before you start the VM, set the CPU and memory, and connect the network adapter to the right port group or NSX segment.
 
-## 5. Apply SPBM Storage Policy to All Disks
+## Step 5: Add the tags
 
-Apply the correct storage policy to every hard disk on the VM and verify compliance status.
+There are **two kinds of tags**, and you may need both:
+
+| Tag | Where | Used by |
+|---|---|---|
+| **NSX tag** | NSX Manager → **Inventory → Virtual Machines** | Firewall groups |
+| **vCenter tag** | vSphere Client, on the VM | Reports, backup jobs, searches |
+
+**A vCenter tag doesn't put a VM in an NSX group** ([KB 446869](https://knowledge.broadcom.com/external/article/446869)). After tagging, open the NSX group and use **View Members** to check that the VM is there.
+
+A VM in no group isn't free of the firewall. **It still gets the rules that apply to everything, and the default rule.** Don't start production use until the owner has tested the connections.
+
+## Step 6: Add backup and monitoring
+
+1. Add the VM to a backup job. **Run one backup now, and restore one file.**
+2. Add it to disaster recovery, if the owner needs it.
+3. Check that monitoring sees the VM, and that alerts go to the right team.
+
+## Verify
 
 ```powershell
-$vm = Get-VM "vm-name"
-$policy = Get-SpbmStoragePolicy "Production-Standard"
+$vm = Get-VM "app-web-01"
 
-# Apply policy to all hard disks on the VM
-Get-HardDisk -VM $vm | Set-SpbmEntityConfiguration -StoragePolicy $policy
+# Policy on the VM and on every disk. All must say compliant
+Get-SpbmEntityConfiguration -VM $vm
+Get-HardDisk -VM $vm | Get-SpbmEntityConfiguration
 
-# Verify policy is applied and compliant
-Get-HardDisk -VM $vm | Get-SpbmEntityConfiguration |
-  Select Entity, StoragePolicy, ComplianceStatus
+# Size, tools and network
+$vm | Select-Object Name, NumCpu, MemoryGB, PowerState,
+  @{N='Tools';E={$_.ExtensionData.Guest.ToolsRunningStatus}}
+$vm | Get-NetworkAdapter | Select-Object Name, NetworkName, ConnectionState
 ```
 
-Expected: `ComplianceStatus` shows `Compliant` for every disk. `NonCompliant` means vSAN cannot
-currently satisfy the policy — commonly caused by insufficient hosts or disk capacity.
+- [ ] VMware Tools is running
+- [ ] The policy is compliant for the VM and all disks
+- [ ] DNS works, and the time is right
+- [ ] The app works, and **traffic that should be blocked is blocked**
+- [ ] The first backup worked, and a test file was restored
+- [ ] No snapshots are left
+- [ ] The owner has accepted it, and the inventory is up to date
 
----
+## See also
 
-## 6. Tag the VM in vCenter for Aria Operations
-
-Apply tags at VM creation time so the VM is immediately visible in Aria Operations dashboards and alert routing.
-
-Assign the following tag categories at minimum:
-
-| Tag category | Example value | Purpose |
-|---|---|---|
-| Environment | Production | Separates prod vs dev in all dashboards |
-| Application | WebApp-01 | Groups VMs by application for capacity views |
-| Owner | platform-team | Alert routing to the correct team |
-
-From the vCenter UI: VM → **Tags & Custom Attributes** → **Assign Tag**.
-
-Aria Operations picks up tag changes within the next collection cycle (typically 5 minutes).
-
----
-
-## 7. Add the VM to the NSX Security Group
-
-A new VM not in the correct security group has no DFW rules applied — east-west traffic is unrestricted.
-
-NSX Manager → **Inventory** → **Groups** → select the appropriate group → **Members** → add the VM.
-
-Security group membership can also be dynamic (automatic) based on VM tags or name patterns:
-
-- If the group uses a tag-based membership criterion (e.g., all VMs tagged `Environment=Production`
-  and `Application=WebApp-01`), applying the correct vCenter tags in step 6 adds the VM to the
-  group automatically.
-- If the group uses static membership, add the VM manually.
-
----
-
-## 8. Post-Provision Validation
-
-Verify storage policy compliance, NSX segment assignment, and tag application in one pass.
-
-```powershell
-# Verify storage policy compliance
-Get-VM "vm-name" | Get-HardDisk |
-  Get-SpbmEntityConfiguration |
-  Select Entity, StoragePolicy, ComplianceStatus
-
-# Verify NSX segment assignment
-Get-VM "vm-name" | Get-NetworkAdapter |
-  Select Name, NetworkName, Type
-
-# Verify vCenter tags are applied
-Get-VM "vm-name" | Get-TagAssignment |
-  Select @{N="Category";E={$_.Tag.Category.Name}}, @{N="Tag";E={$_.Tag.Name}}
-```
-
-Expected: ComplianceStatus=Compliant, NetworkName matches target segment, all three tag categories present.
-
-Confirm in NSX Manager that the VM appears as a member of the expected security groups under
-**Inventory → Groups** before handing off to the application team.
-
----
-
-## Post-Task Validation
-
-| Check | Command / Location | Expected Result |
-|---|---|---|
-| Storage policy compliant | PowerCLI `Get-SpbmEntityConfiguration` | Compliant |
-| NSX segment assigned | PowerCLI `Get-NetworkAdapter` | Correct segment name |
-| NSX security group member | NSX Manager → Inventory → Groups | VM listed as member |
-| vCenter tags applied | PowerCLI `Get-TagAssignment` | Environment, Application, Owner all set |
-| VM visible in Aria Ops | Aria Ops → Inventory → VMs | VM appears, tags populated |
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| SPBM | Storage Policy-Based Management — the vSAN framework that lets you define storage requirements (FTT, RAID level, encryption) as named policies and enforce them per VM disk, rather than configuring storage per-datastore |
-| FTT | Failures to Tolerate — the SPBM policy parameter that sets how many simultaneous host or disk failures vSAN can absorb while keeping the VM's data accessible; FTT=1 tolerates one failure |
-| RAID-1 | vSAN data protection method that mirrors each data component to N+1 hosts; requires 3 hosts minimum for FTT=1; uses more raw capacity than RAID-5 but has lower write latency |
-| RAID-5 | vSAN erasure coding method that stripes data with parity across hosts; requires 4 hosts minimum for FTT=1; more storage-efficient than RAID-1 but higher CPU overhead on writes |
-| NSX segment | A logical Layer-2 network boundary enforced in software by NSX; replaces VLANs for VM networking and serves as the attachment point for Distributed Firewall rules |
-| DFW security group | An NSX Distributed Firewall construct that groups VMs by criteria (tags, names, IP ranges); firewall rules are applied to groups, not individual VMs — a VM outside the group receives no DFW rules |
-| vCenter tag | A label applied to a vCenter object (VM, host, datastore) used to control group membership in NSX and Aria Operations; tag categories (Environment, Application, Owner) drive automated grouping |
-| Aria Operations tagging | The mechanism by which Aria Operations discovers and groups VMs into application objects using vCenter tag assignments; tags must exist before the next collection cycle for dashboards to populate |
-| thin provisioning | Disk format that allocates datastore space only as data is written rather than at creation time; inflates apparent free capacity — actual usage grows over time as the guest OS writes data |
-| NUMA | Non-Uniform Memory Access — the physical topology of multi-socket servers where each CPU socket has its own local memory; VM vCPU counts that exceed one NUMA node's core count force cross-socket memory access and add latency |
-| VMDK | Virtual Machine Disk — the file format for a VM's hard disk stored on a vSAN or VMFS datastore; each VMDK must have an SPBM policy assigned on vSAN |
-| vNIC | Virtual Network Interface Card — the software-emulated NIC inside a VM; each vNIC connects to one NSX segment or portgroup and should map to a single network tier |
-| dynamic group membership | NSX security group configuration where VMs are added or removed automatically based on matching criteria such as vCenter tags, VM names, or IP addresses — eliminating the need for manual group updates after provisioning |
+- [VM Lifecycle](../../operations/runbooks/vm-lifecycle.md)
+- [NSX microsegmentation](nsx-microsegmentation-rollout.md)
+- [VM performance is poor](vm-performance-degraded.md)
+- [Scenarios](index.md)

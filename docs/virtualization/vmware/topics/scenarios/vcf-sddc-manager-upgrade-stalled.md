@@ -2,236 +2,141 @@
 tags:
   - scenarios
   - vmware
-description: "A VMware Cloud Foundation (VCF) upgrade workflow in SDDC Manager has stalled, failed, or is reporting errors partway through a bundle apply operation..."
+  - vcf
+description: "A VMware Cloud Foundation upgrade failed or hangs: find the stage, read the logs, and get support before you retry."
 ---
-# VCF SDDC Manager Upgrade Stalled
+# VCF Upgrade Stalled in SDDC Manager
 
 <div class="kb-summary">
-A VMware Cloud Foundation (VCF) upgrade workflow in SDDC Manager has stalled, failed, or is
-reporting errors partway through a bundle apply operation. This scenario covers how to
-diagnose a stalled upgrade — checking precondition failures, SDDC Manager logs, LCM task
-state, and the component health checks that block progress — and how to safely retry or
-recover the workflow.
+A failed precheck is safe to fix and run again. A failed upgrade isn't: some parts may already be changed, so call Broadcom support first.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: VMware Cloud Foundation 5.x, checked against Broadcom's 5.2 guides and support articles*
 </div>
 
-!!! warning "Full SDDC management plane downtime"
-    SDDC Manager upgrade pauses all lifecycle management operations for the duration. No new workloads, patches, or expansions can be applied until the upgrade completes.
+SDDC Manager upgrades VMware Cloud Foundation (VCF) in a fixed order. While it works, it holds a **lock**, so other changes have to wait.
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_identify_the_failed_task: "1. Identify the Failed Task" {shape: rectangle}
-2_check_sddc_manager_logs: "2. Check SDDC Manager Logs" {shape: rectangle}
-3_fix_the_underlying_issue: "3. Fix the Underlying Issue" {shape: rectangle}
-4_retry_or_resume_the_workflow: "4. Retry or Resume the Workflow" {shape: rectangle}
-5_validate_upgrade_completion: "5. Validate Upgrade Completion" {shape: rectangle}
+a: "What failed?" {shape: diamond}
+b: "Precheck"
+c: "Fix the cause.\nRun the precheck again"
+d: "The upgrade itself"
+e: "Only look.\nChange nothing"
+f: "Write down which\nparts are upgraded"
+g: "Read the upgrade logs"
+h: "Open a Broadcom case"
+i: "Support agrees\na plan"
+j: "Fix, then retry"
 
-products_involved -> 1_identify_the_failed_task: uses
-1_identify_the_failed_task -> 2_check_sddc_manager_logs: uses
-2_check_sddc_manager_logs -> 3_fix_the_underlying_issue: uses
-3_fix_the_underlying_issue -> 4_retry_or_resume_the_workflow: uses
-4_retry_or_resume_the_workflow -> 5_validate_upgrade_completion: uses
+a -> b
+b -> c
+a -> d
+d -> e
+e -> f
+f -> g
+g -> h
+h -> i
+i -> j
 ```
 
-## Products Involved
+!!! danger "Don't retry a stuck upgrade on your own"
+    A retry can repeat a change that's **already partly done**. **If an upgrade or retry may be running, don't stop it, retry it or start another.** Contact the VCF team and Broadcom support straight away. Until they say it's safe, don't restart SDDC Manager, restore anything, change a status, or delete snapshots or files. Keep the logs and backups.
 
-| Product | Role in This Scenario |
+## Step 1: Find what failed
+
+1. In SDDC Manager, open the **Tasks** panel. Open the failed task, and write down the step, the message and the time.
+2. Go to **Inventory → Workload Domains**, click the domain, and open the **Updates** tab.
+3. Decide which case you have:
+
+| What failed | What to do |
 |---|---|
-| SDDC Manager | LCM orchestrator; drives upgrade workflow; holds task state |
-| vCenter | Component health; certificate state; API reachability |
-| ESXi | Host upgrade; firmware compliance; remediation state |
-| NSX Manager | NSX upgrade coordination during VCF upgrade bundle |
-| vSAN | Cluster health prerequisite checks; resync state |
+| **The precheck** | Nothing was upgraded. Go to step 2 |
+| **The upgrade** | Go to step 3 |
+| **"Resource is locked"**, or the update button is grey | Another task holds the lock, or an old failed task never let go. **Open a support case** ([KB 414920](https://knowledge.broadcom.com/external/article/414920), [KB 418563](https://knowledge.broadcom.com/external/article/418563)) |
 
----
+## Step 2: Fix a failed precheck
 
-## 1. Identify the Failed Task
+1. In the precheck report, open **Errors**, then **Warnings**. Expand each line to see the cause.
+2. Fix the cause. Common ones are vSAN health, DNS, time, passwords and expired certificates.
+3. Click **Retry Precheck**, or **Retry All Failed Resources** ([VCF precheck guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/vmware-cloud-foundation-lifecycle-management/upgrade-the-management-domain-to-vmware-cloud-foundation-5-2-lifecycle/perform-upgrade-precheck-lifecycle.html)).
 
-Navigate to **SDDC Manager → Administration → Lifecycle Management → Bundles** and check the **Upgrade History** for the active workflow.
+**Don't start while anything is red.** SDDC Manager lets you, but the update can fail ([VCF precheck guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/vmware-cloud-foundation-lifecycle-management/upgrade-the-management-domain-to-vmware-cloud-foundation-5-2-lifecycle/perform-upgrade-precheck-lifecycle.html)).
 
-```text
-Workflow task states:
-  COMPLETED      — task finished successfully
-  IN_PROGRESS    — task is currently running
-  FAILED         — task failed; details in the logs
-  PENDING        — waiting for a prerequisite task to complete
-  SKIPPED        — task was not applicable to this environment
-```
+**Silenced alarms are skipped.** If someone silenced an alert in vSAN Skyline Health, the precheck skips that test too. Click **Restore Precheck** to bring it back ([VCF precheck guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/vmware-cloud-foundation-lifecycle-management/upgrade-the-management-domain-to-vmware-cloud-foundation-5-2-lifecycle/perform-upgrade-precheck-lifecycle.html)).
 
-Note the exact failed task name — common failure points:
+## Step 3: Record how far it got
 
-```text
-Common stall points in VCF upgrade workflows:
-  SOSValidation          — SOS health check failed before upgrade can proceed
-  CertificateValidation  — certificate near expiry or chain not trusted
-  NSXUpgradePrecheck     — NSX Manager not reachable or version incompatible
-  ESXiRemediationPrep    — vLCM cluster image not compliant; remediation needed
-  vCenterPrecheck        — vCenter not reachable or SSO issues
-  DiskGroupCheck         — vSAN health not green; resync in progress
-```
+**Only look.** Make a list for the support case:
 
-Look for: the failure message shown inline in the SDDC Manager UI is often sufficient to identify the root cause without reading logs. Only proceed to log analysis if the UI message is cryptic.
+| Part | Version before | Version now | Working? |
+|---|---|---|---|
+| SDDC Manager | | | |
+| NSX managers, edges and hosts | | | |
+| vCenter | | | |
+| Each ESXi host | | | |
 
----
+Also check that the VMs run, and that vSAN is healthy.
 
-## 2. Check SDDC Manager Logs
+## Step 4: Read the logs
 
-SSH to the SDDC Manager appliance as `vcf` user and review LCM logs for the error.
+Sign in to SDDC Manager with SSH as `vcf`. The upgrade logs are in `/var/log/vmware/vcf/lcm` ([VCF upgrade logs guide](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/vmware-cloud-foundation-lifecycle-management/upgrading-cloud-foundation-lifecycle/log-files-lifecycle.html)):
 
 ```bash
-# SSH to SDDC Manager
-ssh vcf@<sddc-manager-ip>
-
-# LCM debug log — primary log for upgrade task errors
-sudo tail -200 /var/log/vmware/vcf/lcm/lcm-debug.log | grep -iE "ERROR|FAIL|exception"
-
-# SDDC Manager general log
-sudo tail -100 /var/log/vmware/vcf/sddc-manager.log | grep -iE "ERROR|FAIL"
-
-# SOS health check log (written during precheck phase)
-sudo find /var/log/vmware/vcf -name "sos-health*" -newer /var/log/vmware/vcf/lcm/lcm-debug.log \
-  -exec tail -50 {} \;
+ls -lt /var/log/vmware/vcf/lcm | head
+grep -iE "error|fail" /var/log/vmware/vcf/lcm/lcm-debug.log | tail -40
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `/var/log/vmware/vcf/lcm/lcm-debug.log: No such file or directory` | Verify the LCM service is running with `systemctl status vmware-vcf-lcm` and check the correct log path for your VCF version under `/var/log/vmware/vcf/lcm/`. |
+**The first error near the start of the failure is usually the useful one.** Later errors often just follow from it.
 
-Look for: the specific exception class or error message. Common patterns:
+## Step 5: Ask support before you run health checks
 
-```text
-SshCommandException    — SDDC Manager cannot SSH to an ESXi host or NSX Manager
-CertExpiredException   — a certificate expired; check vCenter, ESXi, or NSX certs
-NsxUpgradeCheckFailed  — NSX precheck script returned errors; check NSX Manager directly
-TimeoutException       — task took too long; check if the component is under load
-VsanHealthCheckFailed  — vSAN Skyline Health not green; check vSAN status directly
-```
+SDDC Manager has a health tool named **SoS**. **Wait until no upgrade or other task is running**: if one is, the tool stops, and forcing it can give wrong results ([KB 425322](https://knowledge.broadcom.com/external/article/425322)).
 
----
-
-## 3. Fix the Underlying Issue
-
-Address the root cause before retrying. The most common issues and their fixes:
-
-**SOS validation failure — component unreachable:**
+When support agrees, or before the next upgrade:
 
 ```bash
-# Verify SDDC Manager can reach all ESXi hosts
-for host in $(sddc-manager-cli get-hosts 2>/dev/null || echo "get hosts manually"); do
-  ping -c 1 $host > /dev/null && echo "$host OK" || echo "$host UNREACHABLE"
-done
+# All health checks for every domain. Only shows problems
+sudo /opt/vmware/sddc-support/sos --health-check --domain-name ALL --short
 
-# Verify DNS resolution from SDDC Manager
-nslookup vcenter.domain.local
-nslookup nsx-manager.domain.local
+# Compare the real versions with what SDDC Manager expects
+sudo /opt/vmware/sddc-support/sos --version-health --domain-name ALL
 ```
 
-**Certificate issue — expiry or trust:**
+Without `--domain-name`, it only checks the management domain. Green is good, yellow needs a look, and red needs action now ([SoS options](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-5-2-and-earlier/5-2/map-for-administering-vcf-5-2/supportability-and-serviceability-tool-and-options-admin/sos-utility-options-admin.html)).
 
-```bash
-# Check certificate expiry on vCenter from SDDC Manager
-echo | openssl s_client -connect <vcenter-fqdn>:443 2>/dev/null | \
-  openssl x509 -noout -dates
-```
+## Step 6: Work with support
 
-For certificate rotation in SDDC Manager, see the [Certificate Expiry and Rotation](certificate-expiry-rotation.md) scenario.
+Send the task name, the time, your list from step 3 and the logs. **Leave out passwords, tokens and keys.**
 
-**vSAN health blocking upgrade:**
+Some Broadcom articles clear locks or change a status in SDDC Manager's database. **Only do that when support tells you to for your case, and with a fresh snapshot.** A wrong status can make SDDC Manager skip a part that was never upgraded.
 
-```bash
-# SSH to an ESXi host; check vSAN health summary
-esxcli vsan debug health summary get
+If one of several clusters failed, you may have to wait until the others finish before you can retry it ([KB 400977](https://knowledge.broadcom.com/external/article/400977)).
 
-# If resync is in progress, wait for completion
-esxcli vsan debug resync summary get | grep -E "BytesToResync|ETA"
-```
+## Never do this
 
-Do not retry the upgrade workflow while a vSAN resync is in progress — the upgrade stall is protecting data integrity.
+- **Don't upgrade a part by hand** to "catch up". SDDC Manager then has the wrong versions on record
+- **Don't go back to a snapshot of one part** while the others stay upgraded
+- **With VxRail,** VxRail Manager upgrades the hosts. Dell has to help too
 
-**NSX precheck failure:**
+## Verify
 
-Verify NSX Manager is reachable and healthy before retrying:
+- [ ] Every task in SDDC Manager is finished, with no failed ones left
+- [ ] `--version-health` shows no differences
+- [ ] The precheck is green for every domain
+- [ ] vSAN, NSX and vCenter are healthy
+- [ ] The backups of SDDC Manager, NSX and vCenter work
 
-```text
-NSX Manager → System → Overview — confirm all NSX Manager nodes show Up
-NSX Manager → System → Upgrade — check NSX is not already in a partial upgrade state
-```
+## Prevent it
 
----
+- Run the precheck days before, not only on the day
+- Before the change, check that backups work and that **no other task is running or failed**
+- Check that passwords and certificates won't expire during the work
+- Don't start other changes during the upgrade
 
-## 4. Retry or Resume the Workflow
+## See also
 
-!!! danger "Steps to retry an upgrade removed"
-    Retrying a stuck upgrade can repeat a change that's **already partly done**. The old API command also put a password in the command and skipped the certificate check. **If an upgrade or retry may be running, don't stop it, retry it or start another.** Contact the VCF team and Broadcom support straight away. Say which upgrade and task it is, what was run and when. Until they say it's safe, don't change its status, restart SDDC Manager or any other part, restore anything, or delete snapshots or files. Keep the logs and backups. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
-
-**Before support decides whether it's safe to continue:**
-
-1. Record the upgrade, failed task and time. **Only look. Don't change anything.**
-2. Check which parts were upgraded, which weren't, and what's still running.
-3. Find the latest good backups. Don't restore anything.
-4. Send support the information they ask for, **without passwords, tokens or keys**. Follow their plan, with approval and clear points where you'll stop.
-
----
-
-## 5. Validate Upgrade Completion
-
-After the workflow completes, verify component versions and run SOS health check.
-
-```bash
-# Run SOS health check from SDDC Manager
-sudo /opt/vmware/sddc-support/sos --health-check --skip-known-host-check \
-  --domain-name <workload-domain-name>
-
-# Check component versions after upgrade
-sudo /opt/vmware/sddc-support/sos --version-check
-```
-
-Expected results:
-
-```text
-SOS health check output (healthy):
-  vCenter:     PASS
-  ESXi:        PASS (all hosts)
-  vSAN:        PASS
-  NSX Manager: PASS
-  Version:     All components at target bundle version
-```
-
-Look for: any FAIL or WARN in the SOS health check output indicates that the upgrade did not fully complete or introduced a configuration issue. Address each failure before closing the change.
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| SDDC Manager | VCF lifecycle orchestrator appliance; manages bringup, upgrades, and drift remediation for workload domains |
-| LCM | Lifecycle Manager — the SDDC Manager subsystem that plans, schedules, and executes component upgrades |
-| Bundle | A versioned set of component upgrade packages (VCF, vCenter, ESXi, NSX, vSAN) published by VMware; applied as a unit by LCM |
-| SOS | Support and Observability Suite — the SDDC Manager health-check script that validates component reachability, versions, and cluster state before and after upgrades |
-| Workload domain | A logical grouping of vCenter, ESXi cluster, and vSAN managed as a unit by SDDC Manager; VCF can have multiple workload domains |
-| NSX precheck | NSX Manager validation script run by SDDC Manager before upgrading NSX; checks NSX Manager node health, transport node compatibility, and cluster state |
-| vLCM | vSphere Lifecycle Manager — cluster image-based patching for ESXi hosts; used by VCF to upgrade ESXi hosts in a workload domain |
-| SOSValidation | LCM task that runs the full SOS health check before proceeding; if any check fails, the upgrade is held until the issue is resolved |
-| Remediation | vLCM operation that applies the cluster image to non-compliant ESXi hosts; runs as a sub-task of the ESXi upgrade workflow |
-
----
-
-## Common Mistakes
-
-- **Retrying the workflow without fixing the root cause.** The same task will fail again. Always resolve the underlying issue first — a retry is not a fix.
-- **Starting an upgrade with an active vSAN resync.** SDDC Manager may start the workflow but halt at the DiskGroupCheck task. Wait for resync to complete before triggering any VCF upgrade.
-- **Ignoring partial upgrades.** If the workflow stalled after upgrading one component (e.g., vCenter) but before another (e.g., ESXi), the environment is in a mixed-version state. Check the VMware VCF upgrade compatibility matrix before deciding to roll back or continue.
-- **Running SOS manually and declaring success without checking all domains.** SOS must be run against each workload domain individually. A management domain result does not cover VI workload domains.
-
----
-
-## Related Scenarios
-
-- [Certificate Expiry and Rotation](certificate-expiry-rotation.md) — certificate issues are a frequent cause of VCF upgrade precheck failures.
-- [vCenter Upgrade Failure](vcenter-upgrade-failure.md) — vCenter-specific upgrade failures that can occur as a sub-step within a VCF bundle upgrade.
-- [vSAN Disk or Component Failure](vsan-disk-component-failure.md) — active vSAN resync blocks VCF upgrades; resolve disk issues before starting.
+- [VCF Procedures](../../products/vmware-cloud-foundation/operations/procedures.md)
+- [VCF Diagnostics](../../products/vmware-cloud-foundation/troubleshooting/diagnostics.md)
+- [vCenter upgrade failure](vcenter-upgrade-failure.md)
+- [Scenarios](index.md)

@@ -2,220 +2,137 @@
 tags:
   - scenarios
   - vmware
-description: "One or more ESXi hosts show as non-compliant against the cluster's host profile after a patch cycle, manual configuration change, or hardware replacement..."
+  - esxi
+description: "An ESXi host no longer matches its host profile: find what changed, decide which side is right, and fix it safely."
 ---
 # Host Profile Compliance Drift
 
 <div class="kb-summary">
-One or more ESXi hosts show as non-compliant against the cluster's host profile after a
-patch cycle, manual configuration change, or hardware replacement. This scenario covers
-how to identify which settings have drifted, determine whether the drift is intentional
-or accidental, and remediate by applying the host profile — or by updating the profile
-to capture the intended new state.
+Find out what changed and why. Then fix the host, or update the profile. Don't remediate before you know which one is right.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-!!! warning "Hosts reboot during remediation"
-    Applying a host profile that changes kernel parameters or drivers requires a host reboot. Ensure DRS can evacuate each host before remediation begins.
+A **host profile** is a saved set of ESXi settings. *Drift* means that a host no longer matches it.
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_run_the_compliance_report: "1. Run the Compliance Report" {shape: rectangle}
-2_identify_common_drift_categories: "2. Identify Common Drift Categories" {shape: rectangle}
-3a_accidental_drift_apply_the_host_p: "3a. Accidental Drift — Apply the Host Profile" {shape: rectangle}
-3b_intentional_drift_update_the_host: "3b. Intentional Drift — Update the Host Profile" {shape: rectangle}
-4_recheck_and_validate: "4. Re-Check and Validate" {shape: rectangle}
+a: "Host shows\nNon-compliant"
+b: "See which\nsettings differ"
+c: "Was the change\nplanned?" {shape: diamond}
+d: "Update the profile.\nCheck all hosts again"
+e: "Do you know who\nchanged it?" {shape: diamond}
+f: "Ask security\nto look first"
+g: "Maintenance mode"
+h: "Run the pre-check,\nthen remediate"
+i: "Compliant?" {shape: diamond}
+j: "Done"
 
-products_involved -> 1_run_the_compliance_report: uses
-1_run_the_compliance_report -> 2_identify_common_drift_categories: uses
-2_identify_common_drift_categories -> 3a_accidental_drift_apply_the_host_p: uses
-3a_accidental_drift_apply_the_host_p -> 3b_intentional_drift_update_the_host: uses
-3b_intentional_drift_update_the_host -> 4_recheck_and_validate: uses
+a -> b
+b -> c
+c -> d: yes
+c -> e: no
+e -> f: no
+e -> g: yes
+f -> g
+g -> h
+h -> i
+i -> j: yes
+i -> b: no
 ```
 
-## Products Involved
+## First: which tool does the cluster use?
 
-| Product | Role in This Scenario |
+| Tool | Use it for |
 |---|---|
-| vCenter | Host Profiles UI; compliance check; remediation orchestration |
-| ESXi | Host configuration; remediation target; profile application |
-| vLCM | May replace host profiles for cluster image management in vSphere 7+ |
-| Aria Operations | Configuration drift alerting; compliance trend tracking |
+| **Host Profiles** | Older clusters. Still works in vSphere 8, and is due to be removed after vSphere 9 |
+| **Configuration Profiles** | Newer way: one set of settings for the whole cluster. Needs 8.0 U1 with a single image, or 8.0 U3 with baselines ([Configuration Profiles transition guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle-8-0/using-vsphere-config-profiles-to-manage-host-configuration-at-a-cluster-level/transition-to-using-vsphere-configuration-profiles.html)) |
 
----
+**You can't attach or edit a host profile on a cluster that uses Configuration Profiles** ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)). For such a cluster, go to **Configure → Desired State → Configuration** and check compliance there.
 
-## 1. Run the Compliance Report
+## Step 1: See what differs
 
-Navigate to **vCenter → Policies and Profiles → Host Profiles** and select the profile applied to the cluster.
+1. Go to **Policies and Profiles → Host Profiles**.
+2. Right-click the profile, and select **Check Host Profile Compliance**.
+3. Open the profile, then **Monitor → Compliance**. Select the host to see the settings that differ.
 
-```text
-Host profile compliance check steps:
-  1. Select the host profile
-  2. Actions → Check Host Profile Compliance
-  3. Wait for check to complete (seconds to minutes depending on cluster size)
-  4. Click "Non-Compliant" hosts to expand the compliance detail
-```
+| Status | Meaning |
+|---|---|
+| **Compliant** | The host matches |
+| **Non-compliant** | At least one setting differs |
+| **Unknown** | It couldn't be checked, often because the host is disconnected. **It doesn't mean good** |
 
-The compliance report shows each non-compliant setting as a separate row:
-
-```text
-Compliance report columns:
-  Policy Name    — the specific configuration category (NTP, DNS, vSwitch, security)
-  Host Setting   — current value on the host
-  Profile Value  — value defined in the host profile
-  Status         — Non-Compliant (shows divergence) or Compliant
-```
-
-Look for: group the failures by category. A cluster-wide failure affecting all hosts at the same time usually means the profile was updated without reflecting a recent patch or hardware change. A single-host failure points to a local configuration change on that host.
-
----
-
-## 2. Identify Common Drift Categories
-
-```text
-Most frequent drift categories after a patch cycle:
-  NTP / time configuration       — new pool server in profile vs actual
-  Security profile / lockdown    — lockdown mode changed after emergency SSH access
-  vSwitch / port group settings  — MTU or teaming policy changed for troubleshooting
-  Kernel module parameters       — patch changes module version or parameter defaults
-  SNMP community string          — infrastructure team changed strings without updating profile
-  DNS suffix list                — DNS change not propagated via profile
-  Syslog host                    — log target changed during an incident
-  SSH / DCUI state               — SSH left enabled after troubleshooting
-```
-
-For each non-compliant setting, determine whether the host's current value or the profile's value represents the desired state going forward.
-
----
-
-## 3a. Accidental Drift — Apply the Host Profile
-
-If the host's current value is wrong and the profile is correct, remediate by applying the profile to the host.
-
-```text
-Remediation prerequisites:
-  - Host must be in Maintenance Mode OR vMotion available for VMs
-  - Storage vMotion may be required for VMs with local storage
-  - Some profile settings require a host reboot (kernel parameters, VIB changes)
-  - Check if remediation will require a reboot before scheduling
-```
-
-Check whether remediation requires a reboot:
-
-```text
-vCenter → Host Profiles → select profile → Actions → Pre-check Remediation
-Output shows: which settings require reboot vs which are applied live
-```
-
-Apply the profile:
-
-```text
-vCenter → Hosts and Clusters → right-click host → Host Profile → Remediate
-Select profile → review task list → confirm
-```
-
-For a full cluster remediation, use the **Remediate** button from within the host profile view — vCenter will coordinate maintenance mode and vMotion automatically.
-
----
-
-## 3b. Intentional Drift — Update the Host Profile
-
-If the host's current value is the desired state and the profile is outdated, update the profile from the reference host.
-
-```text
-Option A: Update profile from reference host
-  Host Profiles → select profile → Actions → Update from Reference Host
-  Select the host with the correct configuration
-  Review changes before saving — compare old vs new profile values
-
-Option B: Edit profile directly
-  Host Profiles → select profile → Edit Settings
-  Navigate to the specific policy category and update the value
-  More surgical — preserves all other profile settings
-```
-
-After updating the profile, re-run the compliance check to confirm all hosts are now compliant against the updated profile.
-
-Look for: if multiple hosts made the same change independently (e.g., all had SSH enabled after an incident), the right action is usually to update the profile rather than revert all hosts — the change was operationally necessary and should become the new baseline.
-
----
-
-## 4. Re-Check and Validate
-
-After remediation or profile update, confirm compliance:
-
-```text
-vCenter → Policies and Profiles → Host Profiles → select profile
-Actions → Check Host Profile Compliance
-All hosts should show: Compliant
-```
-
-For post-patch validation in a large cluster, use PowerCLI to check compliance across all hosts at once:
+For a list of all hosts:
 
 ```powershell
-# Check host profile compliance for all hosts in a cluster
-$cluster = Get-Cluster -Name "production-cluster"
-$profile = Get-VMHostProfile -Entity $cluster
-
-foreach ($vm in Get-VMHost -Location $cluster) {
-    $compliance = Test-VMHostProfileCompliance -VMHost $vm
-    [PSCustomObject]@{
-        Host         = $vm.Name
-        Status       = $compliance.ComplianceStatus
-        Failures     = ($compliance.IncomplianceElementList | Measure-Object).Count
-    }
-} | Format-Table -AutoSize
+# Shows only hosts with differences. This only reads
+Get-Cluster "Prod-Cluster" | Get-VMHost | ForEach-Object {
+  $r = Test-VMHostProfileCompliance -VMHost $_
+  foreach ($d in $r.IncomplianceElementList) {
+    [pscustomobject]@{ Host = $_.Name; Difference = $d.Description }
+  }
+}
 ```
 
-Look for: any host remaining non-compliant after remediation may have a locked setting (e.g., set via `esxcli` and persisted outside normal config) or require a reboot to fully apply the profile.
+An empty list can also mean that a host has **no profile**, or that the check failed. Compare it with the vSphere Client ([Test-VMHostProfileCompliance reference](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/test-vmhostprofilecompliance)).
 
----
+## Step 2: Find out why
 
-## 5. Host Profiles vs vLCM
+Look at the host's **Monitor → Events**, your change records, and your log server.
 
-In vSphere 7.0 and later, clusters can be managed by vSphere Lifecycle Manager (vLCM) with cluster images instead of host profiles for patch management. The two systems are mutually exclusive per cluster.
-
-```text
-vLCM manages:    ESXi image (VIBs, firmware), patch level, driver versions
-Host profiles manage: network configuration, security, NTP, storage adapters, SNMP
-
-If using vLCM:
-  - The vLCM cluster image handles ESXi software compliance
-  - Host profiles can still be applied alongside vLCM for configuration (non-image) settings
-  - Or use vLCM Host Configuration (vSphere 8+) as a full replacement for host profiles
-```
-
----
-
-## Key Terms
-
-| Term | Definition |
+| Setting that changed | Why it matters |
 |---|---|
-| Host profile | A vCenter object that captures the desired configuration state of an ESXi host; applied to one or more hosts as the compliance baseline |
-| Reference host | The ESXi host from which the host profile was originally extracted; used to update the profile when the desired state changes |
-| Compliance check | vCenter operation that compares each host's current configuration against the host profile and reports any divergence |
-| Remediation | The process of applying a host profile to a non-compliant host to bring its configuration back into alignment with the profile |
-| Non-compliant | Host profile compliance state indicating that one or more settings on the host differ from the profile value |
-| vLCM | vSphere Lifecycle Manager; manages ESXi software (patches, VIBs, firmware) using cluster images; separate from host profile configuration management |
-| Lockdown mode | ESXi security setting enforced by host profiles that restricts direct host access; Normal allows DCUI, Strict disables all local access |
-| Profile answer file | Per-host data stored alongside a host profile that captures settings which differ between hosts (e.g., management IP, hostname); required for stateless ESXi deployments |
+| SSH or the ESXi Shell is on | Often left on after a repair. A security risk |
+| Time or DNS servers | Can break sign-in, certificates and logs |
+| Log server | You lose the evidence |
+| Users, roles or firewall | **Could be an attack.** Tell security before you undo it |
+| Network or storage | A wrong fix can cut off the host |
 
----
+**Nobody knows who did it?** Save the events and logs first. Remediation removes the evidence of the change.
 
-## Common Mistakes
+## Step 3a: The host is wrong
 
-- **Applying the profile without checking whether a reboot is required.** Some kernel parameter changes require a host reboot. Applying without warning will trigger unexpected maintenance mode and VM evacuations during production hours.
-- **Updating the profile from the wrong reference host.** If a host had an accidental change and you update the profile from it, you bake the mistake into the profile and all other hosts will become compliant with the wrong configuration.
-- **Using host profiles and vLCM image management together incorrectly.** In vSphere 7+, enabling vLCM image management on a cluster automatically disables the ability to use host profiles for software management. Configuration-only host profiles can still apply, but the two systems must not be confused.
-- **Ignoring drift in development clusters.** Non-compliant development hosts often carry temporary configuration changes that get forgotten. These accumulate and make production drift harder to identify.
+!!! warning "Remediation changes everything that differs, and may reboot"
+    It sets **all** settings to the profile's values, not only the one that you looked at. Use a change window. Do one host at a time.
 
----
+1. Put the host in maintenance mode, and check that the VMs have moved.
+2. Right-click the profile, and select **Remediate**. Select **only this host**.
+3. Check the host's own values, such as its IP addresses and name.
+4. Click **Pre-check Remediation**. **Read the list of tasks.** Stop if it has network or storage changes that you didn't expect.
+5. Choose whether the host may reboot, then finish.
+6. Check compliance again. If it's good, leave maintenance mode, and do the next host.
 
-## Related Scenarios
+## Step 3b: The profile is out of date
 
-- [Host Maintenance and Patching](host-maintenance-patching.md) — patching frequently introduces host profile drift; check compliance after every patch cycle.
-- [ESXi Host Disconnected](esxi-host-disconnected.md) — a host that disconnected from vCenter may have stale configuration that shows as drift after reconnection.
-- [NTP Drift / SSO Certificate Errors](ntp-drift-sso-certificate.md) — NTP configuration drift in host profiles is a common trigger for SSO and certificate failures.
+The change was planned, so the profile needs to follow:
+
+1. Export the profile first, as a backup. Passwords aren't exported ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)).
+2. For a small change, edit the profile. For more, right-click it and select **Copy Settings from Host**, then choose a host that you know is right.
+3. **Check the profile again after copying.** Some values, such as fixed passwords, aren't copied ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)).
+4. Check compliance on **all** hosts, because the others may now differ.
+
+## Step 3c: One host must be different
+
+Use a **host customization** for values that belong to one host. If a setting should never be checked, leave it out of the profile. Write down who approved it, and until when.
+
+## Verify
+
+- [ ] Every host is **Compliant**, and none is **Unknown**
+- [ ] No host was left in maintenance mode
+- [ ] VMs can move to the fixed host, and it sees all datastores
+- [ ] The cause is written down
+
+## Prevent it
+
+- Schedule the check: open the profile, then **Monitor → Scheduled Tasks → New Scheduled Task → Check Compliance**. Add an email address
+- Give fewer people root access, and use lockdown mode where you can
+- Update the profile **as part of** each planned change
+- Plan the move to Configuration Profiles. **You can't undo it** ([Configuration Profiles guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/managing-host-and-cluster-lifecycle/using-vsphere-config-profiles-to-manage-host-configuration-at-a-cluster-level.html)), so try it on a test cluster first
+
+## See also
+
+- [ESXi Hardening](../../products/esxi/security/hardening.md)
+- [Host patching](host-maintenance-patching.md)
+- [Add an ESXi host](add-esxi-host-to-cluster.md)
+- [Scenarios](index.md)

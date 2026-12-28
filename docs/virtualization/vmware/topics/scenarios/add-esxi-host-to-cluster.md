@@ -1,243 +1,139 @@
 ---
 tags:
-  - esxi
   - scenarios
   - vmware
-  - vsphere-8
-description: "Adding a new ESXi host to an existing production cluster spans every major VMware product: hardware firmware, ESXi installation, vCenter onboarding, vSAN..."
+  - esxi
+description: "Add a new ESXi host safely: check the hardware, install, join it in maintenance mode, set up networks and storage, then use it."
 ---
-# Add ESXi Host to Cluster
+# Add an ESXi Host to a Cluster
 
 <div class="kb-summary">
-Adding a new ESXi host to an existing production cluster spans every major VMware product: hardware
-firmware, ESXi installation, vCenter onboarding, vSAN disk claim, NSX transport node configuration,
-LCM patch baseline compliance, and post-join monitoring in Aria Operations. Each step must be
-completed in order — skipping or reordering steps causes network, storage, or security gaps that
-are difficult to diagnose after the fact.
+Join the new host in maintenance mode, finish its network and storage, test it, and only then let VMs run on it.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
 ```d2
 direction: down
 
-products_involved: "Products Involved" {shape: rectangle}
-1_hardware_firmware_and_esxi_install: "1. Hardware Firmware and ESXi Installation" {shape: rectangle}
-2_dns_precheck: "2. DNS Pre-Check" {shape: rectangle}
-3_ntp_configuration: "3. NTP Configuration" {shape: rectangle}
-4_vmkernel_port_configuration: "4. VMkernel Port Configuration" {shape: rectangle}
-5_add_host_to_vcenter: "5. Add Host to vCenter" {shape: rectangle}
+a: "Is it a VxRail cluster?" {shape: diamond}
+b: "Use the VxRail wizard"
+c: "Check hardware, version,\naddresses and licenses"
+d: "Install ESXi.\nSet IP, DNS and time"
+e: "Add it to vCenter in\nmaintenance mode"
+f: "Add networks:\nvMotion and vSAN"
+g: "Match the cluster's\nimage and settings"
+h: "Do all tests pass?" {shape: diamond}
+i: "Fix it. Stay in\nmaintenance mode"
+j: "Leave maintenance\nmode"
+k: "Move one test VM"
 
-products_involved -> 1_hardware_firmware_and_esxi_install: uses
-1_hardware_firmware_and_esxi_install -> 2_dns_precheck: uses
-2_dns_precheck -> 3_ntp_configuration: uses
-3_ntp_configuration -> 4_vmkernel_port_configuration: uses
-4_vmkernel_port_configuration -> 5_add_host_to_vcenter: uses
+a -> b: yes
+a -> c: no
+c -> d
+d -> e
+e -> f
+f -> g
+g -> h
+h -> i: no
+i -> h
+h -> j: yes
+j -> k
 ```
 
-## Products Involved
+**VxRail?** Stop here, and [use the VxRail wizard](expand-vxrail-cluster.md).
 
-| Product | Role in This Scenario |
+!!! warning "Keep the host in maintenance mode until step 6"
+    As soon as a host with no finished network is in a DRS cluster, VMs can start on it. They may then lose their network or storage.
+
+## Step 1: Check before you install
+
+- [ ] The server, network cards and storage controller are in Broadcom's compatibility guide
+- [ ] The processor fits the cluster. If it's newer, check the cluster's EVC setting
+- [ ] The ESXi version and patch level **match the other hosts**
+- [ ] IP addresses are reserved, and DNS works forward and reverse
+- [ ] The switch ports have the same VLANs and MTU as the other hosts
+- [ ] The licenses cover the extra cores
+- [ ] The shared storage is presented to the new host, for clusters that use it
+
+## Step 2: Install ESXi
+
+Use the same image as the other hosts, with the server maker's drivers. In the console menu, set the IP address, VLAN, DNS servers and full host name.
+
+## Step 3: Add it to the cluster
+
+1. In the vSphere Client, right-click the cluster and select **Add Hosts**.
+2. Enter the full host name and the root password. **Compare the certificate thumbprint** with the one on the host's console.
+3. **If the wizard asks about the image**, keep the cluster's current image. If you import the new host's image instead, it replaces the image for the whole cluster, and the other hosts no longer match ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)).
+4. Finish. Check that the host is in **maintenance mode**.
+
+If your cluster was built with **Quickstart**, and nobody changed its network by hand, you can use Quickstart to add hosts too. It copies the network settings and can claim the disks ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf)).
+
+**Configuration Profiles:** if the cluster uses them, the new host must not have a distributed switch, NSX or a host profile yet ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)). It also needs a new enough ESXi version ([KB 410030](https://knowledge.broadcom.com/external/article/410030)).
+
+## Step 4: Add the networks
+
+1. Go to **Networking**, right-click the distributed switch, and select **Add and Manage Hosts → Add hosts**.
+2. Assign the same uplinks as on the other hosts.
+3. Add the VMkernel ports on the right port groups:
+
+| Port | Needed for |
 |---|---|
-| ESXi | The host being installed and onboarded; receives VMkernel, NTP, and SSH configuration |
-| vCenter Server | Cluster join, HA agent deployment, licence assignment, inventory management |
-| vSAN | Automatic disk claim on join; disk group health validation post-join |
-| NSX | Transport node configuration; VIB installation; TEP VMkernel assignment |
-| Lifecycle Manager (LCM) | Patch baseline compliance — ensures new host matches the cluster patch level |
-| Aria Operations | Post-join health monitoring; validates no new alerts after host joins cluster |
+| **vMotion** | Moving VMs. Needed on both hosts |
+| **vSAN** | Every host in a vSAN cluster |
+| **Storage** | iSCSI or NFS, if you use it |
 
----
+4. Set the time servers on the host: **Configure → System → Time Configuration**.
 
-## 1. Hardware Firmware and ESXi Installation
-
-Update BIOS, HBA, and NIC firmware to the vendor-minimum version before installing ESXi, then boot the correct ISO for your environment.
-
-| Environment | ISO to use |
-|---|---|
-| VxRail cluster | Dell VxRail custom ESXi ISO — includes VxRail-specific drivers and VIBs |
-| Standalone Dell host | Dell EMC custom ESXi ISO — includes iDRAC and PERC drivers |
-| Generic / other vendor | VMware stock ESXi ISO |
-
-On first boot, press **F2** at the DCUI to configure:
-
-- Management IP, subnet mask, and default gateway
-- Hostname — FQDN matching both the DNS A record and PTR record (e.g. `esxi-prod-07.domain.local`)
-- DNS server addresses
-- Enable SSH temporarily for the configuration steps that follow
-
----
-
-## 2. DNS Pre-Check
-
-DNS must resolve in both directions before the host is added to vCenter — a missing PTR record causes HA agent registration failures.
+Test each network from the new host to a working one:
 
 ```bash
-# From a jump host — verify forward resolution
-nslookup esxi-new-host.domain.local
+# Which VMkernel ports are there?
+esxcli network ip interface ipv4 get
 
-# Verify reverse resolution
-nslookup <esxi-management-ip>
+# With MTU 9000. For MTU 1500, use -s 1472
+vmkping -I vmk2 -d -s 8972 <other-host-vsan-ip>
 ```
 
-Expected: both lookups return the correct name/IP. Fix DNS if either fails — do not use `/etc/hosts` workarounds.
+**Use the MTU that the cluster already uses.** vSAN doesn't need 9000, but every device on the path must have the same value.
 
----
+## Step 5: Match the cluster
 
-## 3. NTP Configuration
+1. **Image:** on the cluster's **Updates** tab, check compliance. Remediate the new host if it differs.
+2. **Settings:** check the host profile or Configuration Profile, if you use one.
+3. **vSAN:** go to the cluster, **Configure → vSAN → Disk Management**, and claim the new host's disks. **Claiming erases them**, so check that they're the right ones.
+4. **NSX:** if the cluster has a transport node profile, NSX prepares the host on its own. If it doesn't, use **Configure NSX** ([NSX host preparation guide](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-1/installation-guide/host-transport-nodes/preparing-esxi-hosts-as-transport-nodes/transport-node-profile.html)).
+5. **License:** go to **Administration → Licensing**, and assign it.
 
-Configure NTP before the host joins vCenter — SSO certificate validation fails if the host clock differs from vCenter by more than 5 minutes.
+## Step 6: Start using it
 
-```bash
-esxcli system ntp set --server ntp1.domain.local --server ntp2.domain.local
-esxcli system ntp set --enabled true
-ntpq -p
-```
+Leave maintenance mode when every check below is good. Then move **one test VM** to the host, check its network and storage, and move it back.
 
-Look for: `*` or `+` next to a server in the `ntpq -p` output, indicating an active sync source.
-
----
-
-## 4. VMkernel Port Configuration
-
-Configure vMotion and vSAN VMkernel ports before adding the host to vCenter, then test vSAN MTU across the network.
-
-```bash
-# vMotion VMkernel (vmk1)
-esxcli network ip interface add --interface-name vmk1 --portgroup-name "vMotion"
-esxcli network ip interface ipv4 set --interface-name vmk1 --type static \
-  --ipv4 10.10.1.X --netmask 255.255.255.0
-esxcli network ip interface tag add --interface-name vmk1 --tagname VMotion
-
-# vSAN VMkernel (vmk2)
-esxcli network ip interface add --interface-name vmk2 --portgroup-name "vSAN"
-esxcli network ip interface ipv4 set --interface-name vmk2 --type static \
-  --ipv4 10.20.1.X --netmask 255.255.255.0
-esxcli network ip interface tag add --interface-name vmk2 --tagname VSAN
-
-# MTU test — -d disables fragmentation, -s 8972 is the vSAN jumbo frame test size
-vmkping -I vmk2 -d -s 8972 <existing-host-vSAN-vmk-ip>
-```
-
-Expected: vmkping returns 0% packet loss. If it fails, check MTU on the switch port and VDS portgroup — vSAN requires end-to-end MTU 9000.
-
----
-
-## 5. Add Host to vCenter
-
-Add the host to the cluster via PowerCLI, then immediately assign a licence to avoid evaluation mode expiry.
+## Verify
 
 ```powershell
-Add-VMHost -Name "esxi-new-host.domain.local" `
-           -Location (Get-Cluster "cluster-name") `
-           -User root -Password "<password>" `
-           -Force
+# Compare the new host with the others
+Get-Cluster "Prod-Cluster" | Get-VMHost | Sort-Object Name |
+  Select-Object Name, ConnectionState, Version, Build, NumCpu, MemoryTotalGB
 ```
 
-Expected: host appears in vCenter as **Connected**. Then assign the licence: vCenter → **Administration** → **Licences** → **Assets** → **Hosts** → select the new host → **Assign Licence Key**.
+- [ ] The host is connected, with no warnings, and HA is running on it
+- [ ] It has the same version and build as the others
+- [ ] It sees the same datastores and port groups
+- [ ] vSAN Skyline Health is good, and NSX shows **Success**
+- [ ] The time is right
+- [ ] SSH is off again, if you used it
+- [ ] Monitoring, backup of the settings and the inventory include the host
 
----
+## Common mistakes
 
-## 6. vSAN Disk Claim
+- **Forgetting a port group or datastore.** VMs then can't move to the host, or HA can't restart them there
+- **Mixing MTU values.** Small packets work and large ones get lost, so the host looks healthy at first
+- **Skipping NSX.** VMs on NSX segments lose their network on that host
 
-If the cluster uses vSAN, claim disks via vCenter → **vSAN** → **Disk Management** → select the new host, then verify the disk group is healthy.
+## See also
 
-```bash
-esxcli vsan storage list
-```
-
-Expected: all disks shown as claimed and healthy in the disk group. If EZ-Claim is not enabled, manually select disks, click **Claim Disks**, and assign cache and capacity roles.
-
----
-
-## 7. NSX Transport Node Configuration
-
-Register the host as an NSX transport node so VMs placed on it by DRS can reach NSX overlay segments.
-
-NSX Manager → **System** → **Fabric** → **Hosts** → locate the new host → **Configure NSX**.
-
-NSX Manager pushes VIBs to the host, creates the TEP VMkernel port for overlay traffic, and updates the transport node status — no host reboot required.
-
-Expected: NSX Manager → **Fabric** → **Hosts** → **NSX Configuration** column shows **Success** within 5–10 minutes.
-
----
-
-## 8. LCM Patch Baseline
-
-Check the new host's patch compliance and remediate if it does not match the cluster baseline.
-
-vCenter → **Lifecycle Manager** → **Hosts** → select the new host → **Check Compliance**.
-
-If **Non-Compliant**, click **Remediate** — LCM places the host into maintenance mode, applies the baseline, and reboots automatically.
-
-Expected: host shows **Compliant** after remediation. Note: for VxRail clusters, run LCM through VxRail Manager only — never vCenter LCM directly.
-
----
-
-## 9. Disable SSH
-
-Disable SSH once all configuration steps are complete.
-
-```bash
-vim-cmd hostsvc/disable_ssh
-```
-
-Expected: SSH service stops. Set startup policy to **Start and stop manually** (vCenter → Host → **Configure** → **Services** → **SSH**) to prevent it restarting on reboot.
-
----
-
-## Post-Task Validation
-
-| Check | Command / Location | Expected Result |
-|---|---|---|
-| Host connected to vCenter | vCenter inventory | Connected, no warnings |
-| vSAN disk group healthy | `esxcli vsan storage list` | All disks claimed and healthy |
-| NSX transport node | NSX Manager → Fabric → Hosts | Configured / Success |
-| HA agent running | `/etc/init.d/vmware-fdm status` | Running |
-| LCM compliant | vCenter → Lifecycle Manager | Compliant |
-| NTP synced | `ntpq -p` | Active sync source shown |
-| Aria Ops host visible | Aria Operations → Hosts | Host appears, no critical alerts |
-| SSH disabled | vCenter → Host → Configure → Services | SSH stopped |
-
----
-
-## Common Mistakes
-
-- **Adding the host to vCenter before configuring VMkernel ports.** vSAN disk claim may target the
-  wrong VMkernel and vMotion will silently fail for VMs that DRS places on this host.
-- **Not checking MTU on the vSAN VMkernel.** A misconfigured switch port silently drops jumbo
-  frames. The host appears healthy but vSAN IO fails under load.
-- **Forgetting to configure the NSX transport node.** VMs that DRS places on the new host lose
-  NSX overlay network connectivity. The symptom appears as a VM network issue, not a host issue,
-  making it hard to trace.
-- **Using vCenter LCM on a VxRail node.** VxRail nodes must be patched via VxRail Manager to
-  maintain the validated firmware-driver-ESXi bundle.
-
----
-
----
-
-## Key Terms
-
-| Term | Definition |
-|---|---|
-| DCUI | Direct Console User Interface — the local F2 menu on an ESXi host used to set management IP, hostname, and DNS before the host is reachable over the network |
-| vmnic | Physical NIC presented to ESXi; the underlying uplink that VMkernel ports and VM portgroups share via the virtual switch |
-| VMkernel (vmk) | A virtual network interface on ESXi used for host-originated traffic such as management, vMotion, vSAN, and TEP; not used by VM guest traffic |
-| MTU | Maximum Transmission Unit — the largest frame size a network path will carry; vSAN requires end-to-end MTU 9000 (jumbo frames) to avoid silent packet fragmentation loss |
-| vmkping | ESXi CLI tool for testing VMkernel-to-VMkernel connectivity; the `-d` flag disables fragmentation so MTU issues cause visible failure rather than silent fragmentation |
-| DNS A/PTR record | A record maps hostname to IP; PTR record maps IP back to hostname — both must resolve correctly before vCenter and vSAN can register the host successfully |
-| NTP | Network Time Protocol — keeps host clock in sync with vCenter; a drift of more than 5 minutes causes SSO certificate validation failures during cluster join |
-| VIB | vSphere Installation Bundle — the package format used to install kernel modules and drivers on ESXi, including NSX kernel modules pushed during transport node configuration |
-| LCM baseline | A defined patch level managed by vCenter Lifecycle Manager; hosts are checked for compliance against the baseline and remediated (patched + rebooted) if they do not match |
-| NSX transport node | An ESXi host registered with NSX and configured to carry overlay (GENEVE-encapsulated) traffic; required before any VM on the host can connect to NSX logical segments |
-| TEP | Tunnel Endpoint — a VMkernel port created by NSX on each transport node; carries GENEVE-encapsulated overlay traffic between hosts over the physical underlay network |
-| FDM | Fault Domain Manager — the vSphere HA agent that runs on each ESXi host; coordinates VM restart decisions when a host failure is detected |
-| vSAN disk group | A logical grouping of one cache disk and one or more capacity disks on a single ESXi host; the basic storage unit vSAN uses to contribute capacity to the shared datastore |
-| iDRAC | Integrated Dell Remote Access Controller — Dell's out-of-band management interface for hardware-level access (power, console, firmware) independent of the ESXi OS state |
-
-## Related Scenarios
-
-- Expand VxRail Cluster (Add Node)
-- Host Maintenance and Patching
-- VxRail LCM Upgrade Failure
-- NSX Microsegmentation Rollout
+- [ESXi Procedures](../../products/esxi/operations/procedures.md)
+- [Host patching](host-maintenance-patching.md)
+- [NSX host preparation failed](nsx-transport-node-prep-failed.md)
+- [Scenarios](index.md)

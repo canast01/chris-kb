@@ -2,315 +2,144 @@
 tags:
   - scenarios
   - vmware
-description: "Capacity planning is deciding when to add compute or storage resources before performance degrades or space runs out — not after. Aria Operations is the..."
+description: "Find out if a cluster has enough CPU, memory and storage, when it runs out, and what to do before that."
 ---
 # Capacity Planning
 
 <div class="kb-summary">
-Capacity planning is deciding when to add compute or storage resources before performance degrades
-or space runs out — not after. Aria Operations is the primary tool: it provides time-remaining
-projections, reclaimable waste identification, and what-if modelling. This scenario walks through
-the full capacity review workflow, from checking raw headroom to making a justified hardware
-procurement decision.
+Check that the cluster still works with one host missing. Then find out when it fills up, and order hardware early enough.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0, checked against the 8.0 manuals*
 </div>
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "Capacity Planning \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "vSAN capacity used",
-        "zone": "Safe",
-        "val": 70
-      },
-      {
-        "metric": "vSAN capacity used",
-        "zone": "Alert",
-        "val": 30
-      },
-      {
-        "metric": "Cluster CPU (effective)",
-        "zone": "Safe",
-        "val": 75
-      },
-      {
-        "metric": "Cluster CPU (effective)",
-        "zone": "Alert",
-        "val": 25
-      },
-      {
-        "metric": "Cluster RAM (effective)",
-        "zone": "Safe",
-        "val": 80
-      },
-      {
-        "metric": "Cluster RAM (effective)",
-        "zone": "Alert",
-        "val": 20
-      },
-      {
-        "metric": "CPU ready (cluster avg)",
-        "zone": "Safe",
-        "val": 3
-      },
-      {
-        "metric": "CPU ready (cluster avg)",
-        "zone": "Alert",
-        "val": 97
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
+```d2
+direction: down
+
+a: "Measure CPU, memory\nand storage"
+b: "Does it all fit with\none host missing?" {shape: diamond}
+c: "Act now"
+d: "When does it\nrun out?"
+e: "Is that later than\nyour order time?" {shape: diamond}
+f: "Clean up and\nresize VMs"
+g: "Enough now?" {shape: diamond}
+h: "Order hosts or disks"
+i: "Check again\nnext month"
+
+a -> b
+b -> c: no
+c -> f
+b -> d: yes
+d -> e
+e -> i: yes
+e -> f: no
+f -> g
+g -> i: yes
+g -> h: no
+```
+
+## Step 1: Measure
+
+```powershell
+# One line for each cluster. "NoLargest" = without the biggest host
+Get-Cluster | ForEach-Object {
+  $h = $_ | Get-VMHost | Where-Object ConnectionState -eq 'Connected'
+  if ($h) {
+    $mem  = ($h | Measure-Object MemoryTotalGB -Sum).Sum
+    $used = ($h | Measure-Object MemoryUsageGB -Sum).Sum
+    $big  = ($h | Measure-Object MemoryTotalGB -Maximum).Maximum
+    $cpu  = ($h | Measure-Object CpuTotalMhz -Sum).Sum
+    $cu   = ($h | Measure-Object CpuUsageMhz -Sum).Sum
+    $cb   = ($h | Measure-Object CpuTotalMhz -Maximum).Maximum
+    [pscustomobject]@{
+      Cluster         = $_.Name
+      Hosts           = @($h).Count
+      MemPct          = [math]::Round(100 * $used / $mem)
+      MemPctNoLargest = if ($mem -gt $big) { [math]::Round(100 * $used / ($mem - $big)) } else { 'n/a' }
+      CpuPct          = [math]::Round(100 * $cu / $cpu)
+      CpuPctNoLargest = if ($cpu -gt $cb) { [math]::Round(100 * $cu / ($cpu - $cb)) } else { 'n/a' }
+    }
   }
-}
+} | Format-Table -AutoSize
 ```
 
-## Products Involved
+This shows **one moment**. Run it at the busiest time, or use the history in Aria Operations.
 
-| Product | Role in This Scenario |
+## Step 2: Check with one host missing
+
+**Above 100% without the largest host means that the VMs won't all fit after a failure.** Leave room below 100% too, because load isn't constant.
+
+An example with 4 hosts of 512 GB, and 1,400 GB in use:
+
+| | Calculation | Result |
+|---|---|---|
+| Today | 1,400 of 2,048 GB | 68%. Looks fine |
+| One host missing | 1,400 of 1,536 GB | **91%. Very tight** |
+
+!!! warning "HA admission control doesn't answer this question"
+    It counts what the VMs have **reserved**, not what they use. A VM without a reservation counts as **0 MB of memory** and 32 MHz of CPU ([vSphere 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsphere/vsphere/vmware-vsphere-8-0.pdf)). So HA can say that everything is fine, while the VMs would be very slow after a failure.
+
+## Step 3: Check the storage
+
+Look at **Monitor → vSAN → Capacity**, or at the free space of each datastore.
+
+- **Look at the real space.** With RAID-1, 100 GB of data uses 200 GB
+- vSAN needs free space for repairs and for changes. The capacity page marks two limits: the **operations threshold** and the **host rebuild threshold** ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf))
+- Past the host rebuild threshold, vSAN may not be able to repair everything after a host fails ([vSAN 8.0 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf))
+- **Thin disks can grow.** Compare the space that you promised with the space that you have
+
+An older version of this page gave 80% as the point where writes stop. That was wrong. For what happens at each level, see [vSAN capacity alarm](vsan-capacity-alarm.md).
+
+## Step 4: Find out when it runs out
+
+**With Aria Operations,** open the cluster, then the **Capacity** tab. It shows:
+
+| Value | Meaning |
 |---|---|
-| Aria Operations | Primary capacity analytics: time remaining, reclaimable waste, what-if analysis, trending |
-| vCenter Server | Cluster CPU and RAM inventory; HA admission control effective capacity |
-| vSAN | Storage capacity used vs total; slack space; capacity trending on the vSAN datastore |
-| VxRail Manager | Node expansion wizard for HCI clusters — do not add nodes outside VxRail Manager |
+| **Time Remaining** | Days until the expected use passes the usable capacity |
+| **Capacity Remaining** | What is left now, after room for HA |
 
----
+It learns from the past, so **it doesn't know about new projects**. Add them with **Capacity → What-If Analysis** ([Aria Operations 8.18 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). "Optimized" doesn't mean "enough": a cluster can be well balanced and almost full ([Aria Operations 8.18 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)).
 
-## 1. Check vSAN Storage Headroom
+**Without it,** write down the use every month:
 
-Never exceed 70% used capacity on a vSAN production cluster — at 80% vSAN stops accepting writes.
+> Months left = (safe limit − use today) ÷ growth each month
 
-```powershell
-# Get vSAN datastore capacity via PowerCLI
-Get-Datastore | Where-Object {$_.Type -eq "vsan"} | Select Name,
-  @{N="CapacityGB";E={[math]::Round($_.CapacityGB,1)}},
-  @{N="FreeSpaceGB";E={[math]::Round($_.FreeSpaceGB,1)}},
-  @{N="UsedPct";E={[math]::Round((($_.CapacityGB - $_.FreeSpaceGB) / $_.CapacityGB) * 100, 1)}}
-```
+For example: (85% − 70%) ÷ 3% = **5 months**.
 
-Expected: UsedPct below 70%; if 70–80%, hardware procurement should already be in progress.
+**Compare that with how long an order takes**, from approval to a working host. If the order takes 4 months, you have 1 month to decide.
 
-From the vCenter UI: **Cluster → Monitor → vSAN → Capacity**. Review:
+## Step 5: Clean up first
 
-- **Used**: current capacity consumed including mirror/parity overhead
-- **Total**: raw usable capacity after FTT policy deduplication/compression
-- **Slack**: free space available for writes and resync
+In Aria Operations, **Capacity → Reclaim** lists powered-off VMs, idle VMs, snapshots and orphaned disks.
 
-| Usage level | Status | Action |
-|---|---|---|
-| < 70% | Healthy | No action required |
-| 70–80% | Warning | Order expansion hardware now |
-| > 80% | Critical — stop new VMs | Emergency: reclaim or expand immediately |
+!!! danger "Don't delete from a list"
+    A powered-off VM may be needed once a year. An "orphaned" disk may belong to a backup, a replica, or a VM that another vCenter manages. **Ask the owner, check that a backup can be restored, and wait before you delete.** The **Delete VM(s)** button really deletes them.
 
----
-
-## 2. Check Compute Headroom (CPU and RAM)
-
-Compare effective cluster capacity (after HA reservation) against actual usage to find real headroom.
-
-```powershell
-# Cluster effective CPU and memory after HA reservation
-Get-Cluster "cluster-name" | Select Name,
-  @{N="EffectiveCPUMHz";E={($_ | Get-View).Summary.EffectiveCpu}},
-  @{N="EffectiveMemMB";E={($_ | Get-View).Summary.EffectiveMemory}}
-
-# Current actual usage across all hosts in the cluster
-Get-Cluster "cluster-name" | Get-VMHost |
-  Measure-Object -Property CpuUsageMhz, MemoryUsageMB -Sum |
-  Select Property, Sum
-```
-
-Expected: actual usage below 80% of effective capacity on both CPU and memory.
-
----
-
-## 3. Aria Operations Capacity View
-
-Navigate to **Aria Operations → Capacity → Clusters → select cluster → Capacity Remaining** for the most actionable combined view.
-
-Key metrics to review:
-
-- **Time Remaining**: days until the cluster runs out of CPU, RAM, or storage at the current growth
-  rate. Below 90 days is a trigger to start hardware procurement.
-- **Reclaimable Waste**: capacity that can be recovered without purchasing hardware — oversized VMs,
-  idle VMs, reclaimed snapshots.
-- **What-If Analysis**: models the impact of adding a workload or a node on time remaining.
-
----
-
-## 4. Trending — 90-Day Growth Analysis
-
-Review 90-day growth slope to determine whether point-in-time readings are representative.
-
-Aria Operations → **Capacity** → select the vSAN datastore → **Historical** → set time range to
-90 days. Compare the growth slope:
-
-- **Linear growth**: predictable — use the slope to project when 70% will be hit.
-- **Accelerating growth**: new workloads being added faster than expected — revise the order
-  timeline forward.
-- **Flat**: no growth. Check whether new VMs are being deployed on this cluster at all.
-
----
-
-## 5. Check Reclaimable Resources Before Ordering Hardware
-
-Before submitting a hardware request, check Aria Operations for waste that can be recovered at zero cost.
-
-```powershell
-# Find powered-off VMs still consuming VMDK space
-Get-VM | Where-Object {$_.PowerState -eq "PoweredOff"} |
-  Select Name, ProvisionedSpaceGB,
-  @{N="DaysSincePoweredOff";E={(Get-Date) - $_.ExtensionData.Runtime.PowerOffTime | Select -Expand Days}}
-
-# Find VMs with snapshots (snapshots consume storage continuously)
-Get-VM | Get-Snapshot | Select VM, Name, SizeGB, Created
-```
-
-Expected: Aria Ops reclaimable waste report and PowerCLI output identify candidates for cleanup before any procurement request.
-
-| Waste type | How to find | Action |
-|---|---|---|
-| Powered-off VMs | PowerCLI above / Aria Ops → Waste | Confirm with owner, delete if stale |
-| Oversized vCPU or RAM | Aria Ops → Rightsizing recommendations | Reduce reservation to match actual usage |
-| Orphaned VMDKs | vCenter → Datastore → Files → search for .vmdk with no associated VM | Delete after confirming no VM ownership |
-| Old snapshots | Get-Snapshot / Aria Ops waste | Consolidate or delete snapshots > 7 days old |
-
----
-
-## 6. Node Expansion Decision
-
-Use these trigger points to decide when a node expansion is justified.
-
-| Metric | Warning threshold | Action required threshold |
-|---|---|---|
-| vSAN capacity used | > 70% | > 80% — emergency |
-| Cluster CPU (effective) | > 75% sustained | > 85% |
-| Cluster RAM (effective) | > 80% sustained | > 90% |
-| CPU ready (cluster avg) | > 3% | > 5% |
-| Memory ballooning | Intermittent on 1–2 hosts | Active on multiple hosts |
-| Time remaining (Aria Ops) | < 90 days | < 45 days |
-
-Document the specific metrics that triggered the decision. Procurement teams require justification
-and capacity data, not just "the cluster is getting full."
-
----
-
-## 7. VxRail Node Expansion
-
-For VxRail HCI clusters, all node additions must go through **VxRail Manager**.
-
-VxRail Manager → **Cluster** → **Expand Cluster** → follow the node expansion wizard.
-
-VxRail Manager validates that the new node matches the cluster's VxRail bundle (ESXi version,
-firmware, driver stack), adds the node to vSAN with the correct disk claim policy, and verifies
-the post-expansion vSAN health. **Do not add a node to a VxRail cluster via vCenter directly.**
-Doing so skips firmware validation, may apply an incorrect VxRail personality, and breaks
-the supportability of the cluster.
-
----
-
-## Post-Task Validation
-
-After adding capacity (hardware or reclamation), verify the following:
-
-| Check | Location | Expected Result |
-|---|---|---|
-| vSAN used % dropped | vCenter → vSAN → Capacity | Below 70% |
-| Aria Ops time remaining updated | Aria Ops → Capacity → Clusters | Value increased |
-| vSAN health green | vCenter → vSAN → Skyline Health | All green |
-| New node visible in cluster | vCenter inventory | Host Connected, in cluster |
-| DRS rebalanced after node add | vCenter → DRS → Recommendations | No pending recommendations |
-
----
-
-## Key Terms
-
-| Term | Definition |
+| Clean up | Check first |
 |---|---|
-| Aria Operations capacity analytics | The capacity module within Aria Operations that aggregates current usage, growth trends, reclaimable waste, and what-if modelling into a single view per cluster or datastore |
-| vSAN slack space | The buffer of free capacity vSAN requires to perform resyncs, repairs, and policy re-satisfaction; the 70% warning and 80% write-stop thresholds define the operating window |
-| HA admission control | vCenter HA mechanism that reserves a portion of cluster CPU and RAM to guarantee capacity for VM restarts after a host failure; reduces effective usable capacity |
-| effective CPU/RAM | The cluster compute capacity reported by vCenter after subtracting HA admission control reserves — the real headroom available for running workloads |
-| reclaimable waste | Capacity identified by Aria Operations that can be recovered without hardware — powered-off VMs, oversized VMs, old snapshots, and orphaned VMDKs |
-| thin provisioning | A disk allocation mode where a VMDK only consumes datastore space as data is written, rather than pre-allocating the full disk size; inflates apparent free space until actual writes occur |
-| Time Remaining | An Aria Operations metric that projects the number of days until a cluster exhausts CPU, RAM, or storage at the current consumption growth rate — the primary procurement trigger |
-| DRS | Distributed Resource Scheduler — automatically rebalances VM placement across hosts; also rebalances after a new node is added to the cluster following expansion |
-| VxRail Manager | Dell-provided management layer for VxRail HCI clusters that orchestrates node expansion, ensuring firmware/driver/ESXi bundle alignment before adding a node to vSAN |
-| svMotion | Storage vMotion — live migration of a VM's VMDK files from one datastore to another without VM downtime; used during capacity reclamation to move VMs off full datastores |
-| powered-off VM | A VM that is shut down but still has VMDK files consuming datastore space; a common source of reclaimable waste identified by Aria Operations |
+| Old snapshots | No backup or change is using them |
+| VMs that are too big | The busiest time, not the average. Plan the downtime |
+| Powered-off VMs | The owner says yes, in writing |
+| Orphaned disks | No VM, backup or replica uses them |
+
+## Step 6: Add capacity
+
+- **CPU or memory:** add a host, or more memory in every host
+- **vSAN:** add the same amount to each host, or add hosts like the others
+- Check licenses, rack space, power, cooling and switch ports
+
+Until it arrives, **stop new VMs** in that cluster, or agree in writing who accepts the risk.
+
+## Verify
+
+- [ ] Every cluster fits with one host missing
+- [ ] Each cluster has a date when it runs out
+- [ ] The next order date is in the calendar
+- [ ] The risks have an owner
+
+## See also
+
+- [Capacity Forecasting](../../products/aria-operations/operations/capacity-forecasting.md)
+- [HA admission control](ha-admission-control-breach.md)
+- [Add an ESXi host](add-esxi-host-to-cluster.md)
+- [Scenarios](index.md)

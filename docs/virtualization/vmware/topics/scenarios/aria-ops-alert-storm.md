@@ -2,298 +2,128 @@
 tags:
   - scenarios
   - vmware
-description: "An alert storm is when Aria Operations fires dozens or hundreds of alerts in a short window, typically triggered by a single root cause that cascades..."
+  - aria-operations
+description: "Hundreds of alerts at once usually have one cause: find the first one, fix it, and tune the alerts afterwards."
 ---
-# Aria Ops Alert Storm
+# Aria Operations Alert Storm
 
 <div class="kb-summary">
-An alert storm is when Aria Operations fires dozens or hundreds of alerts in a short window, typically
-triggered by a single root cause that cascades across child objects. Treating each alert individually
-misses the real cause. This scenario walks through grouping, correlating, and resolving the storm at
-source — then tuning alert definitions to prevent recurrence.
+Hundreds of alerts usually have one cause. Find the first alert and what the objects share, fix that, and tidy up the alerts later.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: Aria Operations 8.18, checked against the 8.18 manual*
 </div>
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "Aria Ops Alert Storm \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "CPU ready high",
-        "zone": "Safe",
-        "val": 5
-      },
-      {
-        "metric": "CPU ready high",
-        "zone": "Alert",
-        "val": 95
-      },
-      {
-        "metric": "Network dropped packets",
-        "zone": "Safe",
-        "val": 0
-      },
-      {
-        "metric": "Network dropped packets",
-        "zone": "Alert",
-        "val": 100
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+```d2
+direction: down
+
+a: "Hundreds of alerts"
+b: "Are users affected?" {shape: diamond}
+c: "Raise a major\nincident now"
+d: "Is planned work\ngoing on?" {shape: diamond}
+e: "Check that it explains\nall the alerts"
+f: "Sort by time.\nFind the first alert"
+g: "What do the\nobjects share?"
+h: "Check it at\nthe source"
+i: "Fix the cause"
+j: "Watch the\nalerts clear"
+k: "Tune the alerts\nlater"
+
+a -> b
+b -> c: yes
+c -> f
+b -> d: no
+d -> e: yes
+d -> f: no
+e -> f
+f -> g
+g -> h
+h -> i
+i -> j
+j -> k
 ```
 
-## Products Involved
+## Step 1: Check the users first
 
-| Product | Role in This Scenario |
+1. Ask the service desk what users see. **An alert storm with no users affected can wait a few minutes. A real outage can't.**
+2. Check the change calendar. Planned work can explain the alerts, but check that it explains **all** of them.
+3. Open **one** incident for the storm, not one for each alert.
+
+**Is Aria Operations itself the problem?** If everything turned red or grey at the same moment, check its own health and its connection to vCenter first.
+
+## Step 2: Find the first alert
+
+1. Go to **Operations → Troubleshoot → Alerts**.
+2. Set the quick filter to **Status → Active**.
+3. Change **Group By**:
+
+| Group by | It shows |
 |---|---|
-| Aria Operations | Alert engine, symptom definitions, Relationship view, alert cancellation and suppression |
-| Aria Operations for Logs | Log correlation against the alert timestamp; surfaces the originating event |
-| vCenter | Object inventory; host and VM state visible during the storm |
-| NSX | Source of network alerts if east-west congestion or edge failure is the root cause |
+| **Time** | Which alerts came first |
+| **Definition** | Whether it's one alert, hundreds of times |
+| **Object Type** | Whether hosts, datastores or VMs are affected |
+| **Criticality** | What to look at first |
 
----
+**The first alert is a clue, not proof.** Data is collected every few minutes, and some alerts wait for several rounds. The cause can show up after its effects.
 
-## 1. Triage by Root Cause — Sort by Triggered Time
+## Step 3: Find what they share
 
-Open Aria Operations → **Alerts** → sort by **Triggered Time** ascending to identify the incident start timestamp.
+Go from the VMs down to what they have in common:
 
-Look for: a cluster of alerts starting within a 30-second window — every alert after that point is likely a cascade. Check which object type carries the first alert; if it is a host, all subsequent VM alerts on that host are children.
-
----
-
-## 2. Group by Object Type
-
-Examine which object types are carrying the bulk of alerts:
-
-| Majority of alerts on | Likely root cause |
-|---|---|
-| Hosts in one cluster | Host failure, NTP drift, or network partition affecting the cluster |
-| All VMs across multiple hosts | vSAN degradation or a shared storage event |
-| VMs on one host only | That specific host has a problem (CPU, memory, or NIC) |
-| Mixed host + VM alerts | Cascading from a network event — check NSX edge and BGP |
-
----
-
-## 3. Use the Relationship View to Find the Parent Object
-
-Select the earliest-alerting host or cluster in Aria Operations → **Relationships** to surface the cascade visually.
-
-```bash
-CA=/path/to/ariaops-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Aria Ops REST API — get all active critical alerts sorted by start time
-curl -s --cacert "$CA" -X GET \
-  "https://ariaops.domain.local/suite-api/api/alerts?alertStatus=ACTIVE&alertCriticality=CRITICAL" \
-  -H "Authorization: Bearer <token>" \
-  | jq '.alerts | sort_by(.startTimeEpoch) | .[] | {name: .name, object: .resourceId, time: .startTimeEpoch}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "alerts"` | Verify the API response is valid JSON and the bearer token is not expired; test with `curl -s --cacert "$CA" ... | jq '.'` to inspect raw response. |
-
-```bash
-CA=/path/to/ariaops-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Get alerts for a specific resource (cluster or host)
-curl -s --cacert "$CA" -X GET \
-  "https://ariaops.domain.local/suite-api/api/alerts?resourceId=<resource-uuid>&alertStatus=ACTIVE" \
-  -H "Authorization: Bearer <token>" \
-  | jq '.alerts[] | {name: .name, criticality: .alertLevel, time: .startTimeEpoch}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## 4. Identify Common Root Causes
-
-These four events produce the most frequent alert storms in VMware environments — confirm in the source shown:
-
-| Root cause | Signature in alert list | Where to confirm |
+| The affected VMs share | Suspect | Check it here |
 |---|---|---|
-| Host failure | All VM alerts on one host, host shows HA event | vCenter → Events on the host |
-| vSAN degradation | All VM storage latency alerts across a cluster | vCenter → vSAN → Skyline Health |
-| Network congestion | East-west latency alerts on many VMs | NSX Manager → T0/T1 → BGP, edge health |
-| NTP drift | Certificate errors, SSO failures, cross-product auth alerts | ESXi shell: `ntpq -pn` |
+| One host | The host, or its network cards | vCenter: the host's **Monitor → Events** |
+| One datastore | Storage, or the path to it | [Storage path loss](storage-apd-datastore-inaccessible.md) |
+| One vSAN cluster | vSAN | **Monitor → vSAN → Skyline Health** |
+| One NSX segment or edge | NSX | [NSX edge failure](nsx-edge-failure-bgp-down.md) |
+| Nothing, but many sign-in or certificate errors | Time or DNS | [Time problems](ntp-drift-sso-certificate.md) |
+| Everything | vCenter, or the monitoring itself | [vCenter is down](vcenter-down.md) |
 
----
+**Troubleshooting Workbench** can help. Open an alert, and click **Troubleshoot** at the top right. Make the scope wider to include the host, cluster and datastore. It lists changes and unusual values from the same time ([Aria Operations 8.18 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). Treat them as hints.
 
-## 5. Cancel vs Suppress — Do the Right Thing
+## Step 4: Check it at the source
 
-Choose the correct action once the root cause is confirmed:
+**Don't fix anything because of an alert alone.** Confirm it in vCenter, on the host, on the storage or in NSX. Then follow the page for that problem.
 
-- **Cancel** — marks alerts resolved; use when the fix is underway. Alerts will not re-fire once the condition clears.
-- **Suppress** — silences without resolving; use only for planned maintenance windows.
+If you use Aria Operations for Logs, look at the few minutes **before** the first alert.
 
-To cancel: Aria Operations → **Alerts** → filter to the affected cluster → select all → **Cancel** → add the incident ticket number.
+## Step 5: Handle the alerts
 
----
+Know what each action does ([Aria Operations 8.18 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)):
 
-## 6. Correlate with Aria Operations for Logs
-
-If the root cause is not obvious from alerts, open any storm alert → **Details** → **Related Logs** to query Aria Logs within ±5 minutes of the trigger time.
-
-Look for: `WARN` or `ERROR` entries that predate the first alert by 30–120 seconds — the event just before the first alert is the originating cause.
-
-```bash
-CA=/path/to/arialogs-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Aria Logs REST API — query logs for a specific host around the incident time
-# epoch_start and epoch_end in milliseconds
-curl -s --cacert "$CA" -X POST \
-  "https://arialogs.domain.local/api/v1/events/query" \
-  -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "constraints": [
-      {"name": "hostname", "operator": "CONTAINS", "value": "esxi-host-01"},
-      {"name": "text", "operator": "CONTAINS", "value": "ERROR"}
-    ],
-    "startTimeMillis": 1700000000000,
-    "endTimeMillis": 1700000300000
-  }' | jq '.events[] | {timestamp: .timestamp, text: .text}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## 7. Tune Noisy Alert Definitions After the Storm
-
-After the incident, find the definition with the highest trigger count: Aria Operations → **Alerts** → **Configuration** → **Alert Definitions** → edit symptom thresholds.
-
-| Alert type | Default threshold | Suggested production tuning |
+| Action | What it does | Use it when |
 |---|---|---|
-| CPU ready high | > 5% for 1 min | > 10% for 5 min |
-| Memory balloon active | Any balloon detected | > 100 MB sustained for 10 min |
-| vSAN read/write latency | > 10 ms | > 20 ms for 5 min |
-| Disk read latency | > 20 ms | > 30 ms for 3 min |
-| Network dropped packets | > 0% | > 0.1% for 2 min |
+| **Take Ownership** | Shows that you're working on it | Always |
+| **Suspend** | Hides the effect for a number of minutes. The alert comes back if the problem is still there | You're working on it |
+| **Cancel** | Removes the alert. **It doesn't fix anything.** Most come back at the next check if the problem is still there | The problem is fixed, but the alert stayed |
+| **Deactivate** | Switches the alert off for a policy | Only after a review |
 
-Avoid tuning thresholds so aggressively that real problems go undetected. The goal is
-signal-to-noise improvement, not permanent suppression.
+!!! warning "Careful with alerts about events and faults"
+    If you cancel one of these, it only comes back when a **new** event happens. The old problem can still be there, with nothing on the screen.
 
----
+An older version of this page said that cancelled alerts don't come back. That was wrong for most alerts.
 
-## Common Mistakes
+## Step 6: Tune later, not during the storm
 
-- **Cancelling alerts without identifying the root cause.** If the underlying condition persists, the
-  alerts will re-fire within minutes. Always confirm the cause before cancelling.
-- **Using Suppress on production objects indefinitely.** Suppress is a temporary tool for maintenance
-  windows. Leaving it in place masks real future incidents on the same object.
-- **Treating each alert as a separate incident.** An alert storm is one incident. Open one ticket,
-  identify one root cause. Working each alert in isolation wastes time and misses the pattern.
-- **Tuning thresholds too aggressively.** Raising every threshold by 2× after a noisy event means a
-  future real problem may not alert until it is already critical.
+A day or two later, look at which alerts helped:
 
----
+- **Maintenance:** use a maintenance schedule for planned work. No data is collected and no alerts are sent for those objects during that time ([Aria Operations 8.18 manual](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-operations/vmware-aria-operations-8-18.pdf)). **Real problems are hidden too**, so keep it short
+- **Too sensitive:** raise the **wait cycle** of the symptom, so that it must last longer
+- **Not useful:** change it in the **policy** for the group that needs it, not for everyone
+- **Notifications:** send only the alerts that need a person
 
-## Key Terms
+Change one thing at a time. Write down the old value. **Don't copy limits from the internet**: use what's normal for your own systems.
 
-| Term | Definition |
-|---|---|
-| Aria Operations | VMware observability platform — collects metrics from vSphere, NSX, and storage; evaluates symptom definitions to generate alerts |
-| Symptom definition | A threshold or condition rule in Aria Operations that, when triggered, contributes to an alert firing (e.g., CPU ready > 10% for 5 min) |
-| Alert definition | A named rule in Aria Operations combining one or more symptom definitions; the unit shown in the Alerts list |
-| Alert criticality | Severity level assigned to an alert — Critical, Warning, Immediate, or Information; determines colour and sort order in the Alerts view |
-| Object relationship | Parent-child link between monitored objects (e.g., cluster → host → VM); used in the Relationship view to trace cascade origin |
-| Aria Logs (Aria Operations for Logs) | VMware log analytics product — ingests syslog and structured events; integrated with Aria Operations via the Related Logs pane |
-| IPFIX | IP Flow Information Export — a network flow protocol; Aria Logs can ingest IPFIX records from NSX to correlate network events with alert storms |
-| Root cause | The single originating event that triggered all subsequent cascade alerts; identified by sorting alerts by Triggered Time ascending |
-| Cascading alert | A secondary alert fired because a parent object's failure propagated to child objects (e.g., host failure → all VMs on that host alert) |
-| REST API bearer token | Short-lived token returned by the Aria Operations `/suite-api/api/auth/token/acquire` endpoint; passed as `Authorization: Bearer <token>` on all subsequent API calls |
-| Cancel (alert action) | Marks an active alert as resolved in Aria Operations; used when the underlying condition has been fixed or the root cause is confirmed |
-| Suppress (alert action) | Silences an alert without resolving it; intended for planned maintenance windows only — suppressed alerts mask real future problems if left in place |
-| Alert threshold | The numeric limit in a symptom definition at which a metric is considered anomalous; tuned post-incident to reduce noise without masking real problems |
+## Verify
 
----
+- [ ] The cause is fixed, and confirmed at the source
+- [ ] The alerts cleared **on their own**
+- [ ] Nothing is still suspended, deactivated or in maintenance mode by mistake
+- [ ] Users confirm that it works
+- [ ] The incident says which alert should have told you first
 
-## Related Scenarios
+## See also
 
-- [vSAN Disk or Component Failure](vsan-disk-component-failure.md) — vSAN degradation is one of the most common single events that triggers a cluster-wide alert storm.
-- [NSX Edge Failure / BGP Down](nsx-edge-failure-bgp-down.md) — A BGP session drop on a T0 gateway produces a cascade of east-west latency and connectivity alerts.
-- [NTP Drift / SSO Certificate Issues](ntp-drift-sso-certificate.md) — NTP drift generates cross-product auth and certificate alerts that appear as a storm with no obvious hardware cause.
+- [Alert Management](../../products/aria-operations/operations/alert-management.md)
+- [Incident Response](../../operations/runbooks/incident-response.md)
+- [VM performance is poor](vm-performance-degraded.md)
+- [Scenarios](index.md)

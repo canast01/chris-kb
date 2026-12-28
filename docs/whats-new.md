@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — VMware scenarios: VxRail, VCF and daily work
+
+- The last eight [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, each with a diagram. **All the scenarios are now done.**
+- **Corrected:** [Provision a New Workload](virtualization/vmware/topics/scenarios/provision-new-workload.md) said that the default vSAN policy gives no protection, and that vCenter tags add a VM to NSX groups. Both were wrong.
+- **Corrected:** [Capacity Planning](virtualization/vmware/topics/scenarios/capacity-planning.md) and the [capacity reference](reference/capacity-planning/index.md) gave wrong points at which vSAN stops writes. The new page also explains why HA admission control doesn't show whether your VMs fit after a failure.
+- **Corrected:** [Aria Operations Alert Storm](virtualization/vmware/topics/scenarios/aria-ops-alert-storm.md) said that cancelled alerts don't come back. Most do, if the problem is still there.
+- **Corrected:** [Add an ESXi Host](virtualization/vmware/topics/scenarios/add-esxi-host-to-cluster.md) now joins the host in maintenance mode first, so no VM starts on a host with an unfinished network.
+- **Removed:** commands, log names and error names in the [VCF](virtualization/vmware/topics/scenarios/vcf-sddc-manager-upgrade-stalled.md) and [VxRail](virtualization/vmware/topics/scenarios/vxrail-lcm-upgrade-failure.md) upgrade pages that we couldn't confirm.
+- Checked against the Broadcom and Dell guides. The steps weren't run on real systems.
+
 ### 2026-12-28 — VMware scenarios: NSX and disaster recovery
 
 - Seven more [VMware scenarios](virtualization/vmware/topics/scenarios/index.md) are rewritten in plain English, each with a diagram: five for NSX, one for late replication, and one for disaster recovery tests and planned moves.
