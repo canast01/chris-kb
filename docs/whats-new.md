@@ -19,6 +19,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Storage latency and replication failure pages rewritten
+
+- **[Replication Failures](storage/troubleshooting/replication-failures/index.md)** now starts with protecting both copies, and has no commands that change replication. The old page still needed a safety review.
+- **[Storage Latency](storage/troubleshooting/storage-latency/index.md)** has a complete diagram again, and Broadcom's figures in place of limits we couldn't confirm. Steps that changed queue settings during a fault were removed.
+
 ### 2026-12-28 — Dell gateway, CloudIQ, Unity and PowerMax pages corrected
 
 - **Unconfirmed gateway commands removed:** we couldn't find the old Secure Connect Gateway commands, scripts or API addresses in Dell's guides. The new pages use the gateway's web page, which is on **port 5700**. See [Gateway operations](storage/products/dell/secure-connect-gateway/operations/index.md).

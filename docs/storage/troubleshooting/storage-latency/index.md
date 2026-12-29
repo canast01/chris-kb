@@ -3,266 +3,155 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Storage Latency Troubleshooting reference covering Overview, Latency Threshold Reference, Diagnostic Flowchart, VMware ESXi esxtop Storage Analysis..."
+description: "Find where storage delay comes from: the app, the Linux or VMware host, the network or the array, using checks that only read."
 ---
 # Storage Latency Troubleshooting
 
 <div class="kb-summary">
-Storage Latency Troubleshooting reference covering Overview, Latency Threshold Reference, Diagnostic Flowchart, VMware ESXi esxtop Storage Analysis, PowerMax / VMAX Performance Analysis and 6 more sections.
+Find out where a storage delay comes from: the application, the host, the network or the array.
+
+*Applies to: Linux, VMware ESXi, NetApp ONTAP, Dell PowerMax, Pure*
 </div>
+
+```d2
+direction: down
+q1: "Slow for one host or many?" {shape: diamond}
+q2: "Does the host see slow storage?" {shape: diamond}
+app: "Look at the app, CPU and memory"
+q3: "Are all paths working?" {shape: diamond}
+path: "Fix the cable, port or zoning"
+q4: "Does the array show the same delay?" {shape: diamond}
+arr: "Find what's busy on the array"
+net: "Check the switches and the host's queues"
+q1 -> q2: "One"
+q1 -> q4: "Many"
+q2 -> app: "No"
+q2 -> q3: "Yes"
+q3 -> path: "No"
+q3 -> q4: "Yes"
+q4 -> arr: "Yes"
+q4 -> net: "No"
+```
+
+!!! note "What was checked"
+    The VMware, Linux and NetApp facts come from Broadcom's and NetApp's documents and the Linux manual. The order of steps is general advice. Nothing here was run on a real array.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** use an account that can only read, if you can
+- **Gather first:** when it started, which systems are affected, and what changed just before
+- **Changes:** get approval before you change anything
 
----
+## What Counts as Slow?
 
-## Overview
+**Compare with what's normal for that system at that time of day.** There isn't one number that suits everything: large requests take longer than small ones, and an all-flash array should be much faster than one with disks.
 
-Storage latency is a primary cause of application performance degradation, database timeouts, and VM instability. Diagnosis requires correlating host-side metrics (iostat, esxtop) with array-side metrics (Unisphere, symstat) and multipath health. This guide covers NVMe, SSD, HDD, NFS, and iSCSI environments including PowerMax/VMAX and VMware ESXi.
+If you have no normal figures, Broadcom gives these starting points for VMware:
 
----
+| Counter | Look into it when |
+|---|---|
+| **DAVG** (storage and network) | It stays above 10 ms, or reaches 25 ms. Broadcom's articles give both |
+| **KAVG** (inside ESXi) | It's 3 ms or more. It should be close to 0 |
+| **ABRTS/s and RESETS/s** | They're 1 or more |
 
-## Latency Threshold Reference
+## 1. Check a Linux Host
 
-| Storage Type | Protocol | Normal (ms) | Warning (ms) | Critical (ms) | Notes |
-|---|---|---|---|---|---|
-| NVMe SSD (local) | NVMe | <0.1 | 0.5 | >1.0 | Latency >1ms = hardware fault |
-| All-Flash Array | FC/iSCSI | <1 | 2–5 | >5 | DAVG >5ms on AFA = investigate |
-| Hybrid Array (SSD tier) | FC/iSCSI | <2 | 5 | >10 | Tiering may not be working |
-| HDD Array | FC/iSCSI | <10 | 20 | >30 | Queue depth and RAID overhead |
-| NFS (LAN) | NFS | <1 | 3 | >5 | Check NFS server CPU and cache |
-| iSCSI (10GbE LAN) | iSCSI | <2 | 5 | >10 | MTU (jumbo frames) critical |
-| VMware DAVG | FC/iSCSI | <10 | 20 | >30 | esxtop threshold; DAVG >20 = concern |
-| VMware GAVG | FC/iSCSI | <10 | 25 | >50 | Includes DAVG + KAVG + QAVG |
-
----
-
-## Diagnostic Flowchart
-
-```d2
-direction: right
-
-K: "Array-side latency\nCheck PowerMax / Unisphere" {shape: rectangle}
-Q: "Check multipath: dead paths?\nmultipathd show paths" {shape: rectangle}
-A: "Storage Latency Alert" {shape: rectangle}
-C: "iostat -x 5 3\nCheck await and %util" {shape: rectangle}
-E: "Check %util\nIs device saturated?" {shape: rectangle}
-F: "Storage device overloaded\nCheck multipath: multipathd show paths" {shape: rectangle}
-G: "Queue depth issue or controller latency\nCheck array-side: symstat or Unisphere" {shape: rectangle}
-H: "Latency within range\nCheck application layer" {shape: rectangle}
-I: "esxtop → press" {shape: rectangle}
-M: "VMkernel overhead\nCheck ESXi storage path / HBA driver" {shape: rectangle}
-O: "VM queue depth exceeded\nReduce I/O or increase queue depth" {shape: rectangle}
-P: "Latency within ESXi thresholds\nCheck guest OS metrics" {shape: rectangle}
-S: "Restore dead paths\nCheck SAN zoning / HBA port" {shape: rectangle}
-T: "Check array controller CPU and cache\nUnisphere → Performance Dashboard" {shape: rectangle}
-V: "Working set exceeds cache\nTiering or capacity expansion needed" {shape: rectangle}
-W: "Check for snapshot/replication I/O\nSchedule during maintenance window" {shape: rectangle}
-
-K -> Q
-```
-
-### esxtop Storage Threshold Summary
-
-| Counter | Green | Warning | Critical | Action |
-|---|---|---|---|---|
-| DAVG (ms) | <10 | 10–20 | >20 | Array investigation |
-| KAVG (ms) | <2 | 2–5 | >5 | ESXi / HBA driver issue |
-| GAVG (ms) | <15 | 15–30 | >30 | Correlate DAVG+KAVG |
-| QAVG (ms) | 0 | >0 | >5 | Reduce queue depth or I/O load |
-| ABRTS/s | 0 | >0 | >5 | Path or timeout issue; urgent |
-| RESETS/s | 0 | >0 | >1 | HBA or storage controller fault |
-
----
-
-## PowerMax / VMAX Performance Analysis
+These only read:
 
 ```bash
-# Run symstat for array performance (requires SYMCLI)
-symstat -sid 000123 -type lun -interval 10 -count 6
-
-# Example LUN-level output:
-# Device   Reads/s  Writes/s  Read MB/s  Write MB/s  Read MS  Write MS  %Busy
-# 00A0     1250.0    800.0      40.0       25.0        1.2      2.1     45.0
-# 00A1     2100.0    100.0      65.0        3.0       18.5      5.0     88.0  ← high
-# 00A2      450.0    900.0      14.0       28.0        0.8      1.5     32.0
-
-# Check SRDF impact on performance (SRDF/S adds write latency)
-symdev -sid 000123 show 00A1 | grep -i "rdf\|srdf"
-
-# Check director (FA port) performance
-symstat -sid 000123 -type director -interval 10 -count 6
-
-# Check frontend director (FA) port utilisation
-symcfg -sid 000123 list -fa all -port all
+iostat -xz 1 10
+sudo multipath -ll
+sudo journalctl -k --since "1 hour ago" | grep -iE "i/o error|failed path|reset|timeout"
 ```
 
-### Unisphere for PowerMax — Key Performance Views
-
-| View | Location in Unisphere | What to Check |
-|---|---|---|
-| Array-level latency | Performance → Dashboard → Latency | Overall read/write ms; trend over 24h |
-| Director utilisation | Performance → Directors | FA/RA director CPU; >70% = near saturation |
-| Cache hit rate | Performance → Cache | Read hit rate; <90% = working set too large |
-| SRP capacity | Storage → SRP | Used capacity; >80% = tiering pressure |
-| Volume performance | Storage → Volumes → select volume | Per-volume read/write latency |
-
----
-
-## Multipath Issues
-
-Dead or degraded paths cause I/O to be rerouted through remaining paths, increasing load and latency.
-
-```bash
-# Linux device mapper multipath — show all paths
-multipathd show paths
-
-# Example output:
-# name      sysfs  dm-st  dev    dev_t   pri  dm-st   chk_st  next_check
-# 3600507680282874fc400000000000002
-#   |- sdb  running  active  ready   1  active  ready  up
-#   |- sdc  running  active  ready   1  active  ready  up
-#   |- sdd  running  failed  faulty  0  faulty  undef  up   ← dead path
-#   |- sde  running  active  ready   1  active  ready  up
-
-# Check multipath topology (which paths are active)
-multipath -ll
-
-# Check path failures and reinstate a path (after fixing SAN issue)
-multipathd reinstate path sdd
-
-# Show device usage to identify which LUN is affected
-multipathd show maps
-
-# Verify HBA port status (Linux)
-systool -c fc_host -v | grep -E "port_state|port_id|symbolic_name"
-
-# Check SAN fabric login (Brocade / Cisco FC switch)
-# Brocade:
-nsshow | grep <wwpn>
-# Cisco MDS:
-# show flogi database | include <wwpn>
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
----
+| `iostat` column | What it means |
+|---|---|
+| `r_await`, `w_await` | Average time for a read or a write, in ms. **It includes waiting in the queue** |
+| `aqu-sz` | How many requests are waiting or being worked on |
+| `%util` | How much of the time the disk had work. **On arrays and SSDs, 100% doesn't mean it's full** |
 
-## Snapshot and Replication Impact on Latency
+The first block that `iostat` prints is the average since the server started. **Ignore it.**
 
-Snapshots consume array resources during creation and maintenance. Active snapshots increase write latency.
+## 2. Check a VMware Host
 
-```bash
-# Check VMware snapshot count on VMs (PowerCLI)
-Get-VM | Where-Object {$_.ExtensionData.Snapshot} |
-    Select-Object Name,
-        @{N='SnapCount';E={(Get-Snapshot -VM $_).Count}},
-        @{N='SnapAgeDays';E={(Get-Snapshot -VM $_ | Sort-Object Created | Select-Object -First 1).Created}} |
-    Sort-Object SnapCount -Descending | Select-Object -First 10
+Run `esxtop`, then press `u` for disks, `d` for adapters or `v` for virtual machine disks.
 
-# Check ONTAP volume snapshot count
-volume snapshot show -vserver svm1 -volume vol_db
+| Counter | Where the time goes |
+|---|---|
+| **GAVG** | The total that the virtual machine sees. It's DAVG plus KAVG |
+| **DAVG** | From the adapter to the array and back |
+| **KAVG** | Inside ESXi |
+| **QAVG** | Waiting in a queue inside ESXi. It's part of KAVG |
 
-# Check snapshot space consumption
-volume show -vserver svm1 -volume vol_db -fields size,used,percent-snapshot-space
+| What you see | Look at |
+|---|---|
+| High DAVG, low KAVG | The array and the network |
+| High KAVG | Queues and paths on the host |
+| Both low, but the app is slow | The virtual machine: CPU, memory or the app itself |
+| Aborts or resets | Lost paths, or an array that doesn't answer in time. **Treat it as urgent** |
 
-# PowerMax: check snapshot count per device
-symsnap -sid 000123 -name snap_* list
+## 3. Check the Paths
 
-# Check SRDF/A journal consumption (high journal = SRDF/A falling behind)
-symrdf -g RDF_GRP_01 -type rdfa list | grep -i journal
+A failed path pushes all the work onto the others. Check that:
+
+- Every path is there, on **both** switches
+- Error counters on the switch ports aren't going up
+- For iSCSI and NFS, the packet size (MTU) is the same **all the way** from host to array
+
+## 4. Check the Array
+
+**NetApp ONTAP** shows which part adds the delay:
+
+```text
+qos statistics volume latency show -vserver <svm> -volume <volume>
 ```
 
----
+| Column with the biggest number | Look at |
+|---|---|
+| **Network** | Protocol work, or the network and hosts outside |
+| **Cluster** | The link between nodes |
+| **Data** | The node's processor work |
+| **Disk** | The drives |
+| **QoS Max** | **A limit someone set.** The array is slowing it down on purpose |
 
-## Storage Controller CPU and Cache Hit Rate
+**Dell PowerMax:** use the performance views in Unisphere for PowerMax.
+**Pure FlashArray:** use the performance charts in the web page, and `purealert list`.
 
-```bash
-# ONTAP: check node CPU and cache
-statistics show -object system -instance node01 -counter cpu_busy
+Compare the **same few minutes** on the host and the array. If the host sees a long delay and the array doesn't, the problem is between them.
 
-# Cache performance
-statistics show -object wafl -instance node01 -counter read_cache_hit_percent
+## 5. Find What Changed
 
-# Example healthy output:
-# read_cache_hit_percent: 97%   ← good
-# read_cache_hit_percent: 64%   ← working set larger than cache — latency will increase
+| Cause | How to spot it |
+|---|---|
+| Backup, scan or batch job | It happens at the same time each day |
+| A noisy neighbor | One volume does far more work than the others |
+| Pool nearly full, or a drive rebuild | Array alerts |
+| Synchronous replication | **Only writes** are slow. See [Replication Failures](../replication-failures/index.md) |
+| Old VMware snapshots | The virtual machine has had snapshots for days |
 
-# PowerMax: cache stats via symstat
-symstat -sid 000123 -type cache -interval 10 -count 3
+!!! warning "Don't change these in the middle of a problem"
+    Queue depths, path policies, driver settings and QoS limits. A wrong value can make it worse, and some need a restart. **Get the vendor's advice for your exact versions first.** Don't delete snapshots without the owner's approval.
 
-# Check ONTAP aggregate (disk group) performance
-statistics show -object aggr -instance aggr0 -counter total_ops,read_latency,write_latency
-```
+## When to Call the Vendor
 
----
+- Requests are being aborted, or paths keep failing
+- The array has a hardware alert
+- Many systems are affected, and you can't see why
 
-## Queue Depth Analysis
-
-```bash
-# Check current queue depth for a device (Linux)
-cat /sys/block/sdb/queue/nr_requests
-# Default: 128 for HDD, 1024 for NVMe
-
-# Check HBA queue depth
-cat /sys/class/scsi_host/host0/cmd_per_lun
-
-# VMware: check queue depth for an adapter (esxcli)
-esxcli storage core adapter list
-esxcli storage core device list | grep -A5 "Queue Full"
-
-# Set queue depth for Fibre Channel HBA (Emulex example) — requires reboot
-esxcli system module parameters set -m lpfc -p "lpfc_lun_queue_depth=64"
-
-# Check if queue full events are occurring
-esxcli storage core device stats get -d naa.6006016011602d00abcd | grep -i queue
-```
-
----
-
-## Common Causes and Fixes
-
-| Symptom | Root Cause | Fix |
-|---|---|---|
-| DAVG >20ms, KAVG <2ms | Array-side latency; controller overloaded | Check array director utilisation; balance LUN distribution |
-| KAVG >2ms, DAVG normal | ESXi HBA driver issue or PSP misconfigured | Update HBA driver; check path selection policy (Round Robin) |
-| await spikes during backup window | Backup I/O competing with production | Schedule backup during off-peak; enable backup throttling |
-| QAVG >5ms | Queue depth exceeded; I/O queuing in VMkernel | Increase LUN queue depth; reduce VM I/O or add paths |
-| Intermittent latency spikes | Dead multipath causing path failover | Fix dead path; check SAN switch zoning |
-| High write latency only | Write-cache disabled on array | Re-enable write cache; check SP battery/vault |
-| Latency after snapshot creation | Too many active snapshots on volume | Remove old snapshots; evaluate snapshot policy |
-| NFS latency high | NFS server CPU/memory pressure | Check NFS server load; consider moving to dedicated NFS volume |
-| iSCSI timeouts | MTU mismatch (jumbo frames not configured end-to-end) | Verify MTU=9000 on all iSCSI interfaces and switches |
-
----
-
-## Escalation Criteria
-
-Escalate to storage team or vendor TAC when:
-
-- DAVG >30ms sustained for >5 minutes impacting production VMs
-- ABRTS/s >0 on any production LUN (I/O abort indicates path or controller failure)
-- Multipath dead path count >50% of total paths for any device (I/O risk)
-- Array controller CPU >85% sustained (storage vendor must investigate)
-- Cache hit rate <80% (working set analysis and capacity planning required)
-- SRDF/A falling behind during SRDF performance degradation (RPO impact)
-- Storage array reporting hardware fault in Unisphere or SYMCLI health check
-- Queue full conditions occurring repeatedly (storage fabric or array tuning required)
-- Latency cannot be correlated to a specific cause after 30 minutes of investigation
-
----
+Send the times, the volume names, and the figures from the host **and** the array.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- Delay is back to normal **at the busiest time of day**, not just now
+- Every path is up
+- The app's owner agrees that it's fixed
 
 ## See also
 
-- [Storage — Replication Failures](../replication-failures/)
-- [Storage — Known Issues](../known-issues.md)
-- [Storage — Troubleshooting Overview](../)
+- [Storage — Troubleshooting Overview](../index.md)
+- [Replication Failures](../replication-failures/index.md)
+- [VM Performance Issue](../../../virtualization/vmware/operations/troubleshooting/vm-performance-issue.md)
