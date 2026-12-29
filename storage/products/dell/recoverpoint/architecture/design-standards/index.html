@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="RecoverPoint design standards: RPA cluster sizing, consistency group limits, journal volume sizing, supported FC/iSCSI connectivity, and RPO target...">
+        <meta name="description" content="RecoverPoint design: consistency groups, journal size, appliances, volumes and names.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint design standards: RPA cluster sizing, consistency group limits, journal volume sizing, supported FC/iSCSI connectivity, and RPO target...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Standards", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint design: consistency groups, journal size, appliances, volumes and names.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="RecoverPoint — Standards - Chris KB" />
-<meta property="og:description" content="RecoverPoint design standards: RPA cluster sizing, consistency group limits, journal volume sizing, supported FC/iSCSI connectivity, and RPO target..." />
+<meta property="og:description" content="RecoverPoint design: consistency groups, journal size, appliances, volumes and names." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="RecoverPoint — Standards - Chris KB" />
-<meta property="twitter:description" content="RecoverPoint design standards: RPA cluster sizing, consistency group limits, journal volume sizing, supported FC/iSCSI connectivity, and RPO target..." />
+<meta property="twitter:description" content="RecoverPoint design: consistency groups, journal size, appliances, volumes and names." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/design-standards.png" />
 </head>
   
@@ -2585,30 +2585,68 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Naming Conventions
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Naming Conventions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
   <a href="#consistency-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Consistency Groups
+        Consistency groups
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#journal-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Journal size
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#volumes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Volumes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
   
 </li>
       
@@ -8976,19 +9014,132 @@
 
 <h1 id="recoverpoint-standards">RecoverPoint — Standards<a class="headerlink" href="#recoverpoint-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>RecoverPoint design standards: RPA cluster sizing, consistency group limits, journal volume sizing, supported FC/iSCSI connectivity, and RPO target configuration.</p>
-<p><em>Applies to: RecoverPoint 5.x</em></p>
+<p>How to plan consistency groups, journals and appliances, with a worked journal example.</p>
+<p><em>Applies to: RecoverPoint 5.x. Some facts come from the 4.1 guides</em></p>
 </div>
-<p><img alt="RecoverPoint — Standards" src="../../../../../../assets/storage-dell-recoverpoint-architecture-design-standards.svg" /></p>
-<hr />
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
-<h3 id="consistency-groups">Consistency Groups<a class="headerlink" href="#consistency-groups" title="Permanent link">&para;</a></h3>
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">Check your exact product and version</p>
+<p>There are two products: <strong>RecoverPoint</strong> (classic, with appliances called RPAs) and <strong>RecoverPoint for VMs</strong> (RP4VMs, with virtual appliances). Their steps differ. This page uses copies of the vendor's guides, <strong>some of them old</strong>. Nothing here was run on a real system.</p>
+</div>
+<p><img alt="RecoverPoint — Standards diagram: List every disk the app uses, Put them all in one group, Agree how much data can be lost, Agree how far back to recover" src="kroki-generated-c9210be0-357c-367e-9d0d-c124caf600b1.svg" /></p>
+<h2 id="consistency-groups">Consistency groups<a class="headerlink" href="#consistency-groups" title="Permanent link">&para;</a></h2>
+<p>A <strong>consistency group</strong> keeps the write order the same across all its disks.</p>
+<ul>
+<li>Put <strong>every</strong> disk that one app needs in <strong>one</strong> group: data, logs and any other disk it writes to</li>
+<li>Keep apps that recover separately in separate groups</li>
+<li>A group fails over <strong>as a whole</strong>. You can't fail over one disk</li>
+<li>If several apps must go back to the same moment, look at <strong>group sets</strong> in the guide</li>
+</ul>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>These are from older sources. <strong>Check the release notes for your version.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Appliances (RPAs) per cluster</td>
+<td>2 to 8</td>
+</tr>
+<tr>
+<td>Consistency groups per cluster</td>
+<td>128</td>
+</tr>
+<tr>
+<td>Groups per RPA</td>
+<td>64</td>
+</tr>
+<tr>
+<td>Distributed groups (spread over several RPAs)</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Copies per group, besides production</td>
+<td>4, with at most 1 local</td>
+</tr>
+</tbody>
+</table>
+<p>If one RPA fails, its groups move to the others. <strong>Plan for the busiest day with one RPA missing.</strong></p>
+<h2 id="journal-size">Journal size<a class="headerlink" href="#journal-size" title="Permanent link">&para;</a></h2>
+<p>The <strong>journal</strong> holds earlier moments. A bigger journal lets you go further back. Dell's formula:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>size = 1.05 x (change rate x seconds to go back) / (1 - image access log share) + marking space
+</code></pre></div>
+<p><strong>Example:</strong> the app writes <strong>5 megabits</strong> a second, and you want to go back 24 hours. The image access log share is 20%, and marking needs 1.5 GB.</p>
+<ol>
+<li>24 hours is 86,400 seconds</li>
+<li>5 x 86,400 = 432,000 megabits, which is 54,000 megabytes</li>
+<li>54,000 / 0.8 x 1.05 = 70,875 megabytes, or about 71 GB</li>
+<li>Add 1.5 GB: <strong>about 72.4 GB</strong></li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Bits and bytes</p>
+<p>Storage tools often show <strong>megabytes</strong> a second. 5 <strong>megabytes</strong> a second needs about <strong>eight times</strong> more: roughly 570 GB. Check the unit first.</p>
+</div>
+<ul>
+<li>Measure the change rate over <strong>at least a week</strong>, including the busiest day</li>
+<li>Don't use a fixed share of the data size. It ignores how fast the data changes</li>
+<li>Leave room for tests. Writes during a test use the journal too</li>
+<li>Older guides give a <strong>10 GB</strong> minimum, or <strong>40 GB</strong> for a distributed group</li>
+<li>Use journal disks of the <strong>same size</strong>, so the work is spread across them</li>
+<li>Journals get <strong>several writes for each write</strong> at production. Use fast disks</li>
+</ul>
+<h2 id="volumes">Volumes<a class="headerlink" href="#volumes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Each copy disk must be <strong>at least as big</strong> as its production disk</li>
+<li>Each cluster needs its own small <strong>repository volume</strong>, which holds its settings. Only the RPAs should see it</li>
+<li>Only the RPAs should see the <strong>journals</strong></li>
+<li><strong>Never let a server mount a copy disk</strong> unless RecoverPoint has given it access</li>
+</ul>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>RecoverPoint doesn't set a standard. This is a suggestion:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Pattern</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group</td>
+<td><code>CG_&lt;env&gt;_&lt;app&gt;</code></td>
+<td><code>CG_PROD_SQL01</code></td>
+</tr>
+<tr>
+<td>Copy</td>
+<td><code>&lt;site&gt;_&lt;role&gt;</code></td>
+<td><code>LON_DR</code></td>
+</tr>
+<tr>
+<td>Journal</td>
+<td><code>JRN_&lt;group&gt;_&lt;copy&gt;_&lt;number&gt;</code></td>
+<td><code>JRN_SQL01_LON_01</code></td>
+</tr>
+<tr>
+<td>Bookmark</td>
+<td><code>&lt;reason&gt;_&lt;date&gt;</code></td>
+<td><code>before_patch_2026-12-28</code></td>
+</tr>
+</tbody>
+</table>
+<p>Don't use spaces. Keep names the same at both sites.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every disk of each app is in the right group, <strong>checked by the app owner</strong></li>
+<li>The protection window is as long as agreed, <strong>on the busiest day</strong></li>
+<li>The cluster copes with one RPA missing</li>
+<li>A test recovery worked</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Recoverpoint — How It Works</a></li>
-<li><a href="../integrations/">Recoverpoint — Integrations</a></li>
-<li><a href="../../deploy/">Recoverpoint — Deploy</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../integrations/">Integrations</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
 </ul>
 
 
@@ -9012,7 +9163,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     

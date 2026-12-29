@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="What to check first when a RecoverPoint copy is behind, paused, or cannot be used.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check first when a RecoverPoint copy is behind, paused, or cannot be used.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="RecoverPoint — Common Issues - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="What to check first when a RecoverPoint copy is behind, paused, or cannot be used." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="RecoverPoint — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="What to check first when a RecoverPoint copy is behind, paused, or cannot be used." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/troubleshooting/common-issues.png" />
 </head>
   
@@ -2915,17 +2915,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2937,10 +2926,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
+  <a href="#first-five-minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify resolution
+        First five minutes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What you see
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-full-journal-is-normal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A full journal is normal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8980,52 +9002,119 @@
 
 
 <h1 id="recoverpoint-common-issues">RecoverPoint — Common Issues<a class="headerlink" href="#recoverpoint-common-issues" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell EMC Storage</em>
-<img alt="RecoverPoint — Common Issues" src="../../../../../../assets/storage-dell-recoverpoint-troubleshooting-common-issues.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get_group_state<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;CG-name&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get_groups
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>get_system_status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>get_group_state<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;CG-name&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>get_group_statistics<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;CG-name&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-</code></pre></div>
-<p>To test a copy or recover production, use Unisphere for RecoverPoint (classic) or the vSphere plugin (RP4VMs). The
-image-access commands that were here aren't in Dell's guides.</p>
-<p><img alt="RecoverPoint — Common Issues diagram: Diagnostic Flow, Verify resolution" src="kroki-generated-8cd1f7b1-908b-34d7-8145-9f3c4dc09996.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<div class="kb-summary">
+<p>What to check first when a copy falls behind, stops, or can't be used.</p>
+<p><em>Applies to: RecoverPoint 5.x. Some facts come from older guides</em></p>
 </div>
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">Don't make it worse</p>
+<ul>
+<li><strong>Don't disable a group.</strong> It deletes the journal, and you lose every earlier moment</li>
+<li><strong>Don't fail over to "fix" replication.</strong> It changes which copy is production</li>
+<li><strong>Don't delete or format a journal.</strong> If you suspect an attack or damaged data, <strong>pause and call the incident lead</strong>: the journal may hold the last good copy</li>
+</ul>
+</div>
+<p><img alt="RecoverPoint — Common Issues diagram: One group, or many?, Check its copy, journal and test access, Check RPAs, link and splitters, Copy behind?" src="kroki-generated-f8cac1f1-ece0-3925-803e-429675eeab96.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> use your own account, with only the rights you need</li>
+<li><strong>Guide:</strong> have Dell's guide for your <strong>exact</strong> product and version</li>
+<li><strong>Approval:</strong> get change approval before you change anything</li>
+<li><strong>Records:</strong> have an approved list of clusters, groups, copies, journals and owners</li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<h2 id="first-five-minutes">First five minutes<a class="headerlink" href="#first-five-minutes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>&lt;cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># or your own CLI user; the prompt is "RPA cluster&gt;"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get_system_status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get_rpa_states
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>get_splitter_states
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>get_groups
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>get_events_log
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li><strong>Is production working?</strong> If not, that comes first</li>
+<li>Did it start after a change to the network, array, VPLEX or ESXi?</li>
+<li>Is it one group, one site, or everything?</li>
+<li>When was the last good moment on the copy? <strong>Write it down now</strong></li>
+</ol>
+<h2 id="what-you-see">What you see<a class="headerlink" href="#what-you-see" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Likely cause</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Copy falls behind</strong></td>
+<td>More writes than the link can carry, slow journal disks, or a busy RPA</td>
+<td>Compare write speed with link speed. See <a href="../diagnostics/">Diagnostics</a></td>
+</tr>
+<tr>
+<td><strong>High load</strong></td>
+<td>The journal can't take new writes. RecoverPoint tries again by itself first. If it lasts, it <strong>pauses and waits for you</strong></td>
+<td>Find out what's writing so much. Check for image access left on</td>
+</tr>
+<tr>
+<td><strong>All groups stopped</strong></td>
+<td>The link between the sites, a firewall change or an expired VPN</td>
+<td>Ask the network team. See <a href="../../architecture/ports/">Ports</a></td>
+</tr>
+<tr>
+<td><strong>One RPA is down</strong></td>
+<td>Hardware, power or network</td>
+<td>Its groups should move. Check them, then open a case</td>
+</tr>
+<tr>
+<td><strong>Splitter error</strong></td>
+<td>Zoning, masking, or an array upgrade</td>
+<td>Check what changed. <strong>Don't remove the splitter</strong></td>
+</tr>
+<tr>
+<td><strong>Fewer earlier moments than before</strong></td>
+<td>The journal is too small, or the app writes more now</td>
+<td>See the next section</td>
+</tr>
+<tr>
+<td><strong>All earlier moments have gone</strong></td>
+<td>The group did a full copy again, or was disabled</td>
+<td>Find out why. <strong>You can't go back past this point</strong></td>
+</tr>
+<tr>
+<td><strong>Writes to a test copy fail</strong></td>
+<td>The image access log is full</td>
+<td>End the test, or add journal space</td>
+</tr>
+<tr>
+<td><strong>SRM can't fail over a group</strong></td>
+<td>The group isn't set to be managed by SRM</td>
+<td>See <a href="../../architecture/integrations/">Integrations</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-full-journal-is-normal">A full journal is normal<a class="headerlink" href="#a-full-journal-is-normal" title="Permanent link">&para;</a></h2>
+<p>The journal <strong>is meant to be full</strong>. When it is, RecoverPoint removes the <strong>oldest</strong> moment to make room. It doesn't stop replication or need a full copy.</p>
+<p>It's a problem only if:</p>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>the oldest moment is <strong>newer</strong> than you agreed, or</li>
+<li>new data arrives faster than it can be handled (<strong>high load</strong>)</li>
 </ul>
-<hr />
+<p>After a long pause, the changes may be <strong>bigger than the journal</strong>. RecoverPoint then does a long resync, and <strong>you lose the earlier moments</strong>. Add journal space <strong>before</strong> a long pause.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every group is replicating, and nothing is missing from the list</li>
+<li>The delay is within the agreed limit, and stays there through a busy period</li>
+<li>The oldest moment is as old as you agreed</li>
+<li>You know the cause, and have written it down</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Recoverpoint — Diagnostics</a></li>
-<li><a href="../escalation/">Recoverpoint — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Recoverpoint — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
 </ul>
 
 
@@ -9049,7 +9138,7 @@ image-access commands that were here aren't in Dell's guides.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     

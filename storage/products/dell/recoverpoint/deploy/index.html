@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Plan and deploy RecoverPoint: prepare, install each cluster, connect the clusters, protect one test group and test recovery.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>RecoverPoint — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-02", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Plan and deploy RecoverPoint: prepare, install each cluster, connect the clusters, protect one test group and test recovery.", "dateModified": "2026-12-29", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="RecoverPoint — Initial Deployment - Chris KB" />
+<meta property="og:description" content="Plan and deploy RecoverPoint: prepare, install each cluster, connect the clusters, protect one test group and test recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="RecoverPoint — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="Plan and deploy RecoverPoint: prepare, install each cluster, connect the clusters, protect one test group and test recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#recoverpoint-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              RecoverPoint — Initial Deployment
             
           </span>
         </div>
@@ -8771,380 +8771,145 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Deploy RPA Appliances, Initial RPA Configuration, Create the RPA Cluster, Attach Storage Arrays, Create Consistency Groups" src="kroki-generated-6b4b8b33-4355-3550-a944-cfe6c0325751.svg" /></p>
+<h1 id="recoverpoint-initial-deployment">RecoverPoint — Initial Deployment<a class="headerlink" href="#recoverpoint-initial-deployment" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Plan and deploy RecoverPoint: install each cluster, connect them, then protect and test one small group.</p>
+<p><em>Applies to: RecoverPoint 5.x. Some facts come from older guides</em></p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Check your exact product and version</p>
+<p>There are two products: <strong>RecoverPoint</strong> (classic, with appliances called RPAs) and <strong>RecoverPoint for VMs</strong> (RP4VMs, with virtual appliances). Their steps differ. This page uses copies of the vendor's guides, <strong>some of them old</strong>. Nothing here was run on a real system.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the steps from old versions of this page</p>
+<p>They used the <strong>wrong firewall ports</strong>, menus that aren't in the vendor's guides, and <strong>a disk repair command on a recovery copy</strong>. A repair can change the data you're trying to check.</p>
+</div>
+<p><img alt="RecoverPoint — Initial Deployment diagram: Plan, and check the support matrix, Network, zoning and masking, Install cluster A, Install cluster B" src="kroki-generated-cfcd6af8-15fd-3809-897f-81054b5c376c.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> use your own account, with only the rights you need</li>
+<li><strong>Guide:</strong> have Dell's guide for your <strong>exact</strong> product and version</li>
+<li><strong>Approval:</strong> get change approval before you change anything</li>
+<li>
+<p><strong>Records:</strong> have an approved list of clusters, groups, copies, journals and owners</p>
+</li>
+<li>
+<p><strong>Experts:</strong> Dell or a trained partner often does the first install. Ask what's included in your contract</p>
+</li>
+<li><strong>Way back:</strong> know how to remove the splitter and zoning <strong>without stopping the servers</strong></li>
 </ul>
-<hr />
-<h1 id="recoverpoint-initial-deployment">RecoverPoint — Initial Deployment<a class="headerlink" href="#recoverpoint-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying Dell EMC RecoverPoint from bare metal appliance
-installation through RPA cluster formation, storage array attachment, consistency
-group creation, and first replication validation.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<h3 id="rpa-appliances">RPA Appliances<a class="headerlink" href="#rpa-appliances" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Physical RPAs</strong>: Dell EMC RPA hardware (Gen 6 or later) at each site
-  (minimum 2 RPAs per site for HA)</li>
-<li><strong>Virtual RPAs (vRPA)</strong>: vRPA OVA deployable on VMware vSphere 7.0 or 8.0</li>
-<li>Each RPA requires three separate network interfaces:</li>
-<li><strong>Management</strong> — for RecoverPoint UI and admin access</li>
-<li><strong>WAN</strong> — for inter-site replication traffic</li>
-<li><strong>SAN / Data</strong> — for storage array connectivity (iSCSI RPAs) or via FC zoning</li>
-</ul>
-<h3 id="san-zoning-physical-rpas-with-fibre-channel">SAN Zoning (Physical RPAs with Fibre Channel)<a class="headerlink" href="#san-zoning-physical-rpas-with-fibre-channel" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Zone each RPA at both sites to:</li>
-<li>Source storage array (production) — RPAs need access to source LUNs to read data</li>
-<li>Target storage array (DR) — RPAs write replica data to journal and copy LUNs</li>
-<li>Use single-initiator / single-target zoning for predictability</li>
-<li>Confirm HBA WWPNs for all RPAs before submitting zoning requests</li>
-</ul>
-<h3 id="network-connectivity">Network Connectivity<a class="headerlink" href="#network-connectivity" title="Permanent link">&para;</a></h3>
+<h2 id="plan">Plan<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Purpose</th>
+<th>Decide</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>RecoverPoint Management Application (RPMA) UI</td>
+<td><strong>Product</strong></td>
+<td>RecoverPoint for arrays, or RecoverPoint for VMs. <strong>They install differently</strong></td>
 </tr>
 <tr>
-<td>7777</td>
-<td>TCP/UDP</td>
-<td>RPA-to-RPA replication data (WAN link)</td>
+<td><strong>Versions</strong></td>
+<td>Check the array, its software, RecoverPoint and SRM on Dell's support matrix</td>
 </tr>
 <tr>
-<td>6666</td>
-<td>TCP/UDP</td>
-<td>RPA-to-RPA control traffic</td>
+<td><strong>RPAs</strong></td>
+<td>2 to 8 in each cluster. Every cluster in a system should follow the guide's rules on matching hardware</td>
 </tr>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>SSH admin access to RPA CLI</td>
+<td><strong>Groups and journals</strong></td>
+<td>See <a href="../architecture/design-standards/">Standards</a></td>
 </tr>
 <tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP</td>
+<td><strong>Link between sites</strong></td>
+<td>It must carry the busiest hour of writes. Measure it</td>
 </tr>
 <tr>
-<td>53</td>
-<td>UDP/TCP</td>
-<td>DNS</td>
+<td><strong>Encryption</strong></td>
+<td>RecoverPoint 4.1 <strong>doesn't encrypt</strong> this link itself. See <a href="../security/encryption/">Encryption</a></td>
 </tr>
 </tbody>
 </table>
-<p>Ensure the WAN link ports (6666, 7777) are open bidirectionally between
-all RPA management and WAN IPs at both sites.</p>
-<h3 id="vcenter-access">vCenter Access<a class="headerlink" href="#vcenter-access" title="Permanent link">&para;</a></h3>
-<p>For vRPA deployments and VMware-integrated replication:</p>
-<ul>
-<li>vCenter 7.0 or 8.0, with a service account having <strong>vCenter Plugin User</strong> role
-  (minimum: datastore browse, VM power, snapshot management)</li>
-<li>ESXi hosts need access to the SAN/iSCSI network for vRPA data interfaces</li>
-</ul>
-<h3 id="licenses">Licenses<a class="headerlink" href="#licenses" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Obtain a RecoverPoint license file (<code>license.xml</code>) from Dell EMC</li>
-<li>License is keyed to the RPA cluster WWN; ensure the correct cluster WWN is
-  provided when requesting the license</li>
-<li>License covers number of protected volumes (journals) per site</li>
-</ul>
-<hr />
-<h2 id="deploy-rpa-appliances">Deploy RPA Appliances<a class="headerlink" href="#deploy-rpa-appliances" title="Permanent link">&para;</a></h2>
-<h3 id="physical-rpa-deployment">Physical RPA Deployment<a class="headerlink" href="#physical-rpa-deployment" title="Permanent link">&para;</a></h3>
+<h2 id="prepare">Prepare<a class="headerlink" href="#prepare" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Rack and cable the RPAs at each site per the Dell EMC hardware guide:</li>
-<li>Management port → management switch VLAN</li>
-<li>WAN port → WAN-facing switch or direct cross-connect (for lab)</li>
-<li>FC HBAs → SAN fabric switches (A and B fabric for redundancy)</li>
-<li>Power on the RPAs.</li>
-<li>Connect a serial console or use iDRAC to access the initial configuration
-   interface.</li>
-<li>Note the default management IP assigned via DHCP or set via the serial console.</li>
+<li>Record an address for each RPA on the management (LAN) and replication (WAN) networks, plus one management address for each cluster</li>
+<li>Open the firewall ports. <strong>Use only the <a href="../architecture/ports/">Ports</a> page and Dell's guide</strong></li>
+<li>Check DNS and time (NTP) at both sites</li>
+<li>Zone the RPAs with the arrays. <strong>Never zone RPA ports with servers</strong></li>
+<li>Create a <strong>repository volume</strong> for each cluster. Only the RPAs should see it. Older guides give a minimum of 2.86 GB, or 5.72 GB if the installer creates it</li>
+<li>Create the journal and copy disks. <strong>Only the RPAs should see the journals</strong></li>
+<li>Get the license files</li>
 </ol>
-<h3 id="virtual-rpa-vrpa-deployment-via-vcenter">Virtual RPA (vRPA) Deployment via vCenter<a class="headerlink" href="#virtual-rpa-vrpa-deployment-via-vcenter" title="Permanent link">&para;</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">Check every disk twice</p>
+<p>The repository, journal and copy disks <strong>will be overwritten</strong>. Match each one by its unique ID (WWN), not only its name or number. Ask a second person to check.</p>
+</div>
+<h2 id="install-each-cluster">Install each cluster<a class="headerlink" href="#install-each-cluster" title="Permanent link">&para;</a></h2>
+<p>The classic product is installed with <strong>RecoverPoint Deployment Manager</strong>, on an admin computer that can reach every RPA. The screens change between versions.</p>
 <ol>
-<li>Log in to vCenter Web Client.</li>
-<li>Right-click the target cluster or host → <strong>Deploy OVF Template</strong>.</li>
-<li>Browse to the vRPA OVA file downloaded from the Dell EMC support portal.</li>
-<li>Name the VM (e.g. <code>vRPA-Site1-01</code>) and select a compute resource.</li>
-<li>Select a datastore for the vRPA VM disks (management VM only; data paths use
-   separate iSCSI or FC connections).</li>
-<li><strong>Network Mapping</strong> — map the three OVA networks to the correct port groups:</li>
-<li><code>Management</code> → management port group</li>
-<li><code>WAN</code> → WAN/replication port group</li>
-<li><code>Data</code> → storage/iSCSI port group</li>
-<li>Fill in the OVF properties:</li>
-<li>Management IP, subnet mask, gateway</li>
-<li>Hostname</li>
-<li>NTP server</li>
-<li>DNS servers</li>
-<li>Click <strong>Finish</strong> and power on the vRPA VM.</li>
-<li>Repeat for each vRPA at both sites (minimum 2 per site for HA).</li>
+<li>Get the latest Deployment Manager from Dell's support site, and check the file's checksum</li>
+<li>Start it, sign in, and choose the <strong>RecoverPoint Installer Wizard</strong></li>
+<li>Read the prerequisites. <strong>Only tick the box if they're all true</strong></li>
+<li>Save the configuration file somewhere safe. You need it if the install stops</li>
+<li>Enter the cluster's name, network settings and RPAs</li>
+<li>Check the zoning test. <strong>Fix every error</strong>, and read every warning</li>
+<li>Choose the repository volume, and check its ID again</li>
+<li>Apply the settings, and read the summary</li>
+<li>Change <strong>every</strong> built-in password</li>
+<li>Do the same at the other site</li>
 </ol>
-<hr />
-<h2 id="initial-rpa-configuration">Initial RPA Configuration<a class="headerlink" href="#initial-rpa-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-connect-to-the-rpa-management-ui">Step 1 — Connect to the RPA Management UI<a class="headerlink" href="#step-1-connect-to-the-rpa-management-ui" title="Permanent link">&para;</a></h3>
+<p>For RecoverPoint for VMs, follow its own installation guide. You deploy virtual RPAs in vCenter first.</p>
+<h2 id="connect-the-clusters">Connect the clusters<a class="headerlink" href="#connect-the-clusters" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Open a browser and navigate to <code>https://&lt;rpa-management-ip&gt;</code>.</li>
-<li>Log in with the default credentials (<code>admin</code> / <code>admin</code> — change immediately
-   after first login).</li>
+<li>In Deployment Manager, choose the <strong>Connect Cluster Wizard</strong></li>
+<li><strong>Prepare</strong> the new cluster for connection</li>
+<li><strong>Connect</strong> it to the existing system</li>
+<li>Check that the links are up:</li>
 </ol>
-<h3 id="step-2-set-network-parameters">Step 2 — Set Network Parameters<a class="headerlink" href="#step-2-set-network-parameters" title="Permanent link">&para;</a></h3>
-<p>If network settings were not provided via OVF properties:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>&lt;cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># or your own CLI user; the prompt is "RPA cluster&gt;"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get_system_status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get_rpa_states
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>get_splitter_states
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<h2 id="protect-one-test-group">Protect one test group<a class="headerlink" href="#protect-one-test-group" title="Permanent link">&para;</a></h2>
+<p>Start with <strong>one small app that doesn't matter</strong>.</p>
 <ol>
-<li>Go to <strong>System Settings</strong> → <strong>Network</strong>.</li>
-<li>Set the Management IP, subnet mask, and default gateway.</li>
-<li>Set the WAN IP (used for inter-site replication).</li>
-<li>Set DNS server addresses.</li>
-<li>Apply and verify connectivity with a ping test from the RPA CLI:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>admin@&lt;rpa-ip&gt;
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ping<span class="w"> </span>&lt;dns-server-ip&gt;
-</code></pre></div></li>
+<li>In Unisphere for RecoverPoint, create a consistency group with the wizard. Choose the production disks, the copy disks and the journals</li>
+<li><strong>Check the direction.</strong> The copy disks will be overwritten. Compare every ID with your list</li>
+<li>Start the group. The first copy reads everything, so it can take <strong>hours or days</strong></li>
+<li>Watch the app's speed, the array and the link. Know how to pause the transfer</li>
+<li>When it has finished, make a bookmark and check it exists</li>
 </ol>
-<h3 id="step-3-set-hostname">Step 3 — Set Hostname<a class="headerlink" href="#step-3-set-hostname" title="Permanent link">&para;</a></h3>
-<p>Each RPA must have a unique, DNS-resolvable hostname. Set it during deployment, in the Deployment Manager or the
-Installation Manager (log in to the RPA as <code>boxmgmt</code>), as Dell's installation guide for your version describes.
-The <code>set_hostname</code> command that was here isn't in Dell's guides.</p>
-<p>Confirm forward and reverse DNS resolves correctly before proceeding.</p>
-<h3 id="step-4-configure-ntp">Step 4 — Configure NTP<a class="headerlink" href="#step-4-configure-ntp" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Via the UI: <strong>System Settings</strong> → <strong>Time</strong> → add NTP server addresses.</li>
-<li>Verify time is synchronized on all RPAs. Time skew between RPAs can cause
-  cluster formation failures.</li>
-</ul>
-<h3 id="step-5-apply-the-license">Step 5 — Apply the License<a class="headerlink" href="#step-5-apply-the-license" title="Permanent link">&para;</a></h3>
+<h2 id="test-a-recovery">Test a recovery<a class="headerlink" href="#test-a-recovery" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>System Settings</strong> → <strong>Licenses</strong>.</li>
-<li>Upload the <code>license.xml</code> file obtained from Dell EMC.</li>
-<li>Verify the licensed volume count matches the expected environment size.</li>
+<li>Use an <strong>isolated network</strong>, so the test app can't talk to production</li>
+<li>Select <strong>Recovery &gt; Test a Copy</strong>, and choose the bookmark</li>
+<li>Give a <strong>test server</strong> access to the copy, and start the app</li>
+<li>Ask the app owner to check the data. If a file system needs a repair, <strong>write that down as a finding</strong>. Don't repair it and call it a pass</li>
+<li>Record how long it took, and how old the data was</li>
+<li>Stop the app and unmount the disks, then finish the test. <strong>This can discard changes on the copy</strong></li>
+<li>Check that the group is replicating again</li>
 </ol>
-<h3 id="step-6-change-default-password">Step 6 — Change Default Password<a class="headerlink" href="#step-6-change-default-password" title="Permanent link">&para;</a></h3>
-<p><strong>System Settings</strong> → <strong>Users</strong> → change the <code>admin</code> password to a strong
-unique value. Store in the password vault.</p>
-<hr />
-<h2 id="create-the-rpa-cluster">Create the RPA Cluster<a class="headerlink" href="#create-the-rpa-cluster" title="Permanent link">&para;</a></h2>
-<p>RecoverPoint requires an RPA cluster at each site before replication can be configured.</p>
-<h3 id="step-1-open-recoverpoint-management-application-rpma">Step 1 — Open RecoverPoint Management Application (RPMA)<a class="headerlink" href="#step-1-open-recoverpoint-management-application-rpma" title="Permanent link">&para;</a></h3>
-<p>The RPMA is the primary management GUI, accessed at:
-<code>https://&lt;rpa-management-ip&gt;/management</code></p>
-<p>Or via the standalone Java RPMA client (for older versions).</p>
-<h3 id="step-2-initialize-the-first-cluster-site-1">Step 2 — Initialize the First Cluster (Site 1)<a class="headerlink" href="#step-2-initialize-the-first-cluster-site-1" title="Permanent link">&para;</a></h3>
-<ol>
-<li>In RPMA, go to <strong>Sites</strong> → <strong>Create Cluster</strong>.</li>
-<li>Add the RPAs for Site 1:</li>
-<li>Enter each RPA's management IP.</li>
-<li>RPMA discovers and validates connectivity to each RPA.</li>
-<li>Name the cluster (e.g. <code>RPA-Cluster-Site1</code>).</li>
-<li>Select the <strong>management RPA</strong> (the first RPA in the cluster acts as the initial
-   coordinator).</li>
-<li>Click <strong>Create</strong> and wait for the cluster to initialize (5–10 minutes).</li>
-</ol>
-<h3 id="step-3-initialize-the-second-cluster-site-2">Step 3 — Initialize the Second Cluster (Site 2)<a class="headerlink" href="#step-3-initialize-the-second-cluster-site-2" title="Permanent link">&para;</a></h3>
-<p>Repeat the process for Site 2 RPAs, naming the cluster <code>RPA-Cluster-Site2</code>.</p>
-<h3 id="step-4-configure-the-inter-site-wan-link">Step 4 — Configure the Inter-Site WAN Link<a class="headerlink" href="#step-4-configure-the-inter-site-wan-link" title="Permanent link">&para;</a></h3>
-<ol>
-<li>In RPMA, go to <strong>Sites</strong> → select Site 1 cluster → <strong>Add Remote Site</strong>.</li>
-<li>Enter the management IP of any RPA in the Site 2 cluster.</li>
-<li>RPMA establishes an inter-site management connection.</li>
-<li>Under <strong>WAN Settings</strong>, configure:</li>
-<li>WAN IP at Site 1 (used for port 7777 traffic)</li>
-<li>WAN IP at Site 2</li>
-<li>Bandwidth limit (optional; useful to prevent replication from saturating WAN)</li>
-<li>Compression (recommended for WAN links &lt; 1 Gbps)</li>
-<li>Test the inter-site connection from RPMA — confirm latency and throughput.</li>
-</ol>
-<hr />
-<h2 id="attach-storage-arrays">Attach Storage Arrays<a class="headerlink" href="#attach-storage-arrays" title="Permanent link">&para;</a></h2>
-<p>RecoverPoint intercepts writes to production volumes via a splitter mechanism.</p>
-<h3 id="step-1-supported-splitter-types">Step 1 — Supported Splitter Types<a class="headerlink" href="#step-1-supported-splitter-types" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Splitter</th>
-<th>Array / Platform</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Array-based splitter</td>
-<td>PowerMax, VMAX, Unity, VNX</td>
-</tr>
-<tr>
-<td>VPLEX splitter</td>
-<td>VPLEX in the data path</td>
-</tr>
-<tr>
-<td>Fabric splitter</td>
-<td>Brocade switches with RecoverPoint plug-in</td>
-</tr>
-<tr>
-<td>ESX splitter</td>
-<td>VMware-integrated (vRPA only, for VMDK replication)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="step-2-add-the-storage-array">Step 2 — Add the Storage Array<a class="headerlink" href="#step-2-add-the-storage-array" title="Permanent link">&para;</a></h3>
-<p>RPMA → <strong>Storage</strong> → <strong>Arrays</strong> → <strong>Add Array</strong>:</p>
-<ol>
-<li>Select the array type (e.g. PowerMax, Unity).</li>
-<li>Enter the array management IP and credentials.</li>
-<li>RecoverPoint discovers the array and lists available LUNs.</li>
-</ol>
-<h3 id="step-3-enable-the-array-based-splitter">Step 3 — Enable the Array-Based Splitter<a class="headerlink" href="#step-3-enable-the-array-based-splitter" title="Permanent link">&para;</a></h3>
-<p>For PowerMax/VMAX:</p>
-<ol>
-<li>RPMA → <strong>Storage</strong> → select the array → <strong>Enable Splitter</strong>.</li>
-<li>RecoverPoint deploys a Solutions Enabler (SYMAPI) connection to the array.</li>
-<li>The splitter registers with the array; all writes to designated LUNs are
-   intercepted and sent to both the production target and the RecoverPoint journal.</li>
-</ol>
-<p>For Unity:</p>
-<ol>
-<li>RPMA → <strong>Storage</strong> → select Unity array → <strong>Configure Splitter</strong>.</li>
-<li>Install the RecoverPoint plug-in on the Unity array (done via Unisphere or CLI).</li>
-</ol>
-<h3 id="step-4-verify-splitter-status">Step 4 — Verify Splitter Status<a class="headerlink" href="#step-4-verify-splitter-status" title="Permanent link">&para;</a></h3>
-<p>RPMA → <strong>Storage</strong> → <strong>Splitters</strong> — confirm all splitters show <strong>Active</strong> status.
-A degraded splitter will prevent new CG creation.</p>
-<hr />
-<h2 id="create-consistency-groups">Create Consistency Groups<a class="headerlink" href="#create-consistency-groups" title="Permanent link">&para;</a></h2>
-<p>Consistency Groups (CGs) define the replication relationship between
-production and DR volumes.</p>
-<h3 id="step-1-new-consistency-group">Step 1 — New Consistency Group<a class="headerlink" href="#step-1-new-consistency-group" title="Permanent link">&para;</a></h3>
-<p>RPMA → <strong>Consistency Groups</strong> → <strong>+ Add</strong>.</p>
-<h3 id="step-2-add-production-copies-source">Step 2 — Add Production Copies (Source)<a class="headerlink" href="#step-2-add-production-copies-source" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Name the CG (e.g. <code>CG-SQL-Cluster01</code>).</li>
-<li>Under <strong>Production Copy</strong>:</li>
-<li>Select the array and LUNs to protect (source / production volumes).</li>
-<li>RecoverPoint verifies the splitter is active for these LUNs.</li>
-</ol>
-<h3 id="step-3-add-replica-copies-dr-target">Step 3 — Add Replica Copies (DR Target)<a class="headerlink" href="#step-3-add-replica-copies-dr-target" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Under <strong>Replica Copies</strong>, click <strong>Add Copy</strong>.</li>
-<li>Select the Site 2 RPA cluster.</li>
-<li>Select the target LUNs on the DR array (must be equal or larger in size
-   to the source LUNs).</li>
-<li>Select the journal LUNs at Site 2:</li>
-<li>Journal stores the write history that allows point-in-time recovery.</li>
-<li>Sizing: journal should be 10–20% of the total protected volume size,
-     or sized to hold the expected amount of change data for the RPO window.</li>
-</ol>
-<h3 id="step-4-set-rpo-target">Step 4 — Set RPO Target<a class="headerlink" href="#step-4-set-rpo-target" title="Permanent link">&para;</a></h3>
-<p>Under <strong>Replication Settings</strong>:</p>
-<ul>
-<li>Set the <strong>RPO target</strong> (e.g. 15 minutes, 1 hour).</li>
-<li>RecoverPoint will alert if actual RPO exceeds this threshold.</li>
-<li>For synchronous replication (within campus / low-latency link), set
-  RPO to 0 (write-splitting with synchronous acknowledgement).</li>
-</ul>
-<h3 id="step-5-review-and-save">Step 5 — Review and Save<a class="headerlink" href="#step-5-review-and-save" title="Permanent link">&para;</a></h3>
-<p>Review the CG configuration summary and click <strong>Create</strong>. The CG is created
-in a <strong>Stopped</strong> state — initialization has not yet begun.</p>
-<hr />
-<h2 id="enable-replication">Enable Replication<a class="headerlink" href="#enable-replication" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-initialize-the-consistency-group">Step 1 — Initialize the Consistency Group<a class="headerlink" href="#step-1-initialize-the-consistency-group" title="Permanent link">&para;</a></h3>
-<p>RPMA → select the CG → <strong>Enable</strong> → <strong>Initialize Now</strong>.</p>
-<p>RecoverPoint begins a <strong>full sweep</strong> — copying all source LUN data to the
-replica LUNs. For large volumes, this can take hours to days depending on
-data size and link bandwidth.</p>
-<p>Monitor progress in RPMA → <strong>CG Status</strong> → <strong>Transfer Rate</strong> and
-<strong>Estimated Time to Complete</strong>.</p>
-<h3 id="step-2-monitor-initial-sync">Step 2 — Monitor Initial Sync<a class="headerlink" href="#step-2-monitor-initial-sync" title="Permanent link">&para;</a></h3>
-<p>During initial sync, the state shows <strong>Initializing</strong>. Once complete,
-the state transitions to <strong>Active</strong>.</p>
-<p>Key metrics to observe:</p>
-<ul>
-<li><strong>Lag</strong>: how far behind the replica is relative to the source</li>
-<li><strong>RPO</strong>: current measured RPO vs. the configured target</li>
-<li><strong>Transfer rate</strong>: throughput on the WAN link</li>
-</ul>
-<h3 id="step-3-validate-rpo-is-being-met">Step 3 — Validate RPO is Being Met<a class="headerlink" href="#step-3-validate-rpo-is-being-met" title="Permanent link">&para;</a></h3>
-<p>After the state transitions to <strong>Active</strong>:</p>
-<ol>
-<li>RPMA → <strong>Consistency Groups</strong> → open the CG.</li>
-<li>Verify the <strong>Current RPO</strong> is below the configured RPO target.</li>
-<li>Confirm <strong>Lag</strong> is within acceptable bounds (should be near 0 for
-   synchronous; within RPO window for asynchronous).</li>
-<li>Check the WAN link utilization — if consistently near 100%, consider
-   increasing bandwidth or enabling compression.</li>
-</ol>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-perform-an-image-access-test-test-failover">Step 1 — Perform an Image Access Test (Test Failover)<a class="headerlink" href="#step-1-perform-an-image-access-test-test-failover" title="Permanent link">&para;</a></h3>
-<p>Image Access allows reading DR copy data without disrupting replication.</p>
-<ol>
-<li>RPMA → select the CG → <strong>Actions</strong> → <strong>Enable Image Access</strong>.</li>
-<li>Choose a bookmark or the most recent point in time.</li>
-<li>Select which replica copy to expose (Site 2 copy).</li>
-<li>Mount the volumes to a test host at Site 2 (or use the vCenter integration
-   to mount to a VM).</li>
-<li>Verify the data is readable and consistent:</li>
-<li>For database LUNs: mount the filesystem, check database files are intact.</li>
-<li>For VMware: use the RecoverPoint for VMs plug-in to power on a test VM.</li>
-</ol>
-<h3 id="step-2-verify-data-consistency">Step 2 — Verify Data Consistency<a class="headerlink" href="#step-2-verify-data-consistency" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Check filesystem integrity on exposed volumes:
-  <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>fsck<span class="w"> </span>/dev/sdX<span class="w">    </span><span class="c1"># Linux</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chkdsk<span class="w"> </span>D:<span class="w">        </span><span class="c1"># Windows</span>
-</code></pre></div></li>
-<li>Open and query a test database to confirm transactional consistency.</li>
-<li>Document the state of the data (timestamp, LSN for SQL, SCN for Oracle).</li>
-</ul>
-<h3 id="step-3-clean-up-the-image-access">Step 3 — Clean Up the Image Access<a class="headerlink" href="#step-3-clean-up-the-image-access" title="Permanent link">&para;</a></h3>
-<ol>
-<li>RPMA → select the CG → <strong>Actions</strong> → <strong>Disable Image Access</strong>.</li>
-<li>RecoverPoint resumes normal replication.</li>
-<li>Confirm the CG returns to <strong>Active</strong> state and RPO is being met again.</li>
-</ol>
-<h3 id="step-4-document-rto-rpo-achieved">Step 4 — Document RTO / RPO Achieved<a class="headerlink" href="#step-4-document-rto-rpo-achieved" title="Permanent link">&para;</a></h3>
-<p>From the test, record:</p>
-<ul>
-<li><strong>RPO achieved</strong>: the actual data lag at the point of image access</li>
-<li><strong>RTO measured</strong>: time from initiating image access to application readiness</li>
-<li>Compare against the business continuity requirements and adjust
-  RecoverPoint settings or WAN capacity if targets are not being met</li>
-</ul>
-<h3 id="step-5-document-the-deployment">Step 5 — Document the Deployment<a class="headerlink" href="#step-5-document-the-deployment" title="Permanent link">&para;</a></h3>
-<p>Record the following for the operations runbook:</p>
-<ul>
-<li>RPA cluster names, management IPs, and site assignments</li>
-<li>WAN link IPs and configured bandwidth limits</li>
-<li>Storage array names, splitter types, and splitter status</li>
-<li>Consistency Group names, source LUNs, replica LUNs, journal LUNs</li>
-<li>Configured RPO targets per CG</li>
-<li>License file location and licensed volume count</li>
-<li>Admin account and password vault reference</li>
-<li>Escalation contact for RecoverPoint support (Dell EMC ESRS or SE contact)</li>
-</ul>
-<hr />
+<p>Only add production apps <strong>after this test passes</strong>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>Every group is replicating, and the delay is within the agreed limit</li>
+<li>The app owner signed off a recovery test</li>
+<li>One RPA was stopped in a planned test, and replication carried on</li>
+<li>Alerts reach the right people</li>
+<li>The <a href="../security/hardening/">hardening checklist</a> is done on every RPA</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Recoverpoint — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Recoverpoint — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Recoverpoint — How It Works</a></li>
+<li><a href="../architecture/ports/">Ports</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a></li>
+<li><a href="../architecture/how-it-works/">How It Works</a></li>
 </ul>
 
 
@@ -9168,7 +8933,7 @@ the state transitions to <strong>Active</strong>.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 23:52:56 UTC"><span class="timeago" datetime="2026-12-02T23:52:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 23:52:56 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     

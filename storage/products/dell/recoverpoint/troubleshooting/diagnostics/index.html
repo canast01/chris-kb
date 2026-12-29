@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and...">
+        <meta name="description" content="Find where a RecoverPoint problem is: splitter, appliance, link, journal or copy.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find where a RecoverPoint problem is: splitter, appliance, link, journal or copy.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="RecoverPoint — Diagnostics - Chris KB" />
-<meta property="og:description" content="RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and..." />
+<meta property="og:description" content="Find where a RecoverPoint problem is: splitter, appliance, link, journal or copy." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="RecoverPoint — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and..." />
+<meta property="twitter:description" content="Find where a RecoverPoint problem is: splitter, appliance, link, journal or copy." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2954,10 +2954,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-overall-system-status" class="md-nav__link">
+  <a href="#save-the-state-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check overall system status
+        Save the state first
       
     </span>
   </a>
@@ -2965,10 +2965,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-consistency-group-states" class="md-nav__link">
+  <a href="#step-1-splitter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check consistency group states
+        Step 1: Splitter
       
     </span>
   </a>
@@ -2976,10 +2976,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-check-journal-utilization-and-lag" class="md-nav__link">
+  <a href="#step-2-rpa" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Check journal utilization and lag
+        Step 2: RPA
       
     </span>
   </a>
@@ -2987,10 +2987,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-check-network-connectivity-between-sites" class="md-nav__link">
+  <a href="#step-3-link" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Check network connectivity between sites
+        Step 3: Link
       
     </span>
   </a>
@@ -2998,10 +2998,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-check-splitter-status" class="md-nav__link">
+  <a href="#step-4-journal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Check splitter status
+        Step 4: Journal
       
     </span>
   </a>
@@ -3009,10 +3009,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-collect-support-bundle" class="md-nav__link">
+  <a href="#step-5-copy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6 — Collect support bundle
+        Step 5: Copy
       
     </span>
   </a>
@@ -3020,10 +3020,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
+  <a href="#compare-the-numbers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Log locations
+        Compare the numbers
       
     </span>
   </a>
@@ -3031,10 +3031,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-all-in-one-diagnostic-snapshot" class="md-nav__link">
+  <a href="#collect-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick all-in-one diagnostic snapshot
+        Collect logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -3046,17 +3057,6 @@
     <span class="md-ellipsis">
       
         See also
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify resolution
       
     </span>
   </a>
@@ -9058,217 +9058,155 @@
 
 <h1 id="recoverpoint-diagnostics">RecoverPoint — Diagnostics<a class="headerlink" href="#recoverpoint-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and the management web interface.</p>
-<p><em>Applies to: Dell RecoverPoint 5.x / 6.x</em></p>
+<p>Follow a write from the server to the copy, and find where it stops.</p>
+<p><em>Applies to: RecoverPoint 5.x. Some facts come from older guides</em></p>
 </div>
-<p><img alt="RecoverPoint — Diagnostics" src="../../../../../../assets/storage-dell-recoverpoint-troubleshooting-diagnostics.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="RecoverPoint — Diagnostics diagram: Step 1 — Check overall system status, Step 2 — Check consistency group states, Step 3 — Check journal utilization and lag" src="kroki-generated-0b071f1e-59a8-3107-83d4-1212ce382663.svg" /></p>
+<p>Follow the path of a write. <strong>Find the first step that fails</strong>, and look there.</p>
+<p><img alt="RecoverPoint — Diagnostics diagram: 1. Splitter, 2. RPA, 3. Link, 4. Journal, 5. Copy" src="kroki-generated-89c91b0d-4235-32ac-9770-db535e1bd258.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to the RecoverPoint management IP as <code>admin</code>; or log in to the RecoverPoint management web UI</li>
-<li><strong>Gather first:</strong> which consistency group is affected, current RPO lag values, and the exact error shown in the management web UI</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single CG, all CGs at one cluster, or all CGs across both clusters</li>
-<li><strong>Do not fail over:</strong> do not initiate image access or failover without confirming the root cause — image access on a CG breaks the active replication link for that group</li>
-<li><strong>Logging:</strong> run each diagnostic command and save the output before calling Dell support</li>
+<li><strong>Access:</strong> use your own account, with only the rights you need</li>
+<li><strong>Guide:</strong> have Dell's guide for your <strong>exact</strong> product and version</li>
+<li><strong>Approval:</strong> get change approval before you change anything</li>
+<li><strong>Records:</strong> have an approved list of clusters, groups, copies, journals and owners</li>
 </ul>
-<hr />
-<h2 id="step-1-check-overall-system-status">Step 1 — Check overall system status<a class="headerlink" href="#step-1-check-overall-system-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to the RecoverPoint management appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;rpa-management-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># System-wide health summary</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>get_system_status
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Check active alerts</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>get_events_log
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check each RPA appliance health</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>get_rpa_states
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-</code></pre></div>
-<p><strong>If output shows:</strong>
-- The system status shows an error → check <code>get_events_log</code> for the specific fault
-- One RPA offline → check ESXi host where the RPA VM runs; verify power state and datastore access
-- <code>Connectivity ERROR</code> between RPAs → network issue between sites; proceed to Step 4</p>
-<hr />
-<h2 id="step-2-check-consistency-group-states">Step 2 — Check consistency group states<a class="headerlink" href="#step-2-check-consistency-group-states" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># List all CGs and their current state</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>get_groups
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Healthy state: Protection State = Active</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Problem states: Paused, Error, Initializing, Image Access</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Detailed state for a specific CG</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>get_group_state<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;cg-name&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Shows: R/W state per copy, journal utilization %, current lag, last bookmark time</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># If the CG is in Error state — look for the error string in output</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Common errors:</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-</code></pre></div>
-<p><strong>Decision flow:</strong>
-- <code>Active</code> with high lag → proceed to journal and link diagnostics (Steps 3–4)
-- <code>Paused</code> → identify who paused it; check for maintenance windows; resume only after confirming data is consistent
-- <code>Error</code> → get the full error string and match to Common Issues
-- <code>Initializing</code> → monitor sync progress with <code>get_group_statistics</code></p>
-<hr />
-<h2 id="step-3-check-journal-utilization-and-lag">Step 3 — Check journal utilization and lag<a class="headerlink" href="#step-3-check-journal-utilization-and-lag" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Journal statistics for a specific CG</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>get_group_statistics<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;cg-name&gt;
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Key fields to review:</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Review each CG row for utilization; highlight any &gt; 50%</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-</code></pre></div>
-<p><strong>If journal utilization is high (&gt; 60%):</strong>
-1. Check if host I/O to the production LUNs is abnormally elevated
-2. Check WAN link bandwidth in Step 4 — journal drains to DR over the replication link
-3. Check RPA CPU utilization in <code>get_rpa_states</code> — if &gt; 80%, RPA may not be processing the journal fast enough</p>
-<hr />
-<h2 id="step-4-check-network-connectivity-between-sites">Step 4 — Check network connectivity between sites<a class="headerlink" href="#step-4-check-network-connectivity-between-sites" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Network connectivity between clusters</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>get_group_state<span class="w"> </span><span class="nv">output_entity</span><span class="o">=</span>link
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Check replication link bandwidth and quality</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>get_cluster_traffic_statistics
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Key fields:</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Lists reachability of each RPA node from every other RPA node in the cluster pair</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-</code></pre></div>
-<p><strong>If connectivity is degraded:</strong>
-- Contact the network team to check the WAN link quality between sites
-- Verify QoS policy is applying the correct priority to RecoverPoint replication traffic</p>
-<hr />
-<h2 id="step-5-check-splitter-status">Step 5 — Check splitter status<a class="headerlink" href="#step-5-check-splitter-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Splitter health from the RPA CLI</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>get_splitter_states
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Lists each splitter by name, type (vRPA / array), and connectivity state</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-</code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied</code></td>
-<td>Log in to the CLI as <code>admin</code> or your own CLI user. The <code>boxmgmt</code> user opens the Installation Manager menu, not the CLI.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Keep it read-only</p>
+<p>Commands that start with <code>get_</code> only show information. Don't pause, disable or fail over anything to "see what happens".</p>
 </div>
-<p><strong>If a vSphere splitter shows "Disconnected":</strong>
-1. Check network from RPA to ESXi management interface (TCP 7225)
-2. On the ESXi host, verify the splitter VIB is installed:
-   - vCenter → Hosts → <code>&lt;host&gt;</code> → Configure → Software → Installed VIBs → search for <code>rp</code></p>
-<p><strong>For array-based splitters:</strong> check the splitter state with <code>get_splitter_states</code> and the array's own tools. RecoverPoint doesn't use SRDF between production and journal volumes, so <code>symrdf</code> doesn't check them.</p>
-<hr />
-<h2 id="step-6-collect-support-bundle">Step 6 — Collect support bundle<a class="headerlink" href="#step-6-collect-support-bundle" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Collect logs in Unisphere for RecoverPoint: Admin &gt; System Analysis Tools &gt; Collect System Information</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>admin@&lt;rpa-management-ip&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Output file path is displayed after collection completes</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Method 2: Web UI</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Navigate to RecoverPoint Management UI → Administration → Support → Collect Support Bundle</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Click "Collect" → download the ZIP when complete</span>
+<h2 id="save-the-state-first">Save the state first<a class="headerlink" href="#save-the-state-first" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>&lt;cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># or your own CLI user; the prompt is "RPA cluster&gt;"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get_versions
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get_system_status
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>get_rpa_states
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>get_splitter_states
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>get_groups
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>get_group_state<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;group&gt;
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>get_group_statistics<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;group&gt;
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>get_events_log
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<p>Do this at <strong>both</strong> sites. Note the time and time zone. <strong>If you can't reach a site, its state is unknown, not healthy.</strong></p>
+<h2 id="step-1-splitter">Step 1: Splitter<a class="headerlink" href="#step-1-splitter" title="Permanent link">&para;</a></h2>
+<p>Is every splitter listed, with no errors?</p>
+<ul>
+<li><strong>No:</strong> check zoning, masking and recent array, VPLEX or ESXi changes</li>
+<li>If RecoverPoint for VMs uses IP to the splitter, check ports 5042 and 5044</li>
+<li><strong>Don't remove or detach a splitter.</strong> It can force a full copy</li>
+</ul>
+<h2 id="step-2-rpa">Step 2: RPA<a class="headerlink" href="#step-2-rpa" title="Permanent link">&para;</a></h2>
+<p>Is every RPA up, and is the work shared?</p>
+<ul>
+<li><strong>One is down:</strong> check its power, hardware (or VM) and network. Its groups should be on the others</li>
+<li><strong>One is much busier:</strong> look for a very busy group on it</li>
+<li><strong>Time differs between RPAs:</strong> check NTP. Wrong time gives earlier moments the <strong>wrong time</strong></li>
+</ul>
+<h2 id="step-3-link">Step 3: Link<a class="headerlink" href="#step-3-link" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ssh<span class="w"> </span>&lt;cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># or your own CLI user; the prompt is "RPA cluster&gt;"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>get_group_state<span class="w"> </span><span class="nv">output_entity</span><span class="o">=</span>link
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>get_cluster_traffic_statistics
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Path / Location</th>
-<th>What to look for</th>
+<th>You see</th>
+<th>Likely cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RPA system log</td>
-<td>Support bundle: <code>rp-system.log</code></td>
-<td>Connectivity errors, journal overflow events</td>
+<td>Every link is down</td>
+<td>The network, a firewall rule or the VPN</td>
 </tr>
 <tr>
-<td>vRPA service log</td>
-<td>Support bundle: <code>vrpa-service.log</code></td>
-<td>Splitter communication errors</td>
+<td>Links keep going up and down</td>
+<td>Lost packets, or a problem at the provider</td>
 </tr>
 <tr>
-<td>RecoverPoint events</td>
-<td>Management UI → Events</td>
-<td>Alerts with severity WARNING or ERROR</td>
+<td>The link is full all day</td>
+<td>Too much data for the link</td>
 </tr>
 <tr>
-<td>ESXi host log</td>
-<td>ESXi: <code>/var/log/vmkwarning.log</code></td>
-<td>VIB/filter errors for the RP splitter</td>
+<td>The link is quiet, but the copy is behind</td>
+<td><strong>Not the link.</strong> Go to step 4</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="quick-all-in-one-diagnostic-snapshot">Quick all-in-one diagnostic snapshot<a class="headerlink" href="#quick-all-in-one-diagnostic-snapshot" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Run from your workstation — saves output for SR attachment</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ssh<span class="w"> </span>&lt;rpa-cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># RecoverPoint CLI; the prompt is "RPA cluster&gt;"</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>get_system_status
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>get_events_log
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>get_groups
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>get_rpa_states
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>get_splitter_states
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># Copy the results into the SR. Collect logs in Unisphere: Admin &gt; System Analysis Tools &gt; Collect System Information</span>
+<p>Give the network team the WAN addresses of both sites, the <a href="../../architecture/ports/">ports</a> and the exact times.</p>
+<h2 id="step-4-journal">Step 4: Journal<a class="headerlink" href="#step-4-journal" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Is image access on? <strong>The copy can't move forward while it is</strong></li>
+<li>Are the journal disks slow? Look at their response time in the array</li>
+<li>How far back can you go? List the moments:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ssh<span class="w"> </span>&lt;cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># or your own CLI user; the prompt is "RPA cluster&gt;"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>get_images<span class="w"> </span><span class="nv">group</span><span class="o">=</span>&lt;group&gt;<span class="w"> </span><span class="nv">copy</span><span class="o">=</span>&lt;copy&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>A full journal is normal. See <a href="../common-issues/#a-full-journal-is-normal">Common Issues</a>.</p>
+<h2 id="step-5-copy">Step 5: Copy<a class="headerlink" href="#step-5-copy" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Are the copy disks slow, or on the same disks as something busy?</li>
+<li>Can <strong>only</strong> the RPAs, and an approved test server, see them?</li>
+<li>Has a server written to the copy outside a test? <strong>Stop, and call Dell Support.</strong> The copy may not be safe to use</li>
+</ul>
+<h2 id="compare-the-numbers">Compare the numbers<a class="headerlink" href="#compare-the-numbers" title="Permanent link">&para;</a></h2>
+<p>Collect these for <strong>the same hour</strong>:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Number</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td>Check the user name and password. Log in with <code>ssh &lt;address&gt; -l admin</code> (or your own CLI user), not as <code>boxmgmt</code>, which opens the Installation Manager menu.</td>
+<td>Writes to the group's production disks</td>
+<td>The array</td>
+</tr>
+<tr>
+<td>Data sent over the link</td>
+<td>RecoverPoint and the network team</td>
+</tr>
+<tr>
+<td>Response time of the journal and copy disks</td>
+<td>The array at the recovery site</td>
+</tr>
+<tr>
+<td>Delay (lag)</td>
+<td>RecoverPoint</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li><strong>More writes than sent data:</strong> the link or the RPAs can't keep up</li>
+<li><strong>Sent data keeps up, but the copy is behind:</strong> look at the journal and copy disks</li>
+</ul>
+<h2 id="collect-logs">Collect logs<a class="headerlink" href="#collect-logs" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In Unisphere for RecoverPoint, select <strong>Admin &gt; System Analysis Tools &gt; Collect System Information</strong></li>
+<li>Choose the time of the problem, and both sites</li>
+<li>Keep the file private</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Check for secrets before you share anything</p>
+<p>Logs and command output can contain passwords, keys, customer data and details about your systems. Check <strong>all</strong> of it, get approval, and use only Dell's official upload. If you find a secret, <strong>don't send the file. Contact the security team.</strong></p>
 </div>
-<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You can name <strong>the step that failed</strong>, and show evidence</li>
+<li>After the fix, every step passes at both sites</li>
+<li>The delay is normal through a busy period</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">RecoverPoint — Common Issues</a></li>
-<li><a href="../escalation/">RecoverPoint — Escalation</a></li>
-<li><a href="../../operations/health-checks/">RecoverPoint — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>get_groups</code> shows all CGs in <code>Active</code> state</li>
-<li><code>get_group_statistics</code> shows production and remote journal utilization below 30%</li>
-<li>RPO lag values are within the configured RPO threshold for each CG</li>
-<li><code>get_events_log</code> shows no new errors</li>
-<li>Monitor CG state for 15 minutes to confirm no re-occurrence</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../../operations/cli-reference/">CLI Reference</a></li>
 </ul>
 
 
@@ -9292,7 +9230,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     

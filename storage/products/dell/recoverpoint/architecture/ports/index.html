@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Dell RecoverPoint (RP). Covers Unisphere for RecoverPoint management, RPA (RecoverPoint Appliance) cluster communication, and...">
+        <meta name="description" content="RecoverPoint firewall ports: between sites, inside a cluster, and to management and outside servers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell RecoverPoint — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell RecoverPoint (RP). Covers Unisphere for RecoverPoint management, RPA (RecoverPoint Appliance) cluster communication, and...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell RecoverPoint — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint firewall ports: between sites, inside a cluster, and to management and outside servers.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell RecoverPoint — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Dell RecoverPoint (RP). Covers Unisphere for RecoverPoint management, RPA (RecoverPoint Appliance) cluster communication, and..." />
+<meta property="og:description" content="RecoverPoint firewall ports: between sites, inside a cluster, and to management and outside servers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell RecoverPoint — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Dell RecoverPoint (RP). Covers Unisphere for RecoverPoint management, RPA (RecoverPoint Appliance) cluster communication, and..." />
+<meta property="twitter:description" content="RecoverPoint firewall ports: between sites, inside a cluster, and to management and outside servers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/ports.png" />
 </head>
   
@@ -2669,10 +2669,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-management" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Management
+        Before you begin
       
     </span>
   </a>
@@ -2680,10 +2680,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rpa-cluster-communication-within-site" class="md-nav__link">
+  <a href="#between-sites" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RPA Cluster Communication (Within Site)
+        Between sites
       
     </span>
   </a>
@@ -2691,10 +2691,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#wan-replication-between-sites-cross-firewall" class="md-nav__link">
+  <a href="#inside-one-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        WAN Replication (Between Sites — Cross Firewall)
+        Inside one cluster
       
     </span>
   </a>
@@ -2702,10 +2702,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recoverpoint-to-storage-san" class="md-nav__link">
+  <a href="#management" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RecoverPoint to Storage (SAN)
+        Management
       
     </span>
   </a>
@@ -2713,21 +2713,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-rpa-to-external" class="md-nav__link">
+  <a href="#outside-servers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — RPA to External
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Outside servers
       
     </span>
   </a>
@@ -8991,7 +8980,7 @@
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">RecoverPoint — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9060,218 +9049,256 @@
 
 <h1 id="dell-recoverpoint-ports-and-network-requirements">Dell RecoverPoint — Ports and Network Requirements<a class="headerlink" href="#dell-recoverpoint-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Dell RecoverPoint (RP). Covers Unisphere for RecoverPoint management, RPA (RecoverPoint Appliance) cluster communication, and WAN replication between sites.</p>
-<p><em>Applies to: RecoverPoint 5.x / 6.x</em></p>
+<p>Which ports RecoverPoint needs between sites, inside a cluster, and to other servers.</p>
+<p><em>Applies to: RecoverPoint 4.1 and 5.1, and RecoverPoint for VMs 6.1, as marked</em></p>
 </div>
-<p><img alt="Dell RecoverPoint — Ports and Network Requirements" src="../../../../../../assets/storage-dell-recoverpoint-architecture-ports.svg" /></p>
-<h2 id="inbound-management">Inbound — Management<a class="headerlink" href="#inbound-management" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Don't use port lists from old versions of this page</p>
+<p>The old lists on this site <strong>were wrong and didn't match each other</strong>. If you used one for a firewall rule, compare the rule with Dell's Security Configuration Guide for your version. <strong>Don't remove a live rule until the network owner has checked what uses it.</strong></p>
+</div>
+<p><img alt="Dell RecoverPoint — Ports and Network Requirements diagram: Admin computers, RecoverPoint cluster: site A, RecoverPoint cluster: site B" src="kroki-generated-995eb3ab-a0c1-3af4-b1f7-7705fcc993c2.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Version:</strong> get Dell's Security Configuration Guide for your <strong>exact</strong> version. Ports change between versions</li>
+<li><strong>Addresses:</strong> know the management (LAN) and replication (WAN) address of every appliance (RPA)</li>
+<li><strong>Approval:</strong> get the network owner's approval for every rule</li>
+</ul>
+<h2 id="between-sites">Between sites<a class="headerlink" href="#between-sites" title="Permanent link">&para;</a></h2>
+<p>These use the <strong>WAN</strong> addresses. Every RPA must reach every RPA at the other site, <strong>in both directions</strong>.</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
 <th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Use</th>
+<th>If it's blocked</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>Unisphere for RecoverPoint web UI and REST API</td>
+<td><strong>5010, 5020, 5040</strong></td>
+<td>TCP and UDP</td>
+<td>Replication</td>
+<td><strong>No replication</strong></td>
+</tr>
+<tr>
+<td>ICMP echo</td>
+<td>ICMP</td>
+<td>Listed for RP4VMs 6.1: installing clusters and adding appliances</td>
+<td>Installation fails</td>
 </tr>
 <tr>
 <td>22</td>
 <td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH — RPA CLI (admin/root access)</td>
+<td>Diagnostic tools</td>
+<td>Tools fail. Replication continues</td>
 </tr>
 <tr>
-<td>7225</td>
+<td>5001</td>
 <td>TCP</td>
-<td>RecoverPoint Management Application (boxmgmt)</td>
-<td>RecoverPoint internal management (legacy CLI)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="rpa-cluster-communication-within-site">RPA Cluster Communication (Within Site)<a class="headerlink" href="#rpa-cluster-communication-within-site" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>7218</td>
-<td>TCP</td>
-<td>RPA nodes (within site)</td>
-<td>RPA internal cluster communication</td>
+<td>Speed test</td>
+<td>No speed test. Replication continues</td>
 </tr>
 <tr>
-<td>7225</td>
-<td>TCP</td>
-<td>RPA nodes (within site)</td>
-<td>RPA management channel</td>
-</tr>
-</tbody>
-</table>
-<h2 id="wan-replication-between-sites-cross-firewall">WAN Replication (Between Sites — Cross Firewall)<a class="headerlink" href="#wan-replication-between-sites-cross-firewall" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>11111</td>
-<td>TCP</td>
-<td>RPA (Site A) ↔ RPA (Site B)</td>
-<td>RecoverPoint WAN replication data</td>
+<td>5060</td>
+<td>TCP and UDP</td>
+<td>Speed test</td>
+<td>No speed test. Replication continues</td>
 </tr>
 <tr>
-<td>7218</td>
-<td>TCP</td>
-<td>RPA (Site A) ↔ RPA (Site B)</td>
-<td>RecoverPoint cross-site control channel</td>
+<td>5080</td>
+<td>TCP and UDP</td>
+<td>Connection test (4.1)</td>
+<td>No connection test</td>
 </tr>
-</tbody>
-</table>
-<h2 id="recoverpoint-to-storage-san">RecoverPoint to Storage (SAN)<a class="headerlink" href="#recoverpoint-to-storage-san" title="Permanent link">&para;</a></h2>
-<p>RecoverPoint splitters intercept I/O at the storage or host level via FC or iSCSI — the storage side is typically FC fabric (no IP rules). For IP-based (Software Splitter on host):</p>
-<table>
-<thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>RPA → vCenter</td>
-<td>vSphere integration (vRPA software splitter management)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="outbound-rpa-to-external">Outbound — RPA to External<a class="headerlink" href="#outbound-rpa-to-external" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>162</td>
+<td>5081</td>
 <td>UDP</td>
-<td>SNMP receiver</td>
-<td>SNMP traps</td>
+<td>Connection test (4.1)</td>
+<td>No connection test</td>
 </tr>
 <tr>
-<td>514</td>
-<td>UDP</td>
-<td>Syslog server</td>
-<td>RPA syslog</td>
+<td>5100</td>
+<td>TCP and UDP</td>
+<td>Adding another cluster (4.1)</td>
+<td>You can't add a cluster</td>
 </tr>
+<tr>
+<td>5200, 5201, and a range from 5202 to 5999</td>
+<td>UDP</td>
+<td>Better transfer over a poor WAN (4.1)</td>
+<td>Falls back to port 5040</td>
+</tr>
+<tr>
+<td>9999</td>
+<td>UDP</td>
+<td>Connection test (4.1)</td>
+<td>No connection test</td>
+</tr>
+</tbody>
+</table>
+<p>For the 5202 range, the 4.1 guide needs <strong>at least 50 ports in a row, starting at 5202</strong>.</p>
+<h2 id="inside-one-cluster">Inside one cluster<a class="headerlink" href="#inside-one-cluster" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Protocol</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td>123</td>
+<td>TCP and UDP</td>
+<td>Same time on every RPA</td>
+</tr>
+<tr>
+<td><strong>5020</strong></td>
+<td>TCP and UDP</td>
+<td>Cluster management. <strong>Without it, there's no replication</strong></td>
+</tr>
+<tr>
+<td>5021</td>
+<td>TCP and UDP</td>
+<td>Storage process</td>
+</tr>
+<tr>
+<td><strong>5042, 5044</strong></td>
+<td>TCP</td>
+<td>Splitter to RPA, <strong>if your splitter uses IP</strong>. Without them, there's no replication</td>
+</tr>
+<tr>
+<td>5045, 5050</td>
+<td>TCP and UDP</td>
+<td>Symmetrix (VMAX) splitter</td>
+</tr>
+<tr>
+<td>5095</td>
+<td>TCP</td>
+<td>Upgrades without an outage (4.1)</td>
+</tr>
+<tr>
+<td>6015</td>
 <td>UDP</td>
-<td>NTP</td>
-<td>Time sync</td>
-</tr>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Alert email</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>esrs.dell.com</td>
-<td>ESRS support</td>
+<td>Choosing the cluster leader (4.1)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+<p>A splitter in the array uses <strong>Fibre Channel</strong>, or iSCSI (TCP 3260) with virtual RPAs and VNX. That's zoning and masking, not a firewall rule.</p>
+<h2 id="management">Management<a class="headerlink" href="#management" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
+<th>Port</th>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Admin clients</td>
-<td>RecoverPoint mgmt IP</td>
-<td>443, 22</td>
-<td>Unisphere and CLI</td>
+<td><strong>443</strong> TCP</td>
+<td>Admin computers</td>
+<td>RPA</td>
+<td>The web interface, and downloading logs</td>
 </tr>
 <tr>
-<td>RPA nodes (site)</td>
-<td>RPA nodes (site)</td>
-<td>7218, 7225</td>
-<td>Local cluster — same VLAN preferred</td>
+<td><strong>22</strong> TCP</td>
+<td>Admin computers</td>
+<td>RPA</td>
+<td>The command line (CLI)</td>
 </tr>
 <tr>
-<td>RPA (Site A)</td>
-<td>RPA (Site B)</td>
-<td>11111, 7218</td>
-<td>WAN replication — must cross inter-site firewall</td>
+<td>7225 TCP</td>
+<td>Management tools, VPLEX, Unisphere</td>
+<td>RPA</td>
+<td>The management API (HTTPS). The 5.1 guide also lists UDP</td>
+</tr>
+<tr>
+<td>8082 TCP</td>
+<td>Deployment Manager</td>
+<td>Every RPA in every cluster</td>
+<td>Install, upgrade and collect logs</td>
+</tr>
+<tr>
+<td>443 TCP</td>
+<td>RPA</td>
+<td>vCenter, VNX, VPLEX, XtremIO, Dell's remote support</td>
+<td>Array and vCenter details, and support</td>
+</tr>
+<tr>
+<td>7115 TCP</td>
+<td>Site Recovery Manager</td>
+<td>RPA</td>
+<td>Only for a very old adapter (SRA), up to 2.2.0.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="outside-servers">Outside servers<a class="headerlink" href="#outside-servers" title="Permanent link">&para;</a></h2>
+<p><strong>Only open the ones you use.</strong> All of these go out from the RPA, except SNMP queries, which come in.</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25 TCP</td>
+<td>Email alerts</td>
+</tr>
+<tr>
+<td>53 TCP and UDP</td>
+<td>DNS</td>
+</tr>
+<tr>
+<td>123 UDP</td>
+<td>Time (NTP)</td>
+</tr>
+<tr>
+<td>161 TCP and UDP, 10161 TCP and UDP</td>
+<td>SNMP queries. 10161 is the encrypted one</td>
+</tr>
+<tr>
+<td>162 TCP and UDP</td>
+<td>SNMP alerts</td>
+</tr>
+<tr>
+<td>389 TCP, 636 TCP</td>
+<td>LDAP. <strong>Use 636</strong>, which is encrypted</td>
+</tr>
+<tr>
+<td>514 TCP and UDP</td>
+<td>Syslog</td>
+</tr>
+<tr>
+<td>20, 21, 989, 990 TCP</td>
+<td>FTP and FTPS, for logs or system reports. <strong>Plain FTP isn't encrypted</strong></td>
 </tr>
 </tbody>
 </table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From admin workstation — test Unisphere for RP</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;rp-mgmt-ip&gt;/rest/v2/clusters
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From Site A RPA — test WAN replication port to Site B</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;site-b-rpa-ip&gt;<span class="w"> </span><span class="m">11111</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From Site A RPA — test control channel to Site B</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;site-b-rpa-ip&gt;<span class="w"> </span><span class="m">7218</span>
+<ol>
+<li>Ask the network team to show the <strong>allow and block counts</strong> for each rule, in <strong>both</strong> directions</li>
+<li>Check that every link between the sites is up:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>&lt;cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># or your own CLI user; the prompt is "RPA cluster&gt;"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get_group_state<span class="w"> </span><span class="nv">output_entity</span><span class="o">=</span>link
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li>Check that alerts, time and sign-in still work</li>
+</ol>
+<p>A port test from your own computer <strong>proves little</strong>: the RPA's own firewall may block you, but allow the other RPAs.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Dell RecoverPoint — Architecture</a></li>
-<li><a href="../../operations/">Dell RecoverPoint — Operations</a></li>
-<li><a href="../../../srdf-a/architecture/ports/">Dell SRDF-A — Ports</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="https://usermanual.wiki/m/c72102d149525812d7013bc492ec06d3498f23caa5f8a9096c4c014c65a2635d.pdf">RecoverPoint 4.1 Security Configuration Guide (copy)</a></li>
 </ul>
 
 
@@ -9295,7 +9322,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     
@@ -9343,7 +9370,7 @@
 
     
     <a href="../../deploy/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Index</span>
+      <span class="kb-topnav__title">RecoverPoint — Initial Deployment</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -9362,7 +9389,7 @@
     </a>
 
     
-    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: Index">
+    <a href="../../deploy/" class="kb-mobile-nav__btn" title="Next: RecoverPoint — Initial Deployment">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -9407,13 +9434,13 @@
         
         
           
-          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: Index">
+          <a href="../../deploy/" class="md-footer__link md-footer__link--next" aria-label="Next: RecoverPoint — Initial Deployment">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Index
+                RecoverPoint — Initial Deployment
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Role-Based Access Control.">
+        <meta name="description" content="RecoverPoint users, roles and permissions, and how to limit who can start a failover.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Role-Based Access Control.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Access Control", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "RecoverPoint users, roles and permissions, and how to limit who can start a failover.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="RecoverPoint — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Role-Based Access Control." />
+<meta property="og:description" content="RecoverPoint users, roles and permissions, and how to limit who can start a failover." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="RecoverPoint — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Role-Based Access Control." />
+<meta property="twitter:description" content="RecoverPoint users, roles and permissions, and how to limit who can start a failover." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/security/access-control.png" />
 </head>
   
@@ -2851,6 +2851,72 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-in-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built-in users
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Permissions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suggested-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggested roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-every-three-months" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review every three months
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8959,24 +9025,185 @@
 
 <h1 id="recoverpoint-access-control">RecoverPoint — Access Control<a class="headerlink" href="#recoverpoint-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Access Control reference covering Role-Based Access Control.</p>
-<p><em>Applies to: RecoverPoint 5.x</em></p>
+<p>Which users and permissions RecoverPoint has, and how to limit who can start a failover.</p>
+<p><em>Applies to: RecoverPoint 4.1 and 5.1 guides</em></p>
 </div>
-<p><img alt="RecoverPoint — Access Control" src="../../../../../../assets/storage-dell-recoverpoint-security-access-control.svg" /></p>
+<div class="admonition warning">
+<p class="admonition-title">Check your exact product and version</p>
+<p>There are two products: <strong>RecoverPoint</strong> (classic, with appliances called RPAs) and <strong>RecoverPoint for VMs</strong> (RP4VMs, with virtual appliances). Their steps differ. This page uses copies of the vendor's guides, <strong>some of them old</strong>. Nothing here was run on a real system.</p>
+</div>
+<p><img alt="RecoverPoint — Access Control diagram: Person, Role: a set of permissions, Only the groups they need, View, Failover, Most people, Very few people" src="kroki-generated-0dfd5e71-f7de-3a70-905e-85267c3ed514.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> use your own account, with only the rights you need</li>
+<li><strong>Guide:</strong> have Dell's guide for your <strong>exact</strong> product and version</li>
+<li><strong>Approval:</strong> get change approval before you change anything</li>
+<li><strong>Records:</strong> have an approved list of clusters, groups, copies, journals and owners</li>
 </ul>
-<hr />
-<hr />
+<h2 id="built-in-users">Built-in users<a class="headerlink" href="#built-in-users" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>Use</th>
+<th>Can it be removed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin</code></td>
+<td>Almost everything <strong>except</strong> managing users</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>security-admin</code></td>
+<td>Users, roles, LDAP and the security level</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>boxmgmt</code></td>
+<td>The Installation Manager menu on an RPA</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td><code>SE</code></td>
+<td><strong>Dell Support only</strong></td>
+<td><strong>No</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">The first passwords are public</p>
+<p>They're printed in the vendor's guides. <strong>Change every one on every cluster before you use it</strong>, and store them in your password vault.</p>
+</div>
+<h2 id="permissions">Permissions<a class="headerlink" href="#permissions" title="Permanent link">&para;</a></h2>
+<p>A <strong>role</strong> is a named set of permissions. You can limit a user to certain groups.</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>What it allows</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>View</strong></td>
+<td>Look at the system</td>
+<td>Low</td>
+</tr>
+<tr>
+<td><strong>Data Transfer</strong></td>
+<td>Turn image access on and off, and undo writes to a copy</td>
+<td><strong>High</strong></td>
+</tr>
+<tr>
+<td><strong>Target Image</strong></td>
+<td>Turn image access on and off, and carry on updating the copy</td>
+<td><strong>High</strong></td>
+</tr>
+<tr>
+<td><strong>Failover</strong></td>
+<td>Change which copy is production</td>
+<td><strong>Very high</strong></td>
+</tr>
+<tr>
+<td><strong>Group Configuration</strong></td>
+<td>Create, change and <strong>remove</strong> groups</td>
+<td><strong>Very high</strong></td>
+</tr>
+<tr>
+<td><strong>Splitter Configuration</strong></td>
+<td>Add, remove and attach splitters</td>
+<td><strong>Very high</strong></td>
+</tr>
+<tr>
+<td><strong>Storage Management</strong></td>
+<td>Manage arrays and create journals</td>
+<td>High</td>
+</tr>
+<tr>
+<td><strong>System Configuration</strong></td>
+<td>Alerts, SNMP, syslog and licenses</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Upgrade</strong></td>
+<td>Install software and replace RPAs</td>
+<td><strong>Very high</strong></td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>Users, roles, LDAP and the security level</td>
+<td><strong>Very high</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="suggested-roles">Suggested roles<a class="headerlink" href="#suggested-roles" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Permissions</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watcher</td>
+<td>View</td>
+<td>Service desk and monitoring</td>
+</tr>
+<tr>
+<td>Recovery tester</td>
+<td>View, Target Image. <strong>Only their groups</strong></td>
+<td>App teams</td>
+</tr>
+<tr>
+<td>Storage admin</td>
+<td>View, Group Configuration, Storage Management, System Configuration</td>
+<td>Storage team</td>
+</tr>
+<tr>
+<td>Recovery lead</td>
+<td>View, Data Transfer, Failover</td>
+<td>A few trained people</td>
+</tr>
+<tr>
+<td>Security admin</td>
+<td>Security</td>
+<td>Security team, <strong>not</strong> the storage team</td>
+</tr>
+</tbody>
+</table>
+<p>Test each role before you rely on it. Someone who can fail over <strong>must be able to sign in during a disaster</strong>, even if LDAP is down.</p>
+<h2 id="check-the-roles">Check the roles<a class="headerlink" href="#check-the-roles" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>&lt;cluster-mgmt-ip&gt;<span class="w"> </span>-l<span class="w"> </span>admin<span class="w">   </span><span class="c1"># or your own CLI user; the prompt is "RPA cluster&gt;"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get_roles
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p><code>add_role</code>, <code>modify_role</code> and <code>remove_role</code> <strong>change</strong> access and need the Security permission. Read the CLI guide first.</p>
+<h2 id="review-every-three-months">Review every three months<a class="headerlink" href="#review-every-three-months" title="Permanent link">&para;</a></h2>
+<ol>
+<li>List every user, their role and their groups</li>
+<li>Ask each group's owner to confirm the list</li>
+<li>Remove people who have left or changed jobs</li>
+<li>Check that nobody shares an account</li>
+<li>Test the emergency account, and change its password afterwards</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>No built-in user has its first password</li>
+<li>A watcher <strong>can't</strong> start image access</li>
+<li>A tester can't see or change other groups</li>
+<li>Changes to users reach your log server</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Recoverpoint — Authentication</a></li>
-<li><a href="../hardening/">Recoverpoint — Hardening</a></li>
-<li><a href="../encryption/">Recoverpoint — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../encryption/">Encryption</a></li>
 </ul>
 
 
@@ -9000,7 +9227,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     

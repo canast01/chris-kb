@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering Hardening Checklist, Network Port Reference.">
+        <meta name="description" content="A RecoverPoint security checklist based on the vendor's secure deployment steps.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering Hardening Checklist, Network Port Reference.", "dateModified": "2026-12-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — Hardening", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A RecoverPoint security checklist based on the vendor's secure deployment steps.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="RecoverPoint — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering Hardening Checklist, Network Port Reference." />
+<meta property="og:description" content="A RecoverPoint security checklist based on the vendor's secure deployment steps." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="RecoverPoint — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering Hardening Checklist, Network Port Reference." />
+<meta property="twitter:description" content="A RecoverPoint security checklist based on the vendor's secure deployment steps." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/security/hardening.png" />
 </head>
   
@@ -2942,10 +2942,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardening-checklist" class="md-nav__link">
+  <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hardening Checklist
+        Checklist
       
     </span>
   </a>
@@ -2953,10 +2953,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#network-port-reference" class="md-nav__link">
+  <a href="#order-of-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Network Port Reference
+        Order of work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#after-an-upgrade-or-a-replaced-rpa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        After an upgrade or a replaced RPA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8981,154 +9003,121 @@
 
 <h1 id="recoverpoint-hardening">RecoverPoint — Hardening<a class="headerlink" href="#recoverpoint-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Hardening reference covering Hardening Checklist, Network Port Reference.</p>
-<p><em>Applies to: RecoverPoint 5.x</em></p>
+<p>A security checklist for RecoverPoint, based on the vendor's own secure setup steps.</p>
+<p><em>Applies to: RecoverPoint 4.1 guide. Check your own version</em></p>
 </div>
-<p><img alt="RecoverPoint — Hardening" src="../../../../../../assets/storage-dell-recoverpoint-security-hardening.svg" /></p>
-<blockquote>
-<p>Part of the <a href="../../">RecoverPoint</a> &gt; <a href="../">Security</a> reference.</p>
-</blockquote>
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">Don't edit files on the appliance</p>
+<p>An RPA is a closed appliance. <strong>Don't change its Linux files</strong>, such as the SSH or profile settings. That isn't in the vendor's guide, and it could break an upgrade or your support. Use the RecoverPoint menus.</p>
+</div>
+<p><img alt="RecoverPoint — Hardening diagram: Separate network, New passwords and roles, Remote support sign-in off, Zoning and masking, Logs sent elsewhere" src="kroki-generated-bfe14772-4835-3aed-bf01-09b333ee4578.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> use your own account, with only the rights you need</li>
+<li><strong>Guide:</strong> have Dell's guide for your <strong>exact</strong> product and version</li>
+<li><strong>Approval:</strong> get change approval before you change anything</li>
+<li>
+<p><strong>Records:</strong> have an approved list of clusters, groups, copies, journals and owners</p>
+</li>
+<li>
+<p><strong>Way back:</strong> write down each setting before you change it, and keep a working session open</p>
+</li>
 </ul>
-<hr />
-<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Standard</th>
-<th>Action</th>
+<th>Area</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Root login disabled</strong></td>
-<td>SSH root login off</td>
-<td>Confirm <code>PermitRootLogin no</code> in <code>/etc/ssh/sshd_config</code> on each RPA node. Use named admin accounts and <code>sudo</code> for privileged operations.</td>
+<td><strong>Web access</strong></td>
+<td>Allow HTTPS only. In 4.1, plain HTTP is off by default on new installs</td>
 </tr>
 <tr>
-<td><strong>SSH access restriction</strong></td>
-<td>Management jump hosts only</td>
-<td>Restrict SSH to the management VLAN and specific jump host IPs with firewall rules between the management VLAN and the RPAs. Deny SSH from general server VLANs.</td>
+<td><strong>Remote support sign-in</strong></td>
+<td>Keep <code>SE</code> and <code>root</code> remote sign-in <strong>off</strong> on every RPA</td>
 </tr>
 <tr>
-<td><strong>SSH idle session timeout</strong></td>
-<td>10 minutes</td>
-<td>Set <code>TMOUT=600</code> in <code>/etc/profile</code> on each RPA node to enforce automatic session termination after 10 minutes of inactivity.</td>
+<td><strong>Passwords</strong></td>
+<td>Change every built-in password. Turn on the high security level</td>
 </tr>
 <tr>
-<td><strong>SSH host key documentation</strong></td>
-<td>CMDB entry per RPA</td>
-<td>Record SSH host key fingerprints for each RPA node in the CMDB. Validate fingerprints after any RPA replacement or OS-level rebuild to detect unauthorised key changes.</td>
+<td><strong>Roles</strong></td>
+<td>Give each person only what they need. See <a href="../access-control/">Access Control</a></td>
 </tr>
 <tr>
-<td><strong>Admin account control</strong></td>
-<td>Named accounts only</td>
-<td>Create individual named admin accounts for each administrator. Remove or disable the default <code>admin</code> account after initial setup. Enforce a minimum 16-character password with complexity requirements.</td>
+<td><strong>Network</strong></td>
+<td>Put RPAs in their own subnet or VLAN. Only admin computers and the other RPAs should reach them</td>
 </tr>
 <tr>
-<td><strong>Admin password rotation</strong></td>
-<td>Every 90 days</td>
-<td>Rotate all RecoverPoint admin account passwords on a 90-day cycle. Store credentials in a secrets vault. Do not reuse passwords across accounts or systems.</td>
+<td><strong>Firewall</strong></td>
+<td>Allow only the ports you use. See <a href="../../architecture/ports/">Ports</a></td>
 </tr>
 <tr>
-<td><strong>RPA network isolation</strong></td>
-<td>Dedicated replication VLAN</td>
-<td>Place RPA replication interfaces on a dedicated replication VLAN, separate from management and production data VLANs. Apply ACLs to permit only inter-site RPA traffic on replication ports (TCP 2049, 7225, and 11111).</td>
+<td><strong>Traffic between sites</strong></td>
+<td>Use a VPN or an encrypted link. See <a href="../encryption/">Encryption</a></td>
 </tr>
 <tr>
-<td><strong>Replication traffic encryption</strong></td>
-<td>WAN Encryption enabled</td>
-<td>Enable WAN Encryption on journal-to-journal replication links traversing untrusted networks (internet WAN, shared MPLS). RecoverPoint uses AES-256 for replication traffic encryption when this feature is active. Verify the setting under System &gt; WAN Encryption in Unisphere for RecoverPoint.</td>
+<td><strong>Zoning</strong></td>
+<td>Zone RPAs only with the arrays they use, <strong>never with servers</strong></td>
 </tr>
 <tr>
-<td><strong>API access control</strong></td>
-<td>Service accounts only</td>
-<td>Use dedicated service accounts for any integration with the RecoverPoint REST API or Unisphere for RecoverPoint. Assign the minimum required role (Monitor where read-only access suffices). Rotate API credentials every 90 days.</td>
+<td><strong>Masking</strong></td>
+<td>Only RPAs should see the repository and the journals</td>
 </tr>
 <tr>
-<td><strong>Certificate management</strong></td>
-<td>Trusted CA-signed certificates</td>
-<td>Replace the default self-signed certificate on the Unisphere for RecoverPoint management interface with a certificate signed by your internal CA or a trusted public CA. Document the certificate expiry date and set a renewal reminder at 60 days before expiry.</td>
+<td><strong>iSCSI</strong> (virtual RPAs)</td>
+<td>Use CHAP, with <strong>different</strong> names and secrets in each direction</td>
 </tr>
 <tr>
-<td><strong>Audit log configuration</strong></td>
-<td>Remote syslog enabled</td>
-<td>Configure RecoverPoint to forward audit logs to a centralised syslog server or SIEM. Review logs monthly for unexpected login attempts, configuration changes, and replication policy modifications. Retain logs for a minimum of 90 days.</td>
+<td><strong>SNMP</strong></td>
+<td>Leave it off if you don't use it. Otherwise use SNMPv3</td>
 </tr>
 <tr>
-<td><strong>Unisphere for RecoverPoint access</strong></td>
-<td>HTTPS only, restricted IPs</td>
-<td>Ensure Unisphere for RecoverPoint is only accessible over HTTPS (TLS 1.2+). Restrict access to the management VLAN. If the environment supports IP-based access control at the load balancer or firewall level, allowlist only administrator workstations and jump hosts.</td>
+<td><strong>Hardware management</strong> (iDRAC or BMC)</td>
+<td>Turn it off, or put it on a separate network. <strong>Change its password</strong></td>
 </tr>
 <tr>
-<td><strong>Firmware and software currency</strong></td>
-<td>Current supported release</td>
-<td>Apply RecoverPoint software updates within 90 days of general availability. Critical security patches should be applied within 30 days. Track the RecoverPoint release notes for security-relevant changes.</td>
+<td><strong>Logs</strong></td>
+<td>Send events to a separate log server</td>
 </tr>
 <tr>
-<td><strong>Consistency group access</strong></td>
-<td>Least-privilege role per team**</td>
-<td>Assign RecoverPoint roles (Admin, Operator, Monitor) at the consistency group level where possible. Do not grant site-wide Admin to teams that only manage specific applications.</td>
+<td><strong>Sign-in banner</strong></td>
+<td>Show your company's warning text</td>
+</tr>
+<tr>
+<td><strong>The room</strong></td>
+<td>Lock it. Anyone who can touch an RPA can restart it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="network-port-reference">Network Port Reference<a class="headerlink" href="#network-port-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Direction</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>TCP 443</td>
-<td>HTTPS</td>
-<td>Inbound to RPA cluster</td>
-<td>Unisphere for RecoverPoint management</td>
-</tr>
-<tr>
-<td>TCP 22</td>
-<td>SSH</td>
-<td>Inbound to RPA (restricted)</td>
-<td>CLI administration from jump hosts</td>
-</tr>
-<tr>
-<td>TCP 2049</td>
-<td>TCP</td>
-<td>Inter-site RPA</td>
-<td>Journal replication</td>
-</tr>
-<tr>
-<td>TCP 7225</td>
-<td>TCP</td>
-<td>Inter-site RPA</td>
-<td>RecoverPoint communication</td>
-</tr>
-<tr>
-<td>TCP 11111</td>
-<td>TCP</td>
-<td>Inter-site RPA</td>
-<td>RecoverPoint communication</td>
-</tr>
-</tbody>
-</table>
-<p>All other inbound connections to RPA nodes should be denied by perimeter and internal firewall policy.</p>
-<hr />
+<p>Many of these are set in the <strong>Installation Manager</strong>, separately on <strong>each RPA</strong>. Do them all, or one RPA stays weak.</p>
+<h2 id="order-of-work">Order of work<a class="headerlink" href="#order-of-work" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Record the settings, and check that every group is replicating</li>
+<li>Change <strong>one</strong> setting on <strong>one</strong> RPA</li>
+<li>Check sign-in, replication, alerts and SRM</li>
+<li>Do the same on the other RPAs, then the other cluster</li>
+<li>Do firewall changes <strong>last</strong>, with the network team watching. <strong>A wrong rule can stop replication</strong></li>
+</ol>
+<h2 id="after-an-upgrade-or-a-replaced-rpa">After an upgrade or a replaced RPA<a class="headerlink" href="#after-an-upgrade-or-a-replaced-rpa" title="Permanent link">&para;</a></h2>
+<p><strong>Check the whole list again.</strong> A new RPA may have the first passwords and settings.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Plain <code>http://</code> access is off, or only sends people to HTTPS</li>
+<li><code>SE</code> and <code>root</code> can't sign in remotely, on <strong>any</strong> RPA</li>
+<li>A server that isn't an RPA can't see the journals or the repository</li>
+<li>A test event reached the log server</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Recoverpoint — Authentication</a></li>
-<li><a href="../access-control/">Recoverpoint — Access Control</a></li>
-<li><a href="../encryption/">Recoverpoint — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="https://usermanual.wiki/m/c72102d149525812d7013bc492ec06d3498f23caa5f8a9096c4c014c65a2635d.pdf">RecoverPoint 4.1 Security Configuration Guide (copy)</a></li>
 </ul>
 
 
@@ -9152,7 +9141,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 2, 2026 23:52:56 UTC"><span class="timeago" datetime="2026-12-02T23:52:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 2, 2026 23:52:56 UTC">2026-12-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How It Works reference covering Overview, Topology, Journal Sizing, Journal Monitoring Thresholds, High Availability.">
+        <meta name="description" content="How RecoverPoint copies each write to a journal, and why that lets you go back to an earlier moment.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How It Works reference covering Overview, Topology, Journal Sizing, Journal Monitoring Thresholds, High Availability.", "dateModified": "2026-12-22", "datePublished": "2026-05-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RecoverPoint — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How RecoverPoint copies each write to a journal, and why that lets you go back to an earlier moment.", "dateModified": "2026-12-29", "datePublished": "2026-05-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="RecoverPoint — How It Works - Chris KB" />
-<meta property="og:description" content="How It Works reference covering Overview, Topology, Journal Sizing, Journal Monitoring Thresholds, High Availability." />
+<meta property="og:description" content="How RecoverPoint copies each write to a journal, and why that lets you go back to an earlier moment." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/recoverpoint/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="RecoverPoint — How It Works - Chris KB" />
-<meta property="twitter:description" content="How It Works reference covering Overview, Topology, Journal Sizing, Journal Monitoring Thresholds, High Availability." />
+<meta property="twitter:description" content="How RecoverPoint copies each write to a journal, and why that lets you go back to an earlier moment." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/recoverpoint/architecture/how-it-works.png" />
 </head>
   
@@ -2635,10 +2635,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#journal-monitoring-thresholds" class="md-nav__link">
+  <a href="#the-journal" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Journal Monitoring Thresholds
+        The journal
       
     </span>
   </a>
@@ -8992,73 +8992,27 @@
 
 <h1 id="recoverpoint-how-it-works">RecoverPoint — How It Works<a class="headerlink" href="#recoverpoint-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How It Works reference covering Overview, Topology, Journal Sizing, Journal Monitoring Thresholds, High Availability.</p>
+<p>How RecoverPoint copies each write to a journal, and why that lets you go back to an earlier moment.</p>
 <p><em>Applies to: RecoverPoint 5.x</em></p>
 </div>
 <p><img alt="RecoverPoint — How It Works" src="../../../../../../assets/storage-dell-recoverpoint-architecture-how-it-works.svg" /></p>
-<p><img alt="RecoverPoint — How It Works diagram: Production Host, Write Splitter (ESXi VAIO / FC splitter), Production Volume (primary)" src="kroki-generated-a6bfd132-bda6-379f-bf84-b39c8ddcf3ac.svg" /></p>
-<p><img alt="RecoverPoint — How It Works diagram: Threshold boundary" src="kroki-generated-bf990630-430d-379d-9783-e8ceeb5b75e5.svg" /></p>
+<p><img alt="RecoverPoint — How It Works diagram: Server, Splitter, Production disk, RPA: site A, RPA: site B, Journal, Copy disk, 1. Write" src="kroki-generated-9756859d-2855-326d-be66-48bb6a271e6f.svg" /></p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>Dell EMC RecoverPoint provides continuous data protection (CDP) and continuous remote replication (CRR) through journal-based replication. RPA (RecoverPoint Appliance) clusters at each site intercept writes via splitters and maintain a rolling journal enabling point-in-time recovery to any point within the journal window. All volumes that must be recovered together are grouped into a Consistency Group (CG).</p>
 <h2 id="topology">Topology<a class="headerlink" href="#topology" title="Permanent link">&para;</a></h2>
 <p><img alt="Topology diagram: Production hosts, Storage at site A production volumes, RPA cluster site A, RPA cluster site B, Storage at site B journal and copy, writes" src="kroki-generated-fabd7f68-7e9c-31a2-b8f9-70a3b69995df.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Environment Write Rate</th>
-<th>Minimum Journal Size</th>
-<th>Recommended Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&lt; 10 MB/s</td>
-<td>50 GB</td>
-<td>8 hours</td>
-</tr>
-<tr>
-<td>10–50 MB/s</td>
-<td>200–750 GB</td>
-<td>4–8 hours</td>
-</tr>
-<tr>
-<td>50–200 MB/s</td>
-<td>750 GB – 3 TB</td>
-<td>2–4 hours</td>
-</tr>
-</tbody>
-</table>
-<h2 id="journal-monitoring-thresholds">Journal Monitoring Thresholds<a class="headerlink" href="#journal-monitoring-thresholds" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Threshold</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&gt; 70%</td>
-<td>Warning alert; review write rate and link bandwidth</td>
-</tr>
-<tr>
-<td>&gt; 80%</td>
-<td>Critical alert; plan immediate journal expansion</td>
-</tr>
-<tr>
-<td>&gt; 90%</td>
-<td>Emergency; expand journal before replication halts</td>
-</tr>
-<tr>
-<td>100%</td>
-<td>Replication halted; full resync required after expansion</td>
-</tr>
-</tbody>
-</table>
+<h2 id="the-journal">The journal<a class="headerlink" href="#the-journal" title="Permanent link">&para;</a></h2>
+<p>The journal holds many earlier moments of the data. <strong>It's meant to be full.</strong> When it is, RecoverPoint removes the oldest moment to make room for the newest. Replication carries on.</p>
+<ul>
+<li><strong>Bigger journal:</strong> you can go back further</li>
+<li><strong>More writes:</strong> you can go back <strong>less</strong> far with the same journal</li>
+<li><strong>High load:</strong> new data arrives faster than the journal can take it. RecoverPoint tries again, and may then pause and wait for you</li>
+</ul>
+<p>To work out the size, see <a href="../design-standards/#journal-size">Standards</a>. There's no single size that fits every system.</p>
 <h2 id="high-availability">High Availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
 <ul>
 <li>RPA clusters operate active-active within a site; an RPA failure causes automatic redistribution of CGs to surviving RPAs</li>
-<li>Quorum is maintained within the cluster; loss of majority halts replication to protect data consistency</li>
+<li>The repository volume holds the settings, and helps the RPAs choose a leader. If the cluster can't agree, call Dell Support</li>
 <li>Minimum 2 RPAs per cluster for HA; 4+ for large environments</li>
 </ul>
 <hr />
@@ -9090,7 +9044,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:52:13 UTC"><span class="timeago" datetime="2026-12-29T02:52:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:52:13 UTC">2026-12-29</span>
   </span>
 
     
