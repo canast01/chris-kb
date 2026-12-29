@@ -2,194 +2,128 @@
 tags:
   - operations
   - san
-description: "Operations Common Issues reference covering Overview, Switch Not Appearing After Discovery, Zone Change Does Not Take Effect, Firmware Upgrade Reported as..."
+description: "Everyday Brocade SANnav problems: zoning changes that seem to do nothing, failed backups, old certificates, full session limits and restarts."
 ---
 # SANnav — Operations Common Issues
 
 <div class="kb-summary">
-Operations Common Issues reference covering Overview, Switch Not Appearing After Discovery, Zone Change Does Not Take Effect, Firmware Upgrade Reported as Complete but Switch Still on Old Version, Alert Emails Not Being Received and 3 more sections.
+Everyday SANnav problems with zoning, backups, certificates, logins and restarts.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade SANnav Management Portal 3.0.x*
 </div>
-![SANnav — Operations Common Issues](../../../../assets/san-brocade-sannav-operations-common-issues.svg)
 
-> Part of the [SANnav](../index.md) reference. For deeper diagnosis, see [Troubleshooting > Common Issues](../troubleshooting/common-issues.md).
+```d2
+direction: down
+q: "What went wrong?" {shape: diamond}
+z: "Check the active zoning"
+b: "Check the backup folder"
+c: "Check the certificate"
+l: "Check the sessions"
+t: "Open the troubleshooting page"
+q -> z: "Zoning"
+q -> b: "Backup"
+q -> c: "Browser warning"
+q -> l: "Login"
+q -> t: "Switch, alerts or charts"
+```
 
----
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a SANnav login, and the `sannavmgr` account on the server
+- **Storage traffic:** SANnav manages the switches. If it's down, storage traffic normally keeps going
+- **Changes:** get approval, and agree on a time, before you change anything
 
----
+!!! warning "Old commands and menus were removed"
+    Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. **Don't use saved copies.**
 
-## Overview
+For switches that SANnav can't find, missing alerts and empty charts, see [Troubleshooting](../troubleshooting/common-issues.md).
 
-This page is a quick-reference for operational issues encountered during day-to-day SANnav management tasks: switch discovery, zoning, firmware upgrades, alert handling, and backup operations.
+## A Zoning Change Did Nothing
 
----
+1. Check that you **activated** the zone configuration. Saving it isn't enough
+2. In SANnav, compare the saved zoning with the active zoning
+3. On a switch in that fabric, look at what's really active:
 
-## Switch Not Appearing After Discovery
+```bash
+cfgactvshow
+cfgtransshow
+```
 
-**Symptom:** After adding a switch via **Discovery > Add Switch**, the switch does not appear in the fabric dashboard or shows in **Unknown** state.
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-**Checklist:**
+4. If `cfgtransshow` shows an open change, someone else is editing the zoning. SANnav **can't change it until they finish**. Find that person. Don't cancel their work
+5. If the zoning is right, scan for storage again on the host
 
-1. **HTTPS reachable?** — From the SANnav appliance, test:
-   ```bash
-   nc -zv <switch-ip> 443
-   # If it fails, check the network, the firewall and HTTPS on the switch
-   ```
-2. **Credentials correct?** — Navigate to **Discovery > Switches**, select the switch, and click **Test Connection**. Both HTTPS and SNMP tests must pass.
-3. **Switch in correct resource group?** — Switches left in the default resource group may not be visible to role-scoped users. Assign it to the correct fabric under **Discovery > Switches > Assign to Fabric**.
-4. **Discovery engine running?** — Check:
-   ```bash
-   grep "unreachable\|refused\|timeout" /opt/sannav/logs/discovery.log | tail -20
-   ```
+SANnav can show Boot LUN, traffic isolation and target driven zones, but it **can't edit them**.
 
----
+## The Firmware Version Looks Old
 
-## Zone Change Does Not Take Effect
+Check the switch itself:
 
-**Symptom:** A zone set was activated in SANnav but the host cannot see the new storage LUN, or the SANnav UI shows the previous zone set as still active.
+```bash
+firmwareshow
+firmwaredownloadstatus
+```
 
-**Resolution:**
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-1. Navigate to **Zoning > Zone Status** and confirm the zone set timestamp updated.
-2. If the timestamp did not change, check for zone merge conflicts:
-   - SANnav will report a conflict if two switches in the fabric have differing zone databases.
-   - Navigate to **Events > Active Alerts** — a zone merge conflict generates a Critical alert.
-3. Confirm the SANnav service account has the `admin` role on the principal switch:
-   ```bash
-   # On the principal switch (FOS CLI)
-   userconfig --show sannav_svc
-   # Role must be: admin
-   ```
-4. Force a zone re-sync from SANnav: **Zoning > [Fabric] > Actions > Re-Sync Zone Database**.
-5. On the host side, trigger a storage rescan after confirming zone activation.
+If the switch has the new version, SANnav will catch up. It refreshes about every **15 minutes**. To do it now, go to **SANnav > SAN Monitoring > Fabric Discovery** and choose **Rediscover**.
 
----
+If the update is still running, leave it alone. Don't collect support files from that switch until it's done.
 
-## Firmware Upgrade Reported as Complete but Switch Still on Old Version
+## A Scheduled Backup Didn't Run
 
-**Symptom:** The Image Management upgrade job shows **Completed** but the switch firmware version in SANnav inventory still shows the old version.
+1. Go to **SANnav > Services > SANnav Backup** and open **Outputs**
+2. Check that **Backup Schedule** is turned on for that backup
+3. Choose **Validate All Locations**. `sannavmgr` must be able to read and write there
+4. Check the free space with `df -h`
+5. If the folder is on another server, check that it's still mounted
+6. Choose **Backup Now** to test it
 
-**Cause:** The upgrade may have downloaded successfully but the switch has not activated yet (manual activation mode was set), or SANnav inventory cache has not refreshed.
+## The Browser Shows a Certificate Warning
 
-**Resolution:**
+SANnav's own certificates last **13 months**. Check which one you have:
 
-1. Check activation mode: navigate to **Image Management > Upgrade Status** and look at the activation column. If **Pending Activation**, the switch is waiting for a manual activation window.
-2. Activate manually: select the switch and click **Activate**.
-3. If activation already completed but SANnav still shows the old version: force an inventory refresh:
-   ```bash
-   # On the switch: check the version and progress, then refresh it in SANnav's Discovery pages
-   firmwareshow
-   firmwaredownloadstatus
-   ```
-4. Verify on the switch directly: `firmwareshow` — if the active partition shows the new version, the upgrade was successful and SANnav will catch up on next poll.
+```bash
+openssl s_client -connect <sannav-name>:443 -servername <sannav-name> </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates
+```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## Alert Emails Not Being Received
+- If it has expired, or it's self-signed, [replace it](../security/encryption.md#replace-the-certificate)
+- If the name is wrong, use the full name that's in the certificate
+- **If you don't recognize the certificate, don't log in.** Tell the security team
 
-**Symptom:** Expected email alerts for Critical events are not arriving at the configured recipients.
+## Login Failed, Service Is Not Available
 
-**Resolution:**
+SANnav is probably still starting. Wait a few minutes. A start can take **up to 15 minutes**. Also check that you aren't using a proxy, because SANnav doesn't support one for its web page.
 
-1. Navigate to **Administration > Server Settings > SMTP** and click **Test Email**. If the test email does not arrive:
-   - Check SMTP server, port, authentication, and From address
-   - Verify SANnav can reach the SMTP relay (port 25 or 587): `telnet smtp.corp.example.com 587`
-   - Check for SMTP relay firewall rules blocking the SANnav management IP
+## Too Many Sessions
 
-2. If the test email arrives but alert emails do not:
-   - Navigate to **Administration > Alert Policies > Forwarding Rules** — confirm the rule severity and recipient are correct
-   - Confirm the events that should trigger alerts match the configured severity filters
+SANnav allows **25 open sessions**, including scripts. Someone with **User Management** rights can log in and end the old ones. Then find the script that isn't logging out.
 
-3. Check for bounce or relay rejection in the SMTP relay logs.
+## SANnav Is Down After a Restart
 
-4. Check SANnav event engine log for mail delivery errors:
-   ```bash
-   grep -i "smtp\|mail\|email" /opt/sannav/logs/event-engine.log | tail -30
-   ```
-
----
-
-## Scheduled Backup Not Running
-
-**Symptom:** The backup history shows no recent backup; the last successful backup is older than expected.
-
-**Resolution:**
-
-1. Go to **SANnav > Services > SANnav Backup**, open the **Outputs** tab, and check for failed backup jobs and error messages.
-2. If the remote SCP/SFTP target is failing, test from the SANnav appliance:
-   ```bash
-   scp /tmp/testfile sannav-bkp@backup-server.corp.example.com:/backups/sannav/
-   # If this fails: check SSH keys, credentials, and write permissions on target
-   ```
-3. Check disk space on the SANnav appliance — backup requires temporary local space:
-   ```bash
-   df -h /opt/sannav
-   # If > 90% full, the backup process cannot write the temporary archive
-   ```
-4. Check the backup log:
-   ```bash
-   grep -i "backup\|error\|failed" /opt/sannav/logs/server.log | tail -50
-   ```
-5. Run a manual backup to confirm the issue: **SANnav > Services > SANnav Backup > Backup Now**.
-
----
-
-## SAN Analytics Data Missing or Stale
-
-**Symptom:** The SAN Analytics performance dashboard shows no data or data that is several hours old.
-
-**Cause and Resolution:**
-
-| Cause | Check | Fix |
-|---|---|---|
-| SAN Analytics license not applied on switch | `sanAnalyticsShow` on switch | Apply SAN Analytics license to the switch |
-| NTP drift between switch and SANnav | `timedatectl status` on SANnav | Sync NTP on both SANnav and switch |
-| InfluxDB disk full | `du -sh /opt/sannav/data/influxdb/` | Reduce retention or expand disk |
-| A SANnav service is down | `sannavcc` menu, as `sannavmgr` | Check the status in `sannavcc`, then restart from its menu if needed |
-| SAN Analytics feature not enabled on switch | `sanAnalyticsShow` | Enable via FOS: `sananalytics --enable` |
-
----
-
-## SANnav Certificate Warning in Browser
-
-**Symptom:** Browsers show a TLS certificate warning when accessing the SANnav UI.
-
-**Resolution:**
-
-1. The default SANnav deployment uses a self-signed certificate. Replace it with a corporate CA certificate — see [Security > Authentication](../security/authentication.md) for the full procedure.
-2. If a CA certificate is already installed but the warning persists, check the certificate chain:
-   ```bash
-   openssl s_client -connect sannav-dc1.corp.example.com:443 \
-     -servername sannav-dc1.corp.example.com </dev/null 2>/dev/null \
-     | openssl x509 -noout -subject -issuer -dates
-   ```
-   - Confirm the subject CN matches the hostname in the URL
-   - Confirm the issuer is a CA trusted by browsers (corporate CA must be in the browser trust store)
-3. If the certificate is expired: renew it using the same procedure as initial installation.
-
----
+SANnav starts by itself after a server restart **only if it was running before**. If it was stopped, start it from the [menu](cli-reference.md#open-the-sannav-menu) (choice **3**).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The same task now works
+- No new alarms appeared
+- The cause is written down
 
 ## See also
 
-- [Brocade SANnav — Backup and Restore](backup-restore.md)
-- [Brocade SANnav — CLI Reference](cli-reference.md)
-- [Brocade SANnav — Health Checks](health-checks.md)
-- [SANnav — Operations](index.md)
-- [SANnav — Architecture](../../architecture/)
-- [SANnav — Initial Deployment](../../deploy/)
-- [SANnav — Security](../../security/)
-- [SANnav — Troubleshooting](../../troubleshooting/)
+- [Brocade SANnav — Troubleshooting](../troubleshooting/common-issues.md)
+- [Brocade SANnav — Procedures](procedures.md)
+- [Fabric OS — Common Issues](../../fabric-os/troubleshooting/common-issues.md)

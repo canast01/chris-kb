@@ -4,243 +4,189 @@ tags:
   - san
 search:
   boost: 1.5
+description: "Install Brocade SANnav Management Portal 3.0.1x as an OVA appliance or on Red Hat: size, checks, installation, first login and first fabric."
 ---
+# SANnav — Initial Deployment
+
+<div class="kb-summary">
+Install SANnav 3.0.1x as an appliance or on your own Red Hat server, then add the first fabric.
+
+*Applies to: Brocade SANnav Management Portal 3.0.x*
+</div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-deploy_sannav_ova_or_install: "Deploy SANnav OVA or Install" {shape: rectangle}
-initial_configuration: "Initial Configuration" {shape: rectangle}
-add_first_fabric: "Add First Fabric" {shape: rectangle}
-configure_alert_notifications: "Configure Alert Notifications" {shape: rectangle}
-set_up_performance_monitoring: "Set Up Performance Monitoring" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites
-prerequisites -> deploy_sannav_ova_or_install
-deploy_sannav_ova_or_install -> initial_configuration
-initial_configuration -> add_first_fabric
-add_first_fabric -> configure_alert_notifications
-configure_alert_notifications -> set_up_performance_monitoring
-set_up_performance_monitoring -> validate
+direction: down
+q: "Do you want an appliance?" {shape: diamond}
+o: "Deploy the OVA in vCenter"
+h: "Prepare a Red Hat server"
+r: "Install the prerequisites as root"
+s: "Install SANnav as sannavmgr"
+l: "Log in and change the password"
+f: "Add the first fabric"
+q -> o: "Yes"
+q -> h: "No"
+h -> r
+r -> s
+o -> s
+s -> l
+l -> f
 ```
+
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## Before you begin
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+- **Access:** vCenter for the appliance, or root on your own server
+- **Storage traffic:** SANnav manages the switches. If it's down, storage traffic normally keeps going
+- **Changes:** this doesn't touch storage traffic, but adding a fabric changes SNMP and syslog settings on the switches
 
----
+!!! warning "Old commands and menus were removed"
+    Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. **Don't use saved copies.**
 
-# SANnav — Initial Deployment
+To upgrade instead, see [Install and Upgrade](../operations/install-upgrade.md).
 
-This guide covers deploying Brocade SANnav Management Portal from installation through validated fabric discovery and monitoring. SANnav replaces the legacy Brocade Network Advisor (BNA) and provides centralized SAN management, zoning, analytics, and alert handling.
+## Check the Size
 
----
+| | Up to 3,000 ports | Up to 15,000 ports |
+|---|---|---|
+| License | Base (600 ports) or Enterprise | Enterprise |
+| CPUs | 16 | 24 |
+| CPU sockets and speed | 2, at 2 GHz or faster | The same |
+| Memory | 48 GB | 96 GB |
+| Disk, your own server | 600 GB | 1.2 TB |
+| Disk, appliance | 680 GB | 1,160 GB |
 
-## Prerequisites
+With a Base license, SANnav **can't manage directors**. A bigger appliance than you need isn't faster.
 
-**VM requirements (SANnav Management Portal):**
+| Version | Appliance runs on | Your own server needs |
+|---|---|---|
+| 3.0.1 | Rocky Linux 9.7 | Red Hat 9.7 |
+| 3.0.1a | Rocky Linux 9.8 | Red Hat 9.8 |
+| 3.0.1b | Rocky Linux 9.9 | Red Hat 9.9 |
 
-- 4 vCPU, 16 GB RAM, 200 GB disk (thin-provisioned is fine; OS needs the first 100 GB and analytics data grows over time)
-- VMware ESXi 7.0 or later (OVA deployment) or physical Linux server
-- RHEL 8/9 or SLES 15 for the non-OVA installation path
-- Static IP address with FQDN resolvable from all Brocade switches and management workstations
+Check [Broadcom's requirements](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/smp-vm-baremetal-deployment/pre-installation-checks/v26510370.html) for the supported VMware and Hyper-V versions, because they change with each release.
 
-**OS requirements (Linux install path):**
+## Prepare
 
-- `java-11-openjdk` (SANnav bundles its own JRE in the installer but confirming Java compatibility avoids post-install issues)
-- Ports open inbound on the SANnav server:
-  - TCP 443: HTTPS browser access
-  - TCP 80: HTTP redirect to HTTPS
-  - UDP 162: SNMP trap receive
-  - TCP 2377, 7946, 4789: SANnav internal clustering (if deploying HA SANnav)
-- Outbound from SANnav to Brocade switches:
-  - TCP 22: SSH (for configuration management)
-  - UDP 161: SNMP
-  - TCP 80/443: REST API access to FOS 9.x switches
+- **Use a server only for SANnav.** Don't put it on storage from the SAN that it manages
+- Give it a **fixed address** and a full name in DNS. **Changing the address later means installing again**
+- Set the time zone, and use the same time servers as the switches
+- Open the [ports](../architecture/ports.md). The delay to every switch must be **100 ms or less**
+- In VMware, turn on **Reserve all guest memory**
+- If Linux uses a web proxy, add SANnav's own address to `no_proxy`. Otherwise, SANnav may not start
 
-**Brocade switch requirements:**
+On your own Red Hat server, also:
 
-- Fabric OS 8.2.1 or later (FOS 9.x recommended for full analytics support)
-- SNMP enabled on each switch with a community string matching what SANnav will use
-- SSH enabled on each switch
-- Admin credentials available for each switch
-
----
-
-## Deploy SANnav OVA or Install
-
-**OVA deployment (VMware):**
-
-1. Download the SANnav OVA from the Broadcom Support Portal (search for "SANnav Management Portal OVA").
-2. In vSphere Client, right-click the target cluster and select **Deploy OVF Template**.
-3. Upload the OVA file and follow the wizard:
-   - Select the destination datastore and network (place on the management VLAN).
-   - Set VM name (e.g., `sannav-mgmt-01`).
-4. After deployment, power on the VM.
-5. Open the VM console and log in with default credentials (shown in the Broadcom SANnav release notes — typically `admin` / `password`).
-6. Run the initial network configuration script:
+- Use an x86 server with the language set to US English
+- Install **Podman 5.4.0** or later, and remove Docker
+- Leave at least **5 GB** free in `/var/tmp`, and don't use NFS
+- Install and start `rngd`
 
 ```bash
-/opt/sannav/tools/networkconfig.sh
-# Set: IP address, netmask, gateway, DNS, hostname
+timedatectl
+hostname -i
+nslookup <sannav-full-name>
+podman -v
+df -h /var/tmp
+systemctl status rngd
 ```
 
-7. Restart the network service and verify the SANnav web interface is accessible.
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-**RPM/DEB install (Linux):**
+`hostname -i` must show **one** address.
 
-1. Download the SANnav installer package from Broadcom Support.
-2. Transfer to the Linux host and install:
+## Get the Files
+
+Download SANnav from Broadcom or the vendor you bought it from. Download the verification tool too, and check the file before you use it:
 
 ```bash
-rpm -ivh SANnav-<version>.x86_64.rpm
-# or for Debian-based:
-dpkg -i SANnav-<version>.amd64.deb
+./sannav-verify-image -t <mp-or-ova> -v <version> <path-to-the-file>
 ```
 
-3. Run the post-install configuration:
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Use `mp` for your own server, or `ova` for the appliance. It must say **Signature verified**. If it doesn't, **don't install the file**.
+
+## Install the Appliance
+
+1. In vCenter, choose **Deploy OVF Template**, and upload the file. A web address doesn't work here
+2. Pick **Small** (48 GB) or **Large** (96 GB)
+3. Enter the fixed address, DNS and time servers. **DHCP isn't supported**
+4. Check that the internal **application services subnet** doesn't clash with your network
+5. Turn on the VM, and log in on the console. **Change the default passwords** for `root` and `sannavmgr`
+6. As `sannavmgr`, go to `/sannav-home/sannavmgr/Portal_<version>_bld<number>/bin`
+7. Run `./sannavcc`, choose **1**, and answer each question
+
+## Install on Red Hat
+
+**First, as root:**
+
+1. Create a folder with no spaces in its name, and unpack the file there:
 
 ```bash
-/opt/sannav/tools/postinstall.sh
+tar -xvzf Portal_<version>_installer-distribution.tar.gz
 ```
 
-4. Start the SANnav service:
-
-```bash
-systemctl enable --now sannav
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
----
+2. Go to the `bin` folder inside the new `rootuser` folder, and run `./sannavcc`
+3. Choose **1** to check the server. Fix anything that fails
+4. Choose **2** to install the prerequisites. This also creates the `sannavmgr` account
 
-## Initial Configuration
+**Then, as `sannavmgr`:**
 
-After the service starts, access SANnav at `https://<sannav_ip>`.
+1. Open a **new** session and log in directly. `su` doesn't work
+2. Go to `Portal_<version>_bld<number>/bin` in the home folder, and run `./sannavcc`
+3. Choose **1**, and answer each question. **Some answers can't be changed later**, such as the SNMP trap port
+4. Wait. It can take 15 minutes to start
 
-1. Log in with the default admin account and change the password immediately.
-2. Navigate to **Settings > System Settings** and configure:
-   - **System name:** Set a descriptive name (e.g., `SANnav-Prod`).
-   - **Time zone:** Set to match your data center time zone.
-   - **NTP server:** Enter the NTP server address.
-   - **Email server (SMTP):** Enter the relay server and default alert recipient email.
+Don't rename the installation folder or change its permissions afterwards.
 
-3. Navigate to **Settings > Users** and create role-based accounts:
-   - `sannav_admin` — Full administrative access
-   - `sannav_readonly` — Read-only for operations staff who need visibility without change permissions
+## First Login
 
-4. Configure LDAP or Active Directory integration (optional but recommended):
-   - Navigate to **Settings > Authentication > LDAP**.
-   - Enter your LDAP server URL, bind DN, and user search base.
-   - Map LDAP groups to SANnav roles.
+1. Open `https://<sannav-full-name>`
+2. Log in as `Administrator` with the default password from Broadcom's guide. **SANnav makes you change it**
+3. Add the license
+4. Set the [password rules](../security/authentication.md#set-the-password-rules), then add [roles and users](../security/access-control.md)
+5. [Replace the certificate](../security/encryption.md)
+6. Set up [email alerts](../operations/procedures.md#set-up-email-alerts)
+7. Schedule a [weekly backup](../operations/backup-restore.md#schedule-the-backups) to another server
 
-5. Apply a TLS certificate to replace the self-signed certificate:
-   - Navigate to **Settings > Security > Certificates**.
-   - Upload a PEM-encoded certificate and private key signed by your internal CA.
+## Add the First Fabric
 
----
+Follow [Add a Fabric](../operations/procedures.md#add-a-fabric). Start with **one** fabric, and check it before you add the next.
 
-## Add First Fabric
+To test alerts, use `snmptraps --send` on a switch. **Never turn off a port to test them.** See [Alerts Don't Arrive](../troubleshooting/common-issues.md#alerts-dont-arrive).
 
-SANnav discovers a fabric by connecting to one switch — it then auto-discovers all other switches in the fabric via the name server.
+## Change the Address Later
 
-1. Navigate to **Discover > SAN Fabric Discovery > Add Fabric**.
-2. Enter:
-   - **IP address or hostname:** The management IP of one switch in the target fabric
-   - **Admin username:** `admin`
-   - **Admin password:** The switch admin password
-   - **SNMP community string:** The read community string configured on the switch (default: `Secret C0de` on FOS — verify with `snmpConfig` on the switch)
-3. Click **Discover**. SANnav connects to the switch, authenticates, and queries the fabric for all other connected switches.
-4. SANnav auto-discovers all switches in the fabric and adds them to the inventory.
-5. Verify all switches appear in **Fabric Summary** with status **Online**.
+This **stops SANnav and removes it**, so plan it like a new installation:
 
-**Troubleshoot discovery failures:**
+1. Back up SANnav, and copy the file to another server
+2. On an appliance, release the license and save the **re-host key**. Write down the VM's MAC address
+3. Uninstall SANnav. On an appliance, delete the VM only when you've checked the backup
+4. Change the address, or deploy a new appliance with it. Use the same MAC address if you can
+5. Install the **same version**, then restore the backup
 
-- SSH timeout: verify TCP 22 is reachable from SANnav to the switch; verify SSH is enabled on the switch (`sshutil status`)
-- SNMP failure: verify the community string matches (`snmpConfig --show` on the switch)
-- Firewall: confirm no ACL is blocking SANnav's management IP from reaching the switch management interface
-
----
-
-## Configure Alert Notifications
-
-SANnav alert policies define which events generate notifications and at what threshold.
-
-1. Navigate to **Monitoring > Alert Policies > Create Policy**.
-2. Name the policy (e.g., `critical_fabric_alerts`).
-3. Select event types to include:
-   - Port link down
-   - ISL down
-   - Fabric segmentation
-   - CRC error threshold exceeded
-   - Port utilization > 80% sustained
-   - FC login failures (potential misconfiguration or hardware failure)
-4. Set the notification method:
-   - **Email:** Enter one or more recipient addresses (use a team distribution list)
-   - **SNMP trap:** Enter the IP of your NMS if you forward to a central monitoring platform
-5. Set severity threshold: generate alerts for **Warning** and above.
-6. Click **Save** and assign the policy to all discovered fabrics.
-
-**Test the alert:**
-
-```bash
-# Simulate a port event by disabling a non-production port on a switch:
-portDisable <port_number>
-# SANnav should generate a "Port Link Down" alert within 30 seconds
-portEnable <port_number>
-```
-
----
-
-## Set Up Performance Monitoring
-
-SANnav collects per-port utilization, IOPS, and error statistics from Fabric OS switches.
-
-1. Navigate to **Analytics > Performance Monitoring**.
-2. Enable **Port Performance Monitoring** for the discovered fabric:
-   - Select the fabric and click **Enable Monitoring**.
-   - Set polling interval: 30 seconds (default; lower intervals increase database growth).
-3. SANnav begins collecting data. Wait 5 minutes, then navigate to **Analytics > Dashboards > Port Utilization** to verify data is populating.
-4. Create a performance alert for high-utilization ports:
-   - Navigate to **Monitoring > Thresholds > Create Threshold**.
-   - Set: Port Tx Utilization > 80% for more than 5 consecutive polling intervals.
-   - Attach to the critical alert policy created above.
-
-**Review traffic heatmap:**
-
-Navigate to **Analytics > Traffic > Heatmap**. This shows which switch-to-switch ISLs carry the most traffic, helping identify potential congestion before it becomes a problem.
-
----
-
-## Validate
-
-1. All fabric switches appear in **Fabric Summary** with status **Online** and correct domain IDs.
-2. Navigate to **SAN Fabric > Zone View** and confirm the active zone configuration matches what was configured on the switches.
-3. Send a test alert:
-   - Navigate to **Settings > Notifications > Test Email**.
-   - Confirm the test email arrives at the alert recipient.
-4. Verify performance data is collecting:
-   - Navigate to **Analytics > Port Utilization** and confirm graphs show 30-second interval data.
-5. Confirm SANnav is receiving SNMP traps:
-   - On a switch, generate a test trap: run `snmptraps --send -trap_name <name>`. Use `snmptraps --show` for the names. Don't turn off a port to test this.
-   - SANnav **Events** log should show the corresponding event within 30 seconds.
-
----
+Read Broadcom's steps for an [appliance](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/changing-the-sannav-server-ip-address-if-deployed-as-ova.html) or [your own server](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/changing-sannav-server-ip-address.html) first.
 
 ## Verify
 
-- **Cluster health:** all nodes show online in the management UI
-- **Volume access:** mount a test LUN/NFS export from a host and confirm read/write
-- **Replication:** confirm replication partner shows last-sync within RPO window
-
----
+- Every service is running
+- Every switch in the fabric is reachable
+- Charts have new data
+- A test email arrives
+- The first backup worked, and a copy is on another server
 
 ## See also
 
-- [Sannav — Procedures](../operations/procedures.md)
-- [Sannav — Common Issues](../troubleshooting/common-issues.md)
-- [Sannav — How It Works](../architecture/how-it-works.md)
+- [Brocade SANnav — Procedures](../operations/procedures.md)
+- [Brocade SANnav — Common Issues](../troubleshooting/common-issues.md)
+- [Brocade SANnav — How It Works](../architecture/how-it-works.md)

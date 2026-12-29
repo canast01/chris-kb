@@ -3,58 +3,89 @@ tags:
   - sannav
   - faq
   - operations
-description: "Common questions about Brocade SANnav operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Brocade SANnav 3.0.x: versions, sizing, adding fabrics, upgrades, backups, licenses and what happens if it stops."
 ---
 # Brocade SANnav — Frequently Asked Questions
 
-*Applies to: Brocade FOS 9.x*
-
 <div class="kb-summary">
-Common questions about Brocade SANnav operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers about versions, sizing, upgrades, backups and logins.
+
+*Applies to: Brocade SANnav Management Portal 3.0.x*
 </div>
-![Brocade SANnav — Frequently Asked Questions](../../../../assets/san-brocade-sannav-operations-faq.svg)
+
+```d2
+direction: down
+q: "Is SANnav working?" {shape: diamond}
+a: "Manage the fabrics from SANnav"
+b: "Manage the switches with SSH"
+f: "Check the services"
+q -> a: "Yes"
+q -> b: "No"
+b -> f
+```
+
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## General
 
 **Q: What SANnav version is recommended?**
-A: Check Broadcom's support and compatibility pages for your switches. As of 2026-11-29, the newest release notes we checked were for [3.0.1](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes). SANnav 3.0.x uses Podman and the `sannavcc` menu. To see your version, use **About SANnav**.
+A: Check Broadcom's support pages for your switches. On 2026-12-29, Broadcom's 3.0.1x guide covered **3.0.1, 3.0.1a and 3.0.1b**. Read the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes) for the exact version before you choose.
 
-**Q: How do I check the current Brocade SANnav version?**
-A: `sannav --version`
+**Q: How do I see which version I have?**
+A: Open **About SANnav** in the web page.
+
+**Q: What happens if SANnav stops working?**
+A: Storage traffic normally keeps going, because SANnav only manages the switches. You lose its alerts and charts. You can still manage each switch with SSH.
+
+**Q: How big should the server be?**
+A: Up to 3,000 ports needs 16 CPUs and 48 GB of memory. Up to 15,000 ports needs 24 CPUs and 96 GB. See [Check the Size](../deploy/index.md#check-the-size).
 
 ## Configuration
 
-**Q: What is the default performance polling interval and when should it change?**
-A: Default is 60 seconds. Reduce to 30 seconds for high-density environments where you need tighter visibility into congestion events. Increasing to 300 seconds reduces database growth for large fabrics.
+**Q: How do I add a fabric?**
+A: Use **SANnav > SAN Monitoring > Fabric Discovery**, then **+**. See [Add a Fabric](procedures.md#add-a-fabric).
 
-**Q: How do I enable SANnav Flow Vision for latency monitoring?**
-A: Flow Vision is enabled per-fabric under Fabric → Flow Vision → Enable. Requires FOS 8.2.1+ on monitored switches. Generates per-flow latency metrics visible in SANnav dashboards.
+**Q: Can I create my own roles?**
+A: Yes. You can create roles and areas of responsibility, which limit the fabrics a person can see. See [Access Control](../security/access-control.md).
+
+**Q: How do switches send performance data?**
+A: Newer switches send it to SANnav all the time, which is called streaming. That needs ports 18082 and 19094 open **into** SANnav. For Fibre Channel ports, it needs Fabric OS 9.0 or later. SANnav reads older switches with SNMPv3.
+
+**Q: Can I change the server's IP address?**
+A: Not simply. Broadcom says you have to back up, uninstall, change the address, install again and restore. See [Change the Address Later](../deploy/index.md#change-the-address-later).
 
 ## Operations
 
-**Q: How do I upgrade SANnav without losing historical data?**
-A: Check the supported path first: 2.4.0, 2.4.0a and earlier must go to 3.0.0 before 3.0.1. **2.4.0b, and some patches released later, can't be upgraded to 3.0.x yet**, so check before you install a patch. Make a backup with the history options selected, then follow the install guide and `sannavcc`. See the [release notes](https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes).
+**Q: How do I upgrade SANnav without losing history?**
+A: Check the path, back up with the optional data, and upgrade in the right order. See [Install and Upgrade](install-upgrade.md).
 
-**Q: What is the correct procedure to add a new fabric to SANnav?**
-A: Navigate to Fabrics → Add Fabric. Provide the seed switch IP and credentials. SANnav discovers the entire fabric via SNMP and REST. Verify all switches appear under the fabric view within 5 minutes.
+**Q: Can I update Linux on the SANnav appliance?**
+A: Only with Broadcom's OS update package for SANnav. See [Hardening](../security/hardening.md#keep-it-updated).
+
+**Q: How do I restart SANnav?**
+A: Log in as `sannavmgr`, open the `sannavcc` menu, and choose **5**. See the [CLI Reference](cli-reference.md#open-the-sannav-menu).
 
 ## Troubleshooting
 
-**Q: SANnav shows 'Switch Not Reachable'. What does it mean?**
-A: SANnav cannot reach the switch via management IP. Check network connectivity, SNMP community strings, and firewall rules (port 161/UDP, 443/TCP). Verify the switch management IP matches what SANnav has configured.
+**Q: Why can't SANnav reach a switch?**
+A: Most often, a port is closed or the login changed. See [Troubleshooting](../troubleshooting/common-issues.md#sannav-cant-find-or-reach-a-switch).
 
-**Q: SANnav UI is slow — where do I start?**
-A: Check SANnav server resource usage (`docker stats`). Increase JVM heap if under-allocated. Review the number of discovered switches — very large fabrics (500+ switches) require the large-deployment sizing. Purge old performance data.
+**Q: Why is SANnav slow?**
+A: Check that the server still meets the size for your number of ports, and that its memory is reserved in VMware. The menu's choice **8**, then **1**, checks this. Also check that the disk isn't full.
 
 ## Backup and Recovery
 
 **Q: How often should I back up SANnav?**
-A: Broadcom recommends a full backup every week. Schedule it in **SANnav > Services > SANnav Backup**, keep copies on another server, and test a restore. See [Backup and Restore](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434.html).
+A: Broadcom recommends a full backup every week. Keep copies on another server. See [Backup and Restore](backup-restore.md).
 
-**Q: Can I restore SANnav to a previous version if an upgrade fails?**
-A: Only on a server with the **same SANnav version, build and CSI patches** as the backup. A pre-upgrade backup can't be restored to the new version. Plan how you'd rebuild the old version before you upgrade. See [Broadcom's restore steps](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521918/v26349434/v26349490.html).
+**Q: Can I go back to the old version if an upgrade fails?**
+A: Only by building a server with the **same old version, build and CSI patches**, then restoring your backup there. Plan this before you upgrade.
 
-## See Also
+**Q: Can I use VM snapshots instead?**
+A: No. Broadcom doesn't support them for backing up SANnav.
 
-- [Brocade SANnav Operations](index.md)
-- [Brocade SANnav Troubleshooting](../troubleshooting/index.md)
+## See also
+
+- [Brocade SANnav — Operations](index.md)
+- [Brocade SANnav — Troubleshooting](../troubleshooting/index.md)

@@ -6,107 +6,120 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for Brocade SANnav Management Portal. SANnav is the SAN management and analytics platform for Brocade FC switches. It collects..."
+description: "Every firewall port for Brocade SANnav 3.0.1x, from Broadcom: web access, switches, alerts, performance data, email and login servers."
 ---
 # Brocade SANnav — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Brocade SANnav Management Portal. SANnav is the SAN management and analytics platform for Brocade FC switches. It collects telemetry, manages zoning, and provides dashboards for SAN health.
+The firewall ports that SANnav 3.0.1x needs, from Broadcom, and how to test them.
 
-*Applies to: SANnav 2.3.x+*
+*Applies to: Brocade SANnav Management Portal 3.0.x*
 </div>
-![Brocade SANnav — Ports and Network Requirements](../../../../assets/san-brocade-sannav-architecture-ports.svg)
+
+```d2
+direction: right
+b: "Browser or script"
+s: "SANnav"
+w: "Switches"
+o: "Email and login servers"
+b -> s: "443"
+s -> w: "443, 22, 161"
+w -> s: "162, 6514, 2222, 18082, 19094"
+s -> o: "587, 636"
+```
+
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## Before you begin
 
-- SANnav runs as a virtual appliance (OVA); all admin access uses HTTPS on 443
-- SANnav discovers and manages switches via SSH (22) and optionally SNMP — both are outbound from SANnav to switches
-- SNMP traps are inbound from switches to SANnav on 162
-- No inbound connection from SANnav to switches is required on any port other than 22 and 443/161 (all initiated from SANnav side)
+- **Access:** your network team, and a login on the SANnav server
+- **Storage traffic:** SANnav manages the switches. If it's down, storage traffic normally keeps going
+- **Changes:** get approval, and agree on a time, before you change anything
 
----
+!!! warning "The old port list was incomplete"
+    It left out the ports for performance data, file transfers and secure syslog. **If you used it for your firewall rules, compare them with this page.**
 
-## Inbound — Admin to SANnav
+## Into SANnav
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Admin browsers, REST API clients | SANnav web UI and REST API |
-| 22 | TCP | Jump hosts | SSH — SANnav appliance OS management |
-| 5480 | TCP | Admin workstations | VAMI appliance management (if OVA-based deployment) |
+| Port | From | Used for |
+|---|---|---|
+| **443** TCP | Browsers and scripts | Web page and REST API |
+| **80** TCP | Browsers | Sends people to HTTPS. Not needed if you turned that off |
+| **22** TCP | Admin computers | SSH to the server |
+| **2222** TCP | Switches and clients | SANnav's own file transfers, such as firmware and support files |
+| **162** UDP | Switches | SNMP alerts |
+| **6514** TCP | Switches | Secure syslog |
+| **514** UDP | Switches | Plain syslog. Not needed if you use 6514 |
+| **18082** TCP | Switches | Describes the performance data. Fabric OS 9.0.1 and later |
+| **19094** TCP | Switches | Performance data, from switches with IPv4 |
+| **19095** TCP | Switches | Performance data, from switches with IPv6 |
 
----
+## Out of SANnav
 
-## SANnav to Managed Switches
+| Port | To | Used for |
+|---|---|---|
+| **443** TCP | Switches | Managing them |
+| **80** TCP | Switches | Only if you chose HTTP. **Use HTTPS** |
+| **22** TCP | Switches | Status and diagnostics |
+| **161** UDP | Switches | SNMP performance data |
+| **443** TCP | vCenter | Only if you add vCenter to SANnav |
+| **587**, **465** or **25** TCP | Mail server | Email: 587 with TLS, 465 with SSL, 25 without encryption |
+| **636** TCP | LDAP server | Logins with SSL |
+| **389** TCP | LDAP server | Logins without SSL. **Use 636** |
+| **3269** TCP | Global Catalog server | Logins, if you use it |
+| **9443** TCP | Dell Secure Connect Gateway | Only for Dell Call Home |
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 22 | TCP | SANnav | FC switch management IPs | SSH — device management, telemetry collection, zoning push |
-| 443 | TCP | SANnav | FC switch management IPs | REST API (FOS 9.x) — modern device management |
-| 161 | UDP | SANnav | FC switch management IPs | SNMP polling |
+DNS and NTP must also be open. If you changed a port during installation, open that one instead. Disaster recovery needs more ports. This list is from [Broadcom's guide](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/smp-vm-baremetal-deployment/pre-installation-checks/v25436141.html).
 
----
+## Check the Ports
 
-## Inbound — SNMP Traps from Switches
+**On the SANnav server**, as root, the menu shows which ports are open (choice **6**):
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 162 | UDP | FC switch management IPs | SANnav | SNMP traps — hardware events, port state changes |
+```bash
+cd <prerequisites_home>/bin
+./sannavcc
+```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## SANnav to External Services
+**From SANnav to a switch:**
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 443 | TCP | *.broadcom.com | License check, support bundles, Call Home |
-| 123 | UDP | NTP server | Time synchronisation |
-| 25 | TCP | SMTP relay | Email alert delivery |
-| 514 | UDP/TCP | Syslog server | SANnav event log forwarding |
-| 389/636 | TCP | Active Directory DCs | Admin user LDAP/LDAPS authentication |
+```bash
+nc -zv <switch-ip> 443
+nc -zv <switch-ip> 22
+```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## Firewall Zone Summary
+**From another computer to SANnav:**
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin browsers | SANnav | 443 | UI and REST API |
-| SANnav | FC switch mgmt IPs | 22, 443, 161 UDP | Discovery and management |
-| FC switches | SANnav | 162 UDP | SNMP traps (inbound to SANnav) |
-| SANnav | *.broadcom.com | 443 | License and support (outbound) |
-| SANnav | LDAP/AD | 636 TCP | Admin authentication |
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://<sannav-name>/
+nc -zv <sannav-name> 19094
+```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+If `curl` shows a certificate error, don't skip the check. See [the certificate warning](../operations/common-issues.md#the-browser-shows-a-certificate-warning).
+
+`nc` can't prove that a UDP port such as 162 is open. Send a test alert instead. See [Alerts Don't Arrive](../troubleshooting/common-issues.md#alerts-dont-arrive).
+
+The switch can also block SANnav. On the switch, `ipfilter --show` lists its rules.
 
 ## Verify
 
-```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From admin workstation — test SANnav UI
-curl -s -o /dev/null -w "%{http_code}" https://<sannav-ip>/
-
-# From SANnav SSH — test switch SSH connectivity
-ssh admin@<switch-mgmt-ip> switchshow | head -5
-
-# From monitoring host — test SNMP trap receiver (SANnav side)
-nc -zu <sannav-ip> 162
-
-# From switch CLI — verify SANnav is registered as SNMP trap target
-snmpconfig --show snmpv1
-
-# From SANnav — verify discovered switches
-# Navigate: SANnav UI → Dashboard → Switches view
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
+- The menu shows every port you need as open
+- A test alert arrives, and charts have new data
 
 ## See also
 
-- [Brocade SANnav — Architecture](../how-it-works/)
-- [Brocade FOS — Ports](../../fabric-os/architecture/ports.md)
+- [Brocade SANnav — How It Works](how-it-works.md)
+- [Fabric OS — Ports](../../fabric-os/architecture/ports.md)
 - [Cisco MDS — Ports](../../../cisco/mds/architecture/ports.md)

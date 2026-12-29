@@ -2,175 +2,137 @@
 tags:
   - operations
   - san
+description: "Add and rediscover fabrics, change zoning, update switch firmware, schedule reports and set up email alerts in Brocade SANnav 3.0.x."
 ---
 # Brocade SANnav — Operations Procedures
 
-*Applies to: Brocade FOS 9.x*
+<div class="kb-summary">
+Add fabrics, change zoning safely, update firmware, schedule reports and set up email alerts.
 
-SANnav Management Portal is the Brocade web-based tool for SAN fabric discovery, zoning, health monitoring, firmware management, and reporting across Brocade FC switch fabrics.
-
----
+*Applies to: Brocade SANnav Management Portal 3.0.x*
+</div>
 
 ```d2
-direction: right
-
-add_a_fabric_to_sannav_management: "Add a Fabric to SANnav Management" {shape: rectangle}
-discover_switches_in_a_fabric: "Discover Switches in a Fabric" {shape: rectangle}
-add_a_fabric_to_sannav: "Add a Fabric to SANnav" {shape: rectangle}
-discover_or_rediscover_switches_in_a: "Discover or Rediscover Switches in a Fabric" {shape: rectangle}
-generate_a_fabric_health_report: "Generate a Fabric Health Report" {shape: rectangle}
-configure_maps_alert_thresholds_and_: "Configure MAPS Alert Thresholds and Email Notifications" {shape: rectangle}
-
-add_a_fabric_to_sannav_management -> discover_switches_in_a_fabric
-discover_switches_in_a_fabric -> add_a_fabric_to_sannav
-add_a_fabric_to_sannav -> discover_or_rediscover_switches_in_a
-discover_or_rediscover_switches_in_a -> generate_a_fabric_health_report
-generate_a_fabric_health_report -> configure_maps_alert_thresholds_and_
+direction: down
+q: "What do you need to do?" {shape: diamond}
+a: "Add a fabric"
+z: "Take a snapshot, then change zoning"
+f: "Update one fabric at a time"
+r: "Schedule a report"
+e: "Set up email alerts"
+q -> a: "New switches"
+q -> z: "Zoning"
+q -> f: "Firmware"
+q -> r: "Reports"
+q -> e: "Alerts"
 ```
+
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a SANnav login with the right role for the task. See [Access Control](../security/access-control.md)
+- **Storage traffic:** SANnav manages the switches. If it's down, storage traffic normally keeps going
+- **Changes:** zoning and firmware changes **can stop storage traffic**, so get approval first
 
----
+!!! warning "Old commands and menus were removed"
+    Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. **Don't use saved copies.**
 
-## Add a Fabric to SANnav Management
+## Add a Fabric
 
-Registering a fabric in SANnav allows centralised management, monitoring, and zoning across all switches in that fabric.
+You add a fabric through one switch, the **seed switch**. Pick it carefully:
 
-1. Log in to SANnav at `https://<sannav-ip>:443` using an account with the **Administrator** role.
-2. Navigate to **SAN > Fabrics** and click **+ Add Fabric**.
-3. Enter the IP address of the principal (domain 1) switch of the fabric in the **Seed Switch IP** field.
-4. Select the authentication protocol — use **SNMPv3** and enter the SNMPv3 credentials (auth and priv passwords) configured on the switch.
-5. Enter the switch SSH credentials (username and password or SSH key) for out-of-band management.
-6. Click **Discover** — SANnav contacts the seed switch, maps all connected switches in the fabric, and populates the topology view.
-7. Confirm all expected switches appear under **SAN > Fabrics > [Fabric Name] > Switches** and that port states are correct.
-8. Assign a meaningful fabric name (e.g., `DC1-Fabric-A`) and save.
+- A director, if the fabric has one. With a **Base license**, SANnav can't manage directors
+- The switch with the newest Fabric OS version
+- One with Virtual Fabrics turned on, if the fabric uses them
+- **Not** a switch in Access Gateway mode, because you'd only see that switch
 
----
+Then:
 
-## Discover Switches in a Fabric
+1. Create an account for SANnav on the switches, with the **admin** role. Don't use `root` or `maintenance`. With Virtual Fabrics, it needs access to all of them, and the admin role for the chassis
+2. Check that the [ports](../architecture/ports.md) are open, and that the delay to the switches is **100 ms or less**
+3. Go to **SANnav > SAN Monitoring > Fabric Discovery**, and choose **+**
+4. Enter the seed switch's address and login
+5. Leave SNMP on automatic, unless your team set it up by hand. SANnav only uses **SNMPv3**
+6. Choose **Next**. If asked, pick the logical fabrics. You can pick **up to four** from one seed switch
+7. Open the new fabric and check that every switch is there. Give it a clear name, such as `DC1-Fabric-A`
 
-When new switches are added to an existing fabric, SANnav must re-discover to update the topology and inventory.
+!!! warning "One SANnav for each switch"
+    Only one SANnav server can receive a switch's performance data. If two servers add the same switch, they can also overwrite each other's SNMP settings.
 
-1. In SANnav, navigate to **SAN > Fabrics** and select the relevant fabric.
-2. Click **Actions > Rediscover Fabric** to trigger an immediate topology refresh.
-3. Wait for the discovery job to complete — progress is visible in **Monitor > Jobs > Fabric Discovery**.
-4. Navigate to **SAN > Fabrics > [Fabric Name] > Switches** and confirm the new switch appears with status **Online**.
-5. Verify all ISL links from the new switch are shown as green/active in the topology diagram.
-6. Set the MAPS policy on the new switch: select the switch, go to **Configure > MAPS Policy**, and apply the site-standard policy (e.g., `dflt_aggressive_policy`).
-7. Confirm SNMP v3 credentials are applied: **Inventory > Switch > SNMP Configuration**.
+## Rediscover a Fabric
 
-```bash
-# On the switch — verify SNMPv3 is configured before SANnav discovery
-ssh admin@<switch-ip>
-snmpconfig --show snmpv3
-```
+SANnav refreshes a fabric about every **15 minutes**. To do it now:
 
----
+1. Go to **SANnav > SAN Monitoring > Fabric Discovery**
+2. Open the arrow next to the fabric, and choose **Rediscover**
 
-## Add a Fabric to SANnav
+## Change Zoning
 
-Registering a new fabric allows SANnav to discover, monitor, and manage all switches in that fabric from a single pane of glass.
+!!! danger "Zoning can cut off storage"
+    A wrong zone configuration can disconnect **every host in the fabric**. Change one fabric at a time, and check that hosts have working paths through the other one first.
 
-1. Log in to SANnav and navigate to **Fabric Management > Add Fabric**.
-2. Enter the seed switch IP address (principal switch for the target fabric).
-3. Provide SNMPv3 credentials (auth and priv) and SSH credentials for the seed switch.
-4. Click **Discover** to initiate fabric discovery.
-5. Wait for the topology view to populate — progress is shown in **Monitor > Jobs > Fabric Discovery**.
-6. Confirm all expected switches appear and ISL links are green before saving.
+1. Check that nobody else is changing the zoning. SANnav is locked out while they are
+2. In **Zoning**, take a **zone database snapshot**
+3. Create an alias for each new host or storage port
+4. Create the zone. Broadcom recommends one alias for each member. **Peer zones** suit one storage port with many hosts, because the hosts can't see each other
+5. Add the zone to the **existing** zone configuration
+6. **Compare** it with the active one. Only your change should be different
+7. **Activate** it, then check the hosts
 
----
+Some SANnav wizards **activate new zones straight away**, such as creating a zone from the host inventory. Don't use those outside an approved change.
 
-## Discover or Rediscover Switches in a Fabric
+## Update Switch Firmware
 
-Use this when new switches are added to an existing fabric or when SANnav shows stale or missing topology data.
+1. Check the supported path in Broadcom's *Fabric OS Target Path* document. Fabric OS can't always skip versions
+2. Check that SANnav supports the new version. **Upgrade SANnav first** if it doesn't
+3. For Fabric OS 10, switches need **secure syslog** and **secure switch mode**. SANnav blocks the update without them
+4. Go to **SANnav > SAN Configuration > FOS Version Management**, and import the firmware file
+5. Open the arrow next to one switch, and choose **Update**
+6. Read the validation results. For a warning, open **Show Details**. **Stop if it says the switch will do a cold reboot or interrupt traffic**, unless that's in your approved plan
+7. Finish and check one fabric before you start the other
 
-1. In SANnav, navigate to **SAN > Fabrics** and select the relevant fabric.
-2. Click **Actions > Discover** (for a new fabric) or **Actions > Rediscover** (for an existing fabric).
-3. Wait for the discovery job to complete.
-4. Navigate to **SAN > Fabrics > [Fabric Name] > Switches** and verify all switches appear in the topology.
-5. Investigate any switch that remains in **Unmanaged** state — common causes are credential mismatch, firewall blocking SSH/SNMP, or unreachable management IP.
+See the [Fabric OS upgrade page](../../fabric-os/operations/install-upgrade.md).
 
----
+## Schedule a Report
 
-## Generate a Fabric Health Report
+1. Go to **Dashboard & Reports > Templates**
+2. Find the template and choose **Schedule**
+3. Pick daily, weekly or monthly, and the time
+4. Add email addresses if you want. [Email](#set-up-email-alerts) must work first
+5. Turn on **Active**, then **Save**
 
-Use this for routine health reviews or before planned changes to establish a baseline.
+To run it now, choose **Generate Report**. It appears under **Reports**, where you can export it as HTML and CSV. **SANnav deletes reports after 30 days**, so export the ones you need.
 
-1. In SANnav, navigate to **Reports > Fabric Health**.
-2. Select the target fabric and set the time range (e.g., last 7 days).
-3. Click **Generate**.
-4. Review the report for port errors (CRC, loss-of-sync), ISL utilisation percentages, and any offline ports.
-5. Export as PDF for change record attachment or CSV for trend analysis.
+## Save a Topology View
 
----
+1. Open **Topology**, and pick a fabric, switch, host or zone
+2. Refresh it. The picture doesn't update by itself
+3. Choose **Save**
 
-## Configure MAPS Alert Thresholds and Email Notifications
+## Set Up Email Alerts
 
-MAPS (Monitoring and Alerting Policy Suite) drives proactive alerting on port errors, BB credit starvation, and ISL saturation.
+There are three parts, and **you need all of them**:
 
-1. In SANnav, navigate to **Monitoring > MAPS Policies**.
-2. Select the active policy for the target fabric (e.g., `dflt_aggressive_policy`).
-3. Adjust thresholds for port errors, BB credits, and ISL utilisation to match site standards.
-4. Navigate to **Notifications** within the policy and configure the SMTP relay (host, port, sender address) and recipient list.
-5. Click **Test Alert** to confirm email delivery.
-6. Save and apply the updated policy to the fabric.
+1. **The mail server:** go to **SANnav > Services > SANnav Email Setup**. Enter the server, port and login, and choose **TLS**. Pick how often to send, choose **Test Email**, turn on **Enable**, then **Save**
+2. **Your address:** open **User Preferences** and add your email address
+3. **What to send:** in **User Preferences**, edit **Email Notifications**. Turn it on, add rules, and pick the switches
 
----
+Send alerts to a shared mailbox, so that they still arrive when someone is away.
 
-## Generate a Performance Report
+## Send Alerts to Another System
 
-Use this to identify throughput bottlenecks, IOPS hotspots, or latency outliers across the fabric.
-
-1. In SANnav, navigate to **Reports > Performance**.
-2. Select the switches or individual ports to include in the report.
-3. Set the metric to report on: port throughput (MB/s), IOPS, or latency (ms).
-4. Set the time range for the report.
-5. Click **Generate**.
-6. Review peak vs. average values — sustained peak throughput approaching port speed indicates saturation.
-7. Export the report as CSV for trend tracking or PDF for stakeholder review.
-
----
-
-## Export Fabric Topology Diagram
-
-Use this to produce an up-to-date fabric topology diagram for documentation, change records, or incident review.
-
-1. In SANnav, navigate to **Topology** and select the target fabric.
-2. Click **Export**.
-3. Choose the output format: **PNG** for document embedding or **SVG** for scalable diagrams.
-4. Save the exported file and attach to the relevant documentation or change record.
-
----
-
-## Upgrade SANnav Software
-
-Upgrade SANnav during a scheduled maintenance window — fabric management is unavailable while the upgrade applies.
-
-1. In SANnav, navigate to **Administration > Software Management**.
-2. Click **Check for Updates** to retrieve available upgrade bundles from the Brocade update server.
-3. Download the upgrade bundle (or upload a locally downloaded bundle if the SANnav VM has no internet access).
-4. Schedule the upgrade for an approved maintenance window and notify stakeholders.
-5. Apply the upgrade — SANnav services will restart automatically.
-6. Verify all SANnav services have resumed: check **Administration > System Status**.
-7. Confirm all fabrics have reconnected and topology data is current in **SAN > Fabrics**.
-
----
+Go to **SANnav > Fault Management > SNMP and Syslog Management > Forwarding**, choose **+**, then **Syslog** or **SNMP Trap**. **Forwarded syslog isn't encrypted**, so keep it on a protected network.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Every switch in the fabric is reachable
+- Hosts can still see their storage after a zoning or firmware change
+- Test emails and reports arrive
 
 ## See also
 
-- [Sannav — Health Checks](../health-checks/)
-- [Sannav — CLI Reference](../cli-reference/)
-- [Sannav — Common Issues](../../troubleshooting/common-issues/)
+- [Brocade SANnav — Common Issues](common-issues.md)
+- [Fabric OS — Procedures](../../fabric-os/operations/procedures.md)
+- [Brocade SANnav — Backup and Restore](backup-restore.md)

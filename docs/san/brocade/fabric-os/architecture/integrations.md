@@ -124,8 +124,9 @@ syslogadmin --show -ip
 **Test SNMP from monitoring server:**
 
 ```bash
-snmpwalk -v3 -u <username> -l authPriv -a SHA -A <auth-pass> -x AES -X <priv-pass> \
-  <switch-ip> sysDescr
+# Keep the passwords in ~/.snmp/snmp.conf (defAuthPassphrase and defPrivPassphrase), readable only by you.
+# Other people on the server can see passwords that you type in a command
+snmpget -v3 -u <username> -l authPriv -a SHA-512 -x AES-256 <switch-ip> 1.3.6.1.2.1.1.1.0
 ```
 
 ---

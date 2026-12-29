@@ -113,10 +113,11 @@ tsclockserver --show
 syslogadmin --show -ip
 
 # From switch CLI — test SNMP (from switch perspective)
-snmpconfig --show snmpv1
+snmpconfig --show snmpv3
 
 # From monitoring server — test SNMP polling
-snmpget -v2c -c <community> <switch-mgmt-ip> 1.3.6.1.2.1.1.1.0
+# The passwords go in ~/.snmp/snmp.conf, not in the command
+snmpget -v3 -u <username> -l authPriv -a SHA-512 -x AES-256 <switch-mgmt-ip> 1.3.6.1.2.1.1.1.0
 ```
 
 !!! warning "Common errors"

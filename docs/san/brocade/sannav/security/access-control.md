@@ -2,154 +2,135 @@
 tags:
   - san
   - security
-description: "Access Control reference covering Overview, Built-In Roles, Resource Group Scoping, Service Accounts, Least Privilege Guidance and 2 more sections."
+description: "Give people the right role and fabrics in Brocade SANnav 3.0.x: the five built-in roles, custom roles, areas of responsibility and reviews."
 ---
 # SANnav — Access Control
 
 <div class="kb-summary">
-Access Control reference covering Overview, Built-In Roles, Resource Group Scoping, Service Accounts, Least Privilege Guidance and 2 more sections.
+The built-in roles, how to make your own, and how to limit people to certain fabrics.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade SANnav Management Portal 3.0.x*
 </div>
-![SANnav — Access Control](../../../../assets/san-brocade-sannav-security-access-control.svg)
 
-> Part of the [SANnav](../index.md) reference.
+```d2
+direction: right
+u: "User"
+r: "Role: what they can do"
+a: "AOR: which fabrics"
+o: "What they see in SANnav"
+u -> r
+u -> a
+r -> o
+a -> o
+```
 
----
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** a role with **User Management**, Read & Write
+- **Storage traffic:** SANnav manages the switches. If it's down, storage traffic normally keeps going
+- **Changes:** get approval, and agree on a time, before you change anything
 
----
+!!! warning "Old commands and menus were removed"
+    Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. **Don't use saved copies.**
 
-## Overview
+## How It Works
 
-SANnav RBAC is built around roles, resource groups, and optional scope restrictions. A user's effective access is the intersection of their role (what operations they can perform) and their resource group assignment (which fabrics and switches they can see).
+Every user needs two things:
 
----
+- **A role:** what they can do. Each right is **Read-only** or **Read & Write**
+- **An area of responsibility (AOR):** which fabrics they can see. The built-in one is **All Fabrics**
 
-## Built-In Roles
+If someone loses their only role or AOR, their account **stops working**. SANnav accounts are separate from the accounts on the switches.
 
-| Role | Description | Typical Assignee |
-|---|---|---|
-| **SAN Admin** | Full read/write access to all operations: zoning, firmware, user management, system settings | SAN infrastructure lead |
-| **SAN Operator** | Read/write for fabric operations (zoning, port config, firmware) but no user management or system settings | SAN operations team |
-| **SAN Viewer** | Read-only access to inventory, events, and dashboards | Capacity team, helpdesk, audit |
-| **Security Admin** | Manage users, roles, LDAP, and security settings; no fabric operations | IT security team |
-| **Report Admin** | Create, schedule, and download reports; no configuration access | Reporting / management |
+## The Built-In Roles
 
-Custom roles are not supported in the base SANnav release; the built-in roles above cover most operational needs.
-
----
-
-## Resource Group Scoping
-
-SANnav organises switches and fabrics into resource groups. Users can be scoped to specific resource groups, restricting their visibility and operations to only the fabrics in their group.
-
-### Assign a User to a Resource Group
-
-1. Navigate to **Administration > User Management > [Username]**.
-2. Under **Resource Group Access**, click **Add**.
-3. Select the resource group (fabric) and the role to apply within it.
-4. Click **Save**.
-
-Example: a remote site operator can be given SAN Operator role on `SITE-B-FABRIC-A` only, with no visibility into other fabrics.
-
-### Create a Resource Group
-
-1. Navigate to **Administration > Resource Groups > New Group**.
-2. Name the group: `DC2-FABRIC-A`.
-3. Add switches to the group from the switch inventory.
-4. Click **Save**.
-
----
-
-## Service Accounts
-
-Service accounts are local accounts used by automation scripts, monitoring tools, and integrations. Follow these standards:
-
-| Requirement | Detail |
+| Role | What it's for |
 |---|---|
-| Naming | `svc-<purpose>` (e.g., `svc-monitor`, `svc-automation`) |
-| Role | Minimum required: `SAN Viewer` for read-only; `SAN Operator` for config pushes |
-| Password | Stored in vault only; never in scripts or configuration files |
-| Password rotation | Every 90 days; coordinated with automation owners |
-| Session tokens | Scripts must call `POST /external-api/v1/logout/` at completion to release sessions |
+| **SAN System Administrator** | Everything |
+| **Operator** | Daily work: configuration policies, ports, Call Home. Most other rights are Read-only, **including zoning, firmware and discovery** |
+| **Zone Administrator** | Zoning |
+| **Security Officer** | SANnav users and switch certificates |
+| **Security Administrator** | Switch certificates and configuration policies, but not SANnav users |
 
-### Creating a Service Account
+!!! warning "Operator can still cause an outage"
+    It can **disable switches and ports**. For people who only need to look, create a Read-only role.
 
-1. Navigate to **Administration > User Management > Local Users > New User**.
-2. Username: `svc-monitor`.
-3. Role: `SAN Viewer`.
-4. Email: SAN team distribution list.
-5. Assign to required resource groups.
-6. Click **Save**.
+## Who Can Do What
 
----
+| Task | Operator | SAN System Administrator | Zone Administrator | Security Officer |
+|---|---|---|---|---|
+| View dashboards and make reports | Yes | Yes | Yes | Yes |
+| Disable a switch or port | Yes | Yes | No | No |
+| Change zoning | Read | Yes | Yes | No |
+| Add fabrics | Read | Yes | No | No |
+| Update firmware | Read | Yes | No | No |
+| Schedule SANnav backups | Read | Yes | No | No |
+| Manage users | Read | Yes | No | Yes |
 
-## Least Privilege Guidance
+See Broadcom's [full list of rights](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v23724104/v26083376.html).
 
-| Task | Minimum Role | Notes |
-|---|---|---|
-| View dashboards and inventory | SAN Viewer | Most helpdesk and capacity tasks |
-| Acknowledge / clear alerts | SAN Operator | |
-| Create/modify/activate zones | SAN Operator | Two-person review recommended |
-| Firmware upgrade | SAN Operator | Requires change approval |
-| Add/remove switches | SAN Admin | Discovery operations |
-| Manage user accounts | Security Admin | |
-| Configure LDAP / SSO | Security Admin | |
-| Configure backup settings | SAN Admin | |
-| View audit log | SAN Admin or Security Admin | |
+## Create a Read-Only Role
 
----
+1. Go to **SANnav > Security > SANnav User Management > Roles**, and choose **+**
+2. Give it a name with only letters and digits, such as `ReadOnly`
+3. Select the rights that people need. New ones start as Read-only
+4. Choose **Save**
 
-## Audit Log Review
+Even with Read-only access, some rights let people **run a backup or collect support files**. Leave those out if you don't want that.
 
-All RBAC-relevant actions are logged:
-- User created / deleted / modified
-- Role assigned / removed
-- Resource group changed
-- Permission used (zone change, firmware push)
+## Limit Someone to Certain Fabrics
 
-Access audit log: **Administration > Audit Log**. Filter by event category **Authorization** or **User Management**. Export to CSV for quarterly access reviews.
+1. On the same page, open **AOR** and choose **+**
+2. Give it a name with only letters and digits, such as `EuropeFabrics`
+3. Choose **Add**, pick the fabrics, then **Save**
 
-### Access Review Procedure (Quarterly)
+You can only pick whole fabrics, not single switches.
 
-1. Export the user list: **Administration > User Management > Export**.
-2. Export the audit log for the past 90 days: **Administration > Audit Log > Export**.
-3. For each user:
-   - Confirm the user is still employed and in the correct role
-   - Confirm the user has logged in within the past 90 days (inactive accounts should be disabled)
-   - Confirm service accounts are still in use by active integrations
-4. Disable any accounts that no longer require access.
-5. Document the review results in the change management system.
+## Add a User
 
----
+Create the role and AOR first. Then:
 
-## Disabling and Removing Accounts
+1. Go to **SANnav > Security > SANnav User Management**, and choose **+**
+2. Enter the name, a temporary password and an email address
+3. Pick the role and the AOR
+4. Choose **Save**. The person must change the password when they first log in
 
-### Disable (Temporary, e.g. Leave of Absence)
+For scripts, use a separate local account with the fewest rights it needs. Keep its password in your password vault, and make the script **log out** at the end.
 
-1. Navigate to **Administration > User Management > [Username]**.
-2. Toggle **Account Status** to **Disabled**.
-3. Click **Save**. The user cannot log in but the account and its configuration remain.
+## Remove a User
 
-### Delete (Permanent, e.g. Offboarding)
+- **For a while:** in the list of users, choose **Activate/Deactivate**
+- **For good:** delete them. Reports can only be scheduled by the person who created them, so check for important ones first
+- **From the login server:** disable them there too, and **end their open SANnav sessions**
 
-1. Navigate to **Administration > User Management > [Username]**.
-2. Click **Delete**.
-3. Confirm deletion. Any scheduled reports owned by this user will need to be reassigned.
+## Review Access
 
-For LDAP-authenticated users: removing the user from the AD group is sufficient to prevent access. SANnav does not cache group membership; the next login attempt will fail. No SANnav-side deletion is required unless the account was also created locally.
+Every three months, or as often as your company requires:
 
----
+1. Open the list of users. It shows each person's role, AOR, status, sessions and last logout
+2. Check that each person still needs access
+3. Look at who logged in, and from where:
+
+```bash
+tail -n 50 <install_home>/logs/userlogintracker.log
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+4. Remove what isn't needed, and write down the result
+
+## Verify
+
+- Each person sees only their fabrics
+- A Read-only user can't change anything
 
 ## See also
 
-- [Sannav — Authentication](../authentication/)
-- [Sannav — Hardening](../hardening/)
-- [Sannav — Encryption](../encryption/)
+- [Brocade SANnav — Authentication](authentication.md)
+- [Brocade SANnav — Hardening](hardening.md)
+- [Fabric OS — Access Control](../../fabric-os/security/access-control.md)

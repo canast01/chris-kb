@@ -16,7 +16,7 @@ SANnav hardening — RBAC, TLS configuration, user management, and secure commun
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>LDAP/RADIUS integration, local accounts, and session management.</span>
+  <span>LDAP, Active Directory and SAML sign-in, local accounts, and password rules.</span>
 </a>
 
 <a class="kb-card" href="access-control/">

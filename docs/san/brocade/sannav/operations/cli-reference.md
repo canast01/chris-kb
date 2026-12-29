@@ -2,127 +2,146 @@
 tags:
   - operations
   - san
+description: "The sannavcc menu for a Brocade SANnav 3.0.x server: status, start, stop, restore, certificates and tests, plus the main REST API calls."
 ---
 # Brocade SANnav — CLI Reference
 
-*Applies to: Brocade FOS 9.x*
-![Brocade SANnav — CLI Reference](../../../../assets/san-brocade-sannav-operations-cli-reference.svg)
+<div class="kb-summary">
+The `sannavcc` menu for a SANnav 3.0.x server, plus server checks and the main REST API calls.
+
+*Applies to: Brocade SANnav Management Portal 3.0.x*
+</div>
+
+```d2
+direction: down
+q: "What do you need to do?" {shape: diamond}
+m: "Log in as sannavmgr"
+r: "Log in as root"
+a: "Use the REST API"
+m1: "Start, stop, restore, test"
+r1: "Check ports and prerequisites"
+a1: "Read fabrics, switches and ports"
+q -> m: "Run SANnav"
+q -> r: "Prepare the server"
+q -> a: "Automate"
+m -> m1
+r -> r1
+a -> a1
+```
+
+!!! note "What was checked"
+    The facts come from Broadcom's SANnav Management Portal 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.
+
+## Before you begin
+
+- **Access:** the `sannavmgr` account on the server. Log in to it **directly**, because switching to it with `su` isn't supported
+- **Storage traffic:** SANnav manages the switches. If it's down, storage traffic normally keeps going
+- **Changes:** get approval, and agree on a time, before you change anything
+
+!!! warning "Old commands and menus were removed"
+    Older versions of this page had folders, commands and menu names that we couldn't find in Broadcom's guides. **Don't use saved copies.**
+
+## Open the SANnav Menu
+
+Almost everything on the server is done from one menu:
 
 ```bash
-# SANnav 3.0.x: log in as sannavmgr and use the sannavcc menu
-# (it can start, stop, restart, restore and show the status of SANnav)
 cd <install_home>/bin
 ./sannavcc
 ```
 
 ```text title="Expected output"
-Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
+Output varies by version. A blank result isn't a pass.
 ```
 
+`<install_home>` is the folder where SANnav was installed. Its name looks like `Portal_<version>_bld<number>`. In 3.0.0, the command also needs an option, so follow the guide for your version.
+
+| Choice | What it does | Risk |
+|---|---|---|
+| **1** | Install SANnav | Changes the server |
+| **2** | Uninstall SANnav | **Removes SANnav** |
+| **3** | Start SANnav | Low |
+| **4** | Stop SANnav | You lose its alerts and charts |
+| **5** | Restart SANnav | The same, until it's back |
+| **6** | System settings. **Restore** is choice 8 inside it | Can replace all your data |
+| **7** | Security settings: certificates, ciphers and allowed addresses | Can lock people out |
+| **8** | Monitor and troubleshoot | Mostly reads |
+| **9** | Disaster recovery | Read the guide first |
+
+Press **?** after a choice to see help for it. Press **Esc**, then Enter, to go back.
+
+## Check the Status
+
+Open choice **8**. These choices only read information:
+
+| Choice | What it shows |
+|---|---|
+| **1** | Whether the server still meets the requirements |
+| **2** | Which services are running |
+| **3** | The current settings |
+| **4** | Disk use |
+| **5** | The license |
+
+If a service is down, SANnav tries to start it again **within 20 minutes**. Choices **7** and **8** test alerts and charts. See [Diagnostics](../troubleshooting/diagnostics.md).
+
+## Let Other People Check It
+
+Root can add a Linux user to the `sannavmgr` group. That person then gets a smaller menu that can only start, stop, restart and show the status:
+
 ```bash
-# Show current IP configuration
-ip addr show eth0
-
-# Show hostname
-hostname
-
-# Show DNS configuration
-cat /etc/resolv.conf
-
-# Test connectivity to a managed switch
-nc -zv <switch-ip> 443
-# If it fails, check the network, the firewall and HTTPS on the switch
-
-# Test LDAP connectivity
-ldapsearch -H ldaps://ldap.corp.example.com \
-  -D "CN=sannav-svc,OU=Service Accounts,DC=corp,DC=example,DC=com" \
-  -w <password> -b "DC=corp,DC=example,DC=com" "(sAMAccountName=testuser)"
+cd <user_home>/sannavmgr_group_bin
+./sannavcc
 ```
 
-```bash
-# Main application log
-tail -f /opt/sannav/logs/server.log
-
-# Discovery engine log
-tail -f /opt/sannav/logs/discovery.log
-
-# Event processing log
-tail -f /opt/sannav/logs/event-engine.log
-
-# Upgrade log
-cat /opt/sannav/logs/upgrade.log
-
-# Search logs for errors in the last 100 lines
-grep -i "ERROR\|FATAL\|Exception" /opt/sannav/logs/server.log | tail -100
-
-# Show system journal (OS-level)
-journalctl -u sannav -n 100 --no-pager
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
+## Check the Server
+
 ```bash
-# Disk usage
 df -h
-
-# Check SANnav data directory size
-du -sh /opt/sannav/data/
-
-# Check database sizes individually
-du -sh /opt/sannav/data/postgres/
-du -sh /opt/sannav/data/influxdb/
-
-# Memory usage
 free -h
-
-# CPU load
 uptime
+timedatectl
+nc -zv <switch-ip> 443
 ```
 
-Use `sannav_api.py` from the [Scripts](../scripts/) page. It logs in, checks certificates and logs out. The API addresses start with `/external-api/v1/`. See Broadcom's [API list](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-rest-api/3-0-1x/Resources-REST-API.html).
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+**Don't delete SANnav's files to free up space.** Its database is there too.
+
+After an installation or upgrade problem, look for the `install*.log` files in the `logs` folder, inside the installation folder.
+
+## Use the REST API
+
+Use `sannav_api.py` from the [Scripts](scripts.md) page. It logs in, checks certificates and logs out. The addresses start with `/external-api/v1/`. See Broadcom's [API list](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-rest-api/3-0-1x/Resources-REST-API.html).
 
 | Information | SANnav 3.0.1 API call |
 |---|---|
 | Fabrics | `GET /external-api/v1/discovery/fabrics/` |
 | Switches | `GET /external-api/v1/inventory/switches/` |
 | Ports | `GET /external-api/v1/inventory/switchports/` |
-
-Switch and port lists can come in pages. Keep going while `numOfEntitiesNotReturned` is above 0.
-
-For events and alerts, use the Fault Module calls in Broadcom's [API list](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-rest-api/3-0-1x/Resources-REST-API.html).
-
-| Task | API call |
-|---|---|
 | Create a zoning snapshot (SANnav 2.4.0+, Fabric OS 9.0.0+) | `POST /external-api/v1/zoning/snapshots` |
 | List a fabric's snapshots (SANnav 3.0.1+) | `GET /external-api/v1/zoning/snapshots?fabricName=<name>` |
 
+- Lists can come in pages. Keep going while `numOfEntitiesNotReturned` is above 0
+- The API returns JSON. To make a CSV, or to find ports that aren't online, start from `sannav-offline-ports.py` on the [Scripts](scripts.md) page
+- SANnav allows **25 open sessions**, shared by people and scripts. Always log out at the end of a script
+- People who log in with SAML can't use the API. Use a local account
+
 Snapshots stay in SANnav. To see the zoning on a switch, use `cfgshow` and `cfgactvshow`.
-
-The API returns JSON, not CSV. To make a CSV, start from `sannav-offline-ports.py` on the [Scripts](../scripts/) page.
-
-Upgrade firmware with **FOS Version Management** in SANnav, and follow Broadcom's [Firmware Management guide](https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24521913/v26343470.html). Check the supported path, upgrade one fabric at a time, and check that hosts have working paths through the other one first.
-
-To find ports that aren't online, use `sannav-offline-ports.py` on the [Scripts](../scripts/) page. It reads every page, so it doesn't miss any.
-
-## Before you begin
-
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
----
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Choice **8**, then **2**, shows every service running
+- You can log in to the web page
+- Charts have new data
 
 ## See also
 
-- [Sannav — Procedures](../procedures/)
-- [Sannav — Scripts](../scripts/)
-- [Sannav — Health Checks](../health-checks/)
+- [Brocade SANnav — Health Checks](health-checks.md)
+- [Brocade SANnav — Scripts](scripts.md)
+- [Fabric OS — CLI Reference](../../fabric-os/operations/cli-reference.md)

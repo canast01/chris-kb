@@ -188,7 +188,7 @@ When replacing a failed switch with the same model:
 2. Assign the static domain ID to match the original switch:
    ```bash
    configure
-   # Set "insistDomainId" to 1 at the Fabric Parameters prompt
+   # At the Fabric Parameters prompt, answer yes to "Insistent Domain ID Mode"
    # Set the Domain ID to the value from the SAN design register
    ```
 3. Restore the configuration from the most recent backup:

@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — SANnav pages rewritten from the 3.0.1 guides
+
+- **14 pages rewritten:** operations, security, deployment, ports and integrations for Brocade SANnav.
+- **Check your firewall:** the old [port list](san/brocade/sannav/architecture/ports.md) left out the ports for performance data, file transfers and secure syslog.
+- **Server size was far too small:** SANnav needs at least [16 CPUs and 48 GB of memory](san/brocade/sannav/deploy/index.md#check-the-size).
+- **Upgrades:** the [upgrade page](san/brocade/sannav/operations/install-upgrade.md#check-the-upgrade-path) now shows which versions can go to 3.0.1x, and the right order.
+- **Roles:** the old role names were wrong. You [can create your own](san/brocade/sannav/security/access-control.md#create-a-read-only-role), and limit people to certain fabrics.
+- **Commands and folders removed:** they weren't in Broadcom's guides. **Don't use saved copies.** Use the [`sannavcc` menu](san/brocade/sannav/operations/cli-reference.md#open-the-sannav-menu).
+- Nothing was run on a real SANnav server.
+
 ### 2026-12-28 — Cisco DCNM pages rewritten for a product without support
 
 - **12 pages rewritten:** operations, security and deployment. Cisco support [ended on April 30, 2026](san/cisco/cisco-dcnm/operations/install-upgrade.md), so they now cover running it safely until you move.

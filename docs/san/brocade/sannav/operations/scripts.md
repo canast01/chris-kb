@@ -216,25 +216,19 @@ if __name__ == "__main__":
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
----
+- **Access:** a separate SANnav account for scripts, with the fewest rights it needs. See [Access Control](../security/access-control.md)
+- **Passwords:** keep them in your password vault. Never write them in a script
+- **Sessions:** SANnav allows 25 open sessions, so every script must log out
+- **Test first:** try each script on a test server, or with one fabric
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The script finishes without a warning
+- Its result matches what SANnav shows
+- Its session is gone from the user list
 
 ## See also
 
-- [Sannav — Procedures](../procedures/)
-- [Sannav — CLI Reference](../cli-reference/)
-- [Sannav — Health Checks](../health-checks/)
+- [Sannav — Procedures](procedures.md)
+- [Sannav — CLI Reference](cli-reference.md)
+- [Sannav — Health Checks](health-checks.md)
