@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Dell PowerMax. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn Dell PowerMax step by step: what to read, and a question to check each step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerMax — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Dell PowerMax. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerMax — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Dell PowerMax step by step: what to read, and a question to check each step.", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerMax — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Dell PowerMax. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn Dell PowerMax step by step: what to read, and a question to check each step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powermax/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerMax — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Dell PowerMax. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn Dell PowerMax step by step: what to read, and a question to check each step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/learning-path/index.png" />
 </head>
   
@@ -8773,57 +8773,68 @@
 
 <h1 id="dell-powermax-learning-path">Dell PowerMax — Learning Path<a class="headerlink" href="#dell-powermax-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Dell PowerMax. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: PowerMax 2500 / 8500</em></p>
+<p>Learn PowerMax step by step: what to read, and a question to check that you understand each step.</p>
+<p><em>Applies to: PowerMax 2500 and 8500</em></p>
 </div>
-<p><img alt="Dell PowerMax — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand how PowerMax is structured internally — directors, engines, service levels, SRDF topology — before you touch a single configuration.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../architecture/how-it-works/">How It Works</a> — NVMe-native data path, front-end directors, back-end NVMe SSDs, and the HYPERMAX OS engine that drives all I/O.
-- <a href="../architecture/design-standards/">Design Standards</a> — Service level objectives (SLOs), FAST policy tiering, host I/O limits, and workload placement rules.
-- <a href="../architecture/integrations/">Integrations</a> — Unisphere for PowerMax REST API, Solutions Enabler (SYMCLI), VMware vVols, and SRDF replication topology across sites.</p>
-<p><strong>Why first</strong>: PowerMax's performance model depends on SLOs and directors. Without this foundation, deploy and operations decisions are made blind.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Know what it takes to rack, register, and present storage before handling a production workload.</p>
-<p><strong>Read</strong>:
-- <a href="../deploy/">Deploy</a> — Unisphere initial configuration, host registration, storage group and port group creation, and masking view setup.
-- <a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — HYPERMAX OS upgrades, non-disruptive upgrade (NDU) process, and rollback checkpoints.</p>
-<p><strong>Why second</strong>: Deployment decisions (director zoning, host connectivity type, NVMe-oF vs FC) directly constrain your operations and DR options.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Run PowerMax day-to-day — monitor health, execute procedures, manage snapshots and SRDF replication.</p>
-<p><strong>Read in this order</strong>:
-- <a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers director utilisation, cache hit ratio, SLO compliance dashboard in Unisphere.
-- <a href="../operations/cli-reference/">CLI Reference</a> — SYMCLI and Unisphere REST API commands for storage groups, volumes, SRDF pairs, and performance queries.
-- <a href="../operations/procedures/">Procedures</a> — Snap creation and restore, SRDF failover/failback, volume expansion, and host migration between storage groups.
-- <a href="../operations/backup-restore/">Backup &amp; Restore</a> — TimeFinder SnapVX schedules, Consistency Group snaps, and integration with Data Domain via DD Boost.
-- <a href="../operations/scripts/">Scripts</a> — Automation examples: bulk volume creation, SRDF group validation, SLO compliance reporting via REST.</p>
-<p><strong>Why third</strong>: You need the architecture context to interpret health metrics and understand what a failover actually does before you execute one.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Harden PowerMax against unauthorised access and ensure audit trails satisfy compliance requirements.</p>
-<p><strong>Read</strong>:
-- <a href="../security/access-control/">Access Control</a> — Role-based access in Unisphere, Solutions Enabler daemon security, and masking view locking.
-- <a href="../security/authentication/">Authentication</a> — LDAP/AD integration, local Unisphere accounts, certificate-based Solutions Enabler auth.
-- <a href="../security/encryption/">Encryption</a> — D@RE (Data at Rest Encryption) using self-encrypting drives, key management server (KMIP), and key rotation procedures.
-- <a href="../security/hardening/">Hardening</a> — Disable unused management interfaces, TLS cipher restrictions, audit log export to SIEM.</p>
-<p><strong>Why fourth</strong>: Security configuration is non-disruptive and can be applied post-deploy, but you need to know the normal operating state first.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose and resolve I/O performance drops, SRDF link faults, director failures, and Unisphere connectivity issues.</p>
-<p><strong>Read</strong>:
-- <a href="../troubleshooting/common-issues/">Common Issues</a> — SLO violations, SRDF link degradation, NVMe path loss, and masking view mismatches.
-- <a href="../troubleshooting/diagnostics/">Diagnostics</a> — Performance Analyser collection, director event log review, SYMCLI diagnostic commands, and gathers for Dell support.
-- <a href="../troubleshooting/escalation/">Escalation</a> — When to open a Dell support case, what logs and SRs to collect, and how to engage Dell engineering.</p>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state.</p>
-<hr />
+<p>Learn this picture first. A server sees a disk only if <strong>all three groups</strong> are joined in a <strong>masking view</strong>:</p>
+<p><img alt="Dell PowerMax — Learning Path diagram: Initiator group: the server&#x27;s ports, Port group: the array&#x27;s ports, Storage group: the disks, Masking view" src="kroki-generated-08581fe0-1181-3046-b395-2f48e240ca4a.svg" /></p>
+<h2 id="step-1-how-it-works">Step 1: How it works<a class="headerlink" href="#step-1-how-it-works" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> follow a write from the server to the drives.</p>
+<ol>
+<li><a href="../architecture/how-it-works/">How It Works</a>: directors, cache and drives</li>
+<li><a href="../architecture/design-standards/">Design Standards</a>: names, sizes and a checklist</li>
+<li><a href="../architecture/integrations/">Integrations</a>: VMware, backup and sign-in</li>
+<li><a href="../architecture/ports/">Ports</a>: what to confirm in Dell's guide</li>
+</ol>
+<p><strong>Check yourself:</strong> what are the three groups in a masking view?</p>
+<h2 id="step-2-set-it-up">Step 2: Set it up<a class="headerlink" href="#step-2-set-it-up" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> give a server its first disk.</p>
+<ol>
+<li><a href="../deploy/">Deploy</a>: find the array, make the groups and the view</li>
+<li><a href="../operations/install-upgrade/">Install and Upgrade</a>: versions and planning</li>
+</ol>
+<p><strong>Check yourself:</strong> how do you prove that no other server uses this disk?</p>
+<h2 id="step-3-run-it-every-day">Step 3: Run it every day<a class="headerlink" href="#step-3-run-it-every-day" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> check health, and change one thing at a time.</p>
+<ol>
+<li><a href="../operations/health-checks/">Health Checks</a>: find failed and missing checks</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a>: SYMCLI commands</li>
+<li><a href="../operations/procedures/">Procedures</a>: safety steps, then changes</li>
+<li><a href="../operations/backup-restore/">Backup and Restore</a>: SnapVX snapshots</li>
+<li><a href="../operations/scripts/">Scripts</a>: how to avoid false passes</li>
+</ol>
+<p><strong>Check yourself:</strong> a check shows an empty result. Is that healthy?</p>
+<h2 id="step-4-learn-srdf-separately">Step 4: Learn SRDF separately<a class="headerlink" href="#step-4-learn-srdf-separately" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> know the rules before you touch a copy at another site.</p>
+<ol>
+<li><a href="../../srdf-s/learning-path/">SRDF/S</a>: the write waits for the other site</li>
+<li><a href="../../srdf-a/learning-path/">SRDF/A</a>: the other site is a little behind</li>
+<li><a href="../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>: read this <strong>before any SRDF command</strong></li>
+</ol>
+<p><strong>Check yourself:</strong> what happens to the newest data if you copy in the wrong direction?</p>
+<h2 id="step-5-make-it-safe">Step 5: Make it safe<a class="headerlink" href="#step-5-make-it-safe" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> limit who can change the array.</p>
+<ol>
+<li><a href="../security/access-control/">Access Control</a>: roles and rules</li>
+<li><a href="../security/authentication/">Authentication</a>: how the array knows who you are</li>
+<li><a href="../security/encryption/">Encryption</a>: encrypted drives and their keys</li>
+<li><a href="../security/hardening/">Hardening</a>: a security checklist</li>
+</ol>
+<p><strong>Check yourself:</strong> which of your accounts can delete a disk?</p>
+<h2 id="step-6-fix-it">Step 6: Fix it<a class="headerlink" href="#step-6-fix-it" title="Permanent link">&para;</a></h2>
+<p><strong>Goal:</strong> collect facts without making it worse.</p>
+<ol>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a>: safe first checks</li>
+<li><a href="../troubleshooting/known-issues/">Known Issues</a>: problems to look out for</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a>: commands that only read</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a>: what to send to Dell</li>
+</ol>
+<p><strong>Check yourself:</strong> which output do you save before you call Dell?</p>
+<p>This path builds working knowledge. <strong>It doesn't cover every exam topic.</strong> Use Dell's official exam guide and hands-on practice too.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Powermax — Deploy</a></li>
-<li><a href="../operations/procedures/">Powermax — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Powermax — Common Issues</a></li>
+<li><a href="../operations/procedures/">PowerMax — Procedures</a></li>
+<li><a href="../troubleshooting/common-issues/">PowerMax — Common Issues</a></li>
 </ul>
 
 
@@ -8847,7 +8858,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:00:03 UTC"><span class="timeago" datetime="2026-12-29T02:00:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:00:03 UTC">2026-12-29</span>
   </span>
 
     
