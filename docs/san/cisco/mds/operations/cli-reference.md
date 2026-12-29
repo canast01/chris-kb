@@ -240,7 +240,7 @@ clear counters interface fc<slot/port>
 show interface fc<slot/port> | include CRC
 
 # Hardware diagnostics
-show diagnostics result module <slot>
+show diagnostic result module <slot> all
 
 # Event log
 show logging onboard
@@ -265,7 +265,7 @@ show install all status
 show install all impact kickstart bootflash:<kickstart-image> system bootflash:<system-image>
 ```
 
-**`install all` without `show` starts the upgrade.** Use the steps in [Install and Upgrade](../install-upgrade/).
+**`install all` without `show` starts the upgrade.** Use the steps in [Install and Upgrade](install-upgrade.md).
 
 ```bash
 # Save running to startup (before any change)
@@ -376,6 +376,6 @@ snmp-server user <user> <group> v3 auth sha <auth_pass> priv aes 128 <priv_pass>
 
 ## See also
 
-- [Mds — Procedures](../procedures/)
-- [Mds — Scripts](../scripts/)
-- [Mds — Health Checks](../health-checks/)
+- [Mds — Procedures](procedures.md)
+- [Mds — Scripts](scripts.md)
+- [Mds — Health Checks](health-checks.md)

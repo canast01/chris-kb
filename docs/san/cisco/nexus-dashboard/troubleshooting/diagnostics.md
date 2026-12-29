@@ -4,177 +4,130 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
+description: "Read-only Nexus Dashboard checks for the cluster, nodes, time, database and network, and how to collect a tech support file."
 ---
-# Cisco Nexus Dashboard — Troubleshooting Diagnostics
+# Cisco Nexus Dashboard — Diagnostics
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco Nexus Dashboard — Troubleshooting Diagnostics](../../../../assets/san-cisco-nexus-dashboard-troubleshooting-diagnostics.svg)
+<div class="kb-summary">
+Read-only checks for a Nexus Dashboard cluster, and how to collect a tech support file.
 
-
-Log in to a node as `rescue-user`, then run:
-
-```bash
-acs health
-acs show cluster
-acs show nodes
-acs version
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-!!! danger "Don't reset a cluster that isn't healthy"
-    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
-    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
-    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
-    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
-
-Log in to a node as `rescue-user`, then run:
-
-```bash
-acs health
-acs show nodes
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-As `rescue-user`, you can use **read-only** `kubectl` commands. Pod names and namespaces can differ between versions, so list them first:
-
-```bash
-kubectl get pods -A
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-```bash
-# Check etcd cluster health
-ETCDCTL_API=3 etcdctl \
-  --endpoints=https://127.0.0.1:2379 \
-  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
-  --cert=/etc/kubernetes/pki/etcd/server.crt \
-  --key=/etc/kubernetes/pki/etcd/server.key \
-  endpoint health
-
-# Check etcd leader
-ETCDCTL_API=3 etcdctl \
-  --endpoints=https://127.0.0.1:2379 \
-  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
-  --cert=/etc/kubernetes/pki/etcd/server.crt \
-  --key=/etc/kubernetes/pki/etcd/server.key \
-  endpoint status --write-out=table
-
-# Expected: one LEADER, two followers for a 3-node cluster
-```
-
-From another computer on the management network, check that the port is open:
-
-```bash
-nc -zv <address> 443
-```
-
-```text title="Expected output"
-Output varies. See: https://man7.org/linux/man-pages/man1/ncat.1.html
-```
-
-For checks on a node, see Cisco's [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
-
-As `rescue-user`, you can use **read-only** `kubectl` commands. Pod names and namespaces can differ between versions, so list them first:
-
-```bash
-kubectl get pods -A
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-Check the health of the database pods as `rescue-user`:
-
-```bash
-acs opensearch health
-kubectl get pods -A
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-**Never delete indices to free up space.** You could permanently lose data. Don't change, restart or open containers, or edit databases. Cisco only documents **read-only** `kubectl` commands. Collect support data first (`acs techsupport collect`), then contact Cisco TAC. See the [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
-
-The old API examples here turned off certificate checks while sending a password, and some used addresses for the separate services in 3.x. **From 4.1.1, those services are part of one product.** Use the [API reference](https://developer.cisco.com/docs/nexus-dashboard/latest/) for your exact version. Keep certificate checks on, and treat a missing field as an error, not as zero.
-
-From another computer on the management network, check that the port is open:
-
-```bash
-nc -zv <address> 443
-```
-
-```text title="Expected output"
-Output varies. See: https://man7.org/linux/man-pages/man1/ncat.1.html
-```
-
-For checks on a node, see Cisco's [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
-
-Log in to a node as `rescue-user`, then run:
-
-```bash
-acs health
-acs show cluster
-acs show nodes
-acs version
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-!!! danger "Don't reset a cluster that isn't healthy"
-    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
-    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
-    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
-    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
-
-Don't change, restart or open containers, or edit databases. Cisco only documents **read-only** `kubectl` commands. Collect support data first (`acs techsupport collect`), then contact Cisco TAC. See the [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
-
+*Applies to: Cisco Nexus Dashboard 4.x*
+</div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> verify_resolution: investigate
-verify_resolution -> resolution
+a: "acs health on every node"
+b: "Nodes, time and network"
+c: "Pods and database"
+q: "Did you find the cause?" {shape: diamond}
+f: "Fix it in the web interface"
+t: "Collect tech support, call Cisco"
+a -> b -> c -> q
+q -> f: "Yes"
+q -> t: "No"
 ```
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's Nexus Dashboard 4.x guides. Nothing here was run on a real cluster. Version 3.x has different menus.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** a login that can only read is enough for the checks
+- **Gather first:** when it started, what's affected, and what changed just before
+- **Changes:** get approval before you change anything
 
----
+!!! danger "Don't reset a node to fix a problem"
+    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and `acs reboot factory-reset` resets it completely. On a cluster with one node, `acs reboot clean` can also break the cluster (Cisco bug CSCwt42224). Contact Cisco first.
 
----
+## Check the Cluster
+
+Log in with SSH as `rescue-user`. Run these on **each node**, because one node can look fine while another isn't:
+
+```bash
+acs health
+acs version
+acs show cluster
+acs show nodes
+acs ntp show
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+| Command | What it shows |
+|---|---|
+| `acs health` | Problems in the cluster |
+| `acs show masters` | Primary nodes |
+| `acs show workers` | Secondary nodes |
+| `acs show standbys` | Standby nodes |
+
+Every node should have the same version.
+
+## Check the Time
+
+Cisco's limits for the time servers:
+
+| Value | Limit |
+|---|---|
+| Delay | Less than 100 ms |
+| Offset | Within 25 ms |
+| Jitter | Less than 10 ms |
+
+## Check the Pods and Database
+
+```bash
+kubectl get pods -A
+acs opensearch health
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Look for pods that aren't `Running` or `Completed`, or that keep restarting. **Only look.** Cisco documents only read-only `kubectl` commands, so don't delete, restart or change anything with it.
+
+## Check the Network
+
+From another computer on the management network:
+
+```bash
+nc -zv <node-address> 443
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+This only shows that the port answers. If it fails, check the node's power, then the firewall.
+
+## Collect Tech Support
+
+Do this **before** you restart anything.
+
+1. Go to **Admin > Tech support**
+2. Choose **Collect Tech Support Files**, give it a name, and choose **Collect**
+3. Download it when it's finished
+
+If that fails, log in to **each node** as `rescue-user` and run:
+
+```bash
+acs techsupport collect
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
-
----
+- `acs health` is clean on every node
+- Pods have stopped restarting
+- New data arrives from every switch
 
 ## See also
 
-- [Nexus Dashboard — Common Issues](../common-issues/)
-- [Nexus Dashboard — Escalation](../escalation/)
-- [Nexus Dashboard — Health Checks](../../operations/health-checks/)
+- [Nexus Dashboard — Common Issues](common-issues.md)
+- [Nexus Dashboard — Escalation](escalation.md)
+- [Nexus Dashboard — Health Checks](../operations/health-checks.md)

@@ -4,65 +4,78 @@ tags:
   - cisco-mds
   - san
   - known-issues
-description: "Catalog of known Cisco MDS SAN switch bugs, error codes, and workarounds covering FC ports, VSAN, zoning, and IVR."
+description: "Cisco MDS messages and what they mean, plus how to find the known bugs in your exact NX-OS version."
 ---
 # Cisco MDS — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known Cisco MDS SAN switch bugs, error codes, and workarounds covering FC ports, VSAN, zoning, and IVR.
+What common Cisco MDS messages mean, and how to find the known bugs in your NX-OS version.
 
-*Applies to: Cisco MDS NX-OS 8.x / 9.x*
+*Applies to: Cisco MDS 9000 · NX-OS 9.x*
 </div>
-![Cisco MDS — Known Issues and Error Codes](../../../../assets/san-cisco-mds-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-fc_ports: "FC Ports" {shape: rectangle}
-zoning: "Zoning" {shape: rectangle}
-vsan: "VSAN" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> fc_ports: investigate
-symptom -> zoning: investigate
-symptom -> vsan: investigate
-fc_ports -> resolution
-zoning -> resolution
-vsan -> resolution
+a: "Note the exact message and version"
+q1: "Is it in the tables below?" {shape: diamond}
+fix: "Follow the advice"
+q2: "Is it in the release notes?" {shape: diamond}
+up: "Plan the workaround or upgrade"
+tac: "Open a Cisco case"
+a -> q1
+q1 -> fix: "Yes"
+q1 -> q2: "No"
+q2 -> up: "Yes"
+q2 -> tac: "No"
 ```
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's MDS 9000 guides for NX-OS 9.x. Nothing here was run on a real switch. `10` is an example VSAN and `fc1/4` is an example port, so use your own.
 
 ## Before you begin
 
-- `show interface fc1/1` for port status; `show flogi database` for logged-in devices.
-- `show tech-support` for full diagnostic bundle.
-- `show logging` for recent syslog entries.
+```bash
+show version
+show logging last 100
+```
 
-## FC Ports
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Port `sfpAbsent` or `noOperReason` | MDS NX-OS 8.x | SFP not inserted or not supported | Verify SFP installed; check `show interface fc x/y transceiver` for support | N/A |
-| Port `errDisabled` — link flapping | MDS NX-OS 8.x | Excessive link state changes (LOS events) | Check fiber; replace SFP; `shut/no shut` to re-enable after fixing root cause | N/A |
+Copy the **exact** message. Small differences in the wording matter.
 
-## Zoning
+## Port Messages
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Zone not found in active zoneset` | MDS NX-OS 8.x | Zoneset activated without the new zone included | Re-activate zoneset: `zoneset activate name <name> vsan <id>` | N/A |
-| `Merge failure` between MDS switches | MDS NX-OS 8.x | Zone database conflict between switches | Resolve with `show zone merge-control vsan <id>`; manually align zone DBs | N/A |
+| Message | Meaning | What to do |
+|---|---|---|
+| `Error disabled - bit error rate too high` | Damaged data is arriving | Check both SFPs, the cable and the patch panel, then turn the port back on |
+| `Error disabled - Duplicate SFP serial number` | From 9.3(1), the switch turns off SFPs that share a serial number | Replace them with genuine Cisco SFPs |
+| `Suspended due to incompatible speed` | Ports in one port channel have different speeds | Set the same speed on each one |
+| `Suspended due to incompatible remote switch WWN` | The port channel's cables go to different switches | Fix the cabling |
 
-## VSAN
+## Zoning Messages
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| VSAN isolated after trunk link change | MDS NX-OS 8.x | VSAN not included in trunk allowed list on ISL | Add VSAN to trunk: `switchport trunk allowed vsan add <id>` | N/A |
+These appear in the log after `ZONE-2-ZS_MERGE_FAILED`:
+
+| Reason | Meaning |
+|---|---|
+| `Default zoning policy conflict` | One switch permits devices that aren't zoned, and the other denies them |
+| `Zoning modes does not match` | One switch uses basic mode, and the other uses enhanced |
+
+Agree on the right setting before you change either one. **Changing the default zone from permit to deny cuts off any device that isn't in a zone.** See [An isolated link](common-issues.md#a-link-between-switches-is-isolated).
+
+## Find Known Bugs
+
+1. Find your version with `show version`
+2. Read the **release notes** for it, and for newer versions, on [Cisco's MDS page](https://www.cisco.com/c/en/us/support/storage-networking/mds-9000-nx-os-san-os-software/series.html)
+3. Search the message in Cisco's [Bug Search Tool](https://bst.cloudapps.cisco.com/bugsearch). You need a Cisco login
+4. Check [Cisco's security advisories](https://sec.cloudapps.cisco.com/security/center/publicationListing.x)
+
+Don't upgrade only because a bug **looks** similar. Ask Cisco to confirm it.
 
 ## See also
 
-- [Cisco MDS — Common Issues](../common-issues/)
-- [Cisco DCNM — Known Issues](../../cisco-dcnm/troubleshooting/known-issues.md)
+- [Cisco MDS — Common Issues](common-issues.md)
+- [Cisco MDS — Escalation](escalation.md)
+- [Cisco MDS — Release Notes](../release-notes.md)

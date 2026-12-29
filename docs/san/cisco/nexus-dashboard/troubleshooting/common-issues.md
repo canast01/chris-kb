@@ -4,131 +4,114 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
+description: "Fix common Cisco Nexus Dashboard problems: an unhealthy cluster, a failed node, time errors, full disks and switches it cannot reach."
 ---
-# Cisco Nexus Dashboard — Troubleshooting Common Issues
+# Cisco Nexus Dashboard — Common Issues
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco Nexus Dashboard — Troubleshooting Common Issues](../../../../assets/san-cisco-nexus-dashboard-troubleshooting-common-issues.svg)
+<div class="kb-summary">
+Fix common Nexus Dashboard problems: an unhealthy cluster, a failed node, time errors and switches it can't reach.
 
-Log in to a node as `rescue-user`, then run:
+*Applies to: Cisco Nexus Dashboard 4.x*
+</div>
+
+```d2
+direction: down
+q1: "Is acs health clean?" {shape: diamond}
+q2: "How many primary nodes work?" {shape: diamond}
+one: "One is down: replace it"
+two: "Two are down: call Cisco"
+all: "All work: check time and network"
+q3: "Is only one switch affected?" {shape: diamond}
+sw: "Check its login and network"
+ts: "Collect tech support, open a case"
+q1 -> q2: "No"
+q1 -> q3: "Yes"
+q2 -> one
+q2 -> two
+q2 -> all
+q3 -> sw: "Yes"
+q3 -> ts: "No"
+```
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's Nexus Dashboard 4.x guides. Nothing here was run on a real cluster. Version 3.x has different menus.
+
+## Before you begin
+
+- **Access:** a login that can only read is enough for the checks
+- **Gather first:** when it started, what's affected, and what changed just before
+- **Changes:** get approval before you change anything
+
+!!! tip "Nexus Dashboard isn't in the storage path"
+    If it stops, **hosts keep their storage**, and you can still manage each switch with SSH. If hosts have lost storage, go to [Cisco MDS — Common Issues](../../mds/troubleshooting/common-issues.md).
+
+## The Cluster Isn't Healthy
+
+Log in to a node with SSH, as `rescue-user`:
 
 ```bash
 acs health
-acs show cluster
 acs show nodes
-acs version
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-!!! danger "Don't reset a cluster that isn't healthy"
-    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
-    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
-    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
-    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
-
-Check the health of the database pods as `rescue-user`:
-
-```bash
-acs opensearch health
-kubectl get pods -A
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-**Never delete indices to free up space.** You could permanently lose data. Don't change, restart or open containers, or edit databases. Cisco only documents **read-only** `kubectl` commands. Collect support data first (`acs techsupport collect`), then contact Cisco TAC. See the [troubleshooting guide](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
-
-See [Backup and Restore](../../operations/backup-restore/). Check the backup history in the web interface, and test the backup storage under **Admin > System Settings**.
-
-As `rescue-user`, you can use **read-only** `kubectl` commands. Pod names and namespaces can differ between versions, so list them first:
-
-```bash
-kubectl get pods -A
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-Log in to a node as `rescue-user`, then run:
-
-```bash
-acs health
-acs show cluster
-acs show nodes
-acs version
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
-```
-
-!!! danger "Don't reset a cluster that isn't healthy"
-    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and
-    `acs reboot factory-reset` resets the node. Don't use either to fix an unhealthy
-    cluster: you could permanently lose data. Contact Cisco TAC instead. On a
-    single-node cluster, `acs reboot clean` can also break the cluster (CSCwt42224).
-
-Log in to a node as `rescue-user`, then run:
-
-```bash
+acs show masters
 acs ntp show
 ```
 
 ```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html
+Output varies by version. A blank result isn't a pass.
 ```
 
-Change NTP settings in the web interface. See [System Settings](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/working-with-system-settings.html).
+`acs health` should say `All components are healthy`. If not, it lists the problem.
 
+!!! danger "Don't reset a node to fix a problem"
+    `acs reboot clean` **erases all Nexus Dashboard data on the node**, and `acs reboot factory-reset` resets it completely. On a cluster with one node, `acs reboot clean` can also break the cluster (Cisco bug CSCwt42224). Contact Cisco first.
 
-```d2
-direction: down
+## A Node Has Failed
 
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+A cluster with three primary nodes keeps working when **one** fails. It can't manage with two down, so **don't restart another node** while one is out.
 
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
+| What you have | What to do |
+|---|---|
+| A standby node | **Admin > System Status > Nodes**, then **Failover** on the inactive node |
+| No standby node | Build a new node with the **same version**, then use **Replace** |
+| Two primary nodes down | Call Cisco. It needs a manual recovery |
+
+For both, at least two primary nodes must be healthy, and the failed one must be **turned off**. Follow [Cisco's steps](https://www.cisco.com/c/en/us/td/docs/dcn/nd/4x/articles-431/troubleshooting.html).
+
+## The Time Is Wrong
+
+Nodes must be less than **1 second** apart, or the cluster becomes unreliable. Every node needs to reach your time servers and DNS. Check `acs ntp show` on each one, and change the settings in the web interface.
+
+## A Disk Is Full, or the Database Isn't Healthy
+
+```bash
+acs opensearch health
 ```
 
-## Diagnostic Flow
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+Collect tech support and call Cisco. **Never delete database files or indexes to make space.** You could lose data for good.
 
----
+## A Switch Can't Be Reached
 
-## Before you begin
+1. Log in to the switch with SSH from your own computer
+2. Check the firewall between the nodes and the switch
+3. Check that the account Nexus Dashboard uses still works, and its password hasn't changed
+4. Check the settings on the switch with `show snmp user`
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+## An Upgrade Is Stuck
 
----
-
----
+Don't restart nodes or start the upgrade again. Check the progress in the web interface, run `acs health` on each node, collect tech support and call Cisco. **You can't go back to an older version**, so a tested backup is your only way back.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
-
----
+- `acs health` says `All components are healthy` on every node
+- Every switch can be reached, and new data arrives
+- A new backup works
 
 ## See also
 
-- [Nexus Dashboard — Diagnostics](../diagnostics/)
-- [Nexus Dashboard — Escalation](../escalation/)
-- [Nexus Dashboard — Health Checks](../../operations/health-checks/)
+- [Nexus Dashboard — Diagnostics](diagnostics.md)
+- [Nexus Dashboard — Escalation](escalation.md)
+- [Nexus Dashboard — Backup and Restore](../operations/backup-restore.md)

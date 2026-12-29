@@ -4,260 +4,129 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service health with appmgr status, query the REST health API, inspect PostgreSQL..."
+description: "Check the Cisco DCNM server, find its logs and collect a support file, using only the commands in Cisco's 11.x guides."
 ---
 # Cisco DCNM — Diagnostics
 
 <div class="kb-summary">
-Cisco DCNM (Data Center Network Manager) diagnostic commands: check all service health with appmgr status, query the REST health API, inspect PostgreSQL and Elasticsearch database state, test SSH and SNMP connectivity to managed switches, debug discovery failures, check HA replication lag, and collect the support bundle for Cisco TAC cases.
+Check a DCNM server, find its logs and collect a support file.
 
-*Applies to: Cisco DCNM 11.x / NDFC (Nexus Dashboard Fabric Controller) 12.x*
+*Applies to: Cisco DCNM 11.5 (SAN)*
 </div>
-![Cisco DCNM — Diagnostics](../../../../assets/san-cisco-cisco-dcnm-troubleshooting-diagnostics.svg)
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_dcnm_service_status: "Step 1 — Check DCNM service status" {shape: rectangle}
-step_2_authenticate_and_check_rest_a: "Step 2 — Authenticate and check REST API" {shape: rectangle}
-step_3_check_postgresql_database_hea: "Step 3 — Check PostgreSQL database health" {shape: rectangle}
-step_4_test_switch_connectivity: "Step 4 — Test switch connectivity" {shape: rectangle}
-step_5_debug_discovery_and_fabric_is: "Step 5 — Debug discovery and fabric issues" {shape: rectangle}
-step_6_check_ha_replication_status: "Step 6 — Check HA replication status" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_dcnm_service_status: investigate
-symptom -> step_2_authenticate_and_check_rest_a: investigate
-symptom -> step_3_check_postgresql_database_hea: investigate
-symptom -> step_4_test_switch_connectivity: investigate
-symptom -> step_5_debug_discovery_and_fabric_is: investigate
-symptom -> step_6_check_ha_replication_status: investigate
-step_1_check_dcnm_service_status -> resolution
-step_2_authenticate_and_check_rest_a -> resolution
-step_3_check_postgresql_database_hea -> resolution
-step_4_test_switch_connectivity -> resolution
-step_5_debug_discovery_and_fabric_is -> resolution
-step_6_check_ha_replication_status -> resolution
+q: "How is DCNM installed?" {shape: diamond}
+app: "Appliance (OVA or ISO)"
+os: "Windows or Linux"
+a1: "appmgr status all"
+o1: "Check the services in the OS"
+log: "Collect the logs from the web page"
+sw: "Check the switch itself"
+q -> app
+q -> os
+app -> a1
+os -> o1
+a1 -> log
+o1 -> log
+log -> sw
 ```
+
+!!! danger "Cisco no longer supports DCNM"
+    Support for 11.5 [ended on **April 30, 2026**](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). **Cisco won't fix DCNM problems or release security updates.** Plan your move to [Nexus Dashboard](../../nexus-dashboard/index.md).
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's DCNM 11.5 guides and its end-of-life notice. Nothing here was run on a real DCNM server.
 
 ## Before you begin
 
-- **Access:** SSH to DCNM server (root or admin); DCNM admin UI credentials; SSH access to managed MDS/NX-OS switches
-- **Gather first:** the specific symptom (switch not discovered, no performance data for a fabric, UI unreachable), the switch name or fabric name affected, and when the issue started
-- **Scope:** confirm whether the issue affects one switch, one fabric, or the entire DCNM platform
+- **Access:** a login that can only read is enough for the checks
+- **Gather first:** when it started, what's affected, and what changed just before
+- **Changes:** get approval before you change anything
 
----
+!!! warning "Old commands were removed"
+    Older versions of this page had health scripts, log folders and database queries that we couldn't find in Cisco's guides. **Don't use saved copies.** Changing DCNM's database can destroy it, and Cisco can no longer help you recover it.
 
-## Step 1 — Check DCNM service status
+## Check the Server
+
+On the appliance:
 
 ```bash
-# SSH to DCNM
-ssh root@dcnm-dc1.corp.example.com
-
-# Check all DCNM application services
 appmgr status all
-# Expected: all services showing "running" state
-# Problem: any service in "stopped" or "restarting" state
-
-# Check disk space (Elasticsearch fills disk causing cascading failures)
+appmgr show vmware-info
 df -h
-# Expected: all mounts < 80% used; /data often fills first
-
-# Check ports are listening
-netstat -tlnp | grep -E "443|5432|9200"
-# Expected: 443=DCNM HTTPS, 5432=PostgreSQL, 9200=Elasticsearch
+free -h
+date
 ```
-
 
 ```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
+Output varies by version. A blank result isn't a pass.
 ```
 
----
+You can also see the status in the web page, under **Administration > DCNM Server**.
 
-## Step 2 — Authenticate and check REST API
-
-The old examples here weren't reliable. Their login check passed **even when the login failed**, and they turned off certificate checks. Cisco's [REST guide for DCNM 10.3(1)](https://developer.cisco.com/docs/data-center-network-manager/10-3-1/) uses a `DCNM-Token` header, not cookies. If you still need the API, check the API docs for your version. Otherwise, use the new API when you move to NDFC.
-
-To find a switch again, use the discovery pages in the DCNM web interface.
-
----
-
-## Step 3 — Check PostgreSQL database health
+If you have two servers for high availability:
 
 ```bash
-# Test if PostgreSQL accepts connections
-pg_isready -U postgres
-# Expected: /tmp/.s.PGSQL.5432 - accepting connections
-
-# Connect to DCNM configuration database
-psql -U postgres sane
-
--- Check table sizes (find unexpectedly large tables)
-SELECT relname, pg_size_pretty(pg_relation_size(relid)) AS size
-FROM pg_catalog.pg_statio_user_tables
-ORDER BY pg_relation_size(relid) DESC LIMIT 20;
-
--- Check slow queries
-SELECT pid, now() - query_start AS duration, state, left(query, 100)
-FROM pg_stat_activity
-WHERE state != 'idle'
-ORDER BY duration DESC LIMIT 10;
-
--- Check for table bloat (dead tuples)
-SELECT relname, n_dead_tup, n_live_tup,
-  round(n_dead_tup::numeric/greatest(n_live_tup,1)*100, 1) AS dead_pct
-FROM pg_stat_user_tables
-WHERE n_dead_tup > 10000
-ORDER BY n_dead_tup DESC;
-\q
-
-# If bloat is high, run VACUUM
-sudo -u postgres vacuumdb --all --analyze
-
-# Check performance data database size
-psql -U postgres pmdb
--- Check size
-SELECT pg_size_pretty(pg_database_size('pmdb'));
--- Check oldest and newest data points
-SELECT min(collecttime), max(collecttime) FROM pmdata;
-\q
-# If pmdb is consuming excessive disk:
-# DCNM GUI → Administration → Settings → Data Retention
-# Reduce performance data retention to 14 days
+appmgr show ha-role
 ```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## Step 4 — Test switch connectivity
+**Don't restart both servers at once.** Check which one is active first.
+
+## Collect the Logs
+
+In the web page:
+
+1. Go to **Administration > DCNM Server > Logs**
+2. Choose a log to read it, or double-click a server to download all its logs
+3. Choose **Generate Techsupport** for the full file
+
+If the web page doesn't work:
+
+| Where DCNM runs | What to run |
+|---|---|
+| Appliance | `appmgr tech_support` |
+| Linux | `/usr/local/cisco/dcm/fm/bin/techsupport.sh` |
+| Windows | `dcm\fm\bin\techsupport.bat`, in the install folder |
+
+The Linux and Windows paths are for a standard install. Yours may be different.
+
+## Where the Logs Are
+
+| Log | Folder on Linux |
+|---|---|
+| SAN logs and support files | `/usr/local/cisco/dcm/fm/logs` |
+| Server logs | `/usr/local/cisco/dcm/wildfly/server/dcnm/logs` |
+
+Start with the time that the problem began, and look for errors that name a switch, a login or the database.
+
+## Check the Switch Itself
+
+If DCNM and a switch disagree, **trust the switch**. Log in to it with SSH:
 
 ```bash
-# Test SSH from DCNM to a managed switch
-ssh -v -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
-  dcnm_mgmt@<switch-ip> 'show version brief' 2>&1
-# Expected: MDS or NX-OS version string; failure = SSH auth or connectivity issue
-
-# Test SNMP v3 GET (confirm DCNM polling credentials work)
-snmpget -v3 -u dcnm_poll -l authPriv \
-  -a SHA -A <auth-pass> -x AES -X <priv-pass> \
-  <switch-ip> sysDescr.0
-# Expected: MDS IOS system description string; Error = SNMP credential mismatch
-
-# Confirm SNMP traps are arriving from switches
-tcpdump -i eth0 -n udp port 162 -c 20
-# Each line = one trap from a switch; no output = switches not sending or firewall blocking
-
-# Capture SNMP trap traffic to file for analysis
-tcpdump -i eth0 -n udp port 162 -c 200 -w /tmp/dcnm-trap-capture.pcap
+show version
+show snmp user
+show logging last 100
 ```
 
----
-
-## Step 5 — Debug discovery and fabric issues
-
-```bash
-# Search discovery log for a specific switch IP
-grep "<switch-ip>" /var/log/dcnm/discovery.log | tail -50
-# Look for: "Discovery failed", "unreachable", "auth failed", "timeout"
-
-# Enable discovery debug for a specific switch
-grep "10.20.1.5" /var/log/dcnm/discovery.log | tail -50
-
-# Check discovery.log for recent errors across all switches
-grep -i "error\|fail\|unreachable" /var/log/dcnm/discovery.log | tail -100
-
-# Check journalctl for DCNM service-level errors
-journalctl -u dcnm -n 200 --no-pager | grep -i "error\|exception\|fail"
-
-# System resource snapshot (for performance baseline)
-echo "=== $(date) ===" >> /tmp/dcnm-perf.txt
-free -h >> /tmp/dcnm-perf.txt
-df -h >> /tmp/dcnm-perf.txt
-uptime >> /tmp/dcnm-perf.txt
-iostat -x 1 3 >> /tmp/dcnm-perf.txt
-ps aux --sort=-%cpu | head -15 >> /tmp/dcnm-perf.txt
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
----
-
-## Step 6 — Check HA replication status
-
-```bash
-# On either DCNM HA node
-/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-status.sh
-# Expected output:
-# Active Node: 10.10.5.10 (THIS NODE)
-# Standby Node: 10.10.5.11 (synchronized)
-# VIP: 10.10.5.15 (active)
-# DB Replication Lag: 0 ms
-
-# Check PostgreSQL replication lag (on standby node)
-psql -U postgres -c "
-SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"
-# Expected: < 1 second; > 1 minute = investigate HA link or replication error
-
-# Check HA log for failover events
-tail -100 /var/log/dcnm/ha.log | grep -i "error\|fail\|disconnect\|failover"
-
-# Check Elasticsearch cluster health (unassigned shards = topology data at risk)
-curl -s "localhost:9200/_cluster/health?pretty"
-# Expected: status=green; yellow=1+ replica unassigned; red=primary shard missing
-```
-
----
-
-## Step 7 — Collect support bundle for Cisco TAC
-
-```bash
-# Generate DCNM support bundle
-/usr/local/cisco/dcm/dcnm/bin/collect-support-bundle.sh \
-  --output /tmp/dcnm-support-$(date +%Y%m%d).tar.gz
-# Includes: all /var/log/dcnm/ logs, DB schema dump, OS state, DCNM config (masked)
-
-# Transfer to workstation
-scp root@dcnm-dc1.corp.example.com:/tmp/dcnm-support-$(date +%Y%m%d).tar.gz ./
-
-# Also collect switch show tech-support for each affected switch
-# SSH to each MDS or NX-OS switch:
-ssh admin@<switch-ip>
-show tech-support > /tmp/show-tech-$(hostname)-$(date +%Y%m%d).txt
-exit
-# Transfer the show tech file: scp admin@<switch-ip>:/tmp/show-tech-*.txt ./
-
-# For the Cisco TAC case, include:
-# - DCNM support bundle .tar.gz
-# - show tech-support from affected switches
-# - Discovery log excerpt (grep for the affected switch IP)
-# - DCNM version: appmgr version or DCNM UI → About
-# - Fabric name and switch serial number / IP
-```
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
-|---|---|---|
-| DCNM application | `journalctl -u dcnm` | Service crash and startup errors |
-| Discovery | `/var/log/dcnm/discovery.log` | Per-switch discovery attempts and failures |
-| HA events | `/var/log/dcnm/ha.log` | Failover events, replication lag |
-| PostgreSQL | `journalctl -u postgresql` | DB start/stop, replication errors |
-| Elasticsearch | `curl localhost:9200/_cluster/health` | Shard health and disk pressure |
-| DCNM general | `/var/log/dcnm/` | Full log directory; multiple components |
-
----
-
-## See also
-
-- [Cisco DCNM — Common Issues](../common-issues/)
-- [Cisco DCNM — Escalation](../escalation/)
 
 ## Verify resolution
 
-- `appmgr status all` shows every service running
-- `grep <switch-ip> /var/log/dcnm/discovery.log | tail -5` shows successful discovery
-- `curl localhost:9200/_cluster/health` returns `"status":"green"` for Elasticsearch
+- Every service is running
+- New data arrives from every switch
+- The disk has free space, and isn't filling up again
+
+## See also
+
+- [Cisco DCNM — Common Issues](common-issues.md)
+- [Cisco DCNM — Escalation](escalation.md)
+- [Cisco MDS — Diagnostics](../../mds/troubleshooting/diagnostics.md)

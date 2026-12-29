@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Cisco SAN troubleshooting pages rewritten
+
+- **DCNM help has ended:** the old pages told you to open a Cisco case for DCNM, but [support ended on April 30, 2026](san/cisco/cisco-dcnm/troubleshooting/escalation.md). The new page says who can still help, and how to keep working without DCNM.
+- **Commands removed:** the old DCNM pages used scripts, log folders and database queries that we couldn't find in Cisco's guides. **Don't use saved copies.**
+- **MDS switches:** the [new pages](san/cisco/mds/troubleshooting/common-issues.md) explain why a port is down or a link is isolated, and warn about zoning steps that can cut off storage.
+- **Nexus Dashboard:** the [new pages](san/cisco/nexus-dashboard/troubleshooting/common-issues.md) cover a failed node, and what never to reset.
+- **New diagrams:** each of the 12 pages has its own.
+- Nothing was run on real Cisco equipment.
+
 ### 2026-12-28 — Brocade security pages rewritten
 
 - **Commands that don't exist removed:** the old pages used `httpcfg` commands to turn off HTTP. In Fabric OS 9.2, the [IP filter](san/brocade/fabric-os/security/access-control.md#ip-filter) blocks HTTP and Telnet. **If you followed the old steps, check that both are really blocked.**

@@ -4,68 +4,75 @@ tags:
   - nexus-dashboard
   - cisco
   - known-issues
-description: "Catalog of known Nexus Dashboard bugs, error codes, and workarounds covering cluster health, service deployment, and upgrade issues."
+description: "Known Nexus Dashboard limits and bugs that can lose data or block an upgrade, and how to find the bugs in your version."
 ---
 # Cisco Nexus Dashboard — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known Nexus Dashboard bugs, error codes, and workarounds covering cluster health, service deployment, and upgrade issues.
+Known Nexus Dashboard limits that can lose data or block an upgrade, and how to find the bugs in your version.
 
-*Applies to: Nexus Dashboard 3.x*
+*Applies to: Cisco Nexus Dashboard 4.x*
 </div>
-![Cisco Nexus Dashboard — Known Issues and Error Codes](../../../../assets/san-cisco-nexus-dashboard-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-cluster_health: "Cluster Health" {shape: rectangle}
-services: "Services" {shape: rectangle}
-upgrade: "Upgrade" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> cluster_health: investigate
-symptom -> services: investigate
-symptom -> upgrade: investigate
-cluster_health -> resolution
-services -> resolution
-upgrade -> resolution
+a: "Note the message and acs version"
+q1: "Is it in the table below?" {shape: diamond}
+fix: "Follow the advice"
+q2: "Is it in the release notes?" {shape: diamond}
+up: "Plan the workaround or upgrade"
+tac: "Collect tech support, open a case"
+a -> q1
+q1 -> fix: "Yes"
+q1 -> q2: "No"
+q2 -> up: "Yes"
+q2 -> tac: "No"
 ```
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's Nexus Dashboard 4.x guides. Nothing here was run on a real cluster. Version 3.x has different menus.
 
 ## Before you begin
 
-- Nexus Dashboard cluster health: ND UI → Infrastructure → Cluster Configuration → Health.
-- ND runs Kubernetes-based services; pod health: `acs health` from ND admin SSH.
-- etcd quorum is critical — never lose more than 1 of 3 ND cluster nodes simultaneously.
+Log in to a node as `rescue-user`:
 
-## Cluster Health
+```bash
+acs version
+acs health
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Node `Unavailable` in ND cluster | ND 3.x | Node OOM, disk full, or network partition | Check node: `acs health` and `kubectl get pods -A` | N/A |
-| etcd cluster `Degraded` with one node down | ND 3.x | etcd quorum requires 2/3 nodes | Restore failed node; do not shut down another node with etcd degraded | N/A |
-| `Clock skew` alarm on ND node | ND 3.x | NTP offset between ND nodes | Sync all nodes to same NTP source; verify: `chronyc tracking` | N/A |
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## Services
+## Known Limits
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| NDFC (Nexus Dashboard Fabric Controller) service `Degraded` | ND 3.x | Insufficient memory for NDFC pod | Verify ND node memory meets minimum for NDFC; scale node count | N/A |
-| ND Insights service not collecting fabric data | ND 3.x | APIC or switch credentials incorrect in site configuration | Update site credentials in ND → Sites → Edit | N/A |
+| Issue | What it means for you |
+|---|---|
+| `acs reboot clean` on a cluster with one node (CSCwt42224) | It can break the cluster. Contact Cisco first |
+| Nodes 1 second or more apart | The cluster becomes unreliable. Fix the time servers |
+| No downgrades | You can't go back after an upgrade. Test your backup first |
+| Virtual nodes on remote storage | Cisco doesn't support it in 4.3 |
+| Standby nodes | They need a cluster of three or more. They only replace **primary** nodes |
+| Changes during an upgrade | Don't add or change nodes until it's finished |
 
-## Upgrade
+## Before an Upgrade
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| ND upgrade stuck at `Upgrading node 2 of 3` | ND 3.x | Node not rebooting cleanly during rolling upgrade | SSH to stuck node; check `journalctl -b` for boot errors; manually reboot | N/A |
-| Post-upgrade service pods in `CrashLoopBackOff` | ND 3.x | Service requires manual migration step post-upgrade | Check ND upgrade guide for post-upgrade service migration steps | N/A |
+1. `acs health` must say `All components are healthy`
+2. Make a backup, copy it off the cluster, and check that you have its encryption key
+3. Check that your exact version can go straight to the new one
+4. Read the release notes for **both** versions
+
+See [Install and Upgrade](../operations/install-upgrade.md).
+
+## Find Known Bugs
+
+- Read the **release notes** on [Cisco's Nexus Dashboard page](https://www.cisco.com/c/en/us/support/data-center-analytics/nexus-dashboard/series.html)
+- Search the exact message in the [Bug Search Tool](https://bst.cloudapps.cisco.com/bugsearch). You need a Cisco login
+- Check [Cisco's security advisories](https://sec.cloudapps.cisco.com/security/center/publicationListing.x)
 
 ## See also
 
-- [Cisco Nexus Dashboard — Common Issues](../common-issues/)
-- [Cisco DCNM — Known Issues](../../cisco-dcnm/troubleshooting/known-issues.md)
+- [Nexus Dashboard — Common Issues](common-issues.md)
+- [Nexus Dashboard — Escalation](escalation.md)
 - [Cisco MDS — Known Issues](../../mds/troubleshooting/known-issues.md)
