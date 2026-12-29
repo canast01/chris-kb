@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror...">
+        <meta name="description" content="What to do first when storage replication stops or falls behind: protect both copies, find the cause, then use the right product page.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Replication Failures Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/replication-failures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror...", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Replication Failures Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/replication-failures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to do first when storage replication stops or falls behind: protect both copies, find the cause, then use the right product page.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Replication Failures Troubleshooting - Chris KB" />
-<meta property="og:description" content="Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror..." />
+<meta property="og:description" content="What to do first when storage replication stops or falls behind: protect both copies, find the cause, then use the right product page." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/troubleshooting/replication-failures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/troubleshooting/replication-failures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Replication Failures Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror..." />
+<meta property="twitter:description" content="What to do first when storage replication stops or falls behind: protect both copies, find the cause, then use the right product page." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/troubleshooting/replication-failures/index.png" />
 </head>
   
@@ -6834,361 +6834,167 @@
 
 <h1 id="replication-failures-troubleshooting">Replication Failures Troubleshooting<a class="headerlink" href="#replication-failures-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Replication Failures Troubleshooting reference covering Overview, Replication Technology Classification, Diagnostic Flowchart, ONTAP SnapMirror Troubleshooting, RecoverPoint Troubleshooting and 5 more sections.</p>
+<p>What to do first when replication stops or falls behind: protect both copies, find the cause, then use the page for your product.</p>
+<p><em>Applies to: SRDF, SnapMirror, RecoverPoint, vSphere Replication, Veeam</em></p>
 </div>
 <div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../products/dell/srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
+<p class="admonition-title">The wrong action can overwrite your newest data</p>
+<p><strong>Don't resume, resync, restore, reverse, fail over or delete anything just to clear an error.</strong> First find out which copy has the right data. This page has no commands that change replication.</p>
 </div>
+<p><img alt="Replication Failures Troubleshooting diagram: Do you know which copy is right?, STOP. Protect every copy, Call the vendor, Is it stopped, or just behind?" src="kroki-generated-6b20e903-322a-31c0-83b1-acc3fc05835f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> use an account that can only read, if you can</li>
+<li><strong>Gather first:</strong> when it started, which systems are affected, and what changed just before</li>
+<li>
+<p><strong>Changes:</strong> get approval before you change anything</p>
+</li>
+<li>
+<p><strong>People:</strong> know who owns the data, and who can decide to switch sites</p>
+</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Replication failures degrade DR readiness and can result in RPO breaches. Each replication technology has distinct failure modes and tooling. This guide covers SRDF (Dell EMC PowerMax/VMAX), ONTAP SnapMirror, EMC RecoverPoint, vSphere Replication, and Veeam replication jobs. RPO breach assessment must happen immediately — sustained lag may trigger DR invocation.</p>
-<hr />
-<h2 id="replication-technology-classification">Replication Technology Classification<a class="headerlink" href="#replication-technology-classification" title="Permanent link">&para;</a></h2>
+<h2 id="first-steps">First Steps<a class="headerlink" href="#first-steps" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Write down the time, the exact message and the state <strong>at both sites</strong></li>
+<li>Work out how old the second copy is. That's how much you'd lose if the main site failed <strong>now</strong></li>
+<li>Tell the data owner if it's older than you agreed (the RPO)</li>
+<li>Check that <strong>only one side</strong> can be written to</li>
+<li>Keep the snapshots and logs at both sites. Don't clean up yet</li>
+<li>Find out what changed: network, firewall, password, certificate, space or an update</li>
+</ol>
+<p>A check that fails, or shows nothing, means <strong>you don't know</strong>. It doesn't mean it's healthy.</p>
+<h2 id="use-the-page-for-your-product">Use the Page for Your Product<a class="headerlink" href="#use-the-page-for-your-product" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Technology</th>
-<th>Vendor</th>
-<th>Replication Type</th>
-<th>First-check Command</th>
-<th>Typical RPO</th>
+<th>Product</th>
+<th>Check that only reads</th>
+<th>Then go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SRDF/S</td>
-<td>Dell EMC PowerMax/VMAX</td>
-<td>Synchronous block</td>
-<td><code>symrdf -g &lt;RDF_group&gt; query</code></td>
-<td>0 (synchronous)</td>
+<td><strong>SRDF/S</strong></td>
+<td><code>symrdf -g &lt;DgName&gt; query</code></td>
+<td><a href="../../products/dell/srdf-s/troubleshooting/common-issues/">SRDF/S — Common Issues</a></td>
 </tr>
 <tr>
-<td>SRDF/A</td>
-<td>Dell EMC PowerMax/VMAX</td>
-<td>Asynchronous block</td>
-<td><code>symrdf -g &lt;RDF_group&gt; query</code></td>
-<td>Seconds to minutes</td>
+<td><strong>SRDF/A</strong></td>
+<td><code>symrdf -g &lt;DgName&gt; query</code></td>
+<td><a href="../../products/dell/srdf-a/troubleshooting/common-issues/">SRDF/A — Common Issues</a></td>
 </tr>
 <tr>
-<td>SnapMirror</td>
-<td>NetApp ONTAP</td>
-<td>Async volume/SVM</td>
-<td><code>snapmirror show</code></td>
-<td>Minutes to hours</td>
+<td><strong>SnapMirror</strong></td>
+<td><code>snapmirror show -fields state,status,healthy,unhealthy-reason,lag-time,last-transfer-error</code></td>
+<td><a href="../../products/netapp/snapmirror/troubleshooting/common-issues/">SnapMirror — Common Issues</a></td>
 </tr>
 <tr>
-<td>RecoverPoint</td>
-<td>Dell EMC</td>
-<td>Journal-based block</td>
-<td><code>get_group_status</code> / Web UI</td>
-<td>Seconds (bookmark-based)</td>
+<td><strong>RecoverPoint</strong></td>
+<td><code>get_system_status</code></td>
+<td><a href="../../products/dell/recoverpoint/troubleshooting/common-issues/">RecoverPoint — Common Issues</a></td>
 </tr>
 <tr>
-<td>vSphere Replication</td>
-<td>VMware</td>
-<td>VM-level async</td>
-<td>vCenter / VRMS UI; <code>Get-VM</code></td>
-<td>Minutes to hours</td>
+<td><strong>vSphere Replication</strong></td>
+<td>The replication status in the vSphere Client</td>
+<td><a href="../../../virtualization/vmware/products/vsphere-replication/troubleshooting/common-issues/">vSphere Replication — Common Issues</a></td>
 </tr>
 <tr>
-<td>Veeam Replication</td>
-<td>Veeam B&amp;R</td>
-<td>VM image-level</td>
-<td><code>Get-VBRJob</code>; Veeam console</td>
-<td>Minutes to hours</td>
+<td><strong>Veeam</strong></td>
+<td>The replication job's last session in the console</td>
+<td><a href="../../../backup/products/veeam/troubleshooting/known-issues/">Veeam — Known Issues</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="diagnostic-flowchart">Diagnostic Flowchart<a class="headerlink" href="#diagnostic-flowchart" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flowchart diagram: Which copy has the right data?, Don&#x27;t know: STOP. Protect every copy, Know it, and the owner agrees" src="kroki-generated-df75bc45-810e-3eba-b318-f94896309e66.svg" /></p>
-<h3 id="srdf-error-codes">SRDF Error Codes<a class="headerlink" href="#srdf-error-codes" title="Permanent link">&para;</a></h3>
+<p>Before any SRDF change, follow the <a href="../../products/dell/srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
+<h2 id="its-running-but-falling-behind">It's Running, but Falling Behind<a class="headerlink" href="#its-running-but-falling-behind" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>State</th>
-<th>Meaning</th>
-<th>Action</th>
+<th>Likely cause</th>
+<th>How to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Suspended</td>
-<td>Link deliberately or automatically suspended</td>
-<td>Investigate cause; resume after fix</td>
+<td>More changes than usual</td>
+<td>Compare the write rate with last week. Look for a batch job, a restore or a data load</td>
 </tr>
 <tr>
-<td>Partitioned</td>
-<td>Network path between arrays lost</td>
-<td>Restore connectivity; verify port status</td>
+<td>The link is too slow or shared</td>
+<td>Compare its traffic with its limit, at the busiest time</td>
 </tr>
 <tr>
-<td>Split</td>
-<td>Volumes deliberately split (DR/test)</td>
-<td>Do not resume without change control</td>
+<td>Packets are being lost</td>
+<td>Ask the network team for error counters</td>
 </tr>
 <tr>
-<td>SyncInProg</td>
-<td>Synchronising after resume/establish</td>
-<td>Wait; monitor cycle progress</td>
+<td>Someone set a speed limit</td>
+<td>Check the throttle on the replication</td>
 </tr>
 <tr>
-<td>Mixed</td>
-<td>Some devices in group out of sync</td>
-<td>Identify device; check device-level state</td>
-</tr>
-<tr>
-<td>Failed Over</td>
-<td>R2 has become primary (DR invoked)</td>
-<td>Full DR procedure; do not reverse without planning</td>
+<td>The second site is slow or full</td>
+<td>Check its alerts and free space</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="ontap-snapmirror-troubleshooting">ONTAP SnapMirror Troubleshooting<a class="headerlink" href="#ontap-snapmirror-troubleshooting" title="Permanent link">&para;</a></h2>
-<h3 id="check-relationship-status">Check Relationship Status<a class="headerlink" href="#check-relationship-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Summary view of all SnapMirror relationships</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Example output:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Source Path    Dest Path           MirrorState   LagTime   Healthy</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># ------------   --------            -----------   -------   -------</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># svm1:vol_db    svm2:vol_db_dp      Snapmirrored  0:05:32   true</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># svm1:vol_app   svm2:vol_app_dp     Snapmirrored  2:34:11   false  ← problem</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Detailed view of a specific relationship</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-source-path<span class="w"> </span>svm1:vol_app<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol_app_dp<span class="w"> </span>-instance
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Key fields to check:</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Last Transfer Type: scheduled (good) or update (manual resync triggered)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Last Transfer Error: reason for last failure</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Transfer Snapshot:  name of snapshot being transferred (progress indicator)</span>
-</code></pre></div>
-<h3 id="diagnose-and-resync">Diagnose and Resync<a class="headerlink" href="#diagnose-and-resync" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Abort and resync commands removed: find the cause first</p>
-<p>Find the cause first. Don't run <code>break</code>, <code>resync</code>, <code>initialize</code>, <code>delete</code>, <code>release</code> or <code>abort</code> just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at <strong>both</strong> sites. Work out which copy is correct, then contact the storage team and NetApp support. Use <a href="../../products/netapp/snapmirror/operations/procedures/#resync-procedure">the SnapMirror steps</a> for your exact situation. This is a general safety rule, not a vendor procedure.</p>
+<p><strong>Is it catching up?</strong> Check twice, 15 minutes apart. If the gap grows, it won't fix itself.</p>
+<div class="admonition warning">
+<p class="admonition-title">A speed test uses the same link</p>
+<p>Running <code>iperf3</code> between sites can slow replication down even more. Agree a time with the network team first.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check what error caused failure</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>last-transfer-error
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Typical errors:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># "Transfer aborted: failed to get snapshot lock" → snapshot conflict</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># "Destination volume is full"                    → space issue on destination</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># "Connection refused"                            → network/intercluster LIF issue</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Monitor transfer progress</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>transfer-progress,<span class="w"> </span>lag-time
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Check intercluster LIF connectivity</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-service-policy<span class="w"> </span>default-intercluster
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>ping<span class="w"> </span>-lif<span class="w"> </span>intercluster_lif_svm1<span class="w"> </span>-destination<span class="w"> </span><span class="m">192</span>.168.10.20
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Check intercluster route</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>network<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
-</code></pre></div>
-<h3 id="snapmirror-lag-threshold-table">SnapMirror Lag Threshold Table<a class="headerlink" href="#snapmirror-lag-threshold-table" title="Permanent link">&para;</a></h3>
+<h2 id="it-has-stopped">It Has Stopped<a class="headerlink" href="#it-has-stopped" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Volume Tier</th>
-<th>Schedule</th>
-<th>Warning Lag</th>
-<th>Critical (RPO Breach)</th>
+<th>Likely cause</th>
+<th>How to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tier 1 — Critical DB</td>
-<td>Every 1 hour</td>
-<td>&gt;2 hours</td>
-<td>&gt;4 hours</td>
+<td>The link failed</td>
+<td>Test the replication ports between both sites</td>
 </tr>
 <tr>
-<td>Tier 2 — App volumes</td>
-<td>Every 4 hours</td>
-<td>&gt;6 hours</td>
-<td>&gt;8 hours</td>
+<td>A password or certificate ended</td>
+<td>Read the exact error</td>
 </tr>
 <tr>
-<td>Tier 3 — File shares</td>
-<td>Every 24 hours</td>
-<td>&gt;36 hours</td>
-<td>&gt;48 hours</td>
+<td>No space at the second site</td>
+<td>Check the pool, volume or journal</td>
 </tr>
 <tr>
-<td>Vault (compliance)</td>
-<td>Weekly</td>
-<td>&gt;10 days</td>
-<td>&gt;14 days</td>
+<td>Someone paused it for work</td>
+<td>Check the change records</td>
+</tr>
+<tr>
+<td>The two sides no longer share a starting point</td>
+<td>Read the exact error, then <strong>call the vendor</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="recoverpoint-troubleshooting">RecoverPoint Troubleshooting<a class="headerlink" href="#recoverpoint-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Connect to RecoverPoint Management CLI (via SSH to RPA)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ssh<span class="w"> </span>admin@rpa01.corp.example.com
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check consistency group status</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>get_group_status
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Example output:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Group Name       State          Link Status    Journal    Lag</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># PROD-CG-01      Active         Active         12% Full   2s</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># PROD-CG-02      Paused         Active         87% Full   N/A   ← journal full</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># PROD-CG-03      Active         Disconnected   45% Full   N/A   ← link issue</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Check RPA system status</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>get_system_status
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Check journal volume fullness (journal full = replication pauses)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>get_group_statistics<span class="w"> </span>-g<span class="w"> </span>PROD-CG-02
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># To address journal full:</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># 1. Check for access policy blocking journal recycling</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># 2. Check if journal volume expansion is possible</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># 3. Don't shorten retention to free space: it could remove recovery points. Contact Dell support</span>
-</code></pre></div>
-<hr />
-<h2 id="replication-lag-threshold-and-rpo-breach-criteria">Replication Lag Threshold and RPO Breach Criteria<a class="headerlink" href="#replication-lag-threshold-and-rpo-breach-criteria" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Protection Tier</th>
-<th>RPO Objective</th>
-<th>Replication Type</th>
-<th>Lag Threshold = Breach</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Gold (Tier 1)</td>
-<td>15 minutes</td>
-<td>Synchronous / SRDF/A</td>
-<td>Any lag &gt;15 min</td>
-<td>Immediate escalation; DR readiness assessment</td>
-</tr>
-<tr>
-<td>Silver (Tier 2)</td>
-<td>4 hours</td>
-<td>SnapMirror / SRDF/A</td>
-<td>Lag &gt;4 hours</td>
-<td>Alert application owner; escalate to storage team</td>
-</tr>
-<tr>
-<td>Bronze (Tier 3)</td>
-<td>24 hours</td>
-<td>SnapMirror async</td>
-<td>Lag &gt;24 hours</td>
-<td>Storage team investigation; no immediate DR trigger</td>
-</tr>
-<tr>
-<td>Test/Dev</td>
-<td>Best effort</td>
-<td>Veeam replication</td>
-<td>&gt;48 hours</td>
-<td>Informational only</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="network-bandwidth-and-latency-impact">Network Bandwidth and Latency Impact<a class="headerlink" href="#network-bandwidth-and-latency-impact" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Measure available bandwidth between sites (install iperf3 on both sides)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># On destination site server:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>iperf3<span class="w"> </span>-s
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># On source site:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>iperf3<span class="w"> </span>-c<span class="w"> </span>replication-dst-site-ip<span class="w"> </span>-t<span class="w"> </span><span class="m">60</span><span class="w"> </span>-P<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># SRDF/S (synchronous) latency budget:</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Round-trip latency between arrays should be &lt;2ms for SRDF/S</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># &gt;2ms RTT → consider switching to SRDF/A</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Check current WAN utilisation (Cisco)</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># show interface serial0/0 | include rate</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1">#   5 minute input rate 850000000 bits/sec  ← close to 1Gbps link capacity</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Check if SRDF/A is throttling due to bandwidth</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>RDF_GRP_01<span class="w"> </span>-type<span class="w"> </span>rdfa<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"transmit\|delay\|bandwidth"</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1"># SnapMirror bandwidth throttling</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>throttle
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="c1"># Set a throttle (KB/s) to protect production workload</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>snapmirror<span class="w"> </span>modify<span class="w"> </span>-source-path<span class="w"> </span>svm1:vol_app<span class="w"> </span>-destination-path<span class="w"> </span>svm2:vol_app_dp<span class="w"> </span>-throttle<span class="w"> </span><span class="m">51200</span>
-</code></pre></div>
-<hr />
-<h2 id="vsphere-replication-troubleshooting">vSphere Replication Troubleshooting<a class="headerlink" href="#vsphere-replication-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># PowerCLI: check replication state for all VMs</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-VIObjectByVIView</span> <span class="n">-MORef</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Datastore</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Get-HciReplicationState</span>  <span class="c"># requires Site Recovery Manager PowerCLI module</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Alternative: check via vCenter Web UI</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c"># Monitor → Site Recovery → vSphere Replication → Virtual Machines</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Reconfigure replication if VR appliance loses connection</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c"># vCenter → Host and Clusters → VR Appliance → Manage → VR Configuration</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c"># Check VR appliance health via SSH</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">ssh</span> <span class="n">admin</span><span class="nv">@vr</span><span class="n">-appliance</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">hbr-cfg</span> <span class="n">status</span>
-</code></pre></div>
-<hr />
-<h2 id="veeam-replication-job-troubleshooting">Veeam Replication Job Troubleshooting<a class="headerlink" href="#veeam-replication-job-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Add-PSSnapin</span> <span class="n">VeeamPSSnapIn</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c"># List replication jobs and last status</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">Get-VBRJob</span> <span class="n">-Type</span> <span class="n">Replica</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'LastResult'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">GetLastResult</span><span class="p">()}},</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'LastRun'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ScheduleOptions</span><span class="p">.</span><span class="n">LatestRunLocal</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c"># Get failed session details</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nv">$job</span> <span class="p">=</span> <span class="nb">Get-VBRJob</span> <span class="n">-Name</span> <span class="s2">"Replica-PROD-SQL"</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nb">Get-VBRReplicaSession</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">JobName</span> <span class="o">-eq</span> <span class="nv">$job</span><span class="p">.</span><span class="n">Name</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="nb">Sort-Object</span> <span class="n">EndTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="nv">$session</span><span class="p">.</span><span class="n">GetTaskSessions</span><span class="p">()</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">Info</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c"># Check replica VM state at target site</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="nb">Get-VBRRestorePoint</span> <span class="n">-Name</span> <span class="s2">"vm-prod-sql01-replica"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">CreationTime</span><span class="p">,</span> <span class="n">IsConsistent</span>
-</code></pre></div>
-<hr />
-<h2 id="escalation-criteria-when-to-invoke-dr">Escalation Criteria — When to Invoke DR<a class="headerlink" href="#escalation-criteria-when-to-invoke-dr" title="Permanent link">&para;</a></h2>
-<p>Escalate immediately to DR coordinator / management when:</p>
+<p><strong>When the link comes back, don't resume straight away.</strong> The second copy may be old but complete. A restart that fails halfway could leave you with <strong>no usable copy</strong>.</p>
+<h2 id="when-to-tell-the-incident-lead">When to Tell the Incident Lead<a class="headerlink" href="#when-to-tell-the-incident-lead" title="Permanent link">&para;</a></h2>
 <ul>
-<li>SRDF group enters <strong>Split</strong> or <strong>Failed Over</strong> state unexpectedly (not during a planned DR test)</li>
-<li>RPO breach confirmed for any <strong>Gold/Tier-1</strong> system exceeding 30 minutes</li>
-<li>Replication link is down and cannot be restored within the RPO window</li>
-<li>RecoverPoint journal is &gt;90% full and cannot be extended — replication will pause</li>
-<li>SnapMirror transfers keep failing on a critical volume. <strong>Don't keep trying a resync</strong></li>
-<li>Both primary site and DR replication paths are simultaneously degraded (dual failure)</li>
-<li>Disaster scenario confirmed at primary site — initiate DR runbook immediately</li>
-<li>Any situation where last known good replication point is older than the RPO objective</li>
+<li>The copy is older than the business agreed</li>
+<li>Both sites have a problem at the same time</li>
+<li>Both sides may have been written to</li>
+<li>Nobody is sure which copy is right</li>
 </ul>
-<hr />
+<p>Switching to the second site is a <strong>business decision</strong>. Don't do it only to fix replication.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Replication is healthy, <strong>and the gap has closed</strong></li>
+<li>It stayed that way through the busiest time of day</li>
+<li>Only the right side can be written to</li>
+<li>A test recovery works. A healthy status alone doesn't prove it</li>
+<li>The cause is written down</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../storage-latency/">Storage — Storage Latency Troubleshooting</a></li>
-<li><a href="../known-issues/">Storage — Known Issues</a></li>
 <li><a href="../">Storage — Troubleshooting Overview</a></li>
+<li><a href="../storage-latency/">Storage Latency</a></li>
+<li><a href="../known-issues/">Storage — Known Issues</a></li>
 </ul>
 
 
@@ -7212,7 +7018,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:00:03 UTC"><span class="timeago" datetime="2026-12-29T02:00:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:00:03 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:42:16 UTC"><span class="timeago" datetime="2026-12-29T03:42:16+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:42:16 UTC">2026-12-29</span>
   </span>
 
     

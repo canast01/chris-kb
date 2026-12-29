@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Storage Latency Troubleshooting reference covering Overview, Latency Threshold Reference, Diagnostic Flowchart, VMware ESXi esxtop Storage Analysis...">
+        <meta name="description" content="Find where storage delay comes from: the app, the Linux or VMware host, the network or the array, using checks that only read.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Latency Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/storage-latency/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Storage Latency Troubleshooting reference covering Overview, Latency Threshold Reference, Diagnostic Flowchart, VMware ESXi esxtop Storage Analysis...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Latency Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/storage-latency/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find where storage delay comes from: the app, the Linux or VMware host, the network or the array, using checks that only read.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Storage Latency Troubleshooting - Chris KB" />
-<meta property="og:description" content="Storage Latency Troubleshooting reference covering Overview, Latency Threshold Reference, Diagnostic Flowchart, VMware ESXi esxtop Storage Analysis..." />
+<meta property="og:description" content="Find where storage delay comes from: the app, the Linux or VMware host, the network or the array, using checks that only read." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/troubleshooting/storage-latency/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/troubleshooting/storage-latency/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Storage Latency Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Storage Latency Troubleshooting reference covering Overview, Latency Threshold Reference, Diagnostic Flowchart, VMware ESXi esxtop Storage Analysis..." />
+<meta property="twitter:description" content="Find where storage delay comes from: the app, the Linux or VMware host, the network or the array, using checks that only read." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/troubleshooting/storage-latency/index.png" />
 </head>
   
@@ -6834,390 +6834,227 @@
 
 <h1 id="storage-latency-troubleshooting">Storage Latency Troubleshooting<a class="headerlink" href="#storage-latency-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Storage Latency Troubleshooting reference covering Overview, Latency Threshold Reference, Diagnostic Flowchart, VMware ESXi esxtop Storage Analysis, PowerMax / VMAX Performance Analysis and 6 more sections.</p>
+<p>Find out where a storage delay comes from: the application, the host, the network or the array.</p>
+<p><em>Applies to: Linux, VMware ESXi, NetApp ONTAP, Dell PowerMax, Pure</em></p>
+</div>
+<p><img alt="Storage Latency Troubleshooting diagram: Slow for one host or many?, Does the host see slow storage?, Look at the app, CPU and memory, Are all paths working?" src="kroki-generated-b082ffb1-85cf-39f0-86f9-3a99b3e76977.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The VMware, Linux and NetApp facts come from Broadcom's and NetApp's documents and the Linux manual. The order of steps is general advice. Nothing here was run on a real array.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> use an account that can only read, if you can</li>
+<li><strong>Gather first:</strong> when it started, which systems are affected, and what changed just before</li>
+<li><strong>Changes:</strong> get approval before you change anything</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Storage latency is a primary cause of application performance degradation, database timeouts, and VM instability. Diagnosis requires correlating host-side metrics (iostat, esxtop) with array-side metrics (Unisphere, symstat) and multipath health. This guide covers NVMe, SSD, HDD, NFS, and iSCSI environments including PowerMax/VMAX and VMware ESXi.</p>
-<hr />
-<h2 id="latency-threshold-reference">Latency Threshold Reference<a class="headerlink" href="#latency-threshold-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Storage Type</th>
-<th>Protocol</th>
-<th>Normal (ms)</th>
-<th>Warning (ms)</th>
-<th>Critical (ms)</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NVMe SSD (local)</td>
-<td>NVMe</td>
-<td>&lt;0.1</td>
-<td>0.5</td>
-<td>&gt;1.0</td>
-<td>Latency &gt;1ms = hardware fault</td>
-</tr>
-<tr>
-<td>All-Flash Array</td>
-<td>FC/iSCSI</td>
-<td>&lt;1</td>
-<td>2–5</td>
-<td>&gt;5</td>
-<td>DAVG &gt;5ms on AFA = investigate</td>
-</tr>
-<tr>
-<td>Hybrid Array (SSD tier)</td>
-<td>FC/iSCSI</td>
-<td>&lt;2</td>
-<td>5</td>
-<td>&gt;10</td>
-<td>Tiering may not be working</td>
-</tr>
-<tr>
-<td>HDD Array</td>
-<td>FC/iSCSI</td>
-<td>&lt;10</td>
-<td>20</td>
-<td>&gt;30</td>
-<td>Queue depth and RAID overhead</td>
-</tr>
-<tr>
-<td>NFS (LAN)</td>
-<td>NFS</td>
-<td>&lt;1</td>
-<td>3</td>
-<td>&gt;5</td>
-<td>Check NFS server CPU and cache</td>
-</tr>
-<tr>
-<td>iSCSI (10GbE LAN)</td>
-<td>iSCSI</td>
-<td>&lt;2</td>
-<td>5</td>
-<td>&gt;10</td>
-<td>MTU (jumbo frames) critical</td>
-</tr>
-<tr>
-<td>VMware DAVG</td>
-<td>FC/iSCSI</td>
-<td>&lt;10</td>
-<td>20</td>
-<td>&gt;30</td>
-<td>esxtop threshold; DAVG &gt;20 = concern</td>
-</tr>
-<tr>
-<td>VMware GAVG</td>
-<td>FC/iSCSI</td>
-<td>&lt;10</td>
-<td>25</td>
-<td>&gt;50</td>
-<td>Includes DAVG + KAVG + QAVG</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="diagnostic-flowchart">Diagnostic Flowchart<a class="headerlink" href="#diagnostic-flowchart" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flowchart diagram: Array-side latency Check PowerMax / Unisphere, Check multipath: dead paths? multipathd show paths, Storage Latency Alert" src="kroki-generated-2bd55c2c-6af5-369d-ba27-5605130858a0.svg" /></p>
-<h3 id="esxtop-storage-threshold-summary">esxtop Storage Threshold Summary<a class="headerlink" href="#esxtop-storage-threshold-summary" title="Permanent link">&para;</a></h3>
+<h2 id="what-counts-as-slow">What Counts as Slow?<a class="headerlink" href="#what-counts-as-slow" title="Permanent link">&para;</a></h2>
+<p><strong>Compare with what's normal for that system at that time of day.</strong> There isn't one number that suits everything: large requests take longer than small ones, and an all-flash array should be much faster than one with disks.</p>
+<p>If you have no normal figures, Broadcom gives these starting points for VMware:</p>
 <table>
 <thead>
 <tr>
 <th>Counter</th>
-<th>Green</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Action</th>
+<th>Look into it when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DAVG (ms)</td>
-<td>&lt;10</td>
-<td>10–20</td>
-<td>&gt;20</td>
-<td>Array investigation</td>
+<td><strong>DAVG</strong> (storage and network)</td>
+<td>It stays above 10 ms, or reaches 25 ms. Broadcom's articles give both</td>
 </tr>
 <tr>
-<td>KAVG (ms)</td>
-<td>&lt;2</td>
-<td>2–5</td>
-<td>&gt;5</td>
-<td>ESXi / HBA driver issue</td>
+<td><strong>KAVG</strong> (inside ESXi)</td>
+<td>It's 3 ms or more. It should be close to 0</td>
 </tr>
 <tr>
-<td>GAVG (ms)</td>
-<td>&lt;15</td>
-<td>15–30</td>
-<td>&gt;30</td>
-<td>Correlate DAVG+KAVG</td>
-</tr>
-<tr>
-<td>QAVG (ms)</td>
-<td>0</td>
-<td>&gt;0</td>
-<td>&gt;5</td>
-<td>Reduce queue depth or I/O load</td>
-</tr>
-<tr>
-<td>ABRTS/s</td>
-<td>0</td>
-<td>&gt;0</td>
-<td>&gt;5</td>
-<td>Path or timeout issue; urgent</td>
-</tr>
-<tr>
-<td>RESETS/s</td>
-<td>0</td>
-<td>&gt;0</td>
-<td>&gt;1</td>
-<td>HBA or storage controller fault</td>
+<td><strong>ABRTS/s and RESETS/s</strong></td>
+<td>They're 1 or more</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="powermax-vmax-performance-analysis">PowerMax / VMAX Performance Analysis<a class="headerlink" href="#powermax-vmax-performance-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Run symstat for array performance (requires SYMCLI)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>symstat<span class="w"> </span>-sid<span class="w"> </span><span class="m">000123</span><span class="w"> </span>-type<span class="w"> </span>lun<span class="w"> </span>-interval<span class="w"> </span><span class="m">10</span><span class="w"> </span>-count<span class="w"> </span><span class="m">6</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Example LUN-level output:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Device   Reads/s  Writes/s  Read MB/s  Write MB/s  Read MS  Write MS  %Busy</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 00A0     1250.0    800.0      40.0       25.0        1.2      2.1     45.0</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 00A1     2100.0    100.0      65.0        3.0       18.5      5.0     88.0  ← high</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 00A2      450.0    900.0      14.0       28.0        0.8      1.5     32.0</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check SRDF impact on performance (SRDF/S adds write latency)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>symdev<span class="w"> </span>-sid<span class="w"> </span><span class="m">000123</span><span class="w"> </span>show<span class="w"> </span>00A1<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"rdf\|srdf"</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check director (FA port) performance</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>symstat<span class="w"> </span>-sid<span class="w"> </span><span class="m">000123</span><span class="w"> </span>-type<span class="w"> </span>director<span class="w"> </span>-interval<span class="w"> </span><span class="m">10</span><span class="w"> </span>-count<span class="w"> </span><span class="m">6</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Check frontend director (FA) port utilisation</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span><span class="m">000123</span><span class="w"> </span>list<span class="w"> </span>-fa<span class="w"> </span>all<span class="w"> </span>-port<span class="w"> </span>all
+<h2 id="1-check-a-linux-host">1. Check a Linux Host<a class="headerlink" href="#1-check-a-linux-host" title="Permanent link">&para;</a></h2>
+<p>These only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"i/o error|failed path|reset|timeout"</span>
 </code></pre></div>
-<h3 id="unisphere-for-powermax-key-performance-views">Unisphere for PowerMax — Key Performance Views<a class="headerlink" href="#unisphere-for-powermax-key-performance-views" title="Permanent link">&para;</a></h3>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>View</th>
-<th>Location in Unisphere</th>
-<th>What to Check</th>
+<th><code>iostat</code> column</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Array-level latency</td>
-<td>Performance → Dashboard → Latency</td>
-<td>Overall read/write ms; trend over 24h</td>
+<td><code>r_await</code>, <code>w_await</code></td>
+<td>Average time for a read or a write, in ms. <strong>It includes waiting in the queue</strong></td>
 </tr>
 <tr>
-<td>Director utilisation</td>
-<td>Performance → Directors</td>
-<td>FA/RA director CPU; &gt;70% = near saturation</td>
+<td><code>aqu-sz</code></td>
+<td>How many requests are waiting or being worked on</td>
 </tr>
 <tr>
-<td>Cache hit rate</td>
-<td>Performance → Cache</td>
-<td>Read hit rate; &lt;90% = working set too large</td>
-</tr>
-<tr>
-<td>SRP capacity</td>
-<td>Storage → SRP</td>
-<td>Used capacity; &gt;80% = tiering pressure</td>
-</tr>
-<tr>
-<td>Volume performance</td>
-<td>Storage → Volumes → select volume</td>
-<td>Per-volume read/write latency</td>
+<td><code>%util</code></td>
+<td>How much of the time the disk had work. <strong>On arrays and SSDs, 100% doesn't mean it's full</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="multipath-issues">Multipath Issues<a class="headerlink" href="#multipath-issues" title="Permanent link">&para;</a></h2>
-<p>Dead or degraded paths cause I/O to be rerouted through remaining paths, increasing load and latency.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Linux device mapper multipath — show all paths</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>multipathd<span class="w"> </span>show<span class="w"> </span>paths
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Example output:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># name      sysfs  dm-st  dev    dev_t   pri  dm-st   chk_st  next_check</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># 3600507680282874fc400000000000002</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">#   |- sdb  running  active  ready   1  active  ready  up</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">#   |- sdc  running  active  ready   1  active  ready  up</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">#   |- sdd  running  failed  faulty  0  faulty  undef  up   ← dead path</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1">#   |- sde  running  active  ready   1  active  ready  up</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Check multipath topology (which paths are active)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Check path failures and reinstate a path (after fixing SAN issue)</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>multipathd<span class="w"> </span>reinstate<span class="w"> </span>path<span class="w"> </span>sdd
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Show device usage to identify which LUN is affected</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>multipathd<span class="w"> </span>show<span class="w"> </span>maps
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c1"># Verify HBA port status (Linux)</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>systool<span class="w"> </span>-c<span class="w"> </span>fc_host<span class="w"> </span>-v<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"port_state|port_id|symbolic_name"</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c1"># Check SAN fabric login (Brocade / Cisco FC switch)</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="c1"># Brocade:</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>nsshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;wwpn&gt;
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="c1"># Cisco MDS:</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="c1"># show flogi database | include &lt;wwpn&gt;</span>
-</code></pre></div>
-<hr />
-<h2 id="snapshot-and-replication-impact-on-latency">Snapshot and Replication Impact on Latency<a class="headerlink" href="#snapshot-and-replication-impact-on-latency" title="Permanent link">&para;</a></h2>
-<p>Snapshots consume array resources during creation and maintenance. Active snapshots increase write latency.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check VMware snapshot count on VMs (PowerCLI)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.ExtensionData.Snapshot<span class="o">}</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>Select-Object<span class="w"> </span>Name,
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">        </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s1">'SnapCount'</span><span class="p">;</span><span class="nv">E</span><span class="o">={(</span>Get-Snapshot<span class="w"> </span>-VM<span class="w"> </span><span class="nv">$_</span><span class="o">)</span>.Count<span class="o">}}</span>,
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">        </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s1">'SnapAgeDays'</span><span class="p">;</span><span class="nv">E</span><span class="o">={(</span>Get-Snapshot<span class="w"> </span>-VM<span class="w"> </span><span class="nv">$_</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Sort-Object<span class="w"> </span>Created<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>-First<span class="w"> </span><span class="m">1</span><span class="o">)</span>.Created<span class="o">}}</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span>Sort-Object<span class="w"> </span>SnapCount<span class="w"> </span>-Descending<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>-First<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check ONTAP volume snapshot count</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_db
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Check snapshot space consumption</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol_db<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-snapshot-space
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># PowerMax: check snapshot count per device</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>symsnap<span class="w"> </span>-sid<span class="w"> </span><span class="m">000123</span><span class="w"> </span>-name<span class="w"> </span>snap_*<span class="w"> </span>list
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Check SRDF/A journal consumption (high journal = SRDF/A falling behind)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>RDF_GRP_01<span class="w"> </span>-type<span class="w"> </span>rdfa<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>journal
-</code></pre></div>
-<hr />
-<h2 id="storage-controller-cpu-and-cache-hit-rate">Storage Controller CPU and Cache Hit Rate<a class="headerlink" href="#storage-controller-cpu-and-cache-hit-rate" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># ONTAP: check node CPU and cache</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>statistics<span class="w"> </span>show<span class="w"> </span>-object<span class="w"> </span>system<span class="w"> </span>-instance<span class="w"> </span>node01<span class="w"> </span>-counter<span class="w"> </span>cpu_busy
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Cache performance</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>statistics<span class="w"> </span>show<span class="w"> </span>-object<span class="w"> </span>wafl<span class="w"> </span>-instance<span class="w"> </span>node01<span class="w"> </span>-counter<span class="w"> </span>read_cache_hit_percent
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Example healthy output:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># read_cache_hit_percent: 97%   ← good</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># read_cache_hit_percent: 64%   ← working set larger than cache — latency will increase</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># PowerMax: cache stats via symstat</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>symstat<span class="w"> </span>-sid<span class="w"> </span><span class="m">000123</span><span class="w"> </span>-type<span class="w"> </span>cache<span class="w"> </span>-interval<span class="w"> </span><span class="m">10</span><span class="w"> </span>-count<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Check ONTAP aggregate (disk group) performance</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>statistics<span class="w"> </span>show<span class="w"> </span>-object<span class="w"> </span>aggr<span class="w"> </span>-instance<span class="w"> </span>aggr0<span class="w"> </span>-counter<span class="w"> </span>total_ops,read_latency,write_latency
-</code></pre></div>
-<hr />
-<h2 id="queue-depth-analysis">Queue Depth Analysis<a class="headerlink" href="#queue-depth-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check current queue depth for a device (Linux)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cat<span class="w"> </span>/sys/block/sdb/queue/nr_requests
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Default: 128 for HDD, 1024 for NVMe</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Check HBA queue depth</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>cat<span class="w"> </span>/sys/class/scsi_host/host0/cmd_per_lun
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># VMware: check queue depth for an adapter (esxcli)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>list
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"Queue Full"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Set queue depth for Fibre Channel HBA (Emulex example) — requires reboot</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>esxcli<span class="w"> </span>system<span class="w"> </span>module<span class="w"> </span>parameters<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-m<span class="w"> </span>lpfc<span class="w"> </span>-p<span class="w"> </span><span class="s2">"lpfc_lun_queue_depth=64"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Check if queue full events are occurring</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-d<span class="w"> </span>naa.6006016011602d00abcd<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>queue
-</code></pre></div>
-<hr />
-<h2 id="common-causes-and-fixes">Common Causes and Fixes<a class="headerlink" href="#common-causes-and-fixes" title="Permanent link">&para;</a></h2>
+<p>The first block that <code>iostat</code> prints is the average since the server started. <strong>Ignore it.</strong></p>
+<h2 id="2-check-a-vmware-host">2. Check a VMware Host<a class="headerlink" href="#2-check-a-vmware-host" title="Permanent link">&para;</a></h2>
+<p>Run <code>esxtop</code>, then press <code>u</code> for disks, <code>d</code> for adapters or <code>v</code> for virtual machine disks.</p>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Root Cause</th>
-<th>Fix</th>
+<th>Counter</th>
+<th>Where the time goes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DAVG &gt;20ms, KAVG &lt;2ms</td>
-<td>Array-side latency; controller overloaded</td>
-<td>Check array director utilisation; balance LUN distribution</td>
+<td><strong>GAVG</strong></td>
+<td>The total that the virtual machine sees. It's DAVG plus KAVG</td>
 </tr>
 <tr>
-<td>KAVG &gt;2ms, DAVG normal</td>
-<td>ESXi HBA driver issue or PSP misconfigured</td>
-<td>Update HBA driver; check path selection policy (Round Robin)</td>
+<td><strong>DAVG</strong></td>
+<td>From the adapter to the array and back</td>
 </tr>
 <tr>
-<td>await spikes during backup window</td>
-<td>Backup I/O competing with production</td>
-<td>Schedule backup during off-peak; enable backup throttling</td>
+<td><strong>KAVG</strong></td>
+<td>Inside ESXi</td>
 </tr>
 <tr>
-<td>QAVG &gt;5ms</td>
-<td>Queue depth exceeded; I/O queuing in VMkernel</td>
-<td>Increase LUN queue depth; reduce VM I/O or add paths</td>
-</tr>
-<tr>
-<td>Intermittent latency spikes</td>
-<td>Dead multipath causing path failover</td>
-<td>Fix dead path; check SAN switch zoning</td>
-</tr>
-<tr>
-<td>High write latency only</td>
-<td>Write-cache disabled on array</td>
-<td>Re-enable write cache; check SP battery/vault</td>
-</tr>
-<tr>
-<td>Latency after snapshot creation</td>
-<td>Too many active snapshots on volume</td>
-<td>Remove old snapshots; evaluate snapshot policy</td>
-</tr>
-<tr>
-<td>NFS latency high</td>
-<td>NFS server CPU/memory pressure</td>
-<td>Check NFS server load; consider moving to dedicated NFS volume</td>
-</tr>
-<tr>
-<td>iSCSI timeouts</td>
-<td>MTU mismatch (jumbo frames not configured end-to-end)</td>
-<td>Verify MTU=9000 on all iSCSI interfaces and switches</td>
+<td><strong>QAVG</strong></td>
+<td>Waiting in a queue inside ESXi. It's part of KAVG</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="escalation-criteria">Escalation Criteria<a class="headerlink" href="#escalation-criteria" title="Permanent link">&para;</a></h2>
-<p>Escalate to storage team or vendor TAC when:</p>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High DAVG, low KAVG</td>
+<td>The array and the network</td>
+</tr>
+<tr>
+<td>High KAVG</td>
+<td>Queues and paths on the host</td>
+</tr>
+<tr>
+<td>Both low, but the app is slow</td>
+<td>The virtual machine: CPU, memory or the app itself</td>
+</tr>
+<tr>
+<td>Aborts or resets</td>
+<td>Lost paths, or an array that doesn't answer in time. <strong>Treat it as urgent</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-check-the-paths">3. Check the Paths<a class="headerlink" href="#3-check-the-paths" title="Permanent link">&para;</a></h2>
+<p>A failed path pushes all the work onto the others. Check that:</p>
 <ul>
-<li>DAVG &gt;30ms sustained for &gt;5 minutes impacting production VMs</li>
-<li>ABRTS/s &gt;0 on any production LUN (I/O abort indicates path or controller failure)</li>
-<li>Multipath dead path count &gt;50% of total paths for any device (I/O risk)</li>
-<li>Array controller CPU &gt;85% sustained (storage vendor must investigate)</li>
-<li>Cache hit rate &lt;80% (working set analysis and capacity planning required)</li>
-<li>SRDF/A falling behind during SRDF performance degradation (RPO impact)</li>
-<li>Storage array reporting hardware fault in Unisphere or SYMCLI health check</li>
-<li>Queue full conditions occurring repeatedly (storage fabric or array tuning required)</li>
-<li>Latency cannot be correlated to a specific cause after 30 minutes of investigation</li>
+<li>Every path is there, on <strong>both</strong> switches</li>
+<li>Error counters on the switch ports aren't going up</li>
+<li>For iSCSI and NFS, the packet size (MTU) is the same <strong>all the way</strong> from host to array</li>
 </ul>
-<hr />
+<h2 id="4-check-the-array">4. Check the Array<a class="headerlink" href="#4-check-the-array" title="Permanent link">&para;</a></h2>
+<p><strong>NetApp ONTAP</strong> shows which part adds the delay:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>qos statistics volume latency show -vserver &lt;svm&gt; -volume &lt;volume&gt;
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Column with the biggest number</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Network</strong></td>
+<td>Protocol work, or the network and hosts outside</td>
+</tr>
+<tr>
+<td><strong>Cluster</strong></td>
+<td>The link between nodes</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>The node's processor work</td>
+</tr>
+<tr>
+<td><strong>Disk</strong></td>
+<td>The drives</td>
+</tr>
+<tr>
+<td><strong>QoS Max</strong></td>
+<td><strong>A limit someone set.</strong> The array is slowing it down on purpose</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dell PowerMax:</strong> use the performance views in Unisphere for PowerMax.
+<strong>Pure FlashArray:</strong> use the performance charts in the web page, and <code>purealert list</code>.</p>
+<p>Compare the <strong>same few minutes</strong> on the host and the array. If the host sees a long delay and the array doesn't, the problem is between them.</p>
+<h2 id="5-find-what-changed">5. Find What Changed<a class="headerlink" href="#5-find-what-changed" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>How to spot it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup, scan or batch job</td>
+<td>It happens at the same time each day</td>
+</tr>
+<tr>
+<td>A noisy neighbor</td>
+<td>One volume does far more work than the others</td>
+</tr>
+<tr>
+<td>Pool nearly full, or a drive rebuild</td>
+<td>Array alerts</td>
+</tr>
+<tr>
+<td>Synchronous replication</td>
+<td><strong>Only writes</strong> are slow. See <a href="../replication-failures/">Replication Failures</a></td>
+</tr>
+<tr>
+<td>Old VMware snapshots</td>
+<td>The virtual machine has had snapshots for days</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Don't change these in the middle of a problem</p>
+<p>Queue depths, path policies, driver settings and QoS limits. A wrong value can make it worse, and some need a restart. <strong>Get the vendor's advice for your exact versions first.</strong> Don't delete snapshots without the owner's approval.</p>
+</div>
+<h2 id="when-to-call-the-vendor">When to Call the Vendor<a class="headerlink" href="#when-to-call-the-vendor" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Requests are being aborted, or paths keep failing</li>
+<li>The array has a hardware alert</li>
+<li>Many systems are affected, and you can't see why</li>
+</ul>
+<p>Send the times, the volume names, and the figures from the host <strong>and</strong> the array.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Delay is back to normal <strong>at the busiest time of day</strong>, not just now</li>
+<li>Every path is up</li>
+<li>The app's owner agrees that it's fixed</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../replication-failures/">Storage — Replication Failures</a></li>
-<li><a href="../known-issues/">Storage — Known Issues</a></li>
 <li><a href="../">Storage — Troubleshooting Overview</a></li>
+<li><a href="../replication-failures/">Replication Failures</a></li>
+<li><a href="../../../virtualization/vmware/operations/troubleshooting/vm-performance-issue/">VM Performance Issue</a></li>
 </ul>
 
 
@@ -7241,7 +7078,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:42:16 UTC"><span class="timeago" datetime="2026-12-29T03:42:16+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:42:16 UTC">2026-12-29</span>
   </span>
 
     
