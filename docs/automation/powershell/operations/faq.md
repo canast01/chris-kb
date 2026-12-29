@@ -28,7 +28,7 @@ A: `$PSVersionTable.PSVersion`
 A: On Windows, if no policy is set in any scope the effective policy is `Restricted` on Windows clients (no scripts run) and `RemoteSigned` on Windows Server; on Linux and macOS the policy is always `Unrestricted` and can't be changed ([about_Execution_Policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies)). Set `RemoteSigned` for enterprise use: `Set-ExecutionPolicy RemoteSigned -Scope LocalMachine`. Never set `Unrestricted` in production.
 
 **Q: How do I enable PowerShell remoting for remote management?**
-A: Run `Enable-PSRemoting -Force` on the target. Ensure WinRM service is running. For non-domain environments, add the host to TrustedHosts: `Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'hostname'`.
+A: Run `Enable-PSRemoting -Force` on the target. Ensure WinRM service is running. For servers outside your domain, use [HTTPS](procedures/index.md#remoting-over-https).
 
 ## Operations
 

@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — PowerShell pages rewritten
+
+- **13 pages rewritten** for PowerShell: setup, daily work, security and fixes.
+- **Test mode:** an old check script could really run your script while it said "test". See [when `-WhatIf` protects you](automation/powershell/operations/scripts/index.md#script-template).
+- **Remoting:** the old pages told you to use `TrustedHosts` and CredSSP. Both are risky. See [safer ways](automation/powershell/security/authentication/index.md#the-second-hop).
+- **Schedules:** tasks now run with a [managed account](automation/powershell/operations/procedures/index.md#run-a-script-on-a-schedule), so nobody has to know a password.
+- **Helpdesk:** a full example gives people [only a few commands](automation/powershell/security/access-control/index.md#give-only-a-few-commands).
+- **Fails only as a task?** See [what to compare](automation/powershell/troubleshooting/common-issues/index.md#a-task-fails-but-the-script-works-by-hand).
+- Nothing was run on a production server.
+
 ### 2026-12-29 — Python pages rewritten
 
 - **13 pages rewritten** for Python: setup, daily work, security and fixes.

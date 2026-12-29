@@ -2,235 +2,137 @@
 tags:
   - operations
   - powershell
-description: "Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity."
+description: "Check that scheduled PowerShell scripts really ran, that remoting works, and that versions, modules and certificates are still good."
 ---
 # PowerShell — Health Checks
 
 <div class="kb-summary">
-Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity.
+Check that your scripts really ran, and that they can run again.
 
-*Applies to: PowerShell 7.6 (LTS) and 7.7*
+*Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted*
 </div>
 
 ```d2
-direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-scheduled_tasks: "Scheduled Tasks" {shape: rectangle}
-remoting_connectivity: "Remoting Connectivity" {shape: rectangle}
-powershell_environment_health_check_: "PowerShell Environment Health Check Flow" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> scheduled_tasks
-scheduled_tasks -> remoting_connectivity
-remoting_connectivity -> powershell_environment_health_check_
-powershell_environment_health_check_ -> verify
-verify -> generate_report
+direction: down
+a: "Did every task run?"
+b: "Did it do its work?"
+c: "Can it reach the servers?"
+d: "Will it run next month?"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's PowerShell documentation](https://learn.microsoft.com/en-us/powershell/), read in December 2026. The commands and scripts were **not run**. Test them on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** an administrator of the automation server
+- **Changes:** these checks only read
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
 ## Run This Routine
 
+This assumes that your tasks are in one folder of the Task Scheduler, here `\Automation\`:
+
 ```powershell
-# 1. PowerShell version
-$PSVersionTable
+Get-ScheduledTask -TaskPath '\Automation\' | ForEach-Object {
+    $info = $_ | Get-ScheduledTaskInfo
+    [pscustomobject]@{
+        Task    = $_.TaskName
+        State   = $_.State
+        LastRun = $info.LastRunTime
+        Result  = '0x{0:X}' -f $info.LastTaskResult
+        NextRun = $info.NextRunTime
+    }
+} | Format-Table -AutoSize
 
-# 2. Module inventory
-Get-Module -ListAvailable | Sort Name | Select Name,Version | Format-Table
-
-# 3. Scheduled task health — running tasks, and tasks with a non-zero last result
-#    (LastTaskResult comes from Get-ScheduledTaskInfo, not from Get-ScheduledTask)
-Get-ScheduledTask | Where-Object State -eq 'Running' | Select-Object TaskName,TaskPath,State
-Get-ScheduledTask | Get-ScheduledTaskInfo | Where-Object LastTaskResult -ne 0 | Select-Object TaskName,TaskPath,LastTaskResult
-
-# 4. Execution policy — verify no unexpected restrictions
-Get-ExecutionPolicy -List
-
-# 5. WinRM connectivity (for remoting)
-Test-WSMan -ComputerName <target>
-
-# 6. PowerShell Core availability — verify if cross-platform scripts require PS Core
-pwsh -Version
+$PSVersionTable.PSVersion
+Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter, SizeRemaining, Size
 ```
 
-**List only installed PSGallery modules**
+| Check | Good | If not |
+|---|---|---|
+| `State` | `Ready` or `Running` | `Disabled`: who turned it off, and why? |
+| `LastRun` | As recent as the schedule says | [Find out why](#a-task-didnt-run) |
+| `Result` | `0x0` | See the table below |
+| `NextRun` | In the future | The schedule has ended. Check the trigger |
+
+| Result | Means |
+|---|---|
+| `0x0` | The program said that it worked |
+| `0x1` | The script ended with an error. Read its log |
+| `0x41301` | It's running now |
+| `0x41303` | It has never run |
+| `0x80070005` | Access denied. Check the account's rights |
+
+`0x0` is true only if the script reports its errors. Many scripts always end with 0. See the [script template](../scripts/index.md#script-template).
+
+## Did It Do Its Work?
+
+- The output file is from today, and about as large as usual
+- The number of items in the log makes sense
+- The change is visible in the target system
+
+A dead server can't send an alert. So let each script send a sign of life to your monitoring system after a good run. The monitoring system then raises an alert if none came.
+
+## Can It Reach the Servers?
 
 ```powershell
-Get-InstalledModule | Sort-Object Name | Select-Object Name, Version, PublishedDate
+$servers = Get-Content -Path .\servers.txt
+Invoke-Command -ComputerName $servers -ScriptBlock { $PSVersionTable.PSVersion.ToString() } `
+    -ErrorAction SilentlyContinue -ErrorVariable failed |
+    Select-Object PSComputerName, @{ Name = 'Version'; Expression = { $_ } }
+$failed | ForEach-Object { $_.TargetObject }
 ```
 
-**Check for outdated modules**
+The last line shows the servers that didn't answer. Run it with the **task's** account to test its rights too.
+
+## Will It Run Next Month?
+
+**Is PowerShell still supported?** 7.6 gets fixes until November 2028. Versions 7.4 and 7.5 ended in November 2026. See the [list](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle).
+
+**Which modules have a newer version?**
 
 ```powershell
-Get-InstalledModule | ForEach-Object {
-    $latest = Find-Module $_.Name -ErrorAction SilentlyContinue
-    if ($latest -and $latest.Version -gt $_.Version) {
-        [PSCustomObject]@{
-            Name           = $_.Name
-            Installed      = $_.Version
-            Latest         = $latest.Version
-        }
+Get-PSResource -Scope AllUsers | Group-Object Name | ForEach-Object {
+    $have = $_.Group | Sort-Object Version -Descending | Select-Object -First 1
+    $new = Find-PSResource -Name $have.Name -ErrorAction SilentlyContinue
+    if ($new -and $new.Version -gt $have.Version) {
+        [pscustomobject]@{ Name = $have.Name; Have = $have.Version; New = $new.Version }
     }
 }
 ```
 
-**Update a specific module**
+**When do certificates end?**
 
 ```powershell
-Update-Module -Name <ModuleName> -Force
+Get-ChildItem -Path Cert:\LocalMachine\My | Where-Object NotAfter -lt (Get-Date).AddDays(30) |
+    Select-Object Subject, NotAfter, Thumbprint
 ```
 
-**Verify a critical module is importable**
+**When do passwords and tokens end?** Look in the target systems, and put the dates in a calendar.
 
-```powershell
-Import-Module <ModuleName> -ErrorAction Stop
-Get-Command -Module <ModuleName> | Measure-Object
-```
+## A Task Didn't Run
 
-**Key health indicators**
+1. Look at the history of the task in Task Scheduler. If it's empty, it's turned off: **Enable All Tasks History**.
+2. Read the script's own log or transcript.
+3. Run the task from the Task Scheduler, and not the script by hand. Your own account has other rights:
 
-| Indicator | Healthy | Action Required |
-|---|---|---|
-| Critical modules present | All required modules found | Install via `Install-Module` |
-| Module versions | Current or pinned release | Update or pin in deployment scripts |
-| Import without error | No `CommandNotFoundException` | Resolve missing dependencies |
-| Duplicate module versions | Single version per module | Remove stale versions with `Uninstall-Module` |
+    ```powershell
+    Start-ScheduledTask -TaskPath '\Automation\' -TaskName '<task>'
+    ```
 
----
+    First check that it's safe to run it now, and to run it twice.
 
-## Scheduled Tasks
-
-PowerShell automation frequently runs as scheduled tasks. Tasks that fail silently or stop running are a common source of undetected automation breakdowns.
-
-**List all scheduled tasks with non-zero last result**
-
-```powershell
-Get-ScheduledTask | Get-ScheduledTaskInfo | Where-Object { $_.LastTaskResult -ne 0 } |
-    Select-Object TaskName, TaskPath, LastRunTime, LastTaskResult |
-    Sort-Object LastTaskResult
-```
-
-**List tasks currently in Running state**
-
-```powershell
-Get-ScheduledTask | Where-Object { $_.State -eq 'Running' } |
-    Select-Object TaskName, TaskPath, State
-```
-
-**Check last run time and result for a specific task**
-
-```powershell
-Get-ScheduledTaskInfo -TaskName "<TaskName>" | Select-Object LastRunTime, LastTaskResult, NextRunTime
-```
-
-**Common exit codes**
-
-| Exit code | Meaning |
-|---|---|
-| `0` | Success |
-| `1` | Non-zero exit code returned by the task's action (for example a script's `exit 1`) |
-| `0x41301` | Task is currently running |
-| `0x80070005` | Access denied — check task account permissions |
-| `0x8007010B` | Win32 error 267, "The directory name is invalid" — check the action's start-in directory and script path |
-
-**Re-enable a disabled task**
-
-```powershell
-Enable-ScheduledTask -TaskName "<TaskName>"
-```
-
-**Key health indicators**
-
-| Indicator | Healthy | Action Required |
-|---|---|---|
-| `LastTaskResult` | `0` for all tasks | Investigate non-zero exit codes |
-| Task state | `Ready` or `Running` | Re-enable `Disabled` tasks if unexpected |
-| `NextRunTime` | Populated and future-dated | Re-register task if `NextRunTime` is null |
-| Task account | Service account with least privilege | Audit tasks running as `SYSTEM` unnecessarily |
-
----
-
-## Remoting Connectivity
-
-PowerShell Remoting (WinRM) enables remote script execution and is required for Invoke-Command, Enter-PSSession, and many management tools.
-
-**Test WinRM connectivity to a remote host**
-
-```powershell
-Test-WSMan -ComputerName <target>
-```
-
-A successful response returns an XML object with the WinRM service version. An error indicates WinRM is not running or a firewall is blocking port 5985 (HTTP) or 5986 (HTTPS).
-
-**Test network connectivity to WinRM port**
-
-```powershell
-Test-NetConnection -ComputerName <target> -Port 5985
-```
-
-**List configured PS session configurations**
-
-```powershell
-Get-PSSessionConfiguration | Select-Object Name, Enabled, Permission
-```
-
-**Test a remote session end-to-end**
-
-```powershell
-$session = New-PSSession -ComputerName <target> -ErrorAction Stop
-Invoke-Command -Session $session -ScriptBlock { $env:COMPUTERNAME }
-Remove-PSSession $session
-```
-
-**Check WinRM service status on the remote host**
-
-```powershell
-Invoke-Command -ComputerName <target> -ScriptBlock { Get-Service WinRM | Select-Object Status }
-```
-
-**JEA endpoint check**
-
-```powershell
-# List JEA endpoints
-Get-PSSessionConfiguration | Where-Object { $_.SessionType -eq 'RestrictedRemoteServer' }
-```
-
-**Key health indicators**
-
-| Indicator | Healthy | Action Required |
-|---|---|---|
-| `Test-WSMan` response | Returns WinRM XML object | Enable WinRM: `Enable-PSRemoting -Force` |
-| Port 5985/5986 | TCP open | Check Windows Firewall and network ACLs |
-| PS session creation | No authentication errors | Verify Kerberos/NTLM and DNS resolution |
-| Session configuration | `Enabled = True` | Enable with `Enable-PSSessionConfiguration` |
-
----
-
-## PowerShell Environment Health Check Flow
-
----
+4. Look up the message in [Common issues](../../troubleshooting/common-issues/index.md).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Every task ran on time, and you looked at one result yourself
+- You know who gets the alert when one fails
 
 ## See also
 
-- [PowerShell — Procedures](../procedures/)
-- [PowerShell — CLI Reference](../cli-reference/)
-- [PowerShell — Common Issues](../../troubleshooting/common-issues/)
+- [Procedures](../procedures/index.md)
+- [Scripts](../scripts/index.md)
+- [Common issues](../../troubleshooting/common-issues/index.md)

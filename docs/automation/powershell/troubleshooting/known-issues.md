@@ -4,66 +4,98 @@ tags:
   - powershell
   - automation
   - known-issues
-description: "Catalog of known PowerShell and WinRM bugs, error codes, and workarounds covering remoting, execution policy, and module loading."
+description: "PowerShell and WinRM error messages with their cause and a safe fix: login, connection, execution policy, modules, web calls and versions."
 ---
 # PowerShell / PowerShell Remoting — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known PowerShell and WinRM bugs, error codes, and workarounds covering remoting, execution policy, and module loading.
+Look up an error message, and find its cause and a safe fix.
 
-*Applies to: Windows PowerShell 5.1 (Windows), PowerShell 7.6 (LTS) and 7.7 (cross-platform)*
+*Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted*
 </div>
-![PowerShell / PowerShell Remoting — Known Issues and Error Codes](../../../assets/automation-powershell-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-remoting_winrm: "Remoting (WinRM)" {shape: rectangle}
-execution_policy: "Execution Policy" {shape: rectangle}
-module_loading: "Module Loading" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> remoting_winrm: investigate
-symptom -> execution_policy: investigate
-symptom -> module_loading: investigate
-remoting_winrm -> resolution
-execution_policy -> resolution
-module_loading -> resolution
+m: "Error message"
+c: "Connection"
+l: "Login"
+s: "Script or module"
+w: "Web call"
+m -> c
+m -> l
+m -> s
+m -> w
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's PowerShell documentation](https://learn.microsoft.com/en-us/powershell/), read in December 2026. The commands and scripts were **not run**. Test them on a test server first.
 
 ## Before you begin
 
-- Most PowerShell issues are execution policy, WinRM configuration, or TLS version mismatches.
-- `$PSVersionTable` shows current PowerShell version and platform.
-- Enable transcript logging: `Start-Transcript -Path <log>` for persistent capture.
+- **Access:** your own account for looking. Some fixes need an administrator
+- **Changes:** most steps only read. Get approval, and agree on a time, before you change anything
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
-## Remoting (WinRM)
+!!! tip "Read the message in English"
+    Search engines and Microsoft's pages know the English text best. The code, such as `0x80090322`, is the same in every language.
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Access is denied` during `Enter-PSSession` | PS 5.1/7.x | Current user not in WinRM access group on target | Add user to `Remote Management Users` group on target | N/A |
-| `The WinRM client cannot complete the operation` | PS 5.1 | WinRM TrustedHosts not configured for target | Add target: `Set-Item WSMan:\localhost\Client\TrustedHosts -Value "<target>"` | N/A |
-| `Cannot connect to server — CredSSP not enabled` | PS 5.1 | CredSSP required but not enabled client or server side | Enable client: `Enable-WSManCredSSP -Role Client -DelegateComputer *`; enable server: `Enable-WSManCredSSP -Role Server` | N/A |
+## Connection
 
-## Execution Policy
+| Message | Cause | Fix |
+|---|---|---|
+| `WinRM cannot complete the operation` | Wrong name, a firewall, or WinRM isn't running | [Test step by step](common-issues/index.md#you-cant-connect-to-a-server) |
+| `The connection to the remote host was refused` | WinRM doesn't listen on this port | On the server: `winrm enumerate winrm/config/listener` |
+| `The SSL certificate ... unknown certificate authority` | Your computer doesn't know the CA | Install the CA certificate. Don't skip the check |
+| `The SSL certificate contains a common name (CN) that does not match` | You used another name than the one in the certificate | Connect with the full name |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `File ... cannot be loaded because running scripts is disabled` | All | Execution policy set to `Restricted` | Set policy: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` | N/A |
-| Script blocked even with `RemoteSigned` | PS 5.1 | Script downloaded from internet; has Zone.Identifier NTFS stream | Unblock: `Unblock-File -Path <script.ps1>` | N/A |
+## Login
 
-## Module Loading
+| Message or code | Cause | Fix |
+|---|---|---|
+| `Access is denied` when you connect | No rights on this server | Get into *Remote Management Users* or use a [JEA endpoint](../security/access-control/index.md) |
+| `Access is denied` for a local account that is an administrator | Windows limits local accounts over the network | Use a domain account. Don't turn off this protection |
+| `Access is denied` for a second server | The second hop | See [The Second Hop](../security/authentication/index.md#the-second-hop) |
+| `... must be added to the TrustedHosts configuration setting` | An IP address, or no common domain | Use the name, or [HTTPS](../operations/procedures/index.md#remoting-over-https) |
+| `0x80090322` | Kerberos found another account for this server name | `setspn -Q HTTP/<server>`: is it on a service account? [Microsoft explains the fix](https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/support/known-issues#windows-remote-management-errors) |
+| `0x8009030e` | No usable login, often outside a domain | Give an account with `-Credential` |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Module not found` after install | PS 7.x on Linux | Module installed for PS 5.1 on Windows; path not shared | Reinstall module in PS 7.x scope: `Install-Module <name> -Scope CurrentUser` | N/A |
-| Module version conflict | PS 5.1 | Multiple versions installed; `Import-Module` loads wrong one | Import specific version: `Import-Module <name> -RequiredVersion <ver>` | N/A |
+## Scripts and Modules
+
+| Message | Cause | Fix |
+|---|---|---|
+| `running scripts is disabled on this system` | The execution policy | See [Common issues](common-issues/index.md#a-script-doesnt-start) |
+| `The specified module ... was not loaded because no valid module file was found` | Not installed for this version or this account | See [A Module Is Missing](common-issues/index.md#a-module-is-missing) |
+| `Could not load file or assembly` | Two modules bring different versions of the same file | Open a new window, and load only one of them. Or change the order |
+| `Cannot invoke method. Method invocation is supported only on core types in this language mode` | App Control limits this script | [Get the script approved](../security/hardening/index.md#allow-only-approved-scripts) |
+| `Cannot find an overload` | Wrong type or number of values | Look at the types with `Get-Member` |
+| `Get-WmiObject is not recognized` | It isn't in version 7 | Use `Get-CimInstance` |
+
+## Web Calls
+
+| Message | Cause | Fix |
+|---|---|---|
+| `Could not create SSL/TLS secure channel` | Often 5.1 without TLS 1.2 | [Turn it on for .NET](https://learn.microsoft.com/en-us/dotnet/framework/network-programming/tls) |
+| `The remote certificate is invalid` | Unknown CA, wrong name, or it has ended | Fix the certificate or install the CA. Don't skip the check |
+| `401` | Not logged in, or the token has ended | Get a new token |
+| `403` | Logged in, but without the right | Ask for the right |
+| `429` | Too many calls | Wait, and do fewer at a time |
+
+## Versions
+
+| What you see | Why |
+|---|---|
+| Version 7 has no newer MSI than 7.6 | From 7.7 on, there's only the MSIX package |
+| Remote commands run in 5.1 | The default endpoint is Windows PowerShell. Use `-ConfigurationName PowerShell.7` |
+| No events from version 7 | Its event log isn't [registered](../security/hardening/index.md#log-what-runs) |
+| A saved password doesn't work on a new server | Only the same user on the same computer can read it |
+
+## Not in the List?
+
+- `Get-Error -Newest 1` shows the inner error, which is often the real one
+- [PowerShell issues on GitHub](https://github.com/PowerShell/PowerShell/issues) lists bugs in version 7
 
 ## See also
 
-- [PowerShell — Common Issues](../common-issues/)
+- [Common issues](common-issues/index.md)
+- [Diagnostics](diagnostics/index.md)
+- [Authentication](../security/authentication/index.md)

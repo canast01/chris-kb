@@ -2,299 +2,188 @@
 tags:
   - operations
   - powershell
-description: "Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow."
+description: "Put a PowerShell script into production, run it on a schedule with a managed account, change it safely, use HTTPS remoting, and sign scripts."
 ---
 # PowerShell — Procedures
 
 <div class="kb-summary">
-Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow.
+Put a script into production, run it on a schedule, and change it safely.
 
-*Applies to: PowerShell 7.6 (LTS) and 7.7*
+*Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted*
 </div>
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Change Readiness
-
-- [ ] Script tested in non-production environment and output validated
-- [ ] Execution policy on target hosts allows the script to run
-- [ ] Required modules confirmed installed: `Get-Module -ListAvailable`
-- [ ] Transcript logging configured to capture the change: `Start-Transcript -Path <path>`
-- [ ] Rollback script or manual revert procedure documented
-- [ ] Service account credentials confirmed valid for the duration of the change
-- [ ] WinRM connectivity verified to all target hosts before starting
-
-| Item | Status | Notes |
-|---|---|---|
-| Non-production test | | Pass / Fail |
-| Execution policy | | RemoteSigned / AllSigned |
-| Required modules installed | | Module names and versions |
-| Transcript logging | | Log path configured |
-| Rollback script | | Link to script or runbook |
-
-## Incident Triage
-
-- [ ] Re-run the script with `-Verbose` flag to capture detailed execution output
-- [ ] Inspect `$Error[0]` or `$Error` for the most recent error details
-- [ ] Check whether the service account or token used by the script has expired
-- [ ] Review the PowerShell event log for the time of failure: `Get-WinEvent -LogName "Windows PowerShell" -MaxEvents 50` (`Get-EventLog` was removed in PowerShell 7 — [differences](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell))
-- [ ] Confirm WinRM is working for remoting: `Test-WSMan -ComputerName <hostname>`
-- [ ] Check that required modules are present on the target host (not just the control host)
-- [ ] Review transcript files from the failed run for the exact line and error message
-- [ ] Validate that file paths, registry keys, or remote share paths referenced by the script are accessible
-
-| Question | Answer |
-|---|---|
-| What does `$Error[0]` show? | Run interactively to inspect |
-| Is the credential expired? | Check service account password expiry |
-| Is WinRM reachable? | `Test-WSMan -ComputerName <host>` |
-| Are required modules present on target? | `Invoke-Command -ComputerName <host> -ScriptBlock { Get-Module -ListAvailable }` |
-| Is the execution policy blocking the script? | `Get-ExecutionPolicy -List` on target |
-
-## Maintenance Window
-
-1. Notify team of the planned maintenance window and scope of script changes.
-2. Disable scheduled tasks that would fire during the window: `Disable-ScheduledTask -TaskName <name>`.
-3. Start transcript logging before executing any changes: `Start-Transcript -Path "C:\Logs\maint-$(Get-Date -f yyyyMMdd-HHmm).log"`.
-4. Execute the script or change steps, monitoring output at each stage.
-5. If an error occurs, stop and execute the rollback script; do not proceed to the next step.
-6. Stop transcript logging on completion: `Stop-Transcript`.
-7. Re-enable scheduled tasks after validation: `Enable-ScheduledTask -TaskName <name>`.
-8. Retain the transcript log for the change record.
-
-## Post-Change Validation
-
-- [ ] Re-run the script and confirm output matches expected results
-- [ ] `$Error` is empty or contains only pre-existing, acknowledged errors
-- [ ] No new error entries in the PowerShell operational event log since the change
-- [ ] Remote targets are accessible via WinRM: `Test-WSMan -ComputerName <host>`
-- [ ] All disabled scheduled tasks have been re-enabled
-- [ ] Transcript log archived and attached to the change record
-- [ ] Service account credentials still valid and not expiring within 14 days
-- [ ] Module versions on target hosts match the expected baseline
-
-## PowerShell Error Handling Flow
 
 ```d2
 direction: right
-
-scriptStart: "Script Execution\n(\$ErrorActionPreference = Stop" {shape: rectangle}
-tryBlock: "try { ... }" {shape: rectangle}
-cmdRun: "Cmdlet / Command\nExecutes" {shape: rectangle}
-success: "Command succeeds\n(continue" {shape: rectangle}
-termErr: "Terminating Error\nthrown" {shape: rectangle}
-catchBlock: "catch { ... }\n(inspect \$_.Exception" {shape: rectangle}
-logError: "Write-Error / Out-File\n(log error to file" {shape: rectangle}
-sendAlert: "Send-MailMessage\nor webhook alert" {shape: rectangle}
-finallyBlock: "finally { ... }\n(cleanup / Stop-Transcript" {shape: rectangle}
-exitCode: "exit 1\n(non-zero signals failure" {shape: rectangle}
-
-scriptStart -> tryBlock
-tryBlock -> cmdRun
-cmdRun -> success
-cmdRun -> termErr
-termErr -> catchBlock
-catchBlock -> logError
-logError -> sendAlert
-sendAlert -> finallyBlock
-success -> finallyBlock
-finallyBlock -> exitCode
+a: "Write and test"
+b: "Review in Git"
+c: "Put on the server"
+d: "Schedule"
+e: "Watch"
+a -> b -> c -> d -> e
 ```
 
-### Scheduled Tasks for Automated Reports
+!!! note "What was checked"
+    The facts come from [Microsoft's PowerShell documentation](https://learn.microsoft.com/en-us/powershell/), read in December 2026. The commands and scripts were **not run**. Test them on a test server first.
+
+## Before you begin
+
+- **Access:** an administrator of the server. For managed accounts, also someone who manages Active Directory
+- **Changes:** test on a test server first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## Put a Script on a Server
+
+1. Let a second person read the script in Git.
+2. Copy it to a folder that only administrators can change, such as `C:\Automation`. Check it:
+
+    ```powershell
+    Get-Acl -Path C:\Automation | Format-List Owner, AccessToString
+    ```
+
+    If a normal user can change a script that runs with more rights, that user has these rights too.
+
+3. Run it with `-WhatIf`, if it supports that. Then run it for one item.
+
+## Run a Script on a Schedule
+
+Use a **group managed service account** (gMSA). Windows changes its password by itself, and nobody knows it. Your Active Directory team creates it.
+
+1. On the server, check that it works:
+
+    ```powershell
+    Test-ADServiceAccount -Identity <gmsa>
+    ```
+
+2. Give the account only the rights that the script needs. Don't make it an administrator.
+3. Create the task:
+
+    ```powershell
+    $action = New-ScheduledTaskAction -Execute 'C:\Program Files\PowerShell\7\pwsh.exe' `
+        -Argument '-NoProfile -NonInteractive -File "C:\Automation\<script>.ps1"' `
+        -WorkingDirectory 'C:\Automation'
+    $trigger = New-ScheduledTaskTrigger -Daily -At '06:00'
+    $principal = New-ScheduledTaskPrincipal -UserId '<DOMAIN>\<gmsa>$' -LogonType Password
+    $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew `
+        -ExecutionTimeLimit (New-TimeSpan -Hours 1) -StartWhenAvailable
+    Register-ScheduledTask -TaskPath '\Automation\' -TaskName '<task>' `
+        -Action $action -Trigger $trigger -Principal $principal -Settings $settings
+    ```
+
+    You don't enter a password for a gMSA.
+
+4. Run it once, and look at the result:
+
+    ```powershell
+    Start-ScheduledTask -TaskPath '\Automation\' -TaskName '<task>'
+    Get-ScheduledTaskInfo -TaskPath '\Automation\' -TaskName '<task>'
+    ```
+
+Why these options?
+
+- **`-Principal`:** without it, the task belongs to **you**, and runs only while you're logged in
+- **`-File`:** the script's exit code reaches the Task Scheduler
+- **`-MultipleInstances IgnoreNew`:** it never runs twice at the same time
+- **`-StartWhenAvailable`:** a missed run starts later. Leave it out if it must not run during the day
+
+## Change a Script
+
+1. Change it in Git, with a review.
+2. Turn off the task, and check that it isn't running:
+
+    ```powershell
+    Disable-ScheduledTask -TaskPath '\Automation\' -TaskName '<task>'
+    (Get-ScheduledTask -TaskPath '\Automation\' -TaskName '<task>').State
+    ```
+
+    If it was running, it goes on until it's done. Wait for it.
+
+3. Copy the new version to the server. Git has the old one.
+4. Test it with `-WhatIf`, then for real. Look at the result.
+5. Turn the task on again with `Enable-ScheduledTask`.
+
+**To go back,** copy the old version from Git.
+
+## Pause Tasks During Maintenance
+
+Save which tasks are on now. Later, turn on only these:
 
 ```powershell
-# Create a scheduled task to run a report script daily
-$action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
-               -Argument '-NonInteractive -File C:\Scripts\daily-report.ps1'
-$trigger = New-ScheduledTaskTrigger -Daily -At '06:00AM'
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable
-
-Register-ScheduledTask `
-    -TaskName   'DailyServerReport' `
-    -TaskPath   '\Automation\' `
-    -Action     $action `
-    -Trigger    $trigger `
-    -Settings   $settings `
-    -RunLevel   Highest `
-    -Description 'Generate and email daily server report'
-
-# Run the task immediately for testing
-Start-ScheduledTask -TaskPath '\Automation\' -TaskName 'DailyServerReport'
-
-# Check last run result
-Get-ScheduledTaskInfo -TaskPath '\Automation\' -TaskName 'DailyServerReport' |
-    Select-Object LastRunTime, LastTaskResult
+$on = Get-ScheduledTask -TaskPath '\Automation\' | Where-Object State -ne 'Disabled'
+$on | Select-Object TaskPath, TaskName | Export-Csv -Path .\tasks-on.csv -NoTypeInformation
+$on | Disable-ScheduledTask
 ```
 
-### Report Format Reference
-
-| Format | Cmdlet | Best for |
-|---|---|---|
-| CSV | `Export-Csv` | Excel, data import, simple tables |
-| HTML | `ConvertTo-Html` | Emailed reports, dashboards |
-| JSON | `ConvertTo-Json` | API output, structured data exchange |
-| Excel | `ImportExcel` module | Rich formatting, charts |
-| XML | `Export-Clixml` | PowerShell object serialisation |
-| Text | `Out-File` | Logs, plain-text summaries |
+After the maintenance:
 
 ```powershell
-# JSON export example
-Get-Process | Select-Object Name, Id, CPU |
-    ConvertTo-Json -Depth 3 |
-    Out-File C:\Reports\processes.json -Encoding UTF8
-```
-
-## Create and Use a PowerShell Module
-
-`New-ModuleManifest -Path MyModule.psd1` → write functions in `.psm1` → `Import-Module ./MyModule.psd1` → verify with `Get-Command -Module MyModule`.
-
-```powershell
-# Create module manifest
-New-ModuleManifest -Path MyModule.psd1 `
-    -RootModule 'MyModule.psm1' `
-    -ModuleVersion '1.0.0' `
-    -Author 'Your Name' `
-    -Description 'Helper functions for automation'
-
-# Write functions in the .psm1 file
-# MyModule.psm1
-function Get-ServerStatus {
-    param([string]$ComputerName)
-    Test-Connection -ComputerName $ComputerName -Count 1 -Quiet
+Import-Csv -Path .\tasks-on.csv | ForEach-Object {
+    Enable-ScheduledTask -TaskPath $_.TaskPath -TaskName $_.TaskName
 }
-
-function Invoke-DailyReport {
-    # ... report logic ...
-}
-
-# Export only public functions
-Export-ModuleMember -Function Get-ServerStatus, Invoke-DailyReport
-
-# Import and use the module
-Import-Module ./MyModule.psd1
-
-# Verify exported commands
-Get-Command -Module MyModule
 ```
 
-| Component | Purpose |
-|---|---|
-| `.psd1` manifest | Metadata: version, author, dependencies, exported members |
-| `.psm1` root module | Function definitions |
-| `Export-ModuleMember` | Controls which functions are public (omit to export all) |
-| `Import-Module -Force` | Reload module after editing without restarting the session |
+## Remoting over HTTPS
 
-## Publish a Module to PSGallery
+**Do you need it?** In a domain, normal remoting on port 5985 is already safe: Kerberos checks the server, and everything after the login is encrypted. You need HTTPS for servers **outside** the domain, or if your rules demand it.
 
-`Publish-Module -Name MyModule -NuGetApiKey <key> -Repository PSGallery` → verify on powershellgallery.com.
+1. Get a certificate from your CA, with the server's full name and the purpose **Server Authentication**. Put it in the computer's store.
+2. On the server:
+
+    ```powershell
+    Get-ChildItem -Path Cert:\LocalMachine\My | Select-Object Subject, NotAfter, Thumbprint
+    New-Item -Path WSMan:\localhost\Listener -Transport HTTPS -Address * `
+        -CertificateThumbPrint '<thumbprint>' -Force
+    New-NetFirewallRule -DisplayName 'WinRM HTTPS' -Direction Inbound -Protocol TCP `
+        -LocalPort 5986 -Action Allow -RemoteAddress <management_network>
+    ```
+
+3. From your computer:
+
+    ```powershell
+    Enter-PSSession -ComputerName <full_server_name> -UseSSL -Credential (Get-Credential)
+    ```
+
+Don't use `-SkipCACheck` or `-SkipCNCheck`. They turn off what you just set up.
+
+**When you renew the certificate,** the listener still uses the old one. Remove the listener and create it again with the new thumbprint. Put the date in your calendar.
+
+## Sign a Script
+
+You need a certificate for **code signing** from your CA.
 
 ```powershell
-# Register PSGallery if not already registered (it is by default)
-Get-PSRepository
-
-# Obtain an API key from https://www.powershellgallery.com/account/apikeys
-
-# Publish the module
-Publish-Module -Name MyModule -NuGetApiKey '<YOUR_API_KEY>' -Repository PSGallery -Verbose
-
-# Verify the published module is available
-Find-Module -Name MyModule -Repository PSGallery
-
-# Install from PSGallery to confirm
-Install-Module -Name MyModule -Scope CurrentUser -Force
-Import-Module MyModule
-Get-Command -Module MyModule
+$cert = Get-ChildItem -Path Cert:\CurrentUser\My -CodeSigningCert | Select-Object -First 1
+Set-AuthenticodeSignature -FilePath .\<script>.ps1 -Certificate $cert `
+    -TimestampServer '<timestamp_server_url>'
+Get-AuthenticodeSignature -FilePath .\<script>.ps1
 ```
 
-| Requirement | Detail |
-|---|---|
-| Module manifest `.psd1` | Must include `ModuleVersion` and `Description` |
-| API key | Obtained from powershellgallery.com → Account → API Keys |
-| `PowerShellGet` | Must be v2+ — update with `Install-Module PowerShellGet -Force` |
-| Namespace uniqueness | Module name must not conflict with an existing PSGallery entry |
+- With the time stamp, the signature stays good after the certificate ends
+- Sign as the last step. Any change to the file breaks the signature
+- `HashMismatch` means that the file was changed after signing. **Don't run it**
 
-## Configure PowerShell Remoting over HTTPS
+## Make a Module
 
-`Enable-PSRemoting` → configure WinRM listener on 5986 → import certificate → test: `Enter-PSSession -ComputerName <host> -UseSSL`.
+If several scripts need the same function, put it in a module:
 
 ```powershell
-# On the remote host (run as Administrator)
-Enable-PSRemoting -Force
-
-# Create or import an SSL certificate (example using self-signed for lab)
-$cert = New-SelfSignedCertificate -DnsName 'server01.corp.local' `
-    -CertStoreLocation 'Cert:\LocalMachine\My'
-
-# Create HTTPS WinRM listener on port 5986
-New-WSManInstance -ResourceURI winrm/config/Listener `
-    -SelectorSet @{Address='*'; Transport='HTTPS'} `
-    -ValueSet @{Hostname='server01.corp.local'; CertificateThumbprint=$cert.Thumbprint}
-
-# Open firewall port 5986
-New-NetFirewallRule -DisplayName 'WinRM HTTPS' -Direction Inbound `
-    -Protocol TCP -LocalPort 5986 -Action Allow
-
-# From the management host — connect over HTTPS
-Enter-PSSession -ComputerName server01.corp.local -UseSSL `
-    -Credential (Get-Credential)
-
-# Test connectivity without opening a full session
-Test-WSMan -ComputerName server01.corp.local -UseSSL
+New-Item -Path .\MyTools -ItemType Directory
+Set-Content -Path .\MyTools\MyTools.psm1 -Value (Get-Content -Path .\functions.ps1)
+New-ModuleManifest -Path .\MyTools\MyTools.psd1 -RootModule 'MyTools.psm1' `
+    -ModuleVersion '1.0.0' -FunctionsToExport 'Get-ServerStatus'
+Import-Module .\MyTools\MyTools.psd1 -Force
+Get-Command -Module MyTools
 ```
 
-| Port | Protocol | Use |
-|---|---|---|
-| 5985 | HTTP | Unencrypted — lab/trusted networks only |
-| 5986 | HTTPS | Encrypted — required for production |
-
-## Sign a Script with a Code Signing Certificate
-
-`$cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert` → `Set-AuthenticodeSignature -FilePath script.ps1 -Certificate $cert` → verify signature.
-
-```powershell
-# List available code signing certificates in the personal store
-Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert
-
-# Sign the script
-$cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Select-Object -First 1
-Set-AuthenticodeSignature -FilePath 'C:\Scripts\deploy.ps1' -Certificate $cert
-
-# Verify the signature
-Get-AuthenticodeSignature -FilePath 'C:\Scripts\deploy.ps1'
-
-# Confirm the execution policy will accept signed scripts
-Set-ExecutionPolicy AllSigned -Scope LocalMachine
-# or for scripts from other sources:
-Set-ExecutionPolicy RemoteSigned -Scope LocalMachine
-```
-
-| Status | Meaning |
-|---|---|
-| `Valid` | Signature is intact and certificate is trusted |
-| `NotSigned` | Script has no digital signature |
-| `HashMismatch` | File was modified after signing — do not run |
-| `UnknownError` | Certificate chain cannot be verified; check trust store |
-
----
+The folder and the files need the same name. For your company, use a private repository. The PowerShell Gallery is public.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The task ran twice on its own schedule, and the results are right
+- A failed run shows a result that isn't `0x0`. Test this on purpose
+- All tasks that were on before the maintenance are on again
 
 ## See also
 
-- [PowerShell — Health Checks](../health-checks/)
-- [PowerShell — CLI Reference](../cli-reference/)
-- [PowerShell — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Health checks](../health-checks/index.md)
+- [Access control](../../security/access-control/index.md)

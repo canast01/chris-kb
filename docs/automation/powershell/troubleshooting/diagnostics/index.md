@@ -201,8 +201,7 @@ Get-NetFirewallRule -DisplayName '*Windows Remote Management*' |
 # Verify trusted hosts (workgroup environments)
 Get-Item WSMan:\localhost\Client\TrustedHosts
 
-# Add a host to trusted hosts (when Kerberos not available)
-Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'srv-prod-01' -Concatenate -Force
+# This list should be empty. For servers outside the domain, use HTTPS
 
 # Full WinRM configuration dump
 winrm get winrm/config
@@ -212,11 +211,11 @@ winrm get winrm/config
 
 | Error | Likely cause | Fix |
 |---|---|---|
-| `Access is denied` | Credential or delegation issue | Check `-Credential`, enable CredSSP or Kerberos |
+| `Access is denied` | No rights on the server, or a second hop | Check the account. For a second server, see [The Second Hop](../../security/authentication/index.md#the-second-hop) |
 | `The WS-Management service cannot complete the operation` | WinRM not started | `Start-Service WinRM` on target |
-| `No such host is known` | DNS resolution failure | Verify DNS, use IP with TrustedHosts |
+| `No such host is known` | DNS resolution failure | Fix DNS |
 | `The connection attempt failed` | Firewall blocking 5985/5986 | Open port on host and network firewall |
-| `The server certificate on the destination computer has the following errors` | HTTPS cert mismatch | Fix cert or use `-SkipCACheck -SkipCNCheck` (test only) |
+| `The server certificate on the destination computer has the following errors` | HTTPS cert mismatch | Fix the certificate, or install the CA certificate |
 
 ---
 

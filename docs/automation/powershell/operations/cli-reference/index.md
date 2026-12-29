@@ -2,261 +2,139 @@
 tags:
   - operations
   - powershell
-description: "PowerShell is Microsoft's cross-platform command shell and scripting language. Unlike the old CMD prompt, PowerShell works with objects — every command..."
+description: "PowerShell commands for daily work: finding help, filtering, files, services, remoting, errors and PowerCLI, with the risky ones marked."
 ---
 # PowerShell — CLI Reference
 
 <div class="kb-summary">
-PowerShell is Microsoft's cross-platform command shell and scripting language. Unlike the old CMD prompt, PowerShell works with objects — every command outputs structured data you can pipe, filter, sort, and transform.
+The PowerShell commands you need most, and what each one does.
 
-*Applies to: PowerShell 7.6 (LTS) and 7.7*
+*Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted*
 </div>
-
- The `VCF.PowerCLI` module (successor to the deprecated `VMware.PowerCLI` module — [PowerShell Gallery](https://www.powershellgallery.com/packages/VMware.PowerCLI)) extends PowerShell with hundreds of cmdlets for managing vSphere, making it the primary automation tool for VMware infrastructure.
-
-> Works on Windows, macOS, and Linux (PowerShell 7+). VMware PowerCLI requires `Install-Module VCF.PowerCLI`.
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Script Execution Pipeline
 
 ```d2
 direction: right
-
-readHost: "Read-Host / param()\n(user input / args" {shape: rectangle}
-processLogic: "Process Logic\n(filter / transform / query" {shape: rectangle}
-exportCsv: "Export-Csv\n(or ConvertTo-Json" {shape: rectangle}
-sendEmail: "Send-MailMessage\n(email report" {shape: rectangle}
-logResult: "Out-File / Add-Content\n(log file" {shape: rectangle}
-
-readHost -> processLogic
-processLogic -> exportCsv
-exportCsv -> sendEmail
-processLogic -> logResult
+g: "Get-..."
+w: "Where-Object"
+s: "Select-Object"
+o: "Export-Csv"
+g -> w: "All objects"
+w -> s: "Some objects"
+s -> o: "Some fields"
 ```
 
----
+!!! note "What was checked"
+    The facts come from [Microsoft's PowerShell documentation](https://learn.microsoft.com/en-us/powershell/), read in December 2026. The commands and scripts were **not run**. Test them on a test server first.
 
-## Files & Filesystem
+## Before you begin
 
-PowerShell cmdlets for navigating directories, reading and writing files, and working with CSV and JSON data. These work the same on Windows and Linux.
+- **Access:** your own account for reading. Changing servers needs more rights
+- **Changes:** commands that start with `Get-` only read. Before the others, add `-WhatIf` and look at what would happen
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## Find Out How Something Works
 
 ```powershell
-# Navigation
-Get-Location
-Set-Location C:\scripts
-Get-ChildItem
-Get-ChildItem -Recurse -Filter "*.ps1"
-
-# File operations
-New-Item -Path ".\file.txt" -ItemType File
-Copy-Item source.txt dest.txt
-Move-Item source.txt dest\
-Remove-Item file.txt
-Get-Content file.txt
-Set-Content file.txt "content"
-Add-Content file.txt "new line"
-
-# CSV / JSON
-Import-Csv data.csv
-Export-Csv -Path output.csv -NoTypeInformation
-$obj | ConvertTo-Json
-$json | ConvertFrom-Json
-
-# Test path (returns true/false — useful in scripts)
-Test-Path "C:\scripts\file.ps1"
+Get-Command -Noun Service
+Get-Help Restart-Service -Examples
+Get-Service | Get-Member
 ```
 
----
+The last one shows which fields an object has.
 
-## Remoting (PSSession)
-
-PowerShell Remoting lets you run commands on remote machines as if you were logged in. `Invoke-Command` can target dozens of servers at once — essential for large-scale administration.
+## Filter and Sort
 
 ```powershell
-# Interactive session on a remote host
-Enter-PSSession -ComputerName <host>
-Exit-PSSession
+Get-Service | Where-Object Status -eq 'Stopped' | Sort-Object Name
+Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10 Name, Id, WorkingSet
+Get-ChildItem -Recurse -File | Measure-Object -Property Length -Sum
+```
 
-# Persistent session (reuse for multiple commands)
-$session = New-PSSession -ComputerName <host>
-Invoke-Command -Session $session -ScriptBlock { Get-Service }
+Filter as early as you can. `Get-ChildItem -Filter *.log` is much faster than `Where-Object` afterwards.
+
+Put `Format-Table` only at the very end. After it, you can't export or filter any more.
+
+## Files
+
+```powershell
+Import-Csv -Path .\servers.csv
+Get-Service | Select-Object Name, Status | Export-Csv -Path .\services.csv -NoTypeInformation
+Get-Content -Path .\settings.json -Raw | ConvertFrom-Json
+$data | ConvertTo-Json -Depth 5 | Set-Content -Path .\out.json
+Test-Path -Path .\out.json
+```
+
+`ConvertTo-Json` goes only two levels deep unless you add `-Depth`.
+
+## See First, Then Change
+
+```powershell
+Remove-Item -Path .\old\*.log -WhatIf
+Restart-Service -Name <service> -WhatIf
+```
+
+!!! warning "`-WhatIf` doesn't always protect you"
+    It works only if the command supports it. Your own script supports it only if it says so. A script that doesn't know `-WhatIf` may simply **do the work**. See the [script template](../scripts/index.md#script-template).
+
+## Other Computers
+
+```powershell
+Enter-PSSession -ComputerName <server>
+Invoke-Command -ComputerName <server1>, <server2> -ScriptBlock { Get-Service -Name $Using:name }
+$session = New-PSSession -ComputerName <server>
+Copy-Item -Path .\file.txt -Destination 'C:\Temp\' -ToSession $session
 Remove-PSSession $session
-
-# Run the same command on multiple hosts in parallel
-$servers = @("srv1", "srv2", "srv3")
-Invoke-Command -ComputerName $servers -ScriptBlock { hostname }
 ```
 
----
+`$Using:name` takes a variable from your computer to the other one.
 
-## Services & Processes
+## Errors
 
-Query, start, stop, and configure Windows services. Find and kill processes. These are the operational building blocks for Windows system administration.
+Many errors **don't** stop a script. It goes on with the next line. Put this at the top of each script:
 
 ```powershell
-# Services
-Get-Service
-Get-Service -Name <name>
-Start-Service <name>
-Stop-Service <name>
-Restart-Service <name>
-Set-Service -Name <name> -StartupType Automatic
-
-# Processes
-Get-Process
-Get-Process -Name <name>
-Stop-Process -Name <name>
-Stop-Process -Id <pid> -Force
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
 ```
 
----
-
-## Error Handling
-
-Control what happens when a cmdlet fails. The default is to keep running — change `$ErrorActionPreference` or use `-ErrorAction` to make failures terminate, or suppress them silently.
+Then you can catch them:
 
 ```powershell
-# Try/catch — catch terminating errors
 try {
-    Get-VM -Name "nonexistent" -ErrorAction Stop
-} catch {
-    Write-Error "Failed: $_"
+    Get-Item -Path 'C:\missing.txt'
 }
-
-# Global error behavior
-$ErrorActionPreference = "Stop"      # terminate on any error
-$ErrorActionPreference = "Continue"  # default — log and keep going
-
-# Per-command error behavior
-Get-VM -Name "test" -ErrorAction SilentlyContinue   # suppress errors
-Get-VM -Name "test" -ErrorAction Stop               # force terminating
+catch {
+    Write-Warning "Failed: $($_.Exception.Message)"
+}
 ```
 
----
+Programs such as `robocopy` don't cause an error by themselves. Check their code after each call:
+
+```powershell
+$LASTEXITCODE
+Get-Error -Newest 1
+```
+
+For `robocopy`, 0 to 7 means that it worked.
 
 ## VMware PowerCLI
 
-PowerCLI is the official VMware module for managing vSphere from PowerShell. It connects to vCenter and lets you manage VMs, hosts, clusters, datastores, and more with full scripting capability.
-
 ```powershell
-# Install and configure
-Install-Module VCF.PowerCLI -Scope CurrentUser
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false
-Set-PowerCLIConfiguration -ParticipateInCeip $false -Confirm:$false
-
-# Connect / disconnect
-Connect-VIServer -Server <vcenter> -Credential (Get-Credential)
-Disconnect-VIServer -Confirm:$false
-
-# VMs — list and filter
-Get-VM
-Get-VM -Name <name>
-Get-VM | Where-Object { $_.PowerState -eq "PoweredOff" }
-
-# VM power operations
-Start-VM -VM <name>
-Stop-VM -VM <name> -Confirm:$false
-Restart-VM -VM <name> -Confirm:$false
-Suspend-VM -VM <name>
-
-# VM configuration
-Get-VM <name> | Get-HardDisk
-Get-VM <name> | Get-NetworkAdapter
-Set-VM -VM <name> -NumCpu 4 -MemoryGB 16 -Confirm:$false
-
-# Snapshots
-Get-Snapshot -VM <name>
-New-Snapshot -VM <name> -Name "pre-patch" -Memory:$false -Quiesce:$false
-# Revert and delete commands removed. Read the warnings below.
-
-# Hosts
-Get-VMHost
-Get-VMHost -Name <hostname>
-Get-VMHost | Select-Object Name, PowerState, ConnectionState, Version
-Set-VMHost -VMHost <host> -State Maintenance
-
-# Clusters
-Get-Cluster
-Get-Cluster <name> | Get-VMHost
-Get-Cluster | Get-VM
-
-# Datastores
-Get-Datastore
-Get-Datastore | Select-Object Name, CapacityGB, FreeSpaceGB
-Get-Datastore | Where-Object { ($_.FreeSpaceGB / $_.CapacityGB) -lt 0.2 }
-
-# vSAN
-Get-VsanView
-Get-VsanClusterConfiguration -Cluster <cluster>
-
-# Resource pools
-Get-ResourcePool
-Get-ResourcePool -Name <name> | Get-VM
-
-# vCenter events
-Get-VIEvent -MaxSamples 100
-Get-VIEvent -Start (Get-Date).AddHours(-24)
-
-# Tags
-Get-Tag
-Get-TagCategory
-New-Tag -Name <tag> -Category <category>
-Get-VM <name> | Get-TagAssignment
-New-TagAssignment -Tag <tag> -Entity (Get-VM <name>)
+Connect-VIServer -Server <vcenter>
+Get-VM | Where-Object PowerState -eq 'PoweredOn' | Select-Object Name, NumCpu, MemoryGB, VMHost
+Get-VMHost | Select-Object Name, ConnectionState, Version
+Get-Datastore | Select-Object Name, FreeSpaceGB, CapacityGB
+Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeGB
+Get-VIEvent -Start (Get-Date).AddHours(-24) -MaxSamples 1000
+Disconnect-VIServer -Server <vcenter> -Confirm:$false
 ```
 
-!!! danger "Going back to a snapshot loses newer changes"
-    It discards the VM's changes since then, so the command was removed. Protect the current data first, check the exact VM and snapshot with a second person, and get the app owner's approval. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.
-
-!!! danger "Snapshot delete command removed"
-    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
-
-
----
-
-## Reporting
-
-Generate reports from PowerCLI data — export VM inventories to CSV, produce host utilization summaries, or audit snapshot usage across the environment.
-
-```powershell
-# VM inventory to CSV
-Get-VM | Select-Object Name, PowerState, NumCpu, MemoryGB,
-    @{N="Datastore";E={($_ | Get-Datastore).Name}} |
-    Export-Csv -Path vm_inventory.csv -NoTypeInformation
-
-# Host utilization summary
-Get-VMHost | Select-Object Name, Version,
-    @{N="CPU%";E={[math]::Round($_.CpuUsageMhz / $_.CpuTotalMhz * 100, 1)}},
-    @{N="Mem%";E={[math]::Round($_.MemoryUsageGB / $_.MemoryTotalGB * 100, 1)}} |
-    Format-Table
-
-# Snapshot report — sorted by size
-Get-VM | Get-Snapshot |
-    Select-Object VM, Name, Created,
-    @{N="SizeGB";E={[math]::Round($_.SizeGB, 2)}} |
-    Sort-Object SizeGB -Descending
-```
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- These only read
+- If it warns about the certificate, add your company's CA to your computer. Don't set `InvalidCertificateAction` to `Ignore`: then nobody checks who gets your password
+- For changes, use the [PowerCLI pages](../../../../virtualization/vmware/products/powercli/index.md), and always test with `-WhatIf`
 
 ## See also
 
-- [PowerShell — Procedures](../procedures/)
-- [PowerShell — Scripts](../scripts/)
-- [PowerShell — Health Checks](../health-checks/)
+- [Script template](../scripts/index.md)
+- [Procedures](../procedures/index.md)
+- [Common issues](../../troubleshooting/common-issues/index.md)

@@ -4,276 +4,158 @@ tags:
   - powershell
 search:
   boost: 1.5
+description: "Set up PowerShell for automation on Windows and Linux: install it, add modules, allow your scripts, connect to servers, and keep a log."
 ---
 # PowerShell — Environment Setup
 
-This guide covers the initial setup of a PowerShell automation environment: installing
-PowerShell Core, loading required modules, configuring a profile and execution policy,
-enabling remote management, and turning on logging.
+<div class="kb-summary">
+Set up PowerShell for automation, on your computer and on a server.
 
----
+*Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted*
+</div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-install_powershell_core_crossplatfor: "Install PowerShell Core (Cross-Platform)" {shape: rectangle}
-install_required_modules: "Install Required Modules" {shape: rectangle}
-configure_powershell_profile: "Configure PowerShell Profile" {shape: rectangle}
-configure_execution_policy: "Configure Execution Policy" {shape: rectangle}
-set_up_remote_management_winrm: "Set Up Remote Management (WinRM)" {shape: rectangle}
-configure_logging_and_transcripts: "Configure Logging and Transcripts" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> install_powershell_core_crossplatfor
-install_powershell_core_crossplatfor -> install_required_modules
-install_required_modules -> configure_powershell_profile
-configure_powershell_profile -> configure_execution_policy
-configure_execution_policy -> set_up_remote_management_winrm
-set_up_remote_management_winrm -> configure_logging_and_transcripts
-configure_logging_and_transcripts -> validate
+a: "Install\nPowerShell 7"
+b: "Add modules"
+c: "Allow your\nscripts"
+d: "Connect to\nservers"
+e: "Keep a log"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's PowerShell documentation](https://learn.microsoft.com/en-us/powershell/), read in December 2026. The commands and scripts were **not run**. Test them on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+- **Access:** an administrator account for the installation. Modules can go into your own account
+- **Changes:** test on a test server first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Two Kinds of PowerShell
 
-## Install PowerShell Core (Cross-Platform)
+| | Windows PowerShell 5.1 | PowerShell 7 |
+|---|---|---|
+| Command | `powershell.exe` | `pwsh` |
+| Comes with Windows | Yes | No, you install it |
+| Runs on | Windows | Windows, Linux and macOS |
+| New features | No | Yes |
 
-**Windows**
+Both can be on the same computer. They have **separate** modules, settings and logs. A script that works in one may fail in the other, so always write down which one you use.
 
-```powershell
-winget install Microsoft.PowerShell
-```
+## Install PowerShell 7
 
-Alternatively, download the `.msi` installer from the
-[GitHub releases page](https://github.com/PowerShell/PowerShell/releases).
+For servers, take **7.6**. It has long-term support until November 2028. Version 7.7 has no MSI package, and Microsoft recommends the MSI for servers.
 
-**Linux (Ubuntu)** — register the Microsoft package repository (PMC) first; Ubuntu's own
-repositories don't include PowerShell ([Install PowerShell on Ubuntu](https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu)).
+=== "Windows"
 
-```bash
-source /etc/os-release
-curl -sSL -O https://packages.microsoft.com/config/$ID/$VERSION_ID/packages-microsoft-prod.deb
-sudo apt install ./packages-microsoft-prod.deb
-rm packages-microsoft-prod.deb
-sudo apt-get update
-sudo apt-get install -y powershell
-```
+    Download the 7.6 MSI from [GitHub](https://github.com/PowerShell/PowerShell/releases), or on a Windows computer:
 
-```text
-Output varies; see https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu
-```
+    ```powershell
+    winget install --id Microsoft.PowerShell --source winget
+    ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `E: Unable to locate package powershell` | The Microsoft repository isn't registered for this release. Install `packages-microsoft-prod.deb` as above; if no file downloads, check [packages.microsoft.com/config](https://packages.microsoft.com/config/) for your distribution and version ([Linux repository](https://learn.microsoft.com/en-us/linux/packages)). Interim Ubuntu releases aren't supported. |
+    `winget` installs the newest version, as an MSIX package.
 
-**Linux (RHEL 8 / 9 / 10)**
+=== "Ubuntu"
 
-```bash
-source /etc/os-release
-curl -sSL -O https://packages.microsoft.com/config/$ID/${VERSION_ID%%.*}/packages-microsoft-prod.rpm
-sudo dnf install ./packages-microsoft-prod.rpm
-rm packages-microsoft-prod.rpm
-sudo dnf install powershell -y
-```
+    Add Microsoft's repository first, with [Microsoft's Ubuntu guide](https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu). Then:
 
-```text
-Output varies; see https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel
-```
+    ```bash
+    apt install powershell
+    ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `No match for argument: powershell` | The Microsoft repository isn't registered. Install `packages-microsoft-prod.rpm` as above, or install the `.rpm` from the GitHub release page ([Install PowerShell on RHEL](https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel)). Microsoft supports RHEL 8, 9 and 10; other RPM distributions are community-supported. |
-    | `Error: Failed to download metadata for repo` | Check your network connectivity and ensure your DNF cache is fresh with `sudo dnf clean all && sudo dnf makecache`. |
+=== "RHEL"
 
-**Verify**
+    Add Microsoft's repository first, with [Microsoft's RHEL guide](https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel). Then:
 
-```bash
-pwsh --version
-```
+    ```bash
+    dnf install powershell
+    ```
 
-```text
-Output varies (pwsh -Version displays the version of this PowerShell executable); see https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pwsh: command not found` | Install PowerShell using the steps above (Linux) or the PKG package on macOS ([Install PowerShell on macOS](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-macos)). |
-
----
-
-## Install Required Modules
+## Add Modules
 
 ```powershell
-Install-Module -Name PSWindowsUpdate, Az, VCF.PowerCLI -Scope CurrentUser -Force
+Find-PSResource -Name <module>
+Install-PSResource -Name <module> -Version <version> -Scope CurrentUser
 ```
 
-| Module | Purpose |
+| Module | For |
 |---|---|
-| `PSWindowsUpdate` | Manage Windows Updates programmatically |
-| `Az` | Azure resource management |
-| `VCF.PowerCLI` | vSphere / ESXi automation |
+| `VCF.PowerCLI` | vSphere |
+| `Az` | Azure |
+| `Microsoft.PowerShell.SecretManagement` | Passwords and tokens |
+| `PSScriptAnalyzer` | Finds mistakes in scripts |
 
-Verify and update:
+Anyone can publish in the PowerShell Gallery. Check the name, the author and the project page first. On servers, always give a version.
 
-```powershell
-Get-Module -ListAvailable | Select-Object Name, Version | Sort-Object Name
-Update-Module -Force
-```
+If `Install-PSResource` isn't there, you're in Windows PowerShell 5.1. Use `Install-Module` with `-RequiredVersion`.
 
----
-
-## Configure PowerShell Profile
-
-The profile script runs automatically at the start of every `pwsh` session.
+## Allow Your Scripts
 
 ```powershell
-# Find profile path
-$PROFILE
-
-# Create if it does not exist
-New-Item -Path $PROFILE -ItemType File -Force
-
-# Open for editing
-code $PROFILE
-```
-
-Example profile:
-
-```powershell
-Import-Module VCF.PowerCLI
-Import-Module Az
-Set-Alias -Name k -Value kubectl
-$env:KUBECONFIG = "$HOME/.kube/config"
-```
-
-Reload without restarting:
-
-```powershell
-. $PROFILE
-```
-
----
-
-## Configure Execution Policy
-
-`RemoteSigned` allows local scripts and requires signing for scripts downloaded
-from the internet.
-
-```powershell
-Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 Get-ExecutionPolicy -List
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-**Enterprise (GPO):** `Computer Configuration → Administrative Templates →
-Windows Components → Windows PowerShell → Turn on Script Execution`
-→ set to `Allow local scripts and remote signed scripts`. For PowerShell 7, install the
-PowerShell Core templates (`$PSHOME\InstallPSCorePolicyDefinitions.ps1`) and set the same policy under
-`Administrative Templates → PowerShell Core`, or tick **Use Windows PowerShell Policy setting**
-([about_Group_Policy_Settings](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_group_policy_settings)).
+With `RemoteSigned`, your own scripts run. Scripts from the internet need a signature. If Group Policy sets this, your command changes nothing: ask the team that manages it.
 
-Do not use `Unrestricted` or `Bypass` in production.
+The execution policy protects you from mistakes. It doesn't stop an attacker. See [Hardening](../security/hardening/index.md).
 
----
+## Connect to Servers
 
-## Set Up Remote Management (WinRM)
-
-**On each target host** (run as administrator):
+Windows Server already allows this for administrators. Test it:
 
 ```powershell
-Enable-PSRemoting -Force
+Test-WSMan -ComputerName <server_name>
+Invoke-Command -ComputerName <server_name> -ScriptBlock { $PSVersionTable.PSVersion }
 ```
 
-**On the management workstation**, add trusted targets:
+- Use the server's **name**, and not its IP address. Only then does Kerberos prove that it's the right server
+- This normally answers from version 5.1, also when you use 7 yourself. For 7 on the other side, install it there, run `Enable-PSRemoting` in it, and add `-ConfigurationName PowerShell.7`
+
+For servers outside your domain, use [HTTPS](../operations/procedures/index.md#remoting-over-https). Don't just add them to `TrustedHosts`: that only turns off the check of who answers.
+
+## Keep a Log
+
+In each script that changes something:
 
 ```powershell
-Set-Item WSMan:\localhost\Client\TrustedHosts -Value "192.168.1.50,srv-prod-01"
+Start-Transcript -Path "<folder>\$(Get-Date -Format yyyyMMdd-HHmmss).log"
+try {
+    # your work
+}
+finally {
+    Stop-Transcript
+}
 ```
 
-**Test connectivity**:
+A transcript can hold passwords that appear on the screen. Let only a few people read the folder. To log everything on a server, see [Hardening](../security/hardening/index.md#log-what-runs).
+
+## Keep Your Scripts in Git
+
+Put them in a repository, and let a second person check each change. Test them there with `PSScriptAnalyzer`:
 
 ```powershell
-Test-WSMan -ComputerName srv-prod-01
+Invoke-ScriptAnalyzer -Path . -Recurse
 ```
-
-If the command hangs, check: Firewall allows TCP 5985/5986, WinRM service is
-running, and the target hostname resolves.
-
----
-
-## Configure Logging and Transcripts
-
-Start a transcript to record a full session:
-
-```powershell
-Start-Transcript -Path C:\Logs\ps-session.log -Append
-# ... run commands ...
-Stop-Transcript
-```
-
-**GPO-based logging:** `Computer Configuration → Administrative Templates →
-PowerShell Core` (PowerShell 7) or `Windows Components → Windows PowerShell` (Windows PowerShell 5.1)
-
-Enable **Turn on Module Logging** and **Turn on PowerShell Script Block Logging**.
-
-View events in **Event Viewer**:
-`Applications and Services Logs → PowerShellCore → Operational` for PowerShell 7 (run
-`$PSHOME\RegisterManifest.ps1` once to register the event provider), or
-`Applications and Services Logs → Microsoft → Windows → PowerShell → Operational` for Windows PowerShell 5.1
-(Event ID 4103 = module log, 4104 = script block content;
-[about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)).
-
----
-
-## Validate the Environment
-
-```powershell
-# PowerShell version
-$PSVersionTable
-
-# Available modules
-Get-Module -ListAvailable | Select-Object Name, Version | Sort-Object Name
-
-# Remote connectivity
-Test-WSMan -ComputerName <remote-host>
-
-# Execution policy
-Get-ExecutionPolicy -List
-
-# Smoke test
-Write-Output "PowerShell environment is ready."
-```
-
-| Check | Expected |
-|---|---|
-| `$PSVersionTable.PSVersion` | 7.6.x (LTS) or 7.7.x |
-| `Get-Module -ListAvailable` | Az, VCF.PowerCLI present |
-| `Test-WSMan` | Returns WinRM version without error |
-| `Get-ExecutionPolicy -Scope CurrentUser` | `RemoteSigned` |
-
----
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
+```powershell
+$PSVersionTable
+Get-PSResource -Scope CurrentUser
+Get-ExecutionPolicy -List
+Invoke-Command -ComputerName <server_name> -ScriptBlock { hostname }
+```
 
----
+- The version is the one you want
+- Your modules are there, with the right versions
+- The last command shows the name of the other server
 
 ## See also
 
-- [Powershell — Procedures](../operations/procedures/)
-- [Powershell — Common Issues](../troubleshooting/common-issues/)
-- [Powershell — How It Works](../architecture/how-it-works/)
+- [Procedures](../operations/procedures/index.md)
+- [CLI reference](../operations/cli-reference/index.md)
+- [Common issues](../troubleshooting/common-issues/index.md)

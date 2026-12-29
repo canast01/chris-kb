@@ -21,8 +21,8 @@ Firewall port reference for PowerShell remoting. PowerShell itself has no listen
 
 | Port | Protocol | Source | Destination | Purpose |
 |---|---|---|---|---|
-| 5985 | TCP | PS remoting source host | Windows target | WinRM HTTP — unencrypted; avoid in production |
-| 5986 | TCP | PS remoting source host | Windows target | WinRM HTTPS — encrypted; required for production |
+| 5985 | TCP | PS remoting source host | Windows target | WinRM over HTTP. After a Kerberos or NTLM login, the content is encrypted |
+| 5986 | TCP | PS remoting source host | Windows target | WinRM over HTTPS. Needed for servers outside your domain |
 
 ## SSH-Based PS Remoting (Cross-Platform)
 
