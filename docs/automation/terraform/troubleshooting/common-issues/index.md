@@ -4,117 +4,138 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference."
+description: "Fix common Terraform problems: a locked state, a plan that wants to delete too much, login errors, objects that already exist, and failed applies."
 ---
 # Terraform — Common Issues
 
 <div class="kb-summary">
-Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference.
+Find your problem, and fix it without damaging the state.
 
-*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
+*Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on*
 </div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-terraform_troubleshooting_decision_f: "Terraform Troubleshooting Decision Flow" {shape: rectangle}
-workspace_issues: "Workspace Issues" {shape: rectangle}
-common_error_reference: "Common Error Reference" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> terraform_troubleshooting_decision_f: investigate
-symptom -> workspace_issues: investigate
-symptom -> common_error_reference: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-terraform_troubleshooting_decision_f -> resolution
-workspace_issues -> resolution
-common_error_reference -> resolution
-verify_resolution -> resolution
+q1: "Which step fails?" {shape: diamond}
+i: "init: network, login\nor versions"
+p: "plan: code, login\nor lock"
+a: "apply: rights, limits\nor the cloud itself"
+q1 -> i
+q1 -> p
+q1 -> a
 ```
 
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+!!! note "What was checked"
+    The facts come from [HashiCorp's Terraform documentation](https://developer.hashicorp.com/terraform), read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. **Nothing was run against a real cloud or vCenter.**
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** read access to the state and to the cloud
+- **Changes:** looking is safe. Before you change the state, [save a copy](../../operations/backup-restore/index.md#have-a-backup-all-the-time)
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+!!! danger "When you're not sure, don't apply"
+    `plan` changes nothing. `apply`, `state rm`, `state push` and `force-unlock` do. Ask a second person first.
 
-## Terraform Troubleshooting Decision Flow
+## The State Is Locked
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+`Error acquiring the state lock`
 
-## Workspace Issues
+Someone else is probably working right now. Look at the message:
 
-```bash
-# Check current workspace
-terraform workspace show
+| Line | Tells you |
+|---|---|
+| `Who` | The person or the pipeline |
+| `Created` | Since when, in UTC |
+| `Operation` | What they're doing |
 
-# List all workspaces
-terraform workspace list
+1. Ask this person, or look at this pipeline run. **Is it still running? Then wait.**
+2. For a pipeline, you can let it wait by itself: `terraform plan -lock-timeout=10m`
+3. Only if you're **sure** that the run is dead, use the ID from the message:
 
-# Switch workspace
-terraform workspace select staging
+    ```bash
+    terraform force-unlock <lock_id>
+    ```
 
-# Delete a workspace (must not be current; must not track resources unless -force)
-terraform workspace select default
-terraform workspace delete old-workspace
-```
+4. Then run `terraform plan`. The dead run may have done half of its work.
 
-```hcl
-# Workspace-conditional logic in configuration
-locals {
-  is_production = terraform.workspace == "production"
-}
+If you unlock while someone is still working, two runs write the state at the same time, and can destroy it.
 
-resource "aws_instance" "web" {
-  instance_type = local.is_production ? "t3.large" : "t3.micro"
-}
-```
+## The Plan Wants to Delete or Replace Too Much
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Workspace "<name>" is your active workspace.` / `You cannot delete the currently active workspace.` | Switch to a different workspace with `terraform workspace select default` before deleting the target workspace. |
+**Stop.** Then look for the cause:
 
-## Common Error Reference
+| Cause | Check |
+|---|---|
+| Wrong environment | `terraform workspace show`, the `backend` block, and your cloud account |
+| Old code | `git pull` |
+| You renamed something | Add a [`moved` block](../../operations/procedures/index.md#rename-or-move-an-object) |
+| You changed `count` to `for_each`, or removed one from the middle of a list | Every address changes. Add `moved` blocks |
+| A value that can't be changed later | The plan says `# forces replacement` next to it |
+| A new provider version | Read its upgrade guide |
 
-| Error message | Cause | Fix |
-|---|---|---|
-| `Error: No valid credential sources found` | AWS credentials missing | Set `AWS_ACCESS_KEY_ID` / configure `~/.aws/credentials` |
-| `Error acquiring the state lock` | Concurrent run or stale lock | Wait for other run to finish or force-unlock |
-| `Error: Provider configuration not present` | Missing provider block | Add `provider` block or `required_providers` |
-| `Error: Reference to undeclared resource` | Typo in resource address | Check spelling; run `terraform state list` |
-| `Error: cycle` | Circular dependency between resources | Use `depends_on` carefully; restructure dependencies |
-| `Error: expected ... to be a string, got ...` | Variable type mismatch | Check `type` constraints in variable declarations |
+## The Plan Wants to Create Everything Again
 
----
+The state is empty, or it's the wrong one. **Don't apply.**
 
-## Verify resolution
+- Is it the right workspace and the right `key` in the `backend` block?
+- Did someone run `init -reconfigure`? That starts with an empty state. Set the old `backend` block again
+- Otherwise see [Backup & Restore](../../operations/backup-restore/index.md#the-state-is-lost)
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+## It Already Exists
 
----
+`already exists`, `BucketAlreadyOwnedByYou` or similar, during an apply.
+
+The object is there, but not in your state. **Don't delete it.** Find out who made it:
+
+- It belongs to this project: [import it](../../operations/procedures/index.md#take-over-an-existing-object)
+- It belongs to someone else: use another name
+
+## Login Errors
+
+| Message | Look at |
+|---|---|
+| `No valid credential sources found` | AWS doesn't find a login. Is `AWS_PROFILE` set? |
+| `ExpiredToken` | Log in again |
+| `AccessDenied`, `AuthorizationFailed` | The login works, but a right is missing. The message names it |
+
+Who am I? `aws sts get-caller-identity` or `az account show`.
+
+The state storage and the provider have **separate** logins. If `init` works and `plan` doesn't, or the other way round, that's why.
+
+## The Apply Failed in the Middle
+
+What's done stays done, and is in the state.
+
+1. Read the **first** error. The others often follow from it.
+2. Fix the cause: a missing right, a limit, a name.
+3. Plan again. Terraform does only what's left.
+
+An object that was only half made is marked as *tainted*. The next plan replaces it. If it's fine, use `terraform untaint '<address>'`.
+
+## Problems in the Code
+
+| Message | Fix |
+|---|---|
+| `Cycle` | Two objects need each other. Take the shared part out into its own resource. More `depends_on` makes it worse |
+| `Invalid for_each argument ... cannot be determined until apply` | Use keys that you know before, such as names, and not IDs |
+| `Reference to undeclared resource` | A spelling mistake, or it's in another module. Then use an `output` |
+| `Unsupported argument` | The provider version doesn't know it. Compare the documentation for **your** version |
+| `Provider configuration not present` | You removed a provider that the state still needs. Put it back, remove its objects first |
+
+## It's Slow
+
+- Split the project. That's the real fix
+- For a quick look, `terraform plan -minimal-refresh` asks the cloud only about objects that you change. It can miss changes from outside, so don't use this for the final plan
+- A higher `-parallelism` often makes it worse: the cloud then limits you
+
+## Verify
+
+- `terraform plan` shows `No changes`, or only what you expect
+- You know the cause, and not only that the message is gone
 
 ## See also
 
-- [Terraform — Diagnostics](../diagnostics/)
-- [Terraform — Escalation](../escalation/)
-- [Terraform — Health Checks](../../operations/health-checks/)
+- [Known issues](../known-issues.md)
+- [Diagnostics](../diagnostics/index.md)
+- [Backup & Restore](../../operations/backup-restore/index.md)

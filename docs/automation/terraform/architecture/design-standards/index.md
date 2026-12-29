@@ -243,8 +243,8 @@ provider "aws" {
 State locking prevents concurrent operations from corrupting state. It is automatic with supported backends.
 
 ```bash
-# If a lock is stuck (e.g. CI runner crashed mid-apply), force-unlock:
-# Get the lock ID from the error message
+# Only if you are sure that the other run is dead. The "Who" line in the
+# error message says who to ask. The ID is in the same message
 terraform force-unlock LOCK-ID-HERE
 
 # Verify lock state (S3 backend with deprecated DynamoDB locking only)
@@ -308,8 +308,8 @@ Use this checklist for all Terraform PRs before merging.
 - [ ] `terraform-docs` output in module README is up to date
 
 ```bash
-# Run tfsec (security scanner; its maintainers now recommend Trivy: trivy config .)
-tfsec .
+# Look for security problems (trivy replaces tfsec)
+trivy config .
 
 # Run checkov
 checkov -d . --framework terraform

@@ -2,318 +2,171 @@
 tags:
   - operations
   - terraform
-description: "Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit..."
+description: "Two tested Terraform scripts: apply only the plan you have seen, with a limit for deletions, and check many projects for drift."
 ---
 # Terraform — Scripts
 
 <div class="kb-summary">
-Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit (PowerShell).
+Two tested scripts, and short commands to look into a state or a plan.
 
-*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
+*Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on*
 </div>
+
+```d2
+direction: right
+p: "Plan and save"
+c: "Count the\ndeletions"
+q: "You confirm"
+a: "Apply the\nsaved plan"
+p -> c -> q -> a
+```
+
+!!! note "What was checked"
+    The facts come from [HashiCorp's Terraform documentation](https://developer.hashicorp.com/terraform), read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. **Nothing was run against a real cloud or vCenter.**
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the login for your cloud, and access to the state
+- **Changes:** the first script changes things after you confirm. Everything else only reads
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+You need `bash` and `jq`. On Windows, use WSL.
 
-## Purpose
+## Change One Project Safely
 
-Use this page for practical Terraform scripts, field-tested commands, known issues, and operational notes.
-
-## Multi-Workspace Deploy Pipeline
-
-```d2
-direction: down
-
-i: "terraform init" {shape: rectangle}
-s: "Select the next workspace\ndev, then staging, then prod" {shape: rectangle}
-p: "terraform plan\nsave the plan file" {shape: rectangle}
-q: "Is this plan\napproved?" {shape: diamond}
-a: "Apply the saved plan" {shape: rectangle}
-ok: "Did it work, and is the\nworkspace healthy?" {shape: diamond}
-m: "More\nworkspaces?" {shape: diamond}
-z: "All workspaces deployed" {shape: rectangle}
-x: "Stop and alert\nDo not go on to the next one" {shape: rectangle}
-
-i -> s
-s -> p
-p -> q
-q -> a: "Yes"
-q -> x: "No"
-a -> ok
-ok -> m: "Yes"
-ok -> x: "No"
-m -> s: "Yes"
-m -> z: "No"
-```
-
-**What you should see**
-
-The script works through each workspace (dev, staging, prod) in order. For each workspace it prints a header, runs init and plan, then prompts `Apply changes for workspace '<name>'? [yes/no]:`. Type `yes` and press Enter to apply. If any workspace fails the script stops immediately and prints an alert with remediation instructions. A timestamped log file is written to `/var/log/` throughout.
-
----
-
-## Windows: Terraform Plan and Apply (CMD Batch)
-
-Automates the full Terraform workflow on Windows: checks for terraform.exe, runs init, validate, and plan, prompts for confirmation, and applies if confirmed. It builds a timestamped log file name (`LOGFILE`) but does not write to it; redirect output yourself if you need a log.
-
-```bat
-@echo off
-REM tf-plan-apply.bat
-REM Usage: Edit the TF_DIR and TF_VAR_ values below, then run from Command Prompt.
-
-setlocal enabledelayedexpansion
-
-REM -----------------------------------------------------------------------
-REM EDIT THESE VALUES
-REM -----------------------------------------------------------------------
-set TF_DIR=C:\terraform\my-project
-set TF_WORKSPACE=default
-
-REM Terraform variables — add or remove as needed for your project
-set TF_VAR_region=us-east-1
-set TF_VAR_environment=dev
-set TF_VAR_app_name=myapp
-REM -----------------------------------------------------------------------
-
-for /f "tokens=1-6 delims=/:. " %%a in ("%date% %time%") do (
-    set LOGFILE=%USERPROFILE%\Desktop\tf-apply-%%a%%b%%c-%%d%%e%%f.log
-)
-
-echo.
-echo === Terraform Plan and Apply ===
-echo Directory : %TF_DIR%
-echo Workspace : %TF_WORKSPACE%
-echo Log       : %LOGFILE%
-echo.
-
-echo [1/6] Checking for terraform.exe...
-terraform -version >nul 2>&1
-if errorlevel 1 (
-    echo ERROR: terraform.exe not found in PATH.
-    echo Download from https://developer.hashicorp.com/terraform/install, extract to C:\Tools, add C:\Tools to PATH.
-    pause
-    exit /b 1
-)
-echo terraform found.
-echo.
-
-echo [2/6] Changing to project directory...
-if not exist "%TF_DIR%" (
-    echo ERROR: Directory not found: %TF_DIR%
-    pause
-    exit /b 1
-)
-cd /d "%TF_DIR%"
-echo.
-
-echo [3/6] Running terraform init...
-terraform init -reconfigure -input=false 2>&1
-if errorlevel 1 ( echo ERROR: terraform init failed. & pause & exit /b 1 )
-echo.
-
-echo [4/6] Running terraform validate...
-terraform validate 2>&1
-if errorlevel 1 ( echo ERROR: terraform validate failed. & pause & exit /b 1 )
-echo.
-
-echo [5/6] Running terraform plan...
-terraform plan -out=tfplan.bin -input=false 2>&1
-if errorlevel 1 ( echo ERROR: terraform plan failed. & pause & exit /b 1 )
-echo.
-
-echo [6/6] Review the plan output above.
-set /p CONFIRM=Type YES to apply (anything else cancels): 
-if /i "%CONFIRM%" neq "YES" (
-    echo Apply cancelled.
-    del tfplan.bin 2>nul
-    pause
-    exit /b 0
-)
-
-echo.
-echo Applying...
-terraform apply tfplan.bin 2>&1
-del tfplan.bin 2>nul
-if errorlevel 1 ( echo ERROR: terraform apply failed. & pause & exit /b 1 )
-
-echo.
-echo Apply complete.
-pause
-endlocal
-```
-
-### How to run this script — step by step
-
-**Before you start — what you need**
-- Windows 10 or later
-- Terraform installed and available as `terraform.exe`
-- AWS credentials set as environment variables or in `%USERPROFILE%\.aws\credentials`
-- A Terraform project folder with your `.tf` configuration files
-
-**Step 1 — Save the file**
-
-1. Open **Notepad** on your Windows PC
-2. Copy the entire code block above
-3. Save as **All Files**, name it `tf-plan-apply.bat`, save to your Desktop
-
-**Step 2 — Fill in your details**
-
-| Variable | What to enter | Where to find it |
-|---|---|---|
-| `TF_DIR` | Full path to your Terraform project folder | The folder containing your `.tf` files |
-| `TF_WORKSPACE` | Terraform workspace name (default `default`) | Run `terraform workspace list` in your project |
-| `TF_VAR_region` | AWS region (e.g. `us-east-1`) | Your AWS console region |
-| `TF_VAR_environment` | Environment name (e.g. `dev`, `prod`) | Your naming convention |
-| `TF_VAR_app_name` | Your application name | Your internal naming convention |
-
-**Step 3 — Run the script**
+It plans, lists everything that would be deleted, and asks you. Then it applies **exactly this plan**. If more objects would be deleted than you allow, it stops. The normal limit is 0.
 
 ```bash
-cd C:\Users\YourName\Desktop
-tf-plan-apply.bat
+#!/usr/bin/env bash
+# Plan, show, ask, then apply exactly what was shown.
+# Use: ./tf-change.sh <folder> [max_deletes]
+set -euo pipefail
+dir=${1:?Give the folder with the .tf files}
+max_deletes=${2:-0}
+
+umask 077
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+terraform -chdir="$dir" init -input=false -lockfile=readonly >/dev/null
+echo "Folder: $dir   Workspace: $(terraform -chdir="$dir" workspace show)"
+
+code=0
+terraform -chdir="$dir" plan -input=false -detailed-exitcode -out="$work/tfplan" || code=$?
+case $code in
+  0) echo "Nothing to do."; exit 0 ;;
+  2) ;;
+  *) echo "The plan failed." >&2; exit 1 ;;
+esac
+
+deletes=$(terraform -chdir="$dir" show -json "$work/tfplan" |
+  jq -r '.resource_changes[]? | select(.change.actions | index("delete")) | .address')
+count=$(printf '%s' "$deletes" | grep -c . || true)
+if [ "$count" -gt 0 ]; then
+  echo "This plan DELETES or REPLACES $count object(s):"
+  printf '%s\n' "$deletes" | sed 's/^/  /'
+fi
+if [ "$count" -gt "$max_deletes" ]; then
+  echo "The limit is $max_deletes. Nothing was changed." >&2
+  exit 1
+fi
+
+read -r -p "Type the folder name to apply this plan: " answer
+[ "$answer" = "$(basename "$dir")" ] || { echo "Stopped. Nothing was changed."; exit 1; }
+terraform -chdir="$dir" apply -input=false "$work/tfplan"
 ```
 
-
-```text title="Expected output"
-Output varies; see the script above
-The script prints its own step headers ("=== Terraform Plan and Apply ===", "[1/6] Checking for terraform.exe..." through "[6/6] Review the plan output above."), the terraform init/validate/plan output, the "Type YES to apply" prompt and, if confirmed, the terraform apply output.
-```
-
-**What you should see**
-
-The script runs through 6 numbered steps. After the plan output you are prompted to type `YES` to apply.
-
----
-
-## Windows: Terraform State Audit (PowerShell)
-
-Reads the current Terraform state, lists all resources with their type and provider, groups by resource type with counts, and flags tainted resources.
-
-```powershell
-# tf-state-audit.ps1
-# Run from inside your Terraform project directory.
-# Usage: cd C:\path\to\terraform\project ; .\tf-state-audit.ps1
-
-#Requires -Version 5.1
-
-$ErrorActionPreference = "Stop"
-$Timestamp  = Get-Date -Format "yyyyMMdd-HHmmss"
-$ReportFile = Join-Path $env:USERPROFILE "Desktop\tf-state-audit-$Timestamp.txt"
-
-function Write-Report {
-    param([string]$Line)
-    Write-Host $Line
-    Add-Content -Path $ReportFile -Value $Line
-}
-
-Write-Report "=== Terraform State Audit ==="
-Write-Report "Run at  : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-Write-Report "Folder  : $(Get-Location)"
-Write-Report ""
-
-try {
-    $tfVer = terraform -version 2>&1 | Select-Object -First 1
-    Write-Report "Terraform : $tfVer"
-} catch {
-    Write-Host "ERROR: terraform not found in PATH." -ForegroundColor Red
-    exit 1
-}
-
-Write-Host "[1/4] Reading state with terraform show -json..." -ForegroundColor Yellow
-$state = terraform show -json 2>&1 | ConvertFrom-Json
-
-Write-Host "[2/4] Extracting resources..." -ForegroundColor Yellow
-$resources = @()
-if ($state.values.root_module.resources) { $resources += $state.values.root_module.resources }
-if ($state.values.root_module.child_modules) {
-    foreach ($m in $state.values.root_module.child_modules) {
-        if ($m.resources) { $resources += $m.resources }
-    }
-}
-
-if ($resources.Count -eq 0) {
-    Write-Report "No resources found in state."
-    exit 0
-}
-
-Write-Host "[3/4] Building resource list..." -ForegroundColor Yellow
-Write-Report "=== All Resources ($($resources.Count) total) ==="
-Write-Report ("{0,-60} {1,-35} {2}" -f "Address", "Type", "Provider")
-Write-Report ("-" * 110)
-
-$tainted = @()
-foreach ($r in $resources) {
-    Write-Report ("{0,-60} {1,-35} {2}" -f $r.address, $r.type, $r.provider_name)
-    if ($r.tainted -eq $true) { $tainted += $r.address }
-}
-
-Write-Host "[4/4] Grouping by type..." -ForegroundColor Yellow
-Write-Report ""
-Write-Report "=== Resource Count by Type ==="
-$resources | Group-Object -Property type | Sort-Object Count -Descending | ForEach-Object {
-    Write-Report ("{0,-45} {1}" -f $_.Name, $_.Count)
-}
-
-Write-Report ""
-Write-Report "=== Tainted Resources ==="
-if ($tainted.Count -eq 0) {
-    Write-Report "None."
-} else {
-    Write-Report "WARNING: $($tainted.Count) tainted resource(s) found."
-    $tainted | ForEach-Object { Write-Report "  TAINTED: $_" }
-}
-
-Write-Report ""
-Write-Report "Report saved to : $ReportFile"
-Write-Host "Audit complete. Report: $ReportFile" -ForegroundColor Green
-```
-
-### How to run this script — step by step
-
-**Before you start — what you need**
-- Windows 10 or later with Terraform installed and in your PATH
-- A Terraform project directory where `terraform apply` has been run at least once
-
-**Step 1 — Save the file**
-
-Save the script as `tf-state-audit.ps1` in your Terraform project folder or Desktop.
-
-**Step 2 — Open PowerShell and navigate to your Terraform project**
+Save it as `tf-change.sh`, then:
 
 ```bash
-cd C:\path\to\your\terraform\project
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\tf-state-audit.ps1
+chmod +x tf-change.sh
+./tf-change.sh envs/test/network
+./tf-change.sh envs/test/network 2
 ```
 
+The second one allows up to 2 deletions. An object that's replaced counts too.
 
-```text title="Expected output"
-Output varies; see the script above and https://developer.hashicorp.com/terraform/internals/json-format
-The script prints "=== Terraform State Audit ===", the run time and folder, a table of Address/Type/Provider for each resource, a count per resource type, a "=== Tainted Resources ===" section, and the report path.
+- You type the name of the folder, and not just "yes". That helps you notice when you're in the wrong one
+- The plan file is private, and is deleted at the end
+
+## Check Many Projects for Drift
+
+It looks for changes that were made outside Terraform. It changes nothing.
+
+```bash
+#!/usr/bin/env bash
+# Look for changes that were made outside Terraform. It changes nothing.
+# Use: ./tf-drift.sh <folder> [<folder> ...]
+# Exit code: 0 = all the same, 2 = something differs, 1 = a check failed
+set -uo pipefail
+[ $# -gt 0 ] || { echo "Give at least one folder" >&2; exit 1; }
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+drift=0 failed=0
+for dir in "$@"; do
+  code=0
+  { terraform -chdir="$dir" init -input=false -no-color -lockfile=readonly &&
+    terraform -chdir="$dir" plan -input=false -lock=false -no-color -detailed-exitcode; } >"$log" 2>&1 || code=$?
+  case $code in
+    0) echo "SAME     $dir" ;;
+    2) echo "DIFFERS  $dir: $(grep -E '^Plan:' "$log" || echo 'see the plan')"; drift=1 ;;
+    *) echo "FAILED   $dir: $(grep -m1 -E 'Error:' "$log")"; failed=1 ;;
+  esac
+done
+[ $failed -eq 0 ] || exit 1
+[ $drift -eq 0 ] || exit 2
 ```
 
-**What you should see**
+```bash
+chmod +x tf-drift.sh
+./tf-drift.sh envs/prod/*/
+```
 
-A table of all resources in state (address, type, provider), a count grouped by resource type, and a tainted resources section. A `.txt` report is saved to your Desktop.
+| Line | Means |
+|---|---|
+| `SAME` | The real objects match the code |
+| `DIFFERS` | They don't. See [Something Differs](../health-checks/index.md#something-differs) |
+| `FAILED` | The check itself didn't work. **You don't know** if something differs |
 
----
+To run it every day, use a login that can only read. See [how to schedule a job](../../../python/operations/procedures/index.md#run-it-on-a-schedule). Let it raise an alert for every result that isn't 0.
+
+## Look Into the State
+
+How many objects of each type, with all modules:
+
+```bash
+terraform show -json | jq -r '
+  [.values.root_module | recurse(.child_modules[]?) | .resources[]?
+   | select(.mode == "managed") | .type]
+  | group_by(.) | map("\(length)\t\(.[0])") | .[]'
+```
+
+The address of every object, with all modules:
+
+```bash
+terraform state list
+```
+
+## Look Into a Plan
+
+What would happen to each object, without the ones that stay the same:
+
+```bash
+terraform show -json change.tfplan | jq -r '
+  .resource_changes[] | select(.change.actions != ["no-op"])
+  | "\(.change.actions | join("+"))\t\(.address)"'
+```
+
+The JSON shows passwords in plain text. Don't put it in a ticket.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- With a wrong answer, `tf-change.sh` says `Nothing was changed`
+- In a test project, a plan that deletes something stops at the limit
+- `tf-drift.sh` shows `DIFFERS` after you change something by hand
 
 ## See also
 
-- [Terraform — Procedures](../procedures/)
-- [Terraform — CLI Reference](../cli-reference/)
-- [Terraform — Health Checks](../health-checks/)
+- [Procedures](../procedures/index.md)
+- [Health checks](../health-checks/index.md)
+- [CLI reference](../cli-reference/index.md)

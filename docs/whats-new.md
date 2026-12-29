@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Terraform pages rewritten
+
+- **13 pages rewritten** for Terraform: setup, daily work, security and fixes.
+- **Drift check:** the old check for GitHub could never tell you that something changed. See [a check that turns red](automation/terraform/operations/health-checks/index.md#check-for-drift-in-github).
+- **GitHub:** the old workflow changed production with a plan that nobody had seen. The new one applies [exactly the plan you approved](automation/terraform/deploy/index.md#use-github), without fixed keys.
+- **Passwords:** `sensitive` only hides them on the screen. See [how to keep them out of the state](automation/terraform/security/encryption/index.md#keep-passwords-out-of-the-state).
+- **Damaged state?** There are now [tested steps to go back](automation/terraform/operations/backup-restore/index.md#go-back-to-an-older-state).
+- **Two scripts:** one [stops when too much would be deleted](automation/terraform/operations/scripts/index.md#change-one-project-safely), the other checks many projects.
+- Nothing was run on a production server.
+
 ### 2026-12-29 — PowerShell pages rewritten
 
 - **13 pages rewritten** for PowerShell: setup, daily work, security and fixes.

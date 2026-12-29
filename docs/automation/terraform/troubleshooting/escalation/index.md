@@ -71,7 +71,7 @@ SUP --> ENG: Case / resolution path
 |---|---|---|
 | Terraform core version | `terraform version` | Expected version; no update notice for critical path |
 | Provider version pinned | Check `.terraform.lock.hcl` | Provider hash present; version constraint satisfied |
-| Backend accessible | `terraform init` with `-reconfigure` | No backend authentication error |
+| Backend accessible | `terraform init -input=false` | No backend authentication error |
 | State lock status | `terraform state list` or check backend lock table | No lock; or lock with identifiable owner |
 | Plan can be generated | `terraform plan -input=false` | Plan output (even with errors) — not a panic |
 | Provider credentials valid | `terraform providers` then test API call | No `auth` or `403` errors |
@@ -314,7 +314,7 @@ git log --oneline -5
 git diff HEAD~1 HEAD -- '*.tf'
 
 # Verify backend accessibility
-terraform init -reconfigure 2>&1 | tail -5
+terraform init -input=false 2>&1 | tail -5
 
 # List workspace states to confirm which workspace is affected
 terraform workspace list

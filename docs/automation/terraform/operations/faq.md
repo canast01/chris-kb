@@ -17,7 +17,7 @@ Common questions about Terraform operations, configuration, and troubleshooting.
 ## General
 
 **Q: What version of Terraform is recommended for new deployments?**
-A: The current Terraform release is 1.17.2 (2026-11-11, per https://github.com/hashicorp/terraform/releases); use a supported 1.x release and pin it with `required_version` (and `.terraform-version` if you use tfenv). Check with `terraform version`.
+A: The current Terraform release is 1.17.3 (2026-12-02, per https://github.com/hashicorp/terraform/releases); use a supported 1.x release and pin it with `required_version` (and `.terraform-version` if you use tfenv). Check with `terraform version`.
 
 **Q: How do I check the current Terraform version?**
 A: `terraform version`
@@ -44,7 +44,7 @@ A: Either add an `import` block with `to = <resource_type>.<name>` and `id = "<p
 A: A provider attribute has been renamed or removed in a newer version. Update the resource block to use the new attribute name. Check the provider changelog for migration guidance.
 
 **Q: Large plans take too long — where do I start?**
-A: Use `-target` to scope applies to specific resources during debugging. Split large monolithic state into smaller workspaces. Use `terraform plan -parallelism=20` (default 10) for faster refreshes.
+A: Split a large project into smaller ones, each with its own state. Use `-target` only in an emergency: it skips the rest. More `-parallelism` rarely helps, because the cloud then limits you.
 
 ## Backup and Recovery
 

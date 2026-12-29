@@ -4,508 +4,280 @@ tags:
   - terraform
 search:
   boost: 1.5
+description: "Set up Terraform for a team: install it, store the state safely in AWS or Azure, separate your environments, log in without fixed keys, and use GitHub."
 ---
+# Terraform — Environment Setup
+
+<div class="kb-summary">
+Set up Terraform for a team, from the first install to safe changes in production.
+
+*Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on*
+</div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-install_terraform: "Install Terraform" {shape: rectangle}
-configure_backend_remote_state: "Configure Backend (Remote State)" {shape: rectangle}
-configure_provider_credentials: "Configure Provider Credentials" {shape: rectangle}
-initialise_a_new_module: "Initialise a New Module" {shape: rectangle}
-configure_workspace_per_environment: "Configure Workspace per Environment" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites
-prerequisites -> install_terraform
-install_terraform -> configure_backend_remote_state
-configure_backend_remote_state -> configure_provider_credentials
-configure_provider_credentials -> initialise_a_new_module
-initialise_a_new_module -> configure_workspace_per_environment
-configure_workspace_per_environment -> validate
+a: "Install"
+b: "Store the state"
+c: "Write and plan"
+d: "Review"
+e: "Apply the\nsame plan"
+a -> b -> c -> d -> e
 ```
 
+!!! note "What was checked"
+    The facts come from [HashiCorp's Terraform documentation](https://developer.hashicorp.com/terraform), read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. **Nothing was run against a real cloud or vCenter.**
+
 ## Before you begin
+
+- **Access:** an account that can create a storage bucket, and one that can create a small test object
+- **Changes:** test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
 <!-- video-link -->
 !!! tip "Video Walkthrough"
     [:fontawesome-brands-youtube: Learn Terraform (and AWS) by Building a Dev Environment — Full Course for Beginners](https://www.youtube.com/watch?v=iRaai1IBlB0){ .md-button }
 <!-- /video-link -->
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+## Three Words First
 
----
+| Word | Meaning |
+|---|---|
+| **Configuration** | Your `.tf` files. They say what you want |
+| **State** | Terraform's own list of what it manages. It can hold passwords |
+| **Plan** | What Terraform would change to get from one to the other |
 
-# Terraform — Environment Setup
+## Install It
 
-This guide covers setting up a production-ready Terraform environment: installation, remote state backend, provider credentials, module structure, workspaces per environment, CI/CD integration, and drift detection.
-
----
-
-## Prerequisites
-
-| Requirement | Notes |
-|-------------|-------|
-| Terraform | Current release 1.17.2 (Nov 2026); S3 `use_lockfile` needs 1.11+ |
-| Cloud CLI | `aws`, `az`, or both — for provider authentication |
-| Git | Version-controlled root module |
-| Backend storage | S3 bucket (AWS) or Azure Storage Account (Azure) — created before `terraform init` |
-| CI/CD system | GitHub Actions, GitLab CI, or Jenkins |
-
----
-
-## Install Terraform
-
-**macOS (Homebrew):**
-
-```bash
-brew tap hashicorp/tap
-brew install hashicorp/tap/terraform
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/install
-```
-
-**Linux (apt):**
-
-```bash
-wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
-sudo apt update && sudo apt install terraform
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/install
-```
-
-**Linux (binary download):**
-
-```bash
-curl -fsSL https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip -o terraform.zip
-unzip terraform.zip && sudo mv terraform /usr/local/bin/
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/install
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
-
-Verify installation:
+See [Install & Upgrade](../operations/install-upgrade/index.md). Then check:
 
 ```bash
 terraform version
 ```
 
-Expected output: `Terraform v1.17.2` (or the version you installed) and the platform, per https://developer.hashicorp.com/terraform/cli/commands/version. An "out of date" notice appears if a newer release exists.
+## Create a Place for the State
 
-Install `tfenv` if you need to manage multiple Terraform versions across projects:
+By default, the state is a file on your computer. For a team, put it in shared storage. Then everyone sees the same list, and a lock stops two people from changing it at once.
 
-```bash
-brew install tfenv
-tfenv install 1.17.2
-tfenv use 1.17.2
-```
+Create this storage **by hand**, once. Turn on versions: they're your backup.
 
+=== "AWS S3"
 
-```text title="Expected output"
-Output varies; see https://github.com/tfutils/tfenv
-```
+    ```bash
+    aws s3api create-bucket --bucket <bucket> --region us-east-1
+    aws s3api put-bucket-versioning --bucket <bucket> --versioning-configuration Status=Enabled
+    aws s3api put-public-access-block --bucket <bucket> --public-access-block-configuration \
+      BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+    ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: terraform v1.17.2 not found in remote` | Verify the version exists on releases.hashicorp.com or use `tfenv list-remote` to see available versions. |
+    In any region other than `us-east-1`, also add `--create-bucket-configuration LocationConstraint=<region>` to the first command.
 
----
+    In `backend.tf`:
 
-## Configure Backend (Remote State)
+    ```hcl
+    terraform {
+      backend "s3" {
+        bucket       = "<bucket>"
+        key          = "network/prod.tfstate"
+        region       = "us-east-1"
+        encrypt      = true
+        use_lockfile = true
+      }
+    }
+    ```
 
-Remote state enables team collaboration, state locking, and auditability. Never use local state in shared environments.
+    `use_lockfile` turns on the lock. **Without it there's no lock.** The older way with a DynamoDB table is deprecated.
 
-**AWS S3 backend:**
+=== "Azure Storage"
 
-First, create the S3 bucket (one-time setup). The DynamoDB table is only needed for the deprecated DynamoDB locking; with `use_lockfile = true` (Terraform 1.11+) Terraform locks state with an S3 object ([S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)):
+    ```bash
+    az storage account create --name <account> --resource-group <group> --sku Standard_ZRS \
+      --allow-blob-public-access false --min-tls-version TLS1_2
+    az storage account blob-service-properties update --account-name <account> --resource-group <group> \
+      --enable-versioning true --enable-delete-retention true --delete-retention-days 30
+    az storage container create --name tfstate --account-name <account> --auth-mode login
+    ```
 
-```bash
-aws s3api create-bucket \
-    --bucket tf-state-prod-<account-id> \
-    --region us-east-1
+    In `backend.tf`:
 
-aws s3api put-bucket-versioning \
-    --bucket tf-state-prod-<account-id> \
-    --versioning-configuration Status=Enabled
+    ```hcl
+    terraform {
+      backend "azurerm" {
+        storage_account_name = "<account>"
+        container_name       = "tfstate"
+        key                  = "network-prod.tfstate"
+        use_azuread_auth     = true
+      }
+    }
+    ```
 
-# Only if you still use deprecated DynamoDB locking:
-aws dynamodb create-table \
-    --table-name tf-state-lock \
-    --attribute-definitions AttributeName=LockID,AttributeType=S \
-    --key-schema AttributeName=LockID,KeyType=HASH \
-    --billing-mode PAY_PER_REQUEST
-```
+    The lock is built in. You need the role *Storage Blob Data Contributor* on the container.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `An error occurred (ResourceInUseException) when calling the CreateTable operation: Requested resource already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+## Log In
 
-In `main.tf`:
+Terraform uses the login of your cloud tools. Never write keys in `.tf` files.
 
-```hcl
-terraform {
-  backend "s3" {
-    bucket         = "tf-state-prod-<account-id>"
-    key            = "infra/terraform.tfstate"
-    region         = "us-east-1"
-    use_lockfile   = true   # S3 native locking; dynamodb_table is deprecated
-    encrypt        = true
-  }
-}
-```
+| Where | How |
+|---|---|
+| Your computer, AWS | `aws sso login`, then set `AWS_PROFILE` |
+| Your computer, Azure | `az login`, then set `ARM_SUBSCRIPTION_ID` |
+| vSphere | `VSPHERE_SERVER`, `VSPHERE_USER` and `VSPHERE_PASSWORD`, with a service account. Not `administrator@vsphere.local` |
+| GitHub | [Without fixed keys](../security/authentication/index.md#github-without-fixed-keys) |
 
-**Azure Storage Account backend:**
+## Write Your First Project
 
-```bash
-az storage account create \
-    --name tfstateprod<suffix> \
-    --resource-group rg-platform-terraform \
-    --sku Standard_LRS \
-    --kind StorageV2
+A project is one folder:
 
-az storage container create \
-    --name tfstate \
-    --account-name tfstateprod<suffix>
-```
+| File | What's in it |
+|---|---|
+| `versions.tf` | Versions of Terraform and the providers |
+| `backend.tf` | Where the state is |
+| `main.tf` | What you want |
+| `variables.tf`, `outputs.tf` | Inputs and results |
+| `.terraform.lock.hcl` | Terraform writes it. **Commit it to Git** |
 
-In `main.tf`:
-
-```hcl
-terraform {
-  backend "azurerm" {
-    resource_group_name  = "rg-platform-terraform"
-    storage_account_name = "tfstateprod<suffix>"
-    container_name       = "tfstate"
-    key                  = "infra/terraform.tfstate"
-  }
-}
-```
-
-Initialise the backend:
-
-```bash
-terraform init
-```
-
-On success, init prints `Successfully configured the backend "s3"!` (or `"azurerm"`) and `Terraform has been successfully initialized!` (https://developer.hashicorp.com/terraform/cli/commands/init).
-
----
-
-## Configure Provider Credentials
-
-Providers authenticate using environment variables or credential files. Never hard-code credentials in `.tf` files.
-
-**AWS:**
-
-```bash
-# Option 1 — AWS CLI (interactive)
-aws configure
-
-# Option 2 — Environment variables (CI/CD)
-export AWS_ACCESS_KEY_ID="AKIA..."
-export AWS_SECRET_ACCESS_KEY="..."
-export AWS_DEFAULT_REGION="us-east-1"
-```
-
-In `providers.tf`:
-
-```hcl
-provider "aws" {
-  region = var.aws_region
-}
-```
-
-**Azure:**
-
-```bash
-# Interactive login
-az login
-
-# Service principal (CI/CD)
-export ARM_CLIENT_ID="..."
-export ARM_CLIENT_SECRET="..."
-export ARM_TENANT_ID="..."
-export ARM_SUBSCRIPTION_ID="..."
-```
-
-In `providers.tf`:
-
-```hcl
-provider "azurerm" {
-  features {}
-}
-```
-
-**VMware vSphere:**
-
-```bash
-export VSPHERE_USER="administrator@vsphere.local"
-export VSPHERE_PASSWORD="..."
-export VSPHERE_SERVER="vcenter.corp.local"
-```
-
-In `providers.tf`:
-
-```hcl
-provider "vsphere" {
-  allow_unverified_ssl = false
-}
-```
-
-Verify provider configuration:
-
-```bash
-terraform providers
-```
-
-All required providers should be listed with their versions.
-
----
-
-## Initialise a New Module
-
-Structure a root module before writing resources.
-
-```bash
-mkdir infra && cd infra
-```
-
-Create the standard file layout:
-
-![Terraform — Environment Setup — Diagram](../../../assets/automation-terraform-deploy-diagram.svg)
-
-`versions.tf` — pin provider versions to avoid unexpected upgrades:
+`versions.tf`:
 
 ```hcl
 terraform {
-  required_version = ">= 1.6"
+  required_version = "~> 1.17"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-    azurerm = {
-      source  = "hashicorp/azurerm"
-      version = "~> 3.0"
+      version = "~> 6.75"
     }
   }
 }
-```
 
-Initialise the module:
-
-```bash
-terraform init
-terraform providers
-terraform validate
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/providers and https://developer.hashicorp.com/terraform/cli/commands/validate
-A valid configuration prints "Success! The configuration is valid."
-```
-
-`terraform validate` should return `Success! The configuration is valid.`
-
----
-
-## Configure Workspace per Environment
-
-Workspaces keep state files separate for each environment while sharing the same root module and backend bucket.
-
-```bash
-terraform workspace new dev
-terraform workspace new staging
-terraform workspace new prod
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/new
-Each command prints: Created and switched to workspace "<name>"!
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Workspace "dev" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-List workspaces:
-
-```bash
-terraform workspace list
-```
-
-Switch to an environment:
-
-```bash
-terraform workspace select prod
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/workspace/select
-Switched to workspace "prod".
-```
-
-Reference the workspace name in resource names to avoid collisions:
-
-```hcl
-resource "aws_s3_bucket" "app_data" {
-  bucket = "app-data-${terraform.workspace}-${var.account_id}"
+provider "aws" {
+  region = "us-east-1"
 }
 ```
 
-Use a `terraform.tfvars` file per workspace or use `-var-file`:
+`~> 6.75` allows 6.75 and later, but not 7.0. In December 2026 these are current: `hashicorp/aws` 6.75, `hashicorp/azurerm` 5.16, `vmware/vsphere` 2.18.
 
-```bash
-terraform plan -var-file="envs/prod.tfvars"
-terraform apply -var-file="envs/prod.tfvars"
+In `.gitignore`:
+
+```text
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: resource already exists in state` | The object already exists: bring it under management with an `import` block or `terraform import` instead of creating it (https://developer.hashicorp.com/terraform/language/import). To sync state with real infrastructure use `terraform apply -refresh-only` (`terraform refresh` is deprecated). |
+## Run It
 
----
+```bash
+terraform init
+terraform fmt
+terraform validate
+terraform plan -out=change.tfplan
+terraform apply change.tfplan
+```
 
-## Set Up CI/CD Integration
+Read the plan before the last command. **Look for `destroy` and `must be replaced`.** Delete the plan file afterwards: it can hold passwords.
 
-Automate plan on pull request and apply on merge. The example below uses GitHub Actions.
+## Keep Production Separate
 
-Create `.github/workflows/terraform.yml`:
+Give each environment its **own folder, its own state and its own login**. Put the shared part in a module:
+
+```text
+modules/network/        the shared code
+envs/test/network/      small folder: backend, version, values
+envs/prod/network/      the same, for production
+```
+
+Terraform also has *workspaces*. They keep several states for one folder. But all of them use the same storage and the same login. HashiCorp says they **aren't suitable** if environments need separate access. A forgotten `workspace select` is then enough to change production. Use them for short tests.
+
+## Use GitHub
+
+This plans each pull request. After the merge, it plans again, waits for a person, and applies **exactly the plan this person saw**.
 
 ```yaml
-name: Terraform
-
+name: terraform
 on:
   pull_request:
-    branches: [main]
+    paths: ['envs/prod/network/**']
   push:
     branches: [main]
+    paths: ['envs/prod/network/**']
 
-env:
-  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-  AWS_DEFAULT_REGION: us-east-1
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: network-prod
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: envs/prod/network
 
 jobs:
   plan:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.2
-      - run: terraform init
-        working-directory: infra
-      - run: terraform plan -out=tfplan
-        working-directory: infra
+          terraform_version: 1.17.3
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::<account_id>:role/<plan_role>
+          aws-region: us-east-1
+      - run: terraform init -input=false -lockfile=readonly
+      - run: terraform plan -input=false -out=change.tfplan
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: plan
+          path: envs/prod/network/change.tfplan
+          retention-days: 1
 
   apply:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
+    needs: plan
     runs-on: ubuntu-latest
+    environment: production
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.2
-      - run: terraform init
-        working-directory: infra
-      - run: terraform apply -auto-approve
-        working-directory: infra
+          terraform_version: 1.17.3
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::<account_id>:role/<apply_role>
+          aws-region: us-east-1
+      - uses: actions/download-artifact@v8
+        with:
+          name: plan
+          path: envs/prod/network
+      - run: terraform init -input=false -lockfile=readonly
+      - run: terraform apply -input=false change.tfplan
 ```
 
-Store credentials as GitHub Actions secrets:
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
+1. In GitHub, create the environment `production`, and add **required reviewers**. Without them, nobody is asked.
+2. Create two roles: one that can only read, for the plan, and one that can change things. The plan role also needs to write the lock file.
+3. Protect the `main` branch, so that every change needs a review.
 
-For Azure, set `ARM_CLIENT_ID`, `ARM_CLIENT_SECRET`, `ARM_TENANT_ID`, `ARM_SUBSCRIPTION_ID` as secrets.
+!!! warning "Everyone who can read the repository can download the plan"
+    A plan file can hold passwords in plain text. Use this only in a private repository, and [keep passwords out of the plan](../security/encryption/index.md#keep-passwords-out-of-the-state).
 
----
+If something changed after the plan, Terraform says `Saved plan is stale` and does nothing. That's what you want. Run the workflow again.
 
-## Enable Drift Detection (Scheduled Plan)
+## Look for Changes Outside Terraform
 
-Drift occurs when infrastructure changes outside Terraform. A scheduled plan detects divergence between the state file and actual cloud resources.
-
-Add a scheduled workflow in GitHub Actions:
-
-```yaml
-name: Terraform Drift Detection
-
-on:
-  schedule:
-    - cron: '0 6 * * *'   # Daily at 06:00 UTC
-
-env:
-  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-  AWS_DEFAULT_REGION: us-east-1
-
-jobs:
-  drift-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.17.2
-      - run: terraform init
-        working-directory: infra
-      - name: Check for drift
-        working-directory: infra
-        run: |
-          terraform plan -detailed-exitcode -out=tfplan
-          EXIT_CODE=$?
-          if [ $EXIT_CODE -eq 2 ]; then
-            echo "DRIFT DETECTED — infrastructure has changed outside Terraform"
-            exit 1
-          fi
-```
-
-Exit code meanings:
-- `0` — no changes (no drift)
-- `1` — error
-- `2` — changes detected (drift)
-
-The workflow fails on exit code 2, triggering a GitHub Actions alert. Connect the workflow failure to your alerting channel (Slack, PagerDuty, email) via GitHub notifications or a webhook step.
-
----
+Run a check every day. See [Health checks](../operations/health-checks/index.md#check-for-drift-in-github).
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
-
----
+- `terraform plan` says `No changes`
+- A second person, on another computer, gets the same answer
+- While one person's plan is running, a second one waits or gets a lock error
+- You can see older versions of the state in your storage
 
 ## See also
 
-- [Terraform — Procedures](../operations/procedures/)
-- [Terraform — Common Issues](../troubleshooting/common-issues/)
-- [Terraform — How It Works](../architecture/how-it-works/)
+- [Procedures](../operations/procedures/index.md)
+- [Authentication](../security/authentication/index.md)
+- [Common issues](../troubleshooting/common-issues/index.md)

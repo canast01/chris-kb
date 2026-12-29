@@ -5,7 +5,7 @@ description: "Version history and release notes for Terraform."
 ---
 # Terraform — Release Notes
 
-*Applies to: Terraform CLI 1.10–1.17 (current: 1.17.2, released 2026-11-11)*
+*Applies to: Terraform CLI 1.10–1.17 (current: 1.17.3, released 2026-12-02)*
 
 <div class="kb-summary">
 Version history and release notes for Terraform.
@@ -15,11 +15,11 @@ Version history and release notes for Terraform.
 
 ## Version History
 
-Source: [hashicorp/terraform GitHub releases](https://github.com/hashicorp/terraform/releases) (dates are the GitHub release publication dates, UTC). Current release: **1.17.2**.
+Source: [hashicorp/terraform GitHub releases](https://github.com/hashicorp/terraform/releases) (dates are the GitHub release publication dates, UTC). Current release: **1.17.3**.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 1.17 | 2026-10-21 | Variables and locals in provider requirements; `-minimal-refresh` plan option; Terraform Policy (`-policies`) GA | Latest patch 1.17.2 (2026-11-11); [release notes](https://github.com/hashicorp/terraform/releases/tag/v1.17.0) |
+| 1.17 | 2026-10-21 | Variables and locals in provider requirements; `-minimal-refresh` plan option; Terraform Policy (`-policies`) GA | Latest patch 1.17.3 (2026-12-02); [release notes](https://github.com/hashicorp/terraform/releases/tag/v1.17.0) |
 | 1.16 | 2026-08-26 | `import` blocks inside modules; `terraform_data` `store` block for ephemeral/sensitive values | Latest patch 1.16.7 (2026-10-22); [release notes](https://github.com/hashicorp/terraform/releases/tag/v1.16.0) |
 | 1.15 | 2026-04-29 | `deprecated` attribute on variables/outputs; `validate` checks the `backend` block; variables and locals in module `source`/`version`; `convert` function | Latest patch 1.15.9 (2026-08-19); [release notes](https://github.com/hashicorp/terraform/releases/tag/v1.15.0) |
 | 1.14 | 2025-11-19 | List resources (`*.tfquery.hcl`) and `terraform query`; provider-defined `action` blocks | Latest patch 1.14.9 (2026-04-20); [release notes](https://github.com/hashicorp/terraform/releases/tag/v1.14.0) |

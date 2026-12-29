@@ -2,98 +2,134 @@
 tags:
   - security
   - terraform
-description: "Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference."
+description: "Keep passwords out of the Terraform state and plan with ephemeral values and write-only arguments, and encrypt the state in your storage."
 ---
 # Terraform — Encryption
 
 <div class="kb-summary">
-Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference.
+Keep passwords out of your state, and encrypt what is left.
 
-*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
+*Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on*
 </div>
 
 ```d2
-direction: down
-
-secrets_and_encryption_architecture: "Secrets and Encryption Architecture" {shape: rectangle}
-sensitive_variable_handling: "Sensitive Variable Handling" {shape: rectangle}
-encryption_reference: "Encryption Reference" {shape: rectangle}
-
-secrets_and_encryption_architecture -> sensitive_variable_handling: hardens
-sensitive_variable_handling -> encryption_reference: hardens
+direction: right
+v: "Secrets manager"
+t: "Terraform run"
+d: "Database"
+s: "State file"
+v -> t: "Password"
+t -> d: "Password"
+t -> s: "No password"
 ```
+
+!!! note "What was checked"
+    The facts come from [HashiCorp's Terraform documentation](https://developer.hashicorp.com/terraform), read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. **Nothing was run against a real cloud or vCenter.**
 
 ## Before you begin
 
-- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** write access to the project. For changes to the storage, a cloud administrator
+- **Changes:** test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
-
-## Secrets and Encryption Architecture
-
-```d2
-direction: right
-
-tfConfig: ".tf configuration\n(no secrets in code" {shape: rectangle}
-sensitiveVar: "variable marked\nsensitive = true" {shape: rectangle}
-logs: "Plan logs\n(sensitive values redacted" {shape: rectangle}
-ssmParam: "AWS SSM Parameter Store\n(SecureString / KMS" {shape: rectangle}
-dataSource: "data source block\n(read at plan/apply time" {shape: rectangle}
-secretsMgr: "AWS Secrets Manager\n(JSON secret" {shape: rectangle}
-tfApply: "terraform apply\n(secret resolved at runtime" {shape: rectangle}
-stateFile: "State File\n(may contain sensitive values" {shape: rectangle}
-s3Encrypted: "S3 Bucket\n(SSE-S3 / SSE-KMS\nencrypt=true" {shape: rectangle}
-
-tfConfig -> sensitiveVar
-sensitiveVar -> logs
-ssmParam -> dataSource
-secretsMgr -> dataSource
-dataSource -> tfApply
-tfApply -> stateFile
-stateFile -> s3Encrypted
-```
-
-```hcl
-# Read a parameter from AWS SSM Parameter Store
-data "aws_ssm_parameter" "api_key" {
-  name            = "/prod/myapp/api-key"
-  with_decryption = true
-}
-```
-
-## Sensitive Variable Handling
-
-Mark outputs and variables containing sensitive data so Terraform redacts them from logs.
+## `sensitive` Doesn't Encrypt
 
 ```hcl
 variable "db_password" {
   type      = string
-  sensitive = true   # redacted in plan output and logs
-}
-
-output "db_connection_string" {
-  value     = "postgresql://user:${var.db_password}@${aws_db_instance.main.address}/mydb"
   sensitive = true
 }
 ```
 
-## Encryption Reference
+This only hides the value **on the screen**. It's still in plain text in:
 
-| Area | Practice |
-|---|---|
-| State at rest | `encrypt = true` in backend config; verify bucket encryption |
-| State in transit | Use HTTPS endpoints for every backend (the `http` backend accepts any URL, so use an `https://` address) |
-| Secrets in config | Use Secrets Manager or SSM; never hardcode in `.tf` files |
-| Sensitive variables | Mark with `sensitive = true` to suppress log output |
-| `.tfvars` files | Do not commit files containing secrets; use CI/CD secret injection |
+- the state file
+- a saved plan file
+- the output of `terraform show -json` and `terraform output -json`
 
----
+## Keep Passwords Out of the State
+
+With `ephemeral`, Terraform uses a value during the run, and stores it nowhere. This needs Terraform 1.11, and a resource with a *write-only* argument. Its name often ends in `_wo`.
+
+This example reads a password from AWS Secrets Manager, and gives it to a database:
+
+```hcl
+ephemeral "aws_secretsmanager_secret_version" "db" {
+  secret_id = "<secret_name>"
+}
+
+resource "aws_db_instance" "main" {
+  # ...
+  username            = "app"
+  password_wo         = ephemeral.aws_secretsmanager_secret_version.db.secret_string
+  password_wo_version = 1
+}
+```
+
+Terraform doesn't store the password, so it can't see when it changes. **To send a new password, raise the number** in `password_wo_version`.
+
+Even better: let the cloud do it. For a database in AWS, `manage_master_user_password = true` creates the password and changes it regularly. Terraform never sees it.
+
+### What If the Resource Can't Do This?
+
+Then the value ends up in the state. Common examples are `random_password`, `tls_private_key`, and a normal `data` block that reads a secret. If you can't avoid them, protect the state as well as the secret itself.
+
+### A Password Is Already in the State
+
+1. Change the code to a write-only argument, and apply.
+2. **Change the password.** Older versions of the state still hold the old one.
+3. Check that it's gone:
+
+    ```bash
+    terraform state pull | grep -c '<part_of_the_old_password>'
+    ```
+
+    It must say `0`. Start the line with a space, so that many shells don't save it in the history.
+
+## Encrypt the Storage
+
+=== "AWS S3"
+
+    S3 encrypts new files by itself. With your own key, you also decide who can decrypt them, and see each use in the log:
+
+    ```hcl
+    backend "s3" {
+      # ...
+      encrypt    = true
+      kms_key_id = "arn:aws:kms:<region>:<account_id>:key/<key_id>"
+    }
+    ```
+
+    The role needs `kms:Encrypt`, `kms:Decrypt` and `kms:GenerateDataKey`.
+
+=== "Azure Storage"
+
+    Azure always encrypts it. You can use your own key from Key Vault for the storage account.
+
+=== "On your computer"
+
+    **Nothing is encrypted.** Use local state only for tests, and encrypt your disk.
+
+If you lose your own key, you lose the state. Turn on the protection against deletion for the key.
+
+## Files That Need Care
+
+| File | Can hold passwords? | Do this |
+|---|---|---|
+| `*.tfstate`, and copies of it | Yes | Never in Git. Delete copies |
+| `*.tfplan` | Yes | Delete it after the apply |
+| `*.tfvars` | If you put them there | Don't |
+| Debug logs from `TF_LOG` | Yes | Delete them |
+| `.terraform.lock.hcl` | No | Commit it to Git |
+
+## Verify
+
+- Search the state for a known test password. It isn't there
+- Someone without access to the key can't open the state file
+- `git log --all --oneline -- '*.tfstate' '*.tfplan'` shows nothing
 
 ## See also
 
-- [Terraform — Hardening](../hardening/)
-- [Terraform — Authentication](../authentication/)
-- [Terraform — Access Control](../access-control/)
+- [Access control](../access-control/index.md)
+- [HashiCorp: sensitive data](https://developer.hashicorp.com/terraform/language/manage-sensitive-data)
+- [HashiCorp: write-only arguments](https://developer.hashicorp.com/terraform/language/manage-sensitive-data/write-only)

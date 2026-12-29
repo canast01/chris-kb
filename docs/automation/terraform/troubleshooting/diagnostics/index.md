@@ -179,8 +179,8 @@ With deprecated DynamoDB locking, a lock item has LockID = "<bucket>/<key>" and 
 ## Step 5 — Diagnose backend connectivity
 
 ```bash
-# Re-initialize the backend (safe — does not change state)
-terraform init -reconfigure
+# Connect to the backend. It does not change the state
+terraform init -input=false
 # If this fails, the backend endpoint is unreachable or credentials lack access
 
 # For S3 backend — test directly

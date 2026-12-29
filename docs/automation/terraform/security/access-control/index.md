@@ -2,80 +2,108 @@
 tags:
   - security
   - terraform
-description: "Access Control reference covering Terraform RBAC and Backend Access Model, Least Privilege IAM for Terraform, Workspace and Environment Separation, Access..."
+description: "Decide who can read the Terraform state, who can plan and who can apply, with separate logins for each environment and small cloud roles."
 ---
 # Terraform — Access Control
 
 <div class="kb-summary">
-Access Control reference covering Terraform RBAC and Backend Access Model, Least Privilege IAM for Terraform, Workspace and Environment Separation, Access Control Reference.
+Decide who can read the state, who can plan, and who can apply.
 
-*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
+*Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on*
 </div>
-
-## Before you begin
-
-- **Access:** Provider credentials configured (env vars or credential files; `terraform login` only stores an HCP Terraform / Terraform Enterprise API token)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
-
----
-
-## Terraform RBAC and Backend Access Model
 
 ```d2
 direction: right
-
-ciRunner: "CI/CD Runner\n(GitHub Actions / GitLab" {shape: rectangle}
-tfRole: "IAM Role:\nterraform-automation\n(least privilege" {shape: rectangle}
-s3State: "S3 State Bucket\n(private + encrypted" {shape: rectangle}
-dynamoLock: "S3 lock file (.tflock)" {shape: rectangle}
-targetResources: "Target Resources\n(EC2, RDS, VPC..." {shape: rectangle}
-humanReview: "Human Reviewer\n(read-only credentials" {shape: rectangle}
-auditLog: "CloudTrail / Audit Log" {shape: rectangle}
-
-ciRunner -> tfRole
-tfRole -> s3State
-tfRole -> dynamoLock
-tfRole -> targetResources
-humanReview -> s3State
-tfRole -> auditLog
-humanReview -> auditLog
+d: "Developer"
+p: "Plan role:\nreads only"
+r: "Reviewer"
+a: "Apply role:\ncan change"
+c: "Production"
+d -> p: "Pull request"
+p -> r: "Plan"
+r -> a: "Approves"
+a -> c
 ```
 
-## Workspace and Environment Separation
+!!! note "What was checked"
+    The facts come from [HashiCorp's Terraform documentation](https://developer.hashicorp.com/terraform), read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. **Nothing was run against a real cloud or vCenter.**
 
-Use separate credentials and backends per environment to prevent a staging Terraform run from modifying production.
+## Before you begin
 
-```hcl
-# Workspace-specific state paths: backend blocks cannot reference named values
-# (variables, locals, terraform.workspace). The S3 backend stores non-default
-# workspaces at <workspace_key_prefix>/<workspace_name>/<key> automatically.
-terraform {
-  backend "s3" {
-    bucket               = "myorg-terraform-state"
-    key                  = "terraform.tfstate"
-    workspace_key_prefix = "env"
-    region               = "eu-west-1"
-    use_lockfile         = true
-  }
+- **Access:** an administrator of your cloud and of your Git repository
+- **Changes:** test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## Who Needs What?
+
+| Who | State | Cloud |
+|---|---|---|
+| Developer | Nothing in production | Nothing in production |
+| Plan role, in the pipeline | Read, and write the lock | Read |
+| Apply role, in the pipeline | Read and write | Change, but only what this project manages |
+| Emergency account | Read and write | Change. Every use raises an alert |
+
+**Reading the state is a strong right.** The state can hold passwords in plain text. Treat it like a password store.
+
+## The State in AWS
+
+Give a role access to **one** state file, and not to the whole bucket:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::<bucket>"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::<bucket>/network/prod.tfstate"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::<bucket>/network/prod.tfstate.tflock"
+    }
+  ]
 }
 ```
 
-## Access Control Reference
+- For the plan role, remove `s3:PutObject` from the second part
+- Nobody needs `s3:DeleteObject` on the state itself, and nobody needs `s3:DeleteObjectVersion`. So the old versions stay safe
 
-| Area | Practice |
-|---|---|
-| State bucket | Private, encrypted, access restricted to Terraform role |
-| State locking | S3 `use_lockfile = true` (DynamoDB locking is deprecated) or equivalent backend locking enabled |
-| IAM role | Dedicated per-environment role with least privilege |
-| CI/CD | Credentials injected via secrets; not stored in code |
-| Human access | Use read-only credentials for review; write credentials for planned applies only |
+## The State in Azure
 
----
+Give the role *Storage Blob Data Contributor* on the **container**, and not on the subscription. Use one container per environment. Set `use_azuread_auth = true`, and turn off the account keys: anyone with a key can read everything.
+
+## Separate the Environments
+
+- Test and production have different accounts or subscriptions, different state storage and different roles
+- *Workspaces* **don't** separate access. They all use the same storage and login. See [Keep Production Separate](../../deploy/index.md#keep-production-separate)
+
+## Who Can Change the Code?
+
+Someone who can merge code can change production. So:
+
+- Protect the `main` branch. Every change needs a review by someone else
+- Give a named team the last word on `envs/prod/` and `.github/`, with a `CODEOWNERS` file
+- Let the environment `production` ask for an approval before the apply
+
+!!! warning "A plan already runs code"
+    In a pull request, someone can add a provider or a script that runs **during the plan**, with the plan role. So this role must only be able to read, and it must not see production passwords. Don't run plans for pull requests from strangers.
+
+## Verify
+
+- With the plan role, `terraform apply` fails with an access error
+- A developer can't download the production state
+- A change without a review can't reach `main`
+- Your cloud's log shows who read the state
 
 ## See also
 
-- [Terraform — Authentication](../authentication/)
-- [Terraform — Hardening](../hardening/)
-- [Terraform — Encryption](../encryption/)
+- [Authentication](../authentication/index.md)
+- [Encryption](../encryption/index.md)
+- [HashiCorp: the S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
