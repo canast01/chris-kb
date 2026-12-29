@@ -1,65 +1,99 @@
 ---
 tags:
   - security
-description: "Session recordings are encrypted at rest using AES-256. Vault audit log integrity is protected by the Vault's internal signing mechanism. PVWA enforces..."
+description: "How the CyberArk Vault encrypts passwords, where to keep the server, Operator and Master keys, and how to use TLS for PVWA, LDAP, PSM and syslog."
 ---
 # CyberArk — Encryption
 
 <div class="kb-summary">
-Session recordings are encrypted at rest using AES-256. Vault audit log integrity is protected by the Vault's internal signing mechanism. PVWA enforces TLS 1.2 minimum for all connections.
+How the Vault encrypts data, and how to look after its keys.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
 
 ```d2
-direction: down
-
-encryption_controls: "Encryption Controls" {shape: rectangle}
-key_management_reference: "Key Management Reference" {shape: rectangle}
-
-encryption_controls -> key_management_reference: hardens
+direction: right
+p: "Password"
+k: "Its own key\n(AES-256)"
+s: "Server key\n(Operator)"
+m: "Recovery key\n(Master)"
+p -> k: "encrypted with"
+k -> s: "opened by"
+k -> m: "in an emergency"
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
+
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** two people, for everything that has to do with the Master key
+- **Changes:** never change a key or an algorithm on a running Vault without vendor support
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## How the Data Is Protected
 
-## Encryption Controls
+- Each version of each password or file has **its own key** (AES-256)
+- The data is only decrypted for a user who has the right to it. It's also encrypted in the backup, and on the way to the user
+- Recordings are files in a Safe, so they have the same protection
+- The settings are in `DBParm.ini`. The defaults are `AES-256` and `RSA-4096`. **Leave them**
 
-| Control | Implementation |
-|---|---|
-| Session recording encryption | AES-256 at rest on PSM recording storage |
-| Audit log integrity | Vault internal log signing; tamper detection on export |
-| PVWA TLS | TLS 1.2+ only; valid internal CA certificate |
-| Vault server-to-server encryption | All traffic between Primary Vault and DR Vault encrypted over a dedicated replication channel using AES-256; configured in `vault.ini` under the `[SYSLOGNG]` and replication sections |
-| DR Vault replication encryption | Replication stream between Primary and DR protected by the Vault's internal PKI; the DR Vault certificate is enrolled during initial DR configuration and must be renewed before expiry |
-| PSM recording encryption key rotation | AES-256 key used for recording storage rotated annually or on security team request; key managed by the Vault's internal key store; old key retained for decryption of existing recordings per retention period |
-| Safe-level encryption at rest | Each Safe's contents encrypted individually using a per-Safe key derived from the Vault master key; Safe key re-encryption required if the Vault master key is rotated |
-| Credential transmission | Passwords retrieved via PVWA, REST API, or SDK are transmitted exclusively over TLS 1.2+; plaintext retrieval over HTTP is disabled by default and enforced by Vault policy |
-| Vault master key protection | The Vault master key is split using Shamir's Secret Sharing across operator key files; a configurable quorum (e.g., 3 of 5) of key holders is required to unseal the Vault after a restart |
-| CPM-to-target credential change | CPM transmits new credentials to target systems over the native protocol of the platform (SSH for Unix, SMB/LDAP for Windows AD); all communication from CPM is over encrypted channels |
-| PSM RDP/SSH gateway encryption | RDP sessions proxied by PSM use TLS transport; SSH sessions use SSH protocol v2 only; SSHv1 and unencrypted RDP (Security Layer: RDP) are disabled in PSM hardening policy |
-| API and SDK credential transport | CyberArk REST API and PSMP use HTTPS (TLS 1.2+) exclusively; API tokens are short-lived (default 20-minute expiry) and invalidated on logout |
+## The Keys
 
-## Key Management Reference
-
-| Key / Material | Storage Location | Rotation Cadence |
+| Key | For | Keep it |
 |---|---|---|
-| Vault master key | Split across operator key files (Shamir); never stored whole on disk | On suspected compromise or key holder personnel change |
-| Safe encryption keys | Derived from Vault master key; stored internally in Vault | Automatically on master key rotation |
-| PSM recording AES-256 key | Vault internal key store | Annual or on security event |
-| DR replication certificate | Vault internal PKI; stored on DR host | Before certificate expiry (track in Venafi or calendar alert) |
-| PVWA TLS certificate | IIS certificate store | Per certificate validity; minimum annual renewal |
-| CPM service account credential | CyberArk Safe (self-managed by CPM) | 90-day CPM automatic rotation |
+| **Server key** (Operator) | Starts the Vault | In an HSM. If not, on media that's only connected for the start |
+| **Public recovery key** (Operator) | Lets the Master open Safes in an emergency | With the server key |
+| **Private recovery key** (Master) | Opens **everything**, together with the Master password | **In a physical safe, never on a server** |
+
+- **Never keep the keys together with the backup.** Someone with both can read everything
+- Have copies at two or more places. If all copies of the Operator keys are lost, the Vault can't start again
+- Keep the Master key and the Master password apart, so that two people are needed
+- Check once a year that the media can still be read
+
+If the server key is on the Vault's own disk, the Vault can start by itself. That's easier, but someone with a copy of the disk has the key too. **An HSM solves both.** It needs a plan with the vendor.
+
+## If a Key Was Lost or Copied
+
+1. Tell your security team, and call vendor support.
+2. **Don't restart the Vault** if the server key is missing. While it's running, you still have your passwords.
+3. If someone may have the Master key: treat **all** passwords in the Vault as known. Ask support for new keys, then change the passwords.
+
+## On the Network
+
+| From | To | Use |
+|---|---|---|
+| Browser, scripts | PVWA | HTTPS with a certificate from your CA. TLS 1.2 or 1.3 |
+| PVWA, CPM, PSM | Vault, port 1858 | The vendor's own encrypted protocol. From 14.0, TLS is possible too |
+| Vault | Active Directory | **LDAPS.** The default isn't encrypted |
+| Vault | SIEM | Syslog with **TLS.** The default is UDP, without encryption |
+| User | PSM | RDP with TLS, and a certificate that the users trust |
+| CPM | Your systems | SSH or HTTPS, and never Telnet |
+
+## Certificates
+
+Write down when each one ends, and replace it a month before:
+
+- PVWA website, on all servers and the load balancer
+- PSM, for RDP
+- Your CA certificate on the Vault, for LDAPS and syslog
+- The certificate of your identity provider, for SAML
+
+```powershell
+Get-ChildItem Cert:\LocalMachine\My | Select-Object Subject, NotAfter, Thumbprint | Sort-Object NotAfter
+```
+
+## Verify
+
+- `recprv.key` isn't on any server, share or backup
+- Two people can get the keys, and they can be read
+- The browser shows no certificate warning, on every PVWA
+- LDAP uses port 636, and syslog uses TLS
 
 ## See also
 
-- [CyberArk — Access Control](../access-control/)
-- [CyberArk — Authentication](../authentication/)
-- [CyberArk — Security Hardening](../hardening/)
-- [CyberArk — Common Issues](../../troubleshooting/common-issues/)
+- [Backup & Restore](../../operations/backup-restore/index.md)
+- [Vendor: server keys](https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/server-keys.htm)
+- [Vendor: DBParm.ini](https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasref/dbparm.ini.htm)

@@ -2,251 +2,126 @@
 tags:
   - operations
   - security
-description: "Operational procedures for account management, password rotation, session management, and audit tasks."
+description: "Daily CyberArk tasks step by step: create a Safe, add an account, give access, reset a password, unlock a user, end a session and remove an account."
 ---
 # CyberArk — Procedures
 
 <div class="kb-summary">
-Operational procedures for account management, password rotation, session management, and audit tasks.
+The most common tasks in CyberArk, step by step.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
+
+```d2
+direction: right
+s: "Create a Safe"
+m: "Add groups"
+a: "Add an account"
+v: "Verify"
+c: "Change"
+s -> m -> a -> v -> c
+```
+
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
+
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** rights on the Safe that you work with. To create Safes, the right *Add Safes*
+- **Changes:** a password change happens on the real system. Try it with a test account first
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Create a Safe
 
-## Password Rotation Workflow
+A Safe is a folder for accounts. **Access is given for the whole Safe,** so put only accounts together that the same people need.
 
-```d2
-direction: down
+1. **Policies > Safes > Create Safe**.
+2. Give it a name that follows your rules, for example `<team>-<system>-<environment>`.
+3. Choose the CPM that manages the passwords.
+4. Choose how long old passwords are kept.
+5. Add **groups** as members, and not single people. The [permission table](../../security/access-control/index.md#rights-on-a-safe) helps.
 
-t: "Schedule, request or check-in" {shape: rectangle}
-g: "CPM reads the current\npassword from the Vault" {shape: rectangle}
-l: "CPM signs in to the target\nand sets a new password" {shape: rectangle}
-q: "Does the new\npassword work?" {shape: diamond}
-s: "Store it in the Vault" {shape: rectangle}
-f: "Log the failure and alert" {shape: rectangle}
-r: "Reconcile\nreset it with a separate account" {shape: rectangle}
+## Add an Account
 
-t -> g
-g -> l
-l -> q: "verify"
-q -> s: "Yes"
-q -> f: "No"
-f -> r
-r -> s
-```
+1. **Accounts > Add account**.
+2. Choose the system type, the platform and the Safe.
+3. Enter the address, the user name and the current password.
+4. Click **Verify**, and wait until it worked.
+5. Click **Change** only when you know **everything** that uses this password.
 
----
+!!! warning "Service accounts"
+    Windows services, scheduled tasks, app pools and scripts keep their own copy of the password. If the CPM changes it and they have the old one, they stop, or lock the account. Add them to CyberArk as *service accounts* first, or turn off automatic changes for this account.
 
-## Account Management
+## Set a New Password Now
 
-Use this section for practical account management procedures, checks, and field references.
+For example, after someone leaves, or when a password was seen by others.
 
-### Common Checks
+1. Open the account, and click **Change**.
+2. Choose a random password by the CPM.
+3. Wait some minutes, and look at the status.
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+Do this for **every** account whose password the person could see.
 
-### Change Notes
+## Bring a Password Back in Step
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
+Use **Reconcile** when CyberArk has the wrong password. Another account with more rights then sets a new one.
 
----
+1. Find out **why** it's wrong. Did someone change it by hand? If nobody knows, tell your security team.
+2. Check that a reconcile account is set, on the platform or on the account.
+3. Click **Reconcile**.
 
-## Password Rotation
+The reconcile account should have only the rights to reset these passwords. **Don't use a domain administrator.** Keep it in its own Safe that only the CPM can use.
 
-Use this section for password rotation procedures.
+## Let the CPM Manage an Account Again
 
-### Common Checks
+After too many errors, the CPM stops managing an account.
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+1. In **Accounts**, open the view **Accounts disabled by CPM**.
+2. Read the error, and solve it.
+3. Click **Resume**, and then **Verify**.
 
-### Change Notes
+If you only click *Resume*, it soon stops again.
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
+## Unlock a User
 
----
+After 5 wrong passwords (the default), CyberArk locks a user on that station.
 
-## Session Management
+1. **First find out where the wrong passwords came from.** It could be an attack, or a script with an old password.
+2. In the PrivateArk Client: **Tools > Administrative Tools > Users and Groups**.
+3. Select the user, then **Trusted Net Areas > Activate**.
 
-Use this section for PSM session management procedures and field references.
+People from Active Directory can also be locked **there**. Then unlock them in Active Directory.
 
-### Common Checks
+## End a Session
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+1. Open **Monitoring**, and find the live session.
+2. Open it, and click **Terminate**. If it's set up, you can also **Suspend** it.
+3. If you think that it was an attack: keep the recording, change the password, and call your security team.
 
-### Change Notes
+You need the right to do this. It's best tested before you need it.
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
+## Give Access for a Short Time
 
----
+- Add the person or group as a member of the Safe **with an end date**
+- Or let them ask each time: turn on *dual control* in the [Master Policy](../../security/access-control/index.md#the-master-policy)
 
-## Audit
+## Remove an Account
 
-Use this section for audit procedures and reporting.
-
-### Common Checks
-
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
-
-### Change Notes
-
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
-
----
-
-## Add a Platform for a New Account Type
-
-Platforms define how the CPM manages credentials for a specific system type. Create a custom platform when the built-in platforms do not match the target system's connection method or password policy.
-
-1. Log in to **PVWA** → **Administration → Platform Management**.
-2. Select the closest existing platform (e.g., WinServerLocal for Windows local accounts, UnixSSH for Linux).
-3. Click **Duplicate** → enter a unique platform name (e.g., `Corp-WinService-Accounts`).
-4. Edit the duplicated platform:
-   - **CPM Plugin**: confirm the correct plugin (e.g., `WinSSH`, `Oracle`, `MySQL`).
-   - **Password Complexity**: set minimum length, complexity rules, and character sets to match the target system's policy.
-   - **Connection Components**: add or configure PSM connection components (RDP, SSH) if session recording is required.
-5. Set the **Automatic Password Management** interval and verification settings.
-6. Click **Save** → **Activate** the platform.
-7. Assign the platform when onboarding accounts in the target Safe.
-
-Test the platform with a non-production account before enabling it for production accounts — use **Verify** and **Change** from the account actions menu to confirm CPM connectivity.
-
----
-
-## Generate an Account Activity Report
-
-Account activity reports provide evidence of privileged account usage for audit and compliance reviews.
-
-1. Log in to **PVWA** → **Reports**.
-2. Select **Accounts Activity**.
-3. Set the **Date Range** to cover the audit period (e.g., last 90 days for quarterly review).
-4. Apply filters as required:
-   - **Safe**: limit to a specific Safe (e.g., `Production-Unix-Admins`).
-   - **User**: filter by a specific CyberArk user or AD account if investigating an individual.
-   - **Account**: filter by target account username or address.
-5. Click **Generate Report**.
-6. Review the results — each row shows: date/time, requesting user, target account, Safe, action type (Retrieve, Connect, Verify, Change), and session duration.
-7. Click **Export CSV** to download the full report for audit evidence.
-
-For PCI-DSS or SOC 2 audits, include the CSV export in the evidence package along with the Safe membership list for the period.
-
----
-
-## Configure LDAP Directory Mapping
-
-LDAP Directory Mapping allows AD or LDAP group members to authenticate to PVWA and receive CyberArk role permissions without creating individual CyberArk user accounts.
-
-1. Log in to **PVWA** as an Administrator → **Administration → Directory Mapping**.
-2. Click **Add** → select the configured LDAP directory (e.g., `corp.example.com`).
-3. In the **LDAP Group** field, enter the distinguished name of the AD group:
-   `CN=CyberArk-Admins,OU=Groups,DC=corp,DC=example,DC=com`
-4. In the **CyberArk Role** field, select the role to assign (e.g., Vault Admins, Auditors, Safe Managers).
-5. Optionally restrict access to specific Safes by configuring Safe permissions on the mapped group.
-6. Click **Save**.
-7. Test by logging in to PVWA with an account that is a member of the mapped AD group.
-8. Verify the user receives the expected role and Safe access.
-
-```bash
-# Test LDAP connectivity from the Vault server (run as Administrator)
-# Use ldp.exe or the built-in CyberArk LDAP test in Administration > LDAP Integration
-```
-
-Keep directory mappings documented with the AD group owner. Review mappings quarterly and remove any groups that no longer exist in AD.
-
----
-
-## Reset a Failed CPM Password Rotation
-
-When a CPM password rotation fails (e.g., the target system rejected the new password, credentials are out of sync), use the reconcile workflow to re-establish a known-good state.
-
-### Diagnose the Failure
-
-1. Log in to **PVWA** → locate the account → check the **Status** field (shows last CPM action and error).
-2. Review the CPM log for the specific error: `C:\Program Files (x86)\CyberArk\Password Manager\Logs\PM_Error.log`.
-
-### Attempt Verify First
-
-1. Select the account in PVWA → **Actions → Verify**.
-2. If Verify succeeds, the password on the target system matches the Vault — the failure may have been transient.
-
-### Reconcile if Verify Fails
-
-3. Select the account → **Actions → Reconcile**.
-4. The CPM connects to the target system using the **Reconcile Account** (a separate admin account with permission to reset passwords).
-5. The CPM sets a new password on the target system and stores it in the Vault.
-
-```powershell
-# If the reconcile account itself needs resetting, do it manually first:
-# 1. Manually set the reconcile account password on the target system
-# 2. Update the reconcile account password in the Vault via PVWA:
-#    Accounts > find reconcile account > Actions > Update > enter new password
-```
-
-6. After reconciliation, run **Verify** again to confirm the Vault password matches the target.
-7. Document the failure reason and resolution in the change ticket.
-
-If reconcile also fails, check network connectivity between the CPM server and the target, firewall rules, and whether the reconcile account has the required permissions on the target system.
-
----
+1. Is the system really gone, or does something still use the account?
+2. If the system stays: change the password first, and disable the account there.
+3. Delete it in CyberArk. Old versions stay for the time that you set on the Safe.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The account's status shows success, with the right time
+- A person with access can connect. **A person without access can't even see it**
+- Everything that uses the password still works
+- The Safe's log shows who did what
 
 ## See also
 
-- [CyberArk — Health Checks](../health-checks/)
-- [CyberArk — CLI Reference](../cli-reference/)
-- [CyberArk — Scripts](../scripts/)
-- [CyberArk — Backup and Restore](../backup-restore/)
-- [CyberArk — Install and Upgrade](../install-upgrade/)
-- [CyberArk — Common Issues](../../troubleshooting/common-issues/)
+- [Common issues](../../troubleshooting/common-issues/index.md)
+- [Scripts](../scripts/index.md)
+- [Vendor: disable and resume management](https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/disabling-automatic-account-management.htm)

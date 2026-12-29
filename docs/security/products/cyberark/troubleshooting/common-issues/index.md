@@ -4,117 +4,156 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Known issues and resolution steps for frequent CyberArk problems, covering the Vault, PVWA, PSM, and CPM components."
+description: "Fix common CyberArk problems: components that lose the Vault, failed password changes, locked users, PSM sessions that fail and missing recordings."
 ---
 # CyberArk — Common Issues
 
 <div class="kb-summary">
-Known issues and resolution steps for frequent CyberArk problems, covering the Vault, PVWA, PSM, and CPM components.
+Find and fix the most common CyberArk problems.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-vault_issues: "Vault Issues" {shape: rectangle}
-pvwa_issues: "PVWA Issues" {shape: rectangle}
-psm_issues: "PSM Issues" {shape: rectangle}
-cpm_issues: "CPM Issues" {shape: rectangle}
-general_crosscomponent_issues: "General / Cross-Component Issues" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> vault_issues: investigate
-symptom -> pvwa_issues: investigate
-symptom -> psm_issues: investigate
-symptom -> cpm_issues: investigate
-symptom -> general_crosscomponent_issues: investigate
-diagnostic_flow -> resolution
-vault_issues -> resolution
-pvwa_issues -> resolution
-psm_issues -> resolution
-cpm_issues -> resolution
-general_crosscomponent_issues -> resolution
+q: "Who has the problem?" {shape: diamond}
+a: "Vault, network,\nor credential files"
+b: "Sign-in, groups,\nor a locked user"
+c: "The password, the\ntarget, or its firewall"
+q -> a: "everyone"
+q -> b: "one person"
+q -> c: "one account"
 ```
 
-## Diagnostic Flow
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** *View system health*, and administrator of the CyberArk servers
+- **Changes:** looking at logs is safe. New credential files and reconciles aren't, so read the warnings
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Look Here First
 
-## Vault Issues
+1. **System Health** in the PVWA: is something disconnected?
+2. The log of the part that has the problem:
 
-| Symptom | Likely Cause | Resolution |
-|---|---|---|
-| Vault service fails to start | CorVault.exe crash or locked DR file | Check Windows Event Log and `vault.log` under `C:\Program Files (x86)\PrivateArk\Server\Logs`; verify the Vault license has not expired |
-| "ITATS006E" — Vault locked out | Too many failed login attempts from a Vault user account | Unlock the user via PrivateArk Client: `Tools > Administrative Tools > Users and Groups`; review source of repeated failures |
-| Vault DR replication lag | Network interruption between Primary and DR Vault | Check `PADR.log` on the DR host; confirm the DR user password matches and the replication service is running |
-| Safe ownership mismatch after restore | Backup restored to a different Vault with different internal user IDs | Re-assign Safe Owners via PrivateArk Client after restore; do not rely on SID-based ownership across Vault instances |
-| Vault cannot connect to external LDAP | Certificate CN mismatch or LDAPS port blocked | Verify `vault.ini` LDAP settings; confirm port 636 is reachable from the Vault server; check the LDAP server certificate SAN |
+| Part | Log |
+|---|---|
+| Vault | `italog.log`, in the *Server* folder |
+| DR Vault | `PADR.log`, in the *PADR* folder |
+| CPM | `pm.log` and `pm_error.log`, in *Password Manager\Logs*. Details for one account: *Logs\ThirdParty* |
+| PVWA | `PVWA.App.log`, `CyberArk.WebSession.General.log`. The folder is in `web.config` under *LogFolder* |
+| PSM | `PSMConsole.log`, `<session>.Recorder.log`, and the Windows event log |
 
-## PVWA Issues
+3. Look for the error code in [Known issues and error codes](../known-issues.md).
 
-| Symptom | Likely Cause | Resolution |
-|---|---|---|
-| PVWA returns HTTP 500 on login | IIS application pool crash or missing Vault connectivity | Restart the `CyberArk Vault` IIS app pool; check `C:\CyberArk\Password Vault Web Access\Logs\WebApplication.log` for exception detail |
-| "Vault is not responding" banner | PVWA lost TCP connection to the Vault on port 1858 | Confirm firewall rules; test with `telnet <vault-ip> 1858`; check Vault service status |
-| MFA not prompting for LDAP users | RADIUS integration misconfigured or LDAP bind failing | Verify PVWA `web.config` RADIUS settings; confirm the Vault LDAP directory integration user can bind to AD |
-| Session timeout too aggressive | Default `InactivityTimeout` in `web.config` set too low | Adjust `InactivityTimeout` parameter in `C:\CyberArk\Password Vault Web Access\web.config`; redeploy/recycle app pool |
-| PVWA certificate error in browser | Self-signed or expired IIS cert | Replace the IIS site binding certificate; ensure the issuing CA is trusted by end-user browsers or the enterprise trust store |
+**Remove names, addresses and passwords from logs** before you send them to anyone outside.
 
-## PSM Issues
+## The Vault Doesn't Answer
 
-| Symptom | Likely Cause | Resolution |
-|---|---|---|
-| PSM connection fails with "No available connections" | PSM connection components at maximum concurrent sessions | Increase `MaxConcurrentConnections` in `C:\Program Files\CyberArk\PSM\Hardening\PSMHardening.ps1` output policies; or scale out PSM nodes |
-| RDP session launches but disconnects immediately | Windows RDP licensing not activated on PSM host | Activate the Remote Desktop Services CAL on the PSM Windows Server; apply through the RD Licensing Manager |
-| PSM recording files not appearing in PVWA | PSMRecordings Safe permission issue or storage path misconfigured | Confirm the PSM App user has `Add Files` and `List Files` on the PSMRecordings Safe; verify `PSM.ini` `RecordingsPath` |
-| Session recording playback is corrupted | Disk full on PSM recording partition | Free space on the PSM recording disk; purge old recordings per retention policy; extend the volume if needed |
-| Privileged account password is not auto-changed after PSM session | CPM exclusion list or reconcile account not configured | Check the platform's CPM settings; ensure the account has a reconcile account configured if the target requires elevated rights to change passwords |
+1. From the PVWA, test the network:
 
-## CPM Issues
+    ```powershell
+    Test-NetConnection -ComputerName <vault> -Port 1858
+    ```
 
-| Symptom | Likely Cause | Resolution |
-|---|---|---|
-| CPM fails to change Windows domain account password | CPM machine account lacks sufficient AD permissions | Grant the CPM service account `Reset Password` rights on the target OU in Active Directory |
-| "APPAP007E" — CPM cannot connect to target | Network block or wrong address in account properties | Verify network connectivity from the CPM host; confirm the `Address` field on the account record matches the reachable hostname/IP |
-| Password change succeeds but application still fails auth | Platform's `ChangeNotificationService` not configured | Configure the change notification plugin for the application type (e.g., IIS app pool, Windows service) in the platform settings |
-| CPM stuck in "Change In Process" state | A previous change attempt left the account locked | Use PVWA to manually unlock the account on the target system; then trigger a CPM `Change` from PVWA |
-| SSH key rotation fails for Unix accounts | SSH key method not enabled in the Unix platform | Enable `PerformPeriodicChange` and set the SSH key method in the platform's `Automatic Password Management` settings |
+2. On the Vault, is the service *PrivateArk Server* running? If not, read the last lines of `italog.log` **before** you start it.
+3. **Did the DR Vault take over?** Check this first. If it's active, don't start the main Vault. See [Switch to the DR Vault](../../operations/backup-restore/index.md#switch-to-the-dr-vault).
 
-## General / Cross-Component Issues
+| In the log | Do |
+|---|---|
+| The key can't be read | Is the media with the server key, or the HSM, connected? |
+| The disk is full | Make space with vendor support. Don't delete files in the Vault folders |
+| The database can't start | Call support. Don't try repairs on your own |
 
-| Symptom | Likely Cause | Resolution |
-|---|---|---|
-| CyberArk components not visible in syslog / SIEM | Syslog forwarding not configured in Vault | Configure `SYSLOG` section in `vault.ini` with the SIEM IP and port; restart the Vault service |
-| Accounts duplicated after HR feed | CyberArk Privileged Access Manager provisioning rules matching too broadly | Narrow the Provisioner search filter in the directory mapping; enable duplicate detection in the provisioning workflow |
-| License capacity warning | Too many active Vault users or too many managed accounts | Run the license report from PrivateArk Client; deactivate stale users; archive unmanaged accounts |
+## A Part Cannot Sign In to the Vault
 
----
+You see `ITATS004E`, and the part is disconnected. Its credential file no longer matches the Vault.
 
-## Verify resolution
+1. Does the network work, port 1858?
+2. Is its user locked? See [Unlock a user](../../operations/procedures/index.md#unlock-a-user).
+3. If neither helps, make a new file. For the **CPM** or **PVWA**:
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+    1. Stop its services. For the PVWA, that's IIS.
+    2. In **System Health**, choose the part, then **Restore connectivity**. Set a new password. **Choose the right user,** or you disconnect another server.
+    3. On the server, open a command prompt as administrator. For the CPM, go to `Password Manager\Vault`, and run `CreateCredFile.exe user.ini`. For the PVWA, go to its `Env` folder, and use `appuser.ini`.
+    4. Use the options from the [vendor's page](https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/systemhealth.htm) for your part. If you leave out the password, the tool asks for it. Then it isn't in the command history.
+    5. Start the services, and look at System Health.
+
+For the **PSM**, the button doesn't work. The same vendor page has a link to the steps for it.
+
+If this happens again and again, find the reason. Often it's a server that was restored from an old copy, or two servers with the same user.
+
+## A Password Change Fails
+
+1. Open the account, and read the **whole** error. The part at the end comes from the target system.
+2. Click **Verify**. Does the password in CyberArk still work?
+
+| Problem | Check |
+|---|---|
+| No connection | From the CPM: can it reach the address and port? |
+| Wrong password | Did someone change it by hand? Then [reconcile](../../operations/procedures/index.md#bring-a-password-back-in-step) |
+| The new password isn't accepted | The platform's rules must match the target: length, characters, how soon it can change again |
+| No rights | Some systems don't let a user change their own password. Use a reconcile account |
+| Timeout | Is the target slow? Does it show an unexpected question or message at sign-in? |
+| SSH host key changed | **Find out why before you accept the new key.** It could be a new server, or an attacker |
+
+3. After the fix, click **Resume**, then **Verify**.
+
+If **many** accounts fail at the same time, it's not the accounts. Look at the CPM, the reconcile account, and what changed last.
+
+## A Person Can't Sign In
+
+| Problem | Do |
+|---|---|
+| Only one person | Locked in CyberArk or in Active Directory? In the right group? |
+| Everyone from Active Directory | Can the Vault reach a domain controller on 636? Did a certificate end? |
+| Everyone with SAML | Did the identity provider's certificate change? Is the time on the PVWA right? |
+| Everyone with RADIUS | Is the RADIUS server up? Did its secret change? |
+
+## A Person Can Sign In, but Doesn't See the Account
+
+1. Do they have *List accounts* on the Safe?
+2. Were they added to the group just now? Then sign out and in again.
+3. Is the account in another Safe?
+
+## A PSM Session Doesn't Start
+
+1. Can the **PSM** reach the target? Test from the PSM, and not from your PC.
+2. Does **Verify** work for the account?
+3. Does it fail for everyone, or on only one PSM?
+4. Does the PSM have free Remote Desktop licenses?
+5. Is a program blocked by *AppLocker*? Look in the event log, under *AppLocker*.
+6. Look at `PSMConsole.log` at the time of the test.
+
+Connecting around the PSM "just this once" means that there's no recording. If it must be, get approval, and change the password afterwards.
+
+## A Recording Is Missing
+
+- The session didn't go through the PSM. Check the [Master Policy](../../security/access-control/index.md#the-master-policy)
+- It's still on the PSM, waiting to be copied. Look at the free disk space, and the connection to the Vault
+- You don't have the right to see it
+- It's older than your limit
+
+**Don't delete files on the PSM** to make space. They may be the only copy.
+
+## Call Support
+
+Collect this first:
+
+- The versions of all parts, and what changed last
+- The exact time, and the whole error
+- The logs from the Vault: `CAVaultManager CollectLogs`
+- A picture of System Health
+
+More in [Escalation](../escalation/index.md).
 
 ## See also
 
-- [CyberArk — Diagnostics](../diagnostics/)
-- [CyberArk — Escalation](../escalation/)
-- [CyberArk — Procedures](../../operations/procedures/)
+- [Known issues and error codes](../known-issues.md)
+- [Diagnostics](../diagnostics/index.md)
+- [Health checks](../../operations/health-checks/index.md)

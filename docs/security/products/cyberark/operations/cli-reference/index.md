@@ -2,165 +2,112 @@
 tags:
   - operations
   - security
-description: "CyberArk's primary programmatic interface is the PVWA REST API v2. The psPAS PowerShell module wraps the REST API with native cmdlets. The legacy PACLI..."
+description: "Use the CyberArk REST API with the psPAS PowerShell module: sign in, find accounts, verify, change and reconcile passwords, and Vault server tools."
 ---
 # CyberArk CLI Reference
 
 <div class="kb-summary">
-CyberArk's primary programmatic interface is the PVWA REST API v2. The `psPAS` PowerShell module wraps the REST API with native cmdlets. The legacy PACLI client provides direct Vault operations outside of PVWA.
+Commands to work with CyberArk from PowerShell, and the tools on the servers.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
+
+```d2
+direction: right
+p: "psPAS\n(PowerShell)"
+a: "REST API"
+v: "Vault"
+p -> a: "HTTPS"
+a -> v: "1858"
+```
+
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
+
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a CyberArk user with only the Safe rights that you need
+- **Changes:** the tables say which commands change something
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+[psPAS](https://pspas.pspete.dev/) is a free PowerShell module. It isn't made by the vendor, but it's widely used. Test it, and use a fixed version for scripts.
 
-## API Interface Hierarchy
-
-```d2
-direction: down
-
-o: "Administrator or script" {shape: rectangle}
-s: "psPAS module" {shape: rectangle}
-r: "REST API on the PVWA" {shape: rectangle}
-l: "PACLI\nolder Vault command line" {shape: rectangle}
-v: "Vault" {shape: cylinder}
-
-o -> s: "PowerShell"
-o -> r: "any HTTP client"
-o -> l: "special cases"
-s -> r
-r -> v: "1858"
-l -> v: "1858"
-```
-
----
-
-## REST API — Authentication
-
-The PVWA REST API base URL is `https://<pvwa>/PasswordVault/api`. Always end sessions with a Logoff call.
-
-Don't type passwords in commands: other users may be able to see them, and they can be saved in your history. Don't use `curl -k`. It skips checking that you're talking to the right server.
-
-With the open-source [psPAS](https://pspas.pspete.dev/commands/New-PASSession) module, `Get-Credential` asks for the password:
+## Sign In and Out
 
 ```powershell
-$ErrorActionPreference = "Stop"
-Import-Module psPAS
-New-PASSession -BaseURI "https://<pvwa>" -Credential (Get-Credential) -Type LDAP
-try {
-    Get-PASAccount -search "<name>" | Select-Object name, safeName, address
-} finally {
-    Close-PASSession
-}
+Install-Module psPAS -Scope CurrentUser
+New-PASSession -BaseURI "https://<pvwa>" -Credential (Get-Credential) -type LDAP
 ```
 
----
-
-## REST API — Accounts
-
-```bash
-# List managed accounts
-curl -X GET "https://<pvwa>/PasswordVault/api/accounts?limit=100"   -H "Authorization: <token>"
-
-# Search accounts by username
-curl -X GET "https://<pvwa>/PasswordVault/api/accounts?search=svc_oracle"   -H "Authorization: <token>"
-
-# Retrieve an account password (CPM must allow retrieval)
-curl -X POST "https://<pvwa>/PasswordVault/api/accounts/<id>/password/retrieve"   -H "Authorization: <token>"   -H "Content-Type: application/json"   -d '{"reason":"maintenance","TicketingSystemName":"","TicketId":""}'
-
-# Trigger immediate password rotation
-curl -X POST "https://<pvwa>/PasswordVault/api/accounts/<id>/change"   -H "Authorization: <token>"
-
-# Verify current password
-curl -X POST "https://<pvwa>/PasswordVault/api/accounts/<id>/verify"   -H "Authorization: <token>"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## REST API — Safes
-
-```bash
-# List all safes
-curl -X GET "https://<pvwa>/PasswordVault/api/safes"   -H "Authorization: <token>"
-
-# Get safe details
-curl -X GET "https://<pvwa>/PasswordVault/api/safes/<safe_name>"   -H "Authorization: <token>"
-
-# List safe members
-curl -X GET "https://<pvwa>/PasswordVault/api/safes/<safe_name>/members"   -H "Authorization: <token>"
-```
-
----
-
-## psPAS PowerShell Module
+- For users that exist only in CyberArk, use `-type CyberArk`. For RADIUS, use `-type RADIUS`
+- **Always sign out** at the end. Open sessions use up the Vault's resources:
 
 ```powershell
-# Install module
-Install-Module psPAS
-
-# Authenticate
-$session = New-PASSession -Credential (Get-Credential) -BaseURI "https://<pvwa>"
-
-# List accounts
-Get-PASAccount | Select UserName, Address, SafeName
-
-# Get a specific account
-Get-PASAccount -SafeName "ProdSafe" | Where-Object { $_.UserName -eq "svc_db" }
-
-# Rotate a password
-Invoke-PASCPMOperation -AccountID <id> -ChangeTask
-
-# List safes
-Get-PASSafe | Select SafeName, NumberOfDaysRetention
-
-# Get safe members
-Get-PASSafeMember -SafeName "ProdSafe"
-
-# Component health summary
-Get-PASComponentSummary
-
-# End session
 Close-PASSession
 ```
 
----
+- Don't use `-SkipCertificateCheck`. Install your company's CA certificate instead
 
-## PACLI (Legacy Vault CLI)
+## Look
 
-PACLI connects directly to the Vault. Only use it with the official guide for your version and your security team's approval.
+```powershell
+Get-PASAccount -search "<name>" | Select-Object id, name, userName, address, safeName
+Get-PASAccount -safeName "<safe>"
+Get-PASAccount -savedFilter FailedChange
+Get-PASSafe | Select-Object safeName, managingCPM
+Get-PASSafeMember -SafeName "<safe>"
+Get-PASComponentDetail -ComponentID CPM
+Get-PASAccountActivity -AccountID <id>
+```
 
-!!! danger "These examples were removed"
-    We couldn't confirm them. They typed an admin password in a command and saved a
-    secret in `/tmp`, where it could be exposed. If anyone used them, tell your security
-    team, remove the file safely and change the affected passwords.
+The component names are `PVWA`, `CPM`, `SessionManagement` (that's the PSM) and `AIM`.
 
-If PVWA is down, use your approved emergency access. Use the official guide for **your exact version and setup**, or contact [vendor support](https://support.paloaltonetworks.com/). CyberArk is now part of Palo Alto Networks, and the products are called [Idira](https://www.paloaltonetworks.com/idira).
+You only see what your user may see. **An empty list doesn't prove that nothing exists.**
 
----
+## Work With a Password
 
-## Verify
+| Command | What it does | Changes something? |
+|---|---|---|
+| `Invoke-PASCPMOperation -AccountID <id> -VerifyTask` | Checks if the password still works | No |
+| `Invoke-PASCPMOperation -AccountID <id> -ChangeTask` | Sets a new random password | **Yes, on the target system** |
+| `Invoke-PASCPMOperation -AccountID <id> -ReconcileTask` | Resets it with another account | **Yes, on the target system** |
+| `Get-PASAccountPassword -AccountID <id> -Reason "<why>"` | Shows the password. It's written to the log | No |
+| `Enable-PASCPMAutoManagement -AccountID <id>` | Lets the CPM manage it again | **Yes** |
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- These commands only **mark** the account. The CPM does the work some minutes later. Look at the account again to see if it worked
+- Some accounts are in a group and share one password. Then use `-ChangeEntireGroup $true`, or the others stop working
+
+## The REST API
+
+Other tools can use the same functions. The address starts with `https://<pvwa>/PasswordVault/API`.
+
+| Task | Call |
+|---|---|
+| Sign in | `POST /auth/LDAP/Logon`, or `/auth/Cyberark/Logon` |
+| Sign out | `POST /Auth/Logoff` |
+| Find accounts | `GET /Accounts?search=<text>` |
+| Verify | `POST /Accounts/<id>/Verify/` |
+| Change | `POST /Accounts/<id>/Change/` |
+| Reconcile | `POST /Accounts/<id>/Reconcile/` |
+
+- Signing in gives you a token. Send it in the header `Authorization` with each call
+- Sign in once, and use the token for all calls. Many sign-ins slow the Vault down
+- Never put a password or a token in a command line. Others can see it in the history and in the process list
+
+## Tools on the Servers
+
+| Tool | Where | Use |
+|---|---|---|
+| PrivateArk Client | Vault, or an admin computer | Users, stations, and Safes when the website is down |
+| `CAVaultManager CollectLogs` | Vault | Collects the logs for support |
+| `CreateCredFile` | CPM, PVWA, PSM, backup server | Makes a new credential file. See [Common issues](../../troubleshooting/common-issues/index.md#a-part-cannot-sign-in-to-the-vault) |
+| `PAReplicate`, `PARestore` | Backup server | [Backup and restore](../backup-restore/index.md) |
+| `PACLI` | An admin computer | Old. Use the REST API for new scripts |
 
 ## See also
 
-- [CyberArk — Procedures](../procedures/)
-- [CyberArk — Health Checks](../health-checks/)
-- [CyberArk — Scripts](../scripts/)
-- [CyberArk — Backup and Restore](../backup-restore/)
-- [CyberArk — Install and Upgrade](../install-upgrade/)
-- [CyberArk — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [psPAS: all commands](https://pspas.pspete.dev/commands/)
+- [Vendor: REST API](https://docs.cyberark.com/pam-self-hosted/latest/en/content/webservices/implementing%20privileged%20account%20security%20web%20services%20.htm)

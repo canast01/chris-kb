@@ -19,7 +19,7 @@ Firewall port reference for CyberArk Privileged Access Manager (PAM). Covers the
 
 ## Before you begin
 
-- The CyberArk Vault only accepts **outbound-initiated** connections from its components — never open inbound from the Vault to external zones
+- The Vault only needs TCP 1858 from the other parts. **Don't let users or other servers reach it**
 - All PVWA, CPM, and PSM servers connect to the Vault on TCP 1858
 - PSM acts as a bastion: users connect to PSM, and PSM proxies the session to the target — the target only sees PSM's IP, never the user's
 - Plan the network so that PSM is the only host with network access to managed target systems (RDP, SSH, database ports)
@@ -99,30 +99,30 @@ PSM connects to the target on behalf of the user. PSM's IP must have access to a
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 1858 | TCP | Primary Vault → DR Vault | Vault replication — disaster recovery vault synchronisation |
-| 18923 | TCP | Primary Vault ↔ DR Vault | Vault cluster HA heartbeat (if Vault cluster configured) |
-| 1433 | TCP | Vault | SQL Server (external DB if used) | Vault database connection (on-prem Vault using external MSSQL) |
+| 1858 | TCP | DR Vault → Primary Vault | Vault replication — disaster recovery vault synchronisation |
+| 5671 | TCP | All Vaults, and PVWA and PSM to the Vaults | Only for *Distributed Vaults* with active-active |
 
 ---
 
-## PVWA / PSM to Active Directory
+## Vault to Active Directory and RADIUS
 
 | Port | Protocol | Destination | Purpose |
 |---|---|---|---|
-| 389 | TCP | Active Directory DCs | LDAP — user authentication and group lookup |
-| 636 | TCP | Active Directory DCs | LDAPS (recommended) |
-| 88 | TCP/UDP | Active Directory DCs | Kerberos |
-| 3268 | TCP | Active Directory DCs | Global Catalog (multi-domain) |
+| 636 | TCP | Domain controllers | LDAPS: sign-in and groups |
+| 389 | TCP | Domain controllers | LDAP **without encryption**. Use 636 |
+| 1812, 1813 | UDP | RADIUS server | Sign-in with MFA |
+
+The **Vault and the DR Vault** make these connections, and not the PVWA.
 
 ---
 
-## Outbound — Vault / PVWA to External Services
+## Vault to Other Services
 
 | Port | Protocol | Destination | Purpose |
 |---|---|---|---|
-| 443 | TCP | *.cyberark.com | License validation, CyberArk Marketplace connectors, Privilege Cloud (SaaS) |
 | 25 | TCP | SMTP relay | Email alerts and notifications |
-| 514 | UDP/TCP | Syslog server | CyberArk audit event forwarding |
+| 514 | TCP with TLS | Syslog server | Logs for the SIEM. The default is UDP, without encryption |
+| 123 | UDP | Time server | The right time |
 | 162 | UDP | SNMP trap receiver | SNMP traps for monitoring |
 
 ---
@@ -138,8 +138,8 @@ PSM connects to the target on behalf of the user. PSM's IP must have access to a
 | PSM | Vault | 1858 | Session credential retrieval |
 | CPM | Managed targets | 22, 3389, 135, 443 | Platform-dependent |
 | PSM | Managed targets | 3389, 22, 1433 | PSM as proxy — restrict all target access to PSM IP only |
-| Primary Vault | DR Vault | 1858 | DR replication |
-| PVWA / PSM | Active Directory | 389/636, 88 | Auth |
+| DR Vault | Primary Vault | 1858 | DR replication |
+| Vault, DR Vault | Active Directory | 636 | Sign-in and groups |
 
 ---
 
@@ -162,8 +162,6 @@ nc -zv <vault-ip> 1858
 nc -zv <target-windows-server> 3389
 nc -zv <target-linux-server> 22
 
-# From PVWA — test AD connectivity
-nc -zv <dc-ip> 636
 ```
 
 !!! warning "Common errors"

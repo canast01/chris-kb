@@ -2,38 +2,33 @@
 tags:
   - security
   - troubleshooting
-search:
-  boost: 1.5
-description: "CyberArk PAM support escalation: how to run the DiagnosticTool, collect component logs, open a case at support.cyberark.com, and follow the escalation..."
+description: "When to call vendor support for CyberArk (now Idira), how urgent the case is, what to collect first, and what never to do with a broken Vault."
 ---
 # CyberArk — Escalation
 
 <div class="kb-summary">
-CyberArk PAM support escalation: how to run the DiagnosticTool, collect component logs, open a case at support.cyberark.com, and follow the escalation path for Vault, CPM, PSM, and PVWA failures.
+When to call support, what to collect, and what to leave alone.
 
-*Applies to: CyberArk PAM (Self-Hosted) 12.x / 13.x*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Escalation\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Severity Levels
-SYS --> ENG: Output
-ENG -> SYS: Pre-Escalation Triage Checklist
-SYS --> ENG: Output
-ENG -> SYS: Step-by-Step Data Collection
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+```d2
+direction: right
+a: "Is it an attack?"
+s: "Security team first"
+b: "Is the Vault down?"
+c: "Call support by phone"
+d: "Open a case online"
+a -> s: "yes"
+a -> b: "no"
+b -> c: "yes"
+b -> d: "no"
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
+
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
@@ -48,257 +43,88 @@ SUP --> ENG: Case / resolution path
 
 ## Before you begin
 
-- **Access:** Admin credentials to PVWA (`Administrator` account or equivalent); RDP/local access to the Vault server
-- **Gather first:** PVWA System Health page status, exact error message, and affected usernames or Safe names
-- **Scope:** confirm whether the issue affects a single user/Safe, a specific component (CPM, PSM), or the entire Vault service
-- **Do not restart:** do not restart PrivateArk Server (the Vault service) without CyberArk support guidance — it can leave the Vault in an inconsistent state during a recovery operation
-- **Security incidents:** if the issue involves suspected unauthorised access or a compromised account, contact both CyberArk support AND your internal security team simultaneously
+- **Access:** an account for the vendor's support portal. **Test it before you need it**
+- **Changes:** collecting logs changes nothing. Don't restart or repair a Vault on your own
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## How Urgent Is It?
 
-## Severity Levels
-
-| Severity | Definition | Response SLA | Contact |
-|---|---|---|---|
-| P1 — Critical | Vault completely down; all password retrieval failing; entire PAM platform inaccessible | 1 hour (24×7) | Open SR + call CyberArk emergency line |
-| P2 — High | PSM sessions failing for all users; CPM unable to rotate any passwords; PVWA degraded | 4 hours (business hours + on-call) | Open SR online |
-| P3 — Medium | Single component degraded (one CPM, one PSM connector); workaround available | 1 business day | Open SR online |
-| P4 — Low | Non-critical UI issue; documentation question; feature request | 2 business days | Open SR online |
-
-## Pre-Escalation Triage Checklist
-
-| Check | Where to Check | Expected |
+| Level | Example | Do |
 |---|---|---|
-| Vault service running | Vault server: `services.msc` → PrivateArk Server | Status: Running |
-| Vault port reachable | From PVWA server: `Test-NetConnection -ComputerName <vault> -Port 1858` | `TcpTestSucceeded: True` |
-| PVWA accessible | Browse to `https://<pvwa-fqdn>/PasswordVault/` | Login page loads |
-| System Health green | PVWA → Admin → System Health | All components green |
-| DR Vault sync current | PVWA → Admin → System Health → Vault DR | Sync time < 30 min ago |
-| CPM service running | CPM server: `services.msc` → CyberArk Password Manager | Status: Running |
-| PSM service running | PSM server: `services.msc` → CyberArk Privileged Session Manager | Status: Running |
-| Disk space on Vault | Vault server: `dir C:\PrivateArk\Safe` | < 80% full |
+| **1. Critical** | No Vault is active. Nobody gets a password | **Call,** and open a case |
+| **1. Critical** | Both Vaults are active, or a key is lost | **Call.** Don't restart anything |
+| **2. High** | No sessions, or no password changes, for everyone | Open a case at once |
+| **3. Medium** | One server or one platform has a problem | Open a case |
+| **4. Low** | A question | Open a case, or ask in the community |
 
----
+How fast they must answer is in **your contract**.
 
-## Step-by-Step Data Collection
+**If you think that it's an attack,** call your security team first. Keep all logs and recordings, and don't clean up.
 
-Collect all of the following before opening an SR.
+## Before You Call
 
-### 1. Run the CyberArk DiagnosticTool on the Vault server
+- [ ] Is it really CyberArk, or the network, Active Directory, or the target system?
+- [ ] [Which Vault is active?](../diagnostics/index.md#2-which-vault-is-active)
+- [ ] Is there an answer in [Common issues](../common-issues/index.md) or [Error codes](../known-issues.md)?
+- [ ] What changed last: update, certificate, firewall, password?
 
-```powershell
-# RDP to the Vault server as a local admin (not a domain account)
-# Navigate to the DiagnosticTool directory
-cd "C:\Program Files (x86)\CyberArk\Password Vault\Diagnostics"
+## Collect
 
-# Run the tool — collects logs, configuration, and component health
-.\DiagnosticTool.exe
+1. **Versions** of all parts: **System Health** in the PVWA.
+2. **Vault logs:** on the Vault, in the *Server* folder, as an administrator:
 
-# The tool creates an output ZIP in the same directory
-# Example: DiagnosticToolOutput_2026-06-15_11-00-00.zip
-Get-ChildItem "C:\Program Files (x86)\CyberArk\Password Vault\Diagnostics\*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-```
+    ```bat
+    CAVaultManager CollectLogs
+    ```
 
-### 2. Collect component versions
+3. **Other logs:** see [where they are](../diagnostics/index.md#4-read-the-log). Only for the time of the problem.
+4. A picture of **System Health**.
+5. A short timeline:
 
-```powershell
-# Vault version — from PVWA Admin UI
-# PVWA → Administration → System Health → click Vault component
+    ```text
+    Versions:        Vault 14.6, PVWA 14.6, CPM 14.6, PSM 14.6
+    Since:           2026-12-01 09:30 UTC
+    Last time OK:    2026-12-01 08:00 UTC
+    Who:             everyone / one group / one account
+    Error:           ITATS004E ... (the whole line)
+    Active Vault:    main / DR
+    Changed before:  Windows update on the PVWA at 08:30 UTC
+    Done so far:     checked services and port 1858. Nothing restarted
+    ```
 
-# Or check registry on Vault server:
-Get-ItemProperty HKLM:\SOFTWARE\WOW6432Node\CyberArk\CyberArk* | Select-Object PSChildName, DisplayVersion
+## Open the Case
 
-# Get PVWA version
-Get-Content "C:\inetpub\wwwroot\PasswordVault\Version.txt"
+1. Since 16 November 2026, support is at [support.paloaltonetworks.com](https://support.paloaltonetworks.com/). The old CyberArk portal isn't used for new cases.
+2. Choose the self-hosted PAM product, the version and the level.
+3. Paste the timeline, and upload the logs that you checked.
+4. **For level 1, also call.** Take the phone number from the portal, and keep it on paper too.
 
-# Get CPM version (on CPM server)
-Get-ItemProperty HKLM:\SOFTWARE\WOW6432Node\CyberArk\CyberArk* | Select-Object PSChildName, DisplayVersion
+## Don't Do This
 
-# Get PSM version (on PSM server)
-Get-ItemProperty HKLM:\SOFTWARE\WOW6432Node\CyberArk\CyberArk* | Select-Object PSChildName, DisplayVersion
-```
+| Don't | Why |
+|---|---|
+| Start the main Vault while the DR Vault is active | Both would change passwords. You can't put that back together |
+| Restart a Vault when the server key is missing | It won't start again |
+| Delete files on the Vault or the PSM to make space | They can be passwords or recordings |
+| Repair the database, or restore a backup, on your own | You can lose the newest passwords |
+| Change `DBParm.ini` or the firewall "to test" | The Vault may not start, or is open to attacks |
+| Give a CyberArk user domain administrator rights | It doesn't solve the problem, and helps an attacker |
 
-### 3. Collect component logs manually (if DiagnosticTool fails)
+## While You Wait
 
-```powershell
-# Vault server — PrivateArk Server log
-$logPath = "C:\PrivateArk\Logs"
-Get-ChildItem $logPath -Filter "*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 5
-Copy-Item "$logPath\ITAlog.log" C:\Temp\
-Copy-Item "$logPath\PrivateArk.log" C:\Temp\
+- Get urgent passwords from your [emergency store](../../security/access-control/index.md#emergency-access). Write down which ones, and change them afterwards
+- Tell the users what works, and when you'll tell them more
+- Write down everything that you do, with the time
 
-# Windows Event logs from Vault server (Application + System, last 48h)
-$start = (Get-Date).AddHours(-48)
-Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $start } | Export-Csv C:\Temp\AppEventLog.csv -NoTypeInformation
-Get-WinEvent -FilterHashtable @{ LogName = 'System'; StartTime = $start } | Export-Csv C:\Temp\SysEventLog.csv -NoTypeInformation
+## Verify
 
-# PVWA logs
-$pvwaLog = "C:\inetpub\wwwroot\PasswordVault\Logs"
-Copy-Item "$pvwaLog\CyberArk.log" C:\Temp\
-
-# CPM log (on CPM server)
-Copy-Item "C:\Program Files (x86)\CyberArk\Password Manager\Logs\PMConsole.log" C:\Temp\
-
-# PSM log (on PSM server)
-Copy-Item "C:\Program Files (x86)\CyberArk\PSM\Logs\PSMConsole.log" C:\Temp\
-```
-
-### 4. Capture PVWA System Health
-
-```powershell
-# API approach — get component health programmatically
-$pvwaUrl = "https://<pvwa-fqdn>/PasswordVault"
-
-# Get auth token
-# Use a named account with only the access it needs, not Administrator
-$ErrorActionPreference = "Stop"
-$cred = Get-Credential
-$body = @{username=$cred.UserName; password=$cred.GetNetworkCredential().Password} | ConvertTo-Json
-$auth = Invoke-RestMethod -Uri "$pvwaUrl/API/auth/CyberArk/Logon" -Method POST -Body $body -ContentType "application/json"
-$token = $auth
-
-# Get system health
-Invoke-RestMethod -Uri "$pvwaUrl/API/ComponentsMonitoringSummary" `
-  -Method GET -Headers @{Authorization = "Bearer $token"} |
-  ConvertTo-Json -Depth 10 | Out-File C:\Temp\SystemHealth.json
-
-# Logoff
-Invoke-RestMethod -Uri "$pvwaUrl/API/auth/Logoff" -Method POST -Headers @{Authorization = "Bearer $token"}
-```
-
-### 5. Write the timeline
-
-```text
-CyberArk Vault version: 13.2.0
-PVWA version: 13.2.0
-CPM version: 13.2.0
-PSM version: 13.2.0
-
-Vault server: vault01.corp.local (Windows Server 2022)
-PVWA server: pvwa01.corp.local
-
-Issue first observed: 2026-06-15 09:30 UTC
-Last known good state: 2026-06-15 08:00 UTC
-
-Error observed:
-  - Users receiving "Vault connection error" on PVWA login
-  - CPM jobs showing "PSMGW008E: Cannot connect to vault"
-  - ITAlog showing repeated "Authentication failure" entries
-
-Steps already taken:
-  - Verified PrivateArk Server service is running
-  - Confirmed port 1858 reachable from PVWA server
-  - Did NOT restart PrivateArk Server
-
-Changes in 24h before issue:
-  - Windows Update applied to Vault server (KB5034441)
-  - No CyberArk config changes
-
-Blast radius:
-  - All PVWA users cannot log in
-  - CPM cannot perform any password changes
-```
-
----
-
-## How to Open a CyberArk Support Case
-
-1. Go to **support.cyberark.com** and sign in with your CyberArk account.
-   - If no account: click **Register** and use your company email linked to your CyberArk contract.
-
-2. Click **Open a Case** (top navigation).
-
-3. Under **Product**, select the affected component: **Privileged Access Manager — Self-Hosted** (or the appropriate product).
-
-4. Under **Version**, enter the exact version string.
-
-5. Under **Severity**, select:
-   - **Severity 1**: Vault completely down; no users can authenticate; production PAM unavailable
-   - **Severity 2**: PSM or CPM failing for all users; PVWA degraded; workaround not available
-   - **Severity 3**: Single component failing with a workaround; non-critical account rotation failing
-   - **Severity 4**: How-to question; feature request; documentation
-
-6. In the **Summary** field: `CyberArk 13.2.0 — PVWA login failing for all users — Vault connection error since 09:30 UTC`.
-
-7. In the **Description**, paste:
-   - Component versions (Vault, PVWA, CPM, PSM)
-   - System Health screenshot description
-   - Timeline (from step 5 above)
-   - Key error messages from ITAlog and PVWA logs
-   - What you have already verified
-
-8. Upload attachments:
-   - `DiagnosticToolOutput_<date>.zip`
-   - `ITAlog.log` and `PrivateArk.log` from the Vault
-   - `CyberArk.log` from PVWA
-   - `PMConsole.log` from CPM (if CPM-related)
-   - `PSMConsole.log` from PSM (if PSM-related)
-
-9. Click **Submit**. You receive a case number by email.
-
-10. **Severity 1 only:** On the case page, use the phone number shown for your region. Call immediately — the portal response alone is not fast enough for P1.
-
----
-
-## Escalation Path
-
-![CyberArk — Escalation — Diagram](../../../../../assets/security-cyberark-troubleshooting-escalation-diagram.svg)
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Restart PrivateArk Server without CyberArk guidance | Can interrupt an in-progress replication to DR Vault; may cause Safe inventory inconsistency | Open SR first; restart only when CyberArk support confirms it is safe |
-| Delete Vault log files to free up disk space | Logs are the primary diagnostic artifact; CyberArk support will need them | Archive logs to another disk; open SR immediately if disk is full on the Vault |
-| Modify PrivateArk.ini or DBParm.ini without CyberArk approval | These files control Vault encryption and storage parameters; incorrect values can corrupt the Vault | Only change these files with explicit written guidance in the SR |
-| Attempt to unlock a Safe from PVWA while the Vault shows an error | May cause split-brain in Safe state | Wait for Vault to return to a stable state before making administrative changes |
-| Grant the Vault service account domain admin rights as a "fix" | Violates least-privilege; creates new security risk | The Vault service account needs only local privileges on the Vault server |
-
----
-
-## Useful Commands for Case Updates
-
-```powershell
-# Quick state snapshot for each case update
-Get-Service "PrivateArk*","CyberArk*" | Select-Object Name, Status, StartType
-
-# Test Vault connectivity from PVWA server
-Test-NetConnection -ComputerName <vault-hostname> -Port 1858
-
-# Last 50 ITAlog entries (on Vault server)
-Get-Content "C:\PrivateArk\Logs\ITAlog.log" -Tail 50
-
-# Safe count and account count via PVWA API (substitute token from auth step)
-Invoke-RestMethod -Uri "https://<pvwa>/PasswordVault/API/Safes?limit=1" `
-  -Method GET -Headers @{Authorization = "Bearer $token"} |
-  Select-Object -ExpandProperty Total
-
-# CPM pending jobs count
-Get-Content "C:\Program Files (x86)\CyberArk\Password Manager\Logs\PMConsole.log" -Tail 100 |
-  Where-Object { $_ -match "ERROR|FAIL|pending" }
-
-# Windows Event log for PrivateArk-specific errors
-Get-WinEvent -LogName Application -MaxEvents 100 |
-  Where-Object { $_.ProviderName -like "*CyberArk*" -or $_.ProviderName -like "*PrivateArk*" } |
-  Select-Object TimeCreated, Id, LevelDisplayName, Message | Format-List
-```
-
----
+- System Health shows every part connected, and exactly one Vault is active
+- Sign-in, Verify, Change and Connect work
+- The DR Vault gets its copies again, and the next backup worked
+- You know the reason, and it's in the case
 
 ## See also
 
-- [CyberArk — Common Issues](../common-issues/)
-- [CyberArk — Diagnostics](../diagnostics/)
-- [CyberArk — Procedures](../../operations/procedures/)
-
----
-
-## Verify resolution
-
-- Confirm PVWA login page loads and users can authenticate
-- Run PVWA System Health check — all components green
-- Verify CPM can perform a password change on a test account
-- Open a PSM session to a test target and confirm connection completes
-- Monitor System Health for 30 minutes after the fix before closing the SR
+- [Diagnostics](../diagnostics/index.md)
+- [Common issues](../common-issues/index.md)
+- [Vendor: questions about the new name and support](https://live.paloaltonetworks.com/t5/idira-success-blogs/cyberark-is-now-idira-frequently-asked-questions/ba-p/1430244)

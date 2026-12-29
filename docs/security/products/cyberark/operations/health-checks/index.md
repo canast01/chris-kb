@@ -2,114 +2,102 @@
 tags:
   - operations
   - security
-description: "Daily operations focus on confirming that the Vault service is running, CPM is successfully rotating passwords, PSM is brokering sessions without errors..."
+description: "Daily, weekly and monthly checks for CyberArk: System Health, services, failed password changes, DR replication, backup, recordings and access."
 ---
 # CyberArk — Health Checks
 
 <div class="kb-summary">
-Daily operations focus on confirming that the Vault service is running, CPM is successfully rotating passwords, PSM is brokering sessions without errors, and no critical accounts are in a failed rotation state.
+Check every day that CyberArk works, and that the DR Vault and backup are current.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-daily_checks: "Daily Checks" {shape: rectangle}
-weekly_checks: "Weekly Checks" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> daily_checks
-daily_checks -> weekly_checks
-weekly_checks -> verify
-verify -> generate_report
+a: "Parts\nconnected?"
+b: "DR Vault\nup to date?"
+c: "Backup\nworked?"
+d: "Failed\npasswords?"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
+
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** the right *View system health*, or a member of *Vault Admins*. For the services, an administrator of the server
+- **Changes:** these checks change nothing
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
 ## Run This Routine
 
-Run these checks each morning to confirm CyberArk Vault, CPM, and PSM are operating normally before users begin privileged access sessions.
+**1. Look at System Health.** In the website, open **System Health**. Or with [psPAS](../cli-reference/index.md):
 
-1. **Vault service status** — on the Digital Vault server, confirm the CyberArk Vault service is Running:
-   ```cmd
-   net start | findstr /i "cyber"
-   ```
+```powershell
+New-PASSession -BaseURI "https://<pvwa>" -Credential (Get-Credential) -type LDAP
+"PVWA", "CPM", "SessionManagement" | ForEach-Object { Get-PASComponentDetail -ComponentID $_ }
+"FailedChange", "FailedVerify", "FailedReconcile" | ForEach-Object {
+    "$_`: $(@(Get-PASAccount -savedFilter $_).Count)"
+}
+Close-PASSession
+```
 
-2. **PVWA web service** — confirm PVWA API is responding with HTTP 200:
-   ```powershell
-   Invoke-WebRequest -Uri https://<pvwa>/PasswordVault/api/Auth/Cyberark/Logon -Method POST
-   ```
+| Check | Good | If not |
+|---|---|---|
+| Each part | Connected | [A part can't sign in](../../troubleshooting/common-issues/index.md#a-part-cannot-sign-in-to-the-vault) |
+| DR Vault: database and files | Healthy, and only a few seconds behind | Look at `PADR.log` on the DR Vault. **Fix it today** |
+| Failed accounts | 0, or known ones | [A password change fails](../../troubleshooting/common-issues/index.md#a-password-change-fails) |
 
-3. **CPM service** — confirm Central Policy Manager is running:
-   ```powershell
-   Get-Service CyberArkPasswordManager | Select Status
-   ```
+Failed accounts are only shown if your user can see their Safes.
 
-4. **PSM service** — confirm Privileged Session Manager is running:
-   ```powershell
-   Get-Service CyberArkPrivilegedSessionManager | Select Status
-   ```
+**2. Check the services.** On each server:
 
-5. **Vault DR replication** (if DR Vault is deployed) — in the DR Vault console navigate to: Vault → Disaster Recovery → Replication Status and confirm lag is 0.
+```powershell
+Get-Service | Where-Object DisplayName -Match 'PrivateArk|CyberArk|Cyber-Ark|Idira' |
+  Select-Object DisplayName, Status, StartType
+```
 
-6. **Password change failures** — in PVWA navigate to: Accounts → filter by "CPM Status: Failed" — investigate any failures immediately.
+| Server | Must run |
+|---|---|
+| Vault | *PrivateArk Server*, *Logic Container* |
+| DR Vault | *Disaster Recovery*. **Here, *PrivateArk Server* must be stopped** |
+| CPM | *Password Manager*, *Central Policy Manager Scanner* |
+| PSM | *Privileged Session Manager* |
 
-7. **Privileged session recordings** — in PVWA navigate to: Monitor → Active Sessions + Recordings — confirm recording is active for all live sessions.
+The names start with "CyberArk" or, in new versions, with "Idira".
 
-8. **Safe access audit** — in PVWA navigate to: Policies → Safe → review any recently changed safe permissions for unauthorised changes.
+**3. Check the backup.** Does `PAReplicate.log` show a run without errors in the last 24 hours?
 
-9. **License seat usage** — in PVWA navigate to: Administration → License Capacity — flag if remaining seats fall below 10%.
+**4. Test it like a user.** Sign in with MFA, connect to a test server, and play the recording.
 
-10. **Vault backup recency** — on the Vault server review backup logs; the most recent backup must be within 24 hours:
-    ```cmd
-    dir <vault-root>\Logs\
-    ```
+## Every Week
 
----
+- Free space on the Vault, and on the PSM. New recordings wait on the PSM until they're in the Vault
+- Accounts that the CPM doesn't manage any more: the view **Accounts disabled by CPM**. Solve the reason, then click **Resume**
+- Failed sign-ins, and any use of `Administrator` or `Master`. **Someone must be able to explain each one**
 
- Check the PVWA dashboard for failed rotation jobs (red accounts), CPM heartbeat status, and DR replication lag each morning. Weekly, review session recording storage capacity to ensure sufficient space for recordings retention.
+## Every Month
 
-## Daily Checks
+- Who is in *Vault Admins*? Who can see passwords, and not only use them?
+- Certificates of PVWA, PSM and your LDAP servers: when do they expire?
+- Windows updates and the vendor's security notices for all servers
+- Licenses for users, and for Remote Desktop on the PSM
 
-- Vault service health: confirm `PrivateArk Server` service is running on primary and DR
-- CPM heartbeat: PVWA → Administration → System Health → CPM status green
-- PSM health: PVWA → Administration → System Health → PSM status green
-- Failed rotation jobs: PVWA → Accounts → filter by "Rotation failed" status
-- DR Vault replication: confirm `replication lag = 0` in Vault DR dashboard
-- Safe utilisation: flag safes approaching 10,000 object limit
+## Every Three Months
 
-## Weekly Checks
-
-- Session recording storage capacity (target: >30% free)
-- Review new safe creation requests against naming standards
-- Confirm CPM platform configurations are up to date
-- Audit users with "Vault Admin" role for any additions
-
----
+- [Restore one Safe](../backup-restore/index.md#restore-one-safe)
+- Can two people really get to the keys and passwords in the physical safe?
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Your monitoring raises an alert if a part is disconnected, the DR Vault falls behind, or the backup doesn't run
+- You tested this alert
 
 ## See also
 
-- [CyberArk — Procedures](../procedures/)
-- [CyberArk — CLI Reference](../cli-reference/)
-- [CyberArk — Scripts](../scripts/)
-- [CyberArk — Backup and Restore](../backup-restore/)
-- [CyberArk — Install and Upgrade](../install-upgrade/)
-- [CyberArk — Common Issues](../../troubleshooting/common-issues/)
+- [Common issues](../../troubleshooting/common-issues/index.md)
+- [Backup & Restore](../backup-restore/index.md)
+- [Vendor: system health](https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/systemhealth.htm)

@@ -2,165 +2,132 @@
 tags:
   - operations
   - security
-description: "PowerShell automation using the psPAS module and the PVWA REST API. All automation uses a dedicated PVWA service account with the minimum required..."
+description: "PowerShell scripts for CyberArk with psPAS: add accounts, get a password safely, create Safes, list access, find old passwords and failed changes."
 ---
 # CyberArk — Scripts
 
 <div class="kb-summary">
-PowerShell automation using the `psPAS` module and the PVWA REST API. All automation uses a dedicated PVWA service account with the minimum required safe-level and administrative permissions. Never use a personal admin account for scheduled automation.
+PowerShell scripts for common CyberArk jobs.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
-
-## Before you begin
-
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
-
----
-
-## Automation Workflow
 
 ```d2
 direction: right
-
-schedTask: "Scheduled Task / CI-CD pipeline" {shape: rectangle}
-authPVWA: "New-PASSession\n(svc-cyberark-api" {shape: rectangle}
-doWork: "Task type" {shape: rectangle}
-onboard: "Add-PASAccount\n(from CSV or IaC" {shape: rectangle}
-rotReport: "Get-PASAccount\nfilter failed CPM status" {shape: rectangle}
-safeAudit: "Get-PASSafe + Get-PASSafeMember\nexport to CSV" {shape: rectangle}
-sessionInv: "Get-PASPSMRecording\ndate-range export" {shape: rectangle}
-closeSess: "Close-PASSession" {shape: rectangle}
-alertEmail: "Exit code\n(failure alert" {shape: rectangle}
-
-schedTask -> authPVWA
-authPVWA -> doWork
-doWork -> onboard
-doWork -> rotReport
-doWork -> safeAudit
-doWork -> sessionInv
-onboard -> closeSess
-rotReport -> alertEmail
-alertEmail -> closeSess
-safeAudit -> closeSess
-sessionInv -> closeSess
+t: "Scheduled task"
+l: "Sign in"
+w: "Do one job"
+o: "Sign out"
+e: "Exit code\nto monitoring"
+t -> l -> w -> o -> e
 ```
 
----
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
 
-## Prerequisites
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
+
+## Before you begin
+
+- **Access:** a CyberArk user only for scripts, with only the Safe rights that the job needs
+- **Changes:** each script says if it changes something. Test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## Prepare
 
 ```powershell
-# Install psPAS module
 Install-Module psPAS -Scope CurrentUser
-
-# Authenticate to PVWA (CyberArk authentication)
-$credential = Get-Credential  # svc-cyberark-api
-New-PASSession -BaseURI "https://pvwa.corp.example.com" -Credential $credential -Type CyberArk
-
-# Authenticate using LDAP / AD credentials
-New-PASSession -BaseURI "https://pvwa.corp.example.com" -Credential $credential -Type LDAP
-
-# Close session when done
-Close-PASSession
+$credential = Get-Credential
+New-PASSession -BaseURI "https://<pvwa>" -Credential $credential -type CyberArk
 ```
 
----
+- Always end with `Close-PASSession`
+- Test with one version of psPAS, and use this version on the server
+- Never write a password in a script
 
-## Account Onboarding
+## Add One Account
+
+**Changes:** adds an account, and the CPM then manages it.
 
 ```powershell
-# Onboard a single account
 $params = @{
-    userName     = "svc-app01"
-    address      = "db01.corp.example.com"
-    accountName  = "db01-svc-app01"
-    platformID   = "WinServerLocal"
-    SafeName     = "APP-DB01-Accounts"
-    secret       = (Read-Host "Account password" -AsSecureString)
+    userName                   = "<user>"
+    address                    = "<server>"
+    platformID                 = "<platform>"
+    SafeName                   = "<safe>"
+    secret                     = (Read-Host "Password" -AsSecureString)
     automaticManagementEnabled = $true
 }
 Add-PASAccount @params
-
-# Bulk onboarding: don't keep passwords in a CSV file. Anyone with a copy can read them.
-# Plan it with your CyberArk team, and test it with one account first.
-# See https://pspas.pspete.dev/commands/Add-PASAccount
 ```
 
----
+Use the option `name`, and not `accountName`, if you want to choose the name. `accountName` belongs to the old API, and doesn't work together with `secret`.
 
-## Password Retrieval
+For many accounts, don't put passwords in a CSV file. Anyone with a copy can read them. Add the accounts with a password that nobody uses, and let the CPM **reconcile** them.
+
+## Get One Password
+
+**Changes:** nothing. The use is logged.
 
 ```powershell
-# Retrieve one account's password, for approved automation only
 $ErrorActionPreference = "Stop"
-$accounts = @(Get-PASAccount -safeName "APP-DB01-Accounts" -search "svc-app01" |
-    Where-Object { $_.userName -eq "svc-app01" -and $_.address -eq "db01.corp.example.com" })
+$accounts = @(Get-PASAccount -safeName "<safe>" -search "<user>" |
+    Where-Object { $_.userName -eq "<user>" -and $_.address -eq "<server>" })
 
 # Never guess which account to use
 if ($accounts.Count -ne 1) { throw "Expected 1 account, found $($accounts.Count)" }
 
-$psCredential = ($accounts[0] | Get-PASAccountPassword -Reason "<approved reason>").ToPsCredential($accounts[0].userName)
-Invoke-Command -ComputerName "db01.corp.example.com" -Credential $psCredential -ScriptBlock {
-    # task here
-}
+$login = ($accounts[0] | Get-PASAccountPassword -Reason "<why>").ToPsCredential($accounts[0].userName)
+Invoke-Command -ComputerName "<server>" -Credential $login -ScriptBlock { hostname }
 ```
 
----
+## Create a Safe
 
-## Safe Management
+**Changes:** creates a Safe and gives a group access to **use** accounts, but not to see passwords.
 
 ```powershell
-# Create a new safe
-Add-PASSafe -SafeName "APP-NEWAPP-Accounts" `
-  -Description "Managed accounts for NewApp" `
-  -ManagingCPM "PasswordManager" `
-  -NumberOfVersionsRetention 5
+$ErrorActionPreference = "Stop"
+Add-PASSafe -SafeName "<safe>" -Description "<what it is for>" `
+  -ManagingCPM "<cpm_user>" -NumberOfVersionsRetention 5
 
-# Add a safe member with specific permissions
-Add-PASSafeMember -SafeName "APP-NEWAPP-Accounts" `
-  -MemberName "GG_CyberArk_NewApp_Owners" `
-  -UseAccounts $true `
-  -RetrieveAccounts $true `
-  -ListAccounts $true `
-  -AddAccounts $true `
-  -UpdateAccountContent $true `
-  -UpdateAccountProperties $true `
-  -InitiateCPMAccountManagementOperations $true
+Add-PASSafeMember -SafeName "<safe>" -MemberName "<group>" -SearchIn "<directory>" `
+  -ListAccounts $true -UseAccounts $true -RetrieveAccounts $false
+```
 
-# List all safes
-Get-PASSafe | Select-Object SafeName, Description, ManagingCPM | Sort-Object SafeName
+## Who Has Access?
 
-# Export safe membership audit (all safes, all members)
-$report = Get-PASSafe | ForEach-Object {
-    $safeName = $_.SafeName
-    Get-PASSafeMember -SafeName $safeName | ForEach-Object {
+**Changes:** nothing. Keep the file safe, because it shows an attacker where to look.
+
+```powershell
+$ErrorActionPreference = "Stop"
+$safes = @(Get-PASSafe)
+if ($safes.Count -eq 0) { throw "No Safes returned. Check the rights of this user." }
+
+$report = foreach ($safe in $safes) {
+    Get-PASSafeMember -SafeName $safe.safeName | ForEach-Object {
         [PSCustomObject]@{
-            Safe   = $safeName
-            Member = $_.MemberName
-            Type   = $_.MemberType
-            UseAccounts = $_.Permissions.useAccounts
-            RetrieveAccounts = $_.Permissions.retrieveAccounts
+            Safe             = $safe.safeName
+            Member           = $_.memberName
+            Type             = $_.memberType
+            UseAccounts      = $_.permissions.useAccounts
+            RetrieveAccounts = $_.permissions.retrieveAccounts
+            ManageMembers    = $_.permissions.manageSafeMembers
         }
     }
 }
-$report | Export-Csv "SafeMembership_Audit.csv" -NoTypeInformation
+$report | Export-Csv "Safe_Access.csv" -NoTypeInformation
+Write-Output "Checked $($safes.Count) Safes that this user can see."
 ```
 
----
+## Find Old Passwords
 
-## CPM Rotation Status Report
+**Changes:** nothing. 90 days is an example. Use your own rule.
 
 ```powershell
-# List accounts whose password record hasn't changed in 90 days, or has no date.
-# EXAMPLE: use your policy's number of days. Also run the failure check below.
 $ErrorActionPreference = "Stop"
 $cutoff = [DateTimeOffset]::UtcNow.AddDays(-90).ToUnixTimeSeconds()
 $accounts = @(Get-PASAccount -limit 1000)
-if ($accounts.Count -eq 0) { throw "UNKNOWN: no accounts returned. Check the login and its access." }
+if ($accounts.Count -eq 0) { throw "UNKNOWN: no accounts returned. Check the rights of this user." }
 
 $report = @($accounts | Where-Object {
     -not $_.secretManagement.lastModifiedTime -or $_.secretManagement.lastModifiedTime -lt $cutoff
@@ -173,45 +140,43 @@ $report = @($accounts | Where-Object {
     }})
 
 $report | Export-Csv "Password_Age.csv" -NoTypeInformation
-Write-Output "Checked $($accounts.Count) accounts that this login can see. To review: $($report.Count)"
+Write-Output "Checked $($accounts.Count) accounts that this user can see. To review: $($report.Count)"
 ```
 
----
+`lastModifiedTime` can also move when something else on the account changes. For an audit, look at the account's activity too.
 
-## Session Recording Inventory
+## List Recordings
+
+**Changes:** nothing.
 
 ```powershell
-# List PSM recordings for the last 7 days. See https://pspas.pspete.dev/commands/Get-PASPSMRecording
-# Results can be limited, so check them against the web interface before an audit.
 $ErrorActionPreference = "Stop"
 $recordings = @(Get-PASPSMRecording -FromTime (Get-Date).AddDays(-7) -ToTime (Get-Date))
-$recordings | Export-Csv "PSM_Recordings_$(Get-Date -Format 'yyyyMMdd').csv" -NoTypeInformation
+$recordings | Export-Csv "Recordings.csv" -NoTypeInformation
 Write-Output "Recordings returned: $($recordings.Count)"
 ```
 
----
+The list can be cut off. Compare the number with the website before you use it for an audit.
 
-## Failed Rotation Alert
+## Alert on Failed Changes
+
+**Changes:** nothing. Run it from your monitoring. Exit codes: 0 = none found, 2 = failures, 3 = unknown. **Raise an alert on 2 and 3.**
 
 ```powershell
-# Check for failed password changes, checks and reconciles (run it from your monitoring tool).
-# Needs version 12.6 or later, and only checks accounts this login can see.
-# See https://pspas.pspete.dev/commands/Get-PASAccount
-# Exit codes: 0 = none found, 2 = failures found, 3 = UNKNOWN. Alert on 2 AND 3.
 $ErrorActionPreference = "Stop"
 $exitCode = 3
 $loggedIn = $false
 try {
     Import-Module psPAS
     # Create this file as the same Windows user, on the same computer, that runs the task
-    $credential = Import-Clixml "C:\Scripts\CyberArk\svc-cyberark-api.cred"
-    New-PASSession -BaseURI "https://pvwa.corp.example.com" -Credential $credential -Type CyberArk
+    $credential = Import-Clixml "<path>\cyberark-script-user.xml"
+    New-PASSession -BaseURI "https://<pvwa>" -Credential $credential -type CyberArk
     $loggedIn = $true
 
-    # If this login can't see any accounts, "no failures" means nothing
+    # If this user can't see any accounts, "no failures" means nothing
     if (@(Get-PASAccount -limit 1000).Count -eq 0) { throw "no accounts returned" }
 
-    $failed = @(foreach ($filter in "FailedChange", "FailedVerify", "FailedReconcile") {
+    $failed = @(foreach ($filter in "FailedChange", "FailedVerify", "FailedReconcile", "DisabledPasswordByCPM") {
         Get-PASAccount -savedFilter $filter |
             Select-Object @{N="Problem"; E={ $filter }}, name, safeName, address
     })
@@ -227,25 +192,21 @@ try {
     $exitCode = 3
 } finally {
     if ($loggedIn) {
-        try { Close-PASSession } catch { Write-Output "WARNING: logout failed" }
+        try { Close-PASSession } catch { Write-Output "WARNING: sign-out failed" }
     }
 }
 exit $exitCode
 ```
 
----
+To create the file, sign in as the Windows user that runs the task, and run `Get-Credential | Export-Clixml "<path>\cyberark-script-user.xml"`. Only this user, on this computer, can read the password in it.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Test each script with one account in a test Safe
+- Run the alert with a wrong password file. It must end with 3
+- The CyberArk log shows the script user, and nothing that you didn't expect
 
 ## See also
 
-- [CyberArk — Procedures](../procedures/)
-- [CyberArk — Health Checks](../health-checks/)
-- [CyberArk — CLI Reference](../cli-reference/)
-- [CyberArk — Backup and Restore](../backup-restore/)
-- [CyberArk — Install and Upgrade](../install-upgrade/)
-- [CyberArk — Common Issues](../../troubleshooting/common-issues/)
+- [CLI reference](../cli-reference/index.md)
+- [psPAS documentation](https://pspas.pspete.dev/)

@@ -64,7 +64,7 @@ p -> f: "RADIUS or SAML"
 
 ## Active Directory / LDAP Integration
 
-PVWA authenticates users against AD and uses AD group membership to determine safe access.
+The Vault asks AD if a user may sign in, and uses AD groups to decide who can open which Safe.
 
 Configuration in PVWA (Administration > LDAP Integration):
 
@@ -80,18 +80,7 @@ AD groups mapped to Vault access:
 - `GG_CyberArk_SafeOwners` → Safe Owner role (manage assigned safes)
 - `GG_CyberArk_VaultAdmins` → Vault Admins (full administrative rights)
 
-```powershell
-# Test LDAPS connectivity from PVWA server
-Test-NetConnection -ComputerName dc01.corp.example.com -Port 636
-
-# Verify LDAP bind and group membership query
-$ldap = New-Object DirectoryServices.DirectoryEntry(
-    "LDAP://dc01.corp.example.com:636",
-    "svc-cyberark-ldap@corp.example.com",
-    "password"
-)
-$ldap.Path
-```
+The Vault makes this connection, and not the PVWA. If it fails, look in `italog.log` on the Vault. See [Authentication](../../security/authentication/index.md#connect-active-directory).
 
 ---
 
@@ -99,13 +88,9 @@ $ldap.Path
 
 PVWA supports RADIUS-based MFA enforcement at logon. All privileged user logons require MFA.
 
-PVWA RADIUS configuration (Administration > Authentication Methods > RADIUS):
-- RADIUS server: `duo-proxy.corp.example.com` port 1812
-- Shared secret: stored in CyberArk safe `CyberArk-Platform-Accounts`
-- Timeout: 60 seconds
-- Retries: 2
+RADIUS is set up **on the Vault**, and not on the PVWA. The Vault and the DR Vault are the clients of the RADIUS server, on UDP 1812. See the [steps](../../security/authentication/index.md#radius).
 
-For Duo Security, the Duo Authentication Proxy must be deployed on-premises and configured with the PVWA's RADIUS secret.
+For Duo, install the *Duo Authentication Proxy* in your network, and add the Vault and the DR Vault as its clients.
 
 ---
 
@@ -123,7 +108,7 @@ CyberArk manages vCenter service accounts and administrator credentials via the 
 Add-PASAccount `
     -userName "svc-cyberark-vcenter" `
     -address  "vcenter01.corp.example.com" `
-    -accountName "vcenter01-svc-cyberark" `
+    -name "vcenter01-svc-cyberark" `
     -platformID "VMware-vCenter" `
     -SafeName "VMware-vCenter-Accounts" `
     -secret (Read-Host "Account password" -AsSecureString) `

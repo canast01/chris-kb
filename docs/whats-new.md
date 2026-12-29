@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — CyberArk pages rewritten
+
+- **16 pages rewritten** for CyberArk PAM Self-Hosted, which is now called *Idira*: setup, daily work, security and fixes.
+- **Keys:** the old page said that the master key is split between several people. That's another product. See [how the keys really work](security/products/cyberark/security/encryption/index.md#the-keys).
+- **DR Vault:** new steps to [switch over](security/products/cyberark/operations/backup-restore/index.md#switch-to-the-dr-vault) **and back**.
+- **Upgrades:** the old order was wrong and could stop password changes. See [the right order and the end of support](security/products/cyberark/operations/install-upgrade/index.md).
+- **Recording:** it's on by default, but only works if sessions [must go through the PSM](security/products/cyberark/security/access-control/index.md#the-master-policy).
+- **Error codes:** some were invented. The [new list](security/products/cyberark/troubleshooting/known-issues.md) is from the vendor.
+- Nothing was run on a real Vault.
+
 ### 2026-12-29 — Terraform pages rewritten
 
 - **13 pages rewritten** for Terraform: setup, daily work, security and fixes.

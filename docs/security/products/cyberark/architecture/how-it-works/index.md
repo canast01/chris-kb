@@ -2,159 +2,116 @@
 tags:
   - architecture
   - security
-description: "CyberArk Privileged Access Manager (PAM) is built around the Digital Vault, an encrypted hardened credential store that is the sole authoritative source..."
+description: "How CyberArk PAM Self-Hosted works: the Vault, PVWA, CPM and PSM, how a session starts, how passwords change, and what happens if a part fails."
 ---
 # CyberArk — How It Works
 
 <div class="kb-summary">
-CyberArk Privileged Access Manager (PAM) is built around the Digital Vault, an encrypted hardened credential store that is the sole authoritative source for managed passwords and SSH keys.
+What each part of CyberArk does, and how they work together.
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud*
 </div>
 
- The Central Policy Manager (CPM) rotates credentials automatically, the Privileged Session Manager (PSM) proxies and records sessions, and the Password Vault Web Access (PVWA) provides the web UI and REST API gateway.
+```d2
+direction: right
+u: "Person"
+w: "PVWA\n(website)"
+v: "Vault\n(all passwords)"
+c: "CPM\n(changes passwords)"
+p: "PSM\n(records sessions)"
+t: "Your systems"
+u -> w: "443"
+w -> v: "1858"
+c -> v: "1858"
+p -> v: "1858"
+u -> p: "3389"
+p -> t: "RDP, SSH"
+c -> t: "new password"
+```
 
----
+!!! note "What was checked"
+    The facts come from the [vendor's PAM Self-Hosted documentation](https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm), read in December 2026. **Nothing was run on a real Vault.** Menus and file names can differ in your version.
+
+    CyberArk belongs to Palo Alto Networks now, and its products are called **Idira**. In new versions, Windows services and menus say "Idira" instead of "CyberArk".
+
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** none. This page only explains
+- **To build it:** see [Deployment](../../deploy/index.md)
 
----
+## The Parts
 
-## Component Overview
+| Part | What it does |
+|---|---|
+| **Vault** | Stores the passwords, keys and recordings, encrypted. The other parts always ask it |
+| **DR Vault** | Gets a copy of everything, and can take over |
+| **PVWA** | The website and the REST API |
+| **CPM** | Checks and changes the passwords on your systems |
+| **PSM** | Opens sessions for people, so that they don't see the password. It records them |
+| **PSM for SSH** | The same, for SSH from a normal terminal |
 
-| Component | Role | Typical Count |
-|---|---|---|
-| Digital Vault | Encrypted credential store, core engine | 2 (primary + DR) |
-| CPM (Central Policy Manager) | Automated password rotation | 1–2 per site |
-| PSM (Privileged Session Manager) | Session proxy, recording, isolation | 2+ (load-balanced) |
-| PVWA (Password Vault Web Access) | Web UI and REST API | 2+ (load-balanced) |
-| PSMP | SSH proxy for Linux privileged access | 1–2 per site |
-| DR Vault | Asynchronous replication replica of Vault | 1 per DR site |
+## Words
 
----
+| Word | Meaning |
+|---|---|
+| **Account** | A user name and password (or key) on one system |
+| **Safe** | A folder for accounts. You give rights for the whole Safe |
+| **Platform** | The rules for one type of system: how to change the password, and what it must look like |
+| **Master Policy** | The rules for everything, for example if someone must approve |
+| **Reconcile account** | Another account that can reset a password when CyberArk has the wrong one |
+| **Credential file** | The file with which a CyberArk server signs in to the Vault |
 
-## PAM Component Topology
-
-```d2
-direction: right
-
-PVWA: "PVWA\n(web interface" {shape: rectangle}
-PSM: "PSM\n(session proxy" {shape: rectangle}
-CPM: "CPM\n(rotation engine" {shape: rectangle}
-VAULT: "CyberArk Vault\n(encrypted credential store" {shape: rectangle}
-USER: "Privileged User" {shape: rectangle}
-TARGET: "Target Servers" {shape: rectangle}
-
-PVWA -> PSM
-PSM -> CPM
-CPM -> VAULT
-USER -> PVWA
-PSM -> TARGET
-CPM -> TARGET
-```
-
----
-
-## Network Topology
-
-```text
-[Admin workstation / PAW]
-         |
-         | HTTPS (443)
-         v
-[PVWA (load-balanced pair)]  <-- AD LDAP/LDAPS (389/636)
-         |
-         | Vault SDK (1858)
-         v
-[Digital Vault (primary)]  <--> [DR Vault]
-         |                      (replication: 1858)
-         |
-    +---------+----------+
-    |                    |
-[CPM]                 [PSM (load-balanced)]
-    |                    |
-    | (target protocols) | RDP/SSH (through session)
-    v                    v
-[Target systems]     [Target systems]
-```
-
-Key ports:
-
-- PVWA → Vault: TCP 1858
-- CPM → Vault: TCP 1858
-- PSM → Vault: TCP 1858
-- Admin → PVWA: TCP 443
-- PSM → Targets: TCP 22 (SSH), TCP 3389 (RDP), TCP 1521 (Oracle), TCP 1433 (MSSQL)
-- PSMP → Targets: TCP 22
-
----
-
-## Credential Checkout Sequence
+## How a Session Starts
 
 ```mermaid
 sequenceDiagram
-    participant user as Privileged User
-    participant pvwa as PVWA
-    participant vault as Vault
-    participant cpm as CPM
-
-    user->>pvwa: Authenticate (AD + MFA)
-    pvwa->>vault: SDK connect (port 1858)
-    user->>pvwa: Request credential checkout
-    pvwa->>vault: Retrieve encrypted credential
-    vault-->>pvwa: Return credential
-    pvwa-->>user: Display / use credential
-    user->>pvwa: Check-in (or auto check-in on expiry)
-    pvwa->>cpm: Trigger rotation job
-    cpm->>vault: Retrieve current credential
-    cpm->>vault: Store rotated credential
+    participant P as Person
+    participant W as PVWA
+    participant V as Vault
+    participant S as PSM
+    participant T as Target
+    P->>W: Sign in with MFA
+    W->>V: Which accounts may this person use?
+    V-->>W: List
+    P->>W: Connect
+    P->>S: Open the session
+    S->>V: Get the password
+    S->>T: Sign in with the password
+    S-->>P: Show the screen
+    S->>V: Store the recording at the end
 ```
 
----
+The person never gets the password. The target only sees the address of the PSM.
 
-## High Availability and DR
+## How a Password Changes
 
-| Scenario | Recovery Method |
+1. The CPM asks the Vault which passwords must change.
+2. It signs in to the target with the old password.
+3. It sets a new random one, and checks that it works.
+4. It stores the new one in the Vault. The old one stays there as an older version.
+5. If something fails, it tries again. After too many errors, it stops managing this account, and someone has to look at it.
+
+## If a Part Fails
+
+| Part | What happens |
 |---|---|
-| Primary Vault hardware failure | Activate DR Vault; reconfigure CPM/PSM/PVWA to point to DR Vault |
-| PVWA node failure | Load balancer removes failed node; remaining node serves traffic |
-| CPM failure | Accounts queue for rotation; failover CPM picks up queue on restart |
-| PSM node failure | Active sessions on failed node terminate; load balancer routes new sessions to healthy node |
+| **Vault** | Nobody gets a password until the DR Vault is active |
+| **PVWA** | With two behind a load balancer, the other one goes on |
+| **CPM** | Passwords stay as they are, and nothing is changed. People can still work |
+| **PSM** | Its open sessions end. New ones go to another PSM |
+| **DR Vault** | Nothing, at first. **But then you have no spare,** so fix it today |
 
----
+## When the DR Vault Takes Over
 
-## DR Activation Flow
+- The DR Vault checks the main one all the time. Without an answer, it can take over by itself, normally after 7 minutes. You can also do it by hand
+- PVWA, CPM and PSM have the addresses of **both** Vaults in their `Vault.ini`. So you don't have to change them during an outage
+- **Only one Vault may be active.** Both at the same time is worse than an outage
 
-```d2
-direction: right
+The steps are in [Backup & Restore](../../operations/backup-restore/index.md#switch-to-the-dr-vault).
 
-failure: "Primary Vault failure detected" {shape: rectangle}
-stopSync: "Stop replication on DR Vault\n(dbsync.exe service stopped" {shape: rectangle}
-promDR: "Change DR Vault to standalone mode\n(PrivateArk Client" {shape: rectangle}
-updateIni: "Update vault.ini on CPM / PSM / PVWA\nto point to DR Vault IP" {shape: rectangle}
-restartSvc: "Restart CyberArk services\non CPM, PSM, PVWA" {shape: rectangle}
-validate: "Validate connectivity\n(Test-NetConnection :1858" {shape: rectangle}
-testCred: "Test credential retrieval\nfrom DR Vault" {shape: rectangle}
-ops: "Operations resume from DR Vault" {shape: rectangle}
+## See also
 
-failure -> stopSync
-stopSync -> promDR
-promDR -> updateIni
-updateIni -> restartSvc
-restartSvc -> validate
-validate -> testCred
-testCred -> ops
-```
-
-DR Vault activation procedure:
-
-1. Stop replication on the DR Vault: `C:\Program Files (x86)\PrivateArk\Server\dbsync.exe` — stop the sync service.
-2. Change DR Vault to standalone mode via PrivateArk Client.
-3. Update CPM, PSM, and PVWA `vault.ini` to point to the DR Vault IP.
-4. Restart CyberArk services on CPM, PSM, PVWA.
-5. Validate connectivity and test a credential retrieval.
+- [Ports](../ports.md)
+- [Deployment](../../deploy/index.md)
+- [Encryption and keys](../../security/encryption/index.md)
