@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SCG CLI reference: dcicli command usage for connectivity verification, supportassist log collection, device inventory queries, and remote support tunnel...">
+        <meta name="description" content="Safe checks for Dell Secure Connect Gateway from an admin computer: web page, certificate, DNS and ports out to Dell.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Secure Connect Gateway (SCG) — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SCG CLI reference: dcicli command usage for connectivity verification, supportassist log collection, device inventory queries, and remote support tunnel...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Secure Connect Gateway (SCG) — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Safe checks for Dell Secure Connect Gateway from an admin computer: web page, certificate, DNS and ports out to Dell.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Secure Connect Gateway (SCG) — CLI Reference - Chris KB" />
-<meta property="og:description" content="SCG CLI reference: dcicli command usage for connectivity verification, supportassist log collection, device inventory queries, and remote support tunnel..." />
+<meta property="og:description" content="Safe checks for Dell Secure Connect Gateway from an admin computer: web page, certificate, DNS and ports out to Dell." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/secure-connect-gateway/cli-reference/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Secure Connect Gateway (SCG) — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="SCG CLI reference: dcicli command usage for connectivity verification, supportassist log collection, device inventory queries, and remote support tunnel..." />
+<meta property="twitter:description" content="Safe checks for Dell Secure Connect Gateway from an admin computer: web page, certificate, DNS and ports out to Dell." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/secure-connect-gateway/cli-reference/index.png" />
 </head>
   
@@ -8550,348 +8550,86 @@
 
 <h1 id="secure-connect-gateway-scg-cli-reference">Secure Connect Gateway (SCG) — CLI Reference<a class="headerlink" href="#secure-connect-gateway-scg-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SCG CLI reference: <code>dcicli</code> command usage for connectivity verification, <code>supportassist</code> log collection, device inventory queries, and remote support tunnel management.</p>
-<p><em>Applies to: Secure Connect Gateway</em></p>
+<p>Safe checks you can run from an admin computer, and what to use instead of the old gateway commands.</p>
+<p><em>Applies to: Secure Connect Gateway 5.x (virtual edition)</em></p>
 </div>
-<hr />
-<p>Secure Connect Gateway (SCG) is Dell's remote support and telemetry gateway appliance, replacing the older SupportAssist Enterprise and ESRS (EMC Secure Remote Services) agents. It collects telemetry from registered Dell devices and forwards it to Dell's backend over an outbound HTTPS connection.</p>
-<p>SCG is managed via:
-- <strong>SSH</strong> to the SCG appliance → SCG management shell
-- <strong>SCG REST API</strong> (port 9443) for programmatic management
-- <strong>Unisphere / iDRAC / product-specific UIs</strong> which register themselves with SCG automatically</p>
-<blockquote>
-<p><strong>SSH access</strong>: <code>ssh admin@&lt;SCG_IP&gt;</code> (default port 22)<br />
-<strong>REST API base URL</strong>: <code>https://&lt;SCG_IP&gt;:9443/scg/rest/v1</code><br />
-<strong>Web UI</strong>: <code>https://&lt;SCG_IP&gt;</code> (port 443)</p>
-</blockquote>
-<hr />
-<p><img alt="Secure Connect Gateway (SCG) — CLI Reference diagram: Quick-Reference Command Table, SCG Management Shell, Device Registration, Connectivity Check" src="kroki-generated-27a091c7-6737-3b3c-b525-f305baba0e88.svg" /></p>
-<h2 id="quick-reference-command-table">Quick-Reference Command Table<a class="headerlink" href="#quick-reference-command-table" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the gateway commands from old versions of this page</p>
+<p>We couldn't find those commands, log folders or API addresses in Dell's guides, so they were removed. <strong>Use the gateway's web page instead</strong>, and ask Dell Support before you change anything from a command line.</p>
+</div>
+<p><img alt="Secure Connect Gateway (SCG) — CLI Reference diagram: 1. Does the web page answer?, 2. Is its certificate right and in date?, 3. Can you look up Dell&#x27;s servers?" src="kroki-generated-7e0a6fe4-e9dc-3d3d-a756-d50e27942061.svg" /></p>
+<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Command</th>
-<th>Purpose</th>
+<th>You want to</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ssh admin@&lt;SCG_IP&gt;</code></td>
-<td>Open SCG management shell</td>
+<td>See systems and their status</td>
+<td>Web page: <strong>Devices</strong></td>
 </tr>
 <tr>
-<td><code>dsagw status</code></td>
-<td>DSA Gateway service status</td>
+<td>See details and the heartbeat</td>
+<td>Web page: select the system</td>
 </tr>
 <tr>
-<td><code>dsagw list-devices</code></td>
-<td>All registered devices and connectivity status</td>
+<td>Collect data from a system</td>
+<td>Web page: start a collection from <strong>Devices</strong></td>
 </tr>
 <tr>
-<td><code>dsagw restart</code></td>
-<td>Restart the SCG gateway service</td>
+<td>Set up Policy Manager</td>
+<td>Web page: <strong>Settings &gt; Environment configuration &gt; Connectivity details</strong></td>
 </tr>
 <tr>
-<td><code>device-register --host &lt;ip&gt; --type &lt;type&gt;</code></td>
-<td>Register a new device with SCG</td>
+<td>Use an API</td>
+<td>Dell has a REST API. <strong>Take the addresses from Dell's guide</strong>, not from old copies of this page</td>
 </tr>
 <tr>
-<td><code>device-list</code></td>
-<td>List all registered devices</td>
-</tr>
-<tr>
-<td><code>device-status --id &lt;device_id&gt;</code></td>
-<td>Connectivity and telemetry status for a device</td>
-</tr>
-<tr>
-<td><code>supportassist collect --id &lt;device_id&gt;</code></td>
-<td>Trigger diagnostic collection from a device</td>
-</tr>
-<tr>
-<td><code>log show --component gateway --lines 100</code></td>
-<td>View SCG gateway logs</td>
-</tr>
-<tr>
-<td><code>GET /devices</code> (REST)</td>
-<td>List all devices via REST API</td>
-</tr>
-<tr>
-<td><code>GET /connectivity</code> (REST)</td>
-<td>Check SCG backend connectivity status</td>
+<td>Check the web page, certificate and ports</td>
+<td>The commands below</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="scg-management-shell">SCG Management Shell<a class="headerlink" href="#scg-management-shell" title="Permanent link">&para;</a></h2>
-<p>After SSHing to the SCG appliance, you land in the SCG CLI shell. Commands below run from within this shell unless otherwise noted.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># --- Connect to SCG ---</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;SCG_IP&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Default credentials: admin / &lt;set during deployment&gt;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># You will land at the SCG&gt; prompt or admin shell</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># --- SCG gateway service status ---</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>dsagw<span class="w"> </span>status
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Show detailed status including version, uptime, last telemetry upload</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>dsagw<span class="w"> </span>status<span class="w"> </span>--verbose
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># --- List all registered devices ---</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>dsagw<span class="w"> </span>list-devices
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Show device list with connectivity state and last contact time</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>dsagw<span class="w"> </span>list-devices<span class="w"> </span>--format<span class="w"> </span>table
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># --- Restart the SCG gateway service ---</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Use when: telemetry uploads are stalled, after network changes, after SCG upgrade</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>dsagw<span class="w"> </span>restart
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># --- Stop / start the SCG service ---</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>dsagw<span class="w"> </span>stop
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>dsagw<span class="w"> </span>start
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># --- Show SCG version and build information ---</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>dsagw<span class="w"> </span>version
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># --- Show SCG appliance network configuration ---</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>dsagw<span class="w"> </span>network<span class="w"> </span>show
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># Configure a proxy (if SCG reaches Dell backend through a proxy)</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>dsagw<span class="w"> </span>network<span class="w"> </span>set-proxy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span>--host<span class="w"> </span>proxy.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span>--port<span class="w"> </span><span class="m">8080</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">  </span>--username<span class="w"> </span>proxyuser<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">  </span>--password<span class="w"> </span><span class="s1">'&lt;proxypass&gt;'</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="c1"># Disable proxy</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>dsagw<span class="w"> </span>network<span class="w"> </span>clear-proxy
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="c1"># Show current proxy setting</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>dsagw<span class="w"> </span>network<span class="w"> </span>show-proxy
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="c1"># --- Test connectivity to Dell backend ---</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>dsagw<span class="w"> </span>connectivity-check
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="c1"># Verbose connectivity test (shows each endpoint tested)</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>dsagw<span class="w"> </span>connectivity-check<span class="w"> </span>--verbose
-<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="c1"># Expected: all endpoints report PASS</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="c1"># Endpoints tested:</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="c1">#   esrs.emc.com (legacy)</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="c1">#   esrs3.emc.com</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a><span class="c1">#   downloads.dell.com</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a><span class="c1">#   api.dell.com</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>
-<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a><span class="c1"># --- Show SCG TLS certificate details ---</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>dsagw<span class="w"> </span>certificate<span class="w"> </span>show
-<a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>
-<a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="c1"># Regenerate self-signed certificate</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>dsagw<span class="w"> </span>certificate<span class="w"> </span>regenerate
+<h2 id="check-the-web-page-and-certificate">Check the Web Page and Certificate<a class="headerlink" href="#check-the-web-page-and-certificate" title="Permanent link">&para;</a></h2>
+<p>These commands only read. Run them on an admin computer.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-vz<span class="w"> </span>&lt;gateway&gt;<span class="w"> </span><span class="m">5700</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Who issued the certificate, and when does it end?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;gateway&gt;:5700<span class="w"> </span>-servername<span class="w"> </span>&lt;gateway&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
 </code></pre></div>
-<hr />
-<h2 id="device-registration">Device Registration<a class="headerlink" href="#device-registration" title="Permanent link">&para;</a></h2>
-<p>SCG can auto-discover and register Dell devices, or you can register them manually.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># --- List registered devices (from SCG shell) ---</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>device-list
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Show device list with ID, IP, type, status</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>device-list<span class="w"> </span>--format<span class="w"> </span>long
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># --- Register a device manually ---</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Supported types: POWERMAX, UNITY, VMAX, DATADOMAIN, POWERSTORE,</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">#                  ISILON, IDRAC, NETWORKER, AVAMAR</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>device-register<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>--host<span class="w"> </span><span class="m">10</span>.10.10.50<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span>--type<span class="w"> </span>POWERMAX<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span>--username<span class="w"> </span>&lt;username&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--password<span class="w"> </span><span class="s1">'&lt;password&gt;'</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Register a Data Domain appliance</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>device-register<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--host<span class="w"> </span><span class="m">10</span>.10.10.60<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--type<span class="w"> </span>DATADOMAIN<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>--username<span class="w"> </span>sysadmin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>--password<span class="w"> </span><span class="s1">'&lt;password&gt;'</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># Register an iDRAC for a server</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>device-register<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--host<span class="w"> </span><span class="m">10</span>.10.10.70<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--type<span class="w"> </span>IDRAC<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">  </span>--username<span class="w"> </span>root<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">  </span>--password<span class="w"> </span><span class="s1">'&lt;password&gt;'</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="c1"># --- Check device registration and connectivity status ---</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="nv">DEVICE_ID</span><span class="o">=</span><span class="s2">"&lt;device_id&gt;"</span><span class="w">    </span><span class="c1"># From device-list output</span>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>device-status<span class="w"> </span>--id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="c1"># Key status fields:</span>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a><span class="c1">#   Connection Status    – CONNECTED / DISCONNECTED / UNKNOWN</span>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="c1">#   Last Contact         – Timestamp of last successful telemetry</span>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="c1">#   Collection Status    – ACTIVE / IDLE / ERROR</span>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="c1">#   Telemetry Enabled    – true/false</span>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a><span class="c1"># --- Remove a registered device ---</span>
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>device-deregister<span class="w"> </span>--id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a><span class="c1"># --- Trigger an immediate telemetry collection from a device ---</span>
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>device-collect<span class="w"> </span>--id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a><span class="c1"># Verify collection completed</span>
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>device-status<span class="w"> </span>--id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
-<h2 id="connectivity-check">Connectivity Check<a class="headerlink" href="#connectivity-check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># --- Test SCG → Dell backend connectivity ---</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dsagw<span class="w"> </span>connectivity-check
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Sample output (all should show PASS):</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Checking esrs.emc.com:443           ... PASS</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Checking esrs3.emc.com:443          ... PASS</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Checking downloads.dell.com:443     ... PASS</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Checking api.dell.com:443           ... PASS</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># --- Test from the SCG OS shell (requires dropping to bash) ---</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Type 'bash' or 'shell' at the SCG&gt; prompt if permitted:</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>curl<span class="w"> </span>-sv<span class="w"> </span>--max-time<span class="w"> </span><span class="m">10</span><span class="w"> </span>https://esrs3.emc.com/<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Connected|SSL|HTTP"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Test proxy connectivity</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>curl<span class="w"> </span>-sv<span class="w"> </span>--max-time<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--proxy<span class="w"> </span>http://proxy.corp.example.com:8080<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span>https://esrs3.emc.com/<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Connected|SSL|HTTP"</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># --- DNS resolution check ---</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>nslookup<span class="w"> </span>esrs3.emc.com
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>nslookup<span class="w"> </span>api.dell.com
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># --- Check firewall requirements (outbound from SCG) ---</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="c1"># Required outbound HTTPS (port 443) destinations:</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1">#   esrs.emc.com</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1">#   esrs3.emc.com</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="c1">#   downloads.dell.com</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="c1">#   api.dell.com</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="c1">#   *.api.dell.com</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="c1"># Test TCP connectivity to each</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>nc<span class="w"> </span>-zv<span class="w"> </span>esrs3.emc.com<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>nc<span class="w"> </span>-zv<span class="w"> </span>api.dell.com<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>nc<span class="w"> </span>-zv<span class="w"> </span>downloads.dell.com<span class="w"> </span><span class="m">443</span>
+<p>If the browser or a tool says the certificate isn't trusted, <strong>don't skip the check</strong>. Find out why with the gateway's owner.</p>
+<h2 id="check-the-way-out-to-dell">Check the Way Out to Dell<a class="headerlink" href="#check-the-way-out-to-dell" title="Permanent link">&para;</a></h2>
+<p>Run these from a computer on the <strong>same network as the gateway</strong>, with the same firewall rules. If you use a proxy, they don't test it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">for</span><span class="w"> </span>h<span class="w"> </span><span class="k">in</span><span class="w"> </span>esrs3-core.emc.com<span class="w"> </span>esrs3-coredr.emc.com<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>nslookup<span class="w"> </span><span class="s2">"</span><span class="nv">$h</span><span class="s2">"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>nc<span class="w"> </span>-vz<span class="w"> </span><span class="s2">"</span><span class="nv">$h</span><span class="s2">"</span><span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>nc<span class="w"> </span>-vz<span class="w"> </span><span class="s2">"</span><span class="nv">$h</span><span class="s2">"</span><span class="w"> </span><span class="m">8443</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">done</span>
 </code></pre></div>
-<hr />
-<h2 id="log-collection">Log Collection<a class="headerlink" href="#log-collection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># --- View SCG gateway logs (from SCG shell) ---</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>log<span class="w"> </span>show<span class="w"> </span>--component<span class="w"> </span>gateway
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Show last N lines</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>log<span class="w"> </span>show<span class="w"> </span>--component<span class="w"> </span>gateway<span class="w"> </span>--lines<span class="w"> </span><span class="m">200</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># View logs with a time filter</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>log<span class="w"> </span>show<span class="w"> </span>--component<span class="w"> </span>gateway<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2026-01-01 00:00:00"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># --- View device-specific collection logs ---</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>log<span class="w"> </span>show<span class="w"> </span>--component<span class="w"> </span>collector<span class="w"> </span>--device-id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># --- Available log components ---</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># gateway     – Core SCG gateway process (connectivity, auth, telemetry upload)</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># collector   – Per-device telemetry collection</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># api         – REST API access log</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># system      – OS-level SCG appliance log</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1"># --- View logs from OS shell (if bash access is permitted) ---</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/dell/scg/logs/gateway.log
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/dell/scg/logs/collector.log
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="c1"># --- Trigger a SupportAssist log bundle from a registered device ---</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="c1"># This pushes diagnostic data to Dell proactively (e.g. before calling support)</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>supportassist<span class="w"> </span>collect<span class="w"> </span>--id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="c1"># Collect for a specific case number</span>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>supportassist<span class="w"> </span>collect<span class="w"> </span>--id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--case-number<span class="w"> </span><span class="m">12345678</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a><span class="c1"># Check collection job status</span>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>supportassist<span class="w"> </span>status<span class="w"> </span>--id<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="c1"># --- SCG appliance system logs (OS level) ---</span>
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>scg-gateway<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>scg-gateway<span class="w"> </span>-f
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="c1"># --- Download SCG appliance support bundle ---</span>
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a><span class="c1"># From SCG shell:</span>
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>supportbundle<span class="w"> </span>create
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a><span class="c1"># Bundle will be at /var/support/scg_bundle_&lt;date&gt;.tar.gz</span>
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a><span class="c1"># Copy off with SCP:</span>
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a><span class="c1"># scp admin@&lt;SCG_IP&gt;:/var/support/scg_bundle_&lt;date&gt;.tar.gz /local/path/</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
-<h2 id="rest-api-curl">REST API (curl)<a class="headerlink" href="#rest-api-curl" title="Permanent link">&para;</a></h2>
-<p>The SCG REST API runs on port 9443. Authenticate with Basic auth or an API token.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/scg-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">SCG</span><span class="o">=</span><span class="s2">"https://&lt;SCG_IP&gt;:9443/scg/rest/v1"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">CREDS</span><span class="o">=</span><span class="s2">"admin:&lt;password&gt;"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># --- Get SCG gateway status ---</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/gateway/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># --- List all registered devices ---</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/devices"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Key device fields:</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1">#   id               – SCG device identifier</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1">#   hostname         – Device IP or hostname</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1">#   type             – POWERMAX / UNITY / DATADOMAIN / etc.</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1">#   connectionStatus – CONNECTED / DISCONNECTED</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1">#   lastContactTime  – ISO8601 timestamp of last telemetry</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># --- Get details for a specific device ---</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/devices/</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="c1"># --- Get SCG backend connectivity status ---</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/connectivity"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="c1"># --- Get alerts from registered devices ---</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/alerts"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="c1"># Filter alerts by severity</span>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/alerts?severity=CRITICAL"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="c1"># Filter alerts by device</span>
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/alerts?deviceId=</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>
-<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a><span class="c1"># --- Trigger telemetry collection via REST ---</span>
-<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a><span class="w">  </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/devices/</span><span class="si">${</span><span class="nv">DEVICE_ID</span><span class="si">}</span><span class="s2">/collect"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a>
-<a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a><span class="c1"># --- Get SCG version and configuration ---</span>
-<a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/system/info"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-49" name="__codelineno-4-49" href="#__codelineno-4-49"></a>
-<a id="__codelineno-4-50" name="__codelineno-4-50" href="#__codelineno-4-50"></a><span class="c1"># --- Get network/proxy configuration ---</span>
-<a id="__codelineno-4-51" name="__codelineno-4-51" href="#__codelineno-4-51"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-52" name="__codelineno-4-52" href="#__codelineno-4-52"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/network/proxy"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-4-53" name="__codelineno-4-53" href="#__codelineno-4-53"></a>
-<a id="__codelineno-4-54" name="__codelineno-4-54" href="#__codelineno-4-54"></a><span class="c1"># --- Update proxy configuration via REST ---</span>
-<a id="__codelineno-4-55" name="__codelineno-4-55" href="#__codelineno-4-55"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-56" name="__codelineno-4-56" href="#__codelineno-4-56"></a><span class="w">  </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CREDS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-57" name="__codelineno-4-57" href="#__codelineno-4-57"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-58" name="__codelineno-4-58" href="#__codelineno-4-58"></a><span class="w">  </span><span class="s2">"</span><span class="si">${</span><span class="nv">SCG</span><span class="si">}</span><span class="s2">/network/proxy"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-59" name="__codelineno-4-59" href="#__codelineno-4-59"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-4-60" name="__codelineno-4-60" href="#__codelineno-4-60"></a><span class="s1">    "enabled": true,</span>
-<a id="__codelineno-4-61" name="__codelineno-4-61" href="#__codelineno-4-61"></a><span class="s1">    "host": "proxy.corp.example.com",</span>
-<a id="__codelineno-4-62" name="__codelineno-4-62" href="#__codelineno-4-62"></a><span class="s1">    "port": 8080,</span>
-<a id="__codelineno-4-63" name="__codelineno-4-63" href="#__codelineno-4-63"></a><span class="s1">    "username": "proxyuser",</span>
-<a id="__codelineno-4-64" name="__codelineno-4-64" href="#__codelineno-4-64"></a><span class="s1">    "password": "&lt;proxypass&gt;"</span>
-<a id="__codelineno-4-65" name="__codelineno-4-65" href="#__codelineno-4-65"></a><span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<p>An open port proves only that the firewall lets you through. It <strong>doesn't prove</strong> that alerts reach Dell. Send a test alert from a storage system for that.</p>
+<h2 id="check-the-way-in">Check the Way In<a class="headerlink" href="#check-the-way-in" title="Permanent link">&para;</a></h2>
+<p>From the storage network, port 9443 on the gateway must be open:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>nc<span class="w"> </span>-vz<span class="w"> </span>&lt;gateway&gt;<span class="w"> </span><span class="m">9443</span>
 </code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>See <a href="../../cloudiq/architecture/ports/">Ports</a> for the full list.</p>
+<div class="admonition note">
+<p class="admonition-title">Where these facts come from</p>
+<p>Dell's <em>Secure Connect Gateway 5.x</em> guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.</p>
+</div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../">Secure Connect Gateway — Overview</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../operations/">Operations</a></li>
+<li><a href="../">Overview</a></li>
 </ul>
 
 
@@ -8915,7 +8653,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

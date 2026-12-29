@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Storage troubleshooting — APD/PDL conditions, multipath failures, replication lag, snapshot failures, host I/O errors, and array health alerts.">
+        <meta name="description" content="Where to start with a storage problem: how many hosts are affected, safe checks on Linux, VMware and the array, and when to stop.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage — Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Storage troubleshooting — APD/PDL conditions, multipath failures, replication lag, snapshot failures, host I/O errors, and array health alerts.", "dateModified": "2026-12-22", "datePublished": "2026-06-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage — Troubleshooting", "url": "https://chrisanastasiadis.com/storage/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Where to start with a storage problem: how many hosts are affected, safe checks on Linux, VMware and the array, and when to stop.", "dateModified": "2026-12-29", "datePublished": "2026-06-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Storage — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Storage troubleshooting — APD/PDL conditions, multipath failures, replication lag, snapshot failures, host I/O errors, and array health alerts." />
+<meta property="og:description" content="Where to start with a storage problem: how many hosts are affected, safe checks on Linux, VMware and the array, and when to stop." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Storage — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Storage troubleshooting — APD/PDL conditions, multipath failures, replication lag, snapshot failures, host I/O errors, and array health alerts." />
+<meta property="twitter:description" content="Where to start with a storage problem: how many hosts are affected, safe checks on Linux, VMware and the array, and when to stop." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/troubleshooting/index.png" />
 </head>
   
@@ -6802,112 +6802,153 @@
 
 <h1 id="storage-troubleshooting">Storage — Troubleshooting<a class="headerlink" href="#storage-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Storage troubleshooting — APD/PDL conditions, multipath failures, replication lag, snapshot failures, host I/O errors, and array health alerts.</p>
+<p>Where to start with a storage problem, which checks are safe, and when to stop and get help.</p>
+<p><em>Applies to: Linux, VMware ESXi, Pure, Dell PowerMax, NetApp ONTAP</em></p>
 </div>
 <div class="kb-grid kb-grid-2">
 <a class="kb-card" href="replication-failures/"><strong>Replication Failures</strong><span>Storage replication failure diagnosis — lag thresholds, link state, and consistency group checks.</span></a>
 <a class="kb-card" href="storage-latency/"><strong>Storage Latency</strong><span>Storage latency troubleshooting — array queue depth, fabric congestion, and host-side I/O analysis.</span></a>
 </div>
 
-<p><img alt="Storage — Troubleshooting diagram: Symptom Index, Linux Host I/O Diagnostics, VMware APD Recovery, Replication Lag Diagnosis, Array Health Check Commands" src="kroki-generated-991ed373-4aea-3661-89ba-49d033c12843.svg" /></p>
-<h2 id="symptom-index">Symptom Index<a class="headerlink" href="#symptom-index" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Check first, change later</p>
+<p>Don't restart arrays, remove LUNs, repair a file system, or fail over or resume replication just to see if it helps. <strong>You could lose data.</strong></p>
+</div>
+<p><img alt="Storage — Troubleshooting diagram: How many hosts have the problem?, One: check that host, its cable and HBA, Do they use the same array?" src="kroki-generated-e671172a-abb3-3eb8-90a8-a15d11dbe67b.svg" /></p>
+<h2 id="start-here">Start Here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>First Command</th>
+<th>What you see</th>
+<th>Often caused by</th>
+<th>Check first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All Paths Down (APD) in vCenter</td>
-<td>Fabric or array outage</td>
-<td><code>esxcli storage core path list</code></td>
+<td>VMware: <strong>All Paths Down</strong> (APD)</td>
+<td>A switch, cable or array fault. The host expects the storage to come back</td>
+<td>The array and switches</td>
 </tr>
 <tr>
-<td>Permanent Device Loss (PDL)</td>
-<td>LUN removed or array offline</td>
-<td>Check array health; check zoning</td>
+<td>VMware: <strong>Permanent Device Loss</strong> (PDL)</td>
+<td>The LUN was removed, its ID changed, or the hardware failed</td>
+<td>Ask the storage team what changed</td>
 </tr>
 <tr>
-<td>Multipath path degraded</td>
-<td>HBA or switch port issue</td>
-<td><code>multipath -ll</code> (Linux)</td>
+<td>Linux: some paths failed</td>
+<td>A cable, port, zoning or switch</td>
+<td><code>sudo multipath -ll</code></td>
 </tr>
 <tr>
-<td>I/O latency spike</td>
-<td>Overloaded storage pool; dedup/compression</td>
-<td>Check array I/O stats</td>
+<td>Slow storage</td>
+<td>A busy array, a failed path or a busy host</td>
+<td><a href="storage-latency/">Storage Latency</a></td>
 </tr>
 <tr>
-<td>Snapshot job failing</td>
-<td>Snapshot policy conflict; quota exceeded</td>
-<td>Check array event log</td>
+<td>Replication is falling behind</td>
+<td>More writes than the link can carry</td>
+<td><a href="replication-failures/">Replication Failures</a></td>
 </tr>
 <tr>
-<td>Replication lag growing</td>
-<td>WAN bandwidth; source I/O rate high</td>
-<td>Check replication stats on array</td>
+<td>A file system became read-only</td>
+<td>The kernel saw write errors</td>
+<td>The kernel log. <strong>Don't run a repair yet</strong></td>
 </tr>
 <tr>
-<td>Filesystem read-only</td>
-<td>Underlying LUN error; I/O timeout</td>
-<td><code>dmesg | grep -i 'error\|read-only\|EXT4-fs'</code></td>
+<td>Snapshots fail</td>
+<td>No space, a limit or a schedule clash</td>
+<td>The array's alerts</td>
 </tr>
 </tbody>
 </table>
-<h2 id="linux-host-io-diagnostics">Linux Host I/O Diagnostics<a class="headerlink" href="#linux-host-io-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check for multipath failures</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'scsi\|sd[a-z]\|mpath\|failed'</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># I/O error log</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>journalctl<span class="w"> </span>-k<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'error\|i/o error\|EXT4\|XFS'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check disk queue depth and wait</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># await &gt; 20ms on SSD is abnormal</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Check LUN presence</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>lsblk<span class="p">;</span><span class="w"> </span>ls<span class="w"> </span>-la<span class="w"> </span>/dev/mapper/
+<h2 id="linux-checks">Linux Checks<a class="headerlink" href="#linux-checks" title="Permanent link">&para;</a></h2>
+<p>These only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll<span class="w">                 </span><span class="c1"># are all paths active and ready?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>lsblk<span class="w">                              </span><span class="c1"># are the disks there?</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"i/o error|failed path|read-only|reset"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">                     </span><span class="c1"># how long each request takes</span>
 </code></pre></div>
-<p><strong>Expected output:</strong> <code>multipath -ll</code> shows all paths in <code>active ready</code> state. <code>dmesg</code> grep returns no output. <code>iostat</code> shows <code>await</code> &lt; 5 ms for SSD, &lt; 20 ms for HDD under normal load.</p>
-<h2 id="vmware-apd-recovery">VMware APD Recovery<a class="headerlink" href="#vmware-apd-recovery" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Rescan datastores after fabric restoration</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'State:|Device:|Adapter:'</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># If APD persists after fabric is restored:</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># 1. Put host in maintenance mode</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># 2. Remove and re-add storage adapter in vCenter</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 3. Rescan</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<p><strong>Expected output:</strong> <code>esxcli storage core path list</code> shows <code>State: active</code> for all paths. APD condition resolves in vCenter (datastore no longer shows "All Paths Down").</p>
-<h2 id="replication-lag-diagnosis">Replication Lag Diagnosis<a class="headerlink" href="#replication-lag-diagnosis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Pure FlashArray — check active replication</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>purepod<span class="w"> </span>list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>purepod<span class="w"> </span>show<span class="w"> </span>replication<span class="w"> </span>--pod<span class="w"> </span>&lt;pod_name&gt;
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Dell PowerMax SRDF — check link state</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>symrdf<span class="w"> </span>-g<span class="w"> </span>&lt;dg_name&gt;<span class="w"> </span>query
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Generic: check WAN utilisation</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>iperf3<span class="w"> </span>-c<span class="w"> </span>&lt;target-site-ip&gt;<span class="w"> </span>-t<span class="w"> </span><span class="m">10</span><span class="w">   </span><span class="c1"># bandwidth test between sites</span>
+<p>Compare the times with <strong>what's normal for that server</strong>. There isn't one limit that suits every system.</p>
+<p>If a file system is read-only, fix the storage path first. Then get the data owner's approval, and have a good backup, before any repair.</p>
+<h2 id="vmware-lost-storage">VMware: Lost Storage<a class="headerlink" href="#vmware-lost-storage" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>All Paths Down (APD)</th>
+<th>Permanent Device Loss (PDL)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What the host knows</strong></td>
+<td>It can't reach the storage, and doesn't know why</td>
+<td>The array said the device is gone</td>
+</tr>
+<tr>
+<td><strong>What the host does</strong></td>
+<td>Keeps trying. After 140 seconds by default, it stops all except virtual machine requests</td>
+<td>Stops using the device</td>
+</tr>
+<tr>
+<td><strong>Where to fix it</strong></td>
+<td><strong>On the array or the network</strong>, not on the host</td>
+<td>With the storage team</td>
+</tr>
+</tbody>
+</table>
+<p>These only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Runtime Name:|State:"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"APD|PDL|permanently inaccessible"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 </code></pre></div>
-<h2 id="array-health-check-commands">Array Health Check Commands<a class="headerlink" href="#array-health-check-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Pure FlashArray</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>purearray<span class="w"> </span>monitor<span class="w">             </span><span class="c1"># latency, IOPS, bandwidth</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>purevolume<span class="w"> </span>monitor<span class="w"> </span>&lt;volume&gt;<span class="w">   </span><span class="c1"># per-volume stats</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Dell PowerMax</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>symcfg<span class="w"> </span>show<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w">        </span><span class="c1"># array health summary</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>symdev<span class="w"> </span>list<span class="w"> </span>-sid<span class="w"> </span>&lt;sid&gt;<span class="w">        </span><span class="c1"># device list</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># NetApp ONTAP</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online<span class="w">   </span><span class="c1"># degraded aggregates</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>volume<span class="w"> </span>show<span class="w"> </span>-state<span class="w"> </span>!online
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
+<p><strong>After an APD:</strong> fix the array or network first. Then rescan the storage, and check each virtual machine. Broadcom says there's no clean way to recover a host from this, and that affected hosts <strong>may need a restart</strong>.</p>
+<p><strong>After a PDL:</strong> if the LUN was removed by mistake, <strong>stop and ask the storage team</strong> whether it can be brought back. If it's gone for good, Broadcom's steps are to power off and unregister the virtual machines, unmount the datastore, and rescan every host.</p>
+<p>See <a href="../../virtualization/vmware/operations/troubleshooting/datastore-inaccessible/">Datastore Inaccessible</a>.</p>
+<h2 id="array-checks">Array Checks<a class="headerlink" href="#array-checks" title="Permanent link">&para;</a></h2>
+<p>These only read. Use an account that can't make changes.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># Pure FlashArray
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>purealert list
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>purearray list --controller
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>purepod list
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a># Dell PowerMax
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>symcfg list -dir all -sid &lt;SymmID&gt;
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>symevent list -sid &lt;SymmID&gt; -start &lt;hh:mm&gt; -end &lt;hh:mm&gt; -v
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a># NetApp ONTAP
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>system health alert show
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>storage aggregate show -state !online
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>volume show -state !online
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>snapmirror show -healthy false
+</code></pre></div>
+<p>An empty answer can mean "no problems", or that the command failed. <strong>Check for an error message.</strong></p>
+<h2 id="before-you-call-the-vendor">Before You Call the Vendor<a class="headerlink" href="#before-you-call-the-vendor" title="Permanent link">&para;</a></h2>
+<ul>
+<li>When it started, with the time zone</li>
+<li>Which hosts, LUNs and applications are affected</li>
+<li>What changed in the last day</li>
+<li>The array's serial number and software version</li>
+<li>The output of the checks above. <strong>Check it for secrets before you share it</strong></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every host has all its paths, not just one</li>
+<li>The array has no open alerts about the problem</li>
+<li>Replication has caught up, and the last backup worked</li>
+<li>The application owner agrees that it's working</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="known-issues/">Storage — Known Issues</a></li>
+<li><a href="../products/dell/powermax/troubleshooting/common-issues/">PowerMax — Common Issues</a></li>
+<li><a href="../products/netapp/ontap/troubleshooting/common-issues/">ONTAP — Common Issues</a></li>
+<li><a href="../products/pure/flasharray/troubleshooting/common-issues/">FlashArray — Common Issues</a></li>
+</ul>
 
 
 
@@ -6930,7 +6971,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

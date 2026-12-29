@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step guide to connecting Dell storage systems to CloudIQ via the Secure Connect Gateway, verifying telemetry, and configuring alerts and...">
+        <meta name="description" content="Set up CloudIQ (Dell AIOps): deploy Secure Connect Gateway, connect storage systems, turn on cloud monitoring and check the data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Initial Setup", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to connecting Dell storage systems to CloudIQ via the Secure Connect Gateway, verifying telemetry, and configuring alerts and...", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CloudIQ — Initial Setup", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up CloudIQ (Dell AIOps): deploy Secure Connect Gateway, connect storage systems, turn on cloud monitoring and check the data.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CloudIQ — Initial Setup - Chris KB" />
-<meta property="og:description" content="Step-by-step guide to connecting Dell storage systems to CloudIQ via the Secure Connect Gateway, verifying telemetry, and configuring alerts and..." />
+<meta property="og:description" content="Set up CloudIQ (Dell AIOps): deploy Secure Connect Gateway, connect storage systems, turn on cloud monitoring and check the data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/cloudiq/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CloudIQ — Initial Setup - Chris KB" />
-<meta property="twitter:description" content="Step-by-step guide to connecting Dell storage systems to CloudIQ via the Secure Connect Gateway, verifying telemetry, and configuring alerts and..." />
+<meta property="twitter:description" content="Set up CloudIQ (Dell AIOps): deploy Secure Connect Gateway, connect storage systems, turn on cloud monitoring and check the data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/deploy/index.png" />
 </head>
   
@@ -8781,160 +8781,122 @@
 
 <h1 id="cloudiq-initial-setup">CloudIQ — Initial Setup<a class="headerlink" href="#cloudiq-initial-setup" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step guide to connecting Dell storage systems to CloudIQ via the Secure Connect Gateway, verifying telemetry, and configuring alerts and notifications.</p>
-<p><em>Applies to: CloudIQ</em></p>
+<p>Deploy the gateway, connect your systems, turn on cloud monitoring on each one, and check that the data arrives.</p>
+<p><em>Applies to: CloudIQ (Dell AIOps), Secure Connect Gateway 5.x</em></p>
 </div>
-<p><img alt="CloudIQ — Initial Setup diagram: Plan, Prerequisites, Install Secure Connect Gateway (SCG), Register Storage Systems with SCG" src="kroki-generated-a5d48d17-92a4-38ae-ae04-f9010dbf55a1.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">The name has changed</p>
+<p>CloudIQ is now called <strong>Dell AIOps</strong>. For a while it was also called APEX AIOps Infrastructure Observability. Older screens and guides use the old names.</p>
+</div>
+<p><img alt="CloudIQ — Initial Setup diagram: Plan: systems, contracts, approval, Deploy the gateway, Register it with Dell, Connect each storage system" src="kroki-generated-1f6928cd-3a48-3fb5-9f1d-2dd3bb7fb5f0.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Security approval:</strong> data about your systems leaves your site. Get approval, and decide whether Dell may connect remotely</li>
+<li><strong>Contracts:</strong> each system needs a valid Dell support contract</li>
+<li><strong>Dell account:</strong> a business account linked to your company's site</li>
+<li><strong>Firewall:</strong> the rules on the <a href="../architecture/ports/">Ports</a> page are in place</li>
+<li><strong>List:</strong> an approved list of the systems to connect</li>
 </ul>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before starting CloudIQ setup, confirm the following are available.</p>
-<p><strong>Internet access:</strong></p>
-<ul>
-<li>The Secure Connect Gateway (SCG) appliance requires outbound HTTPS (443/TCP) to <code>cloudiq.dell.com</code></li>
-<li>Proxy is supported — note proxy hostname, port, and credentials if required</li>
-<li>Outbound port 8443/TCP is also required for SCG-to-cloud telemetry</li>
-</ul>
-<p><strong>Dell array access:</strong></p>
-<ul>
-<li>Administrative credentials for each storage array to be registered</li>
-<li>Arrays must have a valid support contract — CloudIQ requires active SupportAssist entitlement</li>
-<li>Array management IP reachable from the SCG VM</li>
-</ul>
-<p><strong>Supported arrays (at deployment time):</strong></p>
-<ul>
-<li>Dell PowerStore, PowerMax, PowerFlex, PowerScale (Isilon), Unity XT</li>
-<li>VxRail, PowerEdge servers, and networking (optional)</li>
-</ul>
-<p><strong>VM for SCG:</strong></p>
-<ul>
-<li>4 vCPU, 8 GB RAM, 100 GB disk</li>
-<li>RHEL/CentOS 7+ or OVA-based deployment</li>
-<li>Static IP, DNS resolution, NTP sync</li>
-</ul>
-<hr />
-<h2 id="install-secure-connect-gateway-scg">Install Secure Connect Gateway (SCG)<a class="headerlink" href="#install-secure-connect-gateway-scg" title="Permanent link">&para;</a></h2>
-<p>The SCG is the on-premises component that collects telemetry from storage systems and forwards it to the CloudIQ cloud portal.</p>
-<p><strong>OVA deployment (recommended):</strong></p>
+<h2 id="size-the-gateway">Size the Gateway<a class="headerlink" href="#size-the-gateway" title="Permanent link">&para;</a></h2>
+<p>From the version 5.x support matrix. Check the one for your version.</p>
+<table>
+<thead>
+<tr>
+<th>Systems</th>
+<th>Processor cores</th>
+<th>Memory</th>
+<th>Disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 to 50</td>
+<td>4</td>
+<td>16 GB</td>
+<td>140 GB</td>
+</tr>
+<tr>
+<td>51 to 4,250</td>
+<td>8</td>
+<td>16 GB</td>
+<td>140 GB</td>
+</tr>
+</tbody>
+</table>
+<p>It runs on VMware ESXi or Microsoft Hyper-V. Dell prefers <strong>two or more gateways</strong> for high availability.</p>
+<h2 id="deploy-the-gateway">Deploy the Gateway<a class="headerlink" href="#deploy-the-gateway" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Download the SCG OVA from the Dell Support site (<code>dell.com/support</code>) under <strong>Drivers &amp; Downloads → Secure Connect Gateway</strong>.</li>
-<li>Deploy the OVA to vCenter using <strong>Deploy OVF Template</strong>.</li>
-<li>On <strong>Customize template</strong>, set the static IP address, subnet, gateway, DNS, and NTP.</li>
-<li>Power on the SCG VM and wait for first-boot configuration to complete (5–10 minutes).</li>
+<li>Download the virtual edition from Dell's support site, and check the file's checksum</li>
+<li>Create an <strong>access key</strong> and PIN on the support site. The key lasts <strong>7 days</strong></li>
+<li>Deploy the file on your hypervisor. Set the address, DNS, time server and root password</li>
+<li>Start it, and wait for it to finish</li>
+<li>Go to <code>https://&lt;gateway&gt;:5700</code>. <strong>Use port 5700</strong>, not 9443</li>
+<li>Create the admin account. There's no default password to look for</li>
+<li>Set up the proxy if you use one, then register with the access key and PIN</li>
+<li>Add your contacts and email server</li>
+<li>If you need to approve remote sessions, set up Policy Manager on a <strong>separate server</strong>, and change its default password</li>
 </ol>
-<p><strong>Initial SCG configuration:</strong></p>
+<h2 id="connect-each-system">Connect Each System<a class="headerlink" href="#connect-each-system" title="Permanent link">&para;</a></h2>
+<p><strong>How you do it depends on the type:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Set up on the storage system itself</th>
+<th>Added in the gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PowerStore, PowerScale, Unity</td>
+<td>PowerMax 2000 and 8000, VMAX3</td>
+</tr>
+<tr>
+<td>PowerMax 2500 and 8500, PowerFlex, VxRail</td>
+<td>RecoverPoint, vCenter</td>
+</tr>
+</tbody>
+</table>
 <ol>
-<li>Open a browser to <code>https://&lt;scg-ip&gt;:9443</code> and log in with default credentials (<code>admin</code> / <code>admin</code>) — change immediately on first login.</li>
-<li>Navigate to <strong>Settings → Network</strong> and confirm IP, DNS, and NTP settings are correct.</li>
-<li>Navigate to <strong>Settings → Connectivity</strong> and enter proxy settings if required.</li>
-<li>Click <strong>Test Connection</strong> to verify outbound connectivity to <code>cloudiq.dell.com</code> — the test must return <strong>Success</strong> before proceeding.</li>
-<li>Navigate to <strong>Settings → Registration</strong> and sign in with your Dell Technologies (MyDell) account credentials to register the SCG instance with the CloudIQ portal.</li>
+<li>Check the type in Dell's User's Guide</li>
+<li><strong>Set up on the system:</strong> open its support settings, choose to connect through a gateway, and enter the gateway's address</li>
+<li><strong>Added in the gateway:</strong> open <strong>Devices</strong> and add it. Use an account with only the rights Dell's guide asks for</li>
+<li>Check that it's on the gateway's <strong>Devices</strong> page</li>
 </ol>
-<hr />
-<h2 id="register-storage-systems-with-scg">Register Storage Systems with SCG<a class="headerlink" href="#register-storage-systems-with-scg" title="Permanent link">&para;</a></h2>
+<h2 id="turn-on-cloud-monitoring">Turn On Cloud Monitoring<a class="headerlink" href="#turn-on-cloud-monitoring" title="Permanent link">&para;</a></h2>
+<p><strong>Connecting to the gateway may not be enough.</strong> Each system must also be allowed to send data to the cloud service.</p>
+<ul>
+<li><strong>PowerStore:</strong> the support settings have a checkbox to connect to the cloud service</li>
+<li><strong>Unity:</strong> it depends on the software version. See the Unity guide for yours</li>
+<li><strong>Others:</strong> look for CloudIQ, APEX AIOps or Dell AIOps in the support settings</li>
+</ul>
+<p><strong>VMware, Connectrix and PowerSwitch</strong> use a separate virtual machine called the <strong>Collector</strong>. It needs a <strong>read-only</strong> vCenter account, and sends its data through a gateway.</p>
+<h2 id="check-the-data">Check the Data<a class="headerlink" href="#check-the-data" title="Permanent link">&para;</a></h2>
 <ol>
-<li>In the SCG UI, navigate to <strong>Devices → Add Device</strong>.</li>
-<li>Select the device type (e.g. PowerStore, Unity XT, PowerScale).</li>
-<li>Enter the management IP or FQDN of the array and the array admin credentials.</li>
-<li>Click <strong>Test Connection</strong> — the SCG must successfully authenticate to the array before saving.</li>
-<li>Click <strong>Save</strong>.</li>
-<li>The device appears in the <strong>Devices</strong> list with status <strong>Registered</strong>.</li>
-<li>Repeat for each array.</li>
+<li>Sign in to the CloudIQ web page</li>
+<li>Go to <strong>Monitor &gt; Infrastructure</strong></li>
+<li>Compare the systems with <strong>your own list</strong>. Something missing won't raise an alarm</li>
+<li>Check each system's <strong>Last Contact Time</strong>. Data from a Collector can take up to 24 hours</li>
+<li>If one is missing, use <a href="../troubleshooting/diagnostics/">Diagnostics</a></li>
 </ol>
-<p><strong>PowerScale (Isilon) specific:</strong></p>
+<h2 id="set-up-alerts">Set Up Alerts<a class="headerlink" href="#set-up-alerts" title="Permanent link">&para;</a></h2>
+<p>Each person chooses their own emails in <strong>Admin &gt; Settings &gt; Notifications</strong>. There's no shared list. For a team tool such as ServiceNow, use a webhook. See <a href="../architecture/integrations/">Integrations</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Use the cluster management IP (SmartConnect zone or primary node)</li>
-<li>Credentials must be an account with the <code>ISI_PRIV_LOGIN_PAPI</code> privilege</li>
+<li>Every system on your list is in CloudIQ, with a recent Last Contact Time</li>
+<li>A test alert from a storage system reached Dell <strong>and</strong> your team</li>
+<li>Everyone who needs emails has chosen them</li>
+<li>You still have a way to watch the systems if the gateway fails</li>
 </ul>
-<p><strong>PowerMax specific:</strong></p>
-<ul>
-<li>Use the Unisphere management IP</li>
-<li>Ensure the Solutions Enabler or Unisphere API service is reachable from the SCG</li>
-</ul>
-<hr />
-<h2 id="verify-telemetry-in-cloudiq-portal">Verify Telemetry in CloudIQ Portal<a class="headerlink" href="#verify-telemetry-in-cloudiq-portal" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Open a browser to <code>https://cloudiq.dell.com</code> and sign in with your Dell Technologies account.</li>
-<li>Navigate to <strong>Infrastructure → Storage</strong>.</li>
-<li>Newly registered arrays appear within 15–30 minutes of SCG registration.</li>
-<li>Click on an array to open its detail view and confirm the following fields are populating:</li>
-<li><strong>Capacity</strong> — used, available, and total capacity with trend</li>
-<li><strong>Performance</strong> — IOPS, throughput, and latency charts</li>
-<li><strong>Health score</strong> — appears as a numeric score (0–100) with contributing issues listed</li>
-<li>If an array does not appear after 30 minutes, check the SCG device list for errors and verify outbound connectivity from the SCG.</li>
-</ol>
-<hr />
-<h2 id="configure-alert-notifications">Configure Alert Notifications<a class="headerlink" href="#configure-alert-notifications" title="Permanent link">&para;</a></h2>
-<p>Email notifications are set <strong>per user</strong>: each person subscribes to the events they want. There are no shared
-notification rules with distribution lists (Dell white paper H15691).</p>
-<ol>
-<li>In the CloudIQ portal, go to <strong>Admin &gt; Settings &gt; Notifications</strong>.</li>
-<li>Subscribe to the event types you need: health change, job status change, cybersecurity risk and ransomware
-   incident notifications.</li>
-<li>Choose a daily or weekly email digest, and set a limit on emails per day if needed.</li>
-<li>Set the health issue impact you want to hear about. By default you are notified about issues that lower system
-   health by 30 points or more.</li>
-<li>Limit which systems you get notifications for in <strong>Admin &gt; Settings &gt; Sites and Systems</strong> (by system, site or
-   product). This filter also applies to the UI, the mobile app and webhooks.</li>
-</ol>
-<p>To send events to a team tool (ServiceNow, Slack and others), use a webhook on the <strong>Integrations</strong> page instead. See
-<a href="../architecture/integrations/">Integrations</a>.</p>
-<hr />
-<h2 id="add-additional-storage-systems">Add Additional Storage Systems<a class="headerlink" href="#add-additional-storage-systems" title="Permanent link">&para;</a></h2>
-<p>To add more arrays after initial setup:</p>
-<ol>
-<li>In the SCG UI, navigate to <strong>Devices → Add Device</strong> and repeat the registration process for each new array.</li>
-<li>Verify each new array appears in the CloudIQ portal within 30 minutes.</li>
-<li>If adding a new array type not previously registered, confirm the SCG software version supports that array model — update SCG from <strong>Settings → Software Update</strong> if required.</li>
-</ol>
-<p><strong>SCG update process:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to SCG appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;scg-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check current version</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>/opt/dell/scg/bin/scg-version.sh
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Apply available update from the SCG UI:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Settings → Software Update → Check for Updates → Install</span>
-</code></pre></div>
-<hr />
-<h2 id="validate-data-collection">Validate Data Collection<a class="headerlink" href="#validate-data-collection" title="Permanent link">&para;</a></h2>
-<p>Run through the following checks to confirm the deployment is functioning correctly.</p>
-<p><strong>SCG health:</strong></p>
-<ul>
-<li>SCG UI <strong>Dashboard</strong> — all registered devices show <strong>Connected</strong></li>
-<li>SCG UI <strong>Settings → Connectivity</strong> — cloud connection shows <strong>Active</strong></li>
-<li>No error entries in <strong>SCG UI → Logs → System Logs</strong></li>
-</ul>
-<p><strong>CloudIQ portal:</strong></p>
-<ul>
-<li>All arrays appear under <strong>Infrastructure → Storage</strong></li>
-<li>Health scores are populated for all arrays (may take up to 2 hours for initial score)</li>
-<li>Performance graphs show recent data points (within the last collection interval — typically 5 minutes)</li>
-<li>Capacity data shows correct values matching array management UI</li>
-</ul>
-<p><strong>Alerts:</strong></p>
-<ul>
-<li>Everyone who needs alerts has subscribed in <strong>Admin &gt; Settings &gt; Notifications</strong>, and each webhook has passed <strong>Test Webhook</strong></li>
-<li>Review the alerts list under <strong>Monitor</strong> to confirm open issues are visible and match what is expected for the environment</li>
-</ul>
-<p><strong>Ongoing:</strong></p>
-<ul>
-<li>Review <strong>Recommendations</strong> tab weekly — CloudIQ AI surfaces configuration, capacity, and performance improvement recommendations</li>
-<li>Check <strong>Health → Wellness</strong> monthly for proactive hardware replacement recommendations</li>
-</ul>
-<hr />
+<div class="admonition note">
+<p class="admonition-title">Where these facts come from</p>
+<p>Dell's <em>Secure Connect Gateway 5.x</em> guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.</p>
+</div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Cloudiq — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Cloudiq — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Cloudiq — How It Works</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
+<li><a href="../architecture/ports/">Ports</a></li>
+<li><a href="../architecture/how-it-works/">How It Works</a></li>
+<li><a href="../../secure-connect-gateway/operations/">Gateway operations</a></li>
 </ul>
 
 
@@ -8958,7 +8920,7 @@ notification rules with distribution lists (Dell white paper H15691).</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

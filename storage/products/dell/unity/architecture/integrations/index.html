@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Integrations reference covering Integration Map, VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory and 1 more sections.">
+        <meta name="description" content="How Dell Unity XT works with VMware, backup tools, CloudIQ, Active Directory and scripts, with the VASA address and REST API rules.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Integrations", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Integrations reference covering Integration Map, VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory and 1 more sections.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Unity — Integrations", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Dell Unity XT works with VMware, backup tools, CloudIQ, Active Directory and scripts, with the VASA address and REST API rules.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Unity — Integrations - Chris KB" />
-<meta property="og:description" content="Integrations reference covering Integration Map, VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory and 1 more sections." />
+<meta property="og:description" content="How Dell Unity XT works with VMware, backup tools, CloudIQ, Active Directory and scripts, with the VASA address and REST API rules." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/unity/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Unity — Integrations - Chris KB" />
-<meta property="twitter:description" content="Integrations reference covering Integration Map, VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory and 1 more sections." />
+<meta property="twitter:description" content="How Dell Unity XT works with VMware, backup tools, CloudIQ, Active Directory and scripts, with the VASA address and REST API rules." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/architecture/integrations.png" />
 </head>
   
@@ -2931,10 +2931,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#integration-map" class="md-nav__link">
+  <a href="#vmware" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Integration Map
+        VMware
       
     </span>
   </a>
@@ -2942,10 +2942,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vmware-integration" class="md-nav__link">
+  <a href="#backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VMware Integration
+        Backup
       
     </span>
   </a>
@@ -2953,21 +2953,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-integration" class="md-nav__link">
+  <a href="#cloudiq" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cloudiq-monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        CloudIQ Monitoring
+        CloudIQ
       
     </span>
   </a>
@@ -2990,6 +2979,17 @@
     <span class="md-ellipsis">
       
         REST API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9014,137 +9014,137 @@
 
 <h1 id="unity-integrations">Unity — Integrations<a class="headerlink" href="#unity-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Integrations reference covering Integration Map, VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory and 1 more sections.</p>
-<p><em>Applies to: Unity XT</em></p>
+<p>How Unity works with VMware, backup tools, CloudIQ, Active Directory and scripts.</p>
+<p><em>Applies to: Unity XT, OE 5.x</em></p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Only the Unity commands on this page were checked</p>
-<p>The <code>uemcli</code> commands were checked against Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19,
-September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
-hasn't been checked yet. Check those details in Dell's documentation for your version.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The <code>uemcli</code> commands come from Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5). Other facts come from Dell's guides and articles, some read as copies or excerpts. Nothing here was run on a real array.</p>
 </div>
-<p><img alt="Unity — Integrations" src="../../../../../../assets/storage-dell-unity-architecture-integrations.svg" /></p>
-<h2 id="integration-map">Integration Map<a class="headerlink" href="#integration-map" title="Permanent link">&para;</a></h2>
-<p><img alt="Integration Map" src="../../../../../../assets/storage-dell-unity-architecture-integrations-mermaid-svg.svg" /></p>
-<h2 id="vmware-integration">VMware Integration<a class="headerlink" href="#vmware-integration" title="Permanent link">&para;</a></h2>
-<p>Unity XT integrates with VMware vSphere via multiple paths:</p>
-<p><strong>VASA Provider (vVols)</strong></p>
-<p>Unity includes an embedded VASA provider that enables VMware Virtual Volumes (vVols). Register the VASA provider in vCenter under <strong>Storage &gt; Storage Providers</strong>. Use the Unity management IP and credentials. With vVols, each VMDK gets its own Unity LUN, enabling per-VM snapshot and replication policies.</p>
-<p><strong>NFS and VMFS Datastores</strong></p>
-<ul>
-<li>NFS datastores: create a Unity filesystem and NFS export, then add the NFS datastore in vCenter. Use NFS v3 or v4.1.</li>
-<li>VMFS datastores: provision a Unity LUN over FC or iSCSI and add it as a VMFS datastore in vCenter.</li>
-<li>Enable VAAI (VMware APIs for Array Integration) — Unity supports VAAI for hardware offload of VMFS clone, zero, and lock operations.</li>
-</ul>
-<p><strong>Unity Plugin for vCenter</strong></p>
-<p>Install the Dell Unity vCenter plugin to provision Unity storage directly from the vCenter UI without switching to Unisphere.</p>
-<h2 id="backup-integration">Backup Integration<a class="headerlink" href="#backup-integration" title="Permanent link">&para;</a></h2>
+<p><img alt="Unity — Integrations diagram: VMware vCenter, Backup tool, Active Directory, Your scripts, Unity XT, Secure Connect Gateway, CloudIQ, VASA, VAAI, datastores" src="kroki-generated-d4c218bf-71b1-3529-ba4f-056e61bb54d4.svg" /></p>
+<h2 id="vmware">VMware<a class="headerlink" href="#vmware" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Backup Tool</th>
-<th>Integration Method</th>
+<th>Feature</th>
+<th>What it does</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Veeam Backup &amp; Replication</td>
-<td>Unity storage snapshot integration (Veeam Storage Snapshots)</td>
-<td>Veeam triggers Unity snapshots at backup time; requires Veeam Enterprise or higher</td>
+<td><strong>VMFS datastores</strong></td>
+<td>LUNs over Fibre Channel or iSCSI</td>
+<td>Give access to every host in the cluster</td>
 </tr>
 <tr>
-<td>CommVault</td>
-<td>Unity snapshot API integration via IntelliSnap</td>
-<td>Configure Unity array in CommVault as an IntelliSnap-capable array</td>
+<td><strong>NFS datastores</strong></td>
+<td>Unity file systems shared to ESXi</td>
+<td>Use a NAS server on a redundant network</td>
 </tr>
 <tr>
-<td>Veritas NetBackup</td>
-<td>NetBackup Snapshot Manager with Unity snapshot support</td>
-<td>Configure Unity as a snapshot array in NetBackup Snapshot Manager</td>
+<td><strong>VAAI</strong></td>
+<td>Lets the array do heavy work, such as copying</td>
+<td>Check support for your versions</td>
 </tr>
 <tr>
-<td>Generic NDMP</td>
-<td>Unity NAS servers support NDMP for file-level backup</td>
-<td>Use any NDMP-compatible backup tool; configure NDMP on the NAS server via <code>uemcli /net/nas/ndmp</code></td>
+<td><strong>VASA</strong></td>
+<td>Tells vCenter what the storage can do. vVols need it</td>
+<td>Address below</td>
+</tr>
+<tr>
+<td><strong>VAI</strong></td>
+<td>Shows ESXi hosts and VMs inside Unisphere</td>
+<td><strong>Access &gt; VMware</strong> in Unisphere</td>
 </tr>
 </tbody>
 </table>
-<h2 id="cloudiq-monitoring">CloudIQ Monitoring<a class="headerlink" href="#cloudiq-monitoring" title="Permanent link">&para;</a></h2>
-<p>Unity XT registers with Dell CloudIQ automatically when a Secure Connect Gateway (SCG) is deployed and connected. CloudIQ provides health scores, capacity forecasting, and proactive alerts for Unity.</p>
-<p>Configuration steps:</p>
-<ol>
-<li>Deploy the SCG virtual appliance and configure it with your Dell account.</li>
-<li>In the SCG web UI, add the Unity array using its management IP and credentials.</li>
-<li>The Unity array appears in CloudIQ within 15–30 minutes after SCG registration.</li>
-<li>SupportAssist must be enabled on Unity (Unisphere &gt; <strong>Settings &gt; SupportAssist</strong>) for CloudIQ telemetry collection.</li>
-</ol>
-<h2 id="active-directory">Active Directory<a class="headerlink" href="#active-directory" title="Permanent link">&para;</a></h2>
-<p>Unity supports LDAP/AD integration for two distinct purposes:</p>
-<table>
-<thead>
-<tr>
-<th>Integration</th>
-<th>Purpose</th>
-<th>Configuration</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Unisphere AD authentication</td>
-<td>Admin users log in to Unisphere with AD credentials</td>
-<td>Unisphere: <strong>Settings &gt; Access &gt; Directory Services</strong></td>
-</tr>
-<tr>
-<td>NAS server AD domain join</td>
-<td>CIFS/SMB shares use AD for share permissions and Kerberos auth</td>
-<td>Per NAS server: <code>/net/nas/cifs create ... -domain &lt;domain&gt; -username &lt;user&gt; -passwdSecure</code> (a change; plan it with the AD team)</td>
-</tr>
-</tbody>
-</table>
-<p>For CIFS/SMB, each NAS server must be independently joined to the AD domain with a machine account in the appropriate OU. Ensure the NAS server's DNS is configured to resolve the domain controllers.</p>
-<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
-<p>Unisphere for Unity exposes a REST API for all management operations. Use it for automation and integration with ITSM and monitoring tools.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sp-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Base URL</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>https://&lt;sp-ip&gt;/api/types/
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Authenticate (session-based — returns a cookie for subsequent requests)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>curl<span class="w"> </span>-c<span class="w"> </span>cookie.txt<span class="w"> </span>-b<span class="w"> </span>cookie.txt<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;sp-ip&gt;/api/instances/system/0"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># List all storage pools</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>curl<span class="w"> </span>-c<span class="w"> </span>cookie.txt<span class="w"> </span>-b<span class="w"> </span>cookie.txt<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;sp-ip&gt;/api/types/pool/instances?fields=name,sizeTotal,sizeUsed,health"</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># List all LUNs</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>curl<span class="w"> </span>-c<span class="w"> </span>cookie.txt<span class="w"> </span>-b<span class="w"> </span>cookie.txt<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;sp-ip&gt;/api/types/lun/instances?fields=name,sizeTotal,pool,health"</span>
+<p>To add Unity as a storage provider in vCenter, Dell gives this address:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>https://&lt;management-address&gt;:8443/vasa/version.xml
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Use an account with the <strong>Administrator</strong> or <strong>VMware Administrator</strong> role. The second has fewer rights, so prefer it.</p>
+<p><strong>Before you design with vVols,</strong> check VMware's plans for them in your vSphere version.</p>
+<h2 id="backup">Backup<a class="headerlink" href="#backup" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Way</th>
+<th>How it works</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td><strong>Array snapshots</strong></td>
+<td>The backup tool asks Unity for a snapshot, then copies from it</td>
+<td>That your tool's version supports your Unity OE version</td>
+</tr>
+<tr>
+<td><strong>3-way NDMP</strong></td>
+<td>File backups go over the network</td>
+<td>Works on every OE version in Dell's article</td>
+</tr>
+<tr>
+<td><strong>2-way NDMP</strong></td>
+<td>File backups go over Fibre Channel to tape or virtual tape</td>
+<td>Needs OE <strong>4.4 or later</strong>, and a <strong>switch</strong>. Direct cables aren't supported</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>The API supports basic auth and session (cookie) auth. Use session auth for scripts that make multiple API calls to avoid authenticating on each request. The full API reference is available in Unisphere under <strong>Help &gt; REST API Reference</strong>.</p>
-<hr />
+<p>You turn NDMP on in the NAS server's properties, on the <strong>Protection &amp; Events</strong> tab.</p>
+<p><strong>A snapshot on the same array isn't a backup.</strong> Keep a copy somewhere else, and test a restore.</p>
+<h2 id="cloudiq">CloudIQ<a class="headerlink" href="#cloudiq" title="Permanent link">&para;</a></h2>
+<p>CloudIQ is now called Dell AIOps. Unity sends its data through Secure Connect Gateway, or straight to Dell. <strong>You set this up on the Unity system</strong>, in its support settings. SupportAssist needs OE <strong>5.3 or later</strong>, and isn't for UnityVSA.</p>
+<p>See <a href="../../../cloudiq/deploy/">CloudIQ — Deploy</a>.</p>
+<h2 id="active-directory">Active Directory<a class="headerlink" href="#active-directory" title="Permanent link">&para;</a></h2>
+<p>There are <strong>two separate</strong> uses, and you set up each one on its own:</p>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admins sign in to Unisphere with their directory account</td>
+<td>Directory services in the Unisphere settings. See <a href="../../security/authentication/">Authentication</a></td>
+</tr>
+<tr>
+<td>Users open SMB shares</td>
+<td>Each NAS server joins the domain itself</td>
+</tr>
+</tbody>
+</table>
+<p>For SMB, the NAS server needs working DNS, and its clock must match the domain controllers. A difference of more than 5 minutes stops Kerberos sign-in.</p>
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
+<p>Two rules catch most people out:</p>
+<ul>
+<li>Every request needs the header <code>X-EMC-REST-CLIENT: true</code></li>
+<li>A request that <strong>changes or deletes</strong> something also needs the <code>EMC-CSRF-TOKEN</code> header. You get the token from an earlier read</li>
+</ul>
+<p>This example only reads. <code>curl</code> asks for the password, so it isn't saved in your command history.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/ca.pem<span class="w">   </span><span class="c1"># the CA that signed the array's certificate</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span><span class="s1">'&lt;read-only-user&gt;'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'X-EMC-REST-CLIENT: true'</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Accept: application/json'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s1">'https://&lt;management-address&gt;/api/types/pool/instances?compact=true&amp;fields=id,name'</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>If the certificate isn't trusted, <strong>don't turn the check off</strong>. Fix the certificate or the CA file.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>vCenter shows the storage provider as online</li>
+<li>A test restore worked, from each backup way you use</li>
+<li>Unity is in CloudIQ, with a recent Last Contact Time</li>
+<li>API scripts use a read-only account unless they need more</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Unity — How It Works</a></li>
-<li><a href="../design-standards/">Unity — Design Standards</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../how-it-works/">How It Works</a></li>
+<li><a href="../../security/authentication/">Authentication</a></li>
+<li><a href="../../operations/backup-restore/">Backup &amp; Restore</a></li>
 </ul>
 
 
@@ -9168,7 +9168,7 @@ hasn't been checked yet. Check those details in Dell's documentation for your ve
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

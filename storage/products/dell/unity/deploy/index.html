@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up a new Dell Unity XT: cable it, set the management address, run the setup wizard, then create a pool, host access and a test LUN.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Dell Unity XT — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Unity XT — Initial Deployment", "url": "https://chrisanastasiadis.com/storage/products/dell/unity/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up a new Dell Unity XT: cable it, set the management address, run the setup wizard, then create a pool, host access and a test LUN.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Dell Unity XT — Initial Deployment - Chris KB" />
+<meta property="og:description" content="Set up a new Dell Unity XT: cable it, set the management address, run the setup wizard, then create a pool, host access and a test LUN." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/unity/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Dell Unity XT — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="Set up a new Dell Unity XT: cable it, set the management address, run the setup wizard, then create a pool, host access and a test LUN." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/unity/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#dell-unity-xt-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Dell Unity XT — Initial Deployment
             
           </span>
         </div>
@@ -8771,7 +8771,16 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Rack and Cable, Run Unisphere Initial Configuration Wizard, Configure Network Interfaces, Create Storage Pools" src="kroki-generated-46a904f0-90f4-3042-90b7-08c8fbd5b8d0.svg" /></p>
+<h1 id="dell-unity-xt-initial-deployment">Dell Unity XT — Initial Deployment<a class="headerlink" href="#dell-unity-xt-initial-deployment" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Set up a new Unity XT: cable it, give it an address, run the wizard, then create a pool and test one LUN.</p>
+<p><em>Applies to: Unity XT, OE 5.x</em></p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The <code>uemcli</code> commands come from Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5). Other facts come from Dell's guides and articles, some read as copies or excerpts. Nothing here was run on a real array.</p>
+</div>
+<p><img alt="Dell Unity XT — Initial Deployment diagram: Plan addresses, power and switches, Rack, cable and power on, Set the management address, Run the setup wizard" src="kroki-generated-da0a825f-4ca8-3a41-8f84-23db7a9b8c02.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <!-- video-link -->
 <div class="admonition tip">
@@ -8781,136 +8790,85 @@
 <!-- /video-link -->
 
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Guide:</strong> have Dell's installation guide for your exact model</li>
+<li><strong>Access:</strong> a laptop on the management network, and the license file from Dell</li>
+<li><strong>People:</strong> Dell or a partner may do the first install. Check your contract</li>
+<li><strong>Records:</strong> write down every address, port and serial number</li>
 </ul>
-<hr />
-<h1 id="dell-unity-xt-initial-deployment">Dell Unity XT — Initial Deployment<a class="headerlink" href="#dell-unity-xt-initial-deployment" title="Permanent link">&para;</a></h1>
-<div class="admonition warning">
-<p class="admonition-title">Only the Unity commands on this page were checked</p>
-<p>The <code>uemcli</code> commands were checked against Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19,
-September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
-hasn't been checked yet. Check those details in Dell's documentation for your version.</p>
-</div>
-<p>This guide covers the initial deployment of a Dell Unity XT array from physical installation through validated host access. Applies to Unity XT 380, 480, 680, and 880 models running OE 5.x.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Hardware checklist:</strong></p>
-<ul>
-<li>Rack space confirmed (2U for base chassis; additional DAEs if capacity expansion is included)</li>
-<li>Dual AC power circuits available — Unity XT uses N+1 redundant PSUs</li>
-<li>10GbE or 25GbE switches for iSCSI/NFS management and data paths</li>
-<li>FC switches (Brocade or Cisco) if FC connectivity is planned</li>
-<li>Management workstation on same subnet or routed access to array management IP</li>
-</ul>
-<p><strong>Software and licensing:</strong></p>
-<ul>
-<li>Dell EMC Unisphere for Unity (HTML5 interface, embedded on the array)</li>
-<li>License key files provided by Dell — Unity uses a capacity-based license model</li>
-<li>NTP server details for time synchronization</li>
-<li>LDAP/AD server details if directory-based authentication is required</li>
-</ul>
-<p><strong>IP address plan:</strong></p>
+<h2 id="plan">Plan<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>IP</th>
+<th>Item</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SP-A management</td>
-<td>192.168.1.50</td>
+<td><strong>Management address</strong></td>
+<td><strong>One address for the whole system</strong>, not one for each storage processor (SP)</td>
 </tr>
 <tr>
-<td>SP-B management</td>
-<td>192.168.1.51</td>
+<td><strong>DNS, time, email</strong></td>
+<td>Have at least two DNS and time servers</td>
 </tr>
 <tr>
-<td>iSCSI port 0 SP-A</td>
-<td>10.0.10.10</td>
+<td><strong>iSCSI addresses</strong></td>
+<td>At least one on each SP</td>
 </tr>
 <tr>
-<td>iSCSI port 0 SP-B</td>
-<td>10.0.10.11</td>
+<td><strong>NAS server addresses</strong></td>
+<td>One or more for each NAS server</td>
 </tr>
 <tr>
-<td>NAS pool NFS VIP</td>
-<td>10.0.10.20</td>
+<td><strong>Fibre Channel</strong></td>
+<td>Two separate fabrics</td>
+</tr>
+<tr>
+<td><strong>Remote support</strong></td>
+<td>Decide how it connects to Dell. See <a href="../../cloudiq/deploy/">CloudIQ — Deploy</a></td>
 </tr>
 </tbody>
 </table>
-<p>Adjust for your environment before proceeding.</p>
-<hr />
-<h2 id="rack-and-cable">Rack and Cable<a class="headerlink" href="#rack-and-cable" title="Permanent link">&para;</a></h2>
+<h2 id="rack-cable-and-power-on">Rack, Cable and Power On<a class="headerlink" href="#rack-cable-and-power-on" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Mount the Unity XT chassis into the rack using the supplied rail kit. Tighten all four rack post screws before applying weight.</li>
-<li>If DAE (Disk Array Enclosure) expansion shelves are included, rack them directly below the main chassis and cable the SAS expansion ports using the factory-labeled cables (SAS-A to SP-A, SAS-B to SP-B).</li>
-<li>Connect PSU cables from each PSU to separate PDU circuits.</li>
-<li>Connect SP-A and SP-B management Ethernet ports to your OOB management switch.</li>
-<li>Connect iSCSI or FC data ports:</li>
-<li>For iSCSI: connect 10/25GbE ports to data switches</li>
-<li>For FC: connect 16/32Gb FC ports to SAN switches (cable at least two ports per SP to separate fabrics)</li>
-<li>Power on the array. Initial boot takes 10–15 minutes. The SP-A and SP-B fault LEDs will be amber during boot and turn off (no fault) when the array is ready.</li>
+<li>Follow the installation guide for lifting, rails and cable order. <strong>The system is heavy</strong></li>
+<li>Connect the management port of <strong>both</strong> SPs to the management network</li>
+<li>Connect the data ports of both SPs, spread over two switches</li>
+<li>Connect each power supply to a separate power circuit</li>
+<li>Power it on, and wait. The LEDs in Dell's guide show when each SP is ready</li>
 </ol>
-<hr />
-<h2 id="run-unisphere-initial-configuration-wizard">Run Unisphere Initial Configuration Wizard<a class="headerlink" href="#run-unisphere-initial-configuration-wizard" title="Permanent link">&para;</a></h2>
-<p>Unity XT embeds Unisphere directly on the array. No external server is needed for the initial setup wizard.</p>
+<h2 id="set-the-management-address">Set the Management Address<a class="headerlink" href="#set-the-management-address" title="Permanent link">&para;</a></h2>
+<p>There's <strong>no fixed address to browse to</strong>. The system gets its address in one of two ways:</p>
+<ul>
+<li><strong>DHCP:</strong> it takes an address from your network. Find it on your DHCP server</li>
+<li><strong>Connection Utility:</strong> a Windows tool from Dell. It finds the new system on the same network, and lets you set a fixed address</li>
+</ul>
+<p>In Dell's guide for the XT 380, the SP fault LED turns solid blue when the address is set.</p>
+<h2 id="run-the-setup-wizard">Run the Setup Wizard<a class="headerlink" href="#run-the-setup-wizard" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Connect a laptop directly to the array's service port Ethernet or to the same management VLAN and browse to <code>https://192.168.0.1</code> (factory default IP for SP-A management port).</li>
-<li>Log in with default credentials: <code>admin</code> / <code>Password123#</code> — these are printed on the array's service tag. Change them immediately.</li>
-<li>The <strong>Initial Configuration Wizard</strong> launches automatically on first login. Work through each page:</li>
-<li><strong>DNS:</strong> Enter your DNS server IP addresses.</li>
-<li><strong>NTP:</strong> Enter the NTP server address. Unity XT requires accurate time for replication and LDAP.</li>
-<li><strong>SMTP:</strong> Enter email relay server for alert notifications.</li>
-<li><strong>Licenses:</strong> Upload the <code>.lic</code> file provided by Dell. Without a valid license, capacity is limited to evaluation mode.</li>
-<li>Accept the EULA and click <strong>Finish</strong>. Unisphere will reinitialize and redirect to the dashboard.</li>
-<li>Change the admin password under <strong>Settings &gt; Users and Groups &gt; admin &gt; Change Password</strong>.</li>
+<li>Go to <code>https://&lt;management-address&gt;</code></li>
+<li>Sign in with the first-use account in Dell's installation guide</li>
+<li>The <strong>Initial Configuration Wizard</strong> starts. Accept the license agreement</li>
+<li><strong>Change the admin and service passwords.</strong> The wizard makes you do it. Store them in your password vault</li>
+<li>Add the license file, DNS servers and time servers</li>
+<li>Add email alerts and remote support now, or straight after</li>
+<li>You can skip pools, iSCSI and NAS here and do them below</li>
 </ol>
-<hr />
-<h2 id="configure-network-interfaces">Configure Network Interfaces<a class="headerlink" href="#configure-network-interfaces" title="Permanent link">&para;</a></h2>
-<p>After the wizard completes, configure data-path network interfaces.</p>
-<p><strong>iSCSI interfaces:</strong></p>
+<h2 id="set-up-data-ports">Set Up Data Ports<a class="headerlink" href="#set-up-data-ports" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>iSCSI:</strong> in Unisphere, go to <strong>Storage &gt; Block &gt; iSCSI Interfaces</strong>. Add at least one on each SP</li>
+<li><strong>Fibre Channel:</strong> check that each port has a link, and give the port names (WWNs) to the SAN team for zoning</li>
+<li><strong>NAS:</strong> go to <strong>Storage &gt; File &gt; NAS Servers</strong>. See <a href="../operations/procedures/#create-a-nas-server">Procedures</a></li>
+</ul>
+<h2 id="create-a-pool">Create a Pool<a class="headerlink" href="#create-a-pool" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Navigate to <strong>Settings &gt; Network &gt; iSCSI Interfaces</strong>.</li>
-<li>Click <strong>Create</strong> and fill in:</li>
-<li>SP: SP-A</li>
-<li>Port: ethernet port (e.g., <code>eth0</code>)</li>
-<li>IP address / subnet mask / gateway</li>
-<li>VLAN tag (if applicable)</li>
-<li>Repeat for SP-B on the corresponding port. Ensure SP-A and SP-B iSCSI IPs are on the same subnet but different ports for multipath.</li>
+<li>Go to <strong>Storage &gt; Pools</strong>, and start the wizard</li>
+<li>Choose the drives, and the protection Dell recommends for that drive type</li>
+<li>Set the alert threshold, so you hear about it <strong>before</strong> the pool is full</li>
+<li>Read the summary, and create it</li>
 </ol>
-<p><strong>FC interfaces:</strong></p>
-<ol>
-<li>Navigate to <strong>Settings &gt; FC Initiators</strong>.</li>
-<li>FC ports appear automatically after cabling. Confirm all ports show <strong>Link Up</strong> status.</li>
-<li>Note the WWPNs for each SP — these will be used in SAN zoning.</li>
-</ol>
-<p><strong>NFS/SMB management interface (NAS):</strong></p>
-<ol>
-<li>Navigate to <strong>Settings &gt; Network &gt; File Interfaces</strong>.</li>
-<li>Create a NAS server interface with the NFS/SMB VIP and associate it with the NAS pool (created in the next step).</li>
-</ol>
-<hr />
-<h2 id="create-storage-pools">Create Storage Pools<a class="headerlink" href="#create-storage-pools" title="Permanent link">&para;</a></h2>
-<p>Unity XT uses storage pools that contain tiers (SSD, SAS, NL-SAS). All LUNs and file systems are provisioned from pools.</p>
-<ol>
-<li>Navigate to <strong>Storage &gt; Pools &gt; Create</strong>.</li>
-<li>Enter a pool name (e.g., <code>Pool_SSD</code>).</li>
-<li>Choose pool type:</li>
-<li><strong>All Flash</strong> — all drives are SSD/NVMe</li>
-<li><strong>Hybrid</strong> — mix of SSD and spinning disk with auto-tiering</li>
-<li>Add disk groups to the pool. Select the drives detected from the chassis and expansion shelves.</li>
-<li>Set RAID type per disk group:</li>
-<li>RAID-5 (4+1) or RAID-6 (6+2) for flash</li>
-<li>RAID-6 (6+2) recommended for NL-SAS</li>
-<li>Set pool alert threshold (e.g., alert when pool reaches 80% used).</li>
-<li>Click <strong>Create</strong>. Pool initialization runs in the background and takes a few minutes.</li>
-</ol>
-<p>Verify pool status:</p>
+<p>In each command, <code>&lt;switches&gt;</code> means your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>. See <a href="../operations/cli-reference/#connect-safely">CLI Reference</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uemcli &lt;switches&gt; /stor/config/pool show -detail
 </code></pre></div>
 <p>Example from Dell's guide (selected lines):</p>
@@ -8921,85 +8879,43 @@ hasn't been checked yet. Check those details in Dell's documentation for your ve
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>      Alert threshold       = 70%
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>      Health state          = OK (5)
 </code></pre></div>
-<hr />
-<h2 id="configure-iscsi-or-fc-host-access">Configure iSCSI or FC Host Access<a class="headerlink" href="#configure-iscsi-or-fc-host-access" title="Permanent link">&para;</a></h2>
-<p><strong>iSCSI initiator registration:</strong></p>
+<h2 id="test-one-host-and-one-lun">Test One Host and One LUN<a class="headerlink" href="#test-one-host-and-one-lun" title="Permanent link">&para;</a></h2>
 <ol>
-<li>On the host, note the iSCSI initiator IQN:</li>
+<li>Zone the host, or sign it in to iSCSI</li>
+<li>In Unisphere, go to <strong>Access &gt; Hosts</strong> and add the host with its initiators</li>
+<li>Create a <strong>small test LUN</strong>, and give only that host access. See <a href="../operations/procedures/#create-a-lun">Procedures</a></li>
+<li>Rescan on the host, and check the paths:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cat<span class="w"> </span>/etc/iscsi/initiatorname.iscsi
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll
 </code></pre></div>
-<ol>
-<li>In Unisphere, navigate to <strong>Hosts &gt; Create Host</strong>.</li>
-<li>Enter the host name and select <strong>iSCSI</strong> as the initiator type.</li>
-<li>Add the host's IQN to the host object.</li>
-<li>Set the host operating system type (Linux, Windows, VMware ESXi, etc.) — this sets the correct host I/O profile.</li>
-</ol>
-<p><strong>FC initiator registration:</strong></p>
-<ol>
-<li>Zone the host HBA ports to the Unity FC ports in the SAN fabric (single-initiator/single-target zones).</li>
-<li>In Unisphere, navigate to <strong>Hosts &gt; Create Host</strong>.</li>
-<li>Select <strong>Fibre Channel</strong> as initiator type.</li>
-<li>The host's logged-in WWPNs should appear in the discovery list — add them.</li>
-</ol>
-<hr />
-<h2 id="create-first-lun-or-file-system">Create First LUN or File System<a class="headerlink" href="#create-first-lun-or-file-system" title="Permanent link">&para;</a></h2>
-<p><strong>Block LUN:</strong></p>
-<ol>
-<li>Navigate to <strong>Storage &gt; Block Storage &gt; LUNs &gt; Create</strong>.</li>
-<li>Enter a LUN name, select the pool, and set the size.</li>
-<li>Set <strong>Host access</strong>: click <strong>Add</strong> and select the host created above.</li>
-<li>Set the <strong>LUN type</strong> (thin is default). Click <strong>Create</strong>.</li>
-<li>The LUN is immediately presented to the host. On a Linux host, rescan:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rescan-scsi-bus.sh
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>multipath<span class="w"> </span>-ll
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<p><strong>NFS File System:</strong></p>
+<p>You should see paths to <strong>both</strong> SPs. How many depends on your ports and zoning, so compare with your design.</p>
 <ol>
-<li>Navigate to <strong>Storage &gt; File Storage &gt; File Systems &gt; Create</strong>.</li>
-<li>Enter a name, select a NAS server, and set the size.</li>
-<li>Create an NFS export under the file system with appropriate host access controls.</li>
-<li>Mount from the host:</li>
+<li>Write some test data</li>
+<li>In a planned test, take away one path. <strong>The host must keep working</strong></li>
+<li>Put the path back, and check that it returns</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>&lt;NAS_VIP&gt;:/export/fs01<span class="w"> </span>/mnt/unity_nfs
+<h2 id="check-the-system">Check the System<a class="headerlink" href="#check-the-system" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uemcli &lt;switches&gt; /sys/general healthcheck      # Dell's full system health check
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uemcli &lt;switches&gt; /sys/general show -detail     # Health state should be OK (5)
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uemcli &lt;switches&gt; /env/sp show                  # both SPs should be Normal and OK
 </code></pre></div>
-<hr />
-<h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<p><strong>Check array health:</strong></p>
-<ol>
-<li>Unisphere dashboard should show all components green. Navigate to <strong>System &gt; Hardware</strong> and verify all SP, disk, and PSU LEDs match physical status.</li>
-<li>Run the built-in health check:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uemcli &lt;switches&gt; /sys/time show
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>uemcli &lt;switches&gt; /sys/general healthcheck      # Dell's full system health check
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>uemcli &lt;switches&gt; /sys/general show -detail     # Health state should be OK (5)
-</code></pre></div>
-<p>Replace <code>&lt;switches&gt;</code> with your approved connection options, <strong>including <code>-d &lt;array&gt;</code></strong>, and never put a password on
-the command line; see <a href="../operations/cli-reference/#connect-safely">CLI Reference</a>. If a check fails or shows
-nothing, stop and check in Unisphere.</p>
-<p><strong>Verify LUN path count from host:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Each LUN should show 4 active paths (2 per SP) for dual-fabric iSCSI or FC</span>
-</code></pre></div>
-<p><strong>Confirm pool statistics:</strong></p>
-<ol>
-<li>Navigate to <strong>Performance &gt; Storage Pools</strong> and verify I/O latency is normal (sub-1ms for SSD pools under light load).</li>
-<li>Confirm no alerts are active in <strong>System &gt; Alerts</strong>.</li>
-</ol>
-<hr />
+<p>A blank or failed result isn't a pass. Stop and check in Unisphere.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>Both SPs, all drives and the power supplies are OK</li>
+<li>The host kept working when one path was removed</li>
+<li>A test alert reached your team and Dell</li>
+<li>The built-in passwords have been changed</li>
+<li>Addresses, serial numbers and the license are in your records</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Unity — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Unity — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Unity — How It Works</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
+<li><a href="../architecture/ports/">Ports</a></li>
+<li><a href="../operations/health-checks/">Health Checks</a></li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -9023,7 +8939,7 @@ nothing, stop and check in Unisphere.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Dell CloudIQ. CloudIQ is Dell's SaaS analytics and health monitoring platform. All Dell storage arrays that participate in...">
+        <meta name="description" content="Firewall ports for CloudIQ (Dell AIOps) and Dell Secure Connect Gateway 5.x: into the gateway, out to Dell, and for remote support.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell CloudIQ — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Dell CloudIQ. CloudIQ is Dell's SaaS analytics and health monitoring platform. All Dell storage arrays that participate in...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell CloudIQ — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for CloudIQ (Dell AIOps) and Dell Secure Connect Gateway 5.x: into the gateway, out to Dell, and for remote support.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell CloudIQ — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Dell CloudIQ. CloudIQ is Dell's SaaS analytics and health monitoring platform. All Dell storage arrays that participate in..." />
+<meta property="og:description" content="Firewall ports for CloudIQ (Dell AIOps) and Dell Secure Connect Gateway 5.x: into the gateway, out to Dell, and for remote support." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/cloudiq/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell CloudIQ — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Dell CloudIQ. CloudIQ is Dell's SaaS analytics and health monitoring platform. All Dell storage arrays that participate in..." />
+<meta property="twitter:description" content="Firewall ports for CloudIQ (Dell AIOps) and Dell Secure Connect Gateway 5.x: into the gateway, out to Dell, and for remote support." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/architecture/ports.png" />
 </head>
   
@@ -1921,10 +1921,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#out-from-the-gateway-to-dell" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How It Works
+        Out from the Gateway to Dell
       
     </span>
   </a>
@@ -1932,10 +1932,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-array-to-cloudiq-required-for-participation" class="md-nav__link">
+  <a href="#into-the-gateway" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Array to CloudIQ (Required for Participation)
+        Into the Gateway
       
     </span>
   </a>
@@ -1943,10 +1943,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#admin-access-saas-no-on-prem-rules-needed" class="md-nav__link">
+  <a href="#from-the-gateway-to-your-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Admin Access (SaaS — No On-Prem Rules Needed)
+        From the Gateway to Your Network
       
     </span>
   </a>
@@ -1954,10 +1954,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#firewall-summary" class="md-nav__link">
+  <a href="#without-a-gateway" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Firewall Summary
+        Without a Gateway
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your Browser
       
     </span>
   </a>
@@ -9039,112 +9050,153 @@
 
 <h1 id="dell-cloudiq-ports-and-network-requirements">Dell CloudIQ — Ports and Network Requirements<a class="headerlink" href="#dell-cloudiq-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Dell CloudIQ. CloudIQ is Dell's SaaS analytics and health monitoring platform. All Dell storage arrays that participate in CloudIQ must reach the CloudIQ cloud service via outbound HTTPS.</p>
-<p><em>Applies to: CloudIQ (SaaS)</em></p>
+<p>The firewall ports you need to send data to CloudIQ, mostly through Dell Secure Connect Gateway.</p>
+<p><em>Applies to: CloudIQ (Dell AIOps), Secure Connect Gateway 5.x</em></p>
 </div>
-<p><img alt="Dell CloudIQ — Ports and Network Requirements" src="../../../../../../assets/storage-dell-cloudiq-architecture-ports.svg" /></p>
-<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>CloudIQ is a SaaS service — no on-premise CloudIQ server exists. Storage arrays send telemetry outbound to <code>cloudiq.dell.com</code>. Admin access is via browser to <code>cloudiq.dell.com</code> directly.</p>
-<h2 id="outbound-array-to-cloudiq-required-for-participation">Outbound — Array to CloudIQ (Required for Participation)<a class="headerlink" href="#outbound-array-to-cloudiq-required-for-participation" title="Permanent link">&para;</a></h2>
+<div class="admonition note">
+<p class="admonition-title">The name has changed</p>
+<p>CloudIQ is now called <strong>Dell AIOps</strong>. For a while it was also called APEX AIOps Infrastructure Observability. Older screens and guides use the old names.</p>
+</div>
+<p><img alt="Dell CloudIQ — Ports and Network Requirements diagram: Storage systems, Admin&#x27;s browser, Secure Connect Gateway, Dell&#x27;s servers, CloudIQ web page, 443 and 8443" src="kroki-generated-22d0df22-5f5e-345f-ac4c-5260cc6d401e.svg" /></p>
+<div class="admonition warning">
+<p class="admonition-title">Old versions of this page only listed port 443</p>
+<p>That isn't enough if you use a gateway. If you built firewall rules from the old page, check them against these tables <strong>and</strong> Dell's guide for your version.</p>
+</div>
+<h2 id="out-from-the-gateway-to-dell">Out from the Gateway to Dell<a class="headerlink" href="#out-from-the-gateway-to-dell" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Storage array management IP</td>
-<td>cloudiq.dell.com, *.dell.com</td>
-<td>Telemetry upload, capacity and health data</td>
-</tr>
-</tbody>
-</table>
-<p>This applies to all CloudIQ-participating arrays:
-- Dell PowerStore
-- Dell PowerScale
-- Dell PowerMax / VMAX
-- Dell Unity XT
-- Dell Data Domain / PowerProtect DD
-- Dell ECS</p>
-<h2 id="admin-access-saas-no-on-prem-rules-needed">Admin Access (SaaS — No On-Prem Rules Needed)<a class="headerlink" href="#admin-access-saas-no-on-prem-rules-needed" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>cloudiq.dell.com</td>
-<td>Admin browser access to CloudIQ dashboards</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-summary">Firewall Summary<a class="headerlink" href="#firewall-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All managed arrays (mgmt IPs)</td>
-<td>cloudiq.dell.com</td>
-<td>443</td>
-<td>Required for CloudIQ participation — outbound only</td>
+<td><strong>443</strong> TCP</td>
+<td>Dell's core and global servers (below)</td>
+<td>Registration, alerts, uploads and remote support</td>
 </tr>
 <tr>
-<td>Admin browsers</td>
-<td>cloudiq.dell.com</td>
-<td>443</td>
-<td>SaaS access — no on-prem rules needed</td>
+<td><strong>8443</strong> TCP</td>
+<td>The same servers</td>
+<td>Remote support and keeping lists in step</td>
+</tr>
+<tr>
+<td>990 TCP</td>
+<td>Dell</td>
+<td>Optional: a backup way to send alerts if 443 fails</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Core servers:</strong> <code>esrs3-core.emc.com</code> and <code>esrs3-coredr.emc.com</code>.
+<strong>Global access servers:</strong> a numbered list that starts with <code>esr3gduprd01.emc.com</code>. Get the full list from the support matrix for your version, because the gateway needs them all.</p>
+<p><strong>Don't decrypt this traffic</strong> in a proxy or firewall. The gateway then can't trust the connection.</p>
+<h2 id="into-the-gateway">Into the Gateway<a class="headerlink" href="#into-the-gateway" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>From</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>5700</strong> TCP</td>
+<td>Admin computers only</td>
+<td>The gateway's web page</td>
+</tr>
+<tr>
+<td><strong>9443</strong> TCP</td>
+<td>Storage systems</td>
+<td>Registration, alerts and heartbeats</td>
+</tr>
+<tr>
+<td>5701 to 5704 TCP</td>
+<td>Systems the gateway collects from</td>
+<td>Collected data</td>
+</tr>
+<tr>
+<td>162 UDP</td>
+<td>Systems that send SNMP alerts</td>
+<td>Alerts, mostly from servers and switches</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-the-gateway-to-your-network">From the Gateway to Your Network<a class="headerlink" href="#from-the-gateway-to-your-network" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>To</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22 TCP</td>
+<td>Storage systems</td>
+<td>Remote support by command line</td>
+</tr>
+<tr>
+<td>443 TCP, and 80 on some systems</td>
+<td>Storage systems</td>
+<td>Remote support by web page. Some types use other ports</td>
+</tr>
+<tr>
+<td>25 TCP</td>
+<td>Your email server</td>
+<td>Emails from the gateway</td>
+</tr>
+<tr>
+<td>8443 TCP, or 8888 without encryption</td>
+<td>Policy Manager</td>
+<td>Remote access rules. <strong>Use 8443</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="without-a-gateway">Without a Gateway<a class="headerlink" href="#without-a-gateway" title="Permanent link">&para;</a></h2>
+<p>Some systems can connect straight to Dell. They then need the way out to Dell themselves. The servers and ports depend on the product, so use <strong>that product's</strong> guide.</p>
+<h2 id="your-browser">Your Browser<a class="headerlink" href="#your-browser" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>443 TCP</td>
+<td><code>cloudiq.dell.com</code>, and any new address Dell redirects you to</td>
 </tr>
 </tbody>
 </table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From array management network — test CloudIQ connectivity</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://cloudiq.dell.com/
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Expected: 200 or 302</span>
+<p>Run this from the gateway's network. It only opens and closes connections.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-vz<span class="w"> </span>esrs3-core.emc.com<span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-vz<span class="w"> </span>esrs3-core.emc.com<span class="w"> </span><span class="m">8443</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-vz<span class="w"> </span>esrs3-coredr.emc.com<span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nc<span class="w"> </span>-vz<span class="w"> </span>esrs3-coredr.emc.com<span class="w"> </span><span class="m">8443</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Then, from the storage network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nc<span class="w"> </span>-vz<span class="w"> </span>&lt;gateway&gt;<span class="w"> </span><span class="m">9443</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>An open port doesn't prove that data arrives. Check the system's <strong>Last Contact Time</strong> in CloudIQ too.</p>
+<div class="admonition note">
+<p class="admonition-title">Where these facts come from</p>
+<p>Dell's <em>Secure Connect Gateway 5.x</em> guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.</p>
 </div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Dell CloudIQ — Architecture</a></li>
-<li><a href="../../../powerstore/architecture/ports/">Dell PowerStore — Ports</a></li>
-<li><a href="../../../powerscale/architecture/ports/">Dell PowerScale — Ports</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="../../../secure-connect-gateway/">Secure Connect Gateway</a></li>
 </ul>
 
 
@@ -9168,7 +9220,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

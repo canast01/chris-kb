@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dell Secure Connect Gateway navigation for Operations, CLI Reference, Scripts.">
+        <meta name="description" content="What Dell Secure Connect Gateway does, how systems connect through it, and where to find checks, ports and answers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Secure Connect Gateway", "url": "https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell Secure Connect Gateway navigation for Operations, CLI Reference, Scripts.", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell Secure Connect Gateway", "url": "https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What Dell Secure Connect Gateway does, how systems connect through it, and where to find checks, ports and answers.", "dateModified": "2026-12-29", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell Secure Connect Gateway - Chris KB" />
-<meta property="og:description" content="Dell Secure Connect Gateway navigation for Operations, CLI Reference, Scripts." />
+<meta property="og:description" content="What Dell Secure Connect Gateway does, how systems connect through it, and where to find checks, ports and answers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/secure-connect-gateway/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell Secure Connect Gateway - Chris KB" />
-<meta property="twitter:description" content="Dell Secure Connect Gateway navigation for Operations, CLI Reference, Scripts." />
+<meta property="twitter:description" content="What Dell Secure Connect Gateway does, how systems connect through it, and where to find checks, ports and answers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/secure-connect-gateway/index.png" />
 </head>
   
@@ -8518,232 +8518,64 @@
 
 <h1 id="dell-secure-connect-gateway">Dell Secure Connect Gateway<a class="headerlink" href="#dell-secure-connect-gateway" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Dell Secure Connect Gateway navigation for Operations, CLI Reference, Scripts.</p>
-<p><em>Applies to: Secure Connect Gateway</em></p>
+<p>What the gateway does, how systems connect through it, and where to go next.</p>
+<p><em>Applies to: Secure Connect Gateway 5.x (virtual edition)</em></p>
 </div>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="operations/"><strong>Operations</strong><span>Daily checks, health monitoring, maintenance tasks, and runbooks.</span></a>
-<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Command reference by category with syntax and examples.</span></a>
-<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Automation scripts for daily checks, health, incident triage, and validation.</span></a>
+<a class="kb-card" href="operations/"><strong>Operations</strong><span>Daily checks, updates, and what to do when a system stops reporting.</span></a>
+<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Safe checks from an admin computer, and why the old commands were removed.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>A small, tested script that checks the gateway's certificate.</span></a>
 </div>
 
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Dell Secure Connect Gateway (SCG) is the outbound-only connectivity appliance that tunnels telemetry, support data, and remote access sessions from Dell storage and server infrastructure to Dell's support back-end. It replaces the legacy ESRS (EMC Secure Remote Services) gateway. SCG is deployed as a virtual appliance (OVA/QCOW2) or as a software package on a Linux host. It brokers all support-related communication including CloudIQ telemetry, SupportAssist diagnostics, and remote access for Dell support engineers.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
+<p>The gateway is a virtual machine that sits between your Dell systems and Dell. Your systems send it alerts and health data, and it passes them on. Dell Support can also use it to reach a system remotely, <strong>if you allow it</strong>. It replaced Secure Remote Services (ESRS) and SupportAssist Enterprise.</p>
+<p><img alt="Overview diagram: Your Dell systems, Secure Connect Gateway, Policy Manager (optional), Dell, Admin&#x27;s browser, 9443: alerts, health, 443 and 8443 out" src="kroki-generated-a313f768-2fb2-3eeb-8018-388384c018d9.svg" /></p>
+<h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Use Case</th>
+<th>Fact</th>
+<th>Why it matters</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Required for CloudIQ telemetry collection from PowerMax, PowerStore, PowerScale, Unity, VPLEX, and other Dell platforms</td>
+<td><strong>The web page is on port 5700</strong></td>
+<td>Port 9443 is for systems, not for people</td>
 </tr>
 <tr>
-<td>Required for SupportAssist automated case creation and proactive alerting</td>
+<td><strong>The gateway starts the connections to Dell</strong></td>
+<td>You don't need to open a port from the internet</td>
 </tr>
 <tr>
-<td>Enables Dell remote support sessions without opening inbound firewall rules — all connections are outbound on port 443</td>
+<td><strong>You need Dell's core and global servers, on 443 and 8443</strong></td>
+<td>See <a href="../cloudiq/architecture/ports/">Ports</a> for the list</td>
 </tr>
 <tr>
-<td>Central connectivity point for APEX STaaS and FOD metering telemetry</td>
+<td><strong>A web filter must not decrypt this traffic</strong></td>
+<td>The gateway then can't trust the connection to Dell</td>
 </tr>
 <tr>
-<td>Replaces legacy ESRS in environments still running older EMC/Dell infrastructure</td>
+<td><strong>One gateway is a single point of failure</strong></td>
+<td>Dell prefers two or more for high availability</td>
+</tr>
+<tr>
+<td><strong>Policy Manager controls remote access</strong></td>
+<td>It can ask you to approve each session, and it keeps an audit log</td>
 </tr>
 </tbody>
 </table>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Confirm SCG appliance is running and reachable from the management net</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check SCG appliance GUI (HTTPS port 9443) for connectivity status</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Review the SCG event log for any failed telemetry uploads or device re</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm outbound HTTPS (port 443) to Dell endpoints (<code>esrs.emc.com</code>, <code>|</code>esrs.emc.com`</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check that all registered devices are actively sending telemetry</td>
-<td></td>
-<td>a device showing as offline in CloudIQ is usually an SCG connectivity issue</td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/esrs-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Test outbound connectivity from the SCG appliance to Dell support endpoints</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>curl<span class="w"> </span>-sv<span class="w"> </span>--max-time<span class="w"> </span><span class="m">10</span><span class="w"> </span>https://esrs.emc.com/esrs/v2/device/heartbeat<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(connected|SSL|error|timeout)"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-sv<span class="w"> </span>--max-time<span class="w"> </span><span class="m">10</span><span class="w"> </span>https://cloudiq.dell.com<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"(connected|SSL|error|timeout)"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check SCG service status on Linux-based SCG</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>systemctl<span class="w"> </span>status<span class="w"> </span>dell-scg<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span>service<span class="w"> </span>dell-scg<span class="w"> </span>status<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Check SCG version via REST API (local)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://localhost:9443/scg/api/v1/system/version<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># List registered devices via SCG REST API</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>https://localhost:9443/scg/api/v1/devices<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Check SCG log for recent errors</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>dell-scg<span class="w"> </span>--since<span class="w"> </span><span class="s2">"24 hours ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|disconnect"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># From a registered array — test SCG reachability (PowerMax example via Solutions Enabler)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>symcfg<span class="w"> </span>-sid<span class="w"> </span>&lt;SID&gt;<span class="w"> </span>-esrs<span class="w"> </span>list
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition note">
+<p class="admonition-title">Where these facts come from</p>
+<p>Dell's <em>Secure Connect Gateway 5.x</em> guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.</p>
 </div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CloudIQ shows array as offline</td>
-<td>SCG cannot reach Dell CloudIQ endpoint, or device telemetry stopped</td>
-<td>Check SCG connectivity to <code>cloudiq.dell.com</code>; verify SCG service is running; check firewall rules for port 443 outbound</td>
-</tr>
-<tr>
-<td>SCG device shows as disconnected in SCG GUI</td>
-<td>Array lost connectivity to SCG (network change, IP change, certificate issue)</td>
-<td>Re-register the device from the array management interface; verify SCG IP/hostname is reachable from the array</td>
-</tr>
-<tr>
-<td>SupportAssist cases not being auto-created</td>
-<td>SCG cannot reach Dell ESRS endpoint, or SupportAssist not configured on the array</td>
-<td>Test connectivity to <code>esrs.emc.com</code>; check SupportAssist configuration on the platform; review SCG event log</td>
-</tr>
-<tr>
-<td>SCG appliance certificate expired</td>
-<td>SCG TLS certificate has lapsed</td>
-<td>Renew the SCG appliance certificate via the SCG GUI → Settings → Security</td>
-</tr>
-<tr>
-<td>SCG upgrade fails or hangs</td>
-<td>Upgrade package corrupted or insufficient disk space on appliance</td>
-<td>Check appliance disk space; download a fresh upgrade package; retry via SCG GUI → Software Update</td>
-</tr>
-<tr>
-<td>Duplicate SCG registrations</td>
-<td>Array registered to multiple SCG appliances</td>
-<td>Remove stale registrations from both the SCG and the array side; confirm only one active SCG registration per device</td>
-</tr>
-</tbody>
-</table>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Deploy a new SCG virtual appliance: download OVA from Dell Support, deploy to vS</td>
-<td></td>
-</tr>
-<tr>
-<td>Register a new array to SCG: from the array management interface (e.g., Unispher</td>
-<td></td>
-</tr>
-<tr>
-<td>Upgrade SCG: download the update bundle from Dell Support and apply via SCG GUI</td>
-<td></td>
-</tr>
-<tr>
-<td>Add a second SCG for redundancy and configure failover registration on each arra</td>
-<td></td>
-</tr>
-<tr>
-<td>Review and export SCG event logs for audit or troubleshooting via SCG GUI → Logs</td>
-<td></td>
-</tr>
-<tr>
-<td>Decommission an SCG: remove all device registrations before shutting down to avo</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Deploy two SCG appliances in active/passive for redundancy</td>
-<td>a single SCG failure silently stops all telemetry and support connectivity</td>
-</tr>
-<tr>
-<td>Place SCG appliances in a dedicated management network segment with direct outbound HTTPS access</td>
-<td>avoid proxies where possible as they often break SCG certificate pinning</td>
-</tr>
-<tr>
-<td>Keep SCG software current</td>
-<td>Dell releases SCG updates regularly to address TLS certificate chain changes at the Dell back-end</td>
-</tr>
-<tr>
-<td>Register devices to both SCG appliances (primary and</td>
-<td>Register devices to both SCG appliances (primary and secondary) so failover is automatic</td>
-</tr>
-<tr>
-<td>Audit SCG device registrations quarterly to remove</td>
-<td>Audit SCG device registrations quarterly to remove decommissioned systems that are still registered</td>
-</tr>
-<tr>
-<td>Monitor the SCG appliance's own health (CPU, memory, disk)</td>
-<td>the SCG is a VM and can be neglected during storage health reviews</td>
-</tr>
-</tbody>
-</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="operations/">Operations</a></li>
+<li><a href="operations/faq/">FAQ</a></li>
+<li><a href="../cloudiq/architecture/ports/">Ports</a></li>
+<li><a href="../cloudiq/deploy/">Deploy the gateway</a></li>
+</ul>
 
 
 
@@ -8766,7 +8598,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

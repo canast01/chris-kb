@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Common CloudIQ (Dell AIOps) problems: missing systems, old data, a gray score, emails that do not arrive, webhooks and API errors.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell CloudIQ Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell CloudIQ Common Issues", "url": "https://chrisanastasiadis.com/storage/products/dell/cloudiq/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common CloudIQ (Dell AIOps) problems: missing systems, old data, a gray score, emails that do not arrive, webhooks and API errors.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell CloudIQ Common Issues - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Common CloudIQ (Dell AIOps) problems: missing systems, old data, a gray score, emails that do not arrive, webhooks and API errors." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/cloudiq/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell CloudIQ Common Issues - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Common CloudIQ (Dell AIOps) problems: missing systems, old data, a gray score, emails that do not arrive, webhooks and API errors." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/cloudiq/troubleshooting/common-issues.png" />
 </head>
   
@@ -2175,10 +2175,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagnostic Flow
+        Before you begin
       
     </span>
   </a>
@@ -2186,10 +2186,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#systems-and-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        Systems and Data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#emails-and-webhooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails and Webhooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
       
     </span>
   </a>
@@ -8988,111 +9010,136 @@
 
 
 <h1 id="dell-cloudiq-common-issues">Dell CloudIQ Common Issues<a class="headerlink" href="#dell-cloudiq-common-issues" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Dell CloudIQ</em>
-<img alt="Dell CloudIQ Common Issues" src="../../../../../../assets/storage-dell-cloudiq-troubleshooting-common-issues.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to the SCG appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;scg-mgmt-ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check the core telemetry forwarding service</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>systemctl<span class="w"> </span>status<span class="w"> </span>dsagw
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># If stopped or failed — restart it</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>dsagw
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Watch logs live for telemetry errors</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>dsagw<span class="w"> </span>-f
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Look for: "connection refused", "TLS handshake failed", "authentication error"</span>
-</code></pre></div>
-<p>The REST API is <strong>read-only</strong>: it reads inventory, configuration, performance and capacity data. It uses OAuth2. A user with the DevOps role creates an API key on the <strong>Integrations</strong> page (Admin menu) and selects <strong>View Key</strong> to get the Client ID and Client Secret. These are exchanged for an access token that lasts one hour; the client credentials last one year (Dell white paper H15691). Store the secret in a vault, not in scripts.</p>
-<p>The endpoint paths and fields that were here aren't in Dell's documents used for this page. Take them from Dell's API reference: https://developer.dell.com/apis/products/analytics/cloudiq.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Step 1: Test the webhook endpoint externally (from a machine that has internet access)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"&lt;your-webhook-url&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"test": true, "source": "cloudiq-test"}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-v
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Expected: HTTP 200 (or 201) response from the endpoint</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># If HTTP 000 or connection refused: the endpoint is not reachable from the internet</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># If HTTP 4xx: the endpoint is reachable but the payload format or auth is wrong</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Step 2: Review webhook configuration in CloudIQ</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># In CloudIQ: Integrations page (Admin menu) -&gt; check the webhook's Payload URL and Secret</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Step 3: Send a test notification from CloudIQ</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Integrations page -&gt; Test Webhook (sends a NULL payload); the delivery status is listed there</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Then check the endpoint for the incoming request</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># Step 4: For ServiceNow webhook failures — check the ServiceNow scripted REST API logs:</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># ServiceNow → System Log → Application Logs → filter by "cloudiq" or the REST API script name</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<div class="kb-summary">
+<p>Common CloudIQ problems, what usually causes them, and what to check first.</p>
+<p><em>Applies to: CloudIQ (Dell AIOps)</em></p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the gateway commands from old versions of this page</p>
+<p>We couldn't find those commands, log folders or API addresses in Dell's guides, so they were removed. <strong>Use the gateway's web page instead</strong>, and ask Dell Support before you change anything from a command line.</p>
+</div>
+<p><img alt="Dell CloudIQ Common Issues diagram: What&#x27;s wrong?, Old or missing data: check the system first, No emails: check that person&#x27;s settings" src="kroki-generated-c56a6748-b8e8-3c36-9fa6-17ab149d6eff.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> an account with the Admin or Standard role. Webhooks and API keys also need the DevOps role</li>
+<li><strong>Gather first:</strong> the system, the time, and the exact message</li>
+<li><strong>Remember:</strong> no data <strong>isn't</strong> good news. Check the storage system directly</li>
+</ul>
+<h2 id="systems-and-data">Systems and Data<a class="headerlink" href="#systems-and-data" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>Likely cause</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>HTTP/1.1 401 Unauthorized</code></td>
-<td>Check the webhook's <strong>Server Authentication</strong> setting on the Integrations page, and that the receiver checks the signature header with the same Secret.</td>
+<td>A system is missing</td>
+<td>It isn't connected, cloud monitoring is off, or its contract ended</td>
+<td>Follow <a href="../diagnostics/">Diagnostics</a></td>
+</tr>
+<tr>
+<td>Data is old</td>
+<td>The path through the gateway is broken</td>
+<td>Check whether other systems have the same problem</td>
+</tr>
+<tr>
+<td>The score is gray, with a number</td>
+<td>There's a connection problem, so the score is <strong>old</strong></td>
+<td>Don't trust it. Check the system itself</td>
+</tr>
+<tr>
+<td>The score dropped</td>
+<td>A new health issue</td>
+<td>Open <strong>Monitor &gt; Health Issues</strong>, and read the recommended fix</td>
+</tr>
+<tr>
+<td>An alert won't go away</td>
+<td>Alerts are cleared <strong>on the system itself</strong></td>
+<td>Clear it there, once the cause is fixed</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/cloudiq-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Full SCG connectivity diagnostic sequence</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Run on the SCG appliance (SSH as admin)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== dsagw service status ==="</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>systemctl<span class="w"> </span>status<span class="w"> </span>dsagw
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== DNS resolution ==="</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>nslookup<span class="w"> </span>cloudiq.dell.com
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>nslookup<span class="w"> </span>esrs3.emc.com
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Network connectivity ==="</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>curl<span class="w"> </span>--max-time<span class="w"> </span><span class="m">10</span><span class="w"> </span>https://cloudiq.dell.com<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"cloudiq.dell.com: REACHABLE"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"cloudiq.dell.com: UNREACHABLE"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>--max-time<span class="w"> </span><span class="m">10</span><span class="w"> </span>https://esrs3.emc.com<span class="w">   </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"esrs3.emc.com: REACHABLE"</span><span class="w">   </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"esrs3.emc.com: UNREACHABLE"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Registered devices ==="</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>dsagw<span class="w"> </span>list-devices<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"dsagw CLI not available — check SCG web UI"</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Recent dsagw log errors ==="</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>dsagw<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|fail|refused|timeout"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<p>Alerts in CloudIQ come from the system and can only be acknowledged, unacknowledged and cleared <strong>on the system itself</strong> (Dell white paper H15691), not in CloudIQ or through its API.</p>
-<p><img alt="Dell CloudIQ Common Issues diagram: Diagnostic Flow, Verify resolution" src="kroki-generated-8cd1f7b1-908b-34d7-8145-9f3c4dc09996.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> a Dell AIOps (CloudIQ) account with the Admin or Standard role, which every user needs to sign in. Webhooks and REST API keys on the <strong>Integrations</strong> page also need the DevOps role (Dell white paper H15691)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
-</ul>
-<hr />
-<hr />
+<h2 id="emails-and-webhooks">Emails and Webhooks<a class="headerlink" href="#emails-and-webhooks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Likely cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Someone gets no emails</td>
+<td>Emails are chosen by each person</td>
+<td>They check <strong>Admin &gt; Settings &gt; Notifications</strong></td>
+</tr>
+<tr>
+<td>Emails for one system are missing</td>
+<td>That person's list of sites and systems leaves it out</td>
+<td>They check <strong>Admin &gt; Settings &gt; Sites and Systems</strong></td>
+</tr>
+<tr>
+<td>Only big problems are emailed</td>
+<td>By default you're told about issues that lower the score by 30 points or more</td>
+<td>Change the impact level</td>
+</tr>
+<tr>
+<td>The webhook isn't delivered</td>
+<td>The address can't be reached, or the receiver refuses it</td>
+<td>Read the delivery list on the <strong>Integrations</strong> page, then use <strong>Redeliver</strong></td>
+</tr>
+<tr>
+<td>The receiver says 401</td>
+<td>The sign-in setting or the secret is wrong</td>
+<td>Check <strong>Server Authentication</strong> and the secret on both sides</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test Webhook</strong> sends an empty (NULL) message, so your receiver must cope with one. After you fix it, wait for a real event before you call it working.</p>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Likely cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401</td>
+<td>The token is over <strong>1 hour</strong> old, or the key is over <strong>1 year</strong> old</td>
+<td>Get a new token, or make a new key</td>
+</tr>
+<tr>
+<td>You can't change anything</td>
+<td>The API <strong>only reads</strong></td>
+<td>Make changes on the storage system</td>
+</tr>
+<tr>
+<td>An address gives 404</td>
+<td>It came from an old example</td>
+<td>Use <a href="https://developer.dell.com/apis/products/analytics/cloudiq">Dell's API reference</a></td>
+</tr>
+</tbody>
+</table>
+<p>These facts come from Dell's white paper H15691.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The Last Contact Time is recent, and after the fix</li>
+<li>The person who missed an alert has received a new one</li>
+<li>The storage system itself has no open faults you didn't know about</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Cloudiq — Diagnostics</a></li>
-<li><a href="../escalation/">Cloudiq — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Cloudiq — Health Checks</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
+<li><a href="../../architecture/integrations/">Integrations</a></li>
 </ul>
 
 
@@ -9116,7 +9163,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     

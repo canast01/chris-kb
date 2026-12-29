@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SCG operations: device registration, connectivity health checks, firmware advisory review, SupportAssist case creation, and daily telemetry verification...">
+        <meta name="description" content="Daily gateway checks, how to fix a system that stopped reporting, and how to update the gateway safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Secure Connect Gateway — Operations", "url": "https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SCG operations: device registration, connectivity health checks, firmware advisory review, SupportAssist case creation, and daily telemetry verification...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Secure Connect Gateway — Operations", "url": "https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/operations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily gateway checks, how to fix a system that stopped reporting, and how to update the gateway safely.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Secure Connect Gateway — Operations - Chris KB" />
-<meta property="og:description" content="SCG operations: device registration, connectivity health checks, firmware advisory review, SupportAssist case creation, and daily telemetry verification..." />
+<meta property="og:description" content="Daily gateway checks, how to fix a system that stopped reporting, and how to update the gateway safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/secure-connect-gateway/operations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/secure-connect-gateway/operations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Secure Connect Gateway — Operations - Chris KB" />
-<meta property="twitter:description" content="SCG operations: device registration, connectivity health checks, firmware advisory review, SupportAssist case creation, and daily telemetry verification..." />
+<meta property="twitter:description" content="Daily gateway checks, how to fix a system that stopped reporting, and how to update the gateway safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/secure-connect-gateway/operations/index.png" />
 </head>
   
@@ -8590,214 +8590,89 @@
 
 <h1 id="secure-connect-gateway-operations">Secure Connect Gateway — Operations<a class="headerlink" href="#secure-connect-gateway-operations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SCG operations: device registration, connectivity health checks, firmware advisory review, SupportAssist case creation, and daily telemetry verification.</p>
-<p><em>Applies to: Secure Connect Gateway</em>
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a></p>
+<p>Daily gateway checks, how to fix a system that stopped reporting, and how to update the gateway safely.</p>
+<p><em>Applies to: Secure Connect Gateway 5.x (virtual edition)</em></p>
 </div>
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">Don't use the gateway commands from old versions of this page</p>
+<p>We couldn't find those commands, log folders or API addresses in Dell's guides, so they were removed. <strong>Use the gateway's web page instead</strong>, and ask Dell Support before you change anything from a command line.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> your own admin account on the gateway's web page, <code>https://&lt;gateway&gt;:5700</code></li>
+<li><strong>List:</strong> an approved list of every system that should report through this gateway</li>
+<li><strong>Approval:</strong> get change approval before an update, a restart or a settings change</li>
+<li><strong>Watching without it:</strong> know how you'll spot faults while the gateway is down</li>
 </ul>
-<hr />
 <h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command</th>
-<th>Notes</th>
+<th>Where</th>
+<th>Good result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>[ ] Confirm SCG appliance service is running (<code>dsagw status</code></td>
-<td><code>dsagw status</code></td>
-<td>expect <code>active (running)</code>)</td>
+<td>Every system is there</td>
+<td><strong>Devices</strong> page</td>
+<td>It matches <strong>your own list</strong>. A missing system won't raise an alarm</td>
 </tr>
 <tr>
-<td>[ ] Confirm all expected devices are listed and show a CONNECTED state</td>
-<td><code>dsagw list-devices</code></td>
-<td></td>
+<td>Each one was checked successfully</td>
+<td><strong>Devices</strong> page, inventory validation status</td>
+<td><strong>Success</strong>. Read the reason for any warning</td>
 </tr>
 <tr>
-<td>[ ] Confirm no connectivity failures in the last 24 hours (review SCG</td>
-<td></td>
-<td></td>
+<td>Each one is connected</td>
+<td>Select the system to open its overview</td>
+<td><strong>Connected</strong>, with a recent heartbeat. Some types show <strong>Remote access not supported</strong></td>
 </tr>
 <tr>
-<td>[ ] Confirm proactive alert forwarding is active</td>
-<td></td>
-<td>at least one SupportAssist test event should have forwarded successfully this week</td>
+<td>Data reaches Dell</td>
+<td>Dell AIOps (CloudIQ), <strong>Last Contact Time</strong></td>
+<td>It's recent for every system</td>
+</tr>
+<tr>
+<td>The virtual machine is healthy</td>
+<td>Your hypervisor</td>
+<td>Enough disk, memory and CPU</td>
 </tr>
 </tbody>
 </table>
-<h2 id="health-check">Health Check<a class="headerlink" href="#health-check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># SSH to the SCG appliance</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>admin@&lt;scg_appliance_ip&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check SCG gateway service status</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dsagw<span class="w"> </span>status
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># List all registered devices and their connectivity state</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>dsagw<span class="w"> </span>list-devices
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Show SCG version and build information</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>dsagw<span class="w"> </span>version
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check recent SCG event log for errors or connectivity failures</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>dsagw<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>--last<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Test connectivity to Dell backend (SupportAssist cloud)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>dsagw<span class="w"> </span>connectivity-check
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Check TLS certificate validity (confirm cert is not near expiry)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>dsagw<span class="w"> </span>certificate<span class="w"> </span>show
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Check proxy configuration (if SCG uses an outbound proxy)</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>dsagw<span class="w"> </span>proxy<span class="w"> </span>show
-</code></pre></div>
-<h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm all connected devices are currently sending telemetry (<code>dsagw list-devices</code> — all CONNECTED)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Note which devices rely on SCG for SupportAssist auto-case creation (a restart will briefly interrupt forwarding for these)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm no active support cases are in a state where SCG telemetry is actively being collected</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Download and verify the SCG patch/upgrade file checksum before applying</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm rollback procedure in case the SCG upgrade fails (snapshot the SCG VM before patching)</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Status</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All devices CONNECTED before window</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Devices relying on SCG auto-case creation identified</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>No active support cases requiring live telemetry</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Upgrade file checksum verified</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>SCG VM snapshot taken</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<p><strong>On alert or issue:</strong>
-1. SSH to the SCG appliance and run <code>dsagw status</code> to confirm the service is running
-2. Run <code>dsagw connectivity-check</code> to test connectivity to the Dell backend
-3. Run <code>dsagw list-devices</code> to identify which devices are in a DISCONNECTED or ERROR state
-4. Check recent logs with <code>dsagw log show --last 200</code> for error messages related to proxy, certificate, or network failures
-5. If the SCG VM itself is unreachable, check the hypervisor layer (vSphere/ESXi) and VM power state
-6. If a SupportAssist alert was not forwarded, check the alert forwarding log in CloudIQ Settings</p>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Device stopped reporting to CloudIQ</td>
-<td>SCG connectivity failure</td>
-<td>Run <code>dsagw connectivity-check</code>, check proxy settings, check firewall rules for outbound HTTPS (443) to <code>*.dell.com</code></td>
-</tr>
-<tr>
-<td>SCG appliance unreachable via SSH</td>
-<td>VM down or network issue</td>
-<td>Check VM power state in vSphere, check management network, restart VM if powered off</td>
-</tr>
-<tr>
-<td><code>dsagw status</code> shows service stopped</td>
-<td>SCG service crashed</td>
-<td>Run <code>dsagw start</code>, check <code>dsagw log show --last 50</code> for crash reason</td>
-</tr>
-<tr>
-<td>Certificate error in SCG logs</td>
-<td>TLS cert expired or untrusted</td>
-<td>Run <code>dsagw certificate show</code>, renew cert or update trust store</td>
-</tr>
-<tr>
-<td>SupportAssist alert not forwarded</td>
-<td>Alert forwarding misconfigured or backend unreachable</td>
-<td>Run <code>dsagw connectivity-check</code>, verify alert routing in CloudIQ Settings &gt; SupportAssist</td>
-</tr>
-<tr>
-<td>Proxy authentication failure in logs</td>
-<td>Proxy credentials changed</td>
-<td>Update proxy credentials with <code>dsagw proxy set --user &lt;user&gt; --password &lt;password&gt;</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
+<p><strong>A green gateway doesn't mean your storage is healthy.</strong> Check the storage itself too.</p>
+<h2 id="a-system-stopped-reporting">A System Stopped Reporting<a class="headerlink" href="#a-system-stopped-reporting" title="Permanent link">&para;</a></h2>
+<p><img alt="A System Stopped Reporting diagram: Do all systems have the problem?, Check the gateway, then its way out to Dell, Can the system reach the gateway?" src="kroki-generated-95272858-d615-319b-895f-b37438901f34.svg" /></p>
 <ol>
-<li>Take a VM snapshot of the SCG appliance before beginning</li>
-<li>Notify stakeholders that SupportAssist auto-case creation will be briefly interrupted</li>
-<li>Stop the SCG service gracefully if required by the patch:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>dsagw<span class="w"> </span>stop
-</code></pre></div></li>
-<li>Apply the SCG patch/upgrade using the offline or online update method:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Online update (if SCG has internet access)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dsagw<span class="w"> </span>update
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Offline update (upload update bundle first)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>dsagw<span class="w"> </span>update<span class="w"> </span>--bundle<span class="w"> </span>/path/to/scg_update_bundle.bin
-</code></pre></div></li>
-<li>Start the SCG service after the update:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>dsagw<span class="w"> </span>start
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>dsagw<span class="w"> </span>status
-</code></pre></div></li>
-<li>Re-validate device connectivity:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dsagw<span class="w"> </span>list-devices
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>dsagw<span class="w"> </span>connectivity-check
-</code></pre></div></li>
-<li>Delete the VM snapshot once validation is complete</li>
+<li><strong>Check the storage system directly first.</strong> It may have a real fault, and Dell may not have been told</li>
+<li>Find out what changed: firewall, proxy, DNS, address, certificate or password</li>
+<li><strong>All systems affected:</strong> check the virtual machine, then the ports out to Dell. See <a href="../../cloudiq/architecture/ports/">Ports</a></li>
+<li><strong>One system affected:</strong> check that it can reach the gateway on port 9443. Then check its own support settings</li>
+<li>Don't delete the system and add it again as a first step. Ask Dell Support what you'd lose</li>
+<li>When it's fixed, send a test alert <strong>from the storage system</strong> and check that it arrives</li>
 </ol>
-<h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>dsagw status</code> confirms service is <code>active (running)</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>dsagw list-devices</code> shows all previously CONNECTED devices are CONNECTED again</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>dsagw connectivity-check</code> confirms successful connectivity to Dell backend</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CloudIQ shows all systems reporting (no "Not Reporting" or "No Data" states)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SupportAssist test event forwarded successfully after restart</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VM snapshot deleted after successful validation</li>
-</ul>
-<hr />
+<h2 id="update-the-gateway">Update the Gateway<a class="headerlink" href="#update-the-gateway" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Read the release notes for the new version. Check that your systems are still supported</li>
+<li>Tell the people who rely on Dell's automatic cases. <strong>Alerts may not reach Dell during the update</strong></li>
+<li>Make a backup the way Dell's guide says. If you use a snapshot, check that Dell supports it, and delete it afterwards</li>
+<li>Update one gateway at a time, if you have two</li>
+<li>Follow the steps in Dell's guide for your version</li>
+<li>Do the daily checks again, and compare with your list</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Every system on your list is there, with a recent heartbeat</li>
+<li>A test alert reached Dell and the right person in your team</li>
+<li>Any snapshot or paused alert from the change has been cleaned up</li>
+<li>The change record says what was done</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../cli-reference/">Cli Reference</a></li>
-<li><a href="../scripts/">Scripts</a></li>
-<li><a href="../">Secure Connect Gateway — Overview</a></li>
+<li><a href="faq/">FAQ</a></li>
+<li><a href="../../cloudiq/architecture/ports/">Ports</a></li>
+<li><a href="../../cloudiq/troubleshooting/diagnostics/">CloudIQ — Diagnostics</a></li>
 </ul>
 
 
@@ -8821,7 +8696,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 03:17:59 UTC"><span class="timeago" datetime="2026-12-29T03:17:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 03:17:59 UTC">2026-12-29</span>
   </span>
 
     
