@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ollama supports Linux, macOS, and Windows. On Linux, the recommended setup is the official install script or a manually configured systemd service. Docker...">
+        <meta name="description" content="Install and update Ollama on Linux, macOS, Windows and Docker, change its settings, and share it on the network safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ollama Installation Notes", "url": "https://chrisanastasiadis.com/compute/local-ai/ollama/install-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ollama supports Linux, macOS, and Windows. On Linux, the recommended setup is the official install script or a manually configured systemd service. Docker...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ollama Installation Notes", "url": "https://chrisanastasiadis.com/compute/local-ai/ollama/install-notes/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install and update Ollama on Linux, macOS, Windows and Docker, change its settings, and share it on the network safely.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ollama Installation Notes - Chris KB" />
-<meta property="og:description" content="Ollama supports Linux, macOS, and Windows. On Linux, the recommended setup is the official install script or a manually configured systemd service. Docker..." />
+<meta property="og:description" content="Install and update Ollama on Linux, macOS, Windows and Docker, change its settings, and share it on the network safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/ollama/install-notes/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/ollama/install-notes/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ollama Installation Notes - Chris KB" />
-<meta property="twitter:description" content="Ollama supports Linux, macOS, and Windows. On Linux, the recommended setup is the official install script or a manually configured systemd service. Docker..." />
+<meta property="twitter:description" content="Install and update Ollama on Linux, macOS, Windows and Docker, change its settings, and share it on the network safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/ollama/install-notes/index.png" />
 </head>
   
@@ -7241,178 +7241,178 @@
 
 <h1 id="ollama-installation-notes">Ollama Installation Notes<a class="headerlink" href="#ollama-installation-notes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ollama supports Linux, macOS, and Windows. On Linux, the recommended setup is the official install script or a manually configured systemd service. Docker is also well-supported.</p>
-<p><em>Applies to: Ollama</em></p>
+<p>Install Ollama, change its settings, and share it safely.</p>
+<p><em>Applies to: Ollama on Linux, macOS and Windows</em></p>
 </div>
-<p><img alt="Ollama Installation Notes diagram: Linux Installation, macOS Installation, Windows Installation, Systemd Service Configuration, Docker Setup" src="kroki-generated-faf2f27a-a9b3-3416-b9b8-14f415ce9f0a.svg" /></p>
-<h2 id="linux-installation">Linux Installation<a class="headerlink" href="#linux-installation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Official one-liner (installs to /usr/local/bin, creates systemd service)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://ollama.com/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify installation</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ollama<span class="w"> </span>--version
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>systemctl<span class="w"> </span>status<span class="w"> </span>ollama
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># The installer creates:</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># - /usr/local/bin/ollama (binary)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># - /etc/systemd/system/ollama.service (service file)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># - ollama user and group</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># - /usr/share/ollama/.ollama (model storage)</span>
+<p><img alt="Ollama Installation Notes diagram: Install, Check the GPU, Change settings, Test" src="kroki-generated-2f636d18-3b4c-30d5-9083-2d7c94a435e9.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.ollama.com/">Ollama documentation</a>, read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> an administrator account on Linux. Windows and macOS don't need one</li>
+<li><strong>Changes:</strong> get approval, agree on a time, and tell the people who use it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="install-on-linux">Install on Linux<a class="headerlink" href="#install-on-linux" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install the GPU driver first. See <a href="../../gpu/drivers/">Drivers</a>. Ollama needs driver 550 or newer, and 570 or newer for older cards. You don't need the CUDA toolkit.</li>
+<li>
+<p>Download the script, read it, then run it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://ollama.com/install.sh<span class="w"> </span>-o<span class="w"> </span>install.sh
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>less<span class="w"> </span>install.sh
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sh<span class="w"> </span>install.sh
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+</li>
+<li>
+<p>Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ollama<span class="w"> </span>-v
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>ollama
+</code></pre></div>
+</li>
+</ol>
+<p>It runs as the user <code>ollama</code>. Models are in <code>/usr/share/ollama/.ollama/models</code>.</p>
+<p>For a server, choose the version yourself, so that an update never comes as a surprise:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">OLLAMA_VERSION</span><span class="o">=</span>&lt;version&gt;<span class="w"> </span>sh<span class="w"> </span>install.sh
+</code></pre></div>
+<h2 id="install-on-macos">Install on macOS<a class="headerlink" href="#install-on-macos" title="Permanent link">&para;</a></h2>
+<p>You need macOS 14 or newer. Download the app from <a href="https://ollama.com/download">ollama.com</a>. Macs with an M-series chip use the GPU. Intel Macs use only the processor.</p>
+<h2 id="install-on-windows">Install on Windows<a class="headerlink" href="#install-on-windows" title="Permanent link">&para;</a></h2>
+<p>You need Windows 10 22H2 or newer, and NVIDIA driver 551.61 or newer. Download the installer from <a href="https://ollama.com/download">ollama.com</a>.</p>
+<p>It's an app that starts when you log in, and <strong>not</strong> a Windows service. For a server, use the zip file and a service tool. See <a href="https://docs.ollama.com/windows">Ollama's Windows page</a>.</p>
+<h2 id="install-with-docker">Install with Docker<a class="headerlink" href="#install-with-docker" title="Permanent link">&para;</a></h2>
+<p>For an NVIDIA GPU, install the <a href="../../gpu/drivers/#use-the-gpu-in-containers">Container Toolkit</a> first.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--gpus<span class="o">=</span>all<span class="w"> </span>--restart<span class="w"> </span>unless-stopped<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-v<span class="w"> </span>ollama:/root/.ollama<span class="w"> </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:11434:11434<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span>ollama<span class="w"> </span>ollama/ollama:&lt;version&gt;
+</code></pre></div>
+<ul>
+<li>Without a GPU, leave out <code>--gpus=all</code></li>
+<li>For AMD, use the <code>rocm</code> image, with <code>--device /dev/kfd --device /dev/dri</code> instead of <code>--gpus=all</code></li>
+<li><code>127.0.0.1:</code> in front of the port keeps other computers out. Without it, Docker opens the port to the network, often past your firewall</li>
+<li>On a Mac, Docker can't use the GPU. Use the app</li>
+</ul>
+<h2 id="change-the-settings">Change the Settings<a class="headerlink" href="#change-the-settings" title="Permanent link">&para;</a></h2>
+<p>On Linux:</p>
+<ol>
+<li>
+<p>Open the service settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>systemctl<span class="w"> </span>edit<span class="w"> </span>ollama
+</code></pre></div>
+</li>
+<li>
+<p>Add one line for each setting:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">[Service]</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="na">Environment</span><span class="o">=</span><span class="s">"OLLAMA_KEEP_ALIVE=30m"</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="na">Environment</span><span class="o">=</span><span class="s">"OLLAMA_CONTEXT_LENGTH=16384"</span>
+</code></pre></div>
+</li>
+<li>
+<p>Restart. This unloads every model, and stops answers that are still being written:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>systemctl<span class="w"> </span>daemon-reload
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>ollama
+</code></pre></div>
+</li>
+</ol>
+<p>On macOS, use <code>launchctl setenv &lt;name&gt; &lt;value&gt;</code>, and on Windows, the environment variables of your account. Then restart the app. In Docker, add <code>-e &lt;name&gt;=&lt;value&gt;</code>.</p>
+<p>Settings must be on the <strong>server</strong>. Putting them in front of <code>ollama run</code> changes nothing when Ollama runs as a service.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: unable to get local issuer certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Get the CA certificate that signed the server certificate and pass it with <code>--cacert</code>.</td>
-</tr>
-<tr>
-<td><code>useradd: user 'ollama' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="macos-installation">macOS Installation<a class="headerlink" href="#macos-installation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Download the macOS app from ollama.com, or use Homebrew</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>brew<span class="w"> </span>install<span class="w"> </span>ollama
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Start as a background service</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>brew<span class="w"> </span>services<span class="w"> </span>start<span class="w"> </span>ollama
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Or run interactively</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>ollama<span class="w"> </span>serve
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Models are stored in ~/.ollama/models</span>
-</code></pre></div>
-<h2 id="windows-installation">Windows Installation<a class="headerlink" href="#windows-installation" title="Permanent link">&para;</a></h2>
-<p>Download the installer from <a href="https://ollama.com">ollama.com</a>. Ollama installs as a Windows service. Models are stored in <code>C:\Users\&lt;user&gt;\.ollama\models</code>.</p>
-<p>For WSL2 users, install the Linux version inside WSL2. GPU passthrough requires WSL2 with CUDA support (Windows 11 or Windows 10 21H2+).</p>
-<h2 id="systemd-service-configuration">Systemd Service Configuration<a class="headerlink" href="#systemd-service-configuration" title="Permanent link">&para;</a></h2>
-<p>The default service binds to <code>127.0.0.1:11434</code>. To expose on all interfaces or a different port:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Edit the service override</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/systemd/system/ollama.service.d
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/systemd/system/ollama.service.d/override.conf<span class="w"> </span><span class="s">&lt;&lt; 'EOF'</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s">[Service]</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s">Environment="OLLAMA_HOST=0.0.0.0:11434"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s">Environment="OLLAMA_MODELS=/data/ollama/models"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="s">Environment="OLLAMA_NUM_PARALLEL=4"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s">Environment="OLLAMA_MAX_LOADED_MODELS=2"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s">EOF</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>systemctl<span class="w"> </span>daemon-reload
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>ollama
-</code></pre></div>
-<h2 id="docker-setup">Docker Setup<a class="headerlink" href="#docker-setup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># CPU only</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-v<span class="w"> </span>ollama-models:/root/.ollama<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">11434</span>:11434<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--name<span class="w"> </span>ollama<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>ollama/ollama
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># NVIDIA GPU</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>--gpus<span class="w"> </span>all<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>-v<span class="w"> </span>ollama-models:/root/.ollama<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">11434</span>:11434<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span>--name<span class="w"> </span>ollama<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span>ollama/ollama
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># AMD GPU (ROCm)</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span>--device<span class="w"> </span>/dev/kfd<span class="w"> </span>--device<span class="w"> </span>/dev/dri<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span>-v<span class="w"> </span>ollama-models:/root/.ollama<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">11434</span>:11434<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">  </span>--name<span class="w"> </span>ollama<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">  </span>ollama/ollama:rocm
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="c1"># Verify it's running</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>curl<span class="w"> </span>http://localhost:11434/api/tags
-</code></pre></div>
-<h2 id="key-environment-variables">Key Environment Variables<a class="headerlink" href="#key-environment-variables" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Variable</th>
+<th>Setting</th>
 <th>Default</th>
-<th>Description</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>OLLAMA_HOST</code></td>
 <td><code>127.0.0.1:11434</code></td>
-<td>Listen address and port</td>
+<td>The address and port it listens on</td>
 </tr>
 <tr>
 <td><code>OLLAMA_MODELS</code></td>
-<td><code>~/.ollama/models</code></td>
-<td>Model storage directory</td>
+<td>See above</td>
+<td>The folder for the models</td>
 </tr>
 <tr>
-<td><code>OLLAMA_NUM_PARALLEL</code></td>
-<td><code>1</code></td>
-<td>Concurrent request handling</td>
-</tr>
-<tr>
-<td><code>OLLAMA_MAX_LOADED_MODELS</code></td>
-<td><code>1</code></td>
-<td>Max models in memory</td>
+<td><code>OLLAMA_CONTEXT_LENGTH</code></td>
+<td>Depends on GPU memory</td>
+<td>How much text a model can look at</td>
 </tr>
 <tr>
 <td><code>OLLAMA_KEEP_ALIVE</code></td>
 <td><code>5m</code></td>
-<td>How long to keep model loaded</td>
+<td>How long a model stays in memory after the last request</td>
 </tr>
 <tr>
-<td><code>OLLAMA_DEBUG</code></td>
-<td><code>0</code></td>
-<td>Enable verbose debug logging</td>
+<td><code>OLLAMA_NUM_PARALLEL</code></td>
+<td>1, except on some Macs</td>
+<td>Requests at the same time for each model. Each one needs more memory</td>
 </tr>
 <tr>
-<td><code>OLLAMA_FLASH_ATTENTION</code></td>
-<td><code>0</code></td>
-<td>Enable flash attention</td>
+<td><code>OLLAMA_MAX_LOADED_MODELS</code></td>
+<td>3 for each GPU, or 3 without one</td>
+<td>Models in memory at the same time, if they fit</td>
 </tr>
 <tr>
-<td><code>CUDA_VISIBLE_DEVICES</code></td>
-<td>(all)</td>
-<td>Which GPUs to use</td>
+<td><code>OLLAMA_MAX_QUEUE</code></td>
+<td>512</td>
+<td>Waiting requests. After that, it answers with error 503</td>
 </tr>
 </tbody>
 </table>
-<h2 id="updating-ollama">Updating Ollama<a class="headerlink" href="#updating-ollama" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Linux: re-run the install script</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://ollama.com/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># macOS with Homebrew</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>brew<span class="w"> </span>upgrade<span class="w"> </span>ollama
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>brew<span class="w"> </span>services<span class="w"> </span>restart<span class="w"> </span>ollama
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Docker: pull the new image</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>docker<span class="w"> </span>pull<span class="w"> </span>ollama/ollama
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>docker<span class="w"> </span>stop<span class="w"> </span>ollama<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker<span class="w"> </span>rm<span class="w"> </span>ollama
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Re-run the docker run command with the same volume</span>
+<p>To see all of them, run <code>ollama serve --help</code>.</p>
+<h3 id="move-the-models-to-another-disk">Move the models to another disk<a class="headerlink" href="#move-the-models-to-another-disk" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>&lt;folder&gt;
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>chown<span class="w"> </span>ollama:ollama<span class="w"> </span>&lt;folder&gt;
 </code></pre></div>
-<h2 id="storage-planning">Storage Planning<a class="headerlink" href="#storage-planning" title="Permanent link">&para;</a></h2>
-<p>Models can be large. Ensure the model storage directory has sufficient space:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check space used by current models</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>du<span class="w"> </span>-sh<span class="w"> </span>~/.ollama/models/
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List models and their sizes</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ollama<span class="w"> </span>list
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Remove unused models</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>ollama<span class="w"> </span>rm<span class="w"> </span>llama2:7b
+<p>Then set <code>OLLAMA_MODELS=&lt;folder&gt;</code>, and restart. Models in the old folder aren't moved: copy them, or download them again.</p>
+<h2 id="let-others-use-it">Let Others Use It<a class="headerlink" href="#let-others-use-it" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Ollama has no login</p>
+<p>If you open it to the network, anyone who can reach it can run, download and delete models. <strong>Never open port 11434 to the internet.</strong></p>
+</div>
+<p>The safest way: leave Ollama on <code>127.0.0.1</code>, and put a web server such as nginx in front of it. Let that do the encryption (TLS) and the login:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>location / {
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    proxy_pass http://localhost:11434;
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    proxy_set_header Host localhost:11434;
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    proxy_buffering off;
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    proxy_read_timeout 600s;
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>}
 </code></pre></div>
+<p>This is only the part that passes requests on. Add TLS and a login <strong>before</strong> you use it.</p>
+<p>If you must open it directly, set <code>OLLAMA_HOST=&lt;server_address&gt;:11434</code>, and let the firewall allow only the servers that need it. On RHEL and Rocky:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family="ipv4" source address="&lt;client_address&gt;" port port="11434" protocol="tcp" accept'</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>firewall-cmd<span class="w"> </span>--reload
+</code></pre></div>
+<h2 id="keep-everything-local">Keep Everything Local<a class="headerlink" href="#keep-everything-local" title="Permanent link">&para;</a></h2>
+<p>To turn off Ollama's cloud models and web search, set <code>OLLAMA_NO_CLOUD=1</code> and restart. The log then says <code>Ollama cloud disabled: true</code>.</p>
+<p>Behind a proxy, set <code>HTTPS_PROXY</code>. Don't set <code>HTTP_PROXY</code>, because it can break the connection to Ollama itself.</p>
+<h2 id="update">Update<a class="headerlink" href="#update" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Linux:</strong> run the install script again, with the version you want</li>
+<li><strong>macOS and Windows:</strong> the app downloads updates by itself. Choose <strong>Restart to update</strong></li>
+<li><strong>Docker:</strong> pull the new image, then remove the container and start it again with the same volume. The models stay in the volume</li>
+</ul>
+<p>Test your most important prompts after an update. Answers can change.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>curl<span class="w"> </span>http://localhost:11434
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ollama<span class="w"> </span>run<span class="w"> </span>llama3.2<span class="w"> </span><span class="s2">"Say hello."</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>ollama<span class="w"> </span>ps
+</code></pre></div>
+<ul>
+<li>The first says <code>Ollama is running</code></li>
+<li><code>PROCESSOR</code> says <code>100% GPU</code>, if you have a GPU</li>
+<li>From another computer, only those who should reach it can</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../cli-reference/">CLI reference</a></li>
+<li><a href="../gpu-usage/">GPU usage</a></li>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
+</ul>
 
 
 
@@ -7435,7 +7435,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:42:56 UTC"><span class="timeago" datetime="2026-12-29T08:42:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:42:56 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ollama automatically uses the GPU when drivers and CUDA/ROCm are installed. This page covers confirming GPU usage, configuring which GPU(s) to use, VRAM...">
+        <meta name="description" content="Check that Ollama uses the GPU, choose which GPU it uses, fit a model in memory, and set up AMD cards.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ollama GPU Acceleration", "url": "https://chrisanastasiadis.com/compute/local-ai/ollama/gpu-usage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ollama automatically uses the GPU when drivers and CUDA/ROCm are installed. This page covers confirming GPU usage, configuring which GPU(s) to use, VRAM...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ollama GPU Acceleration", "url": "https://chrisanastasiadis.com/compute/local-ai/ollama/gpu-usage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check that Ollama uses the GPU, choose which GPU it uses, fit a model in memory, and set up AMD cards.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ollama GPU Acceleration - Chris KB" />
-<meta property="og:description" content="Ollama automatically uses the GPU when drivers and CUDA/ROCm are installed. This page covers confirming GPU usage, configuring which GPU(s) to use, VRAM..." />
+<meta property="og:description" content="Check that Ollama uses the GPU, choose which GPU it uses, fit a model in memory, and set up AMD cards." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/ollama/gpu-usage/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/ollama/gpu-usage/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ollama GPU Acceleration - Chris KB" />
-<meta property="twitter:description" content="Ollama automatically uses the GPU when drivers and CUDA/ROCm are installed. This page covers confirming GPU usage, configuring which GPU(s) to use, VRAM..." />
+<meta property="twitter:description" content="Check that Ollama uses the GPU, choose which GPU it uses, fit a model in memory, and set up AMD cards." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/ollama/gpu-usage/index.png" />
 </head>
   
@@ -7241,135 +7241,108 @@
 
 <h1 id="ollama-gpu-acceleration">Ollama GPU Acceleration<a class="headerlink" href="#ollama-gpu-acceleration" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ollama automatically uses the GPU when drivers and CUDA/ROCm are installed. This page covers confirming GPU usage, configuring which GPU(s) to use, VRAM requirements per model, and ROCm support.</p>
-<p><em>Applies to: Ollama</em></p>
+<p>Check that Ollama uses the GPU, and make a model fit.</p>
+<p><em>Applies to: Ollama on Linux, macOS and Windows</em></p>
 </div>
-<p><img alt="Ollama GPU Acceleration diagram: Confirming GPU Usage, CUDA Setup, ROCm (AMD GPU) Setup, VRAM Requirements by Model Size, Controlling GPU Layer Count" src="kroki-generated-488d9732-7a3d-3f75-8adf-1ccb6cf5b2f6.svg" /></p>
-<h2 id="confirming-gpu-usage">Confirming GPU Usage<a class="headerlink" href="#confirming-gpu-usage" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># When running a model, check if GPU layers are loaded</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ollama<span class="w"> </span>run<span class="w"> </span>llama3.1:8b<span class="w"> </span><span class="s2">"Hello"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># In a separate terminal, watch GPU utilisation</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>nvidia-smi
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Or query Ollama's running model info</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>curl<span class="w"> </span>http://localhost:11434/api/show<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name":"llama3.1:8b"}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.details'</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Check Ollama logs for GPU detection</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>ollama<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Look for: "detected GPU" or "loaded model ... on GPU"</span>
+<p><img alt="Ollama GPU Acceleration diagram: Load a model, What does ollama ps say?, Done, Make it smaller, Check the driver and the log, 100% GPU, CPU/GPU, 100% CPU" src="kroki-generated-655cc433-3e93-3ec8-88ca-ea5345bdf21a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.ollama.com/">Ollama documentation</a>, read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> a new setting needs a restart of Ollama, and that stops running answers</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="is-the-gpu-used">Is the GPU Used?<a class="headerlink" href="#is-the-gpu-used" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ollama<span class="w"> </span>run<span class="w"> </span>llama3.1:8b<span class="w"> </span><span class="s2">"Say hello."</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ollama<span class="w"> </span>ps
 </code></pre></div>
-<p>Ollama outputs the number of GPU layers loaded at model start. If <code>num_gpu: 0</code> appears, Ollama is running on CPU only.</p>
-<h2 id="cuda-setup">CUDA Setup<a class="headerlink" href="#cuda-setup" title="Permanent link">&para;</a></h2>
-<p>Ollama bundles its own CUDA libraries and only requires the NVIDIA driver — the CUDA toolkit does not need to be installed separately.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify driver is present</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nvidia-smi
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check Ollama detects the GPU</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nv">OLLAMA_DEBUG</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ollama<span class="w"> </span>run<span class="w"> </span>llama3.1:8b<span class="w"> </span><span class="s2">"test"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>gpu
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Set specific GPU(s) (CUDA device index)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>ollama<span class="w"> </span>serve<span class="w">   </span><span class="c1"># Use GPU 0 only</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">0</span>,1<span class="w"> </span>ollama<span class="w"> </span>serve<span class="w"> </span><span class="c1"># Use GPUs 0 and 1</span>
+<p>Look at <code>PROCESSOR</code>. <code>100% GPU</code> is what you want. To see the memory on the card:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvidia-smi
 </code></pre></div>
-<h2 id="rocm-amd-gpu-setup">ROCm (AMD GPU) Setup<a class="headerlink" href="#rocm-amd-gpu-setup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Install ROCm 6.x (Ubuntu 22.04)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>wget<span class="w"> </span>https://repo.radeon.com/amdgpu-install/6.1.2/ubuntu/jammy/amdgpu-install_6.1.60102-1_all.deb
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>dpkg<span class="w"> </span>-i<span class="w"> </span>amdgpu-install_6.1.60102-1_all.deb
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>apt-get<span class="w"> </span>update
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>amdgpu-install<span class="w"> </span>--usecase<span class="o">=</span>rocm
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Add user to render and video groups</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>usermod<span class="w"> </span>-aG<span class="w"> </span>render,video<span class="w"> </span><span class="nv">$USER</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Verify ROCm</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>rocm-smi
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>rocminfo<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>gfx
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Ollama uses ROCm automatically when detected</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nv">HSA_OVERRIDE_GFX_VERSION</span><span class="o">=</span><span class="m">11</span>.0.0<span class="w"> </span>ollama<span class="w"> </span>serve<span class="w">  </span><span class="c1"># Override for unsupported gfx version</span>
-</code></pre></div>
-<h2 id="vram-requirements-by-model-size">VRAM Requirements by Model Size<a class="headerlink" href="#vram-requirements-by-model-size" title="Permanent link">&para;</a></h2>
+<p>Not used at all? See <a href="../troubleshooting/#the-gpu-isnt-found">The GPU isn't found</a>.</p>
+<h2 id="what-you-need">What You Need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Model</th>
-<th>Quantisation</th>
-<th>VRAM Required</th>
-<th>Minimum GPU</th>
+<th>Card</th>
+<th>Driver</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>llama3.1:8b</td>
-<td>Q4_K_M (default)</td>
-<td>~5 GB</td>
-<td>RTX 3060 12GB</td>
+<td>NVIDIA, most cards</td>
+<td>550 or newer</td>
 </tr>
 <tr>
-<td>llama3.1:8b</td>
-<td>F16</td>
-<td>~16 GB</td>
-<td>RTX 3080 / A10G</td>
+<td>NVIDIA, older cards (Maxwell, Pascal)</td>
+<td>570 or newer. Driver 580 is the last one for them</td>
 </tr>
 <tr>
-<td>llama3.1:70b</td>
-<td>Q4_K_M</td>
-<td>~40 GB</td>
-<td>A100 40GB</td>
+<td>AMD on Linux</td>
+<td>ROCm 7. An older one can make Ollama fall back to the processor</td>
 </tr>
 <tr>
-<td>llama3.1:70b</td>
-<td>Q8_0</td>
-<td>~74 GB</td>
-<td>A100 80GB</td>
-</tr>
-<tr>
-<td>mistral:7b</td>
-<td>Q4_K_M</td>
-<td>~4.5 GB</td>
-<td>RTX 3060</td>
-</tr>
-<tr>
-<td>llava:13b (vision)</td>
-<td>Q4_K_M</td>
-<td>~8 GB</td>
-<td>RTX 3080</td>
-</tr>
-<tr>
-<td>codestral:22b</td>
-<td>Q4_K_M</td>
-<td>~13 GB</td>
-<td>RTX 3090</td>
+<td>Apple M-series</td>
+<td>Nothing extra</td>
 </tr>
 </tbody>
 </table>
-<h2 id="controlling-gpu-layer-count">Controlling GPU Layer Count<a class="headerlink" href="#controlling-gpu-layer-count" title="Permanent link">&para;</a></h2>
-<p>Ollama automatically calculates how many layers fit in VRAM. Override with <code>OLLAMA_NUM_GPU</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Force specific number of layers to GPU (0 = CPU only, 99 = all layers)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">OLLAMA_NUM_GPU</span><span class="o">=</span><span class="m">32</span><span class="w"> </span>ollama<span class="w"> </span>run<span class="w"> </span>llama3.1:8b
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Or in Modelfile</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>FROM<span class="w"> </span>llama3.1:8b
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>PARAMETER<span class="w"> </span>num_gpu<span class="w"> </span><span class="m">32</span>
+<p>Ollama brings its own CUDA files. You need only the driver, and not the CUDA toolkit. For the full list, see <a href="https://docs.ollama.com/gpu">Ollama's GPU page</a>.</p>
+<h2 id="make-a-model-fit">Make a Model Fit<a class="headerlink" href="#make-a-model-fit" title="Permanent link">&para;</a></h2>
+<p>Try these in order, and look at <code>ollama ps</code> after each one:</p>
+<ol>
+<li><strong>Unload other models:</strong> <code>ollama stop &lt;model&gt;</code>.</li>
+<li><strong>Use a shorter context.</strong> This often saves the most. See <a href="../models/#set-the-context-length">Set the context length</a>.</li>
+<li><strong>Lower <code>OLLAMA_NUM_PARALLEL</code>.</strong> Four requests at the same time need four times the context.</li>
+<li><strong>Compress the context:</strong> set <code>OLLAMA_KV_CACHE_TYPE=q8_0</code>. It halves that part of the memory with very little loss. It needs Flash Attention, which Ollama turns on by itself where it can.</li>
+<li><strong>Use a smaller model,</strong> or one with more compression.</li>
+</ol>
+<h2 id="choose-the-gpu">Choose the GPU<a class="headerlink" href="#choose-the-gpu" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Find the IDs. They're safer than numbers, because the order can change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nvidia-smi<span class="w"> </span>-L
 </code></pre></div>
-<h2 id="multi-gpu-configuration">Multi-GPU Configuration<a class="headerlink" href="#multi-gpu-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Ollama distributes layers across multiple GPUs automatically</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Check layer distribution in debug output</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">OLLAMA_DEBUG</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ollama<span class="w"> </span>run<span class="w"> </span>llama3.1:70b<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"layer"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Restrict to specific GPUs</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">0</span>,1,2,3<span class="w"> </span>ollama<span class="w"> </span>serve
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Monitor all GPUs during inference</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>nvidia-smi<span class="w"> </span>dmon<span class="w"> </span>-s<span class="w"> </span>u<span class="w"> </span>-d<span class="w"> </span><span class="m">2</span>
+</li>
+<li>
+<p>Set this for the Ollama service, and restart it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[Service]</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">Environment</span><span class="o">=</span><span class="s">"CUDA_VISIBLE_DEVICES=&lt;gpu_uuid&gt;"</span>
 </code></pre></div>
-<h2 id="flash-attention">Flash Attention<a class="headerlink" href="#flash-attention" title="Permanent link">&para;</a></h2>
-<p>Enable flash attention for lower VRAM usage and faster inference on supported models:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">OLLAMA_FLASH_ATTENTION</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ollama<span class="w"> </span>serve
+</li>
+</ol>
+<p>For AMD, use <code>ROCR_VISIBLE_DEVICES</code>. To use only the processor, set the value to <code>-1</code>.</p>
+<h2 id="more-than-one-gpu">More Than One GPU<a class="headerlink" href="#more-than-one-gpu" title="Permanent link">&para;</a></h2>
+<p>If a model fits on one card, Ollama puts it there. If not, it spreads it over all of them. So two cards let you run a <strong>larger</strong> model, but don't make a small one twice as fast.</p>
+<h2 id="amd-cards">AMD Cards<a class="headerlink" href="#amd-cards" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install ROCm 7 with <a href="https://rocm.docs.amd.com/projects/install-on-linux/en/latest/">AMD's guide</a>.</li>
+<li>
+<p>Give Ollama access to the card, and restart it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>usermod<span class="w"> </span>-aG<span class="w"> </span>render,video<span class="w"> </span>ollama
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>ollama
 </code></pre></div>
-<p>Flash attention reduces the KV cache memory footprint significantly, allowing longer context windows with less VRAM.</p>
+</li>
+</ol>
+<p>The <strong><code>ollama</code></strong> user needs this, and not your own account.</p>
+<p>If your card isn't on the list, <code>HSA_OVERRIDE_GFX_VERSION</code> may help. It's an experiment, so don't use it in production.</p>
+<h2 id="settings-that-dont-exist">Settings That Don't Exist<a class="headerlink" href="#settings-that-dont-exist" title="Permanent link">&para;</a></h2>
+<p>An older version of this page used environment settings to choose the number of GPU layers. Ollama has none for that. It works out the number by itself. You can still set <code>num_gpu</code> for one request or in a Modelfile, but a wrong number makes the model slow, or stops it from loading.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>ollama ps</code> shows <code>100% GPU</code> while your normal work runs</li>
+<li><code>nvidia-smi</code> shows some free memory</li>
+<li>It still works after a restart of the server</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../gpu/drivers/">Drivers</a></li>
+<li><a href="../models/">Models</a></li>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
+</ul>
 
 
 
@@ -7392,7 +7365,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:42:56 UTC"><span class="timeago" datetime="2026-12-29T08:42:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:42:56 UTC">2026-12-29</span>
   </span>
 
     

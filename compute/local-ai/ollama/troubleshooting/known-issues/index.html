@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known Ollama bugs, error codes, and workarounds covering model loading, GPU offload, and API server issues.">
+        <meta name="description" content="Known Ollama problems with their cause and fix: GPU lost in Docker, old AMD drivers, sleep mode, error 503, and settings that have no effect.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ollama — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/compute/local-ai/ollama/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Ollama bugs, error codes, and workarounds covering model loading, GPU offload, and API server issues.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ollama — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/compute/local-ai/ollama/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known Ollama problems with their cause and fix: GPU lost in Docker, old AMD drivers, sleep mode, error 503, and settings that have no effect.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ollama — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known Ollama bugs, error codes, and workarounds covering model loading, GPU offload, and API server issues." />
+<meta property="og:description" content="Known Ollama problems with their cause and fix: GPU lost in Docker, old AMD drivers, sleep mode, error 503, and settings that have no effect." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/ollama/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/ollama/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ollama — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known Ollama bugs, error codes, and workarounds covering model loading, GPU offload, and API server issues." />
+<meta property="twitter:description" content="Known Ollama problems with their cause and fix: GPU lost in Docker, old AMD drivers, sleep mode, error 503, and settings that have no effect." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/ollama/troubleshooting/known-issues.png" />
 </head>
   
@@ -2575,10 +2575,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#model-loading" class="md-nav__link">
+  <a href="#the-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Model Loading
+        The GPU
       
     </span>
   </a>
@@ -2586,10 +2586,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#api-server" class="md-nav__link">
+  <a href="#the-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        API Server
+        The Server
       
     </span>
   </a>
@@ -2597,10 +2597,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance" class="md-nav__link">
+  <a href="#old-advice-thats-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Performance
+        Old Advice That's Wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7383,111 +7394,115 @@
 
 <h1 id="ollama-known-issues-and-error-codes">Ollama — Known Issues and Error Codes<a class="headerlink" href="#ollama-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known Ollama bugs, error codes, and workarounds covering model loading, GPU offload, and API server issues.</p>
-<p><em>Applies to: Ollama 0.3.x / 0.4.x</em></p>
+<p>Known Ollama problems, why they happen, and what to do.</p>
+<p><em>Applies to: Ollama on Linux, macOS and Windows</em></p>
 </div>
-<p><img alt="Ollama — Known Issues and Error Codes" src="../../../../../assets/compute-local-ai-ollama-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Ollama — Known Issues and Error Codes diagram: Model Loading, API Server, Performance" src="kroki-generated-47302ff8-3204-3821-91f2-68f3f9e237e2.svg" /></p>
+<p><img alt="Ollama — Known Issues and Error Codes diagram: Read the log, Find the problem here, Fix it, Test again" src="kroki-generated-63a39643-7f22-3f35-b0d0-b85bac4a9fbe.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.ollama.com/">Ollama documentation</a>, read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Ollama logs: <code>journalctl -u ollama</code> (systemd) or <code>ollama serve --verbose</code> for debug output.</li>
-<li><code>ollama ps</code> shows currently loaded models and GPU/CPU memory allocation.</li>
-<li>GPU support requires CUDA 12.x; verify with <code>nvidia-smi</code> before assuming GPU offload.</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> most fixes restart Ollama or Docker, and that stops running answers</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<h2 id="model-loading">Model Loading<a class="headerlink" href="#model-loading" title="Permanent link">&para;</a></h2>
+<h2 id="the-gpu">The GPU<a class="headerlink" href="#the-gpu" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>What you see</th>
+<th>Why</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: model not found</code></td>
-<td>Ollama 0.3+</td>
-<td>Model name typo or model not pulled</td>
-<td>Run <code>ollama pull &lt;model&gt;</code>; list with <code>ollama list</code></td>
-<td>N/A</td>
+<td>Works on the GPU in Docker, then changes to the processor</td>
+<td>Docker and systemd manage devices in different ways</td>
+<td>In <code>/etc/docker/daemon.json</code>, add <code>"exec-opts": ["native.cgroupdriver=cgroupfs"]</code>, and restart Docker. All containers restart. Don't do this on a Kubernetes node</td>
 </tr>
 <tr>
-<td>Model runs on CPU only despite GPU present</td>
-<td>Ollama 0.3+</td>
-<td>CUDA not found by Ollama; missing CUDA libraries</td>
-<td>Install CUDA 12.x; verify <code>ldconfig -p | grep libcuda</code>; restart Ollama</td>
-<td>N/A</td>
+<td>No GPU after sleep mode</td>
+<td>A fault in the NVIDIA driver</td>
+<td><a href="../#the-gpu-isnt-found">Load <code>nvidia_uvm</code> again</a></td>
 </tr>
 <tr>
-<td><code>Context length exceeded</code></td>
-<td>Ollama 0.3+</td>
-<td>Prompt exceeds model's configured context window</td>
-<td>Use <code>num_ctx</code> parameter in Modelfile or via API <code>options.num_ctx</code></td>
-<td>N/A</td>
+<td>AMD: <code>failed to finish discovery before timeout</code></td>
+<td>The AMD driver is older than ROCm 7</td>
+<td>Install ROCm 7, and restart the server</td>
+</tr>
+<tr>
+<td>AMD: the card isn't found</td>
+<td>The <code>ollama</code> user may not use it</td>
+<td>Add it to the groups <code>render</code> and <code>video</code></td>
+</tr>
+<tr>
+<td>AMD: nonsense answers with several cards</td>
+<td>A known limit</td>
+<td>See <a href="https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/install/installrad/native_linux/mgpu.html">AMD's notes</a></td>
+</tr>
+<tr>
+<td>A new driver doesn't see an old card</td>
+<td>NVIDIA driver 580 is the last one for Maxwell, Pascal and Volta</td>
+<td>Stay on 580. It gets fixes until June 2028</td>
 </tr>
 </tbody>
 </table>
-<h2 id="api-server">API Server<a class="headerlink" href="#api-server" title="Permanent link">&para;</a></h2>
+<h2 id="the-server">The Server<a class="headerlink" href="#the-server" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>What you see</th>
+<th>Why</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Ollama API returning <code>connection refused</code> on port 11434</td>
-<td>Ollama 0.3+</td>
-<td>Ollama service not running</td>
-<td>Start: <code>ollama serve</code> or <code>systemctl start ollama</code></td>
-<td>N/A</td>
+<td>Error <code>503</code></td>
+<td>Too many requests are waiting</td>
+<td>Send fewer at once, or raise <code>OLLAMA_MAX_QUEUE</code>. A longer line doesn't make it faster</td>
 </tr>
 <tr>
-<td><code>Cannot bind to 0.0.0.0:11434 — port in use</code></td>
-<td>Ollama 0.3+</td>
-<td>Another process using port 11434</td>
-<td>Kill conflicting process: <code>lsof -i :11434</code>; restart Ollama</td>
-<td>N/A</td>
+<td>A setting does nothing</td>
+<td>It was set in your shell, and not for the service</td>
+<td><a href="../../install-notes/#change-the-settings">Set it for the service</a></td>
 </tr>
 <tr>
-<td>Remote clients cannot reach Ollama API</td>
-<td>Ollama 0.3+</td>
-<td>Ollama bound to 127.0.0.1 only</td>
-<td>Set: <code>OLLAMA_HOST=0.0.0.0</code> environment variable; restart Ollama</td>
-<td>N/A</td>
+<td>Programs can't start from <code>/tmp</code></td>
+<td><code>/tmp</code> is mounted with <code>noexec</code></td>
+<td>Set <code>OLLAMA_TMPDIR</code> to a folder that <code>ollama</code> may write to</td>
+</tr>
+<tr>
+<td>Downloads fail behind a proxy</td>
+<td>Ollama doesn't know the proxy</td>
+<td>Set <code>HTTPS_PROXY</code>, and add the proxy's certificate to the system. Don't set <code>HTTP_PROXY</code></td>
+</tr>
+<tr>
+<td>A model is slower after more users came</td>
+<td>Parallel requests need more memory, and part moved to the processor</td>
+<td>Lower <code>OLLAMA_NUM_PARALLEL</code>, or use a shorter context</td>
 </tr>
 </tbody>
 </table>
-<h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Very slow inference on GPU</td>
-<td>Ollama 0.3+</td>
-<td>Model too large for VRAM; partially offloaded to CPU</td>
-<td>Use smaller quantized model (Q4_K_M); check <code>ollama ps</code> for GPU layers count</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
+<h2 id="old-advice-thats-wrong">Old Advice That's Wrong<a class="headerlink" href="#old-advice-thats-wrong" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>"Install the CUDA toolkit."</strong> Ollama brings what it needs. Only the driver is required</li>
+<li><strong>"Stop whatever uses the port."</strong> Find out what it is first</li>
+<li><strong>"Set <code>OLLAMA_HOST=0.0.0.0</code> to fix the connection."</strong> It works, but opens a server without a login to everyone on the network</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The log shows no new errors after the fix</li>
+<li><code>ollama ps</code> shows <code>100% GPU</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../gpu/troubleshooting/known-issues/">GPU — Known Issues</a></li>
+<li><a href="../">Troubleshooting</a></li>
+<li><a href="../../../gpu/troubleshooting/known-issues/">GPU known issues</a></li>
+<li><a href="https://github.com/ollama/ollama/issues">Issues on GitHub</a></li>
 </ul>
 
 
@@ -7511,7 +7526,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:42:56 UTC"><span class="timeago" datetime="2026-12-29T08:42:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:42:56 UTC">2026-12-29</span>
   </span>
 
     

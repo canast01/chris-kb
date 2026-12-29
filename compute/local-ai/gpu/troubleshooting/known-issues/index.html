@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known GPU and local AI inference bugs, error codes, and workarounds covering CUDA, driver issues, and out-of-memory errors.">
+        <meta name="description" content="Known NVIDIA GPU problems for AI work: dropped cards, old driver branches, removed tools, deprecated PyTorch names, and common messages.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU / Local AI Inference — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known GPU and local AI inference bugs, error codes, and workarounds covering CUDA, driver issues, and out-of-memory errors.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU / Local AI Inference — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known NVIDIA GPU problems for AI work: dropped cards, old driver branches, removed tools, deprecated PyTorch names, and common messages.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GPU / Local AI Inference — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known GPU and local AI inference bugs, error codes, and workarounds covering CUDA, driver issues, and out-of-memory errors." />
+<meta property="og:description" content="Known NVIDIA GPU problems for AI work: dropped cards, old driver branches, removed tools, deprecated PyTorch names, and common messages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/gpu/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GPU / Local AI Inference — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known GPU and local AI inference bugs, error codes, and workarounds covering CUDA, driver issues, and out-of-memory errors." />
+<meta property="twitter:description" content="Known NVIDIA GPU problems for AI work: dropped cards, old driver branches, removed tools, deprecated PyTorch names, and common messages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/troubleshooting/known-issues.png" />
 </head>
   
@@ -2443,10 +2443,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cuda-and-driver" class="md-nav__link">
+  <a href="#changes-that-can-break-something" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CUDA and Driver
+        Changes That Can Break Something
       
     </span>
   </a>
@@ -2454,10 +2454,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#out-of-memory" class="md-nav__link">
+  <a href="#messages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Out of Memory
+        Messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7312,83 +7323,120 @@
 
 <h1 id="gpu-local-ai-inference-known-issues-and-error-codes">GPU / Local AI Inference — Known Issues and Error Codes<a class="headerlink" href="#gpu-local-ai-inference-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known GPU and local AI inference bugs, error codes, and workarounds covering CUDA, driver issues, and out-of-memory errors.</p>
-<p><em>Applies to: NVIDIA GPU (CUDA 12.x), PyTorch 2.x, local inference stacks</em></p>
+<p>Known GPU problems and changes, and what to do about each one.</p>
+<p><em>Applies to: NVIDIA data center and RTX GPUs on Linux</em></p>
 </div>
-<p><img alt="GPU / Local AI Inference — Known Issues and Error Codes" src="../../../../../assets/compute-local-ai-gpu-troubleshooting-known-issues.svg" /></p>
-<p><img alt="GPU / Local AI Inference — Known Issues and Error Codes diagram: CUDA and Driver, Out of Memory" src="kroki-generated-10908c88-9737-3d06-b0da-5efb93e13484.svg" /></p>
+<p><img alt="GPU / Local AI Inference — Known Issues and Error Codes diagram: Read the message, Find it here, Plan the change, Test again" src="kroki-generated-b48cbfac-3d03-3838-b34b-2415f99a2ffd.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.nvidia.com/datacenter/tesla/">NVIDIA</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>nvidia-smi</code> for GPU health and VRAM usage.</li>
-<li>CUDA errors appear in Python stack traces — <code>torch.cuda.is_available()</code> confirms CUDA visibility.</li>
-<li>OOM (out of memory) is the most common failure for large model inference.</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> get approval, agree on a time, and tell the people who use it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<h2 id="cuda-and-driver">CUDA and Driver<a class="headerlink" href="#cuda-and-driver" title="Permanent link">&para;</a></h2>
+<h2 id="changes-that-can-break-something">Changes That Can Break Something<a class="headerlink" href="#changes-that-can-break-something" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Change</th>
+<th>Who it affects</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>CUDA error: no kernel image is available</code></td>
-<td>PyTorch 2.x</td>
-<td>PyTorch CUDA version not matching installed CUDA</td>
-<td>Install PyTorch matching CUDA version: <code>pip install torch --index-url https://download.pytorch.org/whl/cu121</code></td>
-<td>N/A</td>
+<td>Driver 580 is the last one for Maxwell, Pascal and Volta</td>
+<td>P4, P40, P100, V100, GTX 900 and 1000</td>
+<td>Stay on 580, with fixes until June 2028. Plan new cards</td>
 </tr>
 <tr>
-<td><code>Failed to initialize NVML: Driver/library version mismatch</code></td>
-<td>All</td>
-<td>NVIDIA driver and CUDA library version mismatch after kernel update</td>
-<td>Reboot; if persistent: reinstall NVIDIA driver matching CUDA</td>
-<td>N/A</td>
+<td>CUDA 13 doesn't build for these cards</td>
+<td>The same</td>
+<td>Use software built with CUDA 12</td>
 </tr>
 <tr>
-<td>GPU not visible after reboot</td>
-<td>Linux</td>
-<td>NVIDIA kernel module not loaded</td>
-<td>Run: <code>modprobe nvidia</code>; check <code>dmesg | grep nvidia</code> for errors</td>
-<td>N/A</td>
+<td>NVIDIA's newest drivers have only the open kernel part</td>
+<td>The same</td>
+<td>Don't choose "newest" on a server with old cards</td>
+</tr>
+<tr>
+<td>Branch 595 gets fixes until March 2027</td>
+<td>Servers on 595</td>
+<td>Move to 620, which gets them until September 2029</td>
+</tr>
+<tr>
+<td>DCGM 4 has new package names</td>
+<td>Old install scripts</td>
+<td>Use <code>datacenter-gpu-manager-4-cuda13</code>, or <code>cuda12</code></td>
+</tr>
+<tr>
+<td><code>bandwidthTest</code> was removed from the CUDA samples</td>
+<td>Old test scripts</td>
+<td>Use <a href="https://github.com/NVIDIA/nvbandwidth">nvbandwidth</a></td>
+</tr>
+<tr>
+<td><code>torch.cuda.amp</code> is deprecated</td>
+<td>Older PyTorch programs</td>
+<td>Use <code>torch.amp</code></td>
+</tr>
+<tr>
+<td><code>PYTORCH_CUDA_ALLOC_CONF</code> has a new name</td>
+<td>PyTorch settings</td>
+<td>Use <code>PYTORCH_ALLOC_CONF</code>. The old name still works</td>
 </tr>
 </tbody>
 </table>
-<h2 id="out-of-memory">Out of Memory<a class="headerlink" href="#out-of-memory" title="Permanent link">&para;</a></h2>
+<p>Sources: <a href="https://docs.nvidia.com/datacenter/tesla/drivers/latest/supported-drivers-and-cuda-toolkit-versions.html">driver support</a>, <a href="https://docs.nvidia.com/datacenter/tesla/drivers/latest/cuda-toolkit-driver-and-architecture-matrix.html">cards and drivers</a> and <a href="https://docs.pytorch.org/docs/stable/amp.html">PyTorch</a>.</p>
+<h2 id="messages">Messages<a class="headerlink" href="#messages" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Message</th>
+<th>Why</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>RuntimeError: CUDA out of memory</code></td>
-<td>All</td>
-<td>Model too large for GPU VRAM</td>
-<td>Use quantized model (4-bit/8-bit); reduce batch size; use CPU offload</td>
-<td>N/A</td>
+<td><code>no kernel image is available for execution on the device</code></td>
+<td>This PyTorch wasn't built for your card. It's too new or too old for it</td>
+<td>Install a version that supports the card. Don't change the CUDA toolkit</td>
 </tr>
 <tr>
-<td>VRAM not freed after model unload</td>
-<td>PyTorch 2.x</td>
-<td>Python reference still held; CUDA caching allocator retaining memory</td>
-<td>Run <code>torch.cuda.empty_cache()</code>; delete model object; run GC</td>
-<td>N/A</td>
+<td><code>Driver/library version mismatch</code></td>
+<td>The driver was updated, but the old one is still loaded</td>
+<td>Restart the server</td>
+</tr>
+<tr>
+<td><code>CUDA out of memory</code></td>
+<td>The model, the context or the batch is too large</td>
+<td><a href="../#out-of-memory">Out of memory</a></td>
+</tr>
+<tr>
+<td><code>CUDA driver version is insufficient</code></td>
+<td>The driver is older than the program needs</td>
+<td><a href="../../drivers/#update-the-driver">Update the driver</a></td>
+</tr>
+<tr>
+<td><code>GPU has fallen off the bus</code></td>
+<td>The server lost the card. Often power, heat or hardware</td>
+<td><a href="../#xid-errors">Xid errors</a></td>
 </tr>
 </tbody>
 </table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The message is gone after the fix, also after a restart</li>
+<li>Each server is on a branch that still gets fixes: <code>nvidia-smi --query-gpu=name,driver_version --format=csv</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../ollama/troubleshooting/known-issues/">Ollama — Known Issues</a></li>
+<li><a href="../">Troubleshooting</a></li>
+<li><a href="../../../ollama/troubleshooting/known-issues/">Ollama known issues</a></li>
+<li><a href="../../drivers/">Drivers</a></li>
 </ul>
 
 
@@ -7412,7 +7460,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:42:56 UTC"><span class="timeago" datetime="2026-12-29T08:42:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:42:56 UTC">2026-12-29</span>
   </span>
 
     

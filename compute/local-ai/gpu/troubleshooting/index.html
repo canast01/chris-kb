@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="This page covers the most common GPU workload failures: out-of-memory errors, CUDA runtime errors, driver mismatches, and multi-GPU communication issues.">
+        <meta name="description" content="Fix NVIDIA GPU problems: card not found, out of memory, slow or hot cards, Xid errors, and PyTorch that does not see the GPU.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU Workload Troubleshooting", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "This page covers the most common GPU workload failures: out-of-memory errors, CUDA runtime errors, driver mismatches, and multi-GPU communication issues.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU Workload Troubleshooting", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix NVIDIA GPU problems: card not found, out of memory, slow or hot cards, Xid errors, and PyTorch that does not see the GPU.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GPU Workload Troubleshooting - Chris KB" />
-<meta property="og:description" content="This page covers the most common GPU workload failures: out-of-memory errors, CUDA runtime errors, driver mismatches, and multi-GPU communication issues." />
+<meta property="og:description" content="Fix NVIDIA GPU problems: card not found, out of memory, slow or hot cards, Xid errors, and PyTorch that does not see the GPU." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/gpu/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GPU Workload Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="This page covers the most common GPU workload failures: out-of-memory errors, CUDA runtime errors, driver mismatches, and multi-GPU communication issues." />
+<meta property="twitter:description" content="Fix NVIDIA GPU problems: card not found, out of memory, slow or hot cards, Xid errors, and PyTorch that does not see the GPU." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/troubleshooting/index.png" />
 </head>
   
@@ -7188,6 +7188,20 @@
       
       
       
+        <span class="md-tag">gpu</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">local-ai</span>
+      
+    
+      
+      
+      
+      
         <span class="md-tag">troubleshooting</span>
       
     
@@ -7200,171 +7214,240 @@
 
 <h1 id="gpu-workload-troubleshooting">GPU Workload Troubleshooting<a class="headerlink" href="#gpu-workload-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>This page covers the most common GPU workload failures: out-of-memory errors, CUDA runtime errors, driver mismatches, and multi-GPU communication issues.</p>
+<p>Fix a GPU that is missing, full, slow or reporting errors.</p>
+<p><em>Applies to: NVIDIA data center and RTX GPUs on Linux</em></p>
 </div>
-<p><img alt="GPU Workload Troubleshooting diagram: Out-of-Memory (OOM) Errors, CUDA Runtime Errors, Driver and Framework Mismatch, Multi-GPU Issues, GPU Not Detected" src="kroki-generated-f48a4e3c-9098-3a2d-8dca-5c5d293b3af7.svg" /></p>
+<p><img alt="GPU Workload Troubleshooting diagram: What do you see?, The GPU isn&#x27;t found, Out of memory, The GPU is slow, Xid errors, nvidia-smi fails, CUDA out of memory" src="kroki-generated-f05d4a52-6b5b-3fd4-b0ea-effdcb3274bc.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.nvidia.com/datacenter/tesla/">NVIDIA</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> most steps only read. Resetting a card or restarting the server stops all programs on it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="out-of-memory-oom-errors">Out-of-Memory (OOM) Errors<a class="headerlink" href="#out-of-memory-oom-errors" title="Permanent link">&para;</a></h2>
-<p>OOM is the most frequent GPU failure. It occurs when allocated VRAM exceeds the card's capacity.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check current memory usage</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>memory.used,memory.free,memory.total<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--format<span class="o">=</span>csv<span class="w"> </span>-i<span class="w"> </span><span class="m">0</span>
+<h2 id="start-here">Start Here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nvidia-smi
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>-b<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"nvrm|xid"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Check PyTorch allocated memory</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">memory_allocated</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="s2">"GB allocated"</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">memory_reserved</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="s2">"GB reserved"</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Print full memory snapshot</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">memory_summary</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Clear cache between experiments</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">empty_cache</span><span class="p">()</span>
+<p>Did something change? A new kernel or a new driver is the most common cause.</p>
+<h2 id="the-gpu-isnt-found">The GPU Isn't Found<a class="headerlink" href="#the-gpu-isnt-found" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Does the server see the card?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lspci<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nvidia
 </code></pre></div>
-<p>OOM fixes:</p>
+<p><strong>Nothing?</strong> Then it's the hardware, or the virtual machine has no GPU. Check the seat, the power cables and the BIOS, or ask the host team.</p>
+</li>
+<li>
+<p>Is the driver loaded?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nvidia
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>modprobe<span class="w"> </span>nvidia
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>-b<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"nvrm|nvidia|nouveau"</span>
+</code></pre></div>
+</li>
+<li>
+<p>Match the message:</p>
+</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Fix</th>
-<th>How</th>
+<th>Message</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Reduce batch size</td>
-<td>Halve batch size, use gradient accumulation</td>
+<td><code>Driver/library version mismatch</code></td>
+<td>The driver was updated. Restart the server</td>
 </tr>
 <tr>
-<td>Use mixed precision</td>
-<td><code>torch.cuda.amp.autocast()</code> cuts VRAM ~50%</td>
+<td><code>couldn't communicate with the NVIDIA driver</code></td>
+<td>It isn't loaded. Often it wasn't built for the new kernel: check <code>dkms status</code></td>
 </tr>
 <tr>
-<td>Gradient checkpointing</td>
-<td><code>model.gradient_checkpointing_enable()</code> trades compute for memory</td>
+<td><code>Key was rejected by service</code></td>
+<td>Secure Boot doesn't trust it. <a href="../drivers/#secure-boot">Enroll the key</a></td>
 </tr>
 <tr>
-<td>Offload optimiser to CPU</td>
-<td>DeepSpeed ZeRO stage 2/3</td>
-</tr>
-<tr>
-<td>Use smaller dtype</td>
-<td>Load model in <code>torch.float16</code> or <code>torch.bfloat16</code></td>
+<td><code>No devices were found</code></td>
+<td>Read the kernel log. The driver may be too new for an old card, or the wrong kind</td>
 </tr>
 </tbody>
 </table>
-<h2 id="cuda-runtime-errors">CUDA Runtime Errors<a class="headerlink" href="#cuda-runtime-errors" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Common CUDA errors and what they mean</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># CUDA error: device-side assert triggered — usually an index out of bounds</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># CUDA error: illegal memory access — pointer arithmetic bug or corrupted tensor</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># CUDA error: CUBLAS_STATUS_EXECUTION_FAILED — matrix dimensions mismatch</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Run with CUDA_LAUNCH_BLOCKING to get precise stack traces</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">CUDA_LAUNCH_BLOCKING</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>train.py<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-50
+<p><strong>Need the server back quickly?</strong> Start it with the older kernel, and fix the driver later.</p>
+<h2 id="pytorch-doesnt-see-the-gpu">PyTorch Doesn't See the GPU<a class="headerlink" href="#pytorch-doesnt-see-the-gpu" title="Permanent link">&para;</a></h2>
+<p>If <code>nvidia-smi</code> works, but your program doesn't use the card:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CUDA_VISIBLE_DEVICES</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check if CUDA is available and healthy</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">())</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">device_count</span><span class="p">())</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">get_device_name</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Quick sanity check</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">1.0</span><span class="p">])</span><span class="o">.</span><span class="n">cuda</span><span class="p">()</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Should print tensor([2.], device='cuda:0')</span>
-</code></pre></div>
-<h2 id="driver-and-framework-mismatch">Driver and Framework Mismatch<a class="headerlink" href="#driver-and-framework-mismatch" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check all version components</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nvidia-smi<span class="w">                  </span><span class="c1"># Driver version + CUDA driver version</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>nvcc<span class="w"> </span>--version<span class="w">              </span><span class="c1"># CUDA toolkit version</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch; print(torch.__version__, torch.version.cuda)"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import tensorflow as tf; print(tf.__version__, tf.test.is_gpu_available())"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Typical compatibility matrix check</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># PyTorch 2.2 requires CUDA 11.8 or 12.1</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># TF 2.15 requires CUDA 12.2</span>
-</code></pre></div>
-<p>If versions conflict:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Install a specific PyTorch build matching your CUDA version</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.2.0<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu121
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check available builds</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>pip<span class="w"> </span>index<span class="w"> </span>versions<span class="w"> </span>torch
-</code></pre></div>
-<h2 id="multi-gpu-issues">Multi-GPU Issues<a class="headerlink" href="#multi-gpu-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify all GPUs are visible</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>nvidia-smi<span class="w"> </span>-L
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check NVLink status</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>nvidia-smi<span class="w"> </span>nvlink<span class="w"> </span>--status
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Test NCCL communication (nccl-tests)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/NVIDIA/nccl-tests
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">cd</span><span class="w"> </span>nccl-tests<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>./build/all_reduce_perf<span class="w"> </span>-b<span class="w"> </span><span class="m">8</span><span class="w"> </span>-e<span class="w"> </span>128M<span class="w"> </span>-f<span class="w"> </span><span class="m">2</span><span class="w"> </span>-g<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Common NCCL errors:</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># NCCL error: unhandled system error — network/firewall blocking NCCL ports</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># NCCL error: invalid argument — GPU topology mismatch</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Test basic distributed init</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">dist</span><span class="o">.</span><span class="n">init_process_group</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="s2">"nccl"</span><span class="p">)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rank </span><span class="si">{</span><span class="n">dist</span><span class="o">.</span><span class="n">get_rank</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">dist</span><span class="o">.</span><span class="n">get_world_size</span><span class="p">()</span><span class="si">}</span><span class="s2"> initialised"</span><span class="p">)</span>
-</code></pre></div>
-<h2 id="gpu-not-detected">GPU Not Detected<a class="headerlink" href="#gpu-not-detected" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check if kernel module is loaded</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nvidia
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Reload module</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>modprobe<span class="w"> </span>nvidia
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>modprobe<span class="w"> </span>nvidia-uvm
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Check PCIe device is visible</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>lspci<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nvidia
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Check for Secure Boot blocking unsigned module</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>mokutil<span class="w"> </span>--sb-state<span class="w">  </span><span class="c1"># "SecureBoot enabled" may block NVIDIA modules</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c1"># Solution: enroll the NVIDIA MOK key or disable Secure Boot</span>
-</code></pre></div>
-<h2 id="temperature-and-throttling">Temperature and Throttling<a class="headerlink" href="#temperature-and-throttling" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Check for thermal throttling</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>clocks_throttle_reasons.active<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>--format<span class="o">=</span>csv<span class="w"> </span>-i<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Key throttle reason codes:</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># 0x0000000000000000 — no throttling</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># 0x0000000000000008 — GPU idle</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># 0x0000000000000020 — SW thermal slowdown (temperature limit)</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># 0x0000000000000040 — HW slowdown (temperature or power)</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Monitor temperature in real time</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">2</span><span class="w"> </span>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>temperature.gpu,clocks.sm,power.draw<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">  </span>--format<span class="o">=</span>csv,noheader
-</code></pre></div>
-<p>If throttling occurs, check airflow, verify TDP power limits are set correctly, and confirm the cooling solution is adequate for sustained workloads.</p>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><code>None</code> as the second value means that you have the version for processors only. Install the right one with the <a href="https://pytorch.org/get-started/locally/">PyTorch selector</a></li>
+<li><code>False</code> with a CUDA number: the driver may be too old for it. See <a href="../drivers/#which-cuda-does-it-run">Which CUDA does it run?</a></li>
+<li><code>CUDA_VISIBLE_DEVICES</code> may hide the card</li>
+<li>In a container, test with <code>docker run --rm --gpus all ubuntu nvidia-smi</code></li>
+</ul>
+<p><code>nvcc --version</code> doesn't matter here. PyTorch brings its own CUDA files.</p>
+<h2 id="out-of-memory">Out of Memory<a class="headerlink" href="#out-of-memory" title="Permanent link">&para;</a></h2>
+<p>Who uses the memory?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>nvidia-smi<span class="w"> </span>--query-compute-apps<span class="o">=</span>pid,process_name,used_memory<span class="w"> </span>--format<span class="o">=</span>csv
+</code></pre></div>
+<p>An old program may still hold it. Ask its owner before you stop it.</p>
+<p><strong>When you run a model:</strong> use more compression, a shorter context, or fewer users at once.</p>
+<p><strong>When you train</strong>, in this order:</p>
+<ol>
+<li>Use a smaller batch, with gradient accumulation.</li>
+<li>Use <a href="../performance/#4-use-mixed-precision">mixed precision</a>.</li>
+<li>Turn on gradient checkpointing. It saves memory, but takes more time.</li>
+<li>Use LoRA instead of full training.</li>
+</ol>
+<p>If the message says that a lot is <code>reserved but unallocated</code>, set this before you start the program:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PYTORCH_ALLOC_CONF</span><span class="o">=</span>expandable_segments:True
+</code></pre></div>
+<p><code>torch.cuda.empty_cache()</code> gives memory back to <strong>other</strong> programs. It rarely helps your own.</p>
+<h2 id="the-gpu-is-slow">The GPU Is Slow<a class="headerlink" href="#the-gpu-is-slow" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>nvidia-smi<span class="w"> </span>-q<span class="w"> </span>-d<span class="w"> </span>PERFORMANCE,TEMPERATURE,POWER
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>clocks_event_reasons.active<span class="w"> </span>--format<span class="o">=</span>csv
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x0</code></td>
+<td>Full speed</td>
+<td>Look at <a href="../performance/">Performance</a></td>
+</tr>
+<tr>
+<td><code>0x1</code></td>
+<td>Nothing to do</td>
+<td>Normal when idle</td>
+</tr>
+<tr>
+<td><code>0x4</code></td>
+<td>Power limit</td>
+<td>Normal under heavy load</td>
+</tr>
+<tr>
+<td><code>0x8</code></td>
+<td>The hardware slowed it down a lot</td>
+<td>Check heat and power</td>
+</tr>
+<tr>
+<td><code>0x20</code></td>
+<td>Heat, slowed by the driver</td>
+<td>Check fans, filters and air flow</td>
+</tr>
+<tr>
+<td><code>0x40</code></td>
+<td>Heat, slowed by the hardware</td>
+<td>Same, but urgent</td>
+</tr>
+<tr>
+<td><code>0x80</code></td>
+<td>The server's power supply asked for it</td>
+<td>Check the power supplies</td>
+</tr>
+</tbody>
+</table>
+<p>Values can be added together: <code>0x24</code> is <code>0x4</code> and <code>0x20</code>. On older drivers, the name is <code>clocks_throttle_reasons.active</code>.</p>
+<p>Is the slot slow? Check it <strong>under load</strong>, because cards slow the link down when idle:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max<span class="w"> </span>--format<span class="o">=</span>csv
+</code></pre></div>
+<h2 id="xid-errors">Xid Errors<a class="headerlink" href="#xid-errors" title="Permanent link">&para;</a></h2>
+<p>The driver writes these to the kernel log:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>journalctl<span class="w"> </span>-k<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>xid
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Xid</th>
+<th>Means</th>
+<th>First step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13, 31</td>
+<td>Often a mistake in the program</td>
+<td>Test with another program. If it stays, test the card</td>
+</tr>
+<tr>
+<td>48</td>
+<td>Memory error that couldn't be corrected</td>
+<td>Stop using the card, and reset it</td>
+</tr>
+<tr>
+<td>63</td>
+<td>A bad memory row was replaced</td>
+<td>Reset it at the next good time</td>
+</tr>
+<tr>
+<td>64</td>
+<td>Replacing a row <strong>failed</strong></td>
+<td>Stop using the card, reset it, and call support if it comes back</td>
+</tr>
+<tr>
+<td>79</td>
+<td>The card has fallen off the bus</td>
+<td>Restart the server. Check the power, the heat and the seat, and call support</td>
+</tr>
+<tr>
+<td>94</td>
+<td>Memory error in one program</td>
+<td>Restart that program, and reset the card later</td>
+</tr>
+<tr>
+<td>95</td>
+<td>Memory error that affects all programs</td>
+<td>Reset the card before you use it again</td>
+</tr>
+<tr>
+<td>119, 120</td>
+<td>The card's own controller doesn't answer</td>
+<td>Reset the card, and update the driver</td>
+</tr>
+</tbody>
+</table>
+<p>For all others, see <a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">NVIDIA's list</a>.</p>
+<p>To reset a card, stop <strong>every</strong> program that uses it, also monitoring:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>nvidia-smi<span class="w"> </span>--gpu-reset<span class="w"> </span>-i<span class="w"> </span>&lt;gpu_number&gt;
+</code></pre></div>
+<p>If it refuses, restart the server.</p>
+<h3 id="check-the-memory">Check the memory<a class="headerlink" href="#check-the-memory" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>nvidia-smi<span class="w"> </span>-q<span class="w"> </span>-d<span class="w"> </span>ECC,ROW_REMAPPER
+</code></pre></div>
+<p>A few corrected errors are normal. If <code>Remapping Failure Occurred</code> says <code>Yes</code>, ask the vendor for a new card.</p>
+<h2 id="the-program-stops-with-a-cuda-error">The Program Stops with a CUDA Error<a class="headerlink" href="#the-program-stops-with-a-cuda-error" title="Permanent link">&para;</a></h2>
+<p><code>device-side assert triggered</code> is usually a mistake in the program, such as a wrong label number. The message often points to the wrong line. This makes it exact, but slow:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">CUDA_LAUNCH_BLOCKING</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python3<span class="w"> </span>train.py
+</code></pre></div>
+<p>Use it only to find the mistake.</p>
+<h2 id="call-support">Call Support<a class="headerlink" href="#call-support" title="Permanent link">&para;</a></h2>
+<p>Collect the data <strong>before</strong> you restart, if you can:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>nvidia-bug-report.sh
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>dcgmi<span class="w"> </span>diag<span class="w"> </span>-r<span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<p>The first makes a file with logs. Check it for private data before you send it. The second needs the card for itself, and about 15 minutes.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>nvidia-smi</code> shows every card</li>
+<li><code>dcgmi diag -r 2</code> passes</li>
+<li>There are no new Xid errors after a day of normal work</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="known-issues/">Known issues</a></li>
 <li><a href="../drivers/">Drivers</a></li>
 <li><a href="../monitoring/">Monitoring</a></li>
-<li><a href="../performance/">Performance</a></li>
-<li><a href="../sizing/">Sizing</a></li>
-<li><a href="../">GPU — Overview</a></li>
 </ul>
 
 
@@ -7388,7 +7471,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:42:56 UTC"><span class="timeago" datetime="2026-12-29T08:42:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:42:56 UTC">2026-12-29</span>
   </span>
 
     

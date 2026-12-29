@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Selecting the right GPU — and the right number of them — depends on model size, task type (training vs inference), throughput requirements, and budget...">
+        <meta name="description" content="Work out how much GPU memory a language model needs, for use and for training, and choose a card with enough memory and bandwidth.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU Sizing for AI Workloads", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/sizing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Selecting the right GPU — and the right number of them — depends on model size, task type (training vs inference), throughput requirements, and budget...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU Sizing for AI Workloads", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/sizing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Work out how much GPU memory a language model needs, for use and for training, and choose a card with enough memory and bandwidth.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GPU Sizing for AI Workloads - Chris KB" />
-<meta property="og:description" content="Selecting the right GPU — and the right number of them — depends on model size, task type (training vs inference), throughput requirements, and budget..." />
+<meta property="og:description" content="Work out how much GPU memory a language model needs, for use and for training, and choose a card with enough memory and bandwidth." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/sizing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/gpu/sizing/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GPU Sizing for AI Workloads - Chris KB" />
-<meta property="twitter:description" content="Selecting the right GPU — and the right number of them — depends on model size, task type (training vs inference), throughput requirements, and budget..." />
+<meta property="twitter:description" content="Work out how much GPU memory a language model needs, for use and for training, and choose a card with enough memory and bandwidth." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/sizing/index.png" />
 </head>
   
@@ -7181,251 +7181,199 @@
 
 <h1 id="gpu-sizing-for-ai-workloads">GPU Sizing for AI Workloads<a class="headerlink" href="#gpu-sizing-for-ai-workloads" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Selecting the right GPU — and the right number of them — depends on model size, task type (training vs inference), throughput requirements, and budget. This page provides a practical sizing framework.</p>
+<p>Work out how much GPU memory you need, then choose a card.</p>
+<p><em>Applies to: NVIDIA data center and RTX GPUs on Linux</em></p>
 </div>
-<p><img alt="GPU Sizing for AI Workloads diagram: Training vs Inference Requirements, VRAM Sizing Guide, GPU Specifications Reference, Estimating Tokens Per Second" src="kroki-generated-795d0c9b-98e3-378a-8d20-08696b542d75.svg" /></p>
-<h2 id="training-vs-inference-requirements">Training vs Inference Requirements<a class="headerlink" href="#training-vs-inference-requirements" title="Permanent link">&para;</a></h2>
+<p><img alt="GPU Sizing for AI Workloads diagram: Size of the model, Add the context, Add users and a safety margin, Fits on one card?, Choose that card" src="kroki-generated-82dce04b-cfb4-3911-ac36-2713d1e521af.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.nvidia.com/datacenter/tesla/">NVIDIA</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
+<h2 id="step-1-the-model">Step 1: The Model<a class="headerlink" href="#step-1-the-model" title="Permanent link">&para;</a></h2>
+<p>Multiply the number of parameters by the size of each one:</p>
 <table>
 <thead>
 <tr>
-<th>Aspect</th>
-<th>Training</th>
-<th>Inference</th>
+<th>Format</th>
+<th>Bytes for each parameter</th>
+<th>8 billion</th>
+<th>70 billion</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VRAM per model</td>
-<td>Full weights + gradients + optimiser states (~16-20× param bytes in FP32)</td>
-<td>Weights only (~2× param bytes in FP16/INT8)</td>
-</tr>
-<tr>
-<td>Compute intensity</td>
-<td>Very high, sustained</td>
-<td>Lower, bursty</td>
-</tr>
-<tr>
-<td>Latency tolerance</td>
-<td>High (batch jobs)</td>
-<td>Low (real-time)</td>
-</tr>
-<tr>
-<td>Multi-GPU benefit</td>
-<td>High (data/model parallelism)</td>
-<td>Moderate (batching)</td>
-</tr>
-<tr>
-<td>Preferred GPUs</td>
-<td>A100, H100, H200</td>
-<td>A10G, L4, L40S, T4</td>
-</tr>
-</tbody>
-</table>
-<h2 id="vram-sizing-guide">VRAM Sizing Guide<a class="headerlink" href="#vram-sizing-guide" title="Permanent link">&para;</a></h2>
-<p>Rule of thumb for parameter count to VRAM:</p>
-<table>
-<thead>
-<tr>
-<th>Model Params</th>
-<th>FP32 Training VRAM</th>
-<th>FP16 Training VRAM</th>
-<th>FP16 Inference VRAM</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>7B</td>
-<td>~112 GB</td>
-<td>~56 GB</td>
-<td>~14 GB</td>
-</tr>
-<tr>
-<td>13B</td>
-<td>~208 GB</td>
-<td>~104 GB</td>
-<td>~26 GB</td>
-</tr>
-<tr>
-<td>30B</td>
-<td>~480 GB</td>
-<td>~240 GB</td>
-<td>~60 GB</td>
-</tr>
-<tr>
-<td>70B</td>
-<td>~1120 GB</td>
-<td>~560 GB</td>
-<td>~140 GB</td>
-</tr>
-</tbody>
-</table>
-<p>Actual VRAM usage is always higher due to activations, KV cache (inference), and framework overhead. Add 20–30% buffer.</p>
-<h2 id="gpu-specifications-reference">GPU Specifications Reference<a class="headerlink" href="#gpu-specifications-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>GPU</th>
-<th>VRAM</th>
-<th>FP16 TFLOPS</th>
-<th>Memory BW</th>
-<th>NVLink</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NVIDIA T4</td>
+<td>FP16 or BF16</td>
+<td>2</td>
 <td>16 GB</td>
-<td>65</td>
-<td>300 GB/s</td>
-<td>No</td>
-<td>Low-cost inference</td>
+<td>140 GB</td>
 </tr>
 <tr>
-<td>NVIDIA A10G</td>
+<td>8 bits</td>
+<td>1</td>
+<td>8 GB</td>
+<td>70 GB</td>
+</tr>
+<tr>
+<td>4 bits</td>
+<td>About 0.6</td>
+<td>5 GB</td>
+<td>43 GB</td>
+</tr>
+</tbody>
+</table>
+<p>4 bits takes a bit more than half a byte, because some parts are kept more exact.</p>
+<h2 id="step-2-the-context">Step 2: The Context<a class="headerlink" href="#step-2-the-context" title="Permanent link">&para;</a></h2>
+<p>The model also keeps notes about the text it reads. This is the <strong>KV cache</strong>, and it grows with the length of the text <strong>and</strong> the number of users:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>KV cache = 2 × layers × KV heads × head size × bytes × tokens × users
+</code></pre></div>
+<p>For Llama 3.1 8B: 32 layers, 8 KV heads, a head size of 128, and 2 bytes. That's 128 KB for each token:</p>
+<table>
+<thead>
+<tr>
+<th>Tokens</th>
+<th>1 user</th>
+<th>8 users</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8,192</td>
+<td>1 GB</td>
+<td>8 GB</td>
+</tr>
+<tr>
+<td>32,768</td>
+<td>4 GB</td>
+<td>32 GB</td>
+</tr>
+<tr>
+<td>131,072</td>
+<td>16 GB</td>
+<td>128 GB</td>
+</tr>
+</tbody>
+</table>
+<p>So with a long text, the context can need more memory than the model. The numbers are in the model's <code>config.json</code>. Some newer models use less, so measure too.</p>
+<h2 id="step-3-a-margin">Step 3: A Margin<a class="headerlink" href="#step-3-a-margin" title="Permanent link">&para;</a></h2>
+<p>Leave 10 to 20% free. Then test with your own model, and look at the real use:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>memory.used,memory.total<span class="w"> </span>--format<span class="o">=</span>csv
+</code></pre></div>
+<p>Some programs, such as vLLM, take almost all the memory at the start on purpose. For those, read their own log.</p>
+<h2 id="choose-a-card">Choose a Card<a class="headerlink" href="#choose-a-card" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Memory</th>
+<th>Bandwidth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L4</td>
 <td>24 GB</td>
-<td>125</td>
-<td>600 GB/s</td>
-<td>No</td>
-<td>Inference, fine-tuning</td>
-</tr>
-<tr>
-<td>NVIDIA L4</td>
-<td>24 GB</td>
-<td>121</td>
 <td>300 GB/s</td>
-<td>No</td>
-<td>Inference, cost-optimised</td>
 </tr>
 <tr>
-<td>NVIDIA L40S</td>
+<td>L40S</td>
 <td>48 GB</td>
-<td>362</td>
 <td>864 GB/s</td>
-<td>No</td>
-<td>Large model inference</td>
 </tr>
 <tr>
-<td>NVIDIA A100 40GB</td>
-<td>40 GB</td>
-<td>312</td>
-<td>1555 GB/s</td>
-<td>Yes</td>
-<td>Training</td>
-</tr>
-<tr>
-<td>NVIDIA A100 80GB</td>
+<td>A100 (80 GB, SXM)</td>
 <td>80 GB</td>
-<td>312</td>
-<td>2000 GB/s</td>
-<td>Yes</td>
-<td>Large model training</td>
+<td>2,039 GB/s</td>
 </tr>
 <tr>
-<td>NVIDIA H100 SXM</td>
+<td>RTX PRO 6000 Blackwell Server</td>
+<td>96 GB</td>
+<td>1,597 GB/s</td>
+</tr>
+<tr>
+<td>H100 SXM</td>
 <td>80 GB</td>
-<td>989</td>
-<td>3350 GB/s</td>
-<td>Yes</td>
-<td>Large scale training</td>
+<td>3.35 TB/s</td>
 </tr>
 <tr>
-<td>NVIDIA H200</td>
+<td>H200</td>
 <td>141 GB</td>
-<td>989</td>
-<td>4800 GB/s</td>
-<td>Yes</td>
-<td>Very large models</td>
+<td>4.8 TB/s</td>
+</tr>
+<tr>
+<td>B200</td>
+<td>180 GB</td>
+<td>Up to 8 TB/s</td>
+</tr>
+<tr>
+<td>B300</td>
+<td>288 GB</td>
+<td>Up to 8 TB/s</td>
 </tr>
 </tbody>
 </table>
-<h2 id="estimating-tokens-per-second">Estimating Tokens Per Second<a class="headerlink" href="#estimating-tokens-per-second" title="Permanent link">&para;</a></h2>
-<p>For LLM inference, throughput depends on memory bandwidth (memory-bound at low batch sizes) and compute (compute-bound at high batch sizes).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Rough tokens/sec estimate for memory-bound inference</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">estimate_tokens_per_sec</span><span class="p">(</span><span class="n">model_params_b</span><span class="p">,</span> <span class="n">gpu_mem_bw_tb_per_s</span><span class="p">,</span> <span class="n">precision_bytes</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="c1"># Bytes per parameter</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">bytes_per_param</span> <span class="o">=</span> <span class="n">precision_bytes</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="c1"># Total model bytes</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">model_size_gb</span> <span class="o">=</span> <span class="n">model_params_b</span> <span class="o">*</span> <span class="mf">1e9</span> <span class="o">*</span> <span class="n">bytes_per_param</span> <span class="o">/</span> <span class="mf">1e9</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="c1"># Memory bandwidth in GB/s</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">bw_gb_s</span> <span class="o">=</span> <span class="n">gpu_mem_bw_tb_per_s</span> <span class="o">*</span> <span class="mi">1000</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="c1"># Approximate tokens/sec (each token requires reading all weights once)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">return</span> <span class="n">bw_gb_s</span> <span class="o">/</span> <span class="n">model_size_gb</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Example: 7B model in FP16 on A100 80GB (2000 GB/s)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">tps</span> <span class="o">=</span> <span class="n">estimate_tokens_per_sec</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"~</span><span class="si">{</span><span class="n">tps</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> tokens/sec"</span><span class="p">)</span>  <span class="c1"># ~285 tokens/sec per GPU at batch=1</span>
+<p>The numbers are from NVIDIA's product pages.</p>
+<ul>
+<li><strong>Memory</strong> decides which model fits</li>
+<li><strong>Bandwidth</strong> decides how fast one user gets an answer</li>
+</ul>
+<h3 id="how-fast-can-it-be">How fast can it be?<a class="headerlink" href="#how-fast-can-it-be" title="Permanent link">&para;</a></h3>
+<p>For each new token, the GPU reads the whole model once. So for one user, the upper limit is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>tokens per second = bandwidth ÷ size of the model
 </code></pre></div>
-<h2 id="cloud-instance-selection">Cloud Instance Selection<a class="headerlink" href="#cloud-instance-selection" title="Permanent link">&para;</a></h2>
+<p>A 5 GB model on an L4: 300 ÷ 5 = 60 tokens per second <strong>at most</strong>. Real numbers are lower. With many users at once, the total is higher, because one read serves them all.</p>
+<h2 id="training-needs-much-more">Training Needs Much More<a class="headerlink" href="#training-needs-much-more" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Provider</th>
-<th>Instance</th>
-<th>GPUs</th>
-<th>VRAM</th>
-<th>Best For</th>
+<th>Way of training</th>
+<th>Memory for each parameter</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AWS</td>
-<td>p3.2xlarge</td>
-<td>1x V100 16GB</td>
-<td>16 GB</td>
-<td>Dev, small models</td>
+<td>Full training, mixed precision, Adam</td>
+<td>About 16 to 18 bytes, plus working memory</td>
 </tr>
 <tr>
-<td>AWS</td>
-<td>p4d.24xlarge</td>
-<td>8x A100 40GB</td>
-<td>320 GB</td>
-<td>Training</td>
+<td>LoRA</td>
+<td>The model, plus a little</td>
 </tr>
 <tr>
-<td>AWS</td>
-<td>p5.48xlarge</td>
-<td>8x H100 80GB</td>
-<td>640 GB</td>
-<td>LLM training</td>
-</tr>
-<tr>
-<td>AWS</td>
-<td>g5.xlarge</td>
-<td>1x A10G</td>
-<td>24 GB</td>
-<td>Inference</td>
-</tr>
-<tr>
-<td>GCP</td>
-<td>a2-highgpu-8g</td>
-<td>8x A100 40GB</td>
-<td>320 GB</td>
-<td>Training</td>
-</tr>
-<tr>
-<td>Azure</td>
-<td>Standard_NC96ads_A100_v4</td>
-<td>4x A100 80GB</td>
-<td>320 GB</td>
-<td>Training/inference</td>
+<td>QLoRA</td>
+<td>The model in 4 bits, plus a little</td>
 </tr>
 </tbody>
 </table>
-<h2 id="multi-gpu-strategies">Multi-GPU Strategies<a class="headerlink" href="#multi-gpu-strategies" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check GPU topology before choosing parallelism strategy</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nvidia-smi<span class="w"> </span>topo<span class="w"> </span>-m
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># NV# = NVLink hops, PHB = PCIe host bridge, SYS = cross-socket</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Tensor parallelism splits a single layer across GPUs (requires NVLink)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Use for models that don't fit on a single GPU</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Pipeline parallelism splits layers across GPUs (works over PCIe)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Use when NVLink is unavailable</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Data parallelism replicates model across GPUs, splits batch</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Use when model fits on one GPU and you need higher throughput</span>
+<p>So full training of an 8 billion model needs about 130 to 145 GB, before working memory. With QLoRA, it can fit on one 24 GB card. Most teams that only want to adapt a model should start there.</p>
+<h2 id="more-than-one-card">More Than One Card<a class="headerlink" href="#more-than-one-card" title="Permanent link">&para;</a></h2>
+<p>Check how they're connected:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nvidia-smi<span class="w"> </span>topo<span class="w"> </span>-m
 </code></pre></div>
+<p><code>NV</code> means NVLink, which is fast. <code>PIX</code>, <code>PXB</code>, <code>PHB</code> and <code>SYS</code> go through the server, and <code>SYS</code> is the slowest.</p>
+<ul>
+<li><strong>The model fits on one card:</strong> run a copy on each card. This is the simplest way to serve more users</li>
+<li><strong>It doesn't fit:</strong> split it. This works best with NVLink, but one larger card is simpler and often faster</li>
+</ul>
+<h2 id="in-the-cloud">In the Cloud<a class="headerlink" href="#in-the-cloud" title="Permanent link">&para;</a></h2>
+<p>Check the current types and prices with your provider, because they change often: <a href="https://aws.amazon.com/ec2/instance-types/">AWS</a>, <a href="https://learn.microsoft.com/azure/virtual-machines/sizes/overview">Azure</a> and <a href="https://cloud.google.com/compute/docs/gpus">Google Cloud</a>. Ask for the quota early. New accounts often have none for GPUs.</p>
+<h2 id="dont-forget-the-server">Don't Forget the Server<a class="headerlink" href="#dont-forget-the-server" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Power:</strong> an H100 SXM can use 700 W, and an L4 only 72 W</li>
+<li><strong>Cooling:</strong> many server cards have no fan of their own</li>
+<li><strong>Support:</strong> check that the server maker lists the card</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You tested the real model, with your longest text and your number of users</li>
+<li>At least 10% of the memory stayed free</li>
+<li>The speed was good enough for your users</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../ollama/models/">Choose an Ollama model</a></li>
+<li><a href="../performance/">Performance</a></li>
+<li><a href="../drivers/">Drivers</a></li>
+</ul>
 
 
 
@@ -7448,7 +7396,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:42:56 UTC"><span class="timeago" datetime="2026-12-29T08:42:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:42:56 UTC">2026-12-29</span>
   </span>
 
     

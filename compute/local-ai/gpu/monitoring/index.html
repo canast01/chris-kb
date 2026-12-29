@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Monitoring GPU workloads requires tracking utilisation, memory, temperature, power draw, and errors. nvidia-smi provides instant snapshots; DCGM provides...">
+        <meta name="description" content="Watch NVIDIA GPUs with nvidia-smi, DCGM and Prometheus: which numbers matter, which alerts to set, and how to run a health check.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU Monitoring", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Monitoring GPU workloads requires tracking utilisation, memory, temperature, power draw, and errors. nvidia-smi provides instant snapshots; DCGM provides...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GPU Monitoring", "url": "https://chrisanastasiadis.com/compute/local-ai/gpu/monitoring/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Watch NVIDIA GPUs with nvidia-smi, DCGM and Prometheus: which numbers matter, which alerts to set, and how to run a health check.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="GPU Monitoring - Chris KB" />
-<meta property="og:description" content="Monitoring GPU workloads requires tracking utilisation, memory, temperature, power draw, and errors. nvidia-smi provides instant snapshots; DCGM provides..." />
+<meta property="og:description" content="Watch NVIDIA GPUs with nvidia-smi, DCGM and Prometheus: which numbers matter, which alerts to set, and how to run a health check." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/monitoring/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/local-ai/gpu/monitoring/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="GPU Monitoring - Chris KB" />
-<meta property="twitter:description" content="Monitoring GPU workloads requires tracking utilisation, memory, temperature, power draw, and errors. nvidia-smi provides instant snapshots; DCGM provides..." />
+<meta property="twitter:description" content="Watch NVIDIA GPUs with nvidia-smi, DCGM and Prometheus: which numbers matter, which alerts to set, and how to run a health check." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/local-ai/gpu/monitoring/index.png" />
 </head>
   
@@ -7181,138 +7181,154 @@
 
 <h1 id="gpu-monitoring">GPU Monitoring<a class="headerlink" href="#gpu-monitoring" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Monitoring GPU workloads requires tracking utilisation, memory, temperature, power draw, and errors. nvidia-smi provides instant snapshots; DCGM provides time-series and health checks for production clusters.</p>
+<p>Which GPU numbers matter, and how to get an alert before users notice.</p>
+<p><em>Applies to: NVIDIA data center and RTX GPUs on Linux</em></p>
 </div>
-<p><img alt="GPU Monitoring diagram: Threshold boundary" src="kroki-generated-30613f93-39d1-3069-a451-cc227353f2fb.svg" /></p>
-<h2 id="nvidia-smi-basics">nvidia-smi Basics<a class="headerlink" href="#nvidia-smi-basics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Snapshot of all GPUs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nvidia-smi
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Watch mode (refresh every 2 seconds)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nvidia-smi<span class="w"> </span>dmon<span class="w"> </span>-s<span class="w"> </span>pucvmet<span class="w"> </span>-d<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Key fields: sm% (CUDA core util), mem% (memory util), fb (framebuffer used MB),</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># temp (°C), pwr (watts), rxpci/txpci (PCIe bandwidth)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Per-process GPU memory</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>nvidia-smi<span class="w"> </span>pmon<span class="w"> </span>-s<span class="w"> </span>m
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Detailed info for GPU 0</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>nvidia-smi<span class="w"> </span>-i<span class="w"> </span><span class="m">0</span><span class="w"> </span>-q
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Output as CSV for logging</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>timestamp,name,utilization.gpu,utilization.memory,<span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>memory.used,memory.free,temperature.gpu,power.draw<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>--format<span class="o">=</span>csv,noheader,nounits<span class="w"> </span>-l<span class="w"> </span><span class="m">5</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/gpu_stats.csv
+<p><img alt="GPU Monitoring diagram: GPU, DCGM exporter port 9400, Prometheus, Alerts, Grafana" src="kroki-generated-c8b39af4-7e5b-3487-90b3-51b4b030bb0a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.nvidia.com/datacenter/tesla/">NVIDIA</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> watching only reads. The longer DCGM tests need the GPU for themselves</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="a-quick-look">A Quick Look<a class="headerlink" href="#a-quick-look" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nvidia-smi
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nvidia-smi<span class="w"> </span>dmon<span class="w"> </span>-s<span class="w"> </span>pucm<span class="w"> </span>-d<span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nvidia-smi<span class="w"> </span>pmon<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span>
 </code></pre></div>
-<h2 id="key-metrics-to-track">Key Metrics to Track<a class="headerlink" href="#key-metrics-to-track" title="Permanent link">&para;</a></h2>
+<p>The second shows a new line every two seconds, and the third shows which program uses which card. To save numbers to a file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>timestamp,index,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--format<span class="o">=</span>csv<span class="w"> </span>-l<span class="w"> </span><span class="m">5</span>
+</code></pre></div>
+<h2 id="what-the-numbers-mean">What the Numbers Mean<a class="headerlink" href="#what-the-numbers-mean" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
-<th><code>nvidia-smi</code> Query</th>
-<th>Healthy Range</th>
-<th>Alert Threshold</th>
+<th>Number</th>
+<th>What to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>GPU utilisation</td>
 <td><code>utilization.gpu</code></td>
-<td>70–100% during work</td>
-<td>&lt;20% sustained (idle leak)</td>
+<td>How often the GPU did <strong>something</strong>. 100% doesn't mean that it works at full speed</td>
 </tr>
 <tr>
-<td>Memory utilisation</td>
 <td><code>utilization.memory</code></td>
-<td>50–95%</td>
-<td>&gt;98% (OOM risk)</td>
+<td>How busy the memory is. It's <strong>not</strong> how full it is</td>
 </tr>
 <tr>
-<td>Temperature</td>
+<td><code>memory.used</code></td>
+<td>How full it is. Some programs take nearly all of it on purpose</td>
+</tr>
+<tr>
 <td><code>temperature.gpu</code></td>
-<td>&lt;80°C</td>
-<td>&gt;85°C</td>
+<td>Compare it with the limits of your own card, below</td>
 </tr>
 <tr>
-<td>Power draw</td>
 <td><code>power.draw</code></td>
-<td>&lt;TDP</td>
-<td>At TDP limit sustained</td>
+<td>Near the limit under load is normal</td>
 </tr>
 <tr>
-<td>ECC errors</td>
-<td><code>ecc.errors.corrected.total</code></td>
-<td>0</td>
-<td>Any uncorrected</td>
-</tr>
-<tr>
-<td>PCIe throughput</td>
-<td><code>pcie.link.gen.current</code></td>
-<td>Gen 4 x16</td>
-<td>Downgraded link width</td>
+<td><code>clocks_event_reasons.active</code></td>
+<td>Why the card isn't at full speed</td>
 </tr>
 </tbody>
 </table>
-<h2 id="dcgm-for-production-clusters">DCGM for Production Clusters<a class="headerlink" href="#dcgm-for-production-clusters" title="Permanent link">&para;</a></h2>
-<p>DCGM (Data Center GPU Manager) provides persistent monitoring, health checks, and Prometheus metrics.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Install DCGM (Ubuntu)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>datacenter-gpu-manager
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Start DCGM service</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>nvidia-dcgm
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Run a health check</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>dcgmi<span class="w"> </span>health<span class="w"> </span>-g<span class="w"> </span><span class="m">0</span><span class="w"> </span>-c
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Diag level 1 (quick): ~30 seconds</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>dcgmi<span class="w"> </span>diag<span class="w"> </span>-g<span class="w"> </span><span class="m">0</span><span class="w"> </span>-r<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># List all field IDs available for monitoring</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>dcgmi<span class="w"> </span>dmon<span class="w"> </span>--list
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Export Prometheus metrics via dcgm-exporter</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">9400</span>:9400<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span>--cap-add<span class="w"> </span>SYS_ADMIN<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>nvcr.io/nvidia/k8s/dcgm-exporter:3.3.0-3.2.0-ubuntu22.04
+<p>The temperature limits are different for each card. Ask yours:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nvidia-smi<span class="w"> </span>-q<span class="w"> </span>-d<span class="w"> </span>TEMPERATURE
 </code></pre></div>
-<h2 id="prometheus-grafana-stack">Prometheus + Grafana Stack<a class="headerlink" href="#prometheus-grafana-stack" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># prometheus.yml scrape config for dcgm-exporter</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">scrape_configs</span><span class="p">:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="s">'dcgm'</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'gpu-node-1:9400'</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">'gpu-node-2:9400'</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">scrape_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15s</span>
+<h2 id="health-checks-with-dcgm">Health Checks with DCGM<a class="headerlink" href="#health-checks-with-dcgm" title="Permanent link">&para;</a></h2>
+<p>DCGM is NVIDIA's tool for data center cards. It comes from the same repository as the driver. Use the CUDA number that your driver shows, here 13:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>apt<span class="w"> </span>install<span class="w"> </span>datacenter-gpu-manager-4-cuda13<span class="w">    </span><span class="c1"># RHEL and Rocky: dnf</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>nvidia-dcgm
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>dcgmi<span class="w"> </span>discovery<span class="w"> </span>-l
 </code></pre></div>
-<p>Key DCGM Prometheus metrics:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>DCGM_FI_DEV_GPU_UTIL           # GPU utilisation %
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>DCGM_FI_DEV_MEM_COPY_UTIL      # Memory bandwidth utilisation %
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>DCGM_FI_DEV_FB_USED            # Framebuffer memory used (MiB)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>DCGM_FI_DEV_GPU_TEMP           # Temperature (°C)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>DCGM_FI_DEV_POWER_USAGE        # Power draw (W)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>DCGM_FI_DEV_ECC_DBE_VOL_TOTAL  # Double-bit ECC errors (fatal)
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL  # NVLink bandwidth
+<p>First say what to watch, wait a minute, then ask:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dcgmi<span class="w"> </span>health<span class="w"> </span>-g<span class="w"> </span><span class="m">0</span><span class="w"> </span>-s<span class="w"> </span>a
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>dcgmi<span class="w"> </span>health<span class="w"> </span>-g<span class="w"> </span><span class="m">0</span><span class="w"> </span>-c
 </code></pre></div>
-<h2 id="alerts-for-gpu-workloads">Alerts for GPU Workloads<a class="headerlink" href="#alerts-for-gpu-workloads" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Prometheus alert rules (alerts.yml)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>groups:
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-<span class="w"> </span>name:<span class="w"> </span>gpu_alerts
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>rules:
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span>-<span class="w"> </span>alert:<span class="w"> </span>GPUHighTemperature
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">        </span>expr:<span class="w"> </span>DCGM_FI_DEV_GPU_TEMP<span class="w"> </span>&gt;<span class="w"> </span><span class="m">85</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="k">for</span>:<span class="w"> </span>2m
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">        </span>labels:
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">          </span>severity:<span class="w"> </span>warning
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">        </span>annotations:
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">          </span>summary:<span class="w"> </span><span class="s2">"GPU temperature above 85°C on {{ </span><span class="nv">$labels</span><span class="s2">.instance }}"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span>-<span class="w"> </span>alert:<span class="w"> </span>GPUMemoryNearFull
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">        </span>expr:<span class="w"> </span>DCGM_FI_DEV_FB_USED<span class="w"> </span>/<span class="w"> </span>DCGM_FI_DEV_FB_FREE<span class="w"> </span>&gt;<span class="w"> </span><span class="m">0</span>.95
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">        </span><span class="k">for</span>:<span class="w"> </span>1m
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">        </span>labels:
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">          </span>severity:<span class="w"> </span>critical
+<p>Without the first command, there's nothing to report, and that can look healthy. Set it again after DCGM restarts.</p>
+<h3 id="test-a-card">Test a card<a class="headerlink" href="#test-a-card" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Takes about</th>
+<th>Needs the GPU for itself?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dcgmi diag -r 1</code></td>
+<td>Seconds</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>dcgmi diag -r 2</code></td>
+<td>2 minutes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>dcgmi diag -r 3</code></td>
+<td>15 minutes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>It takes longer with more cards. Stop your programs before level 2 or 3: these tests put the card under load.</p>
+<h2 id="prometheus-and-grafana">Prometheus and Grafana<a class="headerlink" href="#prometheus-and-grafana" title="Permanent link">&para;</a></h2>
+<p>Start the exporter on each GPU server. Choose a fixed version from <a href="https://docs.nvidia.com/datacenter/dcgm/latest/installation/install-dcgm-exporter.html">its page</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--restart<span class="w"> </span>unless-stopped<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--cap-add<span class="w"> </span>SYS_ADMIN<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-p<span class="w"> </span>&lt;server_address&gt;:9400:9400<span class="w"> </span>--name<span class="w"> </span>dcgm-exporter<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>nvcr.io/nvidia/k8s/dcgm-exporter:&lt;version&gt;
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>curl<span class="w"> </span>http://&lt;server_address&gt;:9400/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
 </code></pre></div>
+<p>It has no login, so let only Prometheus reach port 9400.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">scrape_configs</span><span class="p">:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dcgm</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'&lt;gpu_server_1&gt;:9400'</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">'&lt;gpu_server_2&gt;:9400'</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<h3 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">groups</span><span class="p">:</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nt">rules</span><span class="p">:</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GpuExporterDown</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">up{job="dcgm"} == 0</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GpuXidError</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DCGM_FI_DEV_XID_ERRORS &gt; 0</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GpuHot</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DCGM_FI_DEV_GPU_TEMP &gt; 85</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">alert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GpuMemoryNearlyFull</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">        </span><span class="nt">expr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DCGM_FI_DEV_FB_USED / (DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE) &gt; 0.95</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">        </span><span class="nt">for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10m</span>
+</code></pre></div>
+<ul>
+<li><strong><code>GpuExporterDown</code></strong> matters most. Without it, a dead server looks quiet</li>
+<li><strong><code>GpuXidError</code></strong> shows the <strong>last</strong> Xid number, so it can stay on after the problem is gone. See <a href="../troubleshooting/#xid-errors">Xid errors</a></li>
+<li><strong><code>GpuHot</code>:</strong> 85 is only a start. Set it below the slowdown limit of your card</li>
+<li><strong><code>GpuMemoryNearlyFull</code>:</strong> leave it out for programs that fill the memory on purpose</li>
+</ul>
+<p>An older version of this page divided used memory by <strong>free</strong> memory. That alert came on when the card was only half full.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>All targets are <code>UP</code> in Prometheus</li>
+<li>The numbers match <code>nvidia-smi</code></li>
+<li>You tested an alert: stop the exporter, and check that the message arrives</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../troubleshooting/">Troubleshooting</a></li>
+<li><a href="../performance/">Performance</a></li>
+<li><a href="https://docs.nvidia.com/datacenter/dcgm/latest/">DCGM documentation</a></li>
+</ul>
 
 
 
@@ -7335,7 +7351,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:42:56 UTC"><span class="timeago" datetime="2026-12-29T08:42:56+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:42:56 UTC">2026-12-29</span>
   </span>
 
     
