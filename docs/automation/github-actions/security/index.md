@@ -2,36 +2,34 @@
 tags:
   - github-actions
   - security
-description: "Workflow secrets management, OIDC token auth, permission scoping, branch protection, and GitHub Actions runner hardening."
+description: "Protect GitHub Actions: sign in without stored keys, limit permissions, keep secrets safe and stop known attacks."
 ---
 # GitHub Actions — Security
 
 <div class="kb-summary">
-Workflow secrets management, OIDC token auth, permission scoping, branch protection, and GitHub Actions runner hardening.
-
-*Applies to: GitHub Actions*
+How to protect your workflows, your secrets and your runners.
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>GitHub tokens, OIDC, and authentication configuration.</span>
+  <span>Sign in to GitHub and to a cloud, without stored keys.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>Repository permissions, environments, and least privilege.</span>
+  <span>Who may change, start and approve, and what a job may do.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Secrets management and encrypted communication.</span>
+  <span>How secrets are protected, and how they can still leak.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security baselines and workflow security practices.</span>
+  <span>The attacks that really happen, and how to stop them.</span>
 </a>
 
 </div>

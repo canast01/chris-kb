@@ -2,46 +2,128 @@
 tags:
   - architecture
   - github-actions
-description: "GitHub Actions design standards: workflow file structure, reusable workflow patterns, environment gates, secret scoping, and self-hosted runner sizing..."
+description: "Rules for good GitHub Actions workflows: permissions, fixed versions, time limits, deployments, reuse and caching, with a full example."
 ---
 # GitHub Actions — Standards
 
-
 <div class="kb-summary">
-GitHub Actions design standards: workflow file structure, reusable workflow patterns, environment gates, secret scoping, and self-hosted runner sizing guidelines.
+Our rules for workflows that are safe, easy to read, and don't surprise you.
 
-*Applies to: GitHub Actions*
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
 </div>
-![GitHub Actions — Standards](../../../../assets/automation-github-actions-architecture-design-standards-inde.svg)
-
 
 ```d2
-direction: down
-
-workflow_file_structure: "Workflow File Structure" {shape: rectangle}
-reusable_workflows: "Reusable Workflows" {shape: rectangle}
-composite_actions: "Composite Actions" {shape: rectangle}
-runner_standards: "Runner Standards" {shape: rectangle}
-action_version_pinning: "Action Version Pinning" {shape: rectangle}
-caching: "Caching" {shape: rectangle}
-
-workflow_file_structure -> reusable_workflows: hardens
-reusable_workflows -> composite_actions: hardens
-composite_actions -> runner_standards: hardens
-runner_standards -> action_version_pinning: hardens
-action_version_pinning -> caching: hardens
+direction: right
+p: "Few rights\npermissions"
+v: "Fixed versions\nlockfile or SHA"
+t: "Time limit\ntimeout-minutes"
+g: "Approval\nfor production"
+p -> v -> t -> g
 ```
 
-## Workflow File Structure
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
+## Before you begin
 
-!!! warning "Do not use `permissions: write-all`"
-    `write-all` grants excessive access. Set permissions explicitly per job, and only grant what each job needs.
+- **Access:** write access to the repository
+- **Changes:** workflows run real commands. Test a change on a branch, with a target that isn't production
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
-## Reusable Workflows
+## The Rules
+
+| Rule | Why |
+|---|---|
+| Write `permissions:` at the top, with `contents: read` | A stolen token can then do less |
+| Fix the version of each action | A tag can move to other code |
+| Set `timeout-minutes` on each job | The default is 6 hours. A job that hangs costs money and blocks others |
+| Name the runner version, for example `ubuntu-24.04` | `ubuntu-latest` moves to a new Ubuntu when GitHub decides |
+| Use an `environment` for production | A person can approve, and the secrets are kept apart |
+| Use one `concurrency` group per target | Two deployments never run at the same time |
+| Put untrusted text in `env`, never in `run` | [It could run as a command](../../security/hardening/index.md#untrusted-text) |
+| Sign in to clouds with OIDC | No stored keys |
+
+The rule about the runner version has a cost: you must move to the next version yourself, before GitHub removes the old one. See the [Release Notes](../../release-notes.md).
+
+## A Good Starting Point
 
 ```yaml
-# .github/workflows/reusable-deploy.yml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest
+```
+
+`persist-credentials: false` means that the token doesn't stay on the disk for the next steps. Leave it out only if a later step must use `git push`.
+
+## Fixed Versions
+
+GitHub's first choice is now a **lockfile**. You keep the short names, and the file holds the exact commit of each action, and of the actions that it uses:
+
+```bash
+gh extension install github/gh-actions-lock
+gh actions-lock
+git diff .github/
+```
+
+!!! warning "This changes your files"
+    `gh actions-lock` writes `.github/workflows/actions.lock`, and it can also change the `uses:` lines. Read the changes before you commit them. If you allow only some actions, [check that list first](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies).
+
+Without a lockfile, write the full commit, and the version as a comment:
+
+```yaml
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+```
+
+A lockfile doesn't cover *reusable workflows* from other repositories. Fix those with the full commit too.
+
+Let Dependabot suggest updates, in `.github/dependabot.yml`:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+```
+
+## Reuse
+
+| You repeat | Use |
+|---|---|
+| Whole jobs, in many repositories | A **reusable workflow** |
+| A few steps | A **composite action** |
+
+A reusable workflow, in `.github/workflows/deploy.yml`:
+
+```yaml
 on:
   workflow_call:
     inputs:
@@ -51,200 +133,48 @@ on:
       image-tag:
         required: true
         type: string
-    secrets:
-      deploy-key:
-        required: true
 
 jobs:
   deploy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment: ${{ inputs.environment }}
     steps:
-      - name: Deploy
-        run: ./deploy.sh ${{ inputs.image-tag }}
+      - uses: actions/checkout@v7
+      - run: ./deploy.sh "$IMAGE_TAG"
         env:
-          DEPLOY_KEY: ${{ secrets.deploy-key }}
+          IMAGE_TAG: ${{ inputs.image-tag }}
 ```
 
+Another workflow calls it like this:
+
 ```yaml
-# Caller workflow
 jobs:
-  deploy-staging:
-    needs: build
-    uses: ./.github/workflows/reusable-deploy.yml
+  staging:
+    uses: ./.github/workflows/deploy.yml
     with:
       environment: staging
-      image-tag: ${{ needs.build.outputs.image-tag }}
-    secrets:
-      deploy-key: ${{ secrets.STAGING_DEPLOY_KEY }}
+      image-tag: ${{ github.sha }}
 ```
 
-## Composite Actions
+Secrets of an `environment` are read inside the called workflow. The caller can't pass them on.
 
-```yaml
-# .github/actions/setup-python-env/action.yml
-name: Setup Python Environment
-description: Install Python and project dependencies with caching
+## Cache
 
-inputs:
-  python-version:
-    required: false
-    default: "3.12"
+- `setup-python`, `setup-node` and others can do it for you, with `cache: pip` or `cache: npm`
+- For other tools, use `actions/cache`, and put the **hash of the lock file** in the key
+- **Never put secrets in a cache or an artifact**
+- A job that only reads can say `cache-mode: read`
 
-runs:
-  using: composite
-  steps:
-    - uses: actions/setup-python@v7
-      with:
-        python-version: ${{ inputs.python-version }}
-        cache: pip
+## Verify
 
-    - name: Install dependencies
-      shell: bash
-      run: pip install -r requirements.txt
-```
-
-## Runner Standards
-
-```yaml
-# Standard runners by use case
-runs-on: ubuntu-24.04      # Linux — prefer specific version over ubuntu-latest
-runs-on: windows-2022      # Windows
-runs-on: macos-15          # macOS (arm64)
-
-# Self-hosted for resources, VPN access, or large assets
-runs-on: [self-hosted, linux, prod]
-```
-
-!!! tip "Pin to specific runner versions"
-    `ubuntu-latest` moves to a new OS version over a 1–2 month migration (it moved to Ubuntu 26.04 in Oct–Nov 2026, [runner-images #14748](https://github.com/actions/runner-images/issues/14748)). Pin to `ubuntu-24.04` in production workflows to avoid unexpected breaks.
-
-## Action Version Pinning
-
-```yaml
-# Pin to SHA — most secure (immutable)
-- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-# Pin to major version tag — balance of safety and updates
-- uses: actions/checkout@v7         # acceptable for trusted actions
-
-# Never use @main or @master — unpredictable
-```
-
-## Caching
-
-```yaml
-# Dependency caching
-- uses: actions/cache@v6
-  with:
-    path: |
-      ~/.npm
-      ~/.cache/pip
-      ~/.m2/repository
-    key: ${{ runner.os }}-deps-${{ hashFiles('**/package-lock.json', '**/requirements.txt') }}
-    restore-keys: |
-      ${{ runner.os }}-deps-
-
-# Docker layer caching
-- uses: docker/build-push-action@v7
-  with:
-    cache-from: type=gha
-    cache-to: type=gha,mode=max
-```
-
-## Job Dependencies and Concurrency
-
-```yaml
-jobs:
-  build:
-    runs-on: ubuntu-24.04
-    steps: [...]
-
-  test:
-    needs: build
-    runs-on: ubuntu-24.04
-    steps: [...]
-
-  deploy:
-    needs: [build, test]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    steps: [...]
-
-# Prevent concurrent deployments to same environment
-concurrency:
-  group: deploy-${{ github.ref }}-${{ inputs.environment }}
-  cancel-in-progress: false   # queue, don't cancel in-flight deploys
-```
-
-## Matrix Strategy
-
-```yaml
-jobs:
-  test:
-    strategy:
-      matrix:
-        os: [ubuntu-24.04, windows-2022]
-        python: ["3.11", "3.12"]
-        exclude:
-          - os: windows-2022
-            python: "3.11"
-      fail-fast: false     # don't cancel other matrix jobs on failure
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python }}
-```
-
-## Artifact Management
-
-```yaml
-# Upload build artifacts
-- uses: actions/upload-artifact@v7
-  with:
-    name: build-output-${{ github.sha }}
-    path: dist/
-    retention-days: 7      # don't keep forever
-
-# Download in subsequent job
-- uses: actions/download-artifact@v8
-  with:
-    name: build-output-${{ github.sha }}
-    path: dist/
-```
-
-## Notification Standards
-
-```yaml
-# Always notify on failure in production deploys
-- name: Notify Slack on failure
-  if: failure() && github.ref == 'refs/heads/main'
-  uses: slackapi/slack-github-action@v4
-  with:
-    method: chat.postMessage
-    token: ${{ secrets.SLACK_BOT_TOKEN }}
-    payload: |
-      channel: "C0123ALERTS"
-      text: "Deploy failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-```
-
-## Workflow Checklist
-
-| Standard | Check |
-|---|---|
-| Explicit permissions set | `permissions:` block present |
-| Actions pinned to version | No `@main` or floating tags |
-| Secrets not echoed | No `echo ${{ secrets.X }}` |
-| `concurrency` on deploy workflows | Prevents race conditions |
-| `fail-fast: false` on matrix | Don't hide failures |
-| Environment gate on prod deploys | `environment: production` |
-| Notifications on failure | Slack / email on `if: failure()` |
-| `workflow_dispatch` on all workflows | Manual trigger available |
-| Artifact retention set | `retention-days` specified |
-
----
+- [ ] Each workflow has `permissions:`, and each job has `timeout-minutes`
+- [ ] No action uses `@main` or `@master`. [This script finds them](../../operations/scripts/index.md#find-actions-that-arent-fixed)
+- [ ] Production needs an approval
+- [ ] `actionlint` finds no mistakes. See [Procedures](../../operations/procedures/index.md#check-a-workflow-before-you-push)
 
 ## See also
 
-- [Github Actions — Deploy](../../deploy/)
+- [How It Works](../how-it-works/index.md)
+- [Hardening](../../security/hardening/index.md)
+- [GitHub: reuse workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)

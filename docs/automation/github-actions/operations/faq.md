@@ -3,58 +3,99 @@ tags:
   - github-actions
   - faq
   - operations
-description: "Common questions about GitHub Actions operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about GitHub Actions: versions, costs, secrets, schedules, re-runs, runners, approvals, logs and deleted runs."
 ---
 # GitHub Actions — Frequently Asked Questions
 
-*Applies to: GitHub Actions*
-
 <div class="kb-summary">
-Common questions about GitHub Actions operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions.
+
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
 </div>
-![GitHub Actions — Frequently Asked Questions](../../../assets/automation-github-actions-operations-faq.svg)
 
-## General
+```d2
+direction: right
+q: "Question"
+s: "Short answer\nhere"
+p: "Steps on\nanother page"
+q -> s -> p
+```
 
-**Q: What runner version is in use and how do I check it?**
-A: For GitHub-hosted runners, the version is managed by GitHub. For self-hosted runners, run `./actions-runner/config.sh --version` or check the runner's `_diag/` logs.
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
-**Q: How do I check the current GitHub Actions version?**
-A: GitHub Actions is a hosted service; the component you version is the self-hosted runner application. Run `./config.sh --version` in the runner directory and compare it with https://github.com/actions/runner/releases (v2.338.2, 26 Oct 2026).
+## Basics
 
-## Configuration
+**Q: Which version of GitHub Actions do I have?**
 
-**Q: What is the default workflow trigger and when should it be changed?**
-A: `on: push` is most common. Use `on: workflow_dispatch` for manual runs, `on: schedule` for cron jobs, and `on: pull_request` for CI gating. Combine triggers as needed.
+A: There is no version. GitHub changes it all the time, and writes it in the [changelog](https://github.blog/changelog/label/actions/). Only your own runners and the actions have versions.
 
-**Q: How do I enable dependency caching to speed up workflows?**
-A: Use the `actions/cache` action with a key based on the lockfile hash. For npm: `key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}`.
+**Q: What does it cost?**
 
-## Operations
+A: Standard runners are free for public repositories. For private ones, you get some free use each month, and then you pay. Look at [GitHub's prices](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 
-**Q: How do I deploy to multiple environments in sequence without downtime?**
-A: Use `needs:` to chain jobs sequentially. Use `environment:` with required reviewers for production gates. Use matrix strategy with `max-parallel: 1` for staged rollouts.
+**Q: Should I use my own runner?**
 
-**Q: What is the correct procedure to add a new self-hosted runner?**
-A: Go to Settings → Actions → Runners → New self-hosted runner. Follow the install steps. Add appropriate labels. Ensure the runner service starts on boot (`sudo ./svc.sh install && sudo ./svc.sh start`).
+A: Only if a job must reach your internal network, or needs special hardware. You must update and protect it yourself. Don't use it for a public repository.
 
-## Troubleshooting
+## Runs
 
-**Q: A workflow shows 'Resource not accessible by integration'. What does it mean?**
-A: The `GITHUB_TOKEN` lacks permissions for the requested API. Add explicit `permissions:` block to the workflow (e.g., `pull-requests: write`) or grant the token broader scope in repository settings.
+**Q: Why didn't my workflow start?**
 
-**Q: Workflow queuing time increased — where do I start?**
-A: Check runner availability under Settings → Actions → Runners. Confirm self-hosted runners are online. Review concurrent job limits. Consider adding more runner capacity or using GitHub-hosted runners.
+A: Usually a filter for branches or paths, a mistake in the YAML file, or the workflow is off. If another workflow made the push with `GITHUB_TOKEN`, GitHub doesn't start a new one. See [the table](../troubleshooting/common-issues/index.md#the-workflow-doesnt-start).
 
-## Backup and Recovery
+**Q: I fixed the workflow and ran it again. Why does it still fail?**
 
-**Q: How often should I back up workflow definitions?**
-A: Workflows live in `.github/workflows/` and are version-controlled with the repo. Ensure secrets are documented in a secrets manager (e.g., Vault) since they cannot be read back from GitHub.
+A: A re-run uses the **old** commit. Push your fix, so that a new run starts.
 
-**Q: Can I restore a deleted workflow run's logs?**
-A: No — once a run is deleted or expired (default 90 days), logs are gone. Download logs during the retention window with `gh run view <run-id> --log` or the REST "download workflow run logs" endpoint, and artifacts with `gh run download`.
+**Q: Why did my scheduled workflow stop?**
 
-## See Also
+A: In a public repository, GitHub turns it off after 60 days without activity. Turn it on with `gh workflow enable <file.yml>`.
 
-- [GitHub Actions Operations](index.md)
-- [GitHub Actions Troubleshooting](../../troubleshooting//)
+**Q: Three deployments started, and one was cancelled. Why?**
+
+A: In a `concurrency` group, only one run can wait. The next one takes its place. Add `queue: max` if all of them must run.
+
+## Secrets
+
+**Q: Can I read a secret again?**
+
+A: No. Keep the value in a password vault when you create it.
+
+**Q: Are secrets always hidden in the log?**
+
+A: **No.** GitHub hides the exact text. If a program changes it, for example to Base64, it can be visible. Never print a secret, or all variables of the environment.
+
+**Q: Which one is used if the same name exists more than once?**
+
+A: The environment first, then the repository, then the organization.
+
+**Q: Why is the secret empty in a pull request from a fork?**
+
+A: GitHub doesn't give secrets to forks. This protects you. Don't use `pull_request_target` to get around it.
+
+## Deployments
+
+**Q: How do I ask for an approval before production?**
+
+A: Use an `environment` with required reviewers. In a private repository, this needs GitHub Enterprise. See [Environment Setup](../deploy/index.md#3-add-secrets-and-environments).
+
+**Q: How do I go back to the version before?**
+
+A: Use the way that your application has, for example `helm rollback`. Or start the deployment with the older version as an input. Going back doesn't undo changes to a database.
+
+## Logs
+
+**Q: How long are logs kept?**
+
+A: 90 days, unless you change it. In a private repository, you can choose up to 400 days.
+
+**Q: Can I get back the log of a deleted run?**
+
+A: No. Save the logs that you must keep with `gh run view <run-id> --log > run.log`.
+
+## See also
+
+- [Procedures](procedures/index.md)
+- [How It Works](../architecture/how-it-works/index.md)
+- [Common Issues](../troubleshooting/common-issues/index.md)

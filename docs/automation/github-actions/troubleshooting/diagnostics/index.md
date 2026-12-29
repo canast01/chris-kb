@@ -4,259 +4,147 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "GitHub Actions diagnostic commands: enable step-level debug logging, inspect run logs with gh CLI, diagnose self-hosted runner failures, debug OIDC and..."
+description: "Find the cause of a failed GitHub Actions run: read logs, turn on debug output, check OIDC, secrets and self-hosted runners step by step."
 ---
 # GitHub Actions — Diagnostics
 
 <div class="kb-summary">
-GitHub Actions diagnostic commands: enable step-level debug logging, inspect run logs with gh CLI, diagnose self-hosted runner failures, debug OIDC and secret injection issues, and collect runner _diag/ logs for GitHub support cases.
+Find the cause of a failed run, step by step.
 
-*Applies to: GitHub Actions (Cloud and self-hosted runners)*
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
 </div>
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_inspect_run_logs_with_gh_cli: "Step 1 — Inspect run logs with gh CLI" {shape: rectangle}
-step_2_enable_debug_logging: "Step 2 — Enable debug logging" {shape: rectangle}
-step_3_diagnose_oidc_and_authenticat: "Step 3 — Diagnose OIDC and authentication issues" {shape: rectangle}
-step_4_check_secrets_and_variables: "Step 4 — Check secrets and variables" {shape: rectangle}
-step_5_diagnose_selfhosted_runner_is: "Step 5 — Diagnose self-hosted runner issues" {shape: rectangle}
-log_locations: "Log locations" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_inspect_run_logs_with_gh_cli: investigate
-symptom -> step_2_enable_debug_logging: investigate
-symptom -> step_3_diagnose_oidc_and_authenticat: investigate
-symptom -> step_4_check_secrets_and_variables: investigate
-symptom -> step_5_diagnose_selfhosted_runner_is: investigate
-symptom -> log_locations: investigate
-step_1_inspect_run_logs_with_gh_cli -> resolution
-step_2_enable_debug_logging -> resolution
-step_3_diagnose_oidc_and_authenticat -> resolution
-step_4_check_secrets_and_variables -> resolution
-step_5_diagnose_selfhosted_runner_is -> resolution
-log_locations -> resolution
+l: "1. First error\nin the log"
+c: "2. What changed\nsince the last good run?"
+d: "3. Debug log"
+s: "4. OIDC, secret\nor runner?"
+l -> c -> d -> s
 ```
+
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
 ## Before you begin
 
-- **Access:** Repository admin or Actions write access; `gh` CLI authenticated (`gh auth login`)
-- **Gather first:** the run ID (shown in the Actions UI URL), the failing step name, and the exact error text from the step log
-- **Scope:** confirm whether the failure is in a specific step, a specific job, only on self-hosted runners, or all workflows in the repository
-- **Secrets caution:** debug secrets (`ACTIONS_STEP_DEBUG`, `ACTIONS_RUNNER_DEBUG`) cause verbose output that may include environment variable values — never set these in public repositories
+- **Access:** read access for the logs. Write access for debug logs. Admin for runners
+- **Changes:** running a job again repeats **everything** it does, also a deployment
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
----
-
-## Step 1 — Inspect run logs with gh CLI
+## 1. Read the First Error
 
 ```bash
-# List recent workflow runs for a repository
-gh run list --repo <owner>/<repo> --limit 20
-# Output columns: STATUS, TITLE, WORKFLOW, BRANCH, EVENT, ID, ELAPSED, AGE
-
-# View a specific run summary
+gh run list --status failure --limit 5
 gh run view <run-id>
-# Shows: job list, each job's status, timing
-
-# View detailed logs for a run (all jobs)
-gh run view <run-id> --log
-# Streams the complete log; useful for piping through grep
-
-# View only failing steps (faster for long runs)
 gh run view <run-id> --log-failed
-
-# Download the full log archive as a ZIP (gh run download fetches artifacts, not logs)
-gh api repos/{owner}/{repo}/actions/runs/<run-id>/logs > run-logs-<run-id>.zip
-
-# Watch a currently-running workflow in real time
-gh run watch <run-id>
-
-# Search logs for a specific error pattern
-gh run view <run-id> --log | grep -i "error\|failed\|exit code"
 ```
 
+Look for the **first** error, not the last one. `Process completed with exit code 1` only says that a command failed. The reason is above it.
 
-```text title="Expected output"
-Output varies; see https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_run_view
-```
+| Exit code | Often means |
+|---|---|
+| 1 | The program found a mistake |
+| 126 | The file isn't allowed to run. Use `chmod +x`, or start it with `bash` |
+| 127 | The command isn't installed, or the name is wrong |
+| 137 | Something killed the process, often because the memory was full |
+| 143 | The job was cancelled, or the runner stopped |
 
----
-
-## Step 2 — Enable debug logging
-
-Debug logging is activated by setting a secret **or a variable** named `ACTIONS_STEP_DEBUG` / `ACTIONS_RUNNER_DEBUG` to `true`; if both are set, the secret takes precedence (https://docs.github.com/en/actions/how-tos/monitor-workflows/enable-debug-logging).
-
-```text
-To enable in GitHub UI:
-  1. Navigate to: Repository → Settings → Secrets and variables → Actions
-  2. Click "New repository secret" (or use the Variables tab)
-  3. Add: Name = ACTIONS_STEP_DEBUG, Value = true
-  4. Add: Name = ACTIONS_RUNNER_DEBUG, Value = true
-  5. Re-run the failing jobs: Actions → select the run → Re-run failed jobs
-
-ACTIONS_STEP_DEBUG = true  → more debug events in the step logs
-ACTIONS_RUNNER_DEBUG = true → adds the runner and worker process logs (runner-diagnostic-logs folder in the log archive)
-
-Remove these secrets/variables when done — they increase log volume.
-```
-
-To dump all environment variables in a workflow step (useful for diagnosing secret injection and context issues):
-
-```yaml
-- name: Dump environment
-  run: env | sort
-  # WARNING: this will print all env vars including injected secrets as masked values
-  # Secrets show as *** but their PRESENCE is confirmed
-
-- name: Dump GitHub context
-  run: echo '${{ toJSON(github) }}'
-
-- name: Dump runner context
-  run: echo '${{ toJSON(runner) }}'
-```
-
----
-
-## Step 3 — Diagnose OIDC and authentication issues
-
-GitHub Actions can obtain short-lived cloud tokens via OIDC. If OIDC fails, verify the workflow permissions and the cloud trust policy.
-
-```yaml
-# Required permission block for OIDC token issuance
-permissions:
-  id-token: write
-  contents: read
-```
-
-```yaml
-# Add a diagnostic step in the workflow to verify identity after OIDC
-# For AWS:
-- name: Verify OIDC identity
-  run: aws sts get-caller-identity
-  # Expected JSON: { "UserId": "...", "Account": "123456789012", "Arn": "arn:aws:sts::..." }
-  # If fails: "An error occurred (AccessDenied)" → OIDC trust policy is not matching the token claims
-
-# For Azure:
-- name: Verify Azure identity
-  run: az account show
-  # Expected: subscription details showing the service principal
-
-# GitHub OIDC token claims that the cloud trust policy must match:
-#   iss:  https://token.actions.githubusercontent.com
-#   sub:  repo:<owner>/<repo>:ref:refs/heads/<branch>   (or :environment:<name>)
-#   aud:  sts.amazonaws.com (AWS) or api://AzureADTokenExchange (Azure)
-```
-
-**If OIDC fails with "AccessDenied" or "InvalidIdentityToken":**
-1. Verify the workflow has `permissions: id-token: write`
-2. Check the cloud trust policy `Condition` block — the `sub` claim must match the exact branch or environment
-3. For GitHub Enterprise: verify the OIDC provider URL matches your GHE instance hostname
-
----
-
-## Step 4 — Check secrets and variables
+## 2. Compare with the Last Good Run
 
 ```bash
-# List all secrets defined in a repository (names only; values are never shown)
-gh secret list --repo <owner>/<repo>
-
-# List secrets for a specific environment
-gh secret list --repo <owner>/<repo> --env <environment-name>
-
-# List organization-level secrets
-gh secret list --org <org-name>
-
-# Set a secret from CLI (e.g., to update a rotated credential)
-gh secret set MY_SECRET --repo <owner>/<repo> < /path/to/secret-value.txt
+gh run list --workflow <file.yml> --branch main --status success --limit 1
+gh run view <good-run-id> --log > good.log
+gh run view <bad-run-id> --log > bad.log
+grep -E 'Image:|Version:|Download action' good.log
+grep -E 'Image:|Version:|Download action' bad.log
 ```
 
+This shows another image, or another version of an action. Look at the code changes too.
 
-```text title="Expected output"
-gh secret list columns: NAME, UPDATED (org adds VISIBILITY); gh secret set prints: ✓ Set Actions secret MY_SECRET for <owner>/<repo>
-See https://cli.github.com/manual/gh_secret_list and https://cli.github.com/manual/gh_secret_set
-```
+## 3. Turn On the Debug Log
 
-**Secret scope troubleshooting:**
-- If a secret is set at org level, confirm the org secret's repository access policy includes this repository; if the same name exists at several levels, the environment secret overrides the repository secret, which overrides the organization secret (https://docs.github.com/en/actions/reference/security/secrets)
-- If the secret is `***` in the log but the step still fails auth, the secret value itself may be wrong — re-set it
-- If `${{ secrets.MY_SECRET }}` evaluates to an empty string, the secret name is likely misspelled or the wrong scope (repo vs env)
-
----
-
-## Step 5 — Diagnose self-hosted runner issues
+For one run:
 
 ```bash
-# Check runner registration status in GitHub
-# Repository → Settings → Actions → Runners
-# Status: Idle (healthy), Offline (not connected), Active (running a job)
-
-# On the self-hosted runner host:
-cd /path/to/actions-runner
-
-# Check runner service status (if configured as a service)
-# On Linux (systemd):
-cat .service                      # prints the exact unit name
-sudo systemctl status actions.runner.<org>-<repo>.<runnerName>.service
-sudo journalctl -u actions.runner.<org>-<repo>.<runnerName>.service -n 100 --no-pager
-
-# On Windows:
-Get-Service -DisplayName "GitHub Actions Runner*" | Select-Object Name, Status
-
-# Read runner diagnostic logs
-ls _diag/
-# Runner_<UTC timestamp>.log: new file each time the runner application starts
-# Worker_<UTC timestamp>.log: one detailed log per job processed
-
-tail -200 _diag/Runner_*.log | grep -i "error\|warn\|fail"
-tail -200 _diag/Worker_*.log | grep -i "error\|warn\|fail"
-
-# Test network from runner host
-curl -v https://github.com            # Must succeed (443)
-curl -v https://api.github.com        # GitHub API endpoint
-nslookup github.com                   # DNS must resolve
-./config.sh --check --url https://github.com/<org>/<repo> --pat <PAT>   # PASS/FAIL per GitHub service
+gh run rerun <run-id> --failed --debug
 ```
 
+For all runs, set the **variables** `ACTIONS_STEP_DEBUG` and `ACTIONS_RUNNER_DEBUG` to `true`. Delete them when you're done.
 
-```text title="Expected output"
-Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
+!!! danger "Debug logs can show more than you want"
+    Everyone who can read the repository can read the logs. In a public repository, that's everyone. **Never print all variables** with `env`, `printenv` or `toJSON(secrets)`. Print only one value that you know isn't secret.
+
+The log of the runner itself is in the ZIP file, in the folder `runner-diagnostic-logs`:
+
+```bash
+gh api repos/OWNER/REPO/actions/runs/<run-id>/logs > logs.zip
 ```
 
-**Common self-hosted runner problems:**
-- `Runner is offline` → runner service crashed or host rebooted without auto-start; check systemd service
-- `No runners matching labels` → job `runs-on` label doesn't match any registered runner; check label assignments
-- `Workflow is pending` → all matching runners are busy; check runner concurrency limits
-- Registration token expired (tokens expire; see `expires_at` in the API response) → create a new one and re-register: `./config.sh --url <url> --token <new-token>`
+## OIDC Doesn't Work
 
----
+1. Does the job have `id-token: write`? If you set `permissions` for the **job**, the ones at the top don't count.
+2. What does GitHub send?
 
-## Log locations
+```bash
+gh api repos/OWNER/REPO/actions/oidc/customization/sub
+```
 
-| Component | Path / Location | What to look for |
-|---|---|---|
-| Run logs | GitHub UI → Actions → select run → download logs | Step-level output and timing |
-| Runner diagnostics | `<runner-dir>/_diag/Runner_*.log` | Registration errors, job pickup failures |
-| Job execution | `<runner-dir>/_diag/Worker_*.log` | Per-job execution trace |
-| Runner service | `journalctl -u actions.runner.*.service` (Linux) | Service start/stop/crash events |
-| GitHub audit log | Organization → Settings → Audit log | Workflow permission changes, secret access |
+3. Build the text yourself: the prefix, then `:environment:<name>` if the job has an environment. If not, `:ref:refs/heads/<branch>`, or `:pull_request`.
+4. Compare it with the rule in the cloud, letter by letter. In AWS, CloudTrail shows the `sub` that came: search for `AssumeRoleWithWebIdentity`.
+5. Was the repository made, renamed or moved after 15 July 2026? Then it has [ID numbers](../../security/authentication/index.md#sign-in-to-a-cloud-without-a-key).
 
----
+**Don't make the rule wide with `*` to test it.** That opens your cloud account.
+
+## A Secret Seems Wrong
+
+You can't look at it. Check that it's there, without showing it:
+
+```yaml
+- run: echo "Length ${#API_TOKEN}"
+  env:
+    API_TOKEN: ${{ secrets.API_TOKEN }}
+```
+
+- `0`: the job doesn't get it. See [A Secret Is Empty](../common-issues/index.md#a-secret-is-empty)
+- One more than you expect: there is a line break at the end. Set it again with `printf '%s'`, or type it in
+
+Remove this step afterwards.
+
+## Your Own Runner
+
+```bash
+cd <runner-folder>
+sudo ./svc.sh status
+sudo journalctl -u "$(cat .service)" --since "1 hour ago" --no-pager
+ls -t _diag | head
+```
+
+| File in `_diag` | What it shows |
+|---|---|
+| `Runner_*.log` | The connection to GitHub, and updates |
+| `Worker_*.log` | One file for each job |
+
+Then test the network: [Ports](../../architecture/ports.md#verify).
+
+*Lost communication with the server* usually means that the machine had no memory or CPU left, or that it was switched off:
+
+```bash
+free -h
+sudo journalctl -k --since "2 hours ago" | grep -i 'out of memory'
+```
+
+## Make It Small
+
+If you still don't see it, copy the workflow to a branch in a **test repository**. Remove steps until the error goes away. The last step that you removed is the reason. Take out all parts that deploy first.
+
+## Verify
+
+- [ ] A new run is green
+- [ ] The debug variables, and your test steps, are gone
 
 ## See also
 
-- [GitHub Actions — Common Issues](../common-issues/)
-- [GitHub Actions — Escalation](../escalation/)
-- [GitHub Actions — Health Checks](../../operations/health-checks/)
-
-## Verify resolution
-
-- The failing workflow run completes with a green checkmark on the same branch
-- `gh run view <run-id>` shows all jobs as `completed` with `conclusion: success`
-- If debug secrets were added, remove `ACTIONS_STEP_DEBUG` and `ACTIONS_RUNNER_DEBUG` after resolution
-- For self-hosted runners: `systemctl status actions.runner.*` shows `active (running)` with no recent restarts
-- Run the workflow 2–3 more times to confirm the fix is stable
+- [Common Issues](../common-issues/index.md)
+- [Error messages](../known-issues.md)
+- [GitHub: debug logs](https://docs.github.com/en/actions/how-tos/monitor-workflows/enable-debug-logging)

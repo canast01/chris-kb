@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — GitHub Actions pages rewritten
+
+- **21 pages rewritten** in plain English for GitHub Actions and your own runners, and checked against GitHub's documentation.
+- **Security fixes:** the old pages printed all variables in logs, put secrets in commands, and stored a Vault token as a secret. See [Hardening](automation/github-actions/security/hardening/index.md) and [Authentication](automation/github-actions/security/authentication/index.md).
+- **A script was removed** that wrote a Vault token to `/tmp`. If you used it, read [the note](automation/github-actions/operations/scripts/index.md).
+- **New:** [how long a runner version works](automation/github-actions/release-notes.md#how-long-does-a-runner-version-work), the longer [OIDC names](automation/github-actions/security/authentication/index.md#sign-in-to-a-cloud-without-a-key) since July 2026, and [error messages](automation/github-actions/troubleshooting/known-issues.md).
+- **Four small scripts** that only read. They were tested, but the runner check only with made-up runners.
+- The commands for your own runners were **not** run on a real runner.
+
 ### 2026-12-29 — Certificate pages rewritten
 
 - **22 pages rewritten** for certificates and your own certificate authority (AD CS), and the backup page was corrected.

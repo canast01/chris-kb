@@ -1,41 +1,49 @@
 ---
 tags:
   - github-actions
-description: "GitHub Actions knowledge base covering event-driven workflow architecture, runner management, secrets and OIDC authentication, self-hosted runners..."
+description: "How to build, protect, run and repair GitHub Actions workflows and your own runners."
 ---
 # GitHub Actions
 
 <div class="kb-summary">
-GitHub Actions knowledge base covering event-driven workflow architecture, runner management, secrets and OIDC authentication, self-hosted runners, concurrency, and CI/CD pipeline design for GitHub-hosted repositories.
-
-*Applies to: GitHub Actions*
+How to build, protect, run and repair workflows with GitHub Actions, and your own runners.
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
   <strong>Architecture</strong>
-  <span>How it works, integrations, and design standards.</span>
+  <span>How it works, standards, network ports, and what it connects to.</span>
 </a>
 
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
-  <span>Installation, initial configuration, and deployment procedures.</span>
+  <span>Set up a repository, a first workflow, approvals and a runner.</span>
 </a>
 
 <a class="kb-card" href="operations/">
   <strong>Operations</strong>
-  <span>Day-to-day operational tasks, health checks, procedures, and automation scripts.</span>
+  <span>Daily tasks, commands, checks, scripts, updates and backup.</span>
 </a>
 
 <a class="kb-card" href="security/">
   <strong>Security</strong>
-  <span>Authentication, access control, encryption, and hardening.</span>
+  <span>Sign in without keys, protect secrets, and stop attacks.</span>
 </a>
 
 <a class="kb-card" href="troubleshooting/">
   <strong>Troubleshooting</strong>
-  <span>Common issues, diagnostics, and escalation procedures.</span>
+  <span>Find the cause, look up a message, and get help.</span>
+</a>
+
+<a class="kb-card" href="learning-path/">
+  <strong>Learning Path</strong>
+  <span>Learn GitHub Actions step by step.</span>
+</a>
+
+<a class="kb-card" href="release-notes/">
+  <strong>Release Notes</strong>
+  <span>What changed, and when old versions stop.</span>
 </a>
 
 </div>

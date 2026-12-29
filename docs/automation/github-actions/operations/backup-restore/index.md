@@ -2,163 +2,148 @@
 tags:
   - github-actions
   - operations
+description: "Back up a GitHub repository and its Actions settings, keep secrets safe elsewhere, and restore to a new repository without starting deployments."
 ---
 # GitHub Actions — Backup & Restore
 
-```bash
-# Mirror repository to backup location
-git remote add backup git@backup-gitlab.example.com:org/repo.git
-git push backup --mirror
+<div class="kb-summary">
+Your workflows are in Git. The secrets, environments and rules aren't. This page shows how to save both.
 
-# Automate daily mirror
-cat > /usr/local/bin/github-repo-mirror.sh <<'EOF'
-#!/bin/bash
-set -euo pipefail
-REPOS=(
-  "git@github.com:org/infra.git"
-  "git@github.com:org/app.git"
-)
-BACKUP_DIR="/backups/github"
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
+</div>
 
-for repo in "${REPOS[@]}"; do
-  name=$(basename "$repo" .git)
-  if [ -d "$BACKUP_DIR/$name.git" ]; then
-    git -C "$BACKUP_DIR/$name.git" fetch --all
-  else
-    git clone --mirror "$repo" "$BACKUP_DIR/$name.git"
-  fi
-done
-EOF
-chmod +x /usr/local/bin/github-repo-mirror.sh
-echo "0 2 * * * /usr/local/bin/github-repo-mirror.sh" | crontab -
+```d2
+direction: right
+g: "Git: code\nand workflows"
+s: "Settings: rules,\nenvironments"
+p: "Secrets"
+b: "Backup"
+v: "Password vault"
+g -> b: "git bundle"
+s -> b: "script"
+p -> v: "by hand"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path '/backups/github/infra.git' already exists and is not an empty directory.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# Recreate secrets from source systems
-# SSH deploy keys — from control node
-gh secret set DEPLOY_SSH_KEY < ~/.ssh/deploy_ed25519
-
-# AWS credentials — from IAM (or use OIDC — no secret needed)
-gh secret set AWS_ACCESS_KEY_ID --body "$AWS_ACCESS_KEY_ID"
-gh secret set AWS_SECRET_ACCESS_KEY --body "$AWS_SECRET_ACCESS_KEY"
-
-# Vault token — from HashiCorp Vault
-gh secret set VAULT_TOKEN --body "$(vault token create -field=token -policy=github-actions)"
-
-# Slack bot token — from Slack app settings
-gh secret set SLACK_BOT_TOKEN --body "$SLACK_BOT_TOKEN"
-```
-
-```text title="Expected output"
-✓ Set Actions secret <NAME> for <owner>/<repo>   (one line per gh secret set)
-See https://cli.github.com/manual/gh_secret_set
-```
-
-```bash
-# Create environment
-gh api --method PUT repos/ORG/REPO/environments/production \
-  --field wait_timer=0 \
-  --field prevent_self_review=true
-
-# Add required reviewers
-gh api --method PUT repos/ORG/REPO/environments/production \
-  -f 'reviewers[][type]=User' -F 'reviewers[][id]=123'
-
-# Set environment secrets
-gh secret set PROD_DB_PASSWORD --env production --body "$PROD_DB_PASSWORD"
-```
-
-```text title="Expected output"
-Each PUT prints the environment object (JSON); gh secret set prints: ✓ Set Actions secret PROD_DB_PASSWORD for <owner>/<repo>
-See https://docs.github.com/en/rest/deployments/environments and https://cli.github.com/manual/gh_secret_set
-```
-
-```bash
-# Get registration token
-REG_TOKEN=$(gh api --method POST repos/ORG/REPO/actions/runners/registration-token | jq -r .token)
-
-# Re-register runner
-cd /home/github-runner/actions-runner
-./config.sh \
-  --url https://github.com/ORG/REPO \
-  --token "$REG_TOKEN" \
-  --name "prod-runner-01" \
-  --labels "self-hosted,linux,prod" \
-  --unattended
-
-# Start service
-sudo ./svc.sh install
-sudo ./svc.sh start
-```
-
-```text title="Expected output"
-Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 404: Not Found` | Verify the organization and repository names; creating a registration token requires admin access to the repository (https://docs.github.com/en/rest/actions/self-hosted-runners). |
-    | `Error: Runner already exists with name 'prod-runner-01'` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-```bash
-# Export org-level secrets (names only)
-gh secret list --org ORG > org-secret-names.txt
-
-# Export org-level workflow files (stored in .github repo)
-git clone git@github.com:ORG/.github.git /backups/github/org-github-repo
-
-# Export runner groups
-gh api orgs/ORG/actions/runner-groups | jq '.runner_groups[]' > runner-groups.json
-```
-
-```text title="Expected output"
-(no terminal output — results are written to org-secret-names.txt, /backups/github/org-github-repo and runner-groups.json; git clone prints progress)
-```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(GitHub Actions)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Verify
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
-```
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access for the code. Admin for the settings
+- **Changes:** a backup only reads. A restore writes to a repository
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
----
+## What You Must Save
 
----
+| What | Where it is | How to save it |
+|---|---|---|
+| Workflows and code | Git | A copy of the repository |
+| Rules, environments, variables | Settings | [The script below](#save-the-settings) |
+| **Values of secrets** | GitHub never shows them again | A password vault, **when you create them** |
+| Logs and artifacts | Deleted after 90 days | Download the ones that you must keep |
+| Your own runners | On your machine | Notes or code that can build a new one. Don't save the registration |
+| Issues, pull requests, releases | GitHub | Not part of this backup. See [GitHub's page](https://docs.github.com/en/repositories/archiving-a-github-repository/backing-up-a-repository) |
+
+## Save the Code
+
+```bash
+git clone --mirror https://github.com/OWNER/REPO.git
+git -C REPO.git bundle create "../REPO-$(date +%F).bundle" --all
+git -C REPO.git bundle verify "../REPO-$(date +%F).bundle"
+```
+
+A *bundle* is one file with all branches, tags and the history. Save it **with another provider**, and keep several days.
+
+!!! warning "A mirror alone isn't a backup"
+    If someone deletes a branch, the next update of a mirror can delete it there too. The dated bundles keep it. Files in Git LFS aren't inside a bundle: also run `git lfs fetch --all`, and save the folder.
+
+## Save the Settings
+
+This script saves the settings as files. It saves only the **names** of the secrets.
+
+```bash title="save-settings.sh"
+#!/usr/bin/env bash
+# Saves the Actions settings of a repository as files. Only reads from GitHub.
+# It saves the NAMES of secrets. GitHub never gives out the values.
+# Usage: save-settings.sh OWNER/REPO FOLDER
+set -euo pipefail
+repo=${1:?Usage: save-settings.sh OWNER/REPO FOLDER}
+out=${2:?Usage: save-settings.sh OWNER/REPO FOLDER}/$(date -u +%Y-%m-%dT%H%M%SZ)
+umask 077
+mkdir -p "$out"
+failed=0
+
+save() {
+  if gh api "$2" > "$out/$1.json" 2> "$out/$1.err"; then
+    rm "$out/$1.err"
+    echo "saved   $1"
+  else
+    echo "FAILED  $1: $(head -1 "$out/$1.err")"
+    failed=1
+  fi
+}
+
+save actions         "repos/$repo/actions/permissions"
+save token           "repos/$repo/actions/permissions/workflow"
+save secret-names    "repos/$repo/actions/secrets?per_page=100"
+save variables       "repos/$repo/actions/variables?per_page=30"
+save environments    "repos/$repo/environments?per_page=100"
+save rulesets        "repos/$repo/rulesets?per_page=100"
+save runners         "repos/$repo/actions/runners?per_page=100"
+
+for id in $(jq -r '.[].id' "$out/rulesets.json" 2>/dev/null); do
+  save "ruleset-$id" "repos/$repo/rulesets/$id"
+done
+echo "Folder: $out"
+exit "$failed"
+```
+
+```bash
+bash save-settings.sh OWNER/REPO <backup-folder>
+```
+
+The files show how you protect your repository, so keep them private. Lists with more than 100 secrets or environments, or 30 variables, are cut off.
+
+## Restore a Deleted File or Workflow
+
+You don't need a backup for this. It's in the history:
+
+```bash
+git log --oneline --all -- .github/workflows/<file.yml>
+git restore --source <commit> .github/workflows/<file.yml>
+git status --short
+```
+
+Use the last commit in which the file was still good. Then commit it on a branch, and open a pull request.
+
+## Restore a Deleted Repository
+
+**First ask GitHub to bring it back.** An owner can restore many deleted repositories for **90 days**, in the settings of the account or organization, under **Deleted repositories**. See [GitHub's page](https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository).
+
+If that isn't possible, build a new one:
+
+1. Create a **new, empty, private** repository.
+2. **Turn Actions off** before you push: **Settings > Actions > General > Disable actions**. If not, the push can start your deployments.
+3. Push the branches and tags from the bundle:
+
+```bash
+git clone --mirror REPO-<date>.bundle restore.git
+git -C restore.git push https://github.com/OWNER/<new-repo>.git 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+```
+
+4. Set the rules, environments and variables again. Use the saved files as a list.
+5. Set the secrets from your vault, one by one, with `gh secret set <SECRET_NAME>`.
+6. Set up your runners again.
+7. Check the trust rules in AWS, Azure or Vault. **A new repository has another OIDC subject**, so the old rule doesn't fit any more.
+8. Turn Actions on, and start a workflow that only tests.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- [ ] `git bundle verify` says that the file is okay
+- [ ] You restored it to a test repository, at least twice a year
+- [ ] Each name in the saved `secret-names.json` has a value in your vault
 
 ## See also
 
-- [GitHub Actions — Procedures](../procedures/)
-- [GitHub Actions — Health Checks](../health-checks/)
-- [GitHub Actions — Common Issues](../../troubleshooting/common-issues/)
+- [Change a secret](../procedures/index.md#change-a-secret)
+- [Git](../../../../itsm/git/index.md)

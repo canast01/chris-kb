@@ -6,86 +6,115 @@ tags:
   - firewall
   - ports
   - cicd
-description: "Firewall port reference for GitHub Actions with self-hosted runners. GitHub-hosted runners run in GitHub's cloud — no on-premise firewall rules needed for..."
+description: "Firewall rules for self-hosted GitHub Actions runners: outbound HTTPS to GitHub, proxies, and the ports to your own servers."
 ---
 # GitHub Actions — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for GitHub Actions with self-hosted runners. GitHub-hosted runners run in GitHub's cloud — no on-premise firewall rules needed for those. Self-hosted runners require outbound 443 to github.com and any deployment target ports.
+What your own runner must reach. It only makes connections **out**. GitHub never connects to it.
 
-*Applies to: GitHub Actions with self-hosted runners*
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
 </div>
-![GitHub Actions — Ports and Network Requirements](../../../assets/automation-github-actions-architecture-ports.svg)
 
-## Self-Hosted Runner — Outbound to GitHub
+```d2
+direction: right
+r: "Your runner"
+g: "GitHub\nHTTPS 443"
+t: "Your servers\nSSH, HTTPS, WinRM"
+r -> g: "asks for jobs"
+r -> t: "deploys"
+```
 
-Self-hosted runners connect **outbound** to GitHub — no inbound from GitHub to the runner is required.
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
-Domain list per [Self-hosted runners reference — Communication](https://docs.github.com/en/actions/reference/runners/self-hosted-runners).
+## Before you begin
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 443 | TCP | github.com, api.github.com, *.actions.githubusercontent.com | Essential operations (job assignment); OIDC tokens |
-| 443 | TCP | codeload.github.com | Downloading actions |
-| 443 | TCP | results-receiver.actions.githubusercontent.com, *.blob.core.windows.net | Job summaries, logs, artifacts and caches |
-| 443 | TCP | objects.githubusercontent.com, objects-origin.githubusercontent.com, github-releases.githubusercontent.com, github-registry-files.githubusercontent.com | Runner version updates |
-| 443 | TCP | ghcr.io, *.pkg.github.com, pkg-containers.githubusercontent.com | GitHub Packages / Container Registry |
+- This page is only for **your own** runners. GitHub's runners need no rules in your firewall
+- You don't need any rule for connections that come **in**
+- **Allow names, not IP addresses.** GitHub says that only the names stay the same
 
-## Self-Hosted Runner — Deployment Targets (Job-Specific)
+## To GitHub
 
-Runners connect to deployment targets during jobs. Open from the runner's IP to each target type:
+All of these are **TCP 443, outbound**.
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 22 | TCP | Linux deployment targets | SSH deployments, Ansible from runner |
-| 443 | TCP | vCenter, AWS, Azure, GCP APIs | IaC and cloud deployment |
-| 5986 | TCP | Windows deployment targets | WinRM HTTPS — Windows deployment |
-| 443 | TCP | Self-hosted GitLab / package registries | Cross-platform integration |
-| 443 | TCP | Docker Hub, GHCR, private registry | Container image pull/push |
+| For | Names |
+|---|---|
+| **Always needed**, also for OIDC | `github.com`, `api.github.com`, `*.actions.githubusercontent.com` |
+| Download actions | `codeload.github.com` |
+| Logs, artifacts, caches | `results-receiver.actions.githubusercontent.com`, `*.blob.core.windows.net` |
+| Update the runner | `objects.githubusercontent.com`, `objects-origin.githubusercontent.com`, `github-releases.githubusercontent.com`, `github-registry-files.githubusercontent.com` |
+| Download files of a release | `release-assets.githubusercontent.com` |
+| GitHub Packages and containers | `ghcr.io`, `*.pkg.github.com`, `pkg-containers.githubusercontent.com` |
+| Git LFS | `github-cloud.githubusercontent.com`, `github-cloud.s3.amazonaws.com` |
+| Dependabot jobs | `dependabot-actions.githubapp.com` |
 
-## Inbound — Webhook Receiver (if repo is self-hosted GitHub Enterprise)
+The list can change. Look at [GitHub's list](https://docs.github.com/en/actions/reference/runners/self-hosted-runners#accessible-domains-by-function) before you ask for a rule.
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | GitHub.com or GitHub Enterprise | Webhook delivery to GitHub Enterprise server |
-| 22 | TCP | GitHub Enterprise admin | GitHub Enterprise SSH access |
+!!! warning "`*.blob.core.windows.net` is wide"
+    Every customer of Azure Storage has a name that ends like this. If your security team doesn't allow it, logs and artifacts won't work.
 
-## Firewall Zone Summary
+## To Your Own Servers
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Self-hosted runner | github.com | 443 | Job polling — must be open |
-| Self-hosted runner | Deployment targets | 22, 443, 5986 | Job-specific — open per deployment type |
-| GitHub (cloud) | GitHub Enterprise | 443 | Webhook delivery (if GHE) |
+Open only what your jobs use, and only from the runner.
+
+| Port | Target | For |
+|---|---|---|
+| 22 TCP | Linux servers | SSH, Ansible |
+| 5986 TCP | Windows servers | WinRM over HTTPS |
+| 443 TCP | vCenter, cloud APIs, registries | Terraform, containers |
+| 6443 TCP | Kubernetes API | `kubectl`, Helm. Your cluster can use another port |
+
+## Proxy
+
+Put the settings in a file called `.env` in the folder of the runner, then restart the runner:
+
+```text
+https_proxy=http://proxy.example.com:8080
+http_proxy=http://proxy.example.com:8080
+no_proxy=localhost,127.0.0.1,.example.com
+```
+
+- Use **small letters** on Linux
+- `no_proxy` works with names, not with IP ranges
+- If the proxy opens HTTPS traffic, the runner must trust the CA of your company. **Don't turn off the certificate check**
+
+See [GitHub's page about proxies](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/use-proxy-servers).
 
 ## Verify
 
+On the runner:
+
 ```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From self-hosted runner host — test GitHub connectivity
-curl -s -o /dev/null -w "%{http_code}" https://api.github.com/
-
-# Test runner network access to GitHub services (PAT needs the workflow scope)
-./config.sh --check --url https://github.com/<org>/<repo> --pat <personal-access-token>
-
-# From runner — test deployment target
-nc -zv <linux-deploy-target> 22
+curl -sS -o /dev/null -w '%{http_code}\n' https://api.github.com/
+curl -sS -o /dev/null -w '%{http_code}\n' https://codeload.github.com/
+nc -zv <server> 22
 ```
 
+Any number from `curl` means that the network works. An error message instead of a number means that it doesn't.
 
-```text title="Expected output"
-Output varies: curl prints the HTTP status code; `config.sh --check` prints PASS or FAIL for each service (details in `_diag/`); see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
+The runner can also test itself. It needs a personal access token with the `workflow` scope. Type it in, so that it isn't in the history of your shell:
+
+```bash
+cd <runner-folder>
+read -rs PAT
+./config.sh --check --url https://github.com/OWNER/REPO --pat "$PAT"
+unset PAT
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `FAIL` in `config.sh --check` output | Read the check's log file in the runner's `_diag/` directory; verify the `--url` path and that the PAT has the `workflow` scope (classic) or workflows read/write (fine-grained). |
+Each test shows `PASS` or `FAIL`. The details are in the folder `_diag`. Other users of the machine can see the token while the test runs, so delete the token afterwards.
+
+## If It Fails
+
+| You see | Do this |
+|---|---|
+| `Could not resolve host` | Fix DNS on the runner |
+| `Connection timed out` | The firewall blocks it, or you need the proxy |
+| `SSL certificate problem` | Something opens the traffic. Ask your security team for the CA certificate, and install it on the runner |
+| `FAIL` for one service only | Compare the rule with the table above |
 
 ## See also
 
-- [GitHub Actions — Architecture](../how-it-works/)
+- [Diagnostics](../troubleshooting/diagnostics/index.md)
 - [Ansible — Ports](../../ansible/architecture/ports.md)
 - [Terraform — Ports](../../terraform/architecture/ports.md)
-- [Git — Ports](../../../itsm/git/architecture/ports.md)

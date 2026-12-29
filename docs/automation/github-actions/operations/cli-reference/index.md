@@ -2,237 +2,157 @@
 tags:
   - github-actions
   - operations
+description: "GitHub CLI commands for Actions: runs, logs, workflows, secrets, variables, caches, artifacts, runners and environments."
 ---
 # GitHub Actions — CLI Reference
 
-```bash
-# macOS
-brew install gh
+<div class="kb-summary">
+The `gh` commands for GitHub Actions. Most of them only read.
 
-# RHEL / Rocky / Fedora (DNF4; DNF5 uses "dnf config-manager addrepo --from-repofile=...")
-sudo dnf install 'dnf-command(config-manager)'
-sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
-sudo dnf install gh
-
-# Ubuntu / Debian (official repository)
-(type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
-  && sudo mkdir -p -m 755 /etc/apt/keyrings \
-  && out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-  && cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
-  && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-  && sudo mkdir -p -m 755 /etc/apt/sources.list.d \
-  && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
-  && sudo apt update \
-  && sudo apt install gh -y
-
-# Verify
-gh --version
-gh auth login
-```
-
-
-```text title="Expected output"
-Output varies by package manager; gh --version prints the installed release (v2.106.0 is the latest as of 2026-11-25, https://github.com/cli/cli/releases); see https://github.com/cli/cli/blob/trunk/docs/install_linux.md
-```
-
-```bash
-# List environments
-gh api repos/OWNER/REPO/environments | jq '.environments[].name'
-
-# Create environment
-gh api --method PUT repos/OWNER/REPO/environments/staging
-
-# Create with wait timer (in minutes)
-gh api --method PUT repos/OWNER/REPO/environments/production \
-  --field wait_timer=5
-
-# View environment details
-gh api repos/OWNER/REPO/environments/production | jq .
-```
-
-```bash
-# List runners
-gh api repos/OWNER/REPO/actions/runners | jq '.runners[] | {id, name, status, labels}'
-gh api orgs/ORG/actions/runners | jq '.runners[]'
-
-# Get runner registration token
-gh api --method POST repos/OWNER/REPO/actions/runners/registration-token \
-  | jq -r .token
-
-# Get runner removal token
-gh api --method POST repos/OWNER/REPO/actions/runners/remove-token \
-  | jq -r .token
-
-# List runner groups (org)
-gh api orgs/ORG/actions/runner-groups | jq '.runner_groups[] | {id, name, visibility}'
-
-# Delete an offline runner
-RUNNER_ID=123
-gh api --method DELETE repos/OWNER/REPO/actions/runners/$RUNNER_ID
-```
-
-```bash
-# List artifacts for a run
-gh api repos/OWNER/REPO/actions/runs/RUN_ID/artifacts | jq '.artifacts[]'
-
-# Download artifact
-gh run download RUN_ID --name artifact-name --dir /tmp/
-
-# Delete artifact
-gh api --method DELETE repos/OWNER/REPO/actions/artifacts/ARTIFACT_ID
-
-# List and delete expired artifacts (bulk cleanup)
-gh api repos/OWNER/REPO/actions/artifacts | \
-  jq -r '.artifacts[] | select(.expired == true) | .id' | \
-  while read id; do
-    gh api --method DELETE repos/OWNER/REPO/actions/artifacts/$id
-    echo "Deleted artifact $id"
-  done
-```
-
-```bash
-# List caches
-gh cache list
-gh cache list --sort size_in_bytes --order desc
-
-# Delete a specific cache (by ID or key)
-gh cache delete CACHE_ID_OR_KEY
-
-# Delete all caches for a branch
-gh cache delete --all --ref refs/heads/feature/my-branch
-
-# View cache usage
-gh api repos/OWNER/REPO/actions/cache/usage | jq .
-```
-
-```text title="Expected output"
-gh cache list columns: ID, KEY, SIZE, CREATED, ACCESSED (https://cli.github.com/manual/gh_cache_list)
-gh cache delete --all prints the number of caches deleted (https://cli.github.com/manual/gh_cache_delete)
-{
-  "full_name": "octo-org/Hello-World",
-  "active_caches_size_in_bytes": 2322142,
-  "active_caches_count": 3
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `gh: resource not found` | Verify the cache exists by running `gh cache list` and use the exact ID or key from the output. |
-
-```bash
-# Actions usage for the org (enhanced billing platform usage report)
-gh api organizations/ORG/settings/billing/usage \
-  | jq '[.usageItems[] | select(.product | ascii_downcase == "actions")]'
-
-# Per-repo cache usage
-gh api repos/OWNER/REPO/actions/cache/usage | jq .
-```
-
-```text title="Expected output"
-[
-  {
-    "date": "2023-08-01",
-    "product": "Actions",
-    "sku": "Actions Linux",
-    "quantity": 100,
-    "unitType": "minutes",
-    "pricePerUnit": 0.008,
-    "grossAmount": 0.8,
-    "discountAmount": 0,
-    "netAmount": 0.8,
-    "organizationName": "GitHub",
-    "repositoryName": "github/example"
-  }
-]
-{
-  "full_name": "octo-org/Hello-World",
-  "active_caches_size_in_bytes": 2322142,
-  "active_caches_count": 3
-}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 404: Not Found` on the billing usage endpoint | Replace `ORG` with your organization name and check the endpoint requirements at https://docs.github.com/en/rest/billing/usage. |
-
-```bash
-# Find all failed runs in the last 7 days
-gh run list --status failure --json databaseId,name,createdAt \
-  | jq --arg cutoff "$(date -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
-    '.[] | select(.createdAt > $cutoff)'
-
-# Trigger deploy workflow for current branch
-gh workflow run deploy.yml --ref "$(git branch --show-current)"
-
-# Watch most recent run until completion
-gh run watch $(gh run list --limit 1 --json databaseId -q '.[0].databaseId')
-
-# Bulk re-run all failed jobs across recent runs
-gh run list --status failure --json databaseId -q '.[].databaseId' | \
-  xargs -I{} gh run rerun {} --failed
-```
-
-```text title="Expected output"
-Output varies; see https://cli.github.com/manual/gh_run_list and https://cli.github.com/manual/gh_workflow_run
-```
-
-```yaml
-# Workflow-level env
-env:
-  NODE_ENV: production
-  APP_VERSION: ${{ github.sha }}
-
-jobs:
-  deploy:
-    runs-on: ubuntu-24.04
-    env:
-      DEPLOY_TARGET: prod-cluster   # job-level override
-
-    steps:
-      - name: Set dynamic variable
-        run: echo "TIMESTAMP=$(date +%s)" >> "$GITHUB_ENV"
-
-      - name: Use it in next step
-        run: echo "Built at $TIMESTAMP"
-
-      - name: Set step output
-        id: build
-        run: echo "image-tag=ghcr.io/org/app:${{ github.sha }}" >> "$GITHUB_OUTPUT"
-
-      - name: Use step output
-        run: docker pull ${{ steps.build.outputs.image-tag }}
-```
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
+</div>
 
 ```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
+direction: right
+l: "gh run list\nfind the run"
+v: "gh run view\nsee the error"
+r: "gh run rerun\ntry again"
+l -> v -> r
 ```
+
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a GitHub account with access to the repository. Runners and settings need admin
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
----
+## Install It
 
----
+| System | Command |
+|---|---|
+| macOS | `brew install gh` |
+| Windows | `winget install --id GitHub.cli` |
+| Linux | Follow [the steps for your system](https://github.com/cli/cli/blob/trunk/docs/install_linux.md) |
 
-## Verify
+```bash
+gh auth login
+gh auth status
+```
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+Inside a folder with the repository, you can leave out `--repo OWNER/REPO`. In a workflow, `gh` needs the token: `env: GH_TOKEN: ${{ github.token }}`.
 
----
+## Runs
+
+```bash
+gh run list --limit 10
+gh run list --workflow <file.yml> --branch main --status failure
+gh run view <run-id>
+gh run view <run-id> --log-failed
+gh run view <run-id> --log > run.log
+gh run watch <run-id> --exit-status
+```
+
+`--log-failed` shows only the steps that failed. This is the fastest way to the error.
+
+The names of the jobs, and their IDs:
+
+```bash
+gh run view <run-id> --json jobs --jq '.jobs[] | {name, databaseId, conclusion}'
+```
+
+!!! warning "These start or stop real work"
+
+```bash
+gh run rerun <run-id> --failed
+gh run cancel <run-id>
+gh workflow run <file.yml> --ref main -f name=value
+```
+
+## Workflows
+
+```bash
+gh workflow list --all
+gh workflow view <file.yml> --yaml
+```
+
+`--all` also shows the ones that are off.
+
+## Secrets and Variables
+
+```bash
+gh secret list
+gh secret list --env production
+gh secret list --org <org>
+gh variable list
+```
+
+You see the names and dates. **Nobody can read the value of a secret again.**
+
+!!! warning "These change the setting for everyone"
+
+```bash
+gh secret set <SECRET_NAME>
+gh secret set <SECRET_NAME> < <file>
+gh variable set <NAME> --body <value>
+```
+
+The first command asks for the value. Don't write a secret after `--body`: it stays in the history of your shell.
+
+## Artifacts and Caches
+
+```bash
+gh run download <run-id> --name <artifact> --dir <folder>
+gh cache list --sort size_in_bytes --order desc
+gh api repos/OWNER/REPO/actions/cache/usage
+```
+
+`gh run download` gets **artifacts**, not logs.
+
+!!! warning "This deletes a cache"
+    The next run is slower, because it must download everything again. No code is lost.
+
+```bash
+gh cache delete <cache-id>
+```
+
+## Your Own Runners
+
+```bash
+gh api repos/OWNER/REPO/actions/runners --jq '.runners[] | {id, name, status, busy, version}'
+gh api orgs/<org>/actions/runners --jq '.runners[] | {id, name, status, busy, version}'
+gh api repos/OWNER/REPO/actions/runners/deprecations/<version>
+```
+
+The last one shows [when a version stops working](../../release-notes.md#how-long-does-a-runner-version-work).
+
+## Settings
+
+```bash
+gh api repos/OWNER/REPO/actions/permissions
+gh api repos/OWNER/REPO/actions/permissions/workflow
+gh api repos/OWNER/REPO/environments --jq '.environments[] | {name, rules: [.protection_rules[].type]}'
+gh api repos/OWNER/REPO/rulesets
+gh api repos/OWNER/REPO/actions/oidc/customization/sub
+```
+
+An environment without `required_reviewers` in its rules needs **no** approval.
+
+!!! danger "`gh api` can change things"
+    With `-f` or `-F`, `gh api` sends a **POST**, which writes. To read with options, add `--method GET`.
+
+## If It Fails
+
+| You see | It means |
+|---|---|
+| `HTTP 404: Not Found` | The name is wrong, **or you have no right to see it**. GitHub doesn't say which |
+| `HTTP 403` | You may not do this. Look at `gh auth status` |
+| `Resource not accessible by integration` | In a workflow: the token needs another `permissions:` line |
 
 ## See also
 
-- [GitHub Actions — Procedures](../procedures/)
-- [GitHub Actions — Scripts](../scripts/)
-- [GitHub Actions — Health Checks](../health-checks/)
+- [Manual of the GitHub CLI](https://cli.github.com/manual/gh_run)
+- [Scripts](../scripts/index.md)
+- [Procedures](../procedures/index.md)

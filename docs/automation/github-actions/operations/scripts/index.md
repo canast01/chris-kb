@@ -2,152 +2,160 @@
 tags:
   - github-actions
   - operations
+description: "Three tested read-only scripts for GitHub Actions: failed and waiting runs, runner versions, and actions that are not fixed to a commit."
 ---
 # GitHub Actions — Scripts
 
+<div class="kb-summary">
+Three small scripts that only read. Each one ends with an error if it finds a problem, so you can use it in a job.
 
-!!! danger "Script that copied secrets removed"
-    The old script saved its **Vault token in `/tmp`**. It didn't limit who could read the file or delete it afterwards. It also put Vault's AppRole secret ID in a command. It said it **replaced** secrets, but it only **copied** the ones already in Vault to GitHub. **The old keys kept working.** If anyone used it, ask the security team to check the Vault token, the AppRole secret ID and the copied secrets. Check the access logs for Vault and GitHub too. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Use short-lived access instead of saved keys where you can. Follow the Vault and GitHub guides for your versions. Plan each replacement with its owner, test it, and confirm that the old key no longer works. This is general safety guidance.
-
-```bash
-#!/bin/bash
-# audit-secrets.sh — List all secrets across repos and environments
-set -euo pipefail
-
-ORG="myorg"
-OUTPUT="secret-audit-$(date +%F).csv"
-
-echo "repo,scope,secret_name" > "$OUTPUT"
-
-# Org-level secrets
-gh api orgs/$ORG/actions/secrets | jq -r \
-  '.secrets[] | "'$ORG'/org-level,org,\(.name)"' >> "$OUTPUT"
-
-# Repo-level secrets for each repo
-gh repo list $ORG --limit 200 --json name -q '.[].name' | \
-  while read -r repo; do
-    # Repo secrets
-    gh api repos/$ORG/$repo/actions/secrets 2>/dev/null | jq -r \
-      '.secrets[]? | "'$ORG'/'$repo',repo,\(.name)"' >> "$OUTPUT" || true
-
-    # Environment secrets
-    gh api repos/$ORG/$repo/environments 2>/dev/null | \
-      jq -r '.environments[]?.name' | \
-      while read -r env; do
-        gh api repos/$ORG/$repo/environments/$env/secrets 2>/dev/null | jq -r \
-          '.secrets[]? | "'$ORG'/'$repo','$env',\(.name)"' >> "$OUTPUT" || true
-      done
-  done
-
-echo "Audit written to $OUTPUT"
-wc -l "$OUTPUT"
-```
-
-```bash
-#!/bin/bash
-# notify-failures.sh — Check for recent failures and post to Slack
-set -euo pipefail
-
-REPO="org/infra"
-SLACK_CHANNEL="#ci-alerts"
-LOOKBACK_MINUTES=60
-
-SINCE=$(date -d "$LOOKBACK_MINUTES minutes ago" +%Y-%m-%dT%H:%M:%SZ)
-
-FAILURES=$(gh api "repos/$REPO/actions/runs?status=failure&per_page=10" | \
-  jq --arg since "$SINCE" \
-    '[.workflow_runs[] | select(.updated_at > $since) | {name: .name, id: .id, branch: .head_branch}]')
-
-COUNT=$(echo "$FAILURES" | jq length)
-
-if [ "$COUNT" -gt 0 ]; then
-  MESSAGE="*$COUNT workflow failure(s) in the last ${LOOKBACK_MINUTES}m on \`$REPO\`*\n"
-  while IFS= read -r run; do
-    name=$(echo "$run" | jq -r .name)
-    id=$(echo "$run" | jq -r .id)
-    branch=$(echo "$run" | jq -r .branch)
-    MESSAGE+="• $name ($branch): https://github.com/$REPO/actions/runs/$id\n"
-  done < <(echo "$FAILURES" | jq -c '.[]')
-
-  curl -s -X POST "https://slack.com/api/chat.postMessage" \
-    -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d "{\"channel\": \"$SLACK_CHANNEL\", \"text\": \"$MESSAGE\"}"
-fi
-```
-
-```text title="Expected output"
-Output varies: the script prints only the Slack API JSON response ("ok": true/false, channel, ts, message); see https://docs.slack.dev/reference/methods/chat.postMessage
-```
-
-```bash
-#!/bin/bash
-# register-runner.sh — Register a new self-hosted runner
-set -euo pipefail
-
-REPO="${1:-org/infra}"
-RUNNER_NAME="${2:-$(hostname)}"
-RUNNER_LABELS="${3:-self-hosted,linux,prod}"
-RUNNER_DIR="/home/github-runner/actions-runner"
-RUNNER_VERSION="2.338.2"   # latest release 2026-10-26: https://github.com/actions/runner/releases
-
-# Download runner
-mkdir -p "$RUNNER_DIR" && cd "$RUNNER_DIR"
-curl -O -L "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
-tar xzf "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
-
-# Get registration token
-REG_TOKEN=$(gh api --method POST repos/$REPO/actions/runners/registration-token | jq -r .token)
-
-# Configure runner
-./config.sh \
-  --url "https://github.com/$REPO" \
-  --token "$REG_TOKEN" \
-  --name "$RUNNER_NAME" \
-  --labels "$RUNNER_LABELS" \
-  --unattended \
-  --replace
-
-# Install and start service
-sudo ./svc.sh install github-runner   # optional argument = user the service runs as
-sudo ./svc.sh start
-sudo ./svc.sh status
-
-echo "Runner $RUNNER_NAME registered and started."
-```
-
-```text title="Expected output"
-Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
-```
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
+</div>
 
 ```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
+direction: right
+a: "runs-report\nfailed or waiting"
+b: "runner-check\noffline or old"
+c: "find-unpinned\nversions that move"
+r: "Exit 0: good\nExit 1: look at it"
+a -> r
+b -> r
+c -> r
 ```
+
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
+
+!!! danger "An older script on this page wrote a Vault token to `/tmp`"
+    It was removed. **Did you use it?** Then other users of that machine could read the token. Tell your security team, and let them decide what to do first. Keep the logs. Then replace the Vault token, the AppRole secret ID, and the secrets that the script copied. For new work, let the workflow [get its secrets from Vault](../../architecture/integrations/index.md#hashicorp-vault) with a short token.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access to the repository. `runner-check.sh` needs admin
+- **Changes:** none. The scripts only read
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
----
+- **Tools:** `bash`, `jq`, and [`gh`](../cli-reference/index.md#install-it), signed in
 
----
+## Failed and Waiting Runs
 
-## Verify
+```bash title="runs-report.sh"
+#!/usr/bin/env bash
+# Shows failed runs and runs that wait too long. Only reads.
+# Usage: runs-report.sh OWNER/REPO [hours] [minutes]
+set -euo pipefail
+repo=${1:?Usage: runs-report.sh OWNER/REPO [hours] [minutes]}
+hours=${2:-24}
+wait_min=${3:-30}
+fields=databaseId,workflowName,headBranch,createdAt,url
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+since=$(jq -nr --argjson h "$hours" 'now - $h*3600 | todate')
+failed=$(gh run list -R "$repo" --status failure --created ">=$since" --limit 200 --json "$fields")
+echo "Failed in the last $hours hours: $(jq length <<<"$failed")"
+jq -r '.[] | "  \(.createdAt)  \(.workflowName)  \(.headBranch)  \(.url)"' <<<"$failed"
 
----
+queued=$(gh run list -R "$repo" --status queued --limit 200 --json "$fields")
+old=$(jq --argjson m "$wait_min" '[.[] | select((.createdAt | fromdate) < now - $m*60)]' <<<"$queued")
+echo "Waiting longer than $wait_min minutes: $(jq length <<<"$old")"
+jq -r '.[] | "  \(.createdAt)  \(.workflowName)  \(.headBranch)  \(.url)"' <<<"$old"
+
+[ "$(jq length <<<"$failed")" -eq 0 ] && [ "$(jq length <<<"$old")" -eq 0 ]
+```
+
+This looks at the last 24 hours, and at runs that wait for more than 30 minutes:
+
+```bash
+bash runs-report.sh OWNER/REPO 24 30
+```
+
+It shows 200 runs at most.
+
+## Runners That Are Offline or Old
+
+```bash title="runner-check.sh"
+#!/usr/bin/env bash
+# Shows each self-hosted runner, and when GitHub stops giving it jobs. Only reads.
+# Usage: runner-check.sh repos/OWNER/REPO   or   runner-check.sh orgs/ORG
+set -euo pipefail
+scope=${1:?Usage: runner-check.sh repos/OWNER/REPO or orgs/ORG}
+runners=$(gh api --paginate "$scope/actions/runners?per_page=100" --jq '.runners[]' | jq -s .)
+echo "Runners: $(jq length <<<"$runners")"
+bad=0
+while IFS=$'\t' read -r name status busy version; do
+  [ -n "$name" ] || continue
+  end=unknown
+  if [ "$version" != "-" ]; then
+    end=$(gh api "$scope/actions/runners/deprecations/$version" --jq '.runtime_deprecates_at // "no date yet"')
+  fi
+  echo "$name  status=$status  busy=$busy  version=$version  jobs stop: $end"
+  if [ "$status" != "online" ]; then bad=1; fi
+  if [[ "$end" == 20* ]]; then bad=1; fi
+done < <(jq -r '.[] | [.name, .status, .busy, (.version // "-")] | @tsv' <<<"$runners")
+exit "$bad"
+```
+
+```bash
+bash runner-check.sh repos/OWNER/REPO
+bash runner-check.sh orgs/<org>
+```
+
+`jobs stop` is the day when GitHub gives this version no more jobs. If you see a date, plan the update. We tested this script with made-up runners, because our repository has none.
+
+## Find Actions That Aren't Fixed
+
+```bash title="find-unpinned.sh"
+#!/usr/bin/env bash
+# Lists actions that aren't fixed to a full commit SHA. Only reads.
+# Usage: find-unpinned.sh [folder of a repository]
+set -euo pipefail
+cd "${1:-.}/.github"
+if [ -f workflows/actions.lock ]; then
+  echo "There is a lockfile. Check it with: gh actions-lock --verify"
+fi
+list=$(grep -rnE --include='*.yml' --include='*.yaml' '^[[:space:]]*(-[[:space:]]+)?uses:' . \
+  | grep -vE 'uses:[[:space:]]*["'\'']?(\./|\$/)' \
+  | grep -vE '@[0-9a-f]{40}|@sha256:[0-9a-f]{64}' || true)
+if [ -z "$list" ]; then
+  echo "All actions are fixed to a commit."
+else
+  echo "$list"
+  exit 1
+fi
+```
+
+```bash
+bash find-unpinned.sh <folder-of-the-repository>
+```
+
+If you use a [lockfile](../../architecture/design-standards/index.md#fixed-versions), short versions in the list are fine. Then the command `gh actions-lock --verify` is the right check.
+
+## Run One Each Morning
+
+```yaml
+name: Morning check
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash scripts/runs-report.sh "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+```
+
+If the script finds a problem, this run fails too, and the next report shows it. That's normal. `runner-check.sh` doesn't work here, because the token of a workflow can't see the runners.
 
 ## See also
 
-- [GitHub Actions — Procedures](../procedures/)
-- [GitHub Actions — CLI Reference](../cli-reference/)
-- [GitHub Actions — Health Checks](../health-checks/)
+- [Health Checks](../health-checks/index.md)
+- [Save the settings](../backup-restore/index.md#save-the-settings)

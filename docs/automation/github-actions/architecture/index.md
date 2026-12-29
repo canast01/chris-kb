@@ -2,34 +2,30 @@
 tags:
   - architecture
   - github-actions
-description: "Event-driven CI/CD platform embedded in GitHub repositories; workflows defined in YAML trigger on push, PR, schedule, or API call; jobs run in parallel on..."
+description: "How GitHub Actions is built: events, workflows, jobs and runners, and the size of the runners from GitHub."
 ---
 # GitHub Actions — Architecture
 
 <div class="kb-summary">
-Event-driven CI/CD platform embedded in GitHub repositories; workflows defined in YAML trigger on push, PR, schedule, or API call; jobs run in parallel on hosted or self-hosted runners; artifacts and outputs bridge job data.
-
-*Applies to: GitHub Actions*
+How GitHub Actions is built, and how big the runners from GitHub are.
 </div>
 
-![GitHub Actions — Architecture — Diagram](../../../assets/automation-github-actions-architecture-diagram.svg)
-![GitHub Actions Architecture](../../../assets/github-actions-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="how-it-works/">
   <strong>How It Works</strong>
-  <span>Events, workflows, jobs, steps, runners, concurrency, and artifacts.</span>
+  <span>Events, workflows, jobs, steps, runners and limits.</span>
 </a>
 
 <a class="kb-card" href="integrations/">
   <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
+  <span>AWS, Vault, containers, Slack and other systems.</span>
 </a>
 
 <a class="kb-card" href="design-standards/">
   <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
+  <span>Our rules for a safe and simple workflow.</span>
 </a>
 
 </div>
@@ -47,5 +43,21 @@ Standard runners, public repositories (private repositories: Linux and Windows x
 | `macos-latest` / `macos-26` | macOS 26 (arm64, M1) | 3 | 7 GB |
 | `macos-15` | macOS 15 (arm64, M1) | 3 | 7 GB |
 
-## Core Execution Model
+## How the Parts Fit Together
 
+```d2
+direction: right
+e: "Event\npush, schedule, click"
+w: "Workflow\na YAML file"
+j: "Jobs\neach on its own runner"
+r: "Result\ncheck, package, deployment"
+e -> w -> j -> r
+```
+
+More: [How it works](how-it-works/index.md).
+
+## See also
+
+- [Ports](ports.md)
+- [Environment Setup](../deploy/index.md)
+- [Hardening](../security/hardening/index.md)

@@ -2,241 +2,140 @@
 tags:
   - github-actions
   - operations
-description: "GitHub Actions procedures: creating workflows, configuring environments, managing self-hosted runners, rotating secrets, and monitoring job execution in..."
+description: "GitHub Actions how-to: start, re-run and cancel workflows, pass data between jobs, build a matrix, schedule, publish, approve and change a secret."
 ---
 # GitHub Actions — Procedures
 
 <div class="kb-summary">
-GitHub Actions procedures: creating workflows, configuring environments, managing self-hosted runners, rotating secrets, and monitoring job execution in the Actions console.
+Everyday tasks with GitHub Actions, step by step.
 
-*Applies to: GitHub Actions*
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
 </div>
 
----
+```d2
+direction: right
+w: "Write\non a branch"
+c: "Check it\nactionlint"
+r: "Run it\npull request"
+m: "Merge"
+w -> c -> r -> m
+r -> w: "failed"
+```
+
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** write access to the repository. Settings need admin
+- **Changes:** starting a workflow can deploy to real servers. Read what it does before you start it
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
----
+## Check a Workflow before You Push
 
-## Workflows
+`actionlint` finds wrong names, bad expressions, and mistakes in shell commands:
 
-```d2
-direction: down
-
-t: "Trigger\npush, pull request,\nschedule or manual" {shape: rectangle}
-b: "Job: build" {shape: rectangle}
-x: "Job: test\nmatrix of versions" {shape: rectangle}
-a: "Artifacts\npackages, reports" {shape: rectangle}
-p: "Job: publish\nneeds build and test" {shape: rectangle}
-d: "Deploy\nOIDC sign-in where possible" {shape: rectangle}
-
-t -> b
-t -> x
-b -> a: "uploads"
-a -> p: "downloads"
-b -> p: "passed"
-x -> p: "all versions passed"
-p -> d
+```bash
+brew install actionlint
+actionlint
 ```
 
-```yaml
-# .github/workflows/main.yml (calling workflow)
-jobs:
-  deploy-staging:
-    uses: ./.github/workflows/reusable-deploy.yml
-    with:
-      environment: staging
-    secrets:
-      deploy_key: ${{ secrets.STAGING_DEPLOY_KEY }}
-```
+It doesn't know the very newest keys. If it complains about one, look at [GitHub's page about the syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
 
-### Concurrency Control
+## Start a Workflow by Hand
 
-Prevent duplicate workflow runs for the same branch or PR.
-
-```yaml
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true   # cancel older runs when a new one starts
-
-# Per-job concurrency
-jobs:
-  deploy:
-    concurrency:
-      group: deploy-${{ github.ref }}
-      cancel-in-progress: false  # queue deploys rather than cancel
-```
-
-### workflow_dispatch and Manual Triggers
+The workflow needs `workflow_dispatch`, and the file must be on the default branch:
 
 ```yaml
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to deploy'
+        description: Version to deploy
         required: true
         type: string
-      dry_run:
-        description: 'Perform a dry run'
-        required: false
-        type: boolean
-        default: false
       environment:
-        description: 'Target environment'
         type: choice
         options: [staging, production]
         default: staging
-
-jobs:
-  deploy:
-    runs-on: ubuntu-24.04
-    steps:
-      - run: |
-          echo "Deploying version ${{ inputs.version }}"
-          echo "Dry run: ${{ inputs.dry_run }}"
-          echo "Target: ${{ inputs.environment }}"
 ```
+
+!!! warning "This starts the real workflow"
 
 ```bash
-# Trigger manually via gh CLI
-gh workflow run deploy.yml \
-  --field version=1.2.3 \
-  --field environment=staging \
-  --field dry_run=false
+gh workflow run deploy.yml --ref main -f version=1.2.3 -f environment=staging
+gh run list --workflow deploy.yml --limit 3
+gh run watch <run-id>
 ```
 
+Use an input in a command only through `env`. See [Untrusted Text](../../security/hardening/index.md#untrusted-text).
 
-```text title="Expected output"
-✓ Created workflow_dispatch event for deploy.yml at <ref>
-(the created run URL is printed when available); see https://cli.github.com/manual/gh_workflow_run
+## Run It Again
+
+```bash
+gh run rerun <run-id> --failed
+gh run rerun <run-id> --failed --debug
 ```
 
-### Workflow Feature Reference
+- `--failed` runs the failed jobs, and the jobs that need them
+- `--debug` gives a longer log
+- **It uses the old commit.** To test a fix, push the fix
+- It works for 30 days, and 50 times at most
+- **Before you repeat a deployment**, check how far the first one came
 
-| Feature | Syntax | Purpose |
-|---|---|---|
-| Job dependency | `needs: [build, test]` | Run after listed jobs succeed |
-| Conditional | `if: github.ref == 'refs/heads/main'` | Skip job/step conditionally |
-| Timeout | `timeout-minutes: 15` | Kill if job runs too long |
-| Continue on error | `continue-on-error: true` | Mark step failure as warning |
-| Strategy | `strategy.matrix` | Fan out across value combinations |
-| Outputs | `outputs.key: ${{ steps.id.outputs.key }}` | Pass data between jobs |
-| Composite action | `using: composite` | Bundle steps into a reusable action |
+## Cancel a Run
 
-### Composite Actions
+!!! danger "A cancelled deployment can stop in the middle"
+    Look at the log first. If it's changing a database or uses Terraform, ask the owner. Terraform can leave a lock, or lose track of what it built.
 
-```yaml
-# .github/actions/setup-env/action.yml
-name: Setup Environment
-description: Install tools and cache dependencies
-
-inputs:
-  python-version:
-    description: Python version
-    default: '3.12'
-
-runs:
-  using: composite
-  steps:
-    - uses: actions/setup-python@v7
-      with:
-        python-version: ${{ inputs.python-version }}
-        cache: pip
-    - run: pip install -r requirements.txt
-      shell: bash
+```bash
+gh run view <run-id>
+gh run cancel <run-id>
 ```
 
-## Builds
+## Pass Data between Jobs
 
-### Workflow Triggers
-
-Workflows are triggered by events defined under the `on:` key.
-
-```yaml
-on:
-  push:
-    branches: [main, develop]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: '0 6 * * 1-5'   # weekdays at 06:00 UTC
-  workflow_dispatch:          # manual trigger
-    inputs:
-      environment:
-        description: 'Target environment'
-        required: true
-        default: staging
-        type: choice
-        options: [staging, production]
-```
-
-### Jobs and Steps
+A short text:
 
 ```yaml
 jobs:
   build:
-    name: Build application
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run tests
-        run: pytest tests/ -v --tb=short
-
-      - name: Build package
-        run: python -m build
-```
-
-### Artifacts
-
-Upload build outputs to persist them between jobs or download after a workflow run.
-
-```yaml
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: dist-packages
-          path: dist/
-          retention-days: 7
-          if-no-files-found: error
-
+      - uses: actions/checkout@v7
+      - id: v
+        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
   deploy:
     needs: build
     runs-on: ubuntu-24.04
     steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: dist-packages
-          path: dist/
+      - run: echo "Deploying $VERSION"
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
 ```
 
-### Matrix Builds
+Files:
 
-![Matrix Builds](../../../../assets/automation-github-actions-operations-procedures-mermaid-svg.svg)
+```yaml
+# In the first job
+- uses: actions/upload-artifact@v7
+  with:
+    name: package
+    path: dist/
+    if-no-files-found: error
+    retention-days: 7
+# In the job that needs it
+- uses: actions/download-artifact@v8
+  with:
+    name: package
+    path: dist/
+```
 
-Matrix strategy runs the same job across multiple combinations of parameters.
+In one run, each artifact needs its own name. **Anyone who can read the repository can download it**, so don't put secrets in it.
+
+## Test Several Versions
 
 ```yaml
 jobs:
@@ -244,571 +143,122 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest]
-        python: ['3.10', '3.11', '3.12']
-        exclude:
-          - os: macos-latest
-            python: '3.10'
-
+        os: [ubuntu-24.04, windows-2025]
+        python: ['3.12', '3.13']
     runs-on: ${{ matrix.os }}
-
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -r requirements.txt && pytest
+      - run: python --version
 ```
 
-### Key Build Concepts
+This makes 2 × 2 = 4 jobs. `fail-fast: false` lets the others finish if one fails. Write versions in quotes: `3.10` without quotes becomes `3.1`.
 
-| Concept | Description |
-|---|---|
-| `needs` | Job dependency — wait for listed jobs to succeed |
-| `if` | Conditional job/step execution |
-| `timeout-minutes` | Kill job if it exceeds this duration |
-| `continue-on-error` | Mark step failure as non-fatal |
-| `env` | Environment variables for the job or step |
-| `outputs` | Pass values from one job to another |
-
-### Passing Outputs Between Jobs
+## Run on a Schedule
 
 ```yaml
-jobs:
-  build:
-    runs-on: ubuntu-24.04
-    outputs:
-      version: ${{ steps.get_version.outputs.version }}
-    steps:
-      - name: Get version
-        id: get_version
-        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Use version
-        run: echo "Deploying version ${{ needs.build.outputs.version }}"
-```
-
-## Publishing
-
-### PyPI Publishing
-
-Publish Python packages to PyPI using OIDC trusted publishing — no long-lived tokens required.
-
-```yaml
-# .github/workflows/publish-pypi.yml
-name: Publish to PyPI
-
 on:
-  release:
-    types: [published]
+  schedule:
+    - cron: '17 6 * * 1-5'
+      timezone: Europe/Athens
+  workflow_dispatch:
+```
 
+This is Monday to Friday at 06:17. Without `timezone`, it's UTC. Don't choose the full hour: then GitHub is busy, and runs can be late or missing. **Don't use it for work that must start at an exact time.**
+
+## Publish a Container
+
+```yaml
 jobs:
-  build:
+  image:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: docker/login-action@v4
         with:
-          python-version: '3.12'
-      - run: pip install build && python -m build
-      - uses: actions/upload-artifact@v7
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
         with:
-          name: dist
-          path: dist/
+          push: true
+          tags: ghcr.io/<owner>/<image>:${{ github.sha }}
+```
 
+Write the name in **small letters**. Without `packages: write`, the push fails.
+
+## Publish a Python Package
+
+PyPI can trust your workflow, so you need no password:
+
+```yaml
+jobs:
   publish:
     needs: build
     runs-on: ubuntu-24.04
     environment: pypi
     permissions:
-      id-token: write   # required for OIDC
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: dist
+          name: package
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
 ```
 
-### Docker Hub Publishing
+First add your repository, the name of the workflow and the environment on PyPI. See [PyPI's page](https://docs.pypi.org/trusted-publishers/). npm has [the same thing](https://docs.npmjs.com/trusted-publishers).
 
-```yaml
-# .github/workflows/docker-publish.yml
-name: Build and Push Docker Image
+## Approve a Deployment
 
-on:
-  push:
-    tags: ['v*.*.*']
+1. Open the run, and click **Review deployments**.
+2. Look at the commit and the target.
+3. Select the environment, and click **Approve and deploy**, or **Reject**.
 
-jobs:
-  docker:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
+After 30 days without an answer, the job fails.
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+## Change a Secret
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: myorg/myapp
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-```
-
-### GitHub Packages (Container Registry)
-
-```yaml
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push to GHCR
-        uses: docker/build-push-action@v7
-        with:
-          push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
-```
-
-### Release Workflows
-
-Automate GitHub Release creation including changelog generation.
-
-```yaml
-name: Release
-
-on:
-  push:
-    tags: ['v*']
-
-jobs:
-  release:
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Generate changelog
-        id: changelog
-        uses: orhun/git-cliff-action@v4
-        with:
-          config: cliff.toml
-          args: --current --strip header
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          body: ${{ steps.changelog.outputs.content }}
-          files: dist/*
-          draft: false
-          prerelease: ${{ contains(github.ref, '-rc') || contains(github.ref, '-beta') }}
-```
-
-### Publishing Target Comparison
-
-| Target | Auth method | Trigger | Key action |
-|---|---|---|---|
-| PyPI | OIDC trusted publishing | Release published | `pypa/gh-action-pypi-publish` |
-| Docker Hub | Username + access token secret | Tag push | `docker/build-push-action` |
-| GHCR | `GITHUB_TOKEN` (built-in) | Tag push | `docker/build-push-action` |
-| GitHub Release | `GITHUB_TOKEN` with `contents: write` | Tag push | `softprops/action-gh-release` |
-| npm | `NODE_AUTH_TOKEN` secret | Release published | `npm publish` in run step |
-
-## Validation
-
-### Linting Workflow Files with actionlint
-
-`actionlint` is a static analysis tool for GitHub Actions workflow YAML files.
+1. Make the new password or key in the system where it's used. Keep the old one working, if you can.
+2. Save the new value. The command asks for it:
 
 ```bash
-# Install actionlint (macOS)
-brew install actionlint
-
-# Lint all workflows in the current repository
-actionlint
-
-# Lint a specific file
-actionlint .github/workflows/ci.yml
-
-# Output as JSON for integration with other tools
-actionlint -format '{{json .}}'
-
-# Ignore a specific rule
-actionlint -ignore 'expression syntax error'
-
-# Run inside a Docker container (no install required)
-docker run --rm -v "$(pwd):/repo" --workdir /repo \
-  rhysd/actionlint:latest -color
+gh secret set <SECRET_NAME> --repo OWNER/REPO
+gh secret set <SECRET_NAME> --repo OWNER/REPO --env production
 ```
 
+3. Start a workflow that uses it, and check that it works.
+4. **Now turn off the old one** in the other system. Until you do that, it still works for a thief.
 
-```text title="Expected output"
-Output varies; see https://github.com/rhysd/actionlint/blob/main/docs/usage.md
-```
+Runs that already wait can still use the old value: GitHub reads secrets of the repository when the run is **queued**. Secrets of an environment are read when the job starts.
 
-### Schema Validation
+If a secret was seen by someone, read [the emergency steps](../../troubleshooting/escalation/index.md#a-secret-was-seen).
 
-VS Code and JetBrains IDEs provide schema-based validation when the schema URL is declared.
-
-```yaml
-# Add to the top of any workflow file for IDE validation
-# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
----
-name: CI
-on: [push]
-jobs:
-  build:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-```
+## Turn a Workflow Off and On
 
 ```bash
-# Validate using ajv-cli: -s takes a schema FILE, so download the schema first
-npm install -g ajv-cli
-curl -fsSL -o github-workflow.json https://json.schemastore.org/github-workflow.json
-ajv validate -s github-workflow.json -d .github/workflows/ci.yml
-```
-
-
-```text title="Expected output"
-Output varies; see https://github.com/ajv-validator/ajv-cli (exit code 1 if a data file is invalid)
-```
-
-### Required Status Checks
-
-Configure branch protection to require workflow jobs to pass before merging.
-
-```bash
-# Enable branch protection with required checks via gh CLI
-gh api --method PUT /repos/OWNER/REPO/branches/main/protection \
-  --input - <<'EOF'
-{
-  "required_status_checks": {
-    "strict": true,
-    "contexts": ["build", "test (3.11)", "test (3.12)"]
-  },
-  "enforce_admins": true,
-  "required_pull_request_reviews": {
-    "required_approving_review_count": 1
-  },
-  "restrictions": null
-}
-EOF
-```
-
-### Validating Workflows in CI
-
-Run actionlint automatically as part of the CI pipeline.
-
-```yaml
-# .github/workflows/lint-workflows.yml
-name: Lint Workflows
-
-on:
-  pull_request:
-    paths:
-      - '.github/workflows/**'
-
-jobs:
-  actionlint:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-
-      # rhysd/actionlint ships no action.yml; use its download script
-      - name: Download actionlint
-        id: get_actionlint
-        run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
-        shell: bash
-
-      - name: Run actionlint
-        run: ${{ steps.get_actionlint.outputs.executable }} -color
-        shell: bash
-```
-
-### Common Validation Errors and Fixes
-
-| Error | Cause | Fix |
-|---|---|---|
-| `unexpected key "enviroment"` | Typo in key name | Fix spelling — schema check catches this |
-| `expression syntax error` | Malformed `${{ }}` expression | Validate expression brackets and quotes |
-| `"on" is required` | Missing trigger | Add `on:` block |
-| `job ID must match pattern` | Job name has spaces | Use hyphens: `my-job` not `my job` |
-| `uses: action@` missing version | Unpinned action | Append version tag: `@v4` |
-| Workflow never runs | `on.paths` filter mismatch | Test with `act` or temporarily broaden filter |
-
-### Pinning Action Versions
-
-```yaml
-# Avoid using @main or @master — pin to a specific tag or SHA
-steps:
-  - uses: actions/checkout@v7           # semver tag (recommended)
-  - uses: actions/setup-python@v7
-
-  # For maximum security, pin to the commit SHA
-  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-```
-
-```yaml
-# .github/dependabot.yml
-version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      actions:
-        patterns: ["*"]
-```
-
-## Configure a Self-Hosted Runner
-
-Settings → Actions → Runners → New self-hosted runner → choose OS → follow registration commands → verify runner shows Online.
-
-```bash
-# Example registration (Linux)
-mkdir actions-runner && cd actions-runner
-curl -o actions-runner-linux-x64-2.x.x.tar.gz -L https://github.com/actions/runner/releases/download/v2.x.x/actions-runner-linux-x64-2.x.x.tar.gz
-tar xzf ./actions-runner-linux-x64-2.x.x.tar.gz
-
-# Configure the runner (token from Settings → Actions → Runners → New runner)
-./config.sh --url https://github.com/OWNER/REPO --token <REGISTRATION_TOKEN>
-
-# Start as a service
-sudo ./svc.sh install
-sudo ./svc.sh start
-
-# Verify runner status in Settings → Actions → Runners (should show Online)
-```
-
-
-```text title="Expected output"
-Output varies; see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
-```
-
-| Step | Command / Location |
-|---|---|
-| Get registration token | Settings → Actions → Runners → New self-hosted runner |
-| Configure | `./config.sh --url <repo-url> --token <token>` |
-| Install as service | `sudo ./svc.sh install && sudo ./svc.sh start` |
-| Verify | Settings → Actions → Runners → runner shows **Online** |
-
-## Set Up Environment Protection Rules
-
-Settings → Environments → New environment → add required reviewers → configure wait timer → restrict to specific branches.
-
-```bash
-# Configure via gh CLI
-gh api --method PUT /repos/OWNER/REPO/environments/production \
-  --input - <<'EOF'
-{
-  "wait_timer": 10,
-  "reviewers": [
-    {"type": "User", "id": 12345}
-  ],
-  "deployment_branch_policy": {
-    "protected_branches": true,
-    "custom_branch_policies": false
-  }
-}
-EOF
-```
-
-```text title="Expected output"
-The response is the environment object (id, node_id, name, url, html_url, created_at, updated_at, protection_rules, deployment_branch_policy); see https://docs.github.com/en/rest/deployments/environments
-```
-
-```yaml
-# Reference the environment in a workflow job
-jobs:
-  deploy:
-    environment:
-      name: production
-      url: https://example.com
-    runs-on: ubuntu-24.04
-    steps:
-      - run: ./deploy.sh
-```
-
-| Setting | Purpose |
-|---|---|
-| Required reviewers | Named users or teams must approve before the job runs |
-| Wait timer | Delay (1–43,200 minutes) after the job is initially triggered |
-| Branch restrictions | Only allow deployments from protected branches or named patterns |
-
-## Debug a Failing Workflow
-
-Actions → select failed run → expand failing step → review logs → set `ACTIONS_STEP_DEBUG` to `true` (secret or variable) for verbose output → re-run.
-
-```bash
-# Enable debug logging via gh CLI (secret or variable; a secret takes precedence)
-gh variable set ACTIONS_STEP_DEBUG --body "true"
-gh variable set ACTIONS_RUNNER_DEBUG --body "true"
-
-# Re-run only the failed jobs (preserves passing jobs)
-gh run rerun <run-id> --failed
-
-# Stream live logs for a running workflow
-gh run watch <run-id>
-
-# Save logs for offline inspection (gh run download fetches artifacts, not logs)
-gh run view <run-id> --log > run-<run-id>.log
-gh api repos/{owner}/{repo}/actions/runs/<run-id>/logs > run-<run-id>-logs.zip
-```
-
-```text title="Expected output"
-Output varies; see https://cli.github.com/manual/gh_run_rerun , https://cli.github.com/manual/gh_run_view and https://docs.github.com/en/rest/actions/workflow-runs
-```
-
-
-!!! danger "Debug step that printed every environment variable removed"
-    The old step used `env | sort`, which prints **every environment variable available to that step**. GitHub tries to hide secrets it knows about, **but it might not hide them all**. If a job ran it, ask the security team and repository owner to limit who can see the logs, and check any downloaded copies. **Don't rerun the job or delete the logs** until the security team decides what to keep. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. Deleting your copy doesn't make it safe again. Only print individual values that you know aren't secret. This is general safety guidance. It wasn't checked against a vendor guide.
-
-
-| Debug technique | When to use |
-|---|---|
-| `ACTIONS_STEP_DEBUG` = `true` (secret or variable) | Need verbose step output |
-| `ACTIONS_RUNNER_DEBUG` = `true` (secret or variable) | Adds runner and worker process logs (`runner-diagnostic-logs` in the log archive) |
-| Check one setting you know isn't secret | Confirm that it's set. **Never print every environment variable** |
-| Re-run failed jobs | Isolate transient vs. consistent failures |
-
-## Cache Dependencies for Faster Builds
-
-Add `actions/cache` step before dependency install → set key based on lock file hash → verify cache hit/miss in logs.
-
-```yaml
-jobs:
-  build:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Cache pip dependencies
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      # For Node.js projects
-      - name: Cache node_modules
-        uses: actions/cache@v6
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
-```
-
-```yaml
-# actions/setup-python has built-in caching (preferred for Python)
-- uses: actions/setup-python@v7
-  with:
-    python-version: '3.12'
-    cache: pip                # handles cache key automatically
-```
-
-| Cache field | Description |
-|---|---|
-| `key` | Exact cache key; cache is restored only on exact match |
-| `restore-keys` | Fallback prefixes tried in order if exact key is not found |
-| `path` | Directory or file to cache |
-| Cache hit | Logged as `Cache restored from key: …` in the step output |
-| Cache miss | Logged as `Cache not found`; cache is saved at end of job |
-
-## Schedule a Recurring Workflow
-
-Add `on: schedule: - cron: '0 6 * * 1'` trigger → the workflow file must be on the default branch → confirm runs appear in the Actions tab.
-
-```yaml
-on:
-  schedule:
-    - cron: '0 6 * * 1-5'   # weekdays at 06:00 UTC
-    - cron: '0 0 1 * *'     # first day of every month at 00:00 UTC
-
-jobs:
-  weekly-report:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - name: Run scheduled task
-        run: python scripts/weekly_report.py
-```
-
-```bash
-# Trigger a scheduled workflow manually for testing
-gh workflow run scheduled-report.yml
-
-# List workflows including disabled ones (scheduled workflows in public repos are disabled after 60 days without activity)
 gh workflow list --all
-
-# View run history for a specific workflow
-gh run list --workflow=scheduled-report.yml --limit 10
+gh workflow disable <file.yml>
+gh workflow enable <file.yml>
 ```
 
-
-```text title="Expected output"
-✓ Created workflow_dispatch event for scheduled-report.yml at <default-branch>
-gh workflow list columns: NAME, STATE, ID; gh run list columns: STATUS, TITLE, WORKFLOW, BRANCH, EVENT, ID, ELAPSED, AGE
-See https://cli.github.com/manual/gh_workflow_list and https://cli.github.com/manual/gh_run_list
-```
-
-| Cron field order | `minute hour day-of-month month day-of-week` |
-|---|---|
-| `0 6 * * 1` | Every Monday at 06:00 UTC |
-| `0 0 * * *` | Every day at midnight UTC |
-| `*/15 * * * *` | Every 15 minutes |
-| `0 9 1 * *` | First of every month at 09:00 UTC |
-
-Note: schedules run in UTC by default (an IANA `timezone` can be set); the shortest interval is every 5 minutes. The `schedule` event can be delayed during high load (for example the start of every hour), and some queued jobs may be dropped; schedule at a different minute to reduce this. Source: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
-
----
+If the workflow is a required check, nobody can merge while it's off.
 
 ## Verify
 
-- Workflow run appears in Actions tab with green checkmark (not red X)
-- Workflow logs show all steps completed without errors
-- Scheduled workflows trigger at the expected time (runs can be delayed under high load)
-- Secrets referenced in the workflow are resolved — no `Context access might be invalid` warnings
-
----
+- [ ] The run is green, and it used the right commit
+- [ ] The result is really there: look at the server, the package or the website, not only at the green check
+- [ ] The log shows no secret
 
 ## See also
 
-- [GitHub Actions — Health Checks](../health-checks/)
-- [GitHub Actions — CLI Reference](../cli-reference/)
-- [GitHub Actions — Common Issues](../../troubleshooting/common-issues/)
+- [CLI Reference](../cli-reference/index.md)
+- [Standards](../../architecture/design-standards/index.md)
+- [Common Issues](../../troubleshooting/common-issues/index.md)

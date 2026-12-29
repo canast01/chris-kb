@@ -4,254 +4,163 @@ tags:
   - github-actions
 search:
   boost: 1.5
+description: "Set up GitHub Actions step by step: safe settings, a first workflow, secrets, environments, your own runner, and required checks."
 ---
 # GitHub Actions — Environment Setup
 
-This guide walks through the initial setup of GitHub Actions for a repository: enabling
-the feature, creating your first workflow, managing secrets and environments, adding
-self-hosted runners, and enforcing status checks on protected branches.
+<div class="kb-summary">
+From an empty repository to a tested workflow that must pass before anyone can merge.
 
----
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
+</div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-enable_github_actions_on_a_repositor: "Enable GitHub Actions on a Repository" {shape: rectangle}
-create_the_workflow_directory: "Create the Workflow Directory" {shape: rectangle}
-write_a_basic_ci_workflow: "Write a Basic CI Workflow" {shape: rectangle}
-set_up_repository_secrets: "Set Up Repository Secrets" {shape: rectangle}
-configure_environments_prodstaging: "Configure Environments (Prod/Staging)" {shape: rectangle}
-set_up_a_selfhosted_runner: "Set Up a Self-Hosted Runner" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> enable_github_actions_on_a_repositor
-enable_github_actions_on_a_repositor -> create_the_workflow_directory
-create_the_workflow_directory -> write_a_basic_ci_workflow
-write_a_basic_ci_workflow -> set_up_repository_secrets
-set_up_repository_secrets -> configure_environments_prodstaging
-configure_environments_prodstaging -> set_up_a_selfhosted_runner
-set_up_a_selfhosted_runner -> validate
+a: "Safe settings"
+b: "First workflow"
+c: "Secrets and\nenvironments"
+d: "Your own runner\nif you need one"
+e: "Must pass\nbefore merge"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+- **Access:** admin of the repository. Some settings belong to the owner of the organization
+- **Changes:** steps 1, 3 and 5 change settings for everyone who works in the repository
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
----
+## 1. Choose Safe Settings
 
-## Enable GitHub Actions on a Repository
+Go to **Settings > Actions > General**.
 
-1. Open the repository on GitHub.
-2. Go to **Settings → Actions → General**.
-3. Under **Actions permissions**, select **Allow all actions and reusable workflows**.
-4. Click **Save**.
+| Setting | Choose |
+|---|---|
+| Actions permissions | Allow GitHub's own actions, and a list of others that you trust |
+| Require actions to be pinned to a full-length commit SHA | On, when your workflows are ready. A lockfile is enough for this too |
+| Approval for pull requests from forks | At least for people who are new to the repository |
+| Workflow permissions | **Read repository contents** |
+| Allow GitHub Actions to create and approve pull requests | Off, unless you need it |
 
-For organisations, the same policy is set at **Org Settings → Actions → Policies**.
-Repository-level settings cannot exceed org-level permissions, so configure the org
-policy first if individual repos appear locked.
+A repository can't allow more than its organization does. If a setting is grey, ask the owner of the organization.
 
----
+## 2. Write the First Workflow
 
-## Create the Workflow Directory
-
-GitHub Actions looks for workflow definitions in `.github/workflows/` at the root of
-the repository. Create the directory and an initial workflow file:
-
-```bash
-mkdir -p .github/workflows
-touch .github/workflows/ci.yml
-```
-
-Commit and push the directory. GitHub will begin scanning it for valid YAML files on
-every push once at least one workflow file is present.
-
----
-
-## Write a Basic CI Workflow
-
-Paste the following into `.github/workflows/ci.yml` as a starting point:
+Save this as `.github/workflows/ci.yml`:
 
 ```yaml
 name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-on: [push, pull_request]
+permissions:
+  contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-
-      - name: Run tests
-        run: echo "add your test command here"
+      - run: echo "Put your test command here"
 ```
 
-Key fields to customise:
+Push it to a branch, and open a pull request. The check `test` appears there after some seconds. Then put your real test command in the last line.
 
-| Field | Purpose |
-|---|---|
-| `on` | Events that trigger the workflow (push, PR, schedule, etc.) |
-| `runs-on` | Runner image (`ubuntu-latest`, `windows-latest`, `macos-latest`) |
-| `uses` | Reusable action reference (org/repo@version) |
-| `run` | Shell command executed on the runner |
+`workflow_dispatch` adds a button to start it by hand. The button appears only when the file is on the **default branch**.
 
-Replace the `echo` line with your actual test or build command once the workflow
-structure is confirmed working.
+## 3. Add Secrets and Environments
 
----
+A **secret** is for passwords and keys. A **variable** is for values that anyone may see.
 
-## Set Up Repository Secrets
+1. Before you store a cloud key, look at [OIDC](../security/authentication/index.md#sign-in-to-a-cloud-without-a-key). It needs no key at all.
+2. Add a secret. The command asks for the value, so it isn't in your history:
 
-Secrets are encrypted values injected into workflows at runtime. They are never
-exposed in logs.
-
-1. Go to **Settings → Secrets and variables → Actions**.
-2. Click **New repository secret**.
-3. Enter a name (e.g. `DOCKER_PASSWORD`) and the value.
-4. Click **Add secret**.
-
-Reference secrets in a workflow using the `secrets` context:
-
-```yaml
-- name: Log in to registry
-  run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u myuser --password-stdin
+```bash
+gh secret set <SECRET_NAME> --repo OWNER/REPO
 ```
 
-Common secrets to add at this stage: container registry credentials, cloud provider
-API keys, SSH deploy keys, and notification webhook URLs.
+3. Go to **Settings > Environments > New environment**, and create `production`.
+4. Add **Required reviewers**, select **Prevent self-review**, and allow only the branch `main`.
+5. Put the secrets for production **in this environment**, not in the repository. A job gets them only after the approval.
 
----
+!!! warning "Check your plan first"
+    In a **private** repository, required reviewers and wait timers need **GitHub Enterprise**. Without it, the job runs with no approval. Environments with secrets need at least Pro or Team there. In public repositories, all plans have them. See [GitHub's page](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
-## Configure Environments (Prod/Staging)
-
-Environments let you add approval gates and environment-scoped secrets for sensitive
-deployment targets.
-
-1. Go to **Settings → Environments → New environment**.
-2. Name the environment (`production`, `staging`, etc.).
-3. Add **protection rules**:
-   - **Required reviewers** — one or more GitHub users must approve before the job runs.
-   - **Deployment branch filter** — restrict to `main` or a release pattern.
-4. Add **environment secrets** that override or supplement repository secrets for
-   this target.
-
-Reference an environment in a workflow job:
+Use it in a job:
 
 ```yaml
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment: production
+    concurrency:
+      group: deploy-production
+      queue: max
     steps:
+      - uses: actions/checkout@v7
       - run: ./deploy.sh
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
 ```
 
-The job will pause and request reviewer approval before executing.
+## 4. Add Your Own Runner, If You Need One
 
----
+You need one if a job must reach your internal network, or needs special hardware. If not, skip this step.
 
-## Set Up a Self-Hosted Runner
+!!! danger "Not for public repositories"
+    Anyone can open a pull request there, and its code could run on your machine.
 
-Use a self-hosted runner when you need access to internal network resources,
-specific hardware, or a locked-down OS image.
-
-1. Go to **Settings → Actions → Runners → New self-hosted runner**.
-2. Select the target OS and architecture.
-3. Follow the displayed registration commands on the target machine:
+1. Use a separate Linux machine with nothing else on it. **Don't use `root`**: create a normal user.
 
 ```bash
-# Example for Linux x64
-mkdir actions-runner && cd actions-runner
-curl -o actions-runner-linux-x64-2.x.x.tar.gz -L https://github.com/actions/runner/releases/download/...
-tar xzf ./actions-runner-linux-x64-2.x.x.tar.gz
-./config.sh --url https://github.com/ORG/REPO --token <TOKEN>
-./run.sh
+sudo useradd --create-home --shell /bin/bash github-runner
+sudo -iu github-runner
 ```
 
-
-```text title="Expected output"
-Output varies (interactive prompts for runner group, name, labels and work folder); see https://github.com/actions/runner/releases for the current version and the exact download commands
-```
-
-4. Return to the **Runners** page and confirm the runner shows status **Idle**.
-
-To run the runner as a service so it survives reboots:
+2. In GitHub, go to **Settings > Actions > Runners > New self-hosted runner**, and choose your system.
+3. Run the commands that you see there, as the new user. They download the runner, check the file, and connect it. The token in them works for **one hour**.
+4. Go back to your admin user, and start it as a service:
 
 ```bash
-sudo ./svc.sh install
+cd /home/github-runner/actions-runner
+sudo ./svc.sh install github-runner
 sudo ./svc.sh start
+sudo ./svc.sh status
 ```
 
+5. The page **Runners** now shows it as **Idle**.
+6. Use it with `runs-on: [self-hosted, linux]`.
 
-```text title="Expected output"
-Output varies; the unit is named actions.runner.<org>-<repo>.<runnerName>.service (the name is stored in the runner's .service file); see https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application
-```
+Then read [how to protect it](../security/hardening/index.md#your-own-runners).
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unit actions.runner.<org>-<repo>.<runnerName>.service could not be found` | Read the exact unit name with `cat .service` in the runner directory, then check it with `sudo ./svc.sh status` (https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot). |
+## 5. Require the Check
 
-Label runners (e.g. `self-hosted`, `linux`, `gpu`) and reference them in workflows
-with `runs-on: [self-hosted, linux]`.
+1. Go to **Settings > Rules > Rulesets > New branch ruleset**.
+2. Choose the default branch as the target.
+3. Select **Require a pull request before merging** and **Require status checks to pass**.
+4. Add the check with the name of the **job**, here `test`. It must have passed in the last 7 days, or you can't find it.
+5. Set the ruleset to **Active**.
 
----
-
-## Configure Branch Protection with Status Checks
-
-Require that CI passes before any pull request can be merged.
-
-1. Go to **Settings → Branches → Add rule** (or edit an existing rule for `main`).
-2. Enable **Require status checks to pass before merging**.
-3. Search for and select the workflow job names you want to enforce (e.g. `build`).
-4. Enable **Require branches to be up to date before merging** to prevent stale
-   merges.
-5. Optionally enable **Require a pull request before merging** and set a minimum
-   reviewer count.
-6. Click **Save changes**.
-
-Status check names must match exactly. Run the workflow at least once so GitHub
-registers the job names before you can add them as required checks.
-
----
-
-## Validate the Pipeline
-
-1. Push a commit (or open a pull request) to the repository.
-2. Click the **Actions** tab on the repository page.
-3. Locate the triggered workflow run and open it.
-4. Verify each job and step completes with a green tick.
-5. If a step fails, expand its log output to read the error message.
-6. On a protected branch, confirm the pull request shows the required status check
-   as passing before the merge button becomes active.
-
-Common first-run issues:
-
-| Symptom | Likely cause |
-|---|---|
-| Workflow not triggered | YAML syntax error or wrong trigger event |
-| Secret not found | Secret name mismatch or wrong scope (repo vs environment) |
-| Runner offline | Runner service not started or network blocked |
-| Status check missing | Workflow never ran; push a commit to register the check name |
-
----
+!!! warning "Don't require a workflow that has a `paths` filter"
+    If the filter skips the workflow, the check stays *pending*, and nobody can merge. If a **job** is skipped by an `if`, it counts as passed.
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
-
----
+- [ ] A pull request shows the check, and you can't merge while it's red
+- [ ] A job for `production` waits for an approval
+- [ ] The log doesn't show any secret
+- [ ] Your own runner is **Idle**, and it comes back after a restart of the machine
 
 ## See also
 
-- [Github Actions — Procedures](../operations/procedures/)
-- [Github Actions — Common Issues](../troubleshooting/common-issues/)
-- [Github Actions — How It Works](../architecture/how-it-works/)
+- [Standards](../architecture/design-standards/index.md)
+- [Procedures](../operations/procedures/index.md)
+- [Common Issues](../troubleshooting/common-issues/index.md)

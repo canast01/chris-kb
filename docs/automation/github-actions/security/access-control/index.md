@@ -2,177 +2,153 @@
 tags:
   - github-actions
   - security
+description: "Who may do what in GitHub Actions: token permissions, who can start workflows, approvals, secrets by level, runner groups and the audit log."
 ---
 # GitHub Actions — Access Control
 
+<div class="kb-summary">
+Who may change, start and approve workflows, and what a workflow may do.
+
+*Applies to: GitHub Actions on GitHub.com. GitHub Enterprise Server can be different*
+</div>
+
 ```d2
-direction: right
-
-wfTrigger: "Workflow triggered" {shape: rectangle}
-jobCtx: "Job context\nenvironment: production" {shape: rectangle}
-secretCtx: "\${{ secrets.X }}" {shape: rectangle}
-envSecret: "Environment secret\nRequired reviewers enforced" {shape: rectangle}
-repoSecret: "Repository secret\nAll workflows in repo" {shape: rectangle}
-orgSecret: "Organisation secret\nGranted repos only" {shape: rectangle}
-step: "Step — value masked as *** in logs" {shape: rectangle}
-
-wfTrigger -> jobCtx
-jobCtx -> secretCtx
-envSecret -> secretCtx
-repoSecret -> secretCtx
-orgSecret -> secretCtx
-secretCtx -> step
+direction: down
+p: "Person\nmay change files?"
+s: "Policy\nmay start this?"
+j: "Job\npermissions"
+e: "Environment\napproved?"
+x: "Production"
+p -> s -> j -> e -> x
 ```
 
-```text
+!!! note "What was checked"
+    The facts come from GitHub's documentation and changelog, read in December 2026. The commands and scripts that only read were tested on a real repository. **The examples that deploy, or that change settings, were not run.** Try them in a test repository first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** admin of the repository, or owner of the organization
+- **Changes:** a stricter rule can stop workflows that work today. Try policies with **Evaluate** first
+- **Names:** replace anything in `<angle_brackets>`, and `OWNER/REPO`, with your own value
 
----
+## Know This First
 
-## Workflow Permissions
+!!! danger "Who can write, can use the secrets"
+    Anyone with **write** access can change a workflow on a branch, and make it use the secrets of the repository. So put important secrets in an **environment**, with a branch rule and an approval.
 
-```
+## What the Job May Do
+
+Set the default to read-only for the repository, in **Settings > Actions > General > Workflow permissions**. Then give more rights only where a job needs them:
+
+| The job must | Permission |
+|---|---|
+| Read the code | `contents: read` |
+| Push commits, make a release | `contents: write` |
+| Comment on a pull request | `pull-requests: write` |
+| Push a container to GHCR | `packages: write` |
+| Sign in with OIDC | `id-token: write` |
+| Upload results of a security scan | `security-events: write` |
 
 ```yaml
-## Minimal permissions — default deny, grant explicitly
-permissions:
-  contents: read
-  id-token: write    # only for OIDC jobs
-  packages: write    # only for jobs pushing to GHCR
-
-## Never use:
-## permissions: write-all
-```
-```yaml
-## Workflow — reference environment to trigger protection
+permissions: {}
 jobs:
-  deploy-prod:
-    environment: production     # triggers protection rules + reviewer gate
+  test:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     steps:
-      - run: ./deploy.sh
+      - uses: actions/checkout@v7
+  release:
+    needs: test
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes
         env:
-          DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
-```
-```yaml
-## Restrict GITHUB_TOKEN to read-only by default (org or repo setting)
-## Then grant write only where needed
-
-permissions:
-  contents: write       # only for release creation
-  pull-requests: write  # only for PR comment bots
-  issues: write         # only for issue management workflows
-  packages: write       # only for container image publish
-```
-```bash
-## Set default GITHUB_TOKEN permissions at org level (returns 204 No Content)
-gh api --method PUT orgs/ORG/actions/permissions/workflow \
-  -f default_workflow_permissions=read \
-  -F can_approve_pull_request_reviews=false
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
 ```
 
-```text title="Expected output"
-(no output — the endpoint returns 204 No Content); see https://docs.github.com/en/rest/actions/permissions
-```
-```yaml
-## Restrict which workflows can use self-hosted runners
-## Settings → Actions → Runner groups → Restrict to selected repositories
+`permissions: {}` at the top means nothing. **Never use `write-all`.**
 
-## In workflow — target runner groups
-runs-on:
-  group: prod-runners          # named runner group
-  labels: [self-hosted, linux]
-```
-```yaml
-## Safe pattern — only run privileged jobs on self-hosted for protected branches
-jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: [self-hosted, linux, prod]
-```
-```bash
-## Run runner as a dedicated non-root user
-useradd -r -s /sbin/nologin -m -d /home/github-runner github-runner
-
-## Ephemeral runners — register, run one job, deregister
-./config.sh --ephemeral ...
-## Prevents state accumulation between jobs
-
-## Restrict runner network access (only allow required endpoints; full list by function in the docs)
-## essential: github.com, api.github.com, *.actions.githubusercontent.com
-## actions download: codeload.github.com; logs/artifacts/caches: results-receiver.actions.githubusercontent.com, *.blob.core.windows.net
-```
-
-```text title="Expected output"
-Output varies; see https://docs.github.com/en/actions/reference/runners/self-hosted-runners
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `useradd: user 'github-runner' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
+Check the default:
 
 ```bash
-## Enable secret scanning and push protection via API
-gh api --method PATCH repos/ORG/REPO \
-  -f 'security_and_analysis[secret_scanning][status]=enabled' \
-  -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled'
-
-## List alerts
-gh api repos/ORG/REPO/secret-scanning/alerts | jq '.[] | {state, secret_type, html_url}'
+gh api repos/OWNER/REPO/actions/permissions/workflow
 ```
 
-```text title="Expected output"
-PATCH prints the updated repository object; the alert list prints one {state, secret_type, html_url} object per alert (state is open or resolved); see https://docs.github.com/en/rest/secret-scanning/secret-scanning
+Good is `"default_workflow_permissions": "read"` and `"can_approve_pull_request_reviews": false`.
+
+## Who May Start a Workflow
+
+Since September 2026, you can set this in **Settings > Actions > Policies**:
+
+- **Actors:** which people, roles and apps
+- **Events:** which events, for example no `pull_request_target`
+
+Start with **Evaluate**. It blocks nothing, and **Policy insights** shows what it would block. Then choose **Active**. See [GitHub's page](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution).
+
+## Who May Change a Workflow
+
+1. Add a line to the file `.github/CODEOWNERS`:
+
+```text
+/.github/ @my-org/platform-team
 ```
 
-```bash
-## Org audit log (GitHub Enterprise Cloud) — all workflows-category events
-## --method GET is required: gh api switches to POST when -f fields are given
-gh api --method GET orgs/ORG/audit-log \
-  --paginate \
-  -f phrase="action:workflows" \
-  -f per_page=100 \
-  | jq '.[] | {action, actor, repo, created_at}'
+2. In the ruleset of the main branch, select **Require review from Code Owners**.
 
-## Organization Actions secret changes
-gh api --method GET orgs/ORG/audit-log \
-  -f phrase="action:org.update_actions_secret" \
-  | jq '.[] | {action, actor, created_at}'
-```
+Without step 2, the file only suggests reviewers.
 
-```text title="Expected output"
-Output varies; event names include workflows.created_workflow_run, workflows.completed_workflow_run, org.create_actions_secret, org.update_actions_secret, org.remove_actions_secret; see https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
-```
-```yaml
-## Mask a dynamically generated value
-- name: Generate and mask token
-  id: auth
-  run: |
-    TOKEN=$(get-token.sh)
-    echo "::add-mask::$TOKEN"
-    echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+## Who May Deploy
 
-## Never echo secrets directly — even masked, the pattern is bad
-## run: echo ${{ secrets.MY_SECRET }}   # ← avoid
+Use an [environment](../../deploy/index.md#3-add-secrets-and-environments):
 
-## Use intermediate env vars
-- name: Use secret safely
-  run: ./script.sh
-  env:
-    SECRET: ${{ secrets.MY_SECRET }}   # referenced as $SECRET in script
-```
+| Rule | What it does |
+|---|---|
+| Required reviewers | Up to 6 people or teams. **One** of them is enough |
+| Prevent self-review | Who starts it can't approve it |
+| Deployment branches | Only these branches can use it |
+| Allow administrators to bypass | **Turn this off.** It's on by default |
 
----
+In a private repository, reviewers need GitHub Enterprise.
+
+## Where to Put a Secret
+
+| Level | Who can use it |
+|---|---|
+| Environment | Only jobs with this environment, after the approval. **Best for production** |
+| Repository | All workflows in the repository |
+| Organization | All repositories that you choose. **Don't choose "all" without a reason** |
+
+If the same name exists twice, the more exact level is used: first environment, then repository, then organization.
+
+## Your Own Runners
+
+Put them in groups in the organization, and allow only some repositories: **Settings > Actions > Runner groups**. If not, a workflow in any repository of the organization can use them.
+
+## See What Happened
+
+In **Settings > Logs > Audit log** of the organization, search for:
+
+| Search | Shows |
+|---|---|
+| `action:org.update_actions_secret` | Someone changed a secret of the organization |
+| `action:repo.update_actions_secret` | Someone changed a secret of a repository |
+| `action:environment` | Changes to environments |
+| `action:protected_branch` | Changes to protected branches |
+
+See [all events](https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization).
+
+## Verify
+
+- [ ] The default permission is `read`
+- [ ] A person outside the team can't approve production, and an administrator can't jump over the rule
+- [ ] A change in `.github/` needs a review
+- [ ] People who left have no access any more
 
 ## See also
 
-- [GitHub Actions — Authentication](../authentication/)
-- [GitHub Actions — Hardening](../hardening/)
-- [GitHub Actions — Encryption](../encryption/)
+- [Authentication](../authentication/index.md)
+- [Hardening](../hardening/index.md)
