@@ -3,58 +3,75 @@ tags:
   - mysql
   - faq
   - operations
-description: "Common questions about MySQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about MySQL versions, memory, binary logs, upgrades, replicas, connections, slow queries and backups."
 ---
 # MySQL — Frequently Asked Questions
 
-*Applies to: Linux · MySQL 8.x*
-
 <div class="kb-summary">
-Common questions about MySQL operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers about versions, memory, upgrades, replicas and backups.
+
+*Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS*
 </div>
-![MySQL — Frequently Asked Questions](../../../../assets/compute-linux-mysql-operations-faq.svg)
+
+```d2
+direction: right
+a: "Choose a supported version"
+b: "Test your backups"
+c: "Watch replicas and disk"
+a -> b
+b -> c
+```
 
 ## General
 
-**Q: What MySQL version is recommended for new deployments?**
-A: MySQL 8.0 LTS or 8.4 LTS (Innovation release). Avoid 5.7 — EOL October 2023. Check with `mysql --version` or `SELECT VERSION();` from the MySQL prompt.
+**Q: Which version should I use for a new server?**
+A: A long-term (LTS) version that your app supports. In December 2026 those are 9.7 and 8.4. **Don't start on 8.0**, because its support ended in April 2026. See [Version history](../release-notes.md).
 
-**Q: How do I check the current MySQL version?**
-A: `mysql --version`
+**Q: How do I see which version is running?**
+A: Run `SELECT VERSION();` on the server. `mysql --version` only shows the version of the client tool.
+
+**Q: Is MariaDB the same as MySQL?**
+A: No. They started from the same code, but backups, replication and some commands are different now. Use MariaDB's own guides for MariaDB.
 
 ## Configuration
 
-**Q: What is the default InnoDB buffer pool size and when should it change?**
-A: Default is 128 MB — far too small for production. Set to 70-80% of available RAM: `innodb_buffer_pool_size = 12G` in `my.cnf`. Restart MySQL after changing this parameter.
+**Q: How much memory should I give it?**
+A: The default `innodb_buffer_pool_size` is only 128 MB. On a server that only runs MySQL, people often use 50 to 75% of the memory. You can change it [without a restart](procedures.md#change-the-memory-size).
 
-**Q: How do I enable MySQL binary logging for replication or point-in-time recovery?**
-A: Add `log_bin = /var/log/mysql/mysql-bin.log` and `server_id = 1` to `my.cnf`. Restart MySQL. Verify with `SHOW VARIABLES LIKE 'log_bin';`. Required for replication and PITR.
+**Q: Do I need to turn on the binary log?**
+A: No, it's on by default. Check with `SHOW VARIABLES LIKE 'log_bin';`. Replication and going back to a point in time both need it.
 
 ## Operations
 
-**Q: How do I perform a MySQL minor version upgrade without downtime?**
-A: For replicated setups: upgrade the replica first, promote it, then upgrade the old primary. Use `CHANGE REPLICATION SOURCE TO` to re-establish replication. For standalone, schedule a maintenance window.
+**Q: Can I go from 8.0 straight to 9.7?**
+A: No. Go to 8.4 first. See [Install and upgrade](install-upgrade.md).
 
-**Q: What is the correct procedure to add a new MySQL replica?**
-A: Take a consistent dump with `mysqldump --single-transaction --source-data=2`, restore to new host, then run `CHANGE REPLICATION SOURCE TO` with the binary log position. Verify with `SHOW REPLICA STATUS\G`.
+**Q: How do I upgrade with very little downtime?**
+A: Upgrade the replicas first, switch the apps to one of them, then upgrade the old source.
+
+**Q: How do I add a replica?**
+A: See [Add a replica](procedures.md#add-a-replica).
 
 ## Troubleshooting
 
-**Q: MySQL shows 'Too many connections'. What does it mean?**
-A: Active connections hit `max_connections` limit (default 151). Increase: `SET GLOBAL max_connections = 500;`. Also check for connection leaks in the application — use connection pooling (ProxySQL or application-level).
+**Q: What does "Too many connections" mean?**
+A: Every connection is in use. The default limit is 151. Find the app that holds the most before you raise it, because each connection can use more memory.
 
-**Q: Query performance degraded — where do I start?**
-A: Enable the slow query log (`slow_query_log = 1`, `long_query_time = 1`). Use `EXPLAIN` on slow queries. Check `SHOW ENGINE INNODB STATUS` for lock waits. Review index usage with `sys.schema_unused_indexes`.
+**Q: Queries got slow. Where do I start?**
+A: Look for blocked sessions, then for slow queries. See [Common issues](../troubleshooting/common-issues.md#queries-are-slow).
 
 ## Backup and Recovery
 
-**Q: How often should I back up MySQL?**
-A: Full dump weekly (`mysqldump` or `xtrabackup`), binary log backups every 15-30 minutes for PITR. Test restores monthly. For critical databases, use MySQL Enterprise Backup or Percona XtraBackup for hot backups.
+**Q: Is a replica a backup?**
+A: No. A bad `DELETE` is copied to the replica too. You need backups as well.
 
-**Q: Can I restore a single table without a full database restore?**
-A: Yes — with `mysqldump`, restore the specific table: `mysql db_name < table_dump.sql`. With InnoDB transportable tablespaces (`DISCARD TABLESPACE` / `IMPORT TABLESPACE`) for large tables.
+**Q: How often should I back up?**
+A: Ask the owner how much data they can afford to lose. Regular full backups, plus copies of the binary logs, let you go back to almost any moment.
 
-## See Also
+**Q: Can I restore just one table?**
+A: Yes. Restore to a test server first, then copy the table. See [Get back one table](backup-restore.md#get-back-one-table).
 
-- [MySQL Operations](index.md)
-- [MySQL Troubleshooting](../../../troubleshooting//)
+## See also
+
+- [MySQL — Operations](index.md)
+- [MySQL — Troubleshooting](../troubleshooting/index.md)

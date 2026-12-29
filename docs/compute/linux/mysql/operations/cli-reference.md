@@ -2,115 +2,130 @@
 tags:
   - linux
   - operations
-description: "MySQL CLI reference — mysql client, mysqladmin, mysqldump, mysqlcheck, mysqlbinlog, and Percona pt-* tool quick reference."
+description: "MySQL command reference: the mysql client, saved logins, mysqldump, mysqlbinlog, mysqlcheck and Percona Toolkit, with the risk of each."
 ---
-# MySQL / MariaDB — CLI Reference
+# MySQL — CLI Reference
 
 <div class="kb-summary">
-MySQL CLI reference — mysql client, mysqladmin, mysqldump, mysqlcheck, mysqlbinlog, and Percona pt-* tool quick reference.
+The everyday MySQL commands, how to keep passwords out of them, and which ones can hurt a live database.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS*
 </div>
-![MySQL / MariaDB — CLI Reference](../../../../assets/compute-linux-mysql-operations-cli-reference.svg)
+
+```d2
+direction: down
+q: "What do you need to do?" {shape: diamond}
+a: "mysql"
+b: "mysqldump"
+c: "XtraBackup"
+d: "mysqlbinlog"
+q -> a: "Run SQL"
+q -> b: "Copy a database"
+q -> c: "Copy the server"
+q -> d: "Read changes"
+```
+
+!!! note "What was checked"
+    The facts come from the [MySQL 9.7 manual](https://dev.mysql.com/doc/refman/9.7/en/) and Percona's guides. Nothing here was run on a production server. **MariaDB is a different product now**, and some of these commands don't work there.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a MySQL account with the rights you need
+- **Changes:** most steps only read. Get approval, and agree on a time, before you change anything
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Log In
 
-## mysql client
-
-```bash
-# Connect
-mysql -h <host> -u <user> -p<password> <database>
-mysql -u root -p                          # interactive, prompt for password
-mysql -u root -p -e "SHOW DATABASES;"    # one-liner
-
-# Useful session variables
-SET SESSION long_query_time = 0;          # capture all queries in slow log
-SHOW PROCESSLIST;                         # active connections
-SHOW FULL PROCESSLIST;                    # full query text
-KILL <process_id>;                        # kill a blocking query
-```
-
-## mysqladmin
+Save the login once, so the password isn't in your commands or history:
 
 ```bash
-mysqladmin -u root -p status              # uptime, queries/sec, threads
-mysqladmin -u root -p extended-status     # all status variables
-mysqladmin -u root -p variables           # all config variables
-mysqladmin -u root -p flush-logs          # rotate logs
-mysqladmin -u root -p processlist         # same as SHOW PROCESSLIST
-mysqladmin -u root -p ping                # quick reachability check
+mysql_config_editor set --login-path=<name> --host=<host> --user=<user> --password
+mysql --login-path=<name>
 ```
 
-## mysqldump
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-!!! danger "Restore command removed: it wrote over the live database"
-    It was in the same block as the backup commands, so pasting it all loaded the new backup over the live database. Protect the current database and check the whole backup first. Restore to a **new** database, and stop at the first error. Have the data owner check it, and get approval before you switch to it. This is a general safety rule, not a vendor procedure.
+The saved file hides the password from view, but **it isn't strongly protected**. Keep it readable only by you.
+
+Useful commands inside `mysql`:
+
+| Command | What it does |
+|---|---|
+| `STATUS;` | Show the server, your account and whether TLS is on |
+| `SHOW DATABASES;` | List databases |
+| `SHOW FULL PROCESSLIST;` | Show who is connected and what they're running |
+| `SHOW CREATE TABLE <table>;` | Show how a table was made |
+| `SHOW ENGINE INNODB STATUS\G` | Show InnoDB details, including the last deadlock |
+
+End a line with `\G` instead of `;` to see wide rows as a list.
+
+## Copy a Database
 
 ```bash
-# Full DB dump (InnoDB consistent snapshot)
-mysqldump -u root -p --single-transaction --routines --triggers --all-databases > full.sql
-
-# Single database
-mysqldump -u root -p --single-transaction mydb > mydb.sql
-
-# Compressed
-mysqldump -u root -p --single-transaction mydb | gzip > mydb_$(date +%F).sql.gz
-
+mysqldump --login-path=<name> --single-transaction --routines --events \
+  --set-gtid-purged=OFF <database> > <database>.sql
+tail -1 <database>.sql
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR 1064 (42000) at line 156: You have an error in your SQL syntax` | **Stop. Don't force past errors.** That can leave the database only partly restored. Keep the current data, check the backup and both MySQL versions, then try again in a **new** database. |
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## mysqlcheck
+The last line should start with `-- Dump completed`. If it doesn't, the dump isn't complete.
+
+- `--single-transaction` lets people keep working, but only protects InnoDB tables. Don't change table structures while it runs
+- The file holds real data, so protect it
+
+**Load it into a new, empty database:**
 
 ```bash
-mysqlcheck -u root -p --all-databases     # check all tables
-mysqlcheck -u root -p --optimize mydb     # reclaim fragmented space
-mysqlcheck -u root -p --repair mydb       # repair MyISAM corruption
+mysql --login-path=<name> -e "CREATE DATABASE <new_database>"
+mysql --login-path=<name> <new_database> < <database>.sql
 ```
 
-## mysqlbinlog
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+!!! danger "A dump replaces tables"
+    By default, a dump drops each table and makes it again. If you load it into the live database, **you lose the current data**. If a load stops with an error, don't use `--force`. Find the cause and start again in a new database.
+
+## Read the Binary Log
 
 ```bash
-# View binlog events
-mysqlbinlog /var/lib/mysql/mysql-bin.000001 | less
-
-# PITR: apply binlog from specific time
-mysqlbinlog --start-datetime="2026-06-08 10:00:00" \
-            --stop-datetime="2026-06-08 10:30:00" \
-            /var/lib/mysql/mysql-bin.000001 | mysql -u root -p
+mysqlbinlog --login-path=<name> --read-from-remote-server \
+  --base64-output=DECODE-ROWS --verbose <binlog_file> | less
 ```
 
-## Percona Toolkit
-
-```bash
-pt-query-digest /var/log/mysql/slow.log   # analyse slow query log
-pt-table-checksum --host=primary --user=root   # verify replica consistency
-pt-online-schema-change                   # non-blocking ALTER TABLE
-pt-kill --busy-time 300 --kill            # kill queries running > 5 min
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
----
+This only shows the changes. **Don't pipe it into a live server.** See [Go back to a point in time](backup-restore.md#go-back-to-a-point-in-time).
+
+## Other Tools
+
+| Command | What it does | Risk |
+|---|---|---|
+| `mysqladmin ping` | Checks that the server answers | None |
+| `mysqlcheck --check <db>` | Checks tables | Adds load, and can hold up changes |
+| `mysqlcheck --optimize <db>` | Rebuilds tables | Adds heavy disk load and needs free space |
+| `pt-query-digest <slow_log>` | Sums up slow queries | None. Run it on another server |
+| `pt-online-schema-change` | Changes a big table while people work | **Changes data.** Test it first |
+| `pt-kill` | Ends sessions that match a rule | **Can end real work** |
+
+`mysqlcheck --repair` doesn't work on InnoDB tables.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- `STATUS;` shows the server and account you expected
+- A copied database has the tables and row counts you expected
+- The error log has no new errors
 
 ## See also
 
-- [Mysql — Procedures](../procedures/)
-- [Mysql — Scripts](../scripts/)
-- [Mysql — Health Checks](../health-checks/)
+- [MySQL — Procedures](procedures.md)
+- [MySQL — Backup and restore](backup-restore.md)
+- [MySQL — Install and upgrade](install-upgrade.md)

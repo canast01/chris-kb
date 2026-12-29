@@ -2,185 +2,182 @@
 tags:
   - linux
   - operations
-description: "MySQL/MariaDB procedures: schema changes with pt-online-schema-change, user and privilege management, failover promotion, and maintenance window tasks."
+description: "MySQL procedures: change big tables safely, end a stuck session, clean up binary logs, resize memory, add a replica and fail over."
 ---
 # MySQL / MariaDB — Procedures
 
 <div class="kb-summary">
-MySQL/MariaDB procedures: schema changes with `pt-online-schema-change`, user and privilege management, failover promotion, and maintenance window tasks.
+Step-by-step MySQL jobs: change tables, clear blocked sessions, add a replica, and fail over safely.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS*
 </div>
 
 ```d2
-direction: right
-
-database_maintenance_procedures: "Database — Maintenance Procedures" {shape: rectangle}
-sql_server_maintenance: "SQL Server Maintenance" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-database_maintenance_procedures -> sql_server_maintenance
-sql_server_maintenance -> verify
+direction: down
+a: "The source is down"
+b: "Make sure it can't take writes"
+q: "Is the replica up to date?" {shape: diamond}
+c: "Promote the replica"
+d: "Ask the owner about lost data"
+e: "Point the apps at it"
+f: "Rebuild the old server as a replica"
+a -> b
+b -> q
+q -> c: "Yes"
+q -> d: "No"
+d -> c
+c -> e
+e -> f
 ```
+
+!!! note "What was checked"
+    The facts come from the [MySQL 9.7 manual](https://dev.mysql.com/doc/refman/9.7/en/) and Percona's guides. Nothing here was run on a production server. **MariaDB is a different product now**, and some of these commands don't work there.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a MySQL account with the rights for the job
+- **Changes:** get approval, agree on a time, and check that you have a tested backup
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+MySQL calls the main server the **source**. Older guides say "master" or "primary".
 
-## Database — Maintenance Procedures
+## Change a Big Table
 
-```sql
--- Update statistics (can add load and change query plans; plan and test it first)
-ANALYZE;
-ANALYZE <schema>.<table>;
-
--- Vacuum dead tuples (non-blocking)
-VACUUM ANALYZE;
-VACUUM ANALYZE <schema>.<table>;
-
--- Full vacuum — blocks all reads and writes, and needs free space for a full table copy
-VACUUM FULL <schema>.<table>;
-
--- Check autovacuum status per table
-SELECT relname, last_autovacuum, last_autoanalyze, n_dead_tup, n_live_tup
-FROM pg_stat_user_tables
-ORDER BY n_dead_tup DESC;
-
--- Rebuild bloated indexes
-REINDEX TABLE <schema>.<table>;
--- Allows reads and writes while it runs (PG12+); needs extra disk space
-REINDEX TABLE CONCURRENTLY <schema>.<table>;
-
--- Check index bloat
-SELECT indexrelname, pg_size_pretty(pg_relation_size(indexrelid)) AS index_size,
-       idx_scan AS scans
-FROM pg_stat_user_indexes ORDER BY pg_relation_size(indexrelid) DESC LIMIT 20;
-```
-
-```text
-
-## SQL Server Maintenance
-
-```
+Tell MySQL how much locking you accept. It then stops with an error instead of blocking people:
 
 ```sql
--- Rebuild fragmented indexes (> 30% fragmentation)
-SELECT OBJECT_NAME(ips.object_id) AS table_name, i.name AS index_name,
-       ips.avg_fragmentation_in_percent
-FROM sys.dm_db_index_physical_stats(DB_ID(), NULL, NULL, NULL, 'LIMITED') ips
-JOIN sys.indexes i ON ips.object_id = i.object_id AND ips.index_id = i.index_id
-WHERE ips.avg_fragmentation_in_percent > 30
-ORDER BY ips.avg_fragmentation_in_percent DESC;
-
--- Rebuild index
-ALTER INDEX [IX_TableName_Column] ON dbo.TableName REBUILD;
--- Online rebuild (Enterprise edition)
-ALTER INDEX ALL ON dbo.TableName REBUILD WITH (ONLINE = ON);
-
--- Reorganise (< 30% fragmentation — online, low-impact)
-ALTER INDEX ALL ON dbo.TableName REORGANIZE;
-
--- Update statistics
-UPDATE STATISTICS dbo.TableName;
-UPDATE STATISTICS dbo.TableName WITH FULLSCAN;
-
--- Shrink log file (use sparingly — only after log backup, not routine)
-USE <dbname>;
-BACKUP LOG <dbname> TO DISK = '/backup/mssql/<dbname>_log.bak';
-DBCC SHRINKFILE (<dbname>_log, 256);  -- shrink to 256 MB
+ALTER TABLE <table> ADD COLUMN <column> INT NULL, ALGORITHM=INSTANT;
+ALTER TABLE <table> ADD INDEX <index> (<column>), ALGORITHM=INPLACE, LOCK=NONE;
 ```
+
+- If MySQL says it can't do it that way, **don't just remove the option**. Plan the change for a quiet time, or use `pt-online-schema-change`
+- Even a fast change waits for open transactions on the table, and new queries then wait behind it. Look for long transactions first
+- Replicas run the same change afterwards, so they can fall behind
+
+## End a Stuck Session
+
+1. Find out who is blocking whom:
+
+    ```sql
+    SELECT wait_age, locked_table, waiting_pid, waiting_query,
+           blocking_pid, blocking_query
+    FROM sys.innodb_lock_waits;
+    ```
+
+2. If that's empty, look for sessions waiting for a table lock:
+
+    ```sql
+    SELECT object_schema, object_name, waiting_pid, waiting_query, blocking_pid
+    FROM sys.schema_table_lock_waits;
+    ```
+
+3. Ask the owner of the session that's blocking
+4. Try to stop only its query with `KILL QUERY <id>;`
+5. If that isn't enough, use `KILL <id>;`. It disconnects the session and undoes its open transaction
+
+Undoing a big change can take a long time. **Don't restart MySQL to speed it up.** It carries on after the restart.
+
+## Give Disk Space Back
+
+After you delete many rows, the file stays the same size. This rebuilds the table:
+
 ```sql
--- DBCC CHECKDB — run weekly on non-peak window; can take hours on large DBs
-DBCC CHECKDB ('<dbname>') WITH NO_INFOMSGS, ALL_ERRORMSGS;
-
--- Faster: check allocation structures only
-DBCC CHECKDB ('<dbname>') WITH PHYSICAL_ONLY, NO_INFOMSGS;
+OPTIMIZE TABLE <table>;
 ```
 
-```bash
-# Database — Failover Procedure
+It needs free space for a second copy. People can usually keep working, but a table with a `FULLTEXT` index can't be changed while it's copied.
 
-```
-```bash
-# On STANDBY — check replication lag before promoting
-psql -U postgres -c "SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"
+## Clean Up Binary Logs
 
-# WARNING: first make sure the old primary is stopped or can't accept writes (fenced).
-# Two primaries can end up with different data. With Patroni or repmgr, use that tool instead.
-# Promote standby to primary (run as the postgres user)
-pg_ctl promote -D /var/lib/postgresql/data
-# or: psql -U postgres -c "SELECT pg_promote();"
+**Never delete these files by hand.** Set how long to keep them, in seconds:
 
-# Verify promotion
-psql -U postgres -c "SELECT pg_is_in_recovery();"  # should return 'f' (false)
-psql -U postgres -c "SELECT now() AS current_time;"
-
-# Update application connection string / DNS to point at new primary
-```
-
-```bash
-# Automatic failover — check MHA status
-masterha_check_repl --conf=/etc/mha/app.conf
-
-# Manual failover (only after you confirm the old primary is down and can't accept writes)
-masterha_master_switch --conf=/etc/mha/app.conf --master_state=dead --new_master_host=<replica-host>
-```
 ```sql
--- Check AG health before failover
-SELECT ag.name, ar.replica_server_name, rs.role_desc, rs.synchronization_health_desc
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
-
--- Manual failover to synchronous replica (no data loss)
-ALTER AVAILABILITY GROUP [AG_Name] FAILOVER;
-
--- Forced failover can LOSE DATA and is for disaster recovery only. It is left out on purpose.
--- Get business and DBA approval, then follow Microsoft's steps:
--- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/perform-a-forced-manual-failover-of-an-availability-group-sql-server
-```
-```powershell
-# Check cluster node status
-Get-ClusterNode
-
-# Move SQL Server resource group to another node
-Move-ClusterGroup -Name "SQL Server (MSSQLSERVER)" -Node <target-node>
-
-# Verify
-Get-ClusterGroup -Name "SQL Server (MSSQLSERVER)" | Select-Object Name, OwnerNode, State
-```
-```bash
-# Verify new primary accepting writes
-psql -h <new-primary> -U appuser -c "INSERT INTO health_check(ts) VALUES (now());"
-mysql -h <new-primary> -u appuser -e "INSERT INTO health_check(ts) VALUES(now());"
-
-# Application connectivity
-curl -sf https://<app-endpoint>/health && echo "OK"
-
-# Check for open transactions / locks
-# PostgreSQL
-psql -c "SELECT pid, state, wait_event_type, query FROM pg_stat_activity WHERE state != 'idle';"
-# SQL Server
-SELECT session_id, blocking_session_id, wait_type, wait_time FROM sys.dm_exec_requests WHERE blocking_session_id != 0;
+SET PERSIST binlog_expire_logs_seconds = 604800;
 ```
 
----
+If you need space sooner:
+
+1. Run `SHOW REPLICA STATUS\G` on **every** replica. Note the oldest `Source_Log_File`
+2. Check that newer logs are backed up, and what your backups still need
+3. Remove the ones before it: `PURGE BINARY LOGS TO '<oldest_file_needed>';`
+
+A replica that's offline can't tell you what it needs. If you remove its files, you'll have to rebuild it.
+
+## Change the Memory Size
+
+```sql
+SET PERSIST innodb_buffer_pool_size = <bytes>;
+SHOW STATUS LIKE 'Innodb_buffer_pool_resize_status';
+```
+
+This doesn't need a restart, but queries can wait while it happens. Do it at a quiet time, and leave memory for connections and Linux.
+
+## Add a Replica
+
+This uses GTIDs, which give every transaction its own ID. Both servers need `gtid_mode=ON` and `enforce_gtid_consistency=ON`, and each needs a different `server_id`.
+
+1. On the source, create the account:
+
+    ```sql
+    CREATE USER '<repl_user>'@'<replica_ip>' IDENTIFIED BY '<password>' REQUIRE SSL;
+    GRANT REPLICATION SLAVE ON *.* TO '<repl_user>'@'<replica_ip>';
+    ```
+
+2. Copy the source with XtraBackup, and [restore it](backup-restore.md#test-a-restore) on the new server. Then follow [Percona's guide](https://docs.percona.com/percona-xtrabackup/9.7/create-gtid-replica.html) to set `gtid_purged` from the backup's `xtrabackup_binlog_info` file
+3. On the replica, connect it to the source:
+
+    ```sql
+    CHANGE REPLICATION SOURCE TO
+      SOURCE_HOST='<source>', SOURCE_USER='<repl_user>', SOURCE_PASSWORD='<password>',
+      SOURCE_AUTO_POSITION=1,
+      SOURCE_SSL=1, SOURCE_SSL_CA='<ca_file>', SOURCE_SSL_VERIFY_SERVER_CERT=1;
+    START REPLICA;
+    SET PERSIST super_read_only = ON;
+    ```
+
+4. Check it with `SHOW REPLICA STATUS\G`
+
+## Fail Over to a Replica
+
+!!! danger "Two sources can lose data"
+    First make sure the old source is off, or can't accept writes, and **can't come back by itself**. If you use InnoDB Cluster, Orchestrator or a cloud service, use its own failover instead.
+
+These steps are for one-way replication with GTIDs.
+
+1. Pick the replica that has received the most. Compare `Retrieved_Gtid_Set` and `Executed_Gtid_Set` in `SHOW REPLICA STATUS\G`
+2. Wait until it has applied everything it received
+3. Changes it never received are lost. Tell the owner, and get approval
+4. On that replica:
+
+    ```sql
+    STOP REPLICA;
+    RESET REPLICA ALL;
+    SET PERSIST super_read_only = OFF;
+    SET PERSIST read_only = OFF;
+    ```
+
+    **`RESET REPLICA ALL` removes its connection settings.** Save the output of `SHOW REPLICA STATUS\G` first
+
+5. Point the other replicas at it:
+
+    ```sql
+    STOP REPLICA;
+    CHANGE REPLICATION SOURCE TO SOURCE_HOST='<new_source>';
+    START REPLICA;
+    ```
+
+6. Point the apps at the new source
+7. Rebuild the old server as a replica. **Don't just start it**
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The change you made is there, and the apps work
+- Both replication threads say `Yes` on every replica
+- The error log has no new errors
+- After a failover, a new full backup finished
 
 ## See also
 
-- [Mysql — Health Checks](../health-checks/)
-- [Mysql — CLI Reference](../cli-reference/)
-- [Mysql — Common Issues](../../troubleshooting/common-issues/)
+- [MySQL — Health checks](health-checks.md)
+- [MySQL — CLI reference](cli-reference.md)
+- [MySQL — Common issues](../troubleshooting/common-issues.md)

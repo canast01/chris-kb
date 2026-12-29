@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — MySQL pages rewritten
+
+- **13 pages rewritten** for MySQL 8.4 and 9.7: operations, security, deployment and common issues.
+- **Other databases removed:** four pages had SQL Server and PostgreSQL commands mixed in. They now cover only MySQL.
+- **Old version advice fixed:** the FAQ recommended 8.0, which is out of support. Use [8.4 or 9.7](compute/linux/mysql/operations/faq.md#general).
+- **Upgrades:** you [can't go from 8.0 straight to 9.7](compute/linux/mysql/operations/install-upgrade.md#which-versions-you-can-move-between). Go to 8.4 first.
+- **Safer recovery:** the old page sent old changes straight into the live server. [Do it on a new server](compute/linux/mysql/operations/backup-restore.md#go-back-to-a-point-in-time) instead.
+- **Passwords:** examples no longer put them in commands.
+- **Backup script:** it now [checks each dump](compute/linux/mysql/operations/scripts.md#nightly-dump) before it deletes an old one.
+- Nothing was run on a production server.
+
 ### 2026-12-29 — PostgreSQL pages rewritten
 
 - **13 pages rewritten** from the PostgreSQL 19 documentation: operations, security, deployment and common issues.

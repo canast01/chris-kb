@@ -2,102 +2,122 @@
 tags:
   - linux
   - security
-description: "MySQL hardening — removing defaults, binding to specific interfaces, disabling LOAD DATA LOCAL, audit plugin, and CIS benchmark key controls."
+description: "Harden MySQL: secure installation, limit network access and accounts, safe settings, file permissions, logging and updates."
 ---
-# MySQL / MariaDB — Hardening
+# MySQL — Hardening
 
 <div class="kb-summary">
-MySQL hardening — removing defaults, binding to specific interfaces, disabling LOAD DATA LOCAL, audit plugin, and CIS benchmark key controls.
+Close the common gaps in a MySQL server without locking out the people and apps that need it.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS*
 </div>
-![MySQL / MariaDB — Hardening](../../../../assets/compute-linux-mysql-security-hardening.svg)
+
+```d2
+direction: down
+a: "Install the latest update"
+b: "Run the secure installation tool"
+c: "Limit who can reach the server"
+d: "Clean up the accounts"
+e: "Require TLS"
+f: "Test every app"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
+```
+
+!!! note "What was checked"
+    The facts come from the [MySQL 9.7 manual](https://dev.mysql.com/doc/refman/9.7/en/) and Percona's guides. Nothing here was run on a production server. **MariaDB is a different product now**, and some of these commands don't work there.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** a MySQL account that can manage users and settings
+- **Changes:** get approval, and test on another server first. **Keep one admin session open** until you have tested a new login
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
-
-## Post-Install Hardening Steps
+## Run the Secure Installation Tool
 
 ```bash
-# 1. Run secure installation wizard
 sudo mysql_secure_installation
-# Sets root password, removes anonymous users, disables remote root, removes test DB
-
-# 2. Verify no anonymous users remain
-mysql -u root -p -e "SELECT user, host FROM mysql.user WHERE user='';"
-
-# 3. Verify no remote root access
-mysql -u root -p -e "SELECT user, host FROM mysql.user WHERE user='root' AND host != 'localhost';"
 ```
 
-## Configuration Hardening (`mysqld.cnf`)
-
-```ini
-[mysqld]
-# Bind to specific IP — never 0.0.0.0 in production
-bind-address = 127.0.0.1
-
-# Disable LOAD DATA LOCAL (file exfiltration risk)
-local_infile = OFF
-
-# Disable symbolic links
-symbolic-links = 0
-
-# Restrict file operations to datadir
-secure_file_priv = /var/lib/mysql-files/
-
-# Disable general query log in production (contains all queries including passwords)
-general_log = OFF
-
-# Enable slow query log for tuning
-slow_query_log = ON
-long_query_time = 2
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
-## OS-Level Controls
+It can set password rules, remove accounts with no name, stop `root` from logging in over the network, and remove the test database. **Read each question.** Check that nobody uses the test database first.
 
-```bash
-# MySQL process should run as mysql user
-ps aux | grep mysqld   # uid should be mysql
+## Limit Network Access
 
-# Datadir permissions
-ls -la /var/lib/mysql   # should be mysql:mysql 750
+- Set `bind_address` to the address that apps use. This needs a restart
+- Allow port 3306 in the firewall only from the app servers, replicas and admin computers
+- Port 33060 (X Protocol) is on by default too. If nobody uses it, set `mysqlx = OFF`
+- Never make MySQL reachable from the internet
 
-# Restrict config file
-sudo chmod 640 /etc/mysql/mysql.conf.d/mysqld.cnf
-sudo chown root:mysql /etc/mysql/mysql.conf.d/mysqld.cnf
-```
+## Clean Up the Accounts
 
-## Audit Logging
+Every row in this list needs a reason:
 
 ```sql
--- MariaDB only. For MySQL, use MySQL Enterprise Audit (commercial).
-INSTALL PLUGIN server_audit SONAME 'server_audit.so';
-SET GLOBAL server_audit_logging = ON;
-SET GLOBAL server_audit_events = 'CONNECT,QUERY_DDL,QUERY_DML';
-SET GLOBAL server_audit_file_path = '/var/log/mysql/audit.log';
+SELECT user, host, plugin, account_locked,
+       super_priv, file_priv, grant_priv
+FROM mysql.user
+WHERE user = '' OR host = '%' OR super_priv = 'Y' OR file_priv = 'Y'
+   OR (user = 'root' AND host NOT IN ('localhost', '127.0.0.1', '::1'));
 ```
 
-## Key CIS Benchmark Controls
+Ask the owner before you remove one. See [Remove an account](access-control.md#remove-an-account).
 
-| Control | Check |
-|---|---|
-| No anonymous accounts | `SELECT user FROM mysql.user WHERE user=''` → 0 rows |
-| No remote root | `SELECT host FROM mysql.user WHERE user='root' AND host != 'localhost'` → 0 rows |
-| `local_infile = OFF` | `SHOW VARIABLES LIKE 'local_infile'` → OFF |
-| `log_error` set | `SHOW VARIABLES LIKE 'log_error'` → path set |
-| TLS in use | Over TCP: `SHOW SESSION STATUS LIKE 'Ssl_cipher'` → not empty |
+## Check the Settings
 
----
+```sql
+SHOW VARIABLES WHERE variable_name IN
+  ('local_infile', 'secure_file_priv', 'require_secure_transport',
+   'general_log', 'log_error', 'bind_address');
+```
+
+| Setting | Safe value | Why |
+|---|---|---|
+| `local_infile` | `OFF` | Stops clients from loading their own files into MySQL |
+| `secure_file_priv` | A folder, or `NULL` | An empty value lets `FILE` users write in many places |
+| `require_secure_transport` | `ON` | Refuses unencrypted logins. [Check the apps first](encryption.md#require-tls) |
+| `general_log` | `OFF` | It records every query, and the data in them |
+
+## Protect the Files
+
+```bash
+sudo stat -c '%a %U:%G %n' /var/lib/mysql
+ps -o user= -C mysqld
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Everything in the data folder should belong to `mysql`, and other users shouldn't be able to read it. MySQL should run as `mysql`, **not as root**. Files with passwords in them need mode `600`.
+
+## Record Who Does What
+
+- The error log shows failed logins if you set `log_error_verbosity = 3`
+- MySQL's own audit log needs a paid edition. Percona Server has a free one
+- Audit plugins for MariaDB aren't made for MySQL, so don't load them
+- Send the logs to another server, so an attacker can't delete them
+
+## Stay Up to Date
+
+Install updates for your LTS version soon after they come out, because they include security fixes. **MySQL 8.0 is out of support.** See [Install and upgrade](../operations/install-upgrade.md).
+
+The [CIS MySQL Benchmarks](https://www.cisecurity.org/benchmark/oracle_mysql) have a longer list. Use the one for your version.
+
+## Verify
+
+- Every app, replica and backup still works
+- `root` can't log in from another computer
+- A login without TLS is refused
 
 ## See also
 
-- [Mysql — Authentication](../authentication/)
-- [Mysql — Access Control](../access-control/)
-- [Mysql — Encryption](../encryption/)
+- [MySQL — Authentication](authentication.md)
+- [MySQL — Access control](access-control.md)
+- [MySQL — Encryption](encryption.md)

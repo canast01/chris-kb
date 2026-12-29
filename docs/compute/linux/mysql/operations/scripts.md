@@ -2,45 +2,87 @@
 tags:
   - linux
   - operations
-description: "MySQL automation scripts — nightly backup, slow query report, replication lag alert, connection count monitoring, and table size report."
+description: "MySQL scripts: a checked nightly dump, a replication alert, and reports for table sizes, slow queries, unused indexes and connections."
 ---
-# MySQL / MariaDB — Scripts
+# MySQL — Scripts
 
 <div class="kb-summary">
-MySQL automation scripts — nightly backup, slow query report, replication lag alert, connection count monitoring, and table size report.
+Small scripts and reports for backups, replication, table sizes, slow queries and unused indexes.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS*
 </div>
-![MySQL / MariaDB — Scripts](../../../../assets/compute-linux-mysql-operations-scripts.svg)
+
+```d2
+direction: down
+a: "Take the dump"
+q: "Is it complete?" {shape: diamond}
+b: "Give it its final name"
+c: "Remove old dumps"
+d: "Stop, and keep the old dumps"
+a -> q
+q -> b: "Yes"
+b -> c
+q -> d: "No"
+```
+
+!!! note "What was checked"
+    The facts come from the [MySQL 9.7 manual](https://dev.mysql.com/doc/refman/9.7/en/) and Percona's guides. Nothing here was run on a production server. **MariaDB is a different product now**, and some of these commands don't work there.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** one account for backups and one for monitoring, each with only the rights it needs
+- **Changes:** test each script on a test server first. The backup script **deletes old backups**
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+Keep passwords in an options file with mode `600`, owned by the account that runs the script. Never put them in the script or on the command line:
 
-## Nightly Backup Script
+```ini
+[client]
+user=<user>
+password="<password>"
+```
+
+## Nightly Dump
+
+This checks each dump before it removes an old one. A failed night never costs you a good backup.
 
 ```bash
 #!/bin/bash
-# /opt/scripts/mysql-backup.sh
-# Stop on any error, so a failed dump never reaches the cleanup step
 set -euo pipefail
-BACKUP_DIR="/backup/mysql/$(date +%F)"
-PASS="$(cat /etc/mysql-backup.pass)"
-mkdir -p "$BACKUP_DIR"
+umask 077
+CNF=/etc/mysql/backup.cnf
+ROOT="/backup/mysql"
+KEEP_DAYS=14
+FILE="$ROOT/full-$(date +%F-%H%M).sql.gz"
 
-mysqldump -u backup_user -p"$PASS" \
-  --single-transaction --routines --triggers \
-  --all-databases | gzip > "$BACKUP_DIR/full.sql.gz"
+# Stop if the backup disk isn't mounted
+mountpoint -q /backup || { echo "ERROR: /backup is not mounted" >&2; exit 1; }
+mkdir -p "$ROOT"
 
-# Retain 14 days (-mindepth 1 protects /backup/mysql itself)
-find /backup/mysql/ -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
-echo "Backup complete: $BACKUP_DIR"
+mysqldump --defaults-extra-file="$CNF" --single-transaction --source-data=2 \
+  --routines --events --all-databases | gzip > "$FILE.partial"
+
+# A complete dump ends with this line
+LAST=$(gzip -dc "$FILE.partial" | tail -n 1)
+[[ "$LAST" == "-- Dump completed"* ]] || { echo "ERROR: dump is not complete" >&2; exit 1; }
+mv "$FILE.partial" "$FILE"
+
+# Runs only after a good dump, and only touches files this script made
+find "$ROOT" -maxdepth 1 -type f -name 'full-*.sql.gz' -mtime +"$KEEP_DAYS" -delete
+echo "OK: $FILE"
 ```
+
+```text title="Expected output"
+OK: /backup/mysql/full-2026-12-29-0100.sql.gz
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+- To go back to a point in time, you also need copies of the [binary logs](backup-restore.md)
+- Copy the dumps to another place, and test a restore
+- Get an alert when the script fails **and** when it doesn't run at all
 
 ## Replication Lag Monitor
 
@@ -80,66 +122,80 @@ echo "OK: replication running"
 OK: replication running
 ```
 
-## Connection Count Report
-
-```bash
-#!/bin/bash
-# Log connection counts to CSV for trending
-mysql -u monitor -p"$PASS" -Nse \
-  "SELECT NOW(), VARIABLE_VALUE FROM performance_schema.global_status
-   WHERE VARIABLE_NAME='Threads_connected';" \
-  >> /var/log/mysql-connections.csv
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
-## Table Size Report
+## Table Sizes
 
 ```sql
--- Top 20 largest tables with row counts
-SELECT
-  TABLE_SCHEMA AS db,
-  TABLE_NAME AS tbl,
-  ROUND((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024, 1) AS size_mb,
-  TABLE_ROWS AS approx_rows
-FROM information_schema.TABLES
-WHERE TABLE_SCHEMA NOT IN ('information_schema','mysql','performance_schema','sys')
-ORDER BY (DATA_LENGTH + INDEX_LENGTH) DESC
-LIMIT 20;
+SELECT table_schema, table_name,
+       round((data_length + index_length) / 1024 / 1024) AS size_mb, table_rows
+FROM information_schema.tables
+WHERE table_type = 'BASE TABLE'
+ORDER BY data_length + index_length DESC LIMIT 20;
 ```
 
-## Slow Query Report
+Sizes and row counts are estimates.
+
+## Slow Queries
+
+This needs Percona Toolkit. Run it on another server, because it can use a lot of CPU:
 
 ```bash
-# Weekly summary from slow query log
-pt-query-digest \
-  --since "$(date -d '7 days ago' +'%F %T')" \
-  /var/log/mysql/slow.log \
-  > /var/log/mysql-slow-report-$(date +%F).txt
+pt-query-digest --since 7d <copy_of_slow_log> > slow-report.txt
 ```
 
-## Index Usage Report
+```text title="Expected output"
+(no output: the report is in slow-report.txt)
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+The report can contain real data from the queries, so protect it.
+
+## Unused Indexes
 
 ```sql
--- Find unused indexes (zero scans since last restart)
-SELECT OBJECT_SCHEMA, OBJECT_NAME, INDEX_NAME
-FROM performance_schema.table_io_waits_summary_by_index_usage
-WHERE INDEX_NAME IS NOT NULL
-  AND COUNT_STAR = 0
-  AND OBJECT_SCHEMA NOT IN ('mysql','sys')
-ORDER BY OBJECT_SCHEMA, OBJECT_NAME;
+SELECT object_schema, object_name, index_name FROM sys.schema_unused_indexes;
 ```
 
----
+**Don't drop an index because of this list alone.** The counts start again when MySQL restarts, and each replica keeps its own. Some indexes are only needed for month-end jobs.
+
+First hide the index, and wait to see if anything gets slower:
+
+```sql
+ALTER TABLE <table> ALTER INDEX <index> INVISIBLE;
+```
+
+To undo it, use `VISIBLE`. MySQL still keeps a hidden index up to date, so this is safe to undo quickly.
+
+## Connection Trend
+
+```bash
+mysql --defaults-extra-file=/etc/mysql/monitor.cnf -Nse \
+  "SELECT now(), variable_value FROM performance_schema.global_status
+   WHERE variable_name = 'Threads_connected'" >> "$HOME/mysql-connections.log"
+```
+
+```text title="Expected output"
+(no output: one line is added to the file)
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The newest dump has today's date, and its name doesn't end in `.partial`
+- A test alert reached the right people
+- Each report matches what you see in `mysql`
 
 ## See also
 
-- [Mysql — Procedures](../procedures/)
-- [Mysql — CLI Reference](../cli-reference/)
-- [Mysql — Health Checks](../health-checks/)
+- [MySQL — Procedures](procedures.md)
+- [MySQL — Backup and restore](backup-restore.md)
+- [MySQL — Health checks](health-checks.md)
