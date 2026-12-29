@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Host-based multipath I/O software — automatic path failover, dynamic load balancing, and LUN path management for Dell/EMC arrays across Linux, Windows...">
+        <meta name="description" content="Dell PowerPath gives a server several paths to the same disk, so one broken cable or switch does not stop the app.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerPath", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Host-based multipath I/O software — automatic path failover, dynamic load balancing, and LUN path management for Dell/EMC arrays across Linux, Windows...", "dateModified": "2026-12-22", "datePublished": "2026-04-28"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerPath", "url": "https://chrisanastasiadis.com/storage/products/dell/powerpath/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Dell PowerPath gives a server several paths to the same disk, so one broken cable or switch does not stop the app.", "dateModified": "2026-12-29", "datePublished": "2026-04-28"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerPath - Chris KB" />
-<meta property="og:description" content="Host-based multipath I/O software — automatic path failover, dynamic load balancing, and LUN path management for Dell/EMC arrays across Linux, Windows..." />
+<meta property="og:description" content="Dell PowerPath gives a server several paths to the same disk, so one broken cable or switch does not stop the app." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerpath/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powerpath/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerPath - Chris KB" />
-<meta property="twitter:description" content="Host-based multipath I/O software — automatic path failover, dynamic load balancing, and LUN path management for Dell/EMC arrays across Linux, Windows..." />
+<meta property="twitter:description" content="Dell PowerPath gives a server several paths to the same disk, so one broken cable or switch does not stop the app." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powerpath/index.png" />
 </head>
   
@@ -8676,13 +8676,8 @@
 
 <h1 id="dell-powerpath">Dell PowerPath<a class="headerlink" href="#dell-powerpath" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Host-based multipath I/O software — automatic path failover, dynamic load balancing, and LUN path management for Dell/EMC arrays across Linux, Windows, AIX, HP-UX, and Solaris.</p>
+<p>PowerPath gives a server several paths to the same disk, so one broken cable or switch doesn't stop the app.</p>
 <p><em>Applies to: PowerPath</em></p>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Don't run <code>powermt restore</code> based on this page</p>
-<p>This page still needs a full review. Dell's <em>PowerPath 8.x CLI and System Messages Reference</em> says that <code>powermt restore</code> <strong>tests paths and can change them</strong>. If a working path fails its test, the command <strong>marks it dead</strong>. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It <strong>doesn't reload saved settings</strong>: the guide lists <code>powermt load</code> for that.</p>
-<p><strong>Don't run <code>restore</code>, <code>load</code>, <code>config</code> or <code>save</code> from this page, or run <code>restore</code> automatically at startup.</strong> Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.</p>
 </div>
 <div class="kb-grid kb-grid-3">
 
@@ -8708,275 +8703,50 @@
 
 </div>
 
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Dell PowerPath is host-based multipath I/O software that manages multiple physical paths between a host and storage arrays from Dell/EMC, providing automatic path failover and dynamic load balancing. It runs on Linux, Windows, AIX, HP-UX, and Solaris, and is controlled via the <code>powermt</code> CLI. PowerPath presents a single pseudo device per LUN to the OS, abstracting the underlying physical paths.</p>
-<h2 id="where-it-fits">Where It Fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
+<h2 id="how-it-works-in-one-picture">How it works in one picture<a class="headerlink" href="#how-it-works-in-one-picture" title="Permanent link">&para;</a></h2>
+<p>The app sees <strong>one disk</strong>. PowerPath sends the data over the paths that work.</p>
+<p><img alt="How it works in one picture diagram: App: sees one disk, PowerPath on the server, Adapter 1, fabric A, Adapter 2, fabric B, Storage array" src="kroki-generated-fca09b06-9342-36a3-a615-b21d6ca42319.svg" /></p>
+<h2 id="start-here">Start here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Use Case</th>
+<th>What you need</th>
+<th>Page</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hosts connected to Dell/EMC arrays (PowerMax, VMAX, Unity, PowerStore) over Fibre Channel or iSCSI</td>
+<td>A server lost its disks</td>
+<td><a href="operations/common-issues/">First response</a></td>
 </tr>
 <tr>
-<td>Production environments requiring automatic path failover without host-side intervention</td>
+<td>A path is dead or missing</td>
+<td><a href="troubleshooting/common-issues/">Common issues</a></td>
 </tr>
 <tr>
-<td>Performance-sensitive workloads that benefit from intelligent load balancing across multiple HBA paths</td>
+<td>The routine check</td>
+<td><a href="operations/health-checks/">Health checks</a></td>
 </tr>
 <tr>
-<td>Environments with zoning changes or fabric maintenance where path counts change dynamically</td>
+<td>Before SAN work, or to add a disk</td>
+<td><a href="operations/procedures/">Procedures</a></td>
 </tr>
 <tr>
-<td>Any host where native OS multipath (DM-Multipath) is being replaced or supplemented with a vendor-managed solution</td>
+<td>Upgrade PowerPath or the kernel</td>
+<td><a href="operations/install-upgrade/">Install and upgrade</a></td>
+</tr>
+<tr>
+<td>You're new to PowerPath</td>
+<td><a href="learning-path/">Learning path</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Run <code>powermt display dev=all</code> and scan for paths in <code>dead</code> or <code>unlic</code></td>
-<td><code>powermt display dev=all</code></td>
-<td></td>
-</tr>
-<tr>
-<td>Verify all pseudo devices show the expected number of active paths</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Check that each array class has its default load balancing policy (not RoundRobin or</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Confirm <code>powermt check_registration</code> shows a valid, non-expired licens</td>
-<td><code>powermt check_registration</code></td>
-<td></td>
-</tr>
-<tr>
-<td>Review OS system logs (<code>/var/log/messages</code> on Linux) for HBA or path e</td>
-<td><code>/var/log/messages</code></td>
-<td></td>
-</tr>
-<tr>
-<td>After any fabric or zoning change, recount paths per device and compar</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Verify <code>powermt display ports class=all</code> shows all HBA ports in an <code>al |</code>powermt display ports class=all`</td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2 id="health-commands">Health Commands<a class="headerlink" href="#health-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Display all PowerPath managed devices and their path states</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Display all HBA port states</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>powermt<span class="w"> </span>display<span class="w"> </span>ports<span class="w"> </span><span class="nv">class</span><span class="o">=</span>all
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show current load balancing policy and PowerPath options</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>powermt<span class="w"> </span>display<span class="w"> </span>options
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Check PowerPath license registration status</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>powermt<span class="w"> </span>check_registration
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Show installed PowerPath version</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>powermt<span class="w"> </span>version
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Test and restore all paths (marks dead paths for retry)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>powermt<span class="w"> </span>restore
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>No Symmetrix devices found</code></td>
-<td>Verify storage array is zoned and LUNs are presented to the host using <code>powermt config</code> to rescan for devices.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Path shown as <code>dead</code> in <code>powermt display dev=all</code></td>
-<td>FC cable/SFP failure, switch port error, or zoning misconfiguration</td>
-<td>Check fabric switch logs and HBA port state; run <code>powermt restore</code> after fix</td>
-</tr>
-<tr>
-<td>Devices showing as <code>pseudo</code> with no paths</td>
-<td>LUN not presented to host, or <code>powermt config</code> not run after new LUN mapping</td>
-<td>Verify LUN masking at array; run <code>powermt config</code> to discover new devices</td>
-</tr>
-<tr>
-<td>Policy shown as <code>BasicFailover</code></td>
-<td>License expired or not properly applied</td>
-<td>Run <code>powermt check_registration</code>; reapply license and run <code>powermt config</code></td>
-</tr>
-<tr>
-<td>Path state <code>unlic</code></td>
-<td>License missing or configured after LUN was already under PowerPath management</td>
-<td>Confirm license with <code>powermt check_registration</code>; rerun <code>powermt config</code></td>
-</tr>
-<tr>
-<td>Path thrashing (intermittent dead/alive cycling)</td>
-<td>Flapping SFP, marginal FC cable, or oversubscribed switch port</td>
-<td>Inspect physical layer; check switch error counters; replace suspect hardware</td>
-</tr>
-<tr>
-<td>Configuration lost after reboot</td>
-<td><code>powermt save</code> was not run after last policy or path change</td>
-<td>Always run <code>powermt save</code> after any configuration change to persist settings</td>
-</tr>
-</tbody>
-</table>
-<h2 id="operational-tasks">Operational Tasks<a class="headerlink" href="#operational-tasks" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>After any LUN is added or removed, run <code>powermt config</code> followed by `powermt dis</td>
-<td></td>
-</tr>
-<tr>
-<td>Change load balancing policy per array class, for example <code>powermt set policy=co class=unity</code> and per</td>
-<td><code>powermt save</code></td>
-</tr>
-<tr>
-<td>After fabric maintenance or zoning changes, run <code>powermt restore</code> to bring dead</td>
-<td></td>
-</tr>
-<tr>
-<td>Verify path counts per device against site baseline documentation after any SAN</td>
-<td></td>
-</tr>
-<tr>
-<td>Check registration and license validity with <code>powermt check_registration</code> after</td>
-<td></td>
-</tr>
-<tr>
-<td>Use <code>powermt display dev=&lt;device&gt;</code> to investigate a specific pseudo device in de</td>
-<td></td>
-</tr>
-<tr>
-<td>Retire a device</td>
-<td>Don't remove any paths. Find out what still uses the device, then get help from the storage team and Dell support.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="upgrade-notes">Upgrade Notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Record the current state before upgrade: run <code>powermt display dev=all</code> and <code>powermt display options</code> and save the output</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Confirm OS and kernel version compatibility against the Dell PowerPath support matrix for the target version</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Run <code>powermt save</code> to persist current configuration so it can be restored if the upgrade needs to be rolled back</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Stop applications or quiesce I/O if the upgrade requires unloading the PowerPath kernel module (check release notes)</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Install the new PowerPath package using the OS package manager (e.g., <code>rpm -Uvh</code> on RHEL/SLES)</td>
-</tr>
-<tr>
-<td>6</td>
-<td>After installation, run <code>powermt check_registration</code> to confirm the license is recognised under the new version</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Run <code>powermt display dev=all</code> and compare path counts and policy against the pre-upgrade baseline; run <code>powermt restore</code> if any paths are in <code>dead</code> state</td>
-</tr>
-</tbody>
-</table>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Recommendation</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Use the CLAROpt (<code>co</code>) policy for Unity, VNX and CLARiiON, its default; PowerMax and PowerStore default to ad</td>
-<td>do not use RoundRobin, which ignores array-side optimisation</td>
-</tr>
-<tr>
-<td>Run <code>powermt save</code> immediately after every policy change,</td>
-<td>Run <code>powermt save</code> immediately after every policy change, path addition, or <code>powermt config</code> operation to ensure settings persist across reboots</td>
-</tr>
-<tr>
-<td>Maintain a documented baseline of expected path counts per host and device</td>
-<td>compare after every fabric or zoning change</td>
-</tr>
-<tr>
-<td>Run <code>powermt check_registration</code> after any OS upgrade or</td>
-<td>Run <code>powermt check_registration</code> after any OS upgrade or kernel update to confirm the license is still valid</td>
-</tr>
-<tr>
-<td>After any fabric change, run <code>powermt restore</code> before checking path state</td>
-<td>this instructs PowerPath to retry paths marked dead</td>
-</tr>
-<tr>
-<td>Do not mix PowerPath and DM-Multipath managing the same devices on the same host</td>
-<td>disable DM-Multipath for devices managed by PowerPath</td>
-</tr>
-<tr>
-<td>Review the Dell PowerPath release notes and support matrix</td>
-<td>Review the Dell PowerPath release notes and support matrix before any kernel or OS upgrade to confirm compatibility</td>
-</tr>
-</tbody>
-</table>
+<h2 id="three-things-to-remember">Three things to remember<a class="headerlink" href="#three-things-to-remember" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>"No dead paths" isn't proof.</strong> A missing path isn't listed, and a failed command shows nothing. Compare with your list.</li>
+<li><strong><code>powermt restore</code> is a change, not a check.</strong> It tests paths and can mark them dead. It doesn't bring back settings.</li>
+<li><strong>Only one multipath tool for each disk.</strong> Don't let PowerPath and Linux multipath manage the same one.</li>
+</ol>
 
 
 
@@ -8999,7 +8769,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:23:41 UTC"><span class="timeago" datetime="2026-12-29T02:23:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:23:41 UTC">2026-12-29</span>
   </span>
 
     
