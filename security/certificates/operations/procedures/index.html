@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Procedures reference covering Certificate Renewal and Revocation Workflow, Renewal, Inventory, TLS Validation.">
+        <meta name="description" content="Daily certificate tasks step by step: request, install, renew, revoke, export and find certificates on Windows and Linux.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Procedures", "url": "https://chrisanastasiadis.com/security/certificates/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Certificate Renewal and Revocation Workflow, Renewal, Inventory, TLS Validation.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Procedures", "url": "https://chrisanastasiadis.com/security/certificates/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily certificate tasks step by step: request, install, renew, revoke, export and find certificates on Windows and Linux.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Procedures - Chris KB" />
-<meta property="og:description" content="Procedures reference covering Certificate Renewal and Revocation Workflow, Renewal, Inventory, TLS Validation." />
+<meta property="og:description" content="Daily certificate tasks step by step: request, install, renew, revoke, export and find certificates on Windows and Linux." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Procedures - Chris KB" />
-<meta property="twitter:description" content="Procedures reference covering Certificate Renewal and Revocation Workflow, Renewal, Inventory, TLS Validation." />
+<meta property="twitter:description" content="Daily certificate tasks step by step: request, install, renew, revoke, export and find certificates on Windows and Linux." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/procedures/index.png" />
 </head>
   
@@ -7608,469 +7608,230 @@
 
 <h1 id="certificates-procedures">Certificates — Procedures<a class="headerlink" href="#certificates-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Procedures reference covering Certificate Renewal and Revocation Workflow, Renewal, Inventory, TLS Validation.</p>
+<p>The most common certificate tasks, step by step: request, install, renew and revoke.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
+</div>
+<p><img alt="Certificates — Procedures diagram: Key and request on the server, CA issues, Install, Check the real server" src="kroki-generated-b077f7aa-cbe8-3092-b2a7-c14356fa52c6.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> administrator of the server that gets the certificate. To revoke: <em>Issue and Manage Certificates</em> on the CA</li>
+<li><strong>Changes:</strong> a wrong certificate on a live server causes an outage. Keep the old files until the new ones work</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="certificate-renewal-and-revocation-workflow">Certificate Renewal and Revocation Workflow<a class="headerlink" href="#certificate-renewal-and-revocation-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Certificate Renewal and Revocation Workflow diagram: Why replace it?, New key and request, New key and request on a clean system, CA issues the certificate" src="kroki-generated-b64974b3-c80a-35fa-a37d-90ea81fa3ebf.svg" /></p>
-<hr />
-<h2 id="renewal">Renewal<a class="headerlink" href="#renewal" title="Permanent link">&para;</a></h2>
-<p>Certificate renewal should be initiated at 80% of the certificate's validity period (e.g., for a 2-year certificate, renew after ~20 months).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Trigger auto-enrollment renewal on a Windows host</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">certutil</span> <span class="n">-pulse</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Force renewal of a specific certificate (using Venafi API — see Venafi lifecycle page)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Or: request a new certificate using the same template and replace the binding</span>
-</code></pre></div>
-<h3 id="renewing-a-ca-certificate">Renewing a CA Certificate<a class="headerlink" href="#renewing-a-ca-certificate" title="Permanent link">&para;</a></h3>
-<p>CA certificate renewal is a planned event requiring co-ordination with all relying parties:</p>
+<h2 id="request-a-certificate-on-linux">Request a Certificate on Linux<a class="headerlink" href="#request-a-certificate-on-linux" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Generate a new key pair and CSR on the CA.</li>
-<li>Have the parent CA (or Root CA key ceremony) sign the new CA certificate.</li>
-<li>Publish the new CA certificate to AD (auto-distributes to domain members via GPO):</li>
+<li>Make a key and a request. Put <strong>all</strong> names in <code>subjectAltName</code>:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Publish new Issuing CA certificate to AD</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">certutil</span> <span class="n">-dspublish</span> <span class="o">-f</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span> <span class="n">SubCA</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>ec<span class="w"> </span>-pkeyopt<span class="w"> </span>ec_paramgen_curve:P-256<span class="w"> </span>-noenc<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-keyout<span class="w"> </span>app.key<span class="w"> </span>-out<span class="w"> </span>app.csr<span class="w"> </span>-subj<span class="w"> </span><span class="s2">"/CN=app.example.com"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:app.example.com,DNS:app"</span>
+</code></pre></div>
+<p>For an old device that needs RSA, use <code>-newkey rsa:2048</code> instead, and leave out <code>-pkeyopt</code>.</p>
+<ol>
+<li>Check the names before you send it:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>openssl<span class="w"> </span>req<span class="w"> </span>-in<span class="w"> </span>app.csr<span class="w"> </span>-noout<span class="w"> </span>-verify<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A1<span class="w"> </span><span class="s2">"Alternative Name"</span>
 </code></pre></div>
 <ol>
-<li>Update CDP and AIA extensions to reference the new certificate.</li>
-<li>Update any trust stores that reference the CA certificate explicitly (non-domain systems, network devices, Java keystores).</li>
+<li>Send <strong>only <code>app.csr</code></strong> to the CA. The key stays on the server.</li>
 </ol>
-<h3 id="emergency-revocation-checklist">Emergency Revocation Checklist<a class="headerlink" href="#emergency-revocation-checklist" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Revoke certificate via ADCS or vendor portal</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Publish updated CRL immediately</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notify service owner to replace certificate</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify revocation propagated to OCSP responder</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit which services were using the revoked certificate</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Generate and install replacement certificate</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify replacement is correctly installed and trusted</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Document incident with timeline and root cause</li>
-</ul>
-<hr />
-<h2 id="inventory">Inventory<a class="headerlink" href="#inventory" title="Permanent link">&para;</a></h2>
-<p>Maintaining an accurate certificate inventory prevents surprise expirations. Inventory should cover all certificates: public-facing TLS, internal services, code signing, client authentication.</p>
-<h3 id="discovery-methods">Discovery Methods<a class="headerlink" href="#discovery-methods" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Coverage</th>
-<th>Effort</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Port scanning with nmap</td>
-<td>External/internal TLS endpoints</td>
-<td>Low — automated</td>
-</tr>
-<tr>
-<td>openssl per host</td>
-<td>Targeted host checks</td>
-<td>Low — scriptable</td>
-</tr>
-<tr>
-<td>Venafi / DigiCert One</td>
-<td>Managed certificates</td>
-<td>Low (integrated)</td>
-</tr>
-<tr>
-<td>AD Certificate Services</td>
-<td>Internally issued certs</td>
-<td>Low (ADCS reports)</td>
-</tr>
-<tr>
-<td>Manual tracking spreadsheet</td>
-<td>Small environments</td>
-<td>Medium — human</td>
-</tr>
-<tr>
-<td>Shodan / Censys</td>
-<td>External internet-facing</td>
-<td>Low (API)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="port-scanning-for-certificates">Port Scanning for Certificates<a class="headerlink" href="#port-scanning-for-certificates" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Scan a subnet for TLS on common ports</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nmap<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span>,8443,636,993,995<span class="w"> </span>--script<span class="w"> </span>ssl-cert<span class="w"> </span><span class="m">192</span>.168.1.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>-oX<span class="w"> </span>ssl-scan.xml
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Extract CN and expiry from nmap XML output</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"ssl-cert"</span><span class="w"> </span>ssl-scan.xml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"commonName|notAfter"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Quick single-host TLS cert dump</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>nmap<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span><span class="w"> </span>--script<span class="w"> </span>ssl-cert<span class="w"> </span>example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Not valid after"</span>
+<h2 id="request-a-certificate-on-windows">Request a Certificate on Windows<a class="headerlink" href="#request-a-certificate-on-windows" title="Permanent link">&para;</a></h2>
+<p><strong>With the window:</strong> open <code>certlm.msc</code>, right-click <strong>Personal</strong>, and choose <strong>All Tasks &gt; Request New Certificate</strong>. Your computer needs <em>Enroll</em> on the template.</p>
+<p><strong>With a file</strong>, if you need other names:</p>
+<ol>
+<li>Save this as <code>request.inf</code>:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[Version]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="na">Signature</span><span class="o">=</span><span class="s">"$Windows NT$"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">[NewRequest]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="na">Subject</span><span class="o">=</span><span class="s">"CN=app.example.com"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="na">KeyLength</span><span class="o">=</span><span class="s">2048</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="na">HashAlgorithm</span><span class="o">=</span><span class="s">sha256</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="na">ProviderName</span><span class="o">=</span><span class="s">"Microsoft Software Key Storage Provider"</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="na">MachineKeySet</span><span class="o">=</span><span class="s">TRUE</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="na">Exportable</span><span class="o">=</span><span class="s">FALSE</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="na">RequestType</span><span class="o">=</span><span class="s">PKCS10</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">[Extensions]</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="na">2.5.29.17</span><span class="o">=</span><span class="s">"{text}"</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="na">_continue_</span><span class="o">=</span><span class="s">"DNS=app.example.com&amp;"</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="na">_continue_</span><span class="o">=</span><span class="s">"DNS=app&amp;"</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">[RequestAttributes]</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="na">CertificateTemplate</span><span class="o">=</span><span class="s">&lt;template-name&gt;</span>
 </code></pre></div>
-<h3 id="openssl-based-discovery">openssl-Based Discovery<a class="headerlink" href="#openssl-based-discovery" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Grab cert details from a live endpoint</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>example.com:443<span class="w"> </span>-servername<span class="w"> </span>example.com<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates<span class="w"> </span>-fingerprint
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Check SAN entries (Subject Alternative Names)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>example.com:443<span class="w"> </span>-servername<span class="w"> </span>example.com<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span><span class="s2">"Subject Alternative Name"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Extract cert to file for further analysis</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>example.com:443<span class="w"> </span>-servername<span class="w"> </span>example.com<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>&gt;<span class="w"> </span>example-com.pem
+<ol>
+<li>Make the request, send it, and install the answer:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">certreq</span> <span class="n">-new</span> <span class="n">-machine</span> <span class="n">request</span><span class="p">.</span><span class="n">inf</span> <span class="n">app</span><span class="p">.</span><span class="n">req</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">certreq</span> <span class="n">-submit</span> <span class="n">-config</span> <span class="s2">"&lt;ca-host&gt;\&lt;ca-name&gt;"</span> <span class="n">app</span><span class="p">.</span><span class="n">req</span> <span class="n">app</span><span class="p">.</span><span class="n">cer</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">certreq</span> <span class="n">-accept</span> <span class="n">-machine</span> <span class="n">app</span><span class="p">.</span><span class="n">cer</span>
 </code></pre></div>
-<h3 id="windows-certificate-store-inventory">Windows Certificate Store Inventory<a class="headerlink" href="#windows-certificate-store-inventory" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># List all certs in the local machine Personal store</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">Issuer</span><span class="p">,</span> <span class="n">Thumbprint</span><span class="p">,</span> <span class="n">NotBefore</span><span class="p">,</span> <span class="n">NotAfter</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">CertInventory</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c"># List certs across all stores</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$store</span> <span class="k">in</span> <span class="p">@(</span><span class="s2">"My"</span><span class="p">,</span><span class="s2">"CA"</span><span class="p">,</span><span class="s2">"Root"</span><span class="p">,</span><span class="s2">"TrustedPeople"</span><span class="p">))</span> <span class="p">{</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nb">Get-ChildItem</span> <span class="s2">"Cert:\LocalMachine\$store"</span> <span class="p">|</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Store"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$store</span><span class="p">}},</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">}</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c"># Find certs issued by a specific CA</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Issuer</span> <span class="o">-like</span> <span class="s2">"*Internal CA*"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
+<p>If the answer is <strong>pending</strong>, a manager must approve it. Then get it with <code>certreq -retrieve &lt;request-id&gt; app.cer</code>.</p>
+<h2 id="approve-or-refuse-a-request">Approve or Refuse a Request<a class="headerlink" href="#approve-or-refuse-a-request" title="Permanent link">&para;</a></h2>
+<ol>
+<li>On the CA, open <strong>Certification Authority &gt; Pending Requests</strong>.</li>
+<li>Check <strong>who</strong> asks, <strong>which names</strong>, and which template. Ask the owner if you aren't sure.</li>
+<li>Right-click the request, and choose <strong>All Tasks &gt; Issue</strong> or <strong>Deny</strong>.</li>
+</ol>
+<h2 id="install-it-on-a-linux-web-server">Install It on a Linux Web Server<a class="headerlink" href="#install-it-on-a-linux-web-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Put your certificate <strong>first</strong>, then the intermediate. Leave out the root:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>cat<span class="w"> </span>app.crt<span class="w"> </span>issuing-ca.crt<span class="w"> </span>&gt;<span class="w"> </span>fullchain.pem
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>root-ca.crt<span class="w"> </span>-untrusted<span class="w"> </span>issuing-ca.crt<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-purpose<span class="w"> </span>sslserver<span class="w"> </span>-verify_hostname<span class="w"> </span>app.example.com<span class="w"> </span>app.crt
 </code></pre></div>
-<h3 id="tracking-spreadsheet-columns">Tracking Spreadsheet Columns<a class="headerlink" href="#tracking-spreadsheet-columns" title="Permanent link">&para;</a></h3>
-<p>Minimum fields for a useful inventory:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FQDN / Subject CN</td>
-<td>Primary identifier</td>
-</tr>
-<tr>
-<td>SANs</td>
-<td>All covered hostnames</td>
-</tr>
-<tr>
-<td>Issuer / CA</td>
-<td>Root or intermediate that issued it</td>
-</tr>
-<tr>
-<td>Expiry Date</td>
-<td>ISO 8601 format</td>
-</tr>
-<tr>
-<td>Owner / Team</td>
-<td>Who is responsible for renewal</td>
-</tr>
-<tr>
-<td>Renewal Method</td>
-<td>Manual / Venafi / ACME / ADCS</td>
-</tr>
-<tr>
-<td>Last Renewed</td>
-<td>Track renewal history</td>
-</tr>
-<tr>
-<td>Notes</td>
-<td>Any special install steps</td>
-</tr>
-</tbody>
-</table>
-<h3 id="venafi-inventory-queries-rest-api">Venafi Inventory Queries (REST API)<a class="headerlink" href="#venafi-inventory-queries-rest-api" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/tpp-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the TPP server certificate. Never skip the check with -k</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Check this sign-in endpoint and the token header in the TPP API guide for your version</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'svc-venafi password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"Username":"svc-venafi","Password":"%s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://tpp.corp.example.com/vedauth/authorize<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span>--data<span class="w"> </span>@-<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.APIKey'</span><span class="k">)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nb">unset</span><span class="w"> </span>PW<span class="w">   </span><span class="c1"># the key stays in TOKEN. Don't print it</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># List certificates expiring in 90 days</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://tpp.corp.example.com/vedsdk/certificates<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span>-H<span class="w"> </span><span class="s2">"X-Venafi-API-Key: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span>-G<span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s2">"ValidToLess=2026-08-01"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.Certificates[] | {CN: .Name, Expiry: .ValidTo}'</span>
+<ol>
+<li>Check that the key belongs to it. See <a href="../cli-reference/#match-a-key-and-a-certificate">Match a key</a>.</li>
+<li>Keep a copy of the old files. Copy the new ones, and let only <code>root</code> read the key.</li>
+<li>Test the settings, then reload. A reload doesn't drop connections:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>nginx<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: unable to get local issuer certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Get the CA certificate that signed the TPP server certificate from your PKI team and pass it with <code>--cacert</code>.</td>
-</tr>
-</tbody>
-</table>
+<ol>
+<li><a href="#check-the-real-server">Check the real server</a>.</li>
+</ol>
+<h2 id="install-it-on-iis">Install It on IIS<a class="headerlink" href="#install-it-on-iis" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In <strong>IIS Manager</strong>, open the site, then <strong>Bindings</strong>.</li>
+<li>Choose the <code>https</code> line, then <strong>Edit</strong>, and pick the new certificate.</li>
+<li>Compare the thumbprint, because the old and new names look the same:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">netsh</span> <span class="n">http</span> <span class="n">show</span> <span class="n">sslcert</span>
+</code></pre></div>
+<p>A renewed certificate has a <strong>new thumbprint</strong>. Some programs keep using the old one until you change them.</p>
+<h2 id="check-the-real-server">Check the Real Server<a class="headerlink" href="#check-the-real-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>app.example.com:443<span class="w"> </span>-servername<span class="w"> </span>app.example.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-verify_hostname<span class="w"> </span>app.example.com<span class="w"> </span>-verify_return_error<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-CAfile<span class="w"> </span>root-ca.crt<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Verif|verify error"</span>
+</code></pre></div>
+<p>Good: <code>Verification: OK</code> and <code>Verified peername: app.example.com</code>. Do it for <strong>every</strong> server behind a load balancer. For a public certificate, leave out <code>-CAfile</code>.</p>
+<h2 id="renew-a-certificate">Renew a Certificate<a class="headerlink" href="#renew-a-certificate" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Start at two thirds of the lifetime. Then there's time if something fails.</li>
+<li>Make a <strong>new key</strong> and a new request, the same way as the first time.</li>
+<li>Install it, and check the real server.</li>
+<li>Remove the old certificate after some days.</li>
+</ol>
+<p>On Windows with autoenrollment, that's automatic. Look for it now with <code>certutil -pulse</code>.</p>
+<h2 id="revoke-a-certificate">Revoke a Certificate<a class="headerlink" href="#revoke-a-certificate" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Only a hold can be undone</p>
+<p>Servers that still use it can have an <strong>outage</strong>. If the key is stolen, call the security team first. Then <strong>replace, and revoke right after that</strong>. Your security team decides if you must revoke before the new one is ready.</p>
 </div>
-<hr />
-<h2 id="tls-validation">TLS Validation<a class="headerlink" href="#tls-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Test TLS handshake and show server certificate</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check specific TLS version support</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-tls1_2
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-tls1_3
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Show full certificate chain from a live endpoint</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Verify certificate against a CA bundle</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>ca-bundle.pem<span class="w"> </span>cert.pem
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Verify full chain (intermediate + root)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>root.pem<span class="w"> </span>-untrusted<span class="w"> </span>intermediate.pem<span class="w"> </span>cert.pem
-</code></pre></div>
-<hr />
-<h2 id="request-a-certificate-via-web-enrollment">Request a Certificate via Web Enrollment<a class="headerlink" href="#request-a-certificate-via-web-enrollment" title="Permanent link">&para;</a></h2>
-<p>Use the ADCS Web Enrollment portal to submit a CSR and download the issued certificate when auto-enrollment is not available (non-domain systems, network appliances, Linux hosts).</p>
 <ol>
-<li>Browse to <code>https://&lt;ca&gt;/certsrv</code> and authenticate with a domain account that has Enroll permission on the target template.</li>
-<li>Select <strong>Request a Certificate</strong> → <strong>Advanced certificate request</strong>.</li>
-<li>Paste the Base-64 encoded CSR into the <strong>Saved Request</strong> field.</li>
-<li>Select the appropriate certificate template from the <strong>Certificate Template</strong> drop-down.</li>
-<li>Click <strong>Submit</strong> — if CA policy requires manager approval, the request will be marked Pending.</li>
-<li>Once issued, return to <code>https://&lt;ca&gt;/certsrv</code> → <strong>View the status of a pending certificate request</strong> → select the request → <strong>Download certificate</strong> (Base-64 or DER).</li>
-<li>Install the certificate on the target host and bind it to the relevant service.</li>
+<li>Find the certificate. Write the user name <strong>after the backslash in capitals</strong>, or <a href="https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/certutil-view-not-return-issued-certificate">the search can miss it</a>:</li>
 </ol>
-<p>Verify the issued certificate includes the correct Subject CN, SANs, and issuing CA using <code>openssl x509 -noout -text -in cert.pem</code>.</p>
-<hr />
-<h2 id="export-a-certificate-with-private-key-pfx">Export a Certificate with Private Key (PFX)<a class="headerlink" href="#export-a-certificate-with-private-key-pfx" title="Permanent link">&para;</a></h2>
-<p>Export a certificate and its private key from the Windows certificate store for backup or migration to another host.</p>
-<ol>
-<li>Open <strong>Certificate Manager</strong> (<code>certlm.msc</code>) — this opens the Local Machine store.</li>
-<li>Expand <strong>Personal → Certificates</strong> and locate the certificate.</li>
-<li>Right-click the certificate → <strong>All Tasks → Export</strong>.</li>
-<li>In the Certificate Export Wizard, select <strong>Yes, export the private key</strong> → <strong>Next</strong>.</li>
-<li>Leave format as <strong>Personal Information Exchange — PKCS #12 (.PFX)</strong> → check <strong>Include all certificates in the certification path</strong> → <strong>Next</strong>.</li>
-<li>Set a strong password to protect the private key → <strong>Next</strong>.</li>
-<li>Choose the save location → <strong>Finish</strong>.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Export via PowerShell (alternative)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Subject</span> <span class="o">-like</span> <span class="s2">"*webserver*"</span><span class="p">}</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">$pwd</span> <span class="p">=</span> <span class="nb">ConvertTo-SecureString</span> <span class="s2">"ExportP@ss!"</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">Export-PfxCertificate</span> <span class="n">-Cert</span> <span class="nv">$cert</span> <span class="n">-FilePath</span> <span class="n">C</span><span class="p">:\</span><span class="n">Export</span><span class="p">\</span><span class="n">webserver</span><span class="p">.</span><span class="n">pfx</span> <span class="n">-Password</span> <span class="nv">$pwd</span>
-</code></pre></div>
-<p>Store the PFX and password in separate secure locations. Delete the exported file after completing the migration.</p>
-<hr />
-<h2 id="configure-auto-enrollment-gpo">Configure Auto-Enrollment GPO<a class="headerlink" href="#configure-auto-enrollment-gpo" title="Permanent link">&para;</a></h2>
-<p>Auto-enrollment automatically issues and renews certificates for domain members based on certificate templates, eliminating manual renewal for internal certificates.</p>
-<ol>
-<li>Open <strong>Group Policy Management</strong> and create or edit a GPO linked to the target OU (or domain).</li>
-<li>Navigate to <strong>Computer Configuration → Windows Settings → Security Settings → Public Key Policies → Certificate Services Client — Auto-Enrollment</strong>.</li>
-<li>Set <strong>Configuration Model</strong> to <strong>Enabled</strong>.</li>
-<li>Check <strong>Renew expired certificates, update pending certificates, and remove revoked certificates</strong>.</li>
-<li>Check <strong>Update certificates that use certificate templates</strong>.</li>
-<li>Click <strong>OK</strong> and close the editor.</li>
-<li>Force a policy refresh and trigger auto-enrollment:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>gpupdate /force
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>certutil -pulse
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">certutil</span> <span class="n">-view</span> <span class="n">-restrict</span> <span class="s2">"Disposition=20,RequesterName=&lt;domain&gt;\&lt;USER&gt;"</span> <span class="n">-out</span> <span class="s2">"RequestID,SerialNumber,CommonName,NotAfter"</span>
 </code></pre></div>
 <ol>
-<li>Verify issued certificates appear in <code>certlm.msc</code> under <strong>Personal → Certificates</strong>.</li>
+<li>Revoke it with the right reason:</li>
 </ol>
-<p>Ensure the certificate template has <strong>Autoenroll</strong> permission granted to the target computers or users security group. The CA must be published in AD for auto-enrollment to locate it.</p>
-<hr />
-<h2 id="monitor-certificate-expiry-powershell">Monitor Certificate Expiry (PowerShell)<a class="headerlink" href="#monitor-certificate-expiry-powershell" title="Permanent link">&para;</a></h2>
-<p>Run this script on all servers to identify certificates approaching expiry before they cause service outages.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Find certs expiring within 60 days on the local machine</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">60</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">Issuer</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span> <span class="p">|</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="nb">Sort-Object</span> <span class="n">NotAfter</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c"># Run against multiple remote servers</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nv">$servers</span> <span class="p">=</span> <span class="s2">"web01"</span><span class="p">,</span><span class="s2">"web02"</span><span class="p">,</span><span class="s2">"app01"</span><span class="p">,</span><span class="s2">"app02"</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$server</span> <span class="k">in</span> <span class="nv">$servers</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    <span class="nb">Invoke-Command</span> <span class="n">-ComputerName</span> <span class="nv">$server</span> <span class="n">-ScriptBlock</span> <span class="p">{</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>        <span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>            <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">60</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>            <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Server"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$env:COMPUTERNAME</span><span class="p">}},</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="p">}</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="p">}</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="c"># Export results to CSV for tracking</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>    <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">60</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span> <span class="p">|</span>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>    <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">Reports</span><span class="p">\</span><span class="n">ExpiringCerts</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
-</code></pre></div>
-<p>Flag any certificate with fewer than 60 days remaining for immediate renewal. Certificates with fewer than 14 days are critical — raise a P1 change if the service is production.</p>
-<hr />
-<h2 id="revoke-and-republish-crl">Revoke and Republish CRL<a class="headerlink" href="#revoke-and-republish-crl" title="Permanent link">&para;</a></h2>
-<p>Revoke a compromised or decommissioned certificate and publish an updated CRL so relying parties stop trusting the certificate immediately.</p>
-<h3 id="revoke-the-certificate">Revoke the Certificate<a class="headerlink" href="#revoke-the-certificate" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Open <strong>Certification Authority</strong> MMC (<code>certsrv.msc</code>) on the issuing CA.</li>
-<li>Expand the CA node → <strong>Issued Certificates</strong>.</li>
-<li>Locate the certificate by serial number or subject → right-click → <strong>All Tasks → Revoke Certificate</strong>.</li>
-<li>Select the revocation reason (Key Compromise, CA Compromise, Affiliation Changed, Superseded, Cessation of Operation, or Certificate Hold).</li>
-<li>Confirm the revocation date and click <strong>Yes</strong>.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a># Revoke by serial number from the command line
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>certutil -revoke &lt;SerialNumber&gt; &lt;ReasonCode&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a># Reason codes: 0=Unspecified, 1=KeyCompromise, 3=Affiliation, 4=Superseded, 5=CessationOfOperation
-</code></pre></div>
-<h3 id="publish-an-updated-crl">Publish an Updated CRL<a class="headerlink" href="#publish-an-updated-crl" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a># Publish a new CRL immediately (bypasses normal publication schedule)
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>certutil -CRL
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a># Verify the CRL was published and check the next update time
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>certutil -URL &lt;CRLDistributionPoint-URL&gt;
-</code></pre></div>
-<ol>
-<li>Browse to the CRL Distribution Point (CDP) URL configured in the CA and confirm the updated CRL is downloadable.</li>
-<li>Verify the revoked serial number appears in the CRL:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>openssl<span class="w"> </span>crl<span class="w"> </span>-in<span class="w"> </span>crl.pem<span class="w"> </span>-text<span class="w"> </span>-noout<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span><span class="s2">"Revoked"</span>
-</code></pre></div>
-<p>Notify service owners relying on the revoked certificate to install a replacement immediately.</p>
-<hr />
-<h2 id="request-and-issue-a-certificate-via-certreq">Request and Issue a Certificate via certreq<a class="headerlink" href="#request-and-issue-a-certificate-via-certreq" title="Permanent link">&para;</a></h2>
-<p>Use <code>certreq</code> for CSR-based certificate requests on Windows hosts, especially for server certificates and non-auto-enrolled scenarios.</p>
-<ol>
-<li>Generate a CSR and private key using a <code>request.inf</code> file that specifies Subject, KeyLength, and EnhancedKeyUsage:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>certreq -new request.inf request.csr
-</code></pre></div>
-<ol>
-<li>Submit the CSR to the CA:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>certreq -submit -attrib "CertificateTemplate:&lt;TemplateName&gt;" -config "&lt;CA-Server&gt;\&lt;CA-Name&gt;" request.csr response.cer
-</code></pre></div>
-<ol>
-<li>
-<p>If the CA requires manager approval, approve the pending request in the Certificate Authority MMC under <strong>Pending Requests</strong>.</p>
-</li>
-<li>
-<p>Retrieve the signed certificate:</p>
-</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>certreq -retrieve &lt;RequestID&gt; response.cer
-</code></pre></div>
-<ol>
-<li>Accept and install the certificate:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>certreq -accept response.cer
-</code></pre></div>
-<ol>
-<li>Verify the certificate appears in the local machine certificate store:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Subject</span> <span class="o">-like</span> <span class="s2">"*&lt;CN&gt;*"</span>
-</code></pre></div>
-<hr />
-<h2 id="add-a-certificate-template">Add a Certificate Template<a class="headerlink" href="#add-a-certificate-template" title="Permanent link">&para;</a></h2>
-<p>Duplicate and publish a new certificate template to AD CS when a new certificate type is required (e.g., a new application, code signing, or LDAPS).</p>
-<ol>
-<li>
-<p>Open the <strong>Certificate Templates</strong> console (<code>certtmpl.msc</code>).</p>
-</li>
-<li>
-<p>Right-click an existing template that is closest to the required use case → <strong>Duplicate Template</strong>.</p>
-</li>
-<li>
-<p>Set the <strong>Compatibility</strong> tab to the minimum CA/recipient OS version in your environment.</p>
-</li>
-<li>
-<p>On the <strong>General</strong> tab, set a unique <strong>Template display name</strong> and <strong>Template name</strong> (no spaces).</p>
-</li>
-<li>
-<p>Configure the <strong>Subject Name</strong>, <strong>Extensions</strong> (EKU, Key Usage), <strong>Security</strong> (who can enrol), and <strong>Request Handling</strong> tabs as required.</p>
-</li>
-<li>
-<p>Click <strong>OK</strong> to save the new template.</p>
-</li>
-<li>
-<p>In the <strong>Certificate Authority</strong> MMC (<code>certsrv.msc</code>), right-click <strong>Certificate Templates</strong> → <strong>New</strong> → <strong>Certificate Template to Issue</strong>.</p>
-</li>
-<li>
-<p>Select the new template and click <strong>OK</strong> — the template is now available for enrolment.</p>
-</li>
-<li>
-<p>If auto-enrolment is needed, confirm the template has <strong>Autoenroll</strong> permission granted to the target security group, then configure Group Policy (see <strong>Configure Auto-Enrollment GPO</strong> above).</p>
-</li>
-</ol>
-<hr />
-<h2 id="check-ca-service-health">Check CA Service Health<a class="headerlink" href="#check-ca-service-health" title="Permanent link">&para;</a></h2>
-<p>Run these checks on the Issuing CA server to confirm operational status before and after maintenance.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c"># Confirm CA service is running</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="n">CertSvc</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c"># List CA configuration</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="n">certutil</span> <span class="n">-getconfig</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c"># View pending certificate requests</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="n">certutil</span> <span class="n">-view</span> <span class="n">-restrict</span> <span class="s2">"disposition=9"</span> <span class="n">-out</span> <span class="s2">"requestID,requesterName,CommonName,NotAfter"</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c"># Check CRL validity at distribution point</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">certutil</span> <span class="n">-URL</span> <span class="p">&lt;</span><span class="n">crl-distribution-point-url</span><span class="p">&gt;</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c"># Verify CRL freshness and OCSP</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="n">certutil</span> <span class="n">-verifyCRL</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">System32</span><span class="p">\</span><span class="n">certsrv</span><span class="p">\</span><span class="n">CertEnroll</span><span class="p">\&lt;</span><span class="n">ca</span><span class="p">&gt;.</span><span class="n">crl</span>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="c"># View recently issued certificates</span>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="n">certutil</span> <span class="n">-view</span> <span class="n">-restrict</span> <span class="s2">"Disposition=20"</span> <span class="n">-out</span> <span class="s2">"RequestID,CommonName,NotBefore,NotAfter,Requester"</span> <span class="p">|</span> <span class="n">head</span> <span class="p">-</span><span class="n">100</span>
-</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Event</th>
-<th>Action Required</th>
+<th>Number</th>
+<th>Reason</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Certificate expiring in 60 days</td>
-<td>Initiate renewal</td>
+<td>1</td>
+<td>The private key is, or may be, stolen</td>
 </tr>
 <tr>
-<td>Certificate expiring in 30 days</td>
-<td>Escalate if not renewed</td>
+<td>3</td>
+<td>The person or server isn't part of the company any more</td>
 </tr>
 <tr>
-<td>Certificate expiring in 7 days</td>
-<td>Emergency renewal; notify service owners</td>
+<td>4</td>
+<td>Replaced by a new certificate</td>
 </tr>
 <tr>
-<td>CA certificate expiring in 6 months</td>
-<td>Plan CA renewal (impacts all issued certs)</td>
+<td>5</td>
+<td>Not needed any more</td>
 </tr>
 <tr>
-<td>Key compromise suspected</td>
-<td>Revoke immediately; issue replacement</td>
+<td>6</td>
+<td>On hold. The only one that you can undo</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">certutil</span> <span class="n">-revoke</span> <span class="p">&lt;</span><span class="n">serial-number</span><span class="p">&gt;</span> <span class="p">&lt;</span><span class="n">reason-number</span><span class="p">&gt;</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">certutil</span> <span class="n">-CRL</span>
+</code></pre></div>
+<ol>
+<li><strong>Copy the new CRL to the web server</strong>, if that isn't automatic.</li>
+<li>Check from a client. It can use its old copy until that ends:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">-urlfetch</span> <span class="p">&lt;</span><span class="n">certificate</span><span class="p">&gt;.</span><span class="n">cer</span>
+</code></pre></div>
+<p>For Let's Encrypt: <code>sudo certbot revoke --cert-name &lt;name&gt; --reason keycompromise</code>. For other public CAs, use their website.</p>
+<h2 id="export-a-certificate-with-its-key">Export a Certificate with Its Key<a class="headerlink" href="#export-a-certificate-with-its-key" title="Permanent link">&para;</a></h2>
+<p>Only do this when you must. Everyone with this file and its password can pretend to be your server.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">$pw</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="s2">"Password for the file"</span> <span class="n">-AsSecureString</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Export-PfxCertificate</span> <span class="n">-Cert</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span><span class="p">\&lt;</span><span class="n">thumbprint</span><span class="p">&gt;</span> <span class="n">-FilePath</span> <span class="n">C</span><span class="p">:\&lt;</span><span class="n">safe-folder</span><span class="p">&gt;\</span><span class="n">app</span><span class="p">.</span><span class="n">pfx</span> <span class="n">-Password</span> <span class="nv">$pw</span>
+</code></pre></div>
+<p>Send the password another way than the file. Delete the file when you're done. Is the key <em>not exportable</em>? Then make a new certificate on the other server.</p>
+<h2 id="find-all-certificates">Find All Certificates<a class="headerlink" href="#find-all-certificates" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issued by your CA</td>
+<td><a href="../cli-reference/#list-certificates-from-the-ca">List from the CA</a></td>
+</tr>
+<tr>
+<td>On a Windows server</td>
+<td><a href="../scripts/#report-for-windows-servers">Report script</a></td>
+</tr>
+<tr>
+<td>On a server in the network</td>
+<td><a href="../health-checks/#check-the-real-servers">Expiry check</a></td>
+</tr>
+<tr>
+<td>Public, for your domain</td>
+<td>Search on <a href="https://crt.sh/">crt.sh</a>. It shows public logs</td>
+</tr>
+<tr>
+<td>All networks</td>
+<td><a href="../../../products/venafi/operations/procedures/">Venafi</a>, or a network scan</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ask the network and security teams before you scan.</strong> A scan can set off alarms, and old devices can stop working.</p>
+<h2 id="renew-the-certificate-of-a-ca">Renew the Certificate of a CA<a class="headerlink" href="#renew-the-certificate-of-a-ca" title="Permanent link">&para;</a></h2>
+<p>Do this at <strong>half</strong> of its lifetime. A CA can't issue certificates that last longer than itself.</p>
+<ol>
+<li>Back up the CA.</li>
+<li>Right-click the CA, and choose <strong>All Tasks &gt; Renew CA Certificate</strong>. The service stops for a while.</li>
+<li><strong>New key or the same key?</strong> The same key is easier. Take a new key if the old one is weak or old, or if the CRL is very large.</li>
+<li>For an issuing CA: carry the request to the root CA, and <a href="../../deploy/pki-deployment/#4-sign-it-on-the-root-ca">sign it there</a>.</li>
+<li>Publish the new files. They have a number in the name, like <code>(1)</code>. <strong>Keep the old files too</strong>, because old certificates still need them.</li>
+<li>For a root: <a href="../certificate-trust/">distribute it</a> to all computers <strong>before</strong> you use it.</li>
+</ol>
+<p>See <a href="https://learn.microsoft.com/windows-server/identity/ad-cs/renew-root-ca-certificate">Microsoft's steps</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The real server shows the new date and the right names</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It works from a computer that never used it before</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The owner and the end date are in your list</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No copies of the private key are left in download folders</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Certificates — Health Checks</a></li>
-<li><a href="../cli-reference/">Certificates — CLI Reference</a></li>
-<li><a href="../scripts/">Certificates — Scripts</a></li>
-<li><a href="../backup-restore/">Certificates — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">Certificates — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../cli-reference/">Commands</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-cs/request-renew-certificates-certificates-mmc">Microsoft: request and renew</a></li>
 </ul>
 
 
@@ -8094,7 +7855,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

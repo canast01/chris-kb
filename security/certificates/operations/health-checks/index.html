@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Weekly operations include reviewing the certificate expiry dashboard for certificates expiring within 30, 60, and 90 days, checking CRL and OCSP responder...">
+        <meta name="description" content="What to check each day, week and month: servers with old certificates, the CA service, CRLs, failed requests and backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Health Checks", "url": "https://chrisanastasiadis.com/security/certificates/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Weekly operations include reviewing the certificate expiry dashboard for certificates expiring within 30, 60, and 90 days, checking CRL and OCSP responder...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Health Checks", "url": "https://chrisanastasiadis.com/security/certificates/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check each day, week and month: servers with old certificates, the CA service, CRLs, failed requests and backups.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Health Checks - Chris KB" />
-<meta property="og:description" content="Weekly operations include reviewing the certificate expiry dashboard for certificates expiring within 30, 60, and 90 days, checking CRL and OCSP responder..." />
+<meta property="og:description" content="What to check each day, week and month: servers with old certificates, the CA service, CRLs, failed requests and backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Weekly operations include reviewing the certificate expiry dashboard for certificates expiring within 30, 60, and 90 days, checking CRL and OCSP responder..." />
+<meta property="twitter:description" content="What to check each day, week and month: servers with old certificates, the CA service, CRLs, failed requests and backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/health-checks/index.png" />
 </head>
   
@@ -7608,95 +7608,46 @@
 
 <h1 id="certificates-health-checks">Certificates — Health Checks<a class="headerlink" href="#certificates-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Weekly operations include reviewing the certificate expiry dashboard for certificates expiring within 30, 60, and 90 days, checking CRL and OCSP responder availability for all CAs, verifying CA service health (for ADCS: check Certificate Services in Server Manager and confirm the</p>
+<p>What to check each day, week and month, so that no certificate ends by surprise.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p><img alt="Certificates — Health Checks diagram: Begin Checks, Run This Routine, Certificate Expiry Monitoring Flow, Certificate Expiration Monitoring, Verify" src="kroki-generated-be29c229-4910-30a1-84f2-99463094a542.svg" /></p>
+<p><img alt="Certificates — Health Checks diagram: Each day servers and CRLs, Each week requests, Each month CA and templates" src="kroki-generated-95abc607-fd6a-35ee-b979-504045a25084.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> read rights on the CA. For the server check, only a network connection</li>
+<li><strong>Changes:</strong> none. All commands here only read</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
+<p><strong>Each day</strong> (let a script do it):</p>
 <ol>
-<li><strong>CA certificate expiry</strong> — On the CA server, open the Certification Authority MMC snap-in, right-click the CA, select <strong>Properties → General</strong>, and note the CA certificate expiry date; alternatively run <code>certutil -verify -urlfetch &lt;ca-cert-file&gt;</code> to validate the chain; flag if expiry is within 6 months.</li>
-<li><strong>Issued cert expiry scan</strong> — On the CA server run <code>certutil -store CA | findstr /i "not after"</code> to list certificate expiry dates; flag any issued certificate expiring within 60 days and assign a renewal ticket to the certificate owner.</li>
-<li><strong>CRL freshness</strong> — Run <code>certutil -URL &lt;crl-distribution-point-url&gt;</code> to open the URL retrieval tool and verify the CRL is retrievable and currently valid; a stale or unreachable CRL will cause certificate validation failures across all relying services.</li>
-<li><strong>OCSP responder health</strong> — Run <code>curl -s -o /dev/null -w "%{http_code}" "http://&lt;ocsp-server&gt;/ocsp"</code> and confirm the response is <code>200</code>; if the OCSP responder is offline, clients configured for OCSP stapling will fail or fall back to CRL.</li>
-<li><strong>Auto-enrollment compliance</strong> — Run <code>certutil -dstemplate</code> to list all published certificate templates; verify that templates used for auto-enrollment are present and that permissions are intact for the target computer/user groups.</li>
-<li><strong>Certificate services status</strong> — Run <code>Get-Service CertSvc | Select-Object Name, Status</code> on the CA server; the service must show <code>Running</code>; a stopped CertSvc means no new certificates can be issued and renewals will fail.</li>
-<li><strong>Failed certificate requests</strong> — Open the Certification Authority MMC, expand the CA, and click <strong>Failed Requests</strong>; filter for requests in the last 24 hours; investigate any failures for pattern — common causes are template misconfiguration, permission errors, or CSR format issues.</li>
+<li><a href="#check-the-real-servers">Check the real servers</a>.</li>
+<li><a href="#check-the-crls">Check each CRL</a>. An old CRL can stop <strong>everything</strong> that uses your CA.</li>
+<li>Check that the CA runs:</li>
 </ol>
-<p>service is running), and confirming auto-renewal jobs completed successfully. Monthly, audit newly issued certificates against naming and validity standards.</p>
-<h2 id="certificate-expiry-monitoring-flow">Certificate Expiry Monitoring Flow<a class="headerlink" href="#certificate-expiry-monitoring-flow" title="Permanent link">&para;</a></h2>
-<p>OCSP and CRL freshness must be checked proactively — a stale CRL can cause widespread certificate validation failures across services that depend on it.</p>
-<p><strong>Weekly checklist:</strong></p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review expiry dashboard — 30 / 60 / 90-day buckets</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check CRL freshness and OCSP responder health for each CA</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify ADCS Certificate Services is running (<code>Get-Service -Name CertSvc</code>)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm auto-renewal jobs (Venafi / ACME) completed without error</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review any newly discovered unmanaged certificates</li>
-</ul>
-<p><strong>Monthly checklist:</strong></p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit newly issued certificates against naming and validity standards</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review wildcard certificate usage</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm CA certificate expiry dates and plan renewals if within 6 months</li>
-</ul>
-<hr />
-<h2 id="certificate-expiration-monitoring">Certificate Expiration Monitoring<a class="headerlink" href="#certificate-expiration-monitoring" title="Permanent link">&para;</a></h2>
-<p>Expired certificates cause immediate service outages. Monitoring expiry and alerting well in advance (90/30/7 day thresholds) is essential.</p>
-<h3 id="checking-expiry-with-openssl">Checking Expiry with openssl<a class="headerlink" href="#checking-expiry-with-openssl" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check expiry date of a remote server cert</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>example.com:443<span class="w"> </span>-servername<span class="w"> </span>example.com<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check expiry of a local cert file</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>server.crt<span class="w"> </span>-noout<span class="w"> </span>-enddate
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check if cert expires within N days (exit code 1 if expired)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>server.crt<span class="w"> </span>-noout<span class="w"> </span>-checkend<span class="w"> </span><span class="k">$((</span><span class="m">30</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">86400</span><span class="k">))</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Exit 0 = valid for 30+ days; Exit 1 = expires within 30 days</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Get expiry as epoch for scripting</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>server.crt<span class="w"> </span>-noout<span class="w"> </span>-enddate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>date<span class="w"> </span>-f<span class="w"> </span>-<span class="w"> </span>+%s
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Service</span> <span class="n">certsvc</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">certutil</span> <span class="n">-ping</span>
 </code></pre></div>
-<h3 id="alert-thresholds">Alert Thresholds<a class="headerlink" href="#alert-thresholds" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Threshold</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>90 days</td>
-<td>Ticket creation, assigned to cert owner</td>
-</tr>
-<tr>
-<td>30 days</td>
-<td>Escalation to team lead, renewal started</td>
-</tr>
-<tr>
-<td>14 days</td>
-<td>Daily alerts, management notification</td>
-</tr>
-<tr>
-<td>7 days</td>
-<td>P1 incident, emergency renewal</td>
-</tr>
-<tr>
-<td>Expired</td>
-<td>Outage declared, break-glass procedure</td>
-</tr>
-</tbody>
-</table>
-<h3 id="bulk-expiry-check-script-bash">Bulk Expiry Check Script (Bash)<a class="headerlink" href="#bulk-expiry-check-script-bash" title="Permanent link">&para;</a></h3>
+<p><strong>Each week:</strong></p>
+<ol>
+<li>Which certificates end soon, and who has them? See <a href="../cli-reference/#list-certificates-from-the-ca">the list from the CA</a>.</li>
+<li>Which requests failed, or wait for approval?</li>
+<li>Open <code>pkiview.msc</code>. Every line should be <strong>OK</strong>. Don't delete old entries there: old certificates can still need them.</li>
+<li>Did the automatic renewals work? Look at the logs of Certbot, cert-manager or Venafi.</li>
+</ol>
+<p><strong>Each month:</strong></p>
+<ol>
+<li>When do the CA certificates end? Renew at half of the lifetime.</li>
+<li>When does the <strong>root CRL</strong> end? Plan the day to power on the root CA.</li>
+<li>Did the backup work? Test a restore twice a year.</li>
+<li>Who's in the CA groups? Did someone <a href="../../security/hardening/#check-the-templates">change a template</a>?</li>
+</ol>
+<h2 id="check-the-real-servers">Check the Real Servers<a class="headerlink" href="#check-the-real-servers" title="Permanent link">&para;</a></h2>
+<p>This script asks each server for its certificate. It finds renewed certificates that nobody installed. It needs Linux with <code>openssl</code> and <code>timeout</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="ch">#!/bin/bash</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># cert-expiry-check.sh — check the certificate each server sends</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Usage: ./cert-expiry-check.sh example.com:443 app.example.com:8443</span>
@@ -7735,38 +7686,51 @@
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>PROBLEM: localhost:45554: expired, or expires within 14 days (Feb  1 00:00:00 2020 GMT)
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>UNKNOWN: localhost:45999: could not read a certificate
 </code></pre></div>
-<h3 id="windows-certificate-expiry-checks">Windows Certificate Expiry Checks<a class="headerlink" href="#windows-certificate-expiry-checks" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Check all certs in local machine store expiring within 90 days</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">90</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">Thumbprint</span><span class="p">,</span> <span class="n">NotAfter</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">NotAfter</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c"># Check a remote host cert</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">$tcp</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Net</span><span class="p">.</span><span class="n">Sockets</span><span class="p">.</span><span class="n">TcpClient</span><span class="p">(</span><span class="s2">"example.com"</span><span class="p">,</span> <span class="n">443</span><span class="p">)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nv">$ssl</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Net</span><span class="p">.</span><span class="n">Security</span><span class="p">.</span><span class="n">SslStream</span><span class="p">(</span><span class="nv">$tcp</span><span class="p">.</span><span class="n">GetStream</span><span class="p">())</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">$ssl</span><span class="p">.</span><span class="n">AuthenticateAsClient</span><span class="p">(</span><span class="s2">"example.com"</span><span class="p">)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nv">$ssl</span><span class="p">.</span><span class="n">RemoteCertificate</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="no">[System.Security.Cryptography.X509Certificates.X509Certificate2]</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="nv">$cert</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nv">$ssl</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span> <span class="nv">$tcp</span><span class="p">.</span><span class="n">Close</span><span class="p">()</span>
-</code></pre></div>
-<h3 id="monitoring-integration">Monitoring Integration<a class="headerlink" href="#monitoring-integration" title="Permanent link">&para;</a></h3>
-<p>Use <code>cert-expiry-check.sh</code> above, and alert on exit code 2 (problem) <strong>and</strong> 3 (UNKNOWN). With Prometheus, also alert when the check fails or its data is old. Otherwise, an old expiry date can keep looking healthy.</p>
-<hr />
+<p>Send an alert for exit code 2 <strong>and</strong> 3. A server that you can't check isn't a good server.</p>
+<p><strong>Behind a load balancer</strong>, check each server with its own address. One of them may have the old certificate.</p>
+<h2 id="check-the-crls">Check the CRLs<a class="headerlink" href="#check-the-crls" title="Permanent link">&para;</a></h2>
+<p>Use <a href="../scripts/#check-a-crl">crl-check.sh</a> for each link in your certificates. It checks that the file is new enough, <strong>and</strong> that your CA signed it.</p>
+<p>Only checking that the link gives an answer isn't enough. An old CRL, or a sign-in page, also gives an answer.</p>
+<h2 id="when-to-send-an-alert">When to Send an Alert<a class="headerlink" href="#when-to-send-an-alert" title="Permanent link">&para;</a></h2>
+<p>Don't use fixed days for all certificates. 60 days is fine for one year, but not for 47 days.</p>
+<table>
+<thead>
+<tr>
+<th>What is left</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One third</td>
+<td>It should renew now</td>
+</tr>
+<tr>
+<td>One quarter</td>
+<td>The renewal failed. Open a ticket</td>
+</tr>
+<tr>
+<td>One tenth</td>
+<td>Call the owner</td>
+</tr>
+<tr>
+<td>0</td>
+<td>Outage. See <a href="../../troubleshooting/escalation/#a-certificate-has-expired">Escalation</a></td>
+</tr>
+</tbody>
+</table>
+<p>These are our examples. Change them if you need more time.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Stop the check on purpose. Does someone notice that it doesn't run?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Add a test server with an old certificate. Does the alert come?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Does the alert go to a <strong>team</strong>, not to one person?</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Certificates — Procedures</a></li>
-<li><a href="../cli-reference/">Certificates — CLI Reference</a></li>
-<li><a href="../scripts/">Certificates — Scripts</a></li>
-<li><a href="../backup-restore/">Certificates — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">Certificates — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-cs/monitor-ad-cs-health-enterprise-pki">Microsoft: watch the health of AD CS</a></li>
 </ul>
 
 
@@ -7790,7 +7754,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

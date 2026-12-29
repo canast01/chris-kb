@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Validity period standards: internal server certificates 2 years, external/public-facing certificates 1 year maximum (aligned with CA/Browser Forum...">
+        <meta name="description" content="A simple standard for certificates: lifetimes, keys, names, templates, owners and renewal.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Standards", "url": "https://chrisanastasiadis.com/security/certificates/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Validity period standards: internal server certificates 2 years, external/public-facing certificates 1 year maximum (aligned with CA/Browser Forum...", "dateModified": "2026-07-13", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Standards", "url": "https://chrisanastasiadis.com/security/certificates/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A simple standard for certificates: lifetimes, keys, names, templates, owners and renewal.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Standards - Chris KB" />
-<meta property="og:description" content="Validity period standards: internal server certificates 2 years, external/public-facing certificates 1 year maximum (aligned with CA/Browser Forum..." />
+<meta property="og:description" content="A simple standard for certificates: lifetimes, keys, names, templates, owners and renewal." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Standards - Chris KB" />
-<meta property="twitter:description" content="Validity period standards: internal server certificates 2 years, external/public-facing certificates 1 year maximum (aligned with CA/Browser Forum..." />
+<meta property="twitter:description" content="A simple standard for certificates: lifetimes, keys, names, templates, owners and renewal." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/design-standards/index.png" />
 </head>
   
@@ -7368,61 +7368,132 @@
 
 <h1 id="certificates-standards">Certificates — Standards<a class="headerlink" href="#certificates-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Validity period standards: internal server certificates 2 years, external/public-facing certificates 1 year maximum (aligned with CA/Browser Forum requirements), code signing certificates 3 years.</p>
+<p>A simple standard that you can copy and change: lifetimes, keys, names, owners and renewal.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p>Key size minimum is RSA-4096 or ECDSA P-256; RSA-2048 is not acceptable for new certificates. Hash algorithm must be SHA-256 or stronger — SHA-1 is prohibited.</p>
-<p>All certificates must use Subject Alternative Names (SANs); the Common Name field alone does not satisfy browser and client validation requirements. Wildcards are permitted for internal domains but restricted for external use. Revocation must be supported via both CRL Distribution Points and OCSP.</p>
+<p><img alt="Certificates — Standards diagram: Every certificate has an owner, Short lifetime, Automatic renewal, A check of the real server" src="kroki-generated-73136a65-b2d8-3bd1-9d2c-baf3f8aa0b49.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> none. These are choices, not commands</li>
+<li><strong>Changes:</strong> agree on this with your security team. Most numbers are <strong>our examples</strong>. The table shows which are real rules</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="how-long-may-a-certificate-last">How Long May a Certificate Last?<a class="headerlink" href="#how-long-may-a-certificate-last" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Standard</th>
-<th>Requirement</th>
+<th>Certificate</th>
+<th>Longest</th>
+<th>Rule or advice?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Internal server validity</td>
-<td>2 years</td>
+<td>Public TLS</td>
+<td><strong>200 days</strong>. 100 from 2027-03-15, 47 from 2029-03-15</td>
+<td><a href="https://cabforum.org/working-groups/server/baseline-requirements/requirements/">Rule</a></td>
 </tr>
 <tr>
-<td>External / public validity</td>
-<td>1 year maximum</td>
+<td>Let's Encrypt</td>
+<td>90 days. <a href="https://letsencrypt.org/2026/10/07/64-day-certs.html">64 from 2027-02-10, 45 from 2028-02-16</a></td>
+<td>Rule of that CA</td>
 </tr>
 <tr>
-<td>Code signing validity</td>
-<td>3 years</td>
+<td>Public code signing</td>
+<td><strong>460 days</strong></td>
+<td><a href="https://cabforum.org/working-groups/code-signing/requirements">Rule</a></td>
 </tr>
 <tr>
-<td>Key algorithm</td>
-<td>RSA-4096 or ECDSA P-256 minimum</td>
+<td>Internal server</td>
+<td>90 days to 1 year</td>
+<td>Advice</td>
 </tr>
 <tr>
-<td>Hash algorithm</td>
-<td>SHA-256 minimum (SHA-1 prohibited)</td>
+<td>Internal computer or user</td>
+<td>1 year</td>
+<td>Advice</td>
 </tr>
 <tr>
-<td>SAN usage</td>
-<td>Mandatory — CN alone not sufficient</td>
+<td>Issuing CA</td>
+<td>5 to 10 years</td>
+<td>Advice. Renew at half</td>
 </tr>
 <tr>
-<td>Wildcards (external)</td>
-<td>Restricted — approval required</td>
-</tr>
-<tr>
-<td>Revocation</td>
-<td>CRL Distribution Points and OCSP required</td>
+<td>Root CA</td>
+<td>10 to 20 years</td>
+<td>Advice</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="Certificates — Standards diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-8d796e6c-bf97-3661-96c2-3cb62b84f768.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p><strong>If you renew by hand, you'll have a problem.</strong> With 47 days, that's about 8 times a year for each public certificate. Automate it before 2029.</p>
+<h2 id="which-key">Which Key?<a class="headerlink" href="#which-key" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Key</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Servers</td>
+<td>ECDSA P-256, or RSA 2048</td>
+<td>Both are fine today. P-256 is faster</td>
+</tr>
+<tr>
+<td>Old devices</td>
+<td>RSA 2048</td>
+<td>Some don't know ECDSA</td>
+</tr>
+<tr>
+<td>CA</td>
+<td>RSA 4096 or ECDSA P-384</td>
+<td>Lasts for years, and signs little</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>SHA-256 or stronger</td>
+<td>Never SHA-1 or MD5</td>
+</tr>
+</tbody>
+</table>
+<p>RSA 4096 on a normal server costs speed, and gives little back for a certificate of some months.</p>
+<p><strong>Quantum computers:</strong> Windows Server 2025 can run a CA with <a href="https://learn.microsoft.com/windows-server/identity/ad-cs/configure-ml-dsa-certification-authority">ML-DSA</a>. Most programs can't use such certificates yet. Test it, but don't switch.</p>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Put <strong>every</strong> name that people use in the SAN, also short names if they use them.</li>
+<li>Use names from a domain that you own, for example <code>app.corp.example.com</code>.</li>
+<li><strong>Wildcards:</strong> only when it's really needed. One stolen key works for all servers. Never copy a wildcard key to many servers.</li>
+<li>Don't put secret project names in a <strong>public</strong> certificate. The logs are public.</li>
 </ul>
-<hr />
+<h2 id="rules-for-everyone">Rules for Everyone<a class="headerlink" href="#rules-for-everyone" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Every certificate has an owner: a <strong>team</strong>, not a person.</li>
+<li>Make the key where it's used. Don't send it by email or chat.</li>
+<li>Make a <strong>new key</strong> at each renewal.</li>
+<li>Renew at about <strong>two thirds</strong> of the lifetime. Don't use a fixed number of days, because lifetimes get shorter.</li>
+<li>Watch the <strong>real server</strong>, not only the list. A renewed certificate isn't always installed.</li>
+<li>No self-signed certificates in production. Use your own CA.</li>
+</ol>
+<h2 id="rules-for-templates">Rules for Templates<a class="headerlink" href="#rules-for-templates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Start from a copy. Never change a default template.</li>
+<li>One purpose for each template.</li>
+<li><em>Enroll</em> only for the group that needs it. Never for <em>Domain Users</em> or <em>Authenticated Users</em> without a reason.</li>
+<li><em>Supply in the request</em> only with a small group and approval.</li>
+<li>The private key isn't exportable, unless the program needs it.</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../how-it-works/">How it works</a></li>
+<li><a href="../../release-notes/">Limits and dates</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
+</ul>
 
 
 
@@ -7445,7 +7516,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

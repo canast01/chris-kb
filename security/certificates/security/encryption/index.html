@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Encryption reference covering CA Key Protection Hierarchy, CA Key Protection, CRL Availability.">
+        <meta name="description" content="How to protect private keys with an HSM or software, which key types and TLS versions to use, and what to do if a key is stolen.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Encryption", "url": "https://chrisanastasiadis.com/security/certificates/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference covering CA Key Protection Hierarchy, CA Key Protection, CRL Availability.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Encryption", "url": "https://chrisanastasiadis.com/security/certificates/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to protect private keys with an HSM or software, which key types and TLS versions to use, and what to do if a key is stolen.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Encryption - Chris KB" />
-<meta property="og:description" content="Encryption reference covering CA Key Protection Hierarchy, CA Key Protection, CRL Availability." />
+<meta property="og:description" content="How to protect private keys with an HSM or software, which key types and TLS versions to use, and what to do if a key is stolen." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Encryption - Chris KB" />
-<meta property="twitter:description" content="Encryption reference covering CA Key Protection Hierarchy, CA Key Protection, CRL Availability." />
+<meta property="twitter:description" content="How to protect private keys with an HSM or software, which key types and TLS versions to use, and what to do if a key is stolen." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/encryption/index.png" />
 </head>
   
@@ -7393,74 +7393,126 @@
 
 <h1 id="certificates-encryption">Certificates — Encryption<a class="headerlink" href="#certificates-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Encryption reference covering CA Key Protection Hierarchy, CA Key Protection, CRL Availability.</p>
+<p>How to keep private keys safe, and which keys and TLS versions to use.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p><img alt="Certificates — Encryption diagram: CA Key Protection Hierarchy, CA Key Protection, CRL Availability" src="kroki-generated-38bad8a5-c999-3bde-9e32-a410ea54af2e.svg" /></p>
+<p><img alt="Certificates — Encryption diagram: HSM key can&#x27;t leave, Software key can&#x27;t be exported, Key in a file easy to copy, less safe" src="kroki-generated-c0ba5bdf-fa07-3189-89be-a1667ab0b243.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> administrator of the server or the CA</li>
+<li><strong>Changes:</strong> test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="ca-key-protection-hierarchy">CA Key Protection Hierarchy<a class="headerlink" href="#ca-key-protection-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="CA Key Protection Hierarchy diagram" src="kroki-generated-fdec28f3-cced-350b-b39e-9d072fb26a76.svg" /></p>
-<h2 id="ca-key-protection">CA Key Protection<a class="headerlink" href="#ca-key-protection" title="Permanent link">&para;</a></h2>
-<p>Root CA and Issuing CA private keys must be protected by HSMs — software-only key storage is not acceptable for CA keys.</p>
+<h2 id="where-is-the-key">Where Is the Key?<a class="headerlink" href="#where-is-the-key" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>CA Tier</th>
-<th>Key Storage Requirement</th>
-<th>Online Status</th>
+<th>Certificate</th>
+<th>Where to keep the key</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Root CA</td>
-<td>HSM (FIPS 140-2 Level 3 minimum)</td>
-<td>Offline / air-gapped</td>
+<td>An HSM, offline. Without an HSM: an encrypted disk in a safe</td>
 </tr>
 <tr>
 <td>Issuing CA</td>
-<td>HSM or TPM-backed key</td>
-<td>Online — issues end-entity certs</td>
+<td>An HSM, if you can</td>
 </tr>
 <tr>
-<td>End-entity cert</td>
-<td>Software key acceptable</td>
-<td>Per-application</td>
+<td>Public code signing</td>
+<td><strong>Hardware is required</strong>: <a href="https://cabforum.org/working-groups/code-signing/requirements">the rule</a></td>
+</tr>
+<tr>
+<td>Windows server</td>
+<td>The Windows store, <em>not exportable</em></td>
+</tr>
+<tr>
+<td>Linux server</td>
+<td>A file that only <code>root</code> can read</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Verify ADCS CA uses HSM-backed key (look for CSP = Microsoft Smart Card or nCipher)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CSP</span><span class="p">\</span><span class="n">Provider</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Desired: hardware CSP listed (e.g., "nFast RSA and DH" or "SafeNet")</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Check CA key protection on the issuing CA</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">certutil</span> <span class="n">-store</span> <span class="n">My</span> <span class="p">|</span> <span class="n">findstr</span> <span class="p">/</span><span class="n">i</span> <span class="s2">"provider\|key"</span>
+<p><strong>HSM and FIPS:</strong> certificates for FIPS <strong>140-2</strong> are <a href="https://csrc.nist.gov/projects/cryptographic-module-validation-program">historical</a> since 2026-09-21. For new hardware, ask for <strong>FIPS 140-3</strong>.</p>
+<p>A TPM protects the key of <strong>one computer</strong>. It isn't a replacement for an HSM in a CA.</p>
+<h2 id="protect-a-key-file-on-linux">Protect a Key File on Linux<a class="headerlink" href="#protect-a-key-file-on-linux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>chown<span class="w"> </span>root:root<span class="w"> </span>/etc/ssl/private/app.key
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/etc/ssl/private/app.key
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>ls<span class="w"> </span>-l<span class="w"> </span>/etc/ssl/private/app.key
 </code></pre></div>
-<h2 id="crl-availability">CRL Availability<a class="headerlink" href="#crl-availability" title="Permanent link">&para;</a></h2>
-<p>CRL Distribution Points must remain highly available — unavailability can cause soft-fail clients to proceed with revoked certificates.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Test CRL download</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-I<span class="w"> </span>http://crl.example.local/IssuingCA.crl
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Verify: HTTP 200, Content-Type: application/pkix-crl</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Check CRL freshness (nextUpdate)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>openssl<span class="w"> </span>crl<span class="w"> </span>-in<span class="w"> </span>IssuingCA.crl<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Next Update"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># CRL should be published at least 2x before expiry (overlap period)</span>
+<ul>
+<li>nginx and Apache read the key as <code>root</code> when they start. So the web user doesn't need any rights.</li>
+<li>Never put a key in Git, email, chat, a ticket or a container image.</li>
+<li>Make it with <code>umask 077</code>. Then nobody else can read it, not even for a moment.</li>
+</ul>
+<h2 id="which-key-does-the-ca-use">Which Key Does the CA Use?<a class="headerlink" href="#which-key-does-the-ca-use" title="Permanent link">&para;</a></h2>
+<p>These only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CSP</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">certutil</span> <span class="n">-cainfo</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Monitor CRL validity from ADCS CA</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\System\CurrentControlSet\Services\CertSvc\Configuration\IssuingCA"</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">CRLPeriodUnits</span><span class="p">,</span> <span class="n">CRLPeriod</span><span class="p">,</span> <span class="n">CRLDeltaPeriodUnits</span><span class="p">,</span> <span class="n">CRLDeltaPeriod</span>
+<p>A CA that still signs with <strong>SHA-1</strong> needs a new certificate, and new certificates for everyone.</p>
+<h2 id="key-types">Key Types<a class="headerlink" href="#key-types" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Use it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ECDSA P-256 or P-384</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>RSA 2048 or more</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>RSA 1024</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Signature with SHA-1 or MD5</td>
+<td><strong>No</strong></td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="../../architecture/design-standards/#which-key">Standards</a>.</p>
+<h2 id="tls-versions">TLS Versions<a class="headerlink" href="#tls-versions" title="Permanent link">&para;</a></h2>
+<p>Use <strong>TLS 1.2 and 1.3</strong>. Turn off SSL 3.0, TLS 1.0 and TLS 1.1. For nginx:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">ssl_protocols</span><span class="w"> </span><span class="s">TLSv1.2</span><span class="w"> </span><span class="s">TLSv1.3</span><span class="p">;</span>
 </code></pre></div>
+<p>Take the full settings from the <a href="https://configurator.tlsref.org/">TLS configurator</a>. Check a server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-tls1_2<span class="w"> </span>-brief<span class="w"> </span>&lt;/dev/null
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-tls1_3<span class="w"> </span>-brief<span class="w"> </span>&lt;/dev/null
+</code></pre></div>
+<p><code>CONNECTION ESTABLISHED</code> means that this version works. New versions of <code>openssl</code> can't test TLS 1.0 and 1.1 without extra settings. Use a TLS scanner for those.</p>
+<h2 id="if-a-key-is-stolen">If a Key Is Stolen<a class="headerlink" href="#if-a-key-is-stolen" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Tell the security team.</li>
+<li>Make a <strong>new key</strong> on a clean server. Never use the old one again.</li>
+<li>Replace the certificate everywhere, then <a href="../../operations/procedures/#revoke-a-certificate">revoke the old one</a> with reason 1.</li>
+<li>Find out who used the key, and since when.</li>
+<li><strong>Is it the key of a CA?</strong> Then all its certificates are in doubt. Stop the CA, keep the evidence, and call the security team and Microsoft at once.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No key file can be read by normal users</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Windows certificates are <em>not exportable</em>, unless there's a reason</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> TLS 1.0 and 1.1 are off</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know who to call if a key is stolen</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Certificates — Access Control</a></li>
-<li><a href="../authentication/">Certificates — Authentication</a></li>
-<li><a href="../hardening/">Certificates — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/backup-restore/">Backup and restore</a></li>
+<li><a href="../../architecture/design-standards/">Standards</a></li>
 </ul>
 
 
@@ -7484,7 +7536,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

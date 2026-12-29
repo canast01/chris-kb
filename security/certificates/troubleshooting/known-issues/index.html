@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known PKI and certificate bugs, error codes, and workarounds covering ADCS, OCSP, CRL, and ACME / Let's Encrypt.">
+        <meta name="description" content="What certificate error codes mean: OpenSSL, AD CS and Windows, browsers and Let's Encrypt, with the fix for each.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates / PKI — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/security/certificates/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known PKI and certificate bugs, error codes, and workarounds covering ADCS, OCSP, CRL, and ACME / Let's Encrypt.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates / PKI — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/security/certificates/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What certificate error codes mean: OpenSSL, AD CS and Windows, browsers and Let's Encrypt, with the fix for each.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates / PKI — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known PKI and certificate bugs, error codes, and workarounds covering ADCS, OCSP, CRL, and ACME / Let's Encrypt." />
+<meta property="og:description" content="What certificate error codes mean: OpenSSL, AD CS and Windows, browsers and Let's Encrypt, with the fix for each." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates / PKI — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known PKI and certificate bugs, error codes, and workarounds covering ADCS, OCSP, CRL, and ACME / Let's Encrypt." />
+<meta property="twitter:description" content="What certificate error codes mean: OpenSSL, AD CS and Windows, browsers and Let's Encrypt, with the fix for each." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/troubleshooting/known-issues.png" />
 </head>
   
@@ -3626,10 +3626,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#adcs" class="md-nav__link">
+  <a href="#openssl-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ADCS
+        OpenSSL Errors
       
     </span>
   </a>
@@ -3637,10 +3637,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ocsp-crl" class="md-nav__link">
+  <a href="#ad-cs-and-windows-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        OCSP / CRL
+        AD CS and Windows Errors
       
     </span>
   </a>
@@ -3648,10 +3648,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#lets-encrypt-acme" class="md-nav__link">
+  <a href="#browser-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Let's Encrypt / ACME
+        Browser Errors
       
     </span>
   </a>
@@ -3659,10 +3659,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#general-tls" class="md-nav__link">
+  <a href="#lets-encrypt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        General TLS
+        Let's Encrypt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes-that-surprise-people" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes That Surprise People
       
     </span>
   </a>
@@ -7430,28 +7441,7 @@
       
       
       
-        <span class="md-tag">certificates</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">known-issues</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">pki</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">tls</span>
+        <span class="md-tag">security</span>
       
     
       
@@ -7470,162 +7460,233 @@
 
 <h1 id="certificates-pki-known-issues-and-error-codes">Certificates / PKI — Known Issues and Error Codes<a class="headerlink" href="#certificates-pki-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known PKI and certificate bugs, error codes, and workarounds covering ADCS, OCSP, CRL, and ACME / Let's Encrypt.</p>
-<p><em>Applies to: Microsoft ADCS, Let's Encrypt, general TLS/PKI</em></p>
+<p>Look up an error code, and see what it means and what to do.</p>
+<p><em>Applies to: OpenSSL 3, AD CS on Windows Server, common browsers, and Let's Encrypt</em></p>
 </div>
-<p><img alt="Certificates / PKI — Known Issues and Error Codes" src="../../../../assets/security-certificates-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Certificates / PKI — Known Issues and Error Codes diagram: ADCS, OCSP / CRL, Let&#x27;s Encrypt / ACME, General TLS" src="kroki-generated-5426ec50-7342-37b6-94ff-dbd782084e77.svg" /></p>
+<p><img alt="Certificates / PKI — Known Issues and Error Codes diagram: Error code, OpenSSL, Windows, AD CS, Browser, Let&#x27;s Encrypt" src="kroki-generated-d677dfa8-65e3-34cd-8d51-a208632dc371.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Certificate errors surface in many forms — browser warnings, application SSL errors, or authentication failures.</li>
-<li>Diagnose with: <code>openssl s_client -connect &lt;host&gt;:443</code> to inspect the certificate chain.</li>
-<li>OCSP and CRL responders must be reachable from all client zones — this is the most common silent failure.</li>
+<li><strong>Access:</strong> none, to read. To fix it, administrator of the server or the CA</li>
+<li><strong>Changes:</strong> see the page behind each link</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<h2 id="adcs">ADCS<a class="headerlink" href="#adcs" title="Permanent link">&para;</a></h2>
+<h2 id="openssl-errors">OpenSSL Errors<a class="headerlink" href="#openssl-errors" title="Permanent link">&para;</a></h2>
+<p>We made the errors marked with ✓ with test certificates.</p>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Error</th>
+<th>What it means</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>The RPC server is unavailable</code> when connecting to CA</td>
-<td>ADCS</td>
-<td>TCP 135 + dynamic RPC range blocked</td>
-<td>Open 135 + 49152-65535 TCP from requestor to CA; or use ADCS Web Enrollment (443)</td>
-<td>N/A</td>
+<td>10 <code>certificate has expired</code></td>
+<td>It ended, or the clock is wrong</td>
+<td><a href="../common-issues/#the-certificate-has-ended">Renew</a></td>
 </tr>
 <tr>
-<td>Certificate template not visible to end users</td>
-<td>ADCS</td>
-<td>Template not published to AD; enrollment permissions missing</td>
-<td>Publish template: CA MMC → Certificate Templates → New → Certificate Template to Issue</td>
-<td>N/A</td>
+<td>12 <code>CRL has expired</code></td>
+<td>The CRL is too old</td>
+<td><a href="../common-issues/#everything-fails-at-once">New CRL</a></td>
 </tr>
 <tr>
-<td><code>Denied by policy module</code> during enrollment</td>
-<td>ADCS</td>
-<td>Certificate template requires manager approval; or SAN not matching policy</td>
-<td>Check policy module settings; or use autoenrollment group policy</td>
-<td>N/A</td>
+<td>18 <code>self-signed certificate</code> ✓</td>
+<td>Not from a CA</td>
+<td>Get a real certificate</td>
 </tr>
 <tr>
-<td>ADCS Web Enrollment 404 after CA server patch</td>
-<td>ADCS</td>
-<td>IIS CertSrv role broken by Windows update</td>
-<td>Reinstall IIS <code>CertificateServices</code> role via Server Manager</td>
-<td>N/A</td>
+<td>19 <code>self-signed certificate in certificate chain</code></td>
+<td>You don't have this root</td>
+<td><a href="../../operations/certificate-trust/">Trust stores</a></td>
+</tr>
+<tr>
+<td>20 <code>unable to get local issuer certificate</code> ✓</td>
+<td>The intermediate is missing, or you don't have the root</td>
+<td><a href="../common-issues/#the-intermediate-is-missing">Intermediate</a></td>
+</tr>
+<tr>
+<td>23 <code>certificate revoked</code> ✓</td>
+<td>It's on the CRL</td>
+<td>Ask why. Then get a new one</td>
+</tr>
+<tr>
+<td>62 <code>hostname mismatch</code> ✓</td>
+<td>The name isn't in the certificate</td>
+<td><a href="../common-issues/#the-name-is-wrong">Name</a></td>
+</tr>
+<tr>
+<td><code>tlsv1 alert protocol version</code> ✓</td>
+<td>The client and the server have no common TLS version</td>
+<td><a href="../../security/encryption/#tls-versions">TLS versions</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="ocsp-crl">OCSP / CRL<a class="headerlink" href="#ocsp-crl" title="Permanent link">&para;</a></h2>
+<p><code>curl</code> says <code>(60) SSL certificate problem</code>, with the same text behind it.</p>
+<h2 id="ad-cs-and-windows-errors">AD CS and Windows Errors<a class="headerlink" href="#ad-cs-and-windows-errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Code</th>
+<th>What it means</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>OCSP responder not responding</code> — certificate validation fails</td>
-<td>All</td>
-<td>HTTP port 80 blocked to OCSP URL</td>
-<td>Open TCP 80 from client networks to OCSP responder URL (embedded in cert AIA extension)</td>
-<td>N/A</td>
+<td><code>0x80094800</code></td>
+<td><a href="https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/ca-cant-use-certificate-template">The CA doesn't offer this template</a></td>
+<td>Offer it. Check that the CA can read the template</td>
 </tr>
 <tr>
-<td>CRL <code>This certificate has an invalid digital signature</code></td>
-<td>All</td>
-<td>CRL expired; CA not publishing new CRL</td>
-<td>Manually publish CRL: <code>certutil -crl</code> on ADCS CA server</td>
-<td>N/A</td>
+<td><code>0x80094012</code></td>
+<td>No permission for this template</td>
+<td><em>Read</em> and <em>Enroll</em> for the right account</td>
 </tr>
 <tr>
-<td>Application shows <code>revocation check failed</code> despite valid cert</td>
-<td>All</td>
-<td>CRL Distribution Point URL not reachable</td>
-<td>Verify CDP URL in cert with <code>certutil -dump &lt;cert&gt;</code> is reachable from client</td>
-<td>N/A</td>
+<td><code>0x800706BA</code></td>
+<td>The CA can't be reached (RPC)</td>
+<td><a href="../../architecture/ports/">Ports</a>, or the CA is off</td>
+</tr>
+<tr>
+<td><code>0x80092013</code></td>
+<td>The revocation server can't be reached</td>
+<td><a href="../common-issues/#the-revocation-check-fails">Revocation</a></td>
+</tr>
+<tr>
+<td><code>0x80092012</code></td>
+<td>It couldn't check the revocation</td>
+<td>The same. Mostly there's no good CRL link</td>
+</tr>
+<tr>
+<td><code>0x800B0109</code></td>
+<td>The root isn't trusted</td>
+<td><a href="../../operations/certificate-trust/">Trust stores</a></td>
+</tr>
+<tr>
+<td><code>0x800B0101</code></td>
+<td>It ended, or isn't valid yet</td>
+<td><a href="../common-issues/#the-certificate-has-ended">Date</a></td>
+</tr>
+<tr>
+<td><code>0x800B010F</code></td>
+<td>The name doesn't fit</td>
+<td><a href="../common-issues/#the-name-is-wrong">Name</a></td>
+</tr>
+<tr>
+<td><code>0x80090016</code></td>
+<td><a href="https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/cs-cant-start-computer">The key can't be found</a></td>
+<td>HSM, or the link between the key and the certificate</td>
 </tr>
 </tbody>
 </table>
-<h2 id="lets-encrypt-acme">Let's Encrypt / ACME<a class="headerlink" href="#lets-encrypt-acme" title="Permanent link">&para;</a></h2>
+<p>Windows explains a code that isn't here:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">certutil</span> <span class="n">-error</span> <span class="n">0x80094800</span>
+</code></pre></div>
+<h2 id="browser-errors">Browser Errors<a class="headerlink" href="#browser-errors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Chrome and Edge</th>
+<th>Firefox</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>HTTP-01 challenge fails: <code>Connection refused on port 80</code></td>
-<td>Let's Encrypt</td>
-<td>Inbound port 80 blocked from LE validation servers to ACME client</td>
-<td>Open inbound TCP 80 from internet; or switch to DNS-01 challenge</td>
-<td>N/A</td>
+<td><code>ERR_CERT_DATE_INVALID</code></td>
+<td><code>SEC_ERROR_EXPIRED_CERTIFICATE</code></td>
+<td>It ended, or the clock is wrong</td>
 </tr>
 <tr>
-<td><code>Rate limit exceeded</code></td>
-<td>Let's Encrypt</td>
-<td>Too many certificate issuances for the same domain in 7 days</td>
-<td>Wait 7 days; use Let's Encrypt staging environment for testing</td>
-<td>N/A</td>
+<td><code>ERR_CERT_AUTHORITY_INVALID</code></td>
+<td><code>SEC_ERROR_UNKNOWN_ISSUER</code></td>
+<td>Not trusted, or no intermediate</td>
 </tr>
 <tr>
-<td><code>Certificate not yet valid</code> immediately after issuance</td>
-<td>Let's Encrypt</td>
-<td>Client clock skew; cert validity starts in future relative to client</td>
-<td>Sync NTP on client; check clock accuracy</td>
-<td>N/A</td>
+<td><code>ERR_CERT_COMMON_NAME_INVALID</code></td>
+<td><code>SSL_ERROR_BAD_CERT_DOMAIN</code></td>
+<td>The name isn't in the SAN</td>
+</tr>
+<tr>
+<td><code>ERR_CERT_REVOKED</code></td>
+<td><code>SEC_ERROR_REVOKED_CERTIFICATE</code></td>
+<td>Revoked</td>
+</tr>
+<tr>
+<td><code>ERR_SSL_PROTOCOL_ERROR</code></td>
+<td><code>SSL_ERROR_RX_RECORD_TOO_LONG</code></td>
+<td>The port mostly answers with normal HTTP, not TLS</td>
 </tr>
 </tbody>
 </table>
-<h2 id="general-tls">General TLS<a class="headerlink" href="#general-tls" title="Permanent link">&para;</a></h2>
+<h2 id="lets-encrypt">Let's Encrypt<a class="headerlink" href="#lets-encrypt" title="Permanent link">&para;</a></h2>
+<p>These <a href="https://letsencrypt.org/docs/rate-limits">limits</a> are the ones that people reach most:</p>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Limit</th>
+<th>How many</th>
+<th>When is there room again?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SSL_ERROR_RX_RECORD_TOO_LONG</code> in browser</td>
-<td>All</td>
-<td>Server sending plaintext on HTTPS port; or TLS version mismatch</td>
-<td>Verify server is actually serving TLS; check server TLS config</td>
-<td>N/A</td>
+<td>The same set of names</td>
+<td>5 in 7 days</td>
+<td>One each 34 hours</td>
 </tr>
 <tr>
-<td><code>Certificate name mismatch</code> warning</td>
-<td>All</td>
-<td>CN or SAN in cert doesn't match hostname</td>
-<td>Reissue cert with correct SAN; modern browsers ignore CN — must use SAN</td>
-<td>N/A</td>
+<td>Certificates for one domain</td>
+<td>50 in 7 days</td>
+<td>One each 202 minutes</td>
+</tr>
+<tr>
+<td>New orders for one account</td>
+<td>300 in 3 hours</td>
+<td>Slowly, all the time</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li><strong>You don't have to wait a full week.</strong> Room comes back bit by bit.</li>
+<li>A renewal that uses <em>ARI</em> doesn't count. Certbot 4.1 and newer can do that.</li>
+<li>Always test with <code>--dry-run</code>. Revoking a certificate doesn't give room back.</li>
+</ul>
+<h2 id="changes-that-surprise-people">Changes That Surprise People<a class="headerlink" href="#changes-that-surprise-people" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Since</th>
+<th>What stopped working</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>February 2025</td>
+<td>Windows sign-in with certificates without a <a href="../../security/authentication/#sign-in-to-windows-with-a-certificate">strong link</a></td>
+</tr>
+<tr>
+<td>August 2025</td>
+<td>OCSP checks for Let's Encrypt</td>
+</tr>
+<tr>
+<td>July 2026</td>
+<td>Let's Encrypt certificates used to <strong>sign in</strong> as a client</td>
+</tr>
+</tbody>
+</table>
+<p>All dates: <a href="../../release-notes/">Limits and dates</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Certificates — Common Issues</a></li>
-<li><a href="../../../products/venafi/troubleshooting/known-issues/">Venafi — Known Issues</a></li>
-<li><a href="../../../../compute/windows-server/active-directory/troubleshooting/known-issues/">Active Directory — Known Issues</a></li>
+<li><a href="../common-issues/">Common issues</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../../../products/venafi/troubleshooting/known-issues/">Venafi errors</a></li>
 </ul>
 
 
@@ -7649,7 +7710,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

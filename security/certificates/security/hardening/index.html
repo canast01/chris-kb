@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Hardening reference covering OCSP Stapling Flow, OCSP Stapling, Security Checklist.">
+        <meta name="description" content="Find and fix unsafe certificate templates and CA settings in AD CS, protect the CA server, and set up web servers safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Hardening", "url": "https://chrisanastasiadis.com/security/certificates/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Hardening reference covering OCSP Stapling Flow, OCSP Stapling, Security Checklist.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Hardening", "url": "https://chrisanastasiadis.com/security/certificates/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find and fix unsafe certificate templates and CA settings in AD CS, protect the CA server, and set up web servers safely.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Hardening - Chris KB" />
-<meta property="og:description" content="Hardening reference covering OCSP Stapling Flow, OCSP Stapling, Security Checklist." />
+<meta property="og:description" content="Find and fix unsafe certificate templates and CA settings in AD CS, protect the CA server, and set up web servers safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Hardening - Chris KB" />
-<meta property="twitter:description" content="Hardening reference covering OCSP Stapling Flow, OCSP Stapling, Security Checklist." />
+<meta property="twitter:description" content="Find and fix unsafe certificate templates and CA settings in AD CS, protect the CA server, and set up web servers safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/hardening/index.png" />
 </head>
   
@@ -7393,53 +7393,161 @@
 
 <h1 id="certificates-hardening">Certificates — Hardening<a class="headerlink" href="#certificates-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Hardening reference covering OCSP Stapling Flow, OCSP Stapling, Security Checklist.</p>
+<p>A checklist to protect your certificate authority. Start with the templates, because attackers do too.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p><img alt="Certificates — Hardening diagram: OCSP Stapling Flow, OCSP Stapling, Security Checklist" src="kroki-generated-10cd31e8-3454-3283-a2a7-44ab47ee940a.svg" /></p>
+<p><img alt="Certificates — Hardening diagram: Templates who may ask for what, CA settings, Old web pages, The server" src="kroki-generated-e20bb66d-b5cb-3097-a6db-25cb58bd7f5e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> CA administrator, and <em>Domain Admins</em> or rights on the templates</li>
+<li><strong>Changes:</strong> a change to a template or to the CA can stop renewals. First look who uses it, then test</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="ocsp-stapling-flow">OCSP Stapling Flow<a class="headerlink" href="#ocsp-stapling-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="OCSP Stapling Flow diagram" src="kroki-generated-fa4cf9d9-6ebe-30cc-8fd9-c9aba00f3b36.svg" /></p>
-<h2 id="ocsp-stapling">OCSP Stapling<a class="headerlink" href="#ocsp-stapling" title="Permanent link">&para;</a></h2>
-<p>Enforce OCSP stapling on all public TLS endpoints to avoid privacy leakage and improve connection performance.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># nginx — OCSP stapling configuration</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">ssl_stapling</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">ssl_stapling_verify</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">ssl_trusted_certificate</span><span class="w"> </span><span class="s">/etc/ssl/certs/chain.pem</span><span class="p">;</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">resolver</span><span class="w"> </span><span class="mi">8</span><span class="s">.8.8.8</span><span class="w"> </span><span class="s">valid=300s</span><span class="p">;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">resolver_timeout</span><span class="w"> </span><span class="s">5s</span><span class="p">;</span>
+<h2 id="the-most-important-checks">The Most Important Checks<a class="headerlink" href="#the-most-important-checks" title="Permanent link">&para;</a></h2>
+<p>Attackers look for these mistakes, because each one can give them the whole domain. The names (ESC1 and so on) are used by Microsoft and by security tools.</p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ESC1:</strong> a template with <em>Supply in the request</em>, sign-in, and enrollment for many people</td>
+<td>Turn one of them off. <a href="#check-the-templates">Steps</a></td>
+</tr>
+<tr>
+<td><strong>ESC2:</strong> a template for <em>Any purpose</em>, or without a purpose</td>
+<td>Give it one purpose</td>
+</tr>
+<tr>
+<td><strong>ESC3:</strong> many people can get an <em>Enrollment Agent</em> certificate</td>
+<td>A small group, and approval</td>
+</tr>
+<tr>
+<td><strong>ESC4:</strong> normal users can change a template</td>
+<td>Remove <em>Write</em> and <em>Full Control</em>, and check the owner</td>
+</tr>
+<tr>
+<td><strong>ESC6:</strong> the CA takes names from the request for <strong>all</strong> templates</td>
+<td><a href="#check-the-ca-settings">Turn the flag off</a></td>
+</tr>
+<tr>
+<td><strong>ESC7:</strong> normal users can manage the CA</td>
+<td><a href="../access-control/#see-who-has-rights">Remove these rights</a></td>
+</tr>
+<tr>
+<td><strong>ESC8:</strong> the enrollment web pages accept forwarded sign-ins</td>
+<td><a href="#remove-the-old-web-pages">Remove them</a></td>
+</tr>
+<tr>
+<td><strong>ESC11:</strong> requests without encryption</td>
+<td><a href="#check-the-ca-settings">Turn the flag on</a></td>
+</tr>
+<tr>
+<td><strong>ESC15:</strong> a missing Windows update</td>
+<td>Install the updates: <a href="https://msrc.microsoft.com/update-guide/advisory/CVE-2024-49019">CVE-2024-49019</a></td>
+</tr>
+</tbody>
+</table>
+<p><em>Microsoft Defender for Identity</em> can <a href="https://learn.microsoft.com/defender-for-identity/security-posture-assessments/certificates">find these by itself</a>, if there's a sensor on the CA.</p>
+<h2 id="check-the-templates">Check the Templates<a class="headerlink" href="#check-the-templates" title="Permanent link">&para;</a></h2>
+<p>First, list what the CA offers. <strong>Remove everything that nobody uses:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-CATemplate</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Remove-CATemplate</span> <span class="n">-Name</span> <span class="s2">"&lt;template-name&gt;"</span> <span class="n">-WhatIf</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify OCSP stapling is working</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host.corp.example.com:443<span class="w"> </span>-status<span class="w"> </span>-tlsextdebug<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"OCSP Response"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Should show: OCSP Response Status: successful (0x0)</span>
-</code></pre></div>
-<h2 id="security-checklist">Security Checklist<a class="headerlink" href="#security-checklist" title="Permanent link">&para;</a></h2>
+<p>Then open each one in <code>certtmpl.msc</code>. It's dangerous if <strong>all</strong> of these are true:</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Root CA is offline and air-gapped</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Root CA key stored on HSM (FIPS 140-2 Level 3)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Issuing CA key stored on HSM or equivalent</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> ADCS audit logging enabled (event IDs 4886/4887 forwarded to SIEM)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CRL published with adequate overlap (republish at 50% of validity)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> OCSP stapling enforced on all public endpoints</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CT log submission verified for public certificates</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificate pinning registry maintained and up to date</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Weak algorithm certs (SHA-1, RSA-1024) identified and replaced</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Venafi TPP expiry alerting configured for all managed certificates</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Emergency revocation procedure documented and tested annually</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Subject Name:</strong> <em>Supply in the request</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Extensions:</strong> the purposes include <em>Client Authentication</em>, <em>Smart Card Logon</em> or <em>Any Purpose</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Security:</strong> <em>Enroll</em> for <em>Domain Users</em>, <em>Domain Computers</em> or <em>Authenticated Users</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Issuance Requirements:</strong> no approval by a manager</li>
+</ul>
+<p>Fix at least one. Best is to turn off <em>Supply in the request</em>. Then look which certificates <a href="../../operations/cli-reference/#list-certificates-from-the-ca">were already issued</a> with it. They keep working after your change.</p>
+<h2 id="check-the-ca-settings">Check the CA Settings<a class="headerlink" href="#check-the-ca-settings" title="Permanent link">&para;</a></h2>
+<p>These two only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">policy</span><span class="p">\</span><span class="n">EditFlags</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">InterfaceFlags</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>It should be</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EDITF_ATTRIBUTESUBJECTALTNAME2</code></td>
+<td><strong>Off</strong> (not in the list)</td>
+</tr>
+<tr>
+<td><code>IF_ENFORCEENCRYPTICERTREQUEST</code></td>
+<td><strong>On</strong> (in the list)</td>
+</tr>
+</tbody>
+</table>
+<p>Write down the old values. Find out why it was changed, then fix it in an agreed time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">policy</span><span class="p">\</span><span class="n">EditFlags</span> <span class="n">-EDITF_ATTRIBUTESUBJECTALTNAME2</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">InterfaceFlags</span> <span class="p">+</span><span class="n">IF_ENFORCEENCRYPTICERTREQUEST</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Restart-Service</span> <span class="n">certsvc</span>
+</code></pre></div>
+<p>After the first change, the names must be <strong>in the request file</strong>, not in an extra attribute.</p>
+<h2 id="remove-the-old-web-pages">Remove the Old Web Pages<a class="headerlink" href="#remove-the-old-web-pages" title="Permanent link">&para;</a></h2>
+<p>Does anyone still use <code>https://&lt;ca&gt;/certsrv</code>? If not, remove it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-WindowsFeature</span> <span class="n">ADCS</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Installed</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Uninstall-AdcsWebEnrollment</span> <span class="n">-WhatIf</span>
+</code></pre></div>
+<p>If you must keep it, or the <em>Enrollment Web Service</em>: only HTTPS, turn on <strong>Extended Protection</strong>, and turn off NTLM in IIS. NDES needs the same care.</p>
+<h2 id="protect-the-server">Protect the Server<a class="headerlink" href="#protect-the-server" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The CA has its own server, and nothing else runs on it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only PKI administrators can sign in, from an admin computer</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Windows updates every month</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <a href="../access-control/#turn-on-auditing">audit log</a> goes to another system</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The backup is encrypted, and only a few people can read it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The root CA is off, and was never on the network</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> For a virtual CA: the administrators of the virtual platform can copy it. Protect them the same way</li>
+</ul>
+<h2 id="crls">CRLs<a class="headerlink" href="#crls" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The new CRL comes well before the old one ends</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> At least two web servers give out the files</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../../operations/scripts/#check-a-crl">A script checks them</a></li>
+</ul>
+<h2 id="web-servers">Web Servers<a class="headerlink" href="#web-servers" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> TLS 1.2 and 1.3 only. See <a href="../encryption/#tls-versions">Encryption</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The server sends the intermediate</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A <em>CAA</em> record in your public DNS says which CAs may issue for you</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Someone gets a message when a new public certificate for your domain appears in the public logs</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>OCSP stapling:</strong> only if the certificate has an OCSP link. Check it:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>app.crt<span class="w"> </span>-noout<span class="w"> </span>-ocsp_uri
+</code></pre></div>
+<p>No output means no link. Then turn stapling off. For nginx, it does nothing except write a warning.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't pin certificates</p>
+<p>If a program accepts only one exact certificate, it breaks at each renewal. If you must, pin the public key of your <strong>own</strong> CA, and plan the change.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Test with a normal user account, in the test environment:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> They can't get a certificate with another person's name</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> They can't change a template</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>/certsrv</code> doesn't answer any more</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Autoenrollment still works</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Certificates — Access Control</a></li>
-<li><a href="../authentication/">Certificates — Authentication</a></li>
-<li><a href="../encryption/">Certificates — Encryption</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="https://learn.microsoft.com/defender-for-identity/security-posture-assessments/certificates">Microsoft: certificate checks</a></li>
+<li><a href="../../deploy/pki-deployment/">Build a CA</a></li>
 </ul>
 
 
@@ -7463,7 +7571,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

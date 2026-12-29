@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Issues reference covering Certificate Issue Triage Flow, Common checks, Incident notes, Change notes, Known issues and 2 more sections.">
+        <meta name="description" content="Fix common certificate problems: expired, not trusted, missing intermediate, wrong name, revocation errors, enrollment and renewal failures.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Common Issues", "url": "https://chrisanastasiadis.com/security/certificates/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Certificate Issue Triage Flow, Common checks, Incident notes, Change notes, Known issues and 2 more sections.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Common Issues", "url": "https://chrisanastasiadis.com/security/certificates/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common certificate problems: expired, not trusted, missing intermediate, wrong name, revocation errors, enrollment and renewal failures.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Issues reference covering Certificate Issue Triage Flow, Common checks, Incident notes, Change notes, Known issues and 2 more sections." />
+<meta property="og:description" content="Fix common certificate problems: expired, not trusted, missing intermediate, wrong name, revocation errors, enrollment and renewal failures." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Issues reference covering Certificate Issue Triage Flow, Common checks, Incident notes, Change notes, Known issues and 2 more sections." />
+<meta property="twitter:description" content="Fix common certificate problems: expired, not trusted, missing intermediate, wrong name, revocation errors, enrollment and renewal failures." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -7368,115 +7368,230 @@
 
 <h1 id="certificates-common-issues">Certificates — Common Issues<a class="headerlink" href="#certificates-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Common Issues reference covering Certificate Issue Triage Flow, Common checks, Incident notes, Change notes, Known issues and 2 more sections.</p>
+<p>Find your problem in the table, and fix it with a few steps.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p><img alt="Certificates — Common Issues diagram: Diagnostic Flow, Certificate Issue Triage Flow, Common checks, Incident notes, Change notes, Known issues" src="kroki-generated-b9b93cae-1b9a-3693-96a0-7558b6843b26.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Certificates — Common Issues diagram: Certificate error, Date?, Name?, Chain?, Revocation?" src="kroki-generated-cf3b5218-a279-3840-8cce-140c77a7cf8d.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> a computer with <code>openssl</code>. For the fix, administrator of the server or the CA</li>
+<li><strong>Changes:</strong> read the error first. <strong>Never turn off the certificate check</strong> to make it go away</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="certificate-issue-triage-flow">Certificate Issue Triage Flow<a class="headerlink" href="#certificate-issue-triage-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="common-checks">Common checks<a class="headerlink" href="#common-checks" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h2 id="incident-notes">Incident notes<a class="headerlink" href="#incident-notes" title="Permanent link">&para;</a></h2>
-<p>Capture:</p>
-<ul>
-<li>Symptom</li>
-<li>Start time</li>
-<li>Impact</li>
-<li>System or service name</li>
-<li>Error message</li>
-<li>What changed</li>
-<li>What was checked</li>
-<li>Next action</li>
-</ul>
-<h2 id="change-notes">Change notes<a class="headerlink" href="#change-notes" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<h2 id="known-issues">Known issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
-<p>Add known issues here as they come up.</p>
-<h2 id="common-adcs-issues">Common ADCS Issues<a class="headerlink" href="#common-adcs-issues" title="Permanent link">&para;</a></h2>
+<h2 id="find-your-problem">Find Your Problem<a class="headerlink" href="#find-your-problem" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>First Check</th>
-<th>Command</th>
+<th>What you see</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Auto-enrollment not working</td>
-<td>GPO applied, CA reachable, template permissions</td>
-<td><code>certutil -pulse; gpresult /r</code></td>
+<td>"Expired"</td>
+<td><a href="#the-certificate-has-ended">The certificate has ended</a></td>
 </tr>
 <tr>
-<td>CRL download failing</td>
-<td>HTTP/LDAP CDP accessibility</td>
-<td><code>certutil -URL &lt;cdp_url&gt;</code></td>
+<td>"Not trusted", or "unknown issuer"</td>
+<td><a href="#it-isnt-trusted">It isn't trusted</a></td>
 </tr>
 <tr>
-<td>CA service fails to start</td>
-<td>CA cert or CRL expired</td>
-<td>Check <code>certsvc</code> event log, <code>certutil -verify</code></td>
+<td>It works in a browser, but not in a program</td>
+<td><a href="#the-intermediate-is-missing">The intermediate is missing</a></td>
 </tr>
 <tr>
-<td>Certificate request pending</td>
-<td>Template requires CA Manager approval</td>
-<td><code>certsrv.msc</code> → Pending Requests</td>
+<td>"Name doesn't match"</td>
+<td><a href="#the-name-is-wrong">The name is wrong</a></td>
+</tr>
+<tr>
+<td>"Revocation" in the error</td>
+<td><a href="#the-revocation-check-fails">The revocation check fails</a></td>
+</tr>
+<tr>
+<td>Many things fail at the same time</td>
+<td><a href="#everything-fails-at-once">Everything fails at once</a></td>
+</tr>
+<tr>
+<td>A computer gets no certificate</td>
+<td><a href="#enrollment-fails">Enrollment fails</a></td>
+</tr>
+<tr>
+<td>Let's Encrypt doesn't renew</td>
+<td><a href="#acme-fails">ACME fails</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="expired-certificate-response">Expired Certificate Response<a class="headerlink" href="#expired-certificate-response" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Find all expired certificates in the machine store</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Check which service is using an expired certificate</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">netsh</span> <span class="n">http</span> <span class="n">show</span> <span class="n">sslcert</span> <span class="p">|</span> <span class="nb">Select-String</span> <span class="n">-Pattern</span> <span class="s2">"Thumbprint|IP:port"</span>
+<p>Start with this. The error is in the line with <code>verify error</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-verify_hostname<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-verify_return_error<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Verif|verify error"</span>
 </code></pre></div>
-<p>Target resolution time: expired internal certificate — 2 hours. Expired external/public certificate — 1 hour (P1 incident).</p>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<p>For a certificate from your own CA, add <code>-CAfile root-ca.crt</code>.</p>
+<h2 id="the-certificate-has-ended">The Certificate Has Ended<a class="headerlink" href="#the-certificate-has-ended" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is it really the certificate, or the <strong>clock</strong> of the client?</li>
+<li>Was it renewed, but not installed? Compare the file with the real server. Mostly, a <strong>reload</strong> is missing.</li>
+<li><a href="../../operations/procedures/#renew-a-certificate">Renew it</a>, and check all servers behind the load balancer.</li>
+<li>Then find out why nobody saw it. Add it to the <a href="../../operations/health-checks/">daily check</a>.</li>
+</ol>
+<h2 id="it-isnt-trusted">It Isn't Trusted<a class="headerlink" href="#it-isnt-trusted" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look who issued it:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer
+</code></pre></div>
+<ol>
+<li><strong>Issuer and subject are the same?</strong> It's self-signed. Get a real certificate.</li>
+<li><strong>Your own CA?</strong> The computer doesn't have the root. See <a href="../../operations/certificate-trust/">Trust stores</a>.</li>
+<li><strong>An issuer that you don't know?</strong> A security device can open the traffic, or someone is listening in. <strong>Ask the security team</strong> before you trust it.</li>
+</ol>
+<h2 id="the-intermediate-is-missing">The Intermediate Is Missing<a class="headerlink" href="#the-intermediate-is-missing" title="Permanent link">&para;</a></h2>
+<p>Count the certificates that the server sends:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"BEGIN CERTIFICATE"</span>
+</code></pre></div>
+<p>If it's <strong>1</strong>, the intermediate is missing. Put it after your certificate in the file, and reload. See <a href="../../operations/procedures/#install-it-on-a-linux-web-server">Install</a>.</p>
+<h2 id="the-name-is-wrong">The Name Is Wrong<a class="headerlink" href="#the-name-is-wrong" title="Permanent link">&para;</a></h2>
+<ol>
+<li>See which names it has:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
+</code></pre></div>
+<ol>
+<li>Is it a completely different certificate? Then the server chose the wrong site. Check the settings for this name.</li>
+<li>Is a name missing? Get a new certificate with <strong>all</strong> names. You can't add one later.</li>
+<li><code>*.example.com</code> is good for <code>app.example.com</code>. It isn't good for <code>example.com</code> or <code>a.b.example.com</code>.</li>
+</ol>
+<h2 id="the-revocation-check-fails">The Revocation Check Fails<a class="headerlink" href="#the-revocation-check-fails" title="Permanent link">&para;</a></h2>
+<p>On Windows, this shows each link and what's wrong with it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">-urlfetch</span> <span class="p">&lt;</span><span class="n">certificate</span><span class="p">&gt;.</span><span class="n">cer</span>
+</code></pre></div>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><strong>Can't download:</strong> a firewall, DNS, or the web server. The client needs port 80 to it.</li>
+<li><strong>The CRL is too old:</strong> see below.</li>
+<li><strong>It's really revoked:</strong> ask why, before you make a new one.</li>
+</ul>
+<h2 id="everything-fails-at-once">Everything Fails at Once<a class="headerlink" href="#everything-fails-at-once" title="Permanent link">&para;</a></h2>
+<p>Then it's mostly the <strong>CRL</strong>, or the certificate of a <strong>CA</strong>.</p>
+<ol>
+<li>Look at the dates of the CRL on the web server. See <a href="../../operations/cli-reference/#check-a-crl">Check a CRL</a>.</li>
+<li><strong>CRL of the issuing CA too old?</strong> Is the CA running? Make a new CRL, and <strong>copy it to the web server</strong>:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-Service</span> <span class="n">certsvc</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">certutil</span> <span class="n">-CRL</span>
+</code></pre></div>
+<ol>
+<li><strong>CRL of the root too old?</strong> Power on the root CA, make a CRL there, and carry it over. The issuing CA may not start until then.</li>
+<li>Windows keeps old CRLs for a while. A restart of the program can help.</li>
+<li>Later: copy CRLs automatically, and <a href="../../operations/scripts/#check-a-crl">check them</a>.</li>
+</ol>
+<h2 id="enrollment-fails">Enrollment Fails<a class="headerlink" href="#enrollment-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li>On the client, start it again, and look at the log:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">certutil</span> <span class="n">-pulse</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'Application'</span><span class="p">;</span> <span class="n">ProviderName</span><span class="p">=</span><span class="s1">'Microsoft-Windows-CertificateServicesClient-AutoEnrollment'</span><span class="p">,</span><span class="s1">'Microsoft-Windows-CertificateServicesClient-CertEnroll'</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="nb">Format-List</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</code></pre></div>
+<ol>
+<li>On the CA, look at <strong>Failed Requests</strong>. The reason is there.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The template isn't supported by this CA (<code>0x80094800</code>)</td>
+<td><a href="../../deploy/pki-deployment/#7-offer-the-first-template">Offer it on the CA</a>. Use the short name</td>
+</tr>
+<tr>
+<td>Access denied, or no permission</td>
+<td><em>Read</em> and <em>Enroll</em> for the <strong>computer</strong>, not only for you</td>
+</tr>
+<tr>
+<td>RPC server unavailable</td>
+<td><a href="../../architecture/ports/">Ports</a> 135 and 49152–65535, or the CA is off</td>
+</tr>
+<tr>
+<td>The request waits</td>
+<td>A manager must approve it</td>
+</tr>
+<tr>
+<td>No request arrives at all</td>
+<td>The Group Policy doesn't reach the computer. Check with <code>gpresult /r /scope computer</code></td>
+</tr>
+<tr>
+<td>It asks for a <strong>new</strong> certificate each time</td>
+<td>The renewal period is 20% or more of the lifetime. <a href="../../deploy/pki-deployment/#8-let-computers-enroll-by-themselves">Fix the template</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-ca-doesnt-start">The CA Doesn't Start<a class="headerlink" href="#the-ca-doesnt-start" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look in the <em>Application</em> log, at the source <em>CertificationAuthority</em>.</li>
+<li><strong>Can't check revocation:</strong> the root CRL is too old or can't be reached. Publish a new one. Don't turn the check off.</li>
+<li><strong>"Keyset does not exist" (<code>0x80090016</code>):</strong> the CA can't find its key. Check the HSM first. Otherwise, follow <a href="https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/cs-cant-start-computer">Microsoft's steps</a>.</li>
+<li><strong>The disk is full:</strong> make space. Never delete the <code>.log</code> files of the database by hand. A good backup cleans them up.</li>
+</ol>
+<h2 id="acme-fails">ACME Fails<a class="headerlink" href="#acme-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Read <code>/var/log/letsencrypt/letsencrypt.log</code>.</li>
+<li>Test without using up your limits: <code>sudo certbot renew --dry-run</code>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can't connect on port 80</td>
+<td>Open it for <strong>the whole internet</strong>, or use the DNS check</td>
+</tr>
+<tr>
+<td>404 for the test file</td>
+<td>The folder is wrong, or a rule in the web server catches it</td>
+</tr>
+<tr>
+<td>It works for one server, not for another</td>
+<td>All servers behind the name must have the file</td>
+</tr>
+<tr>
+<td>DNS record not found</td>
+<td>Wait longer after the change. Remove old records</td>
+</tr>
+<tr>
+<td>Too many certificates</td>
+<td>Wait. See <a href="../known-issues/#lets-encrypt">the limits</a></td>
+</tr>
+<tr>
+<td>It renewed, but the site shows the old one</td>
+<td>The <a href="../../architecture/integrations/#certbot-lets-encrypt">reload</a> is missing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The check at the top says <code>Verification: OK</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It works from a computer that had the problem</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It can't happen again without an alert</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Certificates — Diagnostics</a></li>
-<li><a href="../escalation/">Certificates — Escalation</a></li>
-<li><a href="../../operations/procedures/">Certificates — Procedures</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../known-issues/">Error codes</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7500,7 +7615,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

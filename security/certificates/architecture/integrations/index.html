@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Venafi TPP (or TLS Protect Cloud) provides the centralised policy and automation layer across all certificate sources. ADCS serves as the enterprise CA...">
+        <meta name="description" content="Automate certificates with ACME and Certbot, cert-manager for Kubernetes, HashiCorp Vault, Venafi, and Windows autoenrollment.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Integrations", "url": "https://chrisanastasiadis.com/security/certificates/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Venafi TPP (or TLS Protect Cloud) provides the centralised policy and automation layer across all certificate sources. ADCS serves as the enterprise CA...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Integrations", "url": "https://chrisanastasiadis.com/security/certificates/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Automate certificates with ACME and Certbot, cert-manager for Kubernetes, HashiCorp Vault, Venafi, and Windows autoenrollment.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Integrations - Chris KB" />
-<meta property="og:description" content="Venafi TPP (or TLS Protect Cloud) provides the centralised policy and automation layer across all certificate sources. ADCS serves as the enterprise CA..." />
+<meta property="og:description" content="Automate certificates with ACME and Certbot, cert-manager for Kubernetes, HashiCorp Vault, Venafi, and Windows autoenrollment." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Integrations - Chris KB" />
-<meta property="twitter:description" content="Venafi TPP (or TLS Protect Cloud) provides the centralised policy and automation layer across all certificate sources. ADCS serves as the enterprise CA..." />
+<meta property="twitter:description" content="Automate certificates with ACME and Certbot, cert-manager for Kubernetes, HashiCorp Vault, Venafi, and Windows autoenrollment." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/integrations/index.png" />
 </head>
   
@@ -7368,151 +7368,121 @@
 
 <h1 id="certificates-integrations">Certificates — Integrations<a class="headerlink" href="#certificates-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Venafi TPP (or TLS Protect Cloud) provides the centralised policy and automation layer across all certificate sources. ADCS serves as the enterprise CA backend for internal certificates.</p>
+<p>Which tool to use to get and renew certificates without manual work, with a small example for each.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
+</div>
+<p><img alt="Certificates — Integrations diagram: Public CA, AD CS, Vault, Web servers, Kubernetes, Windows, Certbot (ACME), cert-manager" src="kroki-generated-f2842ca6-428f-36e3-aba6-3cff1ed868bb.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> administrator of the tool, and of the server that gets the certificate</li>
+<li><strong>Changes:</strong> test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="certificate-integration-topology">Certificate Integration Topology<a class="headerlink" href="#certificate-integration-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Certificate Integration Topology diagram: Venafi, Microsoft AD CS internal CA, vSphere, F5, NetScaler, ServiceNow, SIEM, cert-manager on Kubernetes" src="kroki-generated-0c8fd44e-afca-31ed-81d9-7dd5ea4de5aa.svg" /></p>
-<h2 id="integration-map">Integration Map<a class="headerlink" href="#integration-map" title="Permanent link">&para;</a></h2>
+<h2 id="which-one">Which One?<a class="headerlink" href="#which-one" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Integration</th>
-<th>Purpose</th>
-<th>Protocol</th>
+<th>You have</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Venafi TPP ↔ ADCS</td>
-<td>Issue internal certs via Microsoft CA</td>
-<td>DCOM / RPC</td>
+<td>Windows computers in the domain</td>
+<td><a href="../../deploy/pki-deployment/#8-let-computers-enroll-by-themselves">Autoenrollment</a></td>
 </tr>
 <tr>
-<td>Venafi TPP ↔ vSphere</td>
-<td>Auto-enrol and renew vCenter/ESXi certs</td>
-<td>REST API</td>
+<td>Linux web servers on the internet</td>
+<td>Certbot, or another ACME program</td>
 </tr>
 <tr>
-<td>Venafi TPP ↔ F5 / NetScaler</td>
-<td>LB certificate deployment automation</td>
-<td>REST + credential objects</td>
+<td>Kubernetes or OpenShift</td>
+<td>cert-manager</td>
 </tr>
 <tr>
-<td>Venafi TPP ↔ ServiceNow</td>
-<td>Certificate request approval workflow</td>
-<td>REST API</td>
+<td>Programs that need short certificates</td>
+<td>HashiCorp Vault</td>
 </tr>
 <tr>
-<td>Venafi TPP ↔ SIEM</td>
-<td>Issuance, renewal, revocation events</td>
-<td>Syslog</td>
-</tr>
-<tr>
-<td>HashiCorp Vault PKI</td>
-<td>Short-lived certs for service-to-service mTLS</td>
-<td>REST (Vault API)</td>
-</tr>
-<tr>
-<td>cert-manager ↔ ADCS / Vault</td>
-<td>Kubernetes in-cluster cert automation</td>
-<td>ACME / Vault issuer</td>
-</tr>
-<tr>
-<td>Let's Encrypt ACME</td>
-<td>Public-facing service certificates</td>
-<td>ACME (RFC 8555)</td>
+<td>Many CAs, load balancers and teams</td>
+<td><a href="../../../products/venafi/">Venafi</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="venafi-tpp-adcs-ca-integration">Venafi TPP — ADCS CA Integration<a class="headerlink" href="#venafi-tpp-adcs-ca-integration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On the Venafi server — verify CA connector is reachable</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># TPP UI → Configuration → Certificate Authorities → Test Connection</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># ADCS template must have "Enroll" permission granted to the Venafi service account</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Certificate Templates → Right-click → Properties → Security → Add svc-venafi → Enroll</span>
+<h2 id="certbot-lets-encrypt">Certbot (Let's Encrypt)<a class="headerlink" href="#certbot-lets-encrypt" title="Permanent link">&para;</a></h2>
+<p>Test first with <code>--dry-run</code>. It uses the test system, and doesn't count for the limits.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>certbot<span class="w"> </span>certonly<span class="w"> </span>--webroot<span class="w"> </span>-w<span class="w"> </span>/var/www/html<span class="w"> </span>-d<span class="w"> </span>&lt;host-name&gt;<span class="w"> </span>--dry-run
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>certbot<span class="w"> </span>certonly<span class="w"> </span>--webroot<span class="w"> </span>-w<span class="w"> </span>/var/www/html<span class="w"> </span>-d<span class="w"> </span>&lt;host-name&gt;
 </code></pre></div>
-<h2 id="hashicorp-vault-pki">HashiCorp Vault PKI<a class="headerlink" href="#hashicorp-vault-pki" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Enable PKI secrets engine</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vault<span class="w"> </span>secrets<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-path<span class="o">=</span>pki<span class="w"> </span>pki
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>vault<span class="w"> </span>secrets<span class="w"> </span>tune<span class="w"> </span>-max-lease-ttl<span class="o">=</span>87600h<span class="w"> </span>pki
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Generate or import CA</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>vault<span class="w"> </span>write<span class="w"> </span>pki/root/generate/internal<span class="w"> </span><span class="nv">common_name</span><span class="o">=</span><span class="s2">"corp.local Internal CA"</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span>87600h
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Create a role for issuing certs</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>vault<span class="w"> </span>write<span class="w"> </span>pki/roles/internal-services<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nv">allowed_domains</span><span class="o">=</span><span class="s2">"corp.local,svc.cluster.local"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nv">allow_subdomains</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nv">max_ttl</span><span class="o">=</span>720h
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Issue a certificate</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>vault<span class="w"> </span>write<span class="w"> </span>pki/issue/internal-services<span class="w"> </span><span class="nv">common_name</span><span class="o">=</span><span class="s2">"myservice.svc.cluster.local"</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span>168h
+<p><strong>Certbot renews by itself, but the web server must reload.</strong> Put this in <code>/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh</code>, and make it executable. It runs only after a renewal that worked:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="ch">#!/bin/sh</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nginx<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
 </code></pre></div>
-<h2 id="kubernetes-cert-manager">Kubernetes cert-manager<a class="headerlink" href="#kubernetes-cert-manager" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># ClusterIssuer pointing at Vault PKI</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cert-manager.io/v1</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterIssuer</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vault-issuer</span>
+<ul>
+<li>Certbot 4.0 and newer renews when <strong>one third</strong> of the lifetime is left. Older versions always use 30 days, which won't fit certificates of 45 days well. <strong>Upgrade.</strong></li>
+<li>Check the timer with <code>systemctl list-timers</code>.</li>
+<li>For a wildcard, you need the DNS method. Let the DNS login change only that one record.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Let's Encrypt is for servers only</p>
+<p>Since <a href="https://letsencrypt.org/upcoming-features">July 2026</a>, its certificates don't have <em>client authentication</em> at all. If a program uses them to <strong>sign in</strong> to another system, use your own CA for that.</p>
+</div>
+<h2 id="cert-manager-kubernetes">cert-manager (Kubernetes)<a class="headerlink" href="#cert-manager-kubernetes" title="Permanent link">&para;</a></h2>
+<p>After you <a href="https://cert-manager.io/docs/installation/helm">install cert-manager</a> and an issuer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cert-manager.io/v1</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Certificate</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">metadata</span><span class="p">:</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app-tls</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">vault</span><span class="p">:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://vault.example.local:8200</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pki/sign/internal-services</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="nt">auth</span><span class="p">:</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="nt">kubernetes</span><span class="p">:</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">        </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cert-manager</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="nt">mountPath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/v1/auth/kubernetes</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="nt">serviceAccountRef</span><span class="p">:</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">          </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cert-manager</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">secretName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app-tls</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nt">dnsNames</span><span class="p">:</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app.example.com</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nt">privateKey</span><span class="p">:</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="nt">rotationPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Always</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="nt">issuerRef</span><span class="p">:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;issuer-name&gt;</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterIssuer</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check certificate status in cluster</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>certificates<span class="w"> </span>-A
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>kubectl<span class="w"> </span>describe<span class="w"> </span>certificate<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Check cert-manager logs for issuance errors</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>cert-manager<span class="w"> </span>deploy/cert-manager<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+<ul>
+<li>It renews at <strong>two thirds</strong> of the lifetime. Use <code>renewBeforePercentage</code> if you want another moment, not a fixed time.</li>
+<li>Look at problems with <code>cmctl status certificate app-tls -n app</code>.</li>
+<li>Your program must read the new file. Many read it only when they start.</li>
+<li>Only the <a href="https://cert-manager.io/docs/releases">two newest versions</a> are supported: 1.22 and 1.21 in December 2026.</li>
+</ul>
+<h2 id="hashicorp-vault">HashiCorp Vault<a class="headerlink" href="#hashicorp-vault" title="Permanent link">&para;</a></h2>
+<p>Vault can be an issuing CA <strong>below</strong> your root. Don't put your root in Vault.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>vault<span class="w"> </span>secrets<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-path<span class="o">=</span>pki_int<span class="w"> </span>pki
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>vault<span class="w"> </span>secrets<span class="w"> </span>tune<span class="w"> </span>-max-lease-ttl<span class="o">=</span>43800h<span class="w"> </span>pki_int
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>vault<span class="w"> </span>write<span class="w"> </span>-field<span class="o">=</span>csr<span class="w"> </span>pki_int/intermediate/generate/internal<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nv">common_name</span><span class="o">=</span><span class="s2">"&lt;issuing-ca-name&gt;"</span><span class="w"> </span>&gt;<span class="w"> </span>pki_int.csr
 </code></pre></div>
-<h2 id="lets-encrypt-acme-dns-01-challenge">Let's Encrypt ACME (DNS-01 Challenge)<a class="headerlink" href="#lets-encrypt-acme-dns-01-challenge" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Using certbot with Route53 DNS-01 challenge</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>certbot<span class="w"> </span>certonly<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--dns-route53<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"*.corp.example.com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--email<span class="w"> </span>certs@corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>--agree-tos<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>--non-interactive
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Auto-renewal via cron (certbot renew checks expiry &lt; 30 days)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="m">0</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>/usr/bin/certbot<span class="w"> </span>renew<span class="w"> </span>--quiet<span class="w"> </span>--post-hook<span class="w"> </span><span class="s2">"systemctl reload nginx"</span>
+<p>Sign <code>pki_int.csr</code> with your root, then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vault<span class="w"> </span>write<span class="w"> </span>pki_int/intermediate/set-signed<span class="w"> </span><span class="nv">certificate</span><span class="o">=</span>@signed_chain.pem
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vault<span class="w"> </span>write<span class="w"> </span>pki_int/roles/&lt;role-name&gt;<span class="w"> </span><span class="nv">allowed_domains</span><span class="o">=</span><span class="s2">"app.example.com"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nv">allow_subdomains</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="nv">max_ttl</span><span class="o">=</span>72h
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>vault<span class="w"> </span>write<span class="w"> </span>pki_int/issue/&lt;role-name&gt;<span class="w"> </span><span class="nv">common_name</span><span class="o">=</span><span class="s2">"web.app.example.com"</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span>24h
 </code></pre></div>
-<h2 id="servicenow-approval-workflow">ServiceNow Approval Workflow<a class="headerlink" href="#servicenow-approval-workflow" title="Permanent link">&para;</a></h2>
-<p>Venafi TPP can trigger a ServiceNow workflow for certificates that require business approval:</p>
+<p>The last command shows the <strong>private key</strong> on the screen. Let programs do this, not people. Vault can also work as an <a href="https://developer.hashicorp.com/vault/docs/secrets/pki/considerations">ACME server</a>.</p>
+<h2 id="venafi">Venafi<a class="headerlink" href="#venafi" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../../products/venafi/architecture/integrations/">Venafi integrations</a> and <a href="../../../products/venafi/operations/cli-reference/">the <code>vcert</code> command</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>After you automate it, check the whole way once:</p>
 <ol>
-<li>Certificate request submitted via Venafi self-service portal or API.</li>
-<li>TPP policy engine evaluates request — if approval required, raises a ServiceNow change/task.</li>
-<li>Approver approves via ServiceNow → TPP receives callback → certificate issued.</li>
-<li>Certificate deployed to target system via TPP driver.</li>
+<li>Force one renewal in the test environment.</li>
+<li>Check that the <strong>real server</strong> shows the new date, with the <a href="../../operations/health-checks/#check-the-real-servers">expiry check</a>.</li>
+<li>Break it on purpose, and check that someone gets an alert.</li>
 </ol>
-<h2 id="expiry-alerting">Expiry Alerting<a class="headerlink" href="#expiry-alerting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check certificate expiry on a remote host</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host.example.local:443<span class="w"> </span>-servername<span class="w"> </span>host.example.local<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Bulk expiry scan (Bash loop)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>vcenter<span class="w"> </span>nsxmgr<span class="w"> </span>aria-ops<span class="w"> </span>aria-auto<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nv">expiry</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>.example.local:443<span class="w"> </span>-servername<span class="w"> </span><span class="si">${</span><span class="nv">host</span><span class="si">}</span>.example.local<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2<span class="k">)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">host</span><span class="si">}</span><span class="s2">: </span><span class="si">${</span><span class="nv">expiry</span><span class="k">:-</span><span class="nv">UNKNOWN</span><span class="p"> (could not check)</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="k">done</span>
-</code></pre></div>
-<p>Venafi TPP / Aria Operations integrations provide dashboard-level expiry visibility — raw CLI checks above are for ad-hoc verification.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../operations/procedures/">Procedures</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="https://eff-certbot.readthedocs.io/en/stable/using.html">Certbot user guide</a></li>
+</ul>
 
 
 
@@ -7535,7 +7505,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

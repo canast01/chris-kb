@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Root CA Lifecycle — Offline Operation Flow, Root CA Offline Procedure, Certificate Transparency (CT).">
+        <meta name="description" content="Sign in with certificates: mutual TLS for programs, and smart cards or computer certificates in Active Directory with strong mapping.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Authentication", "url": "https://chrisanastasiadis.com/security/certificates/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Root CA Lifecycle — Offline Operation Flow, Root CA Offline Procedure, Certificate Transparency (CT).", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Authentication", "url": "https://chrisanastasiadis.com/security/certificates/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign in with certificates: mutual TLS for programs, and smart cards or computer certificates in Active Directory with strong mapping.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Root CA Lifecycle — Offline Operation Flow, Root CA Offline Procedure, Certificate Transparency (CT)." />
+<meta property="og:description" content="Sign in with certificates: mutual TLS for programs, and smart cards or computer certificates in Active Directory with strong mapping." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Root CA Lifecycle — Offline Operation Flow, Root CA Offline Procedure, Certificate Transparency (CT)." />
+<meta property="twitter:description" content="Sign in with certificates: mutual TLS for programs, and smart cards or computer certificates in Active Directory with strong mapping." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/authentication/index.png" />
 </head>
   
@@ -7393,46 +7393,93 @@
 
 <h1 id="certificates-authentication">Certificates — Authentication<a class="headerlink" href="#certificates-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Authentication reference covering Root CA Lifecycle — Offline Operation Flow, Root CA Offline Procedure, Certificate Transparency (CT).</p>
+<p>How people, computers and programs can sign in with a certificate instead of a password.</p>
+<p><em>Applies to: nginx, and Active Directory with Active Directory Certificate Services</em></p>
 </div>
-<p><img alt="Certificates — Authentication diagram: User / Service, Authentication, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-bf9a56cb-e1f1-3d09-b5d9-61f78c20cd40.svg" /></p>
+<p><img alt="Certificates — Authentication diagram: Client certificate and key, Server, Trusted CA for clients, shows its certificate, checked against" src="kroki-generated-645d2f2d-71d9-355e-aa30-8d1f82e0474f.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> administrator of the server or of Active Directory</li>
+<li><strong>Changes:</strong> a mistake can lock out everyone. Keep another way to sign in while you test</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="root-ca-lifecycle-offline-operation-flow">Root CA Lifecycle — Offline Operation Flow<a class="headerlink" href="#root-ca-lifecycle-offline-operation-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Root CA Lifecycle — Offline Operation Flow diagram: Root CA powered off, no network, What is it needed for?, Sign a subordinate CA, Renew the root CA" src="kroki-generated-eb940f52-2650-3612-a0bf-03ba5f1105d5.svg" /></p>
-<h2 id="root-ca-offline-procedure">Root CA Offline Procedure<a class="headerlink" href="#root-ca-offline-procedure" title="Permanent link">&para;</a></h2>
-<p>The Root CA is powered on only for these specific events:
-1. Issuing a new Subordinate/Issuing CA certificate
-2. Renewing the Root CA certificate itself
-3. Updating the CRL (if Root CA issues CRL directly)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On Root CA — issue a subordinate CA certificate from a PKCS#10 CSR</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">certreq</span> <span class="n">-submit</span> <span class="n">-attrib</span> <span class="s2">"CertificateTemplate:SubCA"</span> <span class="n">SubCA-Request</span><span class="p">.</span><span class="n">req</span> <span class="n">SubCA-Certificate</span><span class="p">.</span><span class="n">cer</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># After signing, power down Root CA immediately</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Stop-Computer</span> <span class="n">-Force</span>
+<h2 id="mutual-tls-mtls">Mutual TLS (mTLS)<a class="headerlink" href="#mutual-tls-mtls" title="Permanent link">&para;</a></h2>
+<p>Normally, only the server shows a certificate. With mTLS, the client shows one too. It's good for programs that talk to each other.</p>
+<p><strong>nginx:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">ssl_client_certificate</span><span class="w"> </span><span class="s">/etc/nginx/client-ca.pem</span><span class="p">;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">ssl_verify_client</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">ssl_verify_depth</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">ssl_crl</span><span class="w"> </span><span class="s">/etc/nginx/client-ca.crl.pem</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="certificate-transparency-ct">Certificate Transparency (CT)<a class="headerlink" href="#certificate-transparency-ct" title="Permanent link">&para;</a></h2>
-<p>All publicly trusted certificates must be submitted to CT logs (required by CA/Browser Forum Baseline Requirements).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify a certificate has SCT (Signed Certificate Timestamps) embedded</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>cert.pem<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="s2">"CT Precertificate SCTs"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check certificate in public CT logs</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># https://crt.sh/?q=&lt;hostname&gt; — search by domain</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># curl example:</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"https://crt.sh/?q=corp.example.com&amp;output=json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.[0:5] | .[] | {id, issuer_name, not_before, not_after}'</span>
+<ul>
+<li><code>client-ca.pem</code> is the CA that issues <strong>client</strong> certificates. Don't put a public CA there, or anyone with a certificate from it can get in.</li>
+<li>nginx doesn't download CRLs. Copy the new file before the old one ends, and reload. With an old file, it <strong>refuses all clients</strong>. The file needs a CRL for <strong>each</strong> CA in the chain.</li>
+<li>A good certificate only says <strong>who</strong> it is. Your program must still check <strong>what</strong> they may do.</li>
+</ul>
+<p><strong>Test it:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>--cacert<span class="w"> </span>root-ca.crt<span class="w"> </span>--cert<span class="w"> </span>client.crt<span class="w"> </span>--key<span class="w"> </span>client.key<span class="w"> </span>https://&lt;host&gt;/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>--cacert<span class="w"> </span>root-ca.crt<span class="w"> </span>https://&lt;host&gt;/
 </code></pre></div>
+<p>The first must work. The second must <strong>fail</strong>. If it works too, the check isn't on.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't use public certificates to sign in</p>
+<p>Public CAs are removing <em>client authentication</em>. Let's Encrypt <a href="https://letsencrypt.org/upcoming-features">doesn't have it any more</a>. Use your own CA.</p>
+</div>
+<h2 id="sign-in-to-windows-with-a-certificate">Sign In to Windows with a Certificate<a class="headerlink" href="#sign-in-to-windows-with-a-certificate" title="Permanent link">&para;</a></h2>
+<p>Smart cards, some Wi-Fi and some VPNs work this way. The domain controller checks:</p>
+<ol>
+<li>The certificate comes from a CA in the <strong>NTAuth</strong> store.</li>
+<li>It isn't revoked, and the CRL is reachable.</li>
+<li>It has a <strong>strong link</strong> to the account. That has been <a href="https://support.microsoft.com/topic/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers-ad2c23b0-15d8-4340-a468-4d4f3b188f16">required since February 2025</a>.</li>
+</ol>
+<p>The strong link is the security ID (SID) of the account. A Windows CA with updates adds it by itself, if the template builds the name <strong>from Active Directory</strong>.</p>
+<p>It's <strong>missing</strong> when the name is <em>supplied in the request</em>, or when the certificate comes from another tool. For Intune, see <a href="https://learn.microsoft.com/intune/device-configuration/certificates/scep-profiles">Microsoft's steps</a>.</p>
+<p>Look at the store:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">certutil</span> <span class="n">-enterprise</span> <span class="n">-viewstore</span> <span class="n">NTAuth</span>
+</code></pre></div>
+<p><strong>Only CAs that issue sign-in certificates belong there.</strong> Each one can make a certificate for any user.</p>
+<h2 id="if-sign-in-fails">If Sign-In Fails<a class="headerlink" href="#if-sign-in-fails" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Event 39 in the <em>System</em> log of the domain controller</td>
+<td>No strong link. Issue a new certificate</td>
+</tr>
+<tr>
+<td>The CA isn't trusted</td>
+<td>The NTAuth store, and the root on the domain controller</td>
+</tr>
+<tr>
+<td>It fails for everyone at the same time</td>
+<td>The CRL ended, or the domain controller's own certificate ended</td>
+</tr>
+<tr>
+<td>Only one user</td>
+<td>Their certificate: the date, the name and the purpose</td>
+</tr>
+</tbody>
+</table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A good client certificate works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>No</strong> certificate, one from another CA, and a <strong>revoked</strong> one all fail</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know how to sign in if the CA or the CRL doesn't work</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Certificates — Access Control</a></li>
-<li><a href="../encryption/">Certificates — Encryption</a></li>
-<li><a href="../hardening/">Certificates — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client">nginx: client certificates</a></li>
+<li><a href="../../troubleshooting/known-issues/">Known issues</a></li>
 </ul>
 
 
@@ -7456,7 +7503,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

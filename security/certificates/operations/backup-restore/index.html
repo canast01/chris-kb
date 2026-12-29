@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Losing a Certificate Authority's private key is an unrecoverable event — every certificate it issued becomes untrusted.">
+        <meta name="description" content="Back up and restore a certificate authority: key, database and settings of AD CS, and a private OpenSSL CA.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/certificates/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Losing a Certificate Authority's private key is an unrecoverable event — every certificate it issued becomes untrusted.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/certificates/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up and restore a certificate authority: key, database and settings of AD CS, and a private OpenSSL CA.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Losing a Certificate Authority's private key is an unrecoverable event — every certificate it issued becomes untrusted." />
+<meta property="og:description" content="Back up and restore a certificate authority: key, database and settings of AD CS, and a private OpenSSL CA." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Losing a Certificate Authority's private key is an unrecoverable event — every certificate it issued becomes untrusted." />
+<meta property="twitter:description" content="Back up and restore a certificate authority: key, database and settings of AD CS, and a private OpenSSL CA." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/backup-restore/index.png" />
 </head>
   
@@ -7608,20 +7608,20 @@
 
 <h1 id="certificates-backup-restore">Certificates — Backup &amp; Restore<a class="headerlink" href="#certificates-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Losing a Certificate Authority's private key is an unrecoverable event — every certificate it issued becomes untrusted.</p>
+<p>How to back up and restore your certificate authority, and why losing its key is so serious.</p>
 </div>
-<p>This page covers the full backup and restore lifecycle for both Windows Active Directory Certificate Services (ADCS) and OpenSSL-based private CAs, including key ceremony documentation, PKCS#12 export, and validated restore procedures.</p>
-<hr />
-<p><img alt="Certificates — Backup &amp; Restore diagram: Source (Backup Restore), Backup Engine, Target / Vault" src="kroki-generated-ac31463b-d74d-33aa-b3fd-054e8c817a78.svg" /></p>
+<p><img alt="Certificates — Backup &amp; Restore diagram: Key, database, settings, Encrypted copy in another place, Test the restore" src="kroki-generated-e8d9d739-c930-3c73-91b1-263037ab9e44.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">What happens if you lose the key</p>
+<p>You can't issue or revoke certificates any more, and you can't make a new CRL. Existing certificates work only <strong>until the CRL ends</strong>. Then you must build a new CA and replace <strong>all</strong> certificates.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> administrator on the CA. For the OpenSSL CA: <code>root</code></li>
+<li><strong>Changes:</strong> a backup doesn't stop the CA. A <strong>restore</strong> does, and it can overwrite newer data</li>
+<li><strong>Protect the backup:</strong> whoever has the key and its password can make certificates in your name</li>
 </ul>
-<hr />
-<h2 id="backup-strategy-overview">Backup Strategy Overview<a class="headerlink" href="#backup-strategy-overview" title="Permanent link">&para;</a></h2>
+<h2 id="what-to-back-up">What to Back Up<a class="headerlink" href="#what-to-back-up" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -7663,9 +7663,6 @@
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="backup-restore-workflow">Backup / Restore Workflow<a class="headerlink" href="#backup-restore-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Backup / Restore Workflow" src="../../../../assets/security-certificates-operations-backup-restore-mermaid-svg.svg" /></p>
 <hr />
 <h2 id="windows-adcs-backup">Windows ADCS — Backup<a class="headerlink" href="#windows-adcs-backup" title="Permanent link">&para;</a></h2>
 <h3 id="back-up-the-ca-private-key">Back Up the CA Private Key<a class="headerlink" href="#back-up-the-ca-private-key" title="Permanent link">&para;</a></h3>
@@ -7717,9 +7714,9 @@
 <hr />
 <h2 id="pkcs12-pfx-export">PKCS#12 (PFX) Export<a class="headerlink" href="#pkcs12-pfx-export" title="Permanent link">&para;</a></h2>
 <p>PKCS#12 bundles a certificate, its private key, and the chain into a single portable file. Use this format for CA migration, archival, and handing off certificates between systems.</p>
-<h3 id="windows-export-with-certutil">Windows — Export with certutil<a class="headerlink" href="#windows-export-with-certutil" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>REM Export a certificate by thumbprint from the local machine store
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>certutil -exportpfx -p "StrongPassphrase" My &lt;Thumbprint&gt; C:\export\cert.pfx
+<h3 id="windows-export-a-certificate-with-its-key">Windows — Export a Certificate with Its Key<a class="headerlink" href="#windows-export-a-certificate-with-its-key" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$pw</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="s2">"Password for the file"</span> <span class="n">-AsSecureString</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Export-PfxCertificate</span> <span class="n">-Cert</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span><span class="p">\&lt;</span><span class="n">thumbprint</span><span class="p">&gt;</span> <span class="n">-FilePath</span> <span class="n">C</span><span class="p">:\&lt;</span><span class="n">safe-folder</span><span class="p">&gt;\</span><span class="n">cert</span><span class="p">.</span><span class="n">pfx</span> <span class="n">-Password</span> <span class="nv">$pw</span>
 </code></pre></div>
 <h3 id="openssl-create-a-pkcs12-bundle">OpenSSL — Create a PKCS#12 Bundle<a class="headerlink" href="#openssl-create-a-pkcs12-bundle" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Combine certificate, private key, and CA chain into a PFX</span>
@@ -7778,7 +7775,37 @@
 <h2 id="openssl-private-ca-backup">OpenSSL Private CA — Backup<a class="headerlink" href="#openssl-private-ca-backup" title="Permanent link">&para;</a></h2>
 <p>The OpenSSL CA directory structure must be backed up atomically (while no signing operations are in progress).</p>
 <h3 id="typical-openssl-ca-directory">Typical OpenSSL CA Directory<a class="headerlink" href="#typical-openssl-ca-directory" title="Permanent link">&para;</a></h3>
-<p><img alt="Certificates — Backup &amp; Restore — Diagram" src="../../../../assets/security-certificates-operations-backup-restore-diagram.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ca.key</code></td>
+<td>The private key. <strong>The most important file</strong></td>
+</tr>
+<tr>
+<td><code>ca.crt</code></td>
+<td>The certificate of the CA</td>
+</tr>
+<tr>
+<td><code>index.txt</code></td>
+<td>All issued and revoked certificates</td>
+</tr>
+<tr>
+<td><code>serial</code>, <code>crlnumber</code></td>
+<td>The next numbers. Without them, numbers can be used twice</td>
+</tr>
+<tr>
+<td><code>openssl.cnf</code></td>
+<td>The settings</td>
+</tr>
+</tbody>
+</table>
+<p>The script below expects these files in <code>/etc/ssl/CA</code>. Change the names if yours are different.</p>
 <h3 id="backup-command">Backup Command<a class="headerlink" href="#backup-command" title="Permanent link">&para;</a></h3>
 <p>Stop signing certificates while you make the backup. Encrypt it with a backup <strong>public</strong> key, so no password is typed in a command, where other users could see it. <strong>Keep the private key on another system.</strong> Without it, you can't restore the backup.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
@@ -7908,8 +7935,8 @@ certificate <strong>don't</strong> match.</p>
 </code></pre></div>
 <p>Check the owner, permissions, serial number, CRL number and revoked certificates <strong>before you sign anything</strong>. The old folder still contains the private key, so protect it. Delete it securely only once the restored CA has been checked.</p>
 <hr />
-<h2 id="key-ceremony-documentation">Key Ceremony Documentation<a class="headerlink" href="#key-ceremony-documentation" title="Permanent link">&para;</a></h2>
-<p>A key ceremony is the formal, witnessed procedure for generating or accessing a CA's root private key. It should be documented and signed off by at least two authorized personnel.</p>
+<h2 id="key-ceremony">Key Ceremony<a class="headerlink" href="#key-ceremony" title="Permanent link">&para;</a></h2>
+<p>A key ceremony is the planned way to make, or use, the key of a <strong>root CA</strong>, with witnesses. Write down each step, and let at least two people sign it.</p>
 <h3 id="ceremony-checklist">Ceremony Checklist<a class="headerlink" href="#ceremony-checklist" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -7942,7 +7969,7 @@ certificate <strong>don't</strong> match.</p>
 </tr>
 <tr>
 <td>5</td>
-<td>Encrypt key material and split into ≥2 key custodians (Shamir's Secret Sharing or dual-control)</td>
+<td>Encrypt the key. No single person may have both the key and its password. An HSM can require several people</td>
 <td>Yes</td>
 </tr>
 <tr>
@@ -7962,7 +7989,7 @@ certificate <strong>don't</strong> match.</p>
 </tr>
 <tr>
 <td>9</td>
-<td>Schedule next ceremony date</td>
+<td>Plan the next date, for example for the next root CRL</td>
 <td>No</td>
 </tr>
 </tbody>
@@ -7980,64 +8007,52 @@ certificate <strong>don't</strong> match.</p>
 <a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>Next Ceremony Date:
 </code></pre></div>
 <hr />
-<h2 id="backup-schedule-and-retention">Backup Schedule and Retention<a class="headerlink" href="#backup-schedule-and-retention" title="Permanent link">&para;</a></h2>
+<h2 id="how-often">How Often<a class="headerlink" href="#how-often" title="Permanent link">&para;</a></h2>
+<p>These are our examples. Follow the rules of your company if they're stricter.</p>
 <table>
 <thead>
 <tr>
-<th>Backup Type</th>
-<th>Frequency</th>
-<th>Retention</th>
-<th>Storage</th>
+<th>What</th>
+<th>When</th>
+<th>Keep it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CA database (full)</td>
-<td>Weekly</td>
-<td>6 months</td>
-<td>Encrypted, off-site</td>
+<td>CA database</td>
+<td>Each day</td>
+<td>At least 30 days</td>
 </tr>
 <tr>
-<td>CA database (incremental)</td>
-<td>Daily</td>
-<td>30 days</td>
-<td>Encrypted, on-site</td>
+<td>Key and certificate of the CA</td>
+<td>After you make or renew them</td>
+<td>As long as you need the CA, and its old certificates</td>
 </tr>
 <tr>
-<td>CA private key</td>
-<td>At key generation / change only</td>
-<td>Forever</td>
-<td>HSM or offline vault</td>
+<td>Settings and <code>CAPolicy.inf</code></td>
+<td>After each change</td>
+<td>With the database</td>
 </tr>
 <tr>
-<td>CA registry config</td>
-<td>After any config change</td>
-<td>6 months</td>
-<td>With DB backup</td>
-</tr>
-<tr>
-<td>PKCS#12 export (offline copy)</td>
-<td>Quarterly ceremony</td>
-<td>Forever</td>
-<td>Fireproof, off-site</td>
+<td>Test of a restore</td>
+<td>Twice a year</td>
+<td>Write down the result</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>When you don't need a CA key any more, destroy <strong>all</strong> copies, and write that down.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The files are there, and they aren't empty</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A copy is in <strong>another place</strong>, and it's encrypted</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The password is in a vault, and two people can get it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You restored it on a test server <strong>without a network</strong>, and <code>certutil -cainfo</code> showed the right CA</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Certificates — Procedures</a></li>
-<li><a href="../health-checks/">Certificates — Health Checks</a></li>
-<li><a href="../cli-reference/">Certificates — CLI Reference</a></li>
-<li><a href="../scripts/">Certificates — Scripts</a></li>
-<li><a href="../install-upgrade/">Certificates — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../install-upgrade/#move-a-ca-to-a-new-windows-version">Move a CA</a></li>
+<li><a href="../procedures/#renew-the-certificate-of-a-ca">Renew the certificate of a CA</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-cs/migrate-certification-authority#perform-backups">Microsoft: backup steps</a></li>
 </ul>
 
 
@@ -8061,7 +8076,7 @@ certificate <strong>don't</strong> match.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

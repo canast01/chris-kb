@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Adding CA certificates to OS and application trust stores so that TLS connections to internal services succeed. Covers Linux (RHEL, Ubuntu/Debian)...">
+        <meta name="description" content="Make Windows, Ubuntu, RHEL, Java, Python and containers trust your own certificate authority, and remove an old one.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Trust Store Management", "url": "https://chrisanastasiadis.com/security/certificates/operations/certificate-trust/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Adding CA certificates to OS and application trust stores so that TLS connections to internal services succeed. Covers Linux (RHEL, Ubuntu/Debian)...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Trust Store Management", "url": "https://chrisanastasiadis.com/security/certificates/operations/certificate-trust/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make Windows, Ubuntu, RHEL, Java, Python and containers trust your own certificate authority, and remove an old one.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificate Trust Store Management - Chris KB" />
-<meta property="og:description" content="Adding CA certificates to OS and application trust stores so that TLS connections to internal services succeed. Covers Linux (RHEL, Ubuntu/Debian)..." />
+<meta property="og:description" content="Make Windows, Ubuntu, RHEL, Java, Python and containers trust your own certificate authority, and remove an old one." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/certificate-trust/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/operations/certificate-trust/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificate Trust Store Management - Chris KB" />
-<meta property="twitter:description" content="Adding CA certificates to OS and application trust stores so that TLS connections to internal services succeed. Covers Linux (RHEL, Ubuntu/Debian)..." />
+<meta property="twitter:description" content="Make Windows, Ubuntu, RHEL, Java, Python and containers trust your own certificate authority, and remove an old one." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/certificate-trust/index.png" />
 </head>
   
@@ -7608,169 +7608,112 @@
 
 <h1 id="certificate-trust-store-management">Certificate Trust Store Management<a class="headerlink" href="#certificate-trust-store-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Adding CA certificates to OS and application trust stores so that TLS connections to internal services succeed. Covers Linux (RHEL, Ubuntu/Debian), Windows (machine store and GPO), Java keystores, and verification commands.</p>
+<p>How to make computers and programs trust your own CA: Windows, Linux, Java, Python and containers.</p>
+<p><em>Applies to: Windows, Ubuntu, Debian, RHEL and similar, Java, and common programs</em></p>
 </div>
-<p><img alt="Certificate Trust Store Management diagram: Ubuntu / Debian, RHEL / Rocky / AlmaLinux, Windows — Local Machine Store, Windows — GPO (Domain Distribution)" src="kroki-generated-e594fa6c-e597-331e-904c-2b5b27f6ccd6.svg" /></p>
+<p><img alt="Certificate Trust Store Management diagram: Root CA certificate, Windows Group Policy, Linux system store, Java cacerts, Programs with their own list" src="kroki-generated-ec2f0e52-7ae7-3f1f-a0f8-d4690792e8da.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> administrator on the computer. For Group Policy, rights to edit the policy</li>
+<li><strong>Changes:</strong> a trusted root can vouch for <strong>any</strong> website or server. Add only a CA that your security team approved</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="ubuntu-debian">Ubuntu / Debian<a class="headerlink" href="#ubuntu-debian" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cp<span class="w"> </span>internal-ca.crt<span class="w"> </span>/usr/local/share/ca-certificates/internal-ca.crt
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>update-ca-certificates
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Verify</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span>server.crt
-</code></pre></div>
-<h2 id="rhel-rocky-almalinux">RHEL / Rocky / AlmaLinux<a class="headerlink" href="#rhel-rocky-almalinux" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cp<span class="w"> </span>internal-ca.crt<span class="w"> </span>/etc/pki/ca-trust/source/anchors/internal-ca.crt
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>update-ca-trust<span class="w"> </span>extract
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>trust<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"internal-ca"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>trust list | grep "internal-ca"</code> returns no results</td>
-<td>Confirm the certificate was successfully copied to /etc/pki/ca-trust/source/anchors/ and that update-ca-trust extract completed without errors.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Check the fingerprint first</p>
+<p>Compare it with the one that you got <strong>another way</strong>, for example on paper from the PKI team. Then add it.</p>
 </div>
-<h2 id="windows-local-machine-store">Windows — Local Machine Store<a class="headerlink" href="#windows-local-machine-store" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Import CA cert to Trusted Root CA store on a single machine</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">certutil</span> <span class="n">-addstore</span> <span class="s2">"Root"</span> <span class="n">internal-ca</span><span class="p">.</span><span class="n">crt</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Verify</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">certutil</span> <span class="n">-viewstore</span> <span class="n">-enterprise</span> <span class="n">Root</span> <span class="p">|</span> <span class="n">findstr</span> <span class="s2">"Corp"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>root-ca.crt<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-fingerprint<span class="w"> </span>-sha256
 </code></pre></div>
-<h2 id="windows-gpo-domain-distribution">Windows — GPO (Domain Distribution)<a class="headerlink" href="#windows-gpo-domain-distribution" title="Permanent link">&para;</a></h2>
+<p><strong>Add only the root.</strong> The servers must send the intermediate themselves.</p>
+<h2 id="windows-many-computers">Windows, Many Computers<a class="headerlink" href="#windows-many-computers" title="Permanent link">&para;</a></h2>
+<p>In an Active Directory forest with an enterprise CA, or after <code>certutil -dspublish</code>, the root arrives by itself. Otherwise:</p>
 <ol>
-<li>Open <strong>Group Policy Management</strong> and create or edit a GPO linked to the domain.</li>
-<li>Navigate to: <code>Computer Configuration → Windows Settings → Security Settings → Public Key Policies → Trusted Root Certification Authorities</code></li>
-<li>Right-click → <strong>Import</strong> → select the CA certificate file.</li>
-<li>Apply the GPO and run <code>gpupdate /force</code> on a test machine.</li>
-<li>Verify: open <code>certlm.msc</code> → Trusted Root Certification Authorities → check the CA appears.</li>
+<li>Open <strong>Group Policy Management</strong>, and make a policy for the right computers.</li>
+<li>Go to <strong>Computer Configuration &gt; Policies &gt; Windows Settings &gt; Security Settings &gt; Public Key Policies &gt; Trusted Root Certification Authorities</strong>.</li>
+<li>Right-click, choose <strong>Import</strong>, and pick the root certificate.</li>
+<li>Test on one computer:</li>
 </ol>
-<p>This distributes the Root CA certificate to all domain-joined machines automatically at next Group Policy refresh.</p>
-<h2 id="java-keystore">Java Keystore<a class="headerlink" href="#java-keystore" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Import CA cert into JVM trust store</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>keytool<span class="w"> </span>-import<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-alias<span class="w"> </span>internal-ca<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-file<span class="w"> </span>internal-ca.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-keystore<span class="w"> </span><span class="nv">$JAVA_HOME</span>/lib/security/cacerts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>-storepass<span class="w"> </span>changeit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>-noprompt
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Verify</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>keytool<span class="w"> </span>-list<span class="w"> </span>-keystore<span class="w"> </span><span class="nv">$JAVA_HOME</span>/lib/security/cacerts<span class="w"> </span>-storepass<span class="w"> </span>changeit<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>internal-ca
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">gpupdate</span> <span class="p">/</span><span class="n">force</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">Root</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Subject</span> <span class="o">-like</span> <span class="s2">"*&lt;root-ca-name&gt;*"</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">Thumbprint</span><span class="p">,</span> <span class="n">NotAfter</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>keytool error: java.lang.Exception: Certificate already exists with alias &lt;internal-ca&gt;</code></td>
-<td>Compare both certificates' SHA-256 fingerprints first. If this is a new CA, import it under a <strong>new</strong> alias. Keep the old one until nothing uses it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="verification-commands">Verification Commands<a class="headerlink" href="#verification-commands" title="Permanent link">&para;</a></h2>
-<h3 id="openssl-chain-verification">openssl Chain Verification<a class="headerlink" href="#openssl-chain-verification" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Full chain verification</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span>server.crt
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Verify chain from a specific CA file</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>internal-ca.crt<span class="w"> </span>-untrusted<span class="w"> </span>intermediate.crt<span class="w"> </span>server.crt
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Inspect certificate details</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>server.crt<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Issuer:|Not After|Not Before|DNS:"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Check certificate fingerprint (compare with expected)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>server.crt<span class="w"> </span>-noout<span class="w"> </span>-fingerprint<span class="w"> </span>-sha256
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Test live TLS trust from the OS</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Verify return|Certificate chain"</span>
+<h2 id="windows-one-computer">Windows, One Computer<a class="headerlink" href="#windows-one-computer" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Import-Certificate</span> <span class="n">-FilePath</span> <span class="p">.\</span><span class="n">root-ca</span><span class="p">.</span><span class="n">cer</span> <span class="n">-CertStoreLocation</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">Root</span>
 </code></pre></div>
-<h3 id="tls-debug">TLS Debug<a class="headerlink" href="#tls-debug" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Full TLS handshake trace</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check what CA signed the certificate</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-issuer
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># curl verbose TLS debug</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>curl<span class="w"> </span>-v<span class="w"> </span>--cacert<span class="w"> </span>/path/to/internal-ca.crt<span class="w"> </span>https://&lt;host&gt;/endpoint
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Python — test with custom CA</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nv">REQUESTS_CA_BUNDLE</span><span class="o">=</span>/path/to/internal-ca.crt<span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import requests; print(requests.get('https://&lt;host&gt;').status_code)"</span>
+<h2 id="ubuntu-and-debian">Ubuntu and Debian<a class="headerlink" href="#ubuntu-and-debian" title="Permanent link">&para;</a></h2>
+<p>The file must be <strong>PEM</strong>, must end in <code>.crt</code>, and must have <strong>one</strong> certificate.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>root-ca.crt<span class="w"> </span>/usr/local/share/ca-certificates/root-ca.crt
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>update-ca-certificates
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate in certificate chain</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Get the CA certificate that signed the server certificate and pass it with <code>--cacert</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="bulk-expiry-check">Bulk Expiry Check<a class="headerlink" href="#bulk-expiry-check" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check expiry of a file</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>server.crt<span class="w"> </span>-noout<span class="w"> </span>-enddate
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check expiry on a live endpoint</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Bulk check for certs expiring within 30 days</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="k">for</span><span class="w"> </span>cert<span class="w"> </span><span class="k">in</span><span class="w"> </span>/etc/ssl/certs/*.crt<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="nv">expiry</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span><span class="s2">"</span><span class="nv">$cert</span><span class="s2">"</span><span class="w"> </span>-noout<span class="w"> </span>-enddate<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="o">=</span><span class="w"> </span>-f2<span class="k">)</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span><span class="s2">"</span><span class="nv">$cert</span><span class="s2">"</span><span class="w"> </span>-noout<span class="w"> </span>-checkend<span class="w"> </span><span class="m">2592000</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span>:
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"EXPIRING: </span><span class="nv">$cert</span><span class="s2"> — </span><span class="nv">$expiry</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="k">done</span>
+<p>Snap programs, also browsers, <a href="https://documentation.ubuntu.com/server/how-to/security/install-a-root-ca-certificate-in-the-trust-store">don't use this store</a>.</p>
+<h2 id="rhel-rocky-and-almalinux">RHEL, Rocky and AlmaLinux<a class="headerlink" href="#rhel-rocky-and-almalinux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>root-ca.crt<span class="w"> </span>/etc/pki/ca-trust/source/anchors/
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>update-ca-trust<span class="w"> </span>extract
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>trust<span class="w"> </span>list<span class="w"> </span>--filter<span class="o">=</span>ca-anchors<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>-A3<span class="w"> </span><span class="s2">"&lt;root-ca-name&gt;"</span>
 </code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>See <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/securing_networks/using-shared-system-certificates_securing-networks">Red Hat</a>.</p>
+<h2 id="java">Java<a class="headerlink" href="#java" title="Permanent link">&para;</a></h2>
+<p>Java has its own list. Import it into the Java that the program <strong>really uses</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="s2">"</span><span class="nv">$JAVA_HOME</span><span class="s2">/bin/keytool"</span><span class="w"> </span>-importcert<span class="w"> </span>-cacerts<span class="w"> </span>-alias<span class="w"> </span>&lt;root-ca-name&gt;<span class="w"> </span>-file<span class="w"> </span>root-ca.crt
+</code></pre></div>
+<p>It asks for the password of the list, and shows the fingerprint. Compare it, then type <code>yes</code>.</p>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>A Java update can replace this list. A separate file for your program is safer. Start the program with <code>-Djavax.net.ssl.trustStore=&lt;file&gt;</code>.</li>
+<li><strong>"Alias already exists":</strong> compare the fingerprints. If it's a new CA, use a new alias.</li>
+<li>On RHEL, Java from Red Hat uses the system store.</li>
 </ul>
+<h2 id="programs-with-their-own-list">Programs with Their Own List<a class="headerlink" href="#programs-with-their-own-list" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firefox</td>
+<td>Uses the Windows and macOS stores by default in new versions. On Linux, use a policy</td>
+</tr>
+<tr>
+<td>Python <code>requests</code></td>
+<td>Set <code>REQUESTS_CA_BUNDLE</code> to a file with <strong>all</strong> CAs that it needs</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td>Set <code>NODE_EXTRA_CA_CERTS</code> to your root file</td>
+</tr>
+<tr>
+<td>Git</td>
+<td><code>git config --global http.sslCAInfo &lt;file&gt;</code></td>
+</tr>
+<tr>
+<td>Containers</td>
+<td>Add the root when you build the image. The store of the host doesn't count</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Don't turn the check off</strong> to make an error go away. Then anyone can listen in.</p>
+<h2 id="remove-a-root">Remove a Root<a class="headerlink" href="#remove-a-root" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find out who still uses certificates from this CA. The list on the CA helps.</li>
+<li>Replace those certificates first.</li>
+<li>Remove the root where you added it: the policy, the Linux folder, or the Java list. Run the update command again.</li>
+<li>Old signed files and emails can show a warning after that.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>From the computer, without any special options:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}\n"</span><span class="w"> </span>https://&lt;internal-host&gt;/
+</code></pre></div>
+<p>A number like <code>200</code> or <code>401</code> means that the certificate is trusted. An error with <code>(60)</code> means it isn't. See <a href="../../troubleshooting/common-issues/">Common issues</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Certificates — Procedures</a></li>
-<li><a href="../health-checks/">Certificates — Health Checks</a></li>
-<li><a href="../cli-reference/">Certificates — CLI Reference</a></li>
-<li><a href="../scripts/">Certificates — Scripts</a></li>
-<li><a href="../backup-restore/">Certificates — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">Certificates — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../../deploy/pki-deployment/">Build a CA</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-cs/distribute-certificates-group-policy">Microsoft: distribute with Group Policy</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-cs/configure-trusted-roots-disallowed-certificates">Microsoft: trusted and blocked roots</a></li>
 </ul>
 
 
@@ -7794,7 +7737,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

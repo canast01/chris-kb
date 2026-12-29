@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Certificate Management operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about certificate lifetimes, renewal, wildcards, trust errors, OCSP and lost keys.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Management — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/security/certificates/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Certificate Management operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Management — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/security/certificates/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about certificate lifetimes, renewal, wildcards, trust errors, OCSP and lost keys.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificate Management — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Certificate Management operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about certificate lifetimes, renewal, wildcards, trust errors, OCSP and lost keys." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificate Management — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Certificate Management operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about certificate lifetimes, renewal, wildcards, trust errors, OCSP and lost keys." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/operations/faq.png" />
 </head>
   
@@ -7695,40 +7695,55 @@
 
 
 <h1 id="certificate-management-frequently-asked-questions">Certificate Management — Frequently Asked Questions<a class="headerlink" href="#certificate-management-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products (Security)</em></p>
 <div class="kb-summary">
-<p>Common questions about Certificate Management operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers to common questions about certificates.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p><img alt="Certificate Management — Frequently Asked Questions" src="../../../../assets/security-certificates-operations-faq.svg" /></p>
+<p><img alt="Certificate Management — Frequently Asked Questions diagram: Question, Short answer, Page with the steps" src="kroki-generated-9ae9aeb0-2ba5-362c-aff2-41a412f1e91c.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I check certificate expiry dates across my infrastructure?</strong>
-A: Use <code>openssl x509 -in cert.pem -noout -dates</code> for individual certs. For bulk checks: use Venafi, cert-manager, or a script with <code>echo | openssl s_client -connect host:443 -servername host 2&gt;/dev/null | openssl x509 -noout -dates</code>.</p>
-<p><strong>Q: How do I check the current Certificate Management version?</strong>
-A: <code>openssl x509 -in cert.pem -noout -dates</code></p>
+<p><strong>Q: How long may a certificate last?</strong>
+A: A public TLS certificate: 200 days now, 100 days from March 2027, and 47 days from March 2029. Your own CA can choose. See <a href="../../release-notes/">all dates</a>.</p>
+<p><strong>Q: Where do I see when a certificate ends?</strong>
+A: Ask the <strong>real server</strong>, not only the file. Use the <a href="../health-checks/#check-the-real-servers">expiry check</a>.</p>
+<p><strong>Q: What's the difference between a key, a request and a certificate?</strong>
+A: The key is secret, and stays on the server. The request (CSR) asks the CA for a certificate. The certificate is public.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the recommended certificate validity period?</strong>
-A: Publicly trusted TLS certificates: maximum 200 days for certificates issued on or after 15 March 2026, dropping to 100 days from 15 March 2027 and 47 days from 15 March 2029 (CA/Browser Forum Baseline Requirements, ballot SC081; the old 398-day limit no longer applies). Plan for automated renewal (ACME). Internal CA certificates: 5 years for intermediate, 10-20 years for root. Code signing: 1-3 years. Shorter validity reduces exposure window from key compromise.</p>
-<p><strong>Q: How do I enable automatic certificate renewal with ACME/Let's Encrypt?</strong>
-A: Deploy cert-manager in Kubernetes (<code>kubectl apply -f cert-manager.yaml</code>), or use Certbot on standalone servers (<code>certbot renew --pre-hook 'stop nginx' --post-hook 'start nginx'</code>). Configure renewal at 30 days before expiry.</p>
+<p><strong>Q: How do I renew certificates automatically?</strong>
+A: Use autoenrollment for Windows, Certbot for web servers, and cert-manager for Kubernetes. See <a href="../../architecture/integrations/">Integrations</a>.</p>
+<p><strong>Q: When should it renew?</strong>
+A: At about two thirds of the lifetime. A fixed number of days stops working when lifetimes get shorter.</p>
+<p><strong>Q: Does my request need a Subject Alternative Name?</strong>
+A: Yes. Browsers look only there. See <a href="../procedures/#request-a-certificate-on-linux">how to make a request</a>.</p>
+<p><strong>Q: Should I turn on OCSP stapling?</strong>
+A: Only if your certificate has an OCSP link. Many don't have one any more, and then the setting does nothing. See <a href="../../security/hardening/#web-servers">Hardening</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I rotate a wildcard certificate across multiple servers without downtime?</strong>
-A: Stage the new cert on all servers before the cutover. Use a load balancer to health-check each server. Reload (not restart) nginx/Apache per server: <code>nginx -s reload</code>. Verify with <code>openssl s_client -connect host:443</code>.</p>
-<p><strong>Q: What is the correct procedure to issue a new internal certificate?</strong>
-A: Generate CSR: <code>openssl req -new -key server.key -out server.csr -subj '/CN=hostname.corp.local'</code>. Submit to internal CA (EJBCA, ADCS, Vault PKI). Verify SAN fields include all hostnames and IPs. Install cert and chain.</p>
+<p><strong>Q: Should I use one wildcard for all servers?</strong>
+A: Better not. If one server is hacked, the key of all servers is stolen. With automatic renewal, one certificate for each server is no extra work.</p>
+<p><strong>Q: Does a renewal cause an outage?</strong>
+A: Mostly not. Web servers can reload without dropping connections. Some programs need a restart, so check that first.</p>
+<p><strong>Q: Do I have to revoke the old certificate after a renewal?</strong>
+A: Not if the key is safe. It ends by itself. If the key may be stolen: <a href="../procedures/#revoke-a-certificate">revoke it</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: Browser shows 'Certificate Not Trusted' for an internal site. What does it mean?</strong>
-A: The internal CA root certificate is not in the client's trust store. Deploy the root CA cert via GPO (Windows), <code>/etc/ssl/certs/</code> (Linux), or MDM (macOS/iOS). Alternatively, issue a cert from a public CA for externally accessible services.</p>
-<p><strong>Q: TLS handshake latency is high — where do I start?</strong>
-A: Check OCSP stapling is enabled on the server (<code>ssl_stapling on</code> in nginx). Ensure session resumption is configured. Review certificate chain length — intermediate certs should be bundled. Use ECDSA certs (faster) over RSA 4096.</p>
+<p><strong>Q: The browser says "not trusted" for an internal site. Why?</strong>
+A: The computer doesn't have your root, or the server doesn't send the intermediate. See <a href="../../troubleshooting/common-issues/">Common issues</a>.</p>
+<p><strong>Q: It works in my browser, but not in a program. Why?</strong>
+A: Mostly the intermediate is missing. Browsers can often find it by themselves, but programs can't. Or the program has <a href="../certificate-trust/#programs-with-their-own-list">its own list of CAs</a>.</p>
+<p><strong>Q: May I turn off the certificate check for a moment?</strong>
+A: No. Then anyone can pretend to be that server. Fix the trust instead.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up certificate private keys?</strong>
-A: Private keys should be stored in a secrets manager (HashiCorp Vault, AWS Secrets Manager) with automatic backups. For HSM-backed keys, the HSM backup schedule applies. Never store private keys in Git or shared drives.</p>
-<p><strong>Q: Can I recover a lost private key?</strong>
-A: No — private keys cannot be recovered if lost. Issue a new certificate with a new key pair. Revoke the old certificate via CRL or OCSP. This is why private keys must be backed up securely at issuance time.</p>
+<p><strong>Q: I lost a private key. Can I get it back?</strong>
+A: No. Make a new key and a new certificate. That's quick, so normal servers don't need a separate backup of the key. For keys that <strong>encrypt files or email</strong>, that's different: without the key, the data is lost. Plan <em>key archival</em> for those.</p>
+<p><strong>Q: What must I back up?</strong>
+A: Your <strong>CA</strong>: key, database, settings and <code>CAPolicy.inf</code>. See <a href="../backup-restore/">Backup and restore</a>.</p>
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Certificate Management Operations</a></li>
-<li><a href="../../../troubleshooting/">Certificate Management Troubleshooting</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../cli-reference/">Commands</a></li>
+<li><a href="../../architecture/design-standards/">Standards</a></li>
 </ul>
 
 
@@ -7752,7 +7767,7 @@ A: No — private keys cannot be recovered if lost. Issue a new certificate with
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:08:10 UTC"><span class="timeago" datetime="2026-11-29T10:08:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:08:10 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

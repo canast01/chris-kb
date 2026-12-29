@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Two-tier PKI hierarchy deployment: offline standalone Root CA and domain-joined Enterprise Issuing CA — the recommended Microsoft PKI pattern for...">
+        <meta name="description" content="Build an offline root CA and an online issuing CA on Windows Server, step by step: settings, signing, publishing, templates and checks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PKI — CA Hierarchy Initial Deployment", "url": "https://chrisanastasiadis.com/security/certificates/deploy/pki-deployment/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Two-tier PKI hierarchy deployment: offline standalone Root CA and domain-joined Enterprise Issuing CA — the recommended Microsoft PKI pattern for...", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PKI — CA Hierarchy Initial Deployment", "url": "https://chrisanastasiadis.com/security/certificates/deploy/pki-deployment/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Build an offline root CA and an online issuing CA on Windows Server, step by step: settings, signing, publishing, templates and checks.", "dateModified": "2026-12-29", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PKI — CA Hierarchy Initial Deployment - Chris KB" />
-<meta property="og:description" content="Two-tier PKI hierarchy deployment: offline standalone Root CA and domain-joined Enterprise Issuing CA — the recommended Microsoft PKI pattern for..." />
+<meta property="og:description" content="Build an offline root CA and an online issuing CA on Windows Server, step by step: settings, signing, publishing, templates and checks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/deploy/pki-deployment/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/deploy/pki-deployment/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PKI — CA Hierarchy Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="Two-tier PKI hierarchy deployment: offline standalone Root CA and domain-joined Enterprise Issuing CA — the recommended Microsoft PKI pattern for..." />
+<meta property="twitter:description" content="Build an offline root CA and an online issuing CA on Windows Server, step by step: settings, signing, publishing, templates and checks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/deploy/pki-deployment/index.png" />
 </head>
   
@@ -7220,233 +7220,285 @@
 
 <h1 id="pki-ca-hierarchy-initial-deployment">PKI — CA Hierarchy Initial Deployment<a class="headerlink" href="#pki-ca-hierarchy-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Two-tier PKI hierarchy deployment: offline standalone Root CA and domain-joined Enterprise Issuing CA — the recommended Microsoft PKI pattern for enterprise environments.</p>
-<p><em>Applies to: Windows Server 2019 / 2022 CA role</em></p>
+<p>How to build your own certificate authority on Windows Server: an offline root CA, and an online issuing CA that does the daily work.</p>
+<p><em>Applies to: Active Directory Certificate Services on Windows Server 2025. Windows Server 2019 and 2022 are very similar</em></p>
 </div>
-<p><img alt="PKI — CA Hierarchy Initial Deployment diagram: Prerequisites, Deploy the Offline Root CA, Configure Root CA CDP and AIA, Deploy the Intermediate/Issuing CA" src="kroki-generated-b90960d9-28ca-3aba-9a83-16ea2ae4a60e.svg" /></p>
+<p><img alt="PKI — CA Hierarchy Initial Deployment diagram: Root CA offline, powered off, Issuing CA online, in the domain, Web server CA files and CRLs, Computers and users" src="kroki-generated-c000cbd9-cd04-30f5-ba71-22905f4bb720.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> local administrator on both CA servers. <em>Enterprise Admins</em>, or rights given to you, for the issuing CA and for publishing in Active Directory</li>
+<li><strong>Changes:</strong> the names, links and lifetimes that you choose now are written into certificates. You can't correct them later without new certificates. Build it in a <strong>test environment</strong> first</li>
+<li>
+<p><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</p>
+</li>
+<li>
+<p><strong>Follow Microsoft's course too:</strong> this page is a short version of <a href="https://learn.microsoft.com/training/modules/certificate-services-root-issuing-authority/">Microsoft's module</a> for Windows Server 2025</p>
+</li>
 </ul>
-<hr />
-<p>This guide covers deploying a two-tier PKI hierarchy: an offline standalone Root CA and a domain-joined Enterprise Issuing CA. This is the recommended Microsoft PKI pattern for enterprise environments.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<h2 id="decide-first">Decide First<a class="headerlink" href="#decide-first" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Server</th>
-<th>Notes</th>
+<th>Choice</th>
+<th>Example</th>
+<th>Why it matters</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Root CA</td>
-<td>Air-gapped Windows Server 2022</td>
-<td>Never domain-joined; kept offline after configuration</td>
+<td>CA names</td>
+<td><code>Example Root CA</code>, <code>Example Issuing CA 1</code></td>
+<td>You can't rename a CA. Don't use the server name</td>
 </tr>
 <tr>
-<td>Issuing CA</td>
-<td>Domain-joined Windows Server 2022</td>
-<td>Online, issues certificates to clients</td>
+<td>Web address for CA files</td>
+<td><code>http://pki.example.com/pki/</code></td>
+<td>It's in every certificate. Use a DNS name that you can move to another server. <strong>Use <code>http</code></strong>, not <code>https</code></td>
 </tr>
 <tr>
-<td>Web Server</td>
-<td>Any IIS server (can be DC)</td>
-<td>Hosts CDP and AIA HTTP endpoints</td>
+<td>Root lifetime</td>
+<td>20 years</td>
+<td>An example. Shorter is fine</td>
 </tr>
 <tr>
-<td>HSM</td>
-<td>Optional</td>
-<td>Recommended for Root CA key storage in regulated environments</td>
+<td>Issuing CA lifetime</td>
+<td>5 to 10 years</td>
+<td>Renew it at <strong>half</strong> its life</td>
+</tr>
+<tr>
+<td>Key</td>
+<td>RSA 4096 or ECDSA P-384</td>
+<td>Check that your oldest devices support it</td>
+</tr>
+<tr>
+<td>Where the CA key is</td>
+<td>HSM, or software</td>
+<td>An HSM is much safer. Follow its vendor's steps</td>
+</tr>
+<tr>
+<td>Root CRL lifetime</td>
+<td>26 weeks</td>
+<td>You must power on the root before it ends</td>
 </tr>
 </tbody>
 </table>
-<p>Before starting, plan your CA naming scheme and CRL Distribution Point (CDP) URLs. These are baked into every certificate issued and cannot be changed later without re-issuing.</p>
-<p>Example CDP base URL: <code>http://pki.corp.local/CertEnroll</code></p>
-<hr />
-<h2 id="deploy-the-offline-root-ca">Deploy the Offline Root CA<a class="headerlink" href="#deploy-the-offline-root-ca" title="Permanent link">&para;</a></h2>
-<p>The Root CA is standalone (not domain-joined) and will be taken offline after configuration. All steps run locally on the Root CA server.</p>
-<p><strong>Install the AD CS role:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">ADCS-Cert-Authority</span> <span class="n">-IncludeManagementTools</span>
-</code></pre></div>
-<p><strong>Configure the Root CA:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Install-AdcsCertificationAuthority</span> <span class="p">`</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">-CAType</span> <span class="n">StandaloneRootCA</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">-CryptoProviderName</span> <span class="s2">"RSA#Microsoft Software Key Storage Provider"</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">-KeyLength</span> <span class="n">4096</span> <span class="p">`</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">-HashAlgorithmName</span> <span class="n">SHA256</span> <span class="p">`</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">-ValidityPeriod</span> <span class="n">Years</span> <span class="p">`</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">-ValidityPeriodUnits</span> <span class="n">20</span> <span class="p">`</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">-CACommonName</span> <span class="s2">"Corp Root CA"</span> <span class="p">`</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">-Force</span>
-</code></pre></div>
-<p>The Root CA certificate is valid for 20 years. Certificates issued by this CA (to the Issuing CA) should be set to 10 years maximum.</p>
-<hr />
-<h2 id="configure-root-ca-cdp-and-aia">Configure Root CA CDP and AIA<a class="headerlink" href="#configure-root-ca-cdp-and-aia" title="Permanent link">&para;</a></h2>
-<p>CDP and AIA URLs tell certificate consumers where to retrieve the CRL and the CA certificate. Configure them to point to an HTTP server that will remain available.</p>
-<p>Open an elevated command prompt on the Root CA:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Remove LDAP and default file paths — only keep HTTP
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>certutil -setreg CA\CRLPublicationURLs "1:C:\Windows\system32\CertSrv\CertEnroll\%%3%%8%%9.crl\n2:http://pki.corp.local/CertEnroll/%%3%%8%%9.crl"
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>certutil -setreg CA\CACertPublicationURLs "2:http://pki.corp.local/CertEnroll/%%1_%%3%%4.crt"
-</code></pre></div>
-<p>Set the CRL validity period:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>certutil -setreg CA\CRLPeriodUnits 52
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>certutil -setreg CA\CRLPeriod "Weeks"
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>certutil -setreg CA\CRLDeltaPeriodUnits 0
-</code></pre></div>
-<p>Restart the CA service and publish the CRL:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Restart-Service</span> <span class="n">certsvc</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">certutil</span> <span class="n">-crl</span>
-</code></pre></div>
-<p>Copy the Root CA certificate and CRL to the web server's <code>CertEnroll</code> virtual directory:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>C:\Windows\System32\CertSrv\CertEnroll\*.crt  →  web server
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>C:\Windows\System32\CertSrv\CertEnroll\*.crl  →  web server
-</code></pre></div>
-<p>After this step, shut down the Root CA. It only needs to be powered on to sign the Issuing CA certificate or renew the CRL.</p>
-<hr />
-<h2 id="deploy-the-intermediateissuing-ca">Deploy the Intermediate/Issuing CA<a class="headerlink" href="#deploy-the-intermediateissuing-ca" title="Permanent link">&para;</a></h2>
-<p>The Issuing CA is domain-joined and online. It signs end-entity certificates and handles auto-enrolment.</p>
-<p><strong>Install AD CS role on the Issuing CA:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">ADCS-Cert-Authority</span> <span class="n">-IncludeManagementTools</span>
-</code></pre></div>
-<p><strong>Configure as Enterprise Subordinate CA:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Install-AdcsCertificationAuthority</span> <span class="p">`</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">-CAType</span> <span class="n">EnterpriseSubordinateCA</span> <span class="p">`</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">-CryptoProviderName</span> <span class="s2">"RSA#Microsoft Software Key Storage Provider"</span> <span class="p">`</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">-KeyLength</span> <span class="n">2048</span> <span class="p">`</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">-HashAlgorithmName</span> <span class="n">SHA256</span> <span class="p">`</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">-CACommonName</span> <span class="s2">"Corp Issuing CA"</span> <span class="p">`</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">-Force</span>
-</code></pre></div>
-<p>This generates a CSR at <code>C:\Corp Issuing CA.req</code>.</p>
-<p><strong>Sign the CSR on the Root CA:</strong></p>
+<p>A CA can't issue a certificate that lasts longer than the CA itself.</p>
+<p><strong>Don't put a CA on a domain controller.</strong> Give it its own server.</p>
+<h2 id="1-build-the-root-ca">1. Build the Root CA<a class="headerlink" href="#1-build-the-root-ca" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Power on the Root CA (isolated/air-gapped).</li>
-<li>Copy the CSR to the Root CA.</li>
-<li>Submit and sign:</li>
+<li>Install Windows Server. <strong>Don't join the domain. Don't connect it to the network.</strong></li>
+<li>Set the final computer name. You can't change it later.</li>
+<li>Check the clock against a trusted source. A wrong clock gives wrong certificates.</li>
+<li>Before you install the CA, save this as <code>C:\Windows\CAPolicy.inf</code>, with <em>ANSI</em> encoding:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>certreq -submit -config ".\Corp Root CA" "Corp Issuing CA.req"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[Version]</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">Signature</span><span class="o">=</span><span class="s">"$Windows NT$"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">[Certsrv_Server]</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="na">RenewalKeyLength</span><span class="o">=</span><span class="s">4096</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="na">RenewalValidityPeriod</span><span class="o">=</span><span class="s">Years</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="na">RenewalValidityPeriodUnits</span><span class="o">=</span><span class="s">20</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="na">CRLPeriod</span><span class="o">=</span><span class="s">Weeks</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="na">CRLPeriodUnits</span><span class="o">=</span><span class="s">26</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="na">CRLDeltaPeriod</span><span class="o">=</span><span class="s">Days</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="na">CRLDeltaPeriodUnits</span><span class="o">=</span><span class="s">0</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">[AuthorityInformationAccess]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="na">Empty</span><span class="o">=</span><span class="s">True</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">[CRLDistributionPoint]</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="na">Empty</span><span class="o">=</span><span class="s">True</span>
+</code></pre></div>
+<p><code>CRLDeltaPeriodUnits=0</code> turns off delta CRLs. An offline CA must not use them. Check that the file isn't really called <code>CAPolicy.inf.txt</code>.</p>
+<ol>
+<li>Install the CA:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">ADCS-Cert-Authority</span> <span class="n">-IncludeManagementTools</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Install-AdcsCertificationAuthority</span> <span class="p">`</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">-CAType</span> <span class="n">StandaloneRootCA</span> <span class="p">`</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">-CACommonName</span> <span class="s1">'&lt;root-ca-name&gt;'</span> <span class="p">`</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">-CryptoProviderName</span> <span class="s1">'RSA#Microsoft Software Key Storage Provider'</span> <span class="p">`</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">-KeyLength</span> <span class="n">4096</span> <span class="p">`</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">-HashAlgorithmName</span> <span class="n">SHA256</span> <span class="p">`</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">-ValidityPeriod</span> <span class="n">Years</span> <span class="p">`</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">-ValidityPeriodUnits</span> <span class="n">20</span>
+</code></pre></div>
+<h2 id="2-set-up-the-root-ca">2. Set Up the Root CA<a class="headerlink" href="#2-set-up-the-root-ca" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> the root signs anything.</p>
+<p><strong>How long the issuing CA may last.</strong> The normal value on a standalone CA is only <strong>1 year</strong>. If you forget this step, your issuing CA stops after a year.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">ValidityPeriod</span> <span class="n">Years</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">ValidityPeriodUnits</span> <span class="p">&lt;</span><span class="n">years</span><span class="p">&gt;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Restart-Service</span> <span class="n">certsvc</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">ValidityPeriodUnits</span>
+</code></pre></div>
+<p><strong>The web links.</strong> Use the window. It's easy to make a mistake with the special characters in a command:</p>
+<ol>
+<li>Open <strong>Certification Authority</strong>, right-click the CA, and choose <strong>Properties &gt; Extensions</strong>.</li>
+<li>
+<p>Choose <strong>CRL Distribution Point (CDP)</strong>, and add the line below. Select <strong>Include in the CDP extension of issued certificates</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>http://pki.example.com/pki/&lt;CaName&gt;&lt;CRLNameSuffix&gt;&lt;DeltaCRLAllowed&gt;.crl
+</code></pre></div>
+</li>
+<li>
+<p>Choose <strong>Authority Information Access (AIA)</strong>, and add the line below. Select <strong>Include in the AIA extension of issued certificates</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>http://pki.example.com/pki/&lt;CaName&gt;&lt;CertificateName&gt;.crt
+</code></pre></div>
+</li>
+<li>
+<p>Remove the other links from <em>issued certificates</em>. Keep the local folder, because the CA writes its CRL there.</p>
+</li>
+<li>Let it restart the service, then make a new CRL:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">certutil</span> <span class="n">-crl</span>
+</code></pre></div>
+<p>In these two lines, <code>&lt;CaName&gt;</code> and the other names in brackets are <strong>not</strong> for you to replace. Windows fills them in.</p>
+<h2 id="3-build-the-issuing-ca">3. Build the Issuing CA<a class="headerlink" href="#3-build-the-issuing-ca" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install Windows Server on its own server, and join it to the domain.</li>
+<li>Save <code>C:\Windows\CAPolicy.inf</code> <strong>before</strong> you install the CA:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">[Version]</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="na">Signature</span><span class="o">=</span><span class="s">"$Windows NT$"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">[Certsrv_Server]</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="na">LoadDefaultTemplates</span><span class="o">=</span><span class="s">0</span>
+</code></pre></div>
+<p>This stops the CA from offering all default templates on the first day.</p>
+<ol>
+<li>Install it. This makes a <strong>request file</strong>, because the root must sign it:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">ADCS-Cert-Authority</span> <span class="n">-IncludeManagementTools</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">Install-AdcsCertificationAuthority</span> <span class="p">`</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">-CAType</span> <span class="n">EnterpriseSubordinateCA</span> <span class="p">`</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">-CACommonName</span> <span class="s1">'&lt;issuing-ca-name&gt;'</span> <span class="p">`</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">-CryptoProviderName</span> <span class="s1">'RSA#Microsoft Software Key Storage Provider'</span> <span class="p">`</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">-KeyLength</span> <span class="n">4096</span> <span class="p">`</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">-HashAlgorithmName</span> <span class="n">SHA256</span> <span class="p">`</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="n">-OutputCertRequestFile</span> <span class="s1">'C:\CAConfig\IssuingCA.req'</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nb">Get-FileHash</span> <span class="n">C</span><span class="p">:\</span><span class="n">CAConfig</span><span class="p">\</span><span class="n">IssuingCA</span><span class="p">.</span><span class="n">req</span>
+</code></pre></div>
+<p>Write the hash down on paper. You'll compare it on the root CA.</p>
+<h2 id="4-sign-it-on-the-root-ca">4. Sign It on the Root CA<a class="headerlink" href="#4-sign-it-on-the-root-ca" title="Permanent link">&para;</a></h2>
+<p>Do this with two people, and write down what you do.</p>
+<ol>
+<li>Carry <code>IssuingCA.req</code> to the root CA on a clean USB drive that you use only for this.</li>
+<li>Compare the hash, look inside the file, and send it to the CA:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Get-FileHash</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">req</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">certutil</span> <span class="n">-dump</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">req</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">certreq</span> <span class="n">-submit</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">req</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span>
 </code></pre></div>
 <ol>
-<li>Retrieve the signed certificate and copy it back to the Issuing CA.</li>
+<li>The answer is <strong>pending</strong>, with a request number. <strong>That's normal.</strong> The root waits for your approval.</li>
+<li>In <strong>Certification Authority &gt; Pending Requests</strong>, right-click the request, and choose <strong>All Tasks &gt; Issue</strong>.</li>
+<li>Get the certificate, and make a new CRL:</li>
 </ol>
-<p><strong>Install the signed certificate on the Issuing CA:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">certutil</span> <span class="n">-installcert</span> <span class="s2">"C:\Corp Issuing CA.crt"</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Start-Service</span> <span class="n">certsvc</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">certreq</span> <span class="n">-retrieve</span> <span class="p">&lt;</span><span class="nb">request-id</span><span class="p">&gt;</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">certutil</span> <span class="n">-crl</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">certutil</span> <span class="n">-getcrl</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">crl</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">certutil</span> <span class="n">-ca</span><span class="p">.</span><span class="n">cert</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">cer</span>
 </code></pre></div>
-<hr />
-<h2 id="publish-root-ca-certificate-to-ad">Publish Root CA Certificate to AD<a class="headerlink" href="#publish-root-ca-certificate-to-ad" title="Permanent link">&para;</a></h2>
-<p>Distributing the Root CA certificate through Active Directory pushes it to the Trusted Root store of all domain-joined machines automatically.</p>
-<p>Run the following from an elevated command prompt on a domain controller or the Issuing CA:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>certutil -dspublish -f RootCA.crt RootCA
-</code></pre></div>
-<p>Verify the certificate is published in AD:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>certutil -viewstore -enterprise Root
-</code></pre></div>
-<p>All domain-joined machines will receive the Root CA certificate at the next Group Policy refresh.</p>
-<hr />
-<h2 id="configure-certificate-templates">Configure Certificate Templates<a class="headerlink" href="#configure-certificate-templates" title="Permanent link">&para;</a></h2>
-<p>Enterprise CAs use templates to define certificate type, validity, key usage, and enrolment permissions.</p>
-<p><strong>Open the Certificate Templates console:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>certtmpl.msc
-</code></pre></div>
-<p><strong>Duplicate and configure templates</strong> for common use cases:</p>
-<table>
-<thead>
-<tr>
-<th>Source Template</th>
-<th>New Name</th>
-<th>Key Usage</th>
-<th>Validity</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Workstation Authentication</td>
-<td>Corp Workstation Auth</td>
-<td>Digital Signature, Key Encipherment</td>
-<td>1 year</td>
-</tr>
-<tr>
-<td>Web Server</td>
-<td>Corp Web Server</td>
-<td>Digital Signature, Key Encipherment</td>
-<td>2 years</td>
-</tr>
-<tr>
-<td>User</td>
-<td>Corp User</td>
-<td>Digital Signature, Key Encipherment, Key Agreement</td>
-<td>1 year</td>
-</tr>
-</tbody>
-</table>
-<p>For each duplicated template:
-- Set the <strong>Compatibility</strong> tab to Windows Server 2008 R2 or higher.
-- On the <strong>Security</strong> tab, grant <code>Enroll</code> permission to the appropriate group (e.g., <code>Domain Computers</code> for Workstation Auth).
-- On the <strong>Request Handling</strong> tab, set the minimum key size.</p>
-<p><strong>Publish templates to the CA:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">Add-CATemplate</span> <span class="n">-Name</span> <span class="s2">"Corp Workstation Auth"</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">Add-CATemplate</span> <span class="n">-Name</span> <span class="s2">"Corp Web Server"</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nb">Add-CATemplate</span> <span class="n">-Name</span> <span class="s2">"Corp User"</span>
-</code></pre></div>
-<hr />
-<h2 id="enable-auto-enrolment">Enable Auto-Enrolment<a class="headerlink" href="#enable-auto-enrolment" title="Permanent link">&para;</a></h2>
-<p>Auto-enrolment allows domain members to request and renew certificates automatically via Group Policy.</p>
-<p><strong>Computer auto-enrolment GPO:</strong></p>
 <ol>
-<li>Open Group Policy Management → create or edit a GPO linked to the domain.</li>
-<li>Navigate to:
-   <code>Computer Configuration → Windows Settings → Security Settings → Public Key Policies → Certificate Services Client — Auto-Enrollment</code></li>
-<li>Set to <strong>Enabled</strong>.</li>
-<li>Check both:</li>
-<li><code>Renew expired certificates, update pending certificates, and remove revoked certificates</code></li>
-<li><code>Update certificates that use certificate templates</code></li>
+<li>Check the end date, the name and the two web links <strong>before</strong> you leave the root CA:</li>
 </ol>
-<p><strong>User auto-enrolment GPO:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">certutil</span> <span class="n">-dump</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">cer</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">crl</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">cer</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">Get-FileHash</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">cer</span><span class="p">,</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">crl</span><span class="p">,</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span>
+</code></pre></div>
 <ol>
-<li>Same GPO → <code>User Configuration → Windows Settings → Security Settings → Public Key Policies → Certificate Services Client — Auto-Enrollment</code></li>
-<li>Same settings as above.</li>
+<li><a href="../../operations/backup-restore/">Back up the root CA</a> now, on separate media.</li>
+<li>Shut the root CA down, and lock it away.</li>
 </ol>
-<p>Apply the GPO:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">gpupdate</span> <span class="p">/</span><span class="n">force</span>
+<h2 id="5-publish-the-files">5. Publish the Files<a class="headerlink" href="#5-publish-the-files" title="Permanent link">&para;</a></h2>
+<p>From a computer in the domain, as a member of <em>Enterprise Admins</em>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">certutil</span> <span class="n">-dspublish</span> <span class="o">-f</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">cer</span> <span class="n">RootCA</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="n">certutil</span> <span class="n">-dspublish</span> <span class="o">-f</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span> <span class="n">SubCA</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">certutil</span> <span class="n">-dspublish</span> <span class="o">-f</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">crl</span>
 </code></pre></div>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Verify certificate chain and revocation:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>certutil -verify -urlfetch &lt;path-to-issued-cert.crt&gt;
-</code></pre></div>
-<p>All fields should show <code>OK</code>. Pay attention to:
-- <code>Certificate is valid</code>
-- <code>CRL check passed</code>
-- <code>AIA fetch succeeded</code></p>
-<p><strong>Verify auto-enrolment on a test machine:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">gpupdate</span> <span class="p">/</span><span class="n">force</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">certmgr</span><span class="p">.</span><span class="n">msc</span>
-</code></pre></div>
-<p>Check <code>Personal → Certificates</code> — a certificate issued by <code>Corp Issuing CA</code> should be present.</p>
-<p><strong>Verify CDP and AIA URLs are accessible:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">Invoke-WebRequest</span> <span class="n">-Uri</span> <span class="s2">"http://pki.corp.local/CertEnroll/&lt;RootCA&gt;.crl"</span> <span class="n">-UseBasicParsing</span>
-</code></pre></div>
-<p>HTTP 200 response confirms the CRL is reachable.</p>
-<p><strong>Check CA health:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>certutil -ping
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>certutil -CRL
-</code></pre></div>
-<p><code>certutil -ping</code> should return <code>Server "Corp Issuing CA" ICertRequest2 interface is alive</code>.</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Now all domain computers will trust the root. That takes a while: Active Directory must replicate, and the computers must refresh their policy.</p>
+<p>Then copy the files to the web server:</p>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li><strong>The file names must be exactly the names in the certificate.</strong> Read them with <code>certutil -dump IssuingCA.cer</code>, and rename the files.</li>
+<li>Computers must be able to download them <strong>without signing in</strong>.</li>
+<li>For delta CRLs, the file name has a <code>+</code>. IIS blocks that until you turn on <em>Allow double escaping</em>, only for this folder.</li>
+</ul>
+<h2 id="6-start-the-issuing-ca">6. Start the Issuing CA<a class="headerlink" href="#6-start-the-issuing-ca" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">certutil</span> <span class="n">-addstore</span> <span class="o">-f</span> <span class="n">Root</span> <span class="n">RootCA</span><span class="p">.</span><span class="n">cer</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">certutil</span> <span class="n">-installcert</span> <span class="n">IssuingCA</span><span class="p">.</span><span class="n">cer</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nb">Start-Service</span> <span class="n">certsvc</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="nb">Get-Service</span> <span class="n">certsvc</span>
+</code></pre></div>
+<p>Then, <strong>before it issues anything</strong>:</p>
+<ol>
+<li>Set the CDP and AIA links, the same way as in <a href="#2-set-up-the-root-ca">step 2</a>. Here, you may also keep the <code>ldap</code> links for domain computers.</li>
+<li>Set how long CRLs last. This is Microsoft's example: a full CRL every 7 days, a delta every day, and 12 hours of spare time.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLPeriod</span> <span class="n">Days</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLPeriodUnits</span> <span class="n">7</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLOverlapPeriod</span> <span class="n">Hours</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLOverlapUnits</span> <span class="n">12</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLDeltaPeriod</span> <span class="n">Hours</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLDeltaPeriodUnits</span> <span class="n">24</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLDeltaOverlapPeriod</span> <span class="n">Hours</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLDeltaOverlapUnits</span> <span class="n">12</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="nb">Restart-Service</span> <span class="n">certsvc</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="n">certutil</span> <span class="n">-crl</span>
+</code></pre></div>
+<ol>
+<li><strong>Make a job that copies new CRLs to the web server.</strong> The CA writes them to a folder. It doesn't copy them to <code>http</code> links.</li>
+<li>Turn on <a href="../../security/access-control/#turn-on-auditing">auditing</a>, and go through the <a href="../../security/hardening/">hardening list</a>.</li>
+</ol>
+<h2 id="7-offer-the-first-template">7. Offer the First Template<a class="headerlink" href="#7-offer-the-first-template" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <strong>Certificate Templates</strong> (<code>certtmpl.msc</code>), right-click <em>Web Server</em>, and choose <strong>Duplicate Template</strong>.</li>
+<li><strong>Compatibility:</strong> choose the oldest Windows version that you still use. <em>Windows Server 2016</em> and <em>Windows 10</em> are the highest.</li>
+<li><strong>General:</strong> give it a name. Write down the <strong>template name</strong>, not only the display name.</li>
+<li><strong>Subject Name:</strong> choose <em>Build from this Active Directory information</em> when you can. See the warning below.</li>
+<li><strong>Security:</strong> give <em>Read</em> and <em>Enroll</em> only to a small test group.</li>
+<li>Offer it on the CA. Use the <strong>template name</strong>, without spaces:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Add-CATemplate</span> <span class="n">-Name</span> <span class="s2">"&lt;template-name&gt;"</span> <span class="n">-WhatIf</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Add-CATemplate</span> <span class="n">-Name</span> <span class="s2">"&lt;template-name&gt;"</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nb">Get-CATemplate</span>
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Supply in the request is a risk</p>
+<p>With this setting, the person who asks chooses the name in the certificate. If the template also allows <strong>sign-in</strong>, they can become any user, even a domain administrator. For web servers that need it: allow only <em>Server Authentication</em>, a small group, and approval by a manager. See <a href="../../security/hardening/#check-the-templates">Hardening</a>.</p>
+</div>
+<h2 id="8-let-computers-enroll-by-themselves">8. Let Computers Enroll by Themselves<a class="headerlink" href="#8-let-computers-enroll-by-themselves" title="Permanent link">&para;</a></h2>
+<ol>
+<li>On the template, also give <strong>Autoenroll</strong> to the computers.</li>
+<li>In a Group Policy, go to <strong>Computer Configuration &gt; Policies &gt; Windows Settings &gt; Security Settings &gt; Public Key Policies</strong>.</li>
+<li>Open <strong>Certificate Services Client - Auto-Enrollment</strong>, and choose <strong>Enabled</strong>.</li>
+<li>Select <strong>Renew expired certificates, update pending certificates, and remove revoked certificates</strong>, and <strong>Update certificates that use certificate templates</strong>.</li>
+<li>Test it on one computer:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">gpupdate</span> <span class="p">/</span><span class="n">force</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">certutil</span> <span class="n">-pulse</span>
+</code></pre></div>
+<p>Windows looks for work every <strong>8 hours</strong>, and renews in the <strong>last 20%</strong> of the lifetime. So set the <em>renewal period</em> on the template to more than 8 hours, and less than 20% of the validity. See <a href="https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/approval-required-certificate-renewals-autoenrollment">Microsoft</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Test with a <strong>new test certificate</strong>, on one computer in the domain and one outside it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">-urlfetch</span> <span class="p">&lt;</span><span class="nb">test-certificate</span><span class="p">&gt;.</span><span class="n">cer</span>
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The chain ends at your root, and there are no errors</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The CRL and the CA certificate come from your <code>http</code> link</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>pkiview.msc</code> shows <strong>OK</strong> for each CA</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The root CA is off, and backed up. You <a href="../../operations/backup-restore/">tested a restore</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> There's a date in the calendar for the next root CRL, and for the renewal of the issuing CA</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../architecture/how-it-works/">How it works</a></li>
+<li><a href="../../security/hardening/">Hardening</a></li>
+<li><a href="../../operations/health-checks/">Health checks</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-cs/pki-design-considerations">Microsoft: design of a PKI</a></li>
+</ul>
 
 
 
@@ -7469,7 +7521,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

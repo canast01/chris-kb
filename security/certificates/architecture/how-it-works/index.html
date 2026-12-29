@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-gapped Root CA at the trust anchor, an online Issuing CA for day-to-day...">
+        <meta name="description" content="What a certificate is, how computers decide to trust it, how it is issued and renewed, and how it can be revoked.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — How It Works", "url": "https://chrisanastasiadis.com/security/certificates/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-gapped Root CA at the trust anchor, an online Issuing CA for day-to-day...", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — How It Works", "url": "https://chrisanastasiadis.com/security/certificates/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What a certificate is, how computers decide to trust it, how it is issued and renewed, and how it can be revoked.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — How It Works - Chris KB" />
-<meta property="og:description" content="Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-gapped Root CA at the trust anchor, an online Issuing CA for day-to-day..." />
+<meta property="og:description" content="What a certificate is, how computers decide to trust it, how it is issued and renewed, and how it can be revoked." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — How It Works - Chris KB" />
-<meta property="twitter:description" content="Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-gapped Root CA at the trust anchor, an online Issuing CA for day-to-day..." />
+<meta property="twitter:description" content="What a certificate is, how computers decide to trust it, how it is issued and renewed, and how it can be revoked." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/how-it-works/index.png" />
 </head>
   
@@ -7368,168 +7368,194 @@
 
 <h1 id="certificates-how-it-works">Certificates — How It Works<a class="headerlink" href="#certificates-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-gapped Root CA at the trust anchor, an online Issuing CA for day-to-day issuance, and optionally a Registration Authority (RA) to separate enrolment approval from issuance.</p>
+<p>What a certificate is, how computers decide to trust it, and what happens in its life.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p>Internal PKI is implemented with Microsoft ADCS. External and public-facing services use commercial CAs (DigiCert, Entrust) or Let's Encrypt via ACME.</p>
-<hr />
+<p><img alt="Certificates — How It Works diagram: Root CA trusted by computers, Issuing CA, Server certificate, Browser or program, signs, sent by the server" src="kroki-generated-84fed9a0-c976-33f4-a65c-bfc43dcd1335.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> none. This page only explains</li>
+<li><strong>Changes:</strong> none</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="pki-hierarchy">PKI Hierarchy<a class="headerlink" href="#pki-hierarchy" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<hr />
-<h2 id="certificate-lifecycle-flow">Certificate Lifecycle Flow<a class="headerlink" href="#certificate-lifecycle-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<hr />
-<h2 id="adcs-role-components">ADCS Role Components<a class="headerlink" href="#adcs-role-components" title="Permanent link">&para;</a></h2>
+<h2 id="what-is-in-a-certificate">What Is in a Certificate?<a class="headerlink" href="#what-is-in-a-certificate" title="Permanent link">&para;</a></h2>
+<p>A certificate is a small file that says: <em>this public key belongs to this name</em>. A certificate authority (CA) signs it.</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Description</th>
+<th>Part</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Certification Authority (CA)</td>
-<td>Core CA service; issues and revokes certificates</td>
+<td>Subject Alternative Name (SAN)</td>
+<td>The names it's for. <strong>Browsers look only here</strong>, not at the <em>Common Name</em></td>
 </tr>
 <tr>
-<td>CA Web Enrollment</td>
-<td>Browser-based manual certificate requests (legacy)</td>
+<td>Issuer</td>
+<td>The CA that signed it</td>
 </tr>
 <tr>
-<td>Network Device Enrollment Service (NDES)</td>
-<td>SCEP for network devices and mobile MDM</td>
+<td>Valid from, valid to</td>
+<td>The dates. Outside them, it isn't trusted</td>
+</tr>
+<tr>
+<td>Public key</td>
+<td>Anyone may see it</td>
+</tr>
+<tr>
+<td>Key usage, extended key usage</td>
+<td>What it's for: a server, a person, or signing code</td>
+</tr>
+<tr>
+<td>CDP</td>
+<td>Where the list of revoked certificates is</td>
+</tr>
+<tr>
+<td>AIA</td>
+<td>Where the certificate of the CA is</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>private key</strong> isn't in the certificate. It stays on the server. Whoever has it can pretend to be that server.</p>
+<h2 id="how-does-a-computer-decide-to-trust-it">How Does a Computer Decide to Trust It?<a class="headerlink" href="#how-does-a-computer-decide-to-trust-it" title="Permanent link">&para;</a></h2>
+<p>It checks all of these. If one fails, there's an error:</p>
+<ol>
+<li><strong>Chain:</strong> can I follow the signatures up to a root that I trust?</li>
+<li><strong>Date:</strong> is it valid now?</li>
+<li><strong>Name:</strong> is the name that I typed in the SAN?</li>
+<li><strong>Purpose:</strong> may it be used for a server?</li>
+<li><strong>Revoked:</strong> is it on a list of revoked certificates? Many programs don't check this, or ignore it when they can't reach the list.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">The most common mistake</p>
+<p>The server must send its own certificate <strong>and the intermediate</strong>. The root isn't needed. Without the intermediate, some programs work and others don't, because some find it by themselves.</p>
+</div>
+<h2 id="ca-levels">CA Levels<a class="headerlink" href="#ca-levels" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What it does</th>
+<th>Online?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root CA</td>
+<td>Signs only other CAs</td>
+<td>No. Powered off</td>
+</tr>
+<tr>
+<td>Issuing CA</td>
+<td>Issues certificates every day</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Two levels are enough for most companies. With three, there's a <em>policy CA</em> between them. That's only useful if separate groups need their own rules.</p>
+<p>If an issuing CA is hacked, you revoke it with the root, and build a new one. If the <strong>root</strong> is hacked, you must replace everything.</p>
+<h2 id="ad-cs-parts">AD CS Parts<a class="headerlink" href="#ad-cs-parts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+<th>Do you need it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Certification Authority</td>
+<td>Issues and revokes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Certificate templates</td>
+<td>Rules for each kind of certificate. In Active Directory, for the whole forest</td>
+<td>Yes, with an <em>enterprise</em> CA</td>
+</tr>
+<tr>
+<td>Autoenrollment</td>
+<td>Computers and users get and renew certificates by themselves</td>
+<td>Mostly yes</td>
 </tr>
 <tr>
 <td>Online Responder (OCSP)</td>
-<td>Real-time revocation status; preferred over CRL for large deployments</td>
+<td>Answers for one certificate, instead of a whole list</td>
+<td>Only for a good reason</td>
 </tr>
 <tr>
-<td>Certificate Enrollment Web Service (CEP/CES)</td>
-<td>HTTP(S)-based auto-enrollment for non-domain members</td>
+<td>Web Enrollment</td>
+<td>An old website to ask for certificates</td>
+<td><strong>Mostly no.</strong> It's a known target. See <a href="../../security/hardening/">Hardening</a></td>
+</tr>
+<tr>
+<td>NDES</td>
+<td>For network devices (SCEP)</td>
+<td>Only if devices need it</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="certificate-templates">Certificate Templates<a class="headerlink" href="#certificate-templates" title="Permanent link">&para;</a></h2>
-<p>Templates are created on the Issuing CA and determine key usage, validity, and enrollment permissions.</p>
+<p>A <strong>standalone</strong> CA has no templates, and waits for approval. That's good for a root. An <strong>enterprise</strong> CA uses templates and Active Directory.</p>
+<h2 id="the-life-of-a-certificate">The Life of a Certificate<a class="headerlink" href="#the-life-of-a-certificate" title="Permanent link">&para;</a></h2>
+<p><img alt="The Life of a Certificate diagram: Make a key, Make a request (CSR), CA checks and signs, Install, reload, Renew in time, new key" src="kroki-generated-e4e72de7-b2f7-30a9-8627-df9d0e86bf90.svg" /></p>
+<p>The key is made <strong>on the server</strong>, and only the request goes to the CA. That way, the private key never travels.</p>
+<h2 id="what-does-revoke-mean">What Does Revoke Mean?<a class="headerlink" href="#what-does-revoke-mean" title="Permanent link">&para;</a></h2>
+<p>The CA puts the serial number on a signed list, the <strong>CRL</strong>. Programs download the list and check it.</p>
+<ul>
+<li>A CRL has an end date. <strong>If it's too old, programs that check it refuse all certificates of that CA</strong>, also the good ones.</li>
+<li>Programs keep a CRL until it ends. So a revoked certificate can work for hours or days longer.</li>
+<li><strong>OCSP</strong> asks about one certificate. For public CAs, it's <a href="https://cabforum.org/2023/07/14/ballot-sc063v4-make-ocsp-optional-require-crls-and-incentivize-automation">optional since March 2024</a>. Let's Encrypt <a href="https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life">turned it off in August 2025</a>.</li>
+</ul>
+<h2 id="public-or-internal-ca">Public or Internal CA?<a class="headerlink" href="#public-or-internal-ca" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Template Name</th>
-<th>Purpose</th>
-<th>Key Usage</th>
-<th>Validity</th>
+<th></th>
+<th>Public CA</th>
+<th>Your own CA</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>WebServer-Internal</code></td>
-<td>Internal HTTPS services</td>
-<td>Server Authentication</td>
-<td>2 years</td>
+<td>Trusted by</td>
+<td>Everyone</td>
+<td>Only computers that have your root</td>
 </tr>
 <tr>
-<td><code>WorkstationAuth</code></td>
-<td>Computer authentication (802.1X)</td>
-<td>Client Authentication</td>
-<td>1 year</td>
+<td>Longest TLS certificate</td>
+<td><a href="../../release-notes/">200 days now, 47 days in 2029</a></td>
+<td>You decide</td>
 </tr>
 <tr>
-<td><code>SmartcardLogon</code></td>
-<td>User smart card / FIDO logon</td>
-<td>Smart Card Logon</td>
-<td>1 year</td>
+<td>Names</td>
+<td>Only domains that you own</td>
+<td>Any</td>
 </tr>
 <tr>
-<td><code>CodeSigning-Internal</code></td>
-<td>Internal script / binary signing</td>
-<td>Code Signing</td>
-<td>1 year</td>
+<td>Everyone can see the names</td>
+<td><strong>Yes</strong>, in public logs</td>
+<td>No</td>
 </tr>
 <tr>
-<td><code>SubCA</code></td>
-<td>Issuing CA certificate</td>
-<td>All key usages</td>
-<td>10 years</td>
+<td>Use it for</td>
+<td>Websites for customers and partners</td>
+<td>Internal servers, computers and users</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">certutil</span> <span class="n">-catemplates</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-CATemplate</span> <span class="n">-TemplateName</span> <span class="s2">"WebServer-Internal"</span>
-</code></pre></div>
-<hr />
-<h2 id="cdp-and-aia-configuration">CDP and AIA Configuration<a class="headerlink" href="#cdp-and-aia-configuration" title="Permanent link">&para;</a></h2>
-<p>CRL Distribution Points (CDP) and Authority Information Access (AIA) extensions must be resolvable by all relying parties — including non-domain members.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># View current CDP and AIA configuration</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLPublicationURLs</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CACertPublicationURLs</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Set CDP via PowerShell (restart CertSvc after changes)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nv">$cdpUrls</span> <span class="p">=</span> <span class="p">@(</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="s2">"1:C:\Windows\system32\CertSrv\CertEnroll\%3%8%9.crl"</span><span class="p">,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  <span class="s2">"2:ldap:///CN=%7%8,CN=%2,CN=CDP,CN=Public Key Services,CN=Services,%6%10"</span><span class="p">,</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  <span class="s2">"2:http://pki.corp.example.com/crl/%3%8%9.crl"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">CRLPublicationURLs</span> <span class="p">(</span><span class="nv">$cdpUrls</span> <span class="n">-join</span> <span class="s2">"\n"</span><span class="p">)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">Restart-Service</span> <span class="n">CertSvc</span>
-</code></pre></div>
-<hr />
-<h2 id="auto-enrollment-via-group-policy">Auto-Enrollment via Group Policy<a class="headerlink" href="#auto-enrollment-via-group-policy" title="Permanent link">&para;</a></h2>
-<p>Auto-enrollment automatically issues and renews certificates to domain members without user interaction.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">GPO Path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Computer Configuration &gt; Windows Settings &gt; Security Settings &gt;</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">          </span><span class="l l-Scalar l-Scalar-Plain">Public Key Policies &gt; Certificate Services Client - Auto-Enrollment</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nt">Settings</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Configuration Model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Enabled</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Renew expired certificates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Checked</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Update certificates that use certificate templates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Checked</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Expiry notification</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10% before expiry</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Trigger manual auto-enrollment on a client</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">certutil</span> <span class="n">-pulse</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># View certificates in the machine store</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
-</code></pre></div>
-<hr />
-<h2 id="ocsp-and-crl-revocation-validation">OCSP and CRL Revocation Validation<a class="headerlink" href="#ocsp-and-crl-revocation-validation" title="Permanent link">&para;</a></h2>
-<p><img alt="OCSP and CRL Revocation Validation diagram" src="kroki-generated-6acf1656-1e55-31bb-a190-39aa0beb4091.svg" /></p>
-<hr />
-<h2 id="root-ca-key-ceremony">Root CA Key Ceremony<a class="headerlink" href="#root-ca-key-ceremony" title="Permanent link">&para;</a></h2>
-<p>The Root CA private key is the most sensitive component of the PKI. Key ceremony requirements:</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Performed in a secure, access-controlled room with at least two witnesses</li>
-<li>Key generated inside an HSM (e.g., nCipher, Thales) or a verified offline server</li>
-<li>Key backup stored in HSM firmware card set with M-of-N quorum (e.g., 3-of-5)</li>
-<li>Ceremony is documented, signed by all witnesses, and stored with the CA policy documentation</li>
-<li>Root CA certificate renewed 12 months before expiry with a new key pair</li>
+<li><a href="../design-standards/">Design standards</a></li>
+<li><a href="../../deploy/pki-deployment/">Build a CA</a></li>
+<li><a href="https://learn.microsoft.com/windows-server/identity/ad-cs/certification-authority-role">Microsoft: what is a CA?</a></li>
 </ul>
-<hr />
-<h2 id="crl-and-ocsp-monitoring">CRL and OCSP Monitoring<a class="headerlink" href="#crl-and-ocsp-monitoring" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check CRL validity and next publish time</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">certutil</span> <span class="n">-URL</span> <span class="n">http</span><span class="p">://</span><span class="n">pki</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">crl</span><span class="p">/</span><span class="n">IssuingCA</span><span class="p">.</span><span class="n">crl</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Verify the CRL is accessible and not expired</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">-urlfetch</span> <span class="p">&lt;</span><span class="n">certificate</span><span class="p">.</span><span class="n">cer</span><span class="p">&gt;</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Check OCSP responder health</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">certutil</span> <span class="n">-URL</span> <span class="n">http</span><span class="p">://</span><span class="n">ocsp</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">ocsp</span>
-</code></pre></div>
-<p>Set a monitoring alert to fire when the CRL validity period drops below 24 hours. The Issuing CA CRL overlap period should be set to at least 10% of the publication interval to avoid gaps.</p>
 
 
 
@@ -7552,7 +7578,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

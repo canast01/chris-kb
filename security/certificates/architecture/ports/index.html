@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for PKI and certificate infrastructure. Covers certificate enrollment (SCEP, EST, ACME), revocation checking (OCSP, CRL)...">
+        <meta name="description" content="Firewall ports for AD CS enrollment, CRL and OCSP checks, Let's Encrypt and Active Directory.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates / PKI — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/security/certificates/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for PKI and certificate infrastructure. Covers certificate enrollment (SCEP, EST, ACME), revocation checking (OCSP, CRL)...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates / PKI — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/security/certificates/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for AD CS enrollment, CRL and OCSP checks, Let's Encrypt and Active Directory.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates / PKI — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for PKI and certificate infrastructure. Covers certificate enrollment (SCEP, EST, ACME), revocation checking (OCSP, CRL)..." />
+<meta property="og:description" content="Firewall ports for AD CS enrollment, CRL and OCSP checks, Let's Encrypt and Active Directory." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates / PKI — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for PKI and certificate infrastructure. Covers certificate enrollment (SCEP, EST, ACME), revocation checking (OCSP, CRL)..." />
+<meta property="twitter:description" content="Firewall ports for AD CS enrollment, CRL and OCSP checks, Let's Encrypt and Active Directory." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/architecture/ports.png" />
 </head>
   
@@ -3292,10 +3292,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#certificate-enrollment-protocols" class="md-nav__link">
+  <a href="#enrollment-with-ad-cs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate Enrollment Protocols
+        Enrollment with AD CS
       
     </span>
   </a>
@@ -3303,10 +3303,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#certificate-revocation-checking-outbound-from-clients" class="md-nav__link">
+  <a href="#checking-if-a-certificate-is-revoked" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate Revocation Checking (Outbound from Clients)
+        Checking if a Certificate Is Revoked
       
     </span>
   </a>
@@ -3314,43 +3314,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#lets-encrypt-acme-public-ca-automation" class="md-nav__link">
+  <a href="#lets-encrypt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Let's Encrypt / ACME (Public CA Automation)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#microsoft-adcs-certificate-authority" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Microsoft ADCS — Certificate Authority
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#adcs-ocsp-responder" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ADCS OCSP Responder
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Let's Encrypt
       
     </span>
   </a>
@@ -7470,13 +7437,6 @@
       
       
       
-        <span class="md-tag">firewall</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">networking</span>
       
     
@@ -7501,13 +7461,6 @@
         <span class="md-tag">security</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">tls</span>
-      
-    
   </nav>
 
 
@@ -7517,287 +7470,154 @@
 
 <h1 id="certificates-pki-ports-and-network-requirements">Certificates / PKI — Ports and Network Requirements<a class="headerlink" href="#certificates-pki-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for PKI and certificate infrastructure. Covers certificate enrollment (SCEP, EST, ACME), revocation checking (OCSP, CRL), Microsoft ADCS, and Let's Encrypt / public CA access.</p>
-<p><em>Applies to: Microsoft ADCS / Venafi TPP / Let's Encrypt / ACME protocol</em></p>
+<p>Which ports to open for requesting certificates, checking if they are revoked, and Let's Encrypt.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p><img alt="Certificates / PKI — Ports and Network Requirements" src="../../../../assets/security-certificates-architecture-ports.svg" /></p>
+<p><img alt="Certificates / PKI — Ports and Network Requirements diagram: Clients, Issuing CA, Web server CRL and CA files, Domain controllers, 135 and 49152-65535" src="kroki-generated-4be4f423-2b87-3d0c-bcfa-177ae6018160.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>OCSP responder and CRL distribution point URLs are <strong>embedded in every issued certificate</strong> (AIA/CDP extensions) — all client zones must reach these URLs or certificate validation will fail silently.</li>
-<li>ADCS DCOM (port 135 + dynamic range) is Windows-only; Linux/MDM enrollments use SCEP (80) or EST/ACME (443).</li>
-<li>For Let's Encrypt HTTP-01, the server requesting the certificate must have <strong>inbound port 80</strong> reachable from Let's Encrypt validation IPs — cannot be blocked by a firewall or CDN.</li>
-<li>DNS-01 challenge requires only outbound 443 to the DNS provider API — no inbound ports needed.</li>
+<li><strong>Access:</strong> someone who can change the firewall</li>
+<li><strong>Changes:</strong> open only what you use. Give the exact source and destination</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<h2 id="certificate-enrollment-protocols">Certificate Enrollment Protocols<a class="headerlink" href="#certificate-enrollment-protocols" title="Permanent link">&para;</a></h2>
+<h2 id="enrollment-with-ad-cs">Enrollment with AD CS<a class="headerlink" href="#enrollment-with-ad-cs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Clients / enrollment systems</td>
-<td>ADCS Web Enrollment, EST server, ACME server</td>
-<td>HTTPS certificate enrollment (modern preferred method)</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>Clients (SCEP)</td>
-<td>ADCS NDES / SCEP server</td>
-<td>SCEP enrollment (HTTP — some MDM/network device integrations use SCEP)</td>
-</tr>
-<tr>
-<td>135</td>
-<td>TCP</td>
-<td>ADCS clients (Windows CA operations)</td>
-<td>ADCS CA server</td>
-<td>DCOM/RPC — Windows Certificate Authority management</td>
-</tr>
-<tr>
-<td>49152–65535</td>
-<td>TCP</td>
-<td>ADCS clients</td>
-<td>ADCS CA server</td>
-<td>Dynamic RPC (Windows CA DCOM)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="certificate-revocation-checking-outbound-from-clients">Certificate Revocation Checking (Outbound from Clients)<a class="headerlink" href="#certificate-revocation-checking-outbound-from-clients" title="Permanent link">&para;</a></h2>
-<p>Clients verify certificate revocation before trusting a certificate. These are outbound from the client to the CA's responders.</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>OCSP responder (e.g., ocsp.digicert.com, ocsp.globalsign.com)</td>
-<td>OCSP — Online Certificate Status Protocol. Uses HTTP (not HTTPS) for most public CAs</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>CRL distribution point (CDP URL in certificate)</td>
-<td>CRL download — Certificate Revocation List via HTTP CDP</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>OCSP responders (some internal CAs use HTTPS)</td>
-<td>OCSP over HTTPS (less common but supported)</td>
-</tr>
-</tbody>
-</table>
-<p>Internal CAs (ADCS): configure CDP and AIA URLs that are reachable from all client networks — typically an internal HTTP server or Active Directory <code>ldap://</code> path.</p>
-<h2 id="lets-encrypt-acme-public-ca-automation">Let's Encrypt / ACME (Public CA Automation)<a class="headerlink" href="#lets-encrypt-acme-public-ca-automation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>ACME client (certbot, acme.sh, Caddy)</td>
-<td>acme-v02.api.letsencrypt.org</td>
-<td>ACME account operations, order management</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP (inbound)</td>
-<td>Let's Encrypt validation servers</td>
-<td>Server requesting certificate</td>
-<td>HTTP-01 challenge — LE validates domain ownership via HTTP</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP (inbound)</td>
-<td>Let's Encrypt validation servers</td>
-<td>Server requesting certificate</td>
-<td>TLS-ALPN-01 challenge — domain validation via TLS</td>
-</tr>
-</tbody>
-</table>
-<p>For DNS-01 challenge: only DNS API access (443) required — no inbound HTTP needed.</p>
-<h2 id="microsoft-adcs-certificate-authority">Microsoft ADCS — Certificate Authority<a class="headerlink" href="#microsoft-adcs-certificate-authority" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>135</td>
-<td>TCP</td>
-<td>Certificate request scripts, MMC</td>
-<td>ADCS CA server</td>
-<td>DCOM enrollment and CA management</td>
-</tr>
-<tr>
-<td>49152–65535</td>
-<td>TCP</td>
-<td>Certificate request scripts, MMC</td>
-<td>ADCS CA server</td>
-<td>Dynamic RPC</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Web enrollment clients</td>
-<td>ADCS CA server (IIS Web Enrollment)</td>
-<td>HTTPS web enrollment for certificates</td>
-</tr>
-<tr>
-<td>389</td>
-<td>TCP</td>
-<td>ADCS CA</td>
-<td>Active Directory DCs</td>
-<td>LDAP — CA database, template publishing</td>
-</tr>
-<tr>
-<td>636</td>
-<td>TCP</td>
-<td>ADCS CA</td>
-<td>Active Directory DCs</td>
-<td>LDAPS</td>
-</tr>
-</tbody>
-</table>
-<h2 id="adcs-ocsp-responder">ADCS OCSP Responder<a class="headerlink" href="#adcs-ocsp-responder" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>Certificate clients (all systems that verify certs)</td>
-<td>OCSP responder URL (from AIA extension)</td>
-<td>OCSP revocation status check — must be reachable from ALL zones</td>
-</tr>
-</tbody>
-</table>
-<p>The OCSP responder URL is embedded in every issued certificate (AIA extension). All zones that receive certificates from this CA must reach the OCSP URL.</p>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Enrollment clients</td>
-<td>ADCS / EST / ACME server</td>
-<td>443</td>
-<td>Certificate enrollment</td>
+<td>TCP 135</td>
+<td>Clients in the domain, admin computers</td>
+<td>Issuing CA</td>
+<td>Finds the right port (RPC)</td>
 </tr>
 <tr>
-<td>Enrollment clients</td>
-<td>ADCS (DCOM)</td>
-<td>135, 49152-65535</td>
-<td>Windows DCOM enrollment — restrict range</td>
+<td>TCP 49152–65535</td>
+<td>The same</td>
+<td>Issuing CA</td>
+<td>Requests and management (RPC)</td>
 </tr>
 <tr>
-<td>All certificate-using hosts</td>
-<td>OCSP responder</td>
-<td>80</td>
-<td>Revocation check — must be globally reachable</td>
+<td>TCP 443</td>
+<td>Clients of the web services</td>
+<td>Server with these services</td>
+<td>Only if you use CEP, CES or Web Enrollment</td>
 </tr>
 <tr>
-<td>All certificate-using hosts</td>
-<td>CRL CDP URL</td>
-<td>80</td>
-<td>CRL download fallback</td>
-</tr>
-<tr>
-<td>ACME client</td>
-<td>Let's Encrypt API</td>
-<td>443</td>
-<td>ACME order management</td>
-</tr>
-<tr>
-<td>Let's Encrypt</td>
-<td>ACME client (HTTP-01)</td>
-<td>80 (inbound)</td>
-<td>HTTP challenge validation</td>
+<td>TCP 80 or 443</td>
+<td>Network devices</td>
+<td>NDES server</td>
+<td>Only if you use SCEP</td>
 </tr>
 </tbody>
 </table>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test OCSP responder for a certificate</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-ocsp_uri
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Then test the OCSP URL:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://&lt;ocsp-url&gt;/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-c<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Test CRL download</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Get CRL URL from certificate:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span><span class="s2">"CRL Distribution"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>curl<span class="w"> </span>-sS<span class="w"> </span>http://&lt;crl-url&gt;<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Test ADCS web enrollment</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;adcs-host&gt;/certsrv/
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Test ACME endpoint</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://acme-v02.api.letsencrypt.org/directory
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Autoenrollment uses <strong>RPC, not HTTPS</strong>. If only 443 is open, it doesn't work. See <a href="https://learn.microsoft.com/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements">Microsoft's port list</a>.</p>
+<p>The CA is also a normal member of the domain. So it needs the usual <a href="../../../../compute/windows-server/active-directory/architecture/ports/">Active Directory ports</a> to the domain controllers.</p>
+<h2 id="checking-if-a-certificate-is-revoked">Checking if a Certificate Is Revoked<a class="headerlink" href="#checking-if-a-certificate-is-revoked" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Port</th>
+<th>From</th>
+<th>To</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>TCP 80</td>
+<td><strong>Everyone</strong> who uses your certificates</td>
+<td>The web server in the CDP and AIA links</td>
+<td>CRL and CA files</td>
+</tr>
+<tr>
+<td>TCP 80</td>
+<td>The same</td>
+<td>OCSP server</td>
+<td>Only if your certificates have an OCSP link</td>
+</tr>
+<tr>
+<td>TCP 389</td>
+<td>Computers in the domain</td>
+<td>Domain controllers</td>
+<td>If your certificates have <code>ldap</code> links</td>
+</tr>
+<tr>
+<td>TCP 80</td>
+<td>Servers with a way out</td>
+<td>Public CAs</td>
+<td>For public certificates</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>These links use <code>http</code> on purpose. The files are signed, and with <code>https</code> you'd need a certificate to check a certificate.</p>
+<p><strong>To see the real links</strong>, look in a certificate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>&lt;certificate&gt;.pem<span class="w"> </span>-noout<span class="w"> </span>-ext<span class="w"> </span>crlDistributionPoints,authorityInfoAccess
+</code></pre></div>
+<h2 id="lets-encrypt">Let's Encrypt<a class="headerlink" href="#lets-encrypt" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>From</th>
+<th>To</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCP 443</td>
+<td>Your server</td>
+<td><code>acme-v02.api.letsencrypt.org</code></td>
+<td>Requests and renewals</td>
+</tr>
+<tr>
+<td>TCP 80</td>
+<td><strong>The whole internet</strong></td>
+<td>Your server</td>
+<td>HTTP check. It can't use another port</td>
+</tr>
+<tr>
+<td>TCP 443</td>
+<td>The whole internet</td>
+<td>Your server</td>
+<td>Only for the TLS-ALPN check</td>
+</tr>
+<tr>
+<td>TCP and UDP 53</td>
+<td>The whole internet</td>
+<td>Your public DNS servers</td>
+<td>All checks</td>
+</tr>
+</tbody>
+</table>
+<p>Let's Encrypt <a href="https://letsencrypt.org/docs/integration-guide/">doesn't publish its addresses</a>, and they change. A rule for a few addresses or countries will break renewals. If you can't open port 80, use the DNS check.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>From a client in the domain:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">issuing-ca-host</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">135</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">certutil</span> <span class="n">-config</span> <span class="s2">"&lt;issuing-ca-host&gt;\&lt;ca-name&gt;"</span> <span class="n">-ping</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">-urlfetch</span> <span class="p">&lt;</span><span class="n">certificate</span><span class="p">&gt;.</span><span class="n">cer</span>
+</code></pre></div>
+<p>From Linux. This downloads the CRL and shows its dates:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>-m<span class="w"> </span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span>ca.crl<span class="w"> </span><span class="s2">"http://&lt;crl-link&gt;"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>openssl<span class="w"> </span>crl<span class="w"> </span>-in<span class="w"> </span>ca.crl<span class="w"> </span>-noout<span class="w"> </span>-issuer<span class="w"> </span>-lastupdate<span class="w"> </span>-nextupdate
+</code></pre></div>
+<p>A good answer from <code>curl</code> alone isn't enough. An old CRL also downloads fine.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Certificates — Architecture</a></li>
-<li><a href="../../../products/venafi/architecture/ports/">Venafi — Ports</a></li>
-<li><a href="../../../../compute/windows-server/active-directory/architecture/ports/">Active Directory — Ports</a></li>
+<li><a href="../integrations/">Integrations</a></li>
+<li><a href="../../../products/venafi/architecture/ports/">Venafi ports</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
 </ul>
 
 
@@ -7821,7 +7641,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

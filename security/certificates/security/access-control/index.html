@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Emergency Revocation Sequence, Audit Logging, Certificate Pinning, Revocation Emergency Procedure.">
+        <meta name="description" content="Who may manage an AD CS certificate authority, who may issue and revoke, how to turn on auditing, and which events to watch.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Access Control", "url": "https://chrisanastasiadis.com/security/certificates/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Emergency Revocation Sequence, Audit Logging, Certificate Pinning, Revocation Emergency Procedure.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificates — Access Control", "url": "https://chrisanastasiadis.com/security/certificates/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who may manage an AD CS certificate authority, who may issue and revoke, how to turn on auditing, and which events to watch.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificates — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Emergency Revocation Sequence, Audit Logging, Certificate Pinning, Revocation Emergency Procedure." />
+<meta property="og:description" content="Who may manage an AD CS certificate authority, who may issue and revoke, how to turn on auditing, and which events to watch." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificates — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Emergency Revocation Sequence, Audit Logging, Certificate Pinning, Revocation Emergency Procedure." />
+<meta property="twitter:description" content="Who may manage an AD CS certificate authority, who may issue and revoke, how to turn on auditing, and which events to watch." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/security/access-control/index.png" />
 </head>
   
@@ -7393,76 +7393,134 @@
 
 <h1 id="certificates-access-control">Certificates — Access Control<a class="headerlink" href="#certificates-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Access Control reference covering Emergency Revocation Sequence, Audit Logging, Certificate Pinning, Revocation Emergency Procedure.</p>
+<p>Who may do what on your certificate authority, and how to see what they did.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
+</div>
+<p><img alt="Certificates — Access Control diagram: CA administrator changes the CA, Certificate manager issues and revokes, Enroll asks for certificates" src="kroki-generated-d7c94609-6b9c-378e-b8fa-83fbe5823c02.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> CA administrator, and rights to edit Group Policy for auditing</li>
+<li><strong>Changes:</strong> taking away rights can lock you out. Test with a second account, and keep an emergency account</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="emergency-revocation-sequence">Emergency Revocation Sequence<a class="headerlink" href="#emergency-revocation-sequence" title="Permanent link">&para;</a></h2>
-<p><img alt="Emergency Revocation Sequence diagram" src="kroki-generated-e5191429-4103-36f5-9a4a-c71dc036474c.svg" /></p>
-<hr />
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enable ADCS audit logging (on Issuing CA)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">auditpol</span> <span class="p">/</span><span class="nb">set </span><span class="p">/</span><span class="n">subcategory</span><span class="p">:</span><span class="s2">"Certification Services"</span> <span class="p">/</span><span class="n">success</span><span class="p">:</span><span class="n">enable</span> <span class="p">/</span><span class="n">failure</span><span class="p">:</span><span class="n">enable</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># View CA audit events (Event ID 4870 = cert revoked, 4886 = cert requested, 4887 = cert issued)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="n">issuingca</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4886</span><span class="p">,</span><span class="n">4887</span><span class="p">,</span><span class="n">4870</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">200</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-</code></pre></div>
-<h2 id="certificate-pinning">Certificate Pinning<a class="headerlink" href="#certificate-pinning" title="Permanent link">&para;</a></h2>
-<p>Document all pinned certificates — coordinate renewals carefully to avoid breaking pinned connections.</p>
+<div class="admonition danger">
+<p class="admonition-title">A CA is as important as a domain controller</p>
+<p>Whoever controls it can make a certificate for any user, and sign in as that user. Protect it the same way.</p>
+</div>
+<h2 id="the-roles">The Roles<a class="headerlink" href="#the-roles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Application</th>
-<th>Pinned To</th>
-<th>Renewal Coordination Required</th>
+<th>Role</th>
+<th>Permission on the CA</th>
+<th>May do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Mobile app</td>
-<td>Issuing CA public key</td>
-<td>Yes — app release required</td>
+<td>CA administrator</td>
+<td><em>Manage CA</em></td>
+<td>Change settings, templates and permissions</td>
 </tr>
 <tr>
-<td>Internal service</td>
-<td>Leaf certificate</td>
-<td>Yes — both sides must update together</td>
+<td>Certificate manager</td>
+<td><em>Issue and Manage Certificates</em></td>
+<td>Approve, refuse and revoke</td>
 </tr>
 <tr>
-<td>HSTS preload</td>
-<td>Root CA</td>
-<td>Rare — only at root rotation</td>
+<td>Requester</td>
+<td><em>Request Certificates</em></td>
+<td>Ask. The template decides if they get it</td>
+</tr>
+<tr>
+<td>Auditor</td>
+<td>Read the security log</td>
+<td>Look, but not change</td>
 </tr>
 </tbody>
 </table>
-<h2 id="revocation-emergency-procedure">Revocation Emergency Procedure<a class="headerlink" href="#revocation-emergency-procedure" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Revoke a certificate on ADCS Issuing CA</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># Get the certificate serial number first</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">certutil</span> <span class="n">-view</span> <span class="n">-restrict</span> <span class="s2">"RequesterName=CORP\compromised-user"</span> <span class="p">|</span> <span class="n">findstr</span> <span class="s2">"Serial"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Revoke</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">certutil</span> <span class="n">-revoke</span> <span class="p">&lt;</span><span class="n">SerialNumber</span><span class="p">&gt;</span> <span class="n">1</span>   <span class="c"># 1 = Key Compromise reason code</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Publish updated CRL immediately</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">certutil</span> <span class="n">-CRL</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c"># Notify Venafi to update its records</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c"># Venafi API: POST /vedsdk/certificates/revoke</span>
+<ul>
+<li>Give each role its own group, for example <code>PKI-CA-Admins</code> and <code>PKI-Cert-Managers</code>.</li>
+<li>One person shouldn't both ask <strong>and</strong> approve.</li>
+<li>By default, <em>Domain Admins</em>, <em>Enterprise Admins</em> and the local <em>Administrators</em> can manage the CA. Plan carefully before you change that.</li>
+<li>The people who can <strong>edit templates</strong> are just as powerful. Keep that group small too.</li>
+</ul>
+<p>See <a href="https://learn.microsoft.com/windows-server/identity/ad-cs/secure-delegate-audit-certification-authority">Microsoft's advice</a>.</p>
+<h2 id="see-who-has-rights">See Who Has Rights<a class="headerlink" href="#see-who-has-rights" title="Permanent link">&para;</a></h2>
+<ol>
+<li>On the CA, open <strong>Certification Authority</strong>, right-click the CA, and choose <strong>Properties &gt; Security</strong>.</li>
+<li>Is there <em>Manage CA</em> or <em>Issue and Manage Certificates</em> for <em>Authenticated Users</em>, <em>Domain Users</em> or <em>Everyone</em>? <strong>That's dangerous.</strong> Remove it after a test.</li>
+<li>Do the same for each template: <code>certtmpl.msc</code>, the template, then <strong>Security</strong>. Look for <em>Full Control</em>, <em>Write</em> and the <strong>owner</strong>.</li>
+</ol>
+<h2 id="turn-on-auditing">Turn On Auditing<a class="headerlink" href="#turn-on-auditing" title="Permanent link">&para;</a></h2>
+<p>You need <strong>both</strong> parts. With only one of them, there are no events.</p>
+<ol>
+<li><strong>Windows:</strong> in a Group Policy for the CA servers, go to <strong>Computer Configuration &gt; Policies &gt; Windows Settings &gt; Security Settings &gt; Advanced Audit Policy Configuration &gt; Audit Policies &gt; Object Access</strong>. Open <strong>Audit Certification Services</strong>, and select <em>Success</em> and <em>Failure</em>.</li>
+<li><strong>The CA:</strong></li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">certutil</span> <span class="n">-getreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">AuditFilter</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">certutil</span> <span class="n">-setreg</span> <span class="n">CA</span><span class="p">\</span><span class="n">AuditFilter</span> <span class="n">127</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Restart-Service</span> <span class="n">certsvc</span>
 </code></pre></div>
+<p>The restart stops the CA for a moment. On a CA with a <strong>large database</strong>, full auditing can make each restart slow. Test that first.</p>
+<ol>
+<li>Check that it works: ask for a test certificate, and look for the event.</li>
+</ol>
+<h2 id="events-to-watch">Events to Watch<a class="headerlink" href="#events-to-watch" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4870</td>
+<td>A certificate was revoked</td>
+</tr>
+<tr>
+<td>4882</td>
+<td><strong>The permissions of the CA changed</strong></td>
+</tr>
+<tr>
+<td>4885</td>
+<td><strong>The audit settings changed</strong></td>
+</tr>
+<tr>
+<td>4886, 4887, 4888</td>
+<td>A request came in, was issued, or was refused</td>
+</tr>
+<tr>
+<td>4890, 4892</td>
+<td>Settings of the CA changed</td>
+</tr>
+<tr>
+<td>4896</td>
+<td><strong>Rows were deleted from the database</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4870</span><span class="p">,</span><span class="n">4882</span><span class="p">,</span><span class="n">4885</span><span class="p">,</span><span class="n">4890</span><span class="p">,</span><span class="n">4892</span><span class="p">,</span><span class="n">4896</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="nb">Format-List</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</code></pre></div>
+<p>Send these events to another system. On the CA itself, an attacker can delete them.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A certificate manager <strong>can't</strong> change the settings of the CA</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A normal user <strong>can't</strong> approve a request</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The events arrive in your log system</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Someone checks the groups every three months</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Certificates — Authentication</a></li>
-<li><a href="../encryption/">Certificates — Encryption</a></li>
-<li><a href="../hardening/">Certificates — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">Certificates — Common Issues</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/procedures/#revoke-a-certificate">Revoke a certificate</a></li>
+<li><a href="../encryption/">Encryption</a></li>
 </ul>
 
 
@@ -7486,7 +7544,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     

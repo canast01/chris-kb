@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for PKI and certificate management. Follow these stages in order to build a complete mental model before working with it in...">
+        <meta name="description" content="A reading order for certificates, from the basics to building a CA, with a small exercise for each step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PKI &amp; Certificates — Learning Path", "url": "https://chrisanastasiadis.com/security/certificates/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for PKI and certificate management. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PKI &amp; Certificates — Learning Path", "url": "https://chrisanastasiadis.com/security/certificates/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A reading order for certificates, from the basics to building a CA, with a small exercise for each step.", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PKI &amp; Certificates — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for PKI and certificate management. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="og:description" content="A reading order for certificates, from the basics to building a CA, with a small exercise for each step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/certificates/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PKI &amp; Certificates — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for PKI and certificate management. Follow these stages in order to build a complete mental model before working with it in..." />
+<meta property="twitter:description" content="A reading order for certificates, from the basics to building a CA, with a small exercise for each step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/certificates/learning-path/index.png" />
 </head>
   
@@ -7123,66 +7123,65 @@
 
 <h1 id="pki-certificates-learning-path">PKI &amp; Certificates — Learning Path<a class="headerlink" href="#pki-certificates-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for PKI and certificate management. Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn certificates in five steps. Each step has pages to read, and one thing to try.</p>
+<p><em>Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates</em></p>
 </div>
-<p><img alt="PKI &amp; Certificates — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
+<p><img alt="PKI &amp; Certificates — Learning Path diagram: 1. Understand, 2. Use, 3. Build, 4. Protect, 5. Fix" src="kroki-generated-336c7fe5-471c-3a5b-b143-8fbd449bc0ec.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The <code>openssl</code> commands were run with test certificates on OpenSSL 3.6. <strong>The Windows commands were not run on a real CA.</strong> Test them first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a computer with <code>openssl</code>. For step 3, two or three test virtual machines</li>
+<li><strong>Changes:</strong> do the exercises in a <strong>test environment</strong> only</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand the PKI trust model, CA hierarchy, certificate anatomy, and how certificates underpin TLS, code signing, and mutual authentication.</p>
-<p><strong>Read in this order</strong>:</p>
+<h2 id="step-1-understand">Step 1: Understand<a class="headerlink" href="#step-1-understand" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — X.509 certificate structure (Subject, Issuer, SAN, validity, key usage extensions), CA hierarchy (root CA offline, intermediate CA online), trust chain validation, certificate revocation (CRL, OCSP)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — Two-tier vs three-tier CA hierarchy decisions, root CA key length and algorithm (RSA 4096 / ECDSA P-384), intermediate CA offline storage, SAN vs wildcard certificate policy, certificate lifecycle design (issuance, renewal, revocation)</li>
-<li><a href="../architecture/integrations/">Integrations</a> — ACME protocol and Let's Encrypt for public certificates, Microsoft ADCS for internal PKI, HashiCorp Vault PKI secrets engine, Venafi TLS Protect integration, certificate stores: JKS (Java), PEM (Linux), PFX/PKCS12 (Windows)</li>
+<li><a href="../architecture/how-it-works/">How it works</a>: the chain, the name, the dates, and revoking</li>
+<li><a href="../architecture/design-standards/">Standards</a>: lifetimes, keys and names</li>
 </ul>
-<p><strong>Why first</strong>: Every operational procedure — CSR generation, signing, deployment, renewal — only makes sense once you understand the trust chain and why certificate fields matter.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Stand up an internal CA, issue first certificates, and configure trust distribution to endpoints.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>Try it:</strong> look at a real certificate, and find the issuer, the names and the end date.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>example.com:443<span class="w"> </span>-servername<span class="w"> </span>example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
+</code></pre></div>
+<h2 id="step-2-use">Step 2: Use<a class="headerlink" href="#step-2-use" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Deploy</a> — Internal CA deployment (Microsoft ADCS or Vault PKI), root CA ceremony procedure, intermediate CA issuance, trust anchor distribution to OS certificate stores, ACME client configuration for automated renewal</li>
-<li><a href="../deploy/pki-deployment/">PKI Deployment</a> — Step-by-step CA hierarchy build, HSM integration for root CA key protection, CRL/OCSP responder deployment</li>
+<li><a href="../operations/procedures/">Procedures</a>: request, install, renew and revoke</li>
+<li><a href="../operations/cli-reference/">Commands</a>: <code>openssl</code>, <code>certutil</code>, <code>certreq</code> and <code>keytool</code></li>
+<li><a href="../operations/certificate-trust/">Trust stores</a>: make computers trust your own CA</li>
 </ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Execute the CSR/sign/deploy cycle, manage renewals before expiry, and maintain certificate inventory.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><strong>Try it:</strong> make a key and a request with two names. Check both names in the request.</p>
+<h2 id="step-3-build">Step 3: Build<a class="headerlink" href="#step-3-build" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; scan for certificates expiring within 30/60/90 days, validate OCSP responder availability, check CRL freshness</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>openssl</code> command reference: <code>req</code>, <code>x509</code>, <code>pkcs12</code>, <code>verify</code>, <code>s_client</code>; <code>certutil</code> on Windows; <code>keytool</code> for JKS management; ACME client CLI</li>
-<li><a href="../operations/procedures/">Procedures</a> — CSR generation for a new service, CA signing workflow (internal vs external CA), certificate deployment to web server/load balancer/application, emergency revocation procedure</li>
-<li><a href="../operations/certificate-trust/">Certificate Trust</a> — Installing CA chains into OS trust stores (Linux <code>/etc/pki</code>, Windows certmgr), Java cacerts update, application-specific trust store management</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — CA database backup, private key escrow and recovery procedure, certificate store backup before renewal</li>
-<li><a href="../operations/scripts/">Scripts</a> — Automated expiry scanning scripts, ACME auto-renewal hooks, certificate deployment automation for Nginx/Apache/F5</li>
+<li><a href="../deploy/pki-deployment/">Build a CA</a>: an offline root and an issuing CA</li>
+<li><a href="../architecture/ports/">Ports</a> and <a href="../architecture/integrations/">integrations</a></li>
+<li><a href="../operations/backup-restore/">Backup and restore</a></li>
 </ul>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Protect CA private keys, enforce certificate policy, and prevent certificate misuse.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>Try it:</strong> build the two CAs on test machines. Then delete the issuing CA, and restore it from the backup.</p>
+<h2 id="step-4-protect">Step 4: Protect<a class="headerlink" href="#step-4-protect" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — CA administrator role separation, certificate requestor vs approver workflow, ADCS template permission ACLs</li>
-<li><a href="../security/authentication/">Authentication</a> — Client certificate mutual TLS (mTLS) configuration, certificate-based SSH authentication, code signing certificate controls</li>
-<li><a href="../security/encryption/">Encryption</a> — CA private key protection (HSM, air-gapped root), TLS 1.2+ enforcement on CA web enrollment, PKCS12 export password requirements</li>
-<li><a href="../security/hardening/">Hardening</a> — Root CA kept offline (powered off when not in use), short intermediate CA validity periods, CT log monitoring for rogue certificates, certificate pinning considerations</li>
+<li><a href="../security/hardening/">Hardening</a>: unsafe templates and old web pages</li>
+<li><a href="../security/access-control/">Access control</a>: who may do what, and auditing</li>
+<li><a href="../security/encryption/">Encryption</a>: keys, HSMs and TLS versions</li>
+<li><a href="../security/authentication/">Authentication</a>: sign in with a certificate</li>
 </ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose expired certificate errors, trust chain failures, and OCSP/CRL validation issues.</p>
-<p><strong>Read</strong>:</p>
+<p><strong>Try it:</strong> find all templates with <em>Supply in the request</em> in your test domain.</p>
+<h2 id="step-5-fix">Step 5: Fix<a class="headerlink" href="#step-5-fix" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — TLS handshake failure (certificate expired, untrusted CA, SAN mismatch), OCSP stapling not working, CRL too large causing validation timeout, JKS/PFX password mismatch</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>openssl s_client -connect</code>, <code>openssl verify</code>, <code>openssl x509 -text</code>, browser certificate chain inspector, <code>certutil -verify</code> on Windows, OCSP responder test</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — CA vendor support for ADCS or Vault issues, escalation for suspected CA compromise (revoke intermediate), public CA misissuance report via CT logs</li>
+<li><a href="../troubleshooting/common-issues/">Common issues</a></li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="../troubleshooting/known-issues/">Error codes</a></li>
+<li><a href="../troubleshooting/escalation/">Escalation</a></li>
 </ul>
-<p><strong>Why last</strong>: Certificate errors are almost always caused by misunderstanding the trust chain or expiry model — both established in the Architecture stage before any operational work.</p>
+<p><strong>Try it:</strong> leave the intermediate out on a test web server. See which programs still work, and what <code>openssl</code> says.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../operations/health-checks/">Health checks</a></li>
+<li><a href="../release-notes/">Dates and limits</a></li>
+<li><a href="https://learn.microsoft.com/training/modules/certificate-services-root-issuing-authority/">Microsoft: free course about building a CA</a></li>
+</ul>
 
 
 
@@ -7205,7 +7204,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:32:04 UTC"><span class="timeago" datetime="2026-12-29T11:32:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:32:04 UTC">2026-12-29</span>
   </span>
 
     
