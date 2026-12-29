@@ -107,14 +107,13 @@ zonecreate "esxi-host01_hba1-pure-fa01_ct1", "esxi-host01_hba1;pure-fa01_ct1.eth
 ## SNMP and Syslog
 
 ```bash
-# Configure SNMP v3
-snmpconfig --set mibCapability
-# Use interactive prompts to set v3 user, auth (SHA), and priv (AES) settings
+# Check the SNMPv3 users and receivers. Use SHA512 and AES256 where you can
+snmpconfig --show snmpv3
 
-# Configure syslog forwarding
-syslogadmin --add -ip <siem-ip>
+# Add a syslog server. -secure needs a certificate on the switch first
+syslogadmin --set -ip <siem-ip> -secure
 # Verify
-syslogadmin --show
+syslogadmin --show -ip
 ```
 
 !!! warning "Common errors"
@@ -133,5 +132,5 @@ snmpwalk -v3 -u <username> -l authPriv -a SHA -A <auth-pass> -x AES -X <priv-pas
 
 ## See also
 
-- [Fabric Os — How It Works](../how-it-works/)
-- [Fabric Os — Design Standards](../design-standards/)
+- [Fabric Os — How It Works](how-it-works.md)
+- [Fabric Os — Design Standards](design-standards.md)

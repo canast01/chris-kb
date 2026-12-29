@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Brocade security pages rewritten
+
+- **Commands that don't exist removed:** the old pages used `httpcfg` commands to turn off HTTP. In Fabric OS 9.2, the [IP filter](san/brocade/fabric-os/security/access-control.md#ip-filter) blocks HTTP and Telnet. **If you followed the old steps, check that both are really blocked.**
+- **Lockout warnings added:** the [login](san/brocade/fabric-os/security/authentication.md) and IP filter steps now say how to keep a way back in.
+- **SNMP advice updated:** Broadcom has marked MD5 and SHA as outdated. Use SHA512. See [SNMPv3](san/brocade/fabric-os/security/encryption.md#snmpv3).
+- **Two mistakes fixed:** WWN zoning **is** checked in hardware, and the Operator role **isn't** read-only.
+- Nothing was run on a real switch.
+
 ### 2026-12-28 — Brocade troubleshooting pages rewritten
 
 - **Wrong command names fixed:** about 15 Fabric OS commands on these pages aren't in Broadcom's 9.2 list. For example, use `mapsdb --show` for switch health, not `switchstatusshow`. See the [CLI reference](san/brocade/fabric-os/operations/cli-reference.md).

@@ -9,21 +9,12 @@ tags:
 ![Brocade SANnav — Design Standards](../../../../assets/san-brocade-sannav-architecture-design-standards.svg)
 
 ```bash
-# Add SNMPv3 user matching SANnav credentials
-snmpconfig --set snmpv3 -index 1 -username sannav_mgmt \
-  -authtype MD5 -authpasswd <auth-pass> \
-  -privtype AES128 -privpasswd <priv-pass> \
-  -rwcommunity sannav_rw
+# Set the SNMPv3 user and receiver. It asks for each value, so no password is typed here.
+# Use SHA512 and AES256 if your SANnav version supports them, not MD5
+snmpconfig --set snmpv3
 
-# Add SANnav as trap recipient
-snmpconfig --set trapdest -index 1 \
-  -trapdest <sannav-ip> -severity 4 \
-  -username sannav_mgmt -authtype MD5 -authpasswd <auth-pass> \
-  -privtype AES128 -privpasswd <priv-pass> -trapport 162
-
-# Verify
+# Verify: the user, and SANnav's address as a receiver
 snmpconfig --show snmpv3
-snmpconfig --show trapdest
 ```
 
 !!! warning "Common errors"
@@ -35,6 +26,6 @@ snmpconfig --show trapdest
 
 ## See also
 
-- [Sannav — How It Works](../how-it-works/)
-- [Sannav — Integrations](../integrations/)
-- [Sannav — Deploy](../../deploy/)
+- [Sannav — How It Works](how-it-works.md)
+- [Sannav — Integrations](integrations.md)
+- [Sannav — Deploy](../deploy/index.md)

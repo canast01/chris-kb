@@ -221,11 +221,10 @@ haFailover
 ```
 
 ```bash
-# Upload (backup) config to a server
-configUpload -all -host <server_ip> -u <user> -f <backup_file>
+# Upload (backup) config to a server. It asks for the password
+configUpload -all -scp <server_ip>,<user>,<backup_file>
 
-# Download (restore) config from a server
-configDownload -all -host <server_ip> -u <user> -f <backup_file>
+# To restore, follow the Backup & Restore page: it can interrupt the switch
 
 # Show running config
 configShow
@@ -249,11 +248,7 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 aaaConfig --show
 authUtil --show
 
-# Configure RADIUS
-aaaConfig --add <server_ip> -p <port> -s <secret> -t radius
-
-# Configure TACACS+
-aaaConfig --add <server_ip> -p <port> -s <secret> -t tacacs+
+# To add a server, read the Authentication page first: a mistake can lock you out
 ```
 
 ```bash
@@ -263,8 +258,9 @@ secPolicyShow "DCC_POLICY"    # Device Connection Control — which WWNs can log
 ```
 
 ```bash
-sshUtil --show
-sshUtil --genkey -t rsa
+sshUtil showuser
+sshUtil showpubkeys
+sshUtil showhostkey
 ```
 
 ```bash

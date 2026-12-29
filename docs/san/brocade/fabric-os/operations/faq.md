@@ -25,10 +25,10 @@ A: `version`
 ## Configuration
 
 **Q: What is the default zoning mode and when should it change?**
-A: Soft zoning (WWN-based) is the default but provides no enforcement at the ASIC level. Use hard zoning (port-based) for security-sensitive environments. Enable with `defzone --noaccess`.
+A: Fabric OS checks zoning **in hardware, for both WWN and port zones**. On Gen 6 switches, don't mix the two kinds in one zone, because the switch then checks only the start of each session. The default zone is a separate setting. See [Default Zone](../security/hardening.md#default-zone) before you change it, because it can cut off storage.
 
 **Q: How do I enable FIPS mode on Fabric OS?**
-A: Run `fipscfg --enable` after verifying all connected devices support FIPS-compliant algorithms. Note: FIPS mode disables older SSH/TLS cipher suites — test connectivity first. Reboot required after enabling.
+A: Fabric OS 9.2 has a ready-made FIPS set of settings, `default_fips`, for `seccryptocfg`. Compare your switch with `seccryptocfg --verify default_fips`, which changes nothing. Follow Broadcom's full FIPS steps before you apply it, because older tools may stop connecting.
 
 ## Operations
 
@@ -36,7 +36,7 @@ A: Run `fipscfg --enable` after verifying all connected devices support FIPS-com
 A: Run `firmwaredownload` without `-s`, and upgrade one switch at a time. By default, directors update both CPs in turn to avoid disruption, which needs working High Availability (`hashow`). `-s` is single-CP mode, not a "non-disruptive" option. See [firmwareDownload](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html).
 
 **Q: What is the correct procedure to add a new host to an existing zone?**
-A: Get the host HBA WWN with `nsshow`. Add to the zone: `zoneadd zonename --member <wwn>`. Save config: `cfgsave`. Enable: `cfgenable configname`. Verify with `zoneshow`.
+A: Get the host HBA WWN with `nsshow`. Add to the zone: `zoneadd "zonename","<wwn>"`. Save config: `cfgsave`. Enable: `cfgenable configname`. Verify with `zoneshow`.
 
 ## Troubleshooting
 
@@ -44,7 +44,7 @@ A: Get the host HBA WWN with `nsshow`. Add to the zone: `zoneadd zonename --memb
 A: The ISL is isolated due to a fabric parameter mismatch (e.g., BB credit, speed, or domain ID conflict). Check `islshow` and `errdump`. Common causes: speed mismatch, duplicate domain IDs, or incompatible fabric parameters.
 
 **Q: FC fabric throughput degraded — where do I start?**
-A: Run `perfshow` or `toptalkers` to identify congested ports. Check BB credit zero counts with `portperfshow`. Look for SCSI timeouts in host logs. Check ISL utilisation — add ISLs if above 70% sustained.
+A: Run `mapsdb --show congestion` to find slow devices and busy ports, and `portperfshow` to see traffic on each port. Look for SCSI timeouts in host logs. Check ISL utilisation — add ISLs if above 70% sustained.
 
 ## Backup and Recovery
 

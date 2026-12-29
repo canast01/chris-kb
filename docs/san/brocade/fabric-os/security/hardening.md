@@ -2,248 +2,137 @@
 tags:
   - san
   - security
-description: "FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline."
+description: "Lock down a Brocade Fabric OS switch in a safe order, with read-only checks and a warning for each step that could cut off access."
 ---
 # FabricOS — Hardening
 
 <div class="kb-summary">
-FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline.
+Lock down a Brocade switch in a safe order, with checks for each step.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x*
 </div>
-![FabricOS — Hardening](../../../../assets/san-brocade-fabric-os-security-hardening.svg)
 
----
+```d2
+direction: down
+a: "1. Back up, and test the console"
+b: "2. Change default passwords"
+c: "3. Set time and logs"
+d: "4. Set up HTTPS and SNMPv3"
+e: "5. Set up the login server"
+f: "6. Limit who can connect"
+g: "7. Set default zone and SCC policy"
+q: "Does everything still work?" {shape: diamond}
+done: "Save a new backup"
+undo: "Undo the last step"
+a -> b -> c -> d -> e -> f -> g -> q
+q -> done: "Yes"
+q -> undo: "No"
+```
+
+The steps that could lock you out come late, after you've tested a way back in.
+
+!!! note "What was checked"
+    The facts come from Broadcom's Fabric OS 9.2.x administration guide and command reference. Nothing here was run on a real switch. Other versions can differ, so check yours with `help <command>`.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Approval:** use a change window, and work on **one fabric at a time**
+- **Way back in:** test the serial console login first. Keep a second session open while you work
+- **Backup:** save the settings with `configupload -all`
 
----
+!!! danger "Don't use the factory reset to harden a live switch"
+    `factoryreset -set securitydefault` applies 9.2's secure settings, but Broadcom calls it **disruptive**. It deletes certificates and SSH keys, and logins and connections can fail.
 
-## Hardening Sequence — New Switch
+## Checklist
 
-```d2
-direction: right
+| Control | Goal | How to check |
+|---|---|---|
+| Default passwords | All changed | `userconfig --show -a` has no `*` |
+| Lockout | On | `passwdcfg --showall` |
+| Time | At least two servers | `tsclockserver --show` |
+| Audit log | On, and sent to your log server | `auditcfg --show -filter` |
+| Log server | Set, and secure if it supports it | `syslogadmin --show -ip` |
+| SNMP | SNMPv3 only | `snmpconfig --show snmpv1` |
+| SSH and TLS | Strong settings | `seccryptocfg --verify default_strong` |
+| HTTPS | Your own certificate | `seccertmgmt show -cert https` |
+| Login server | Two, with local fallback | `aaaconfig --show` |
+| IP filter | Only your management network. No Telnet or HTTP | `ipfilter --show` |
+| Unused ports | Turned off | `switchshow` |
+| Default zone | No Access | `defzone --show` |
+| Switches that can join | Listed in an SCC policy | `secpolicyshow` |
 
-start: "New switch deployed" {shape: oval}
-proto: "Disable Telnet + HTTP\nEnable HTTPS only" {shape: rectangle}
-snmpHarden: "Remove SNMPv1/v2c\nConfigure SNMPv3 SHA+AES" {shape: rectangle}
-aaa: "Configure RADIUS / TACACS+\nauthorder RADIUS;LOCAL" {shape: rectangle}
-rbac: "Assign RBAC roles\nswitchadmin · zoneadmin · operator" {shape: rectangle}
-ipf: "Apply IPfilter policy\nmanagement subnet only" {shape: rectangle}
-ntp: "Configure NTP\n2 internal servers" {shape: rectangle}
-syslog: "Forward syslog to SIEM\nsyslogadmin --add" {shape: rectangle}
-audit: "Enable audit logging\nauditcfg --class 1,2,3,4" {shape: rectangle}
-domainId: "Set static domain ID\ninsistDomainId=1" {shape: rectangle}
-fabricBinding: "Enable fabric binding\nfabricbinding --enable" {shape: rectangle}
-defZone: "Disable default zone\ndefzone --noaccess" {shape: rectangle}
-backup: "configupload post-hardening\nto backup server" {shape: rectangle}
-cmdb: "Update CMDB\nhostname · serial · domain ID" {shape: rectangle}
-done: "Switch production-ready" {shape: rectangle}
-
-start -> proto
-proto -> snmpHarden
-snmpHarden -> aaa
-aaa -> rbac
-rbac -> ipf
-ipf -> ntp
-ntp -> syslog
-syslog -> audit
-audit -> domainId
-domainId -> fabricBinding
-fabricBinding -> defZone
-defZone -> backup
-backup -> cmdb
-cmdb -> done
-```
-
-### Remove Default SNMP Community Strings
+## Audit Log
 
 ```bash
-# Show existing community strings
-snmpconfig --show snmpv1
-
-# Remove each community string found
-snmpconfig --delete snmpv1 -user public
-snmpconfig --delete snmpv1 -user private
-
-# Configure SNMP v3
-snmpconfig --set mibCapability
-# Follow interactive prompts: user, SHA auth password, AES-128 priv password
-
-# Verify
-snmpconfig --show
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: SNMPv3 user 'admin' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-
----
-
-## Audit Logging
-
-Audit logging captures all login events, configuration changes, zone modifications, and firmware operations. These logs must be forwarded to the SIEM in real time.
-
-### Enable Audit Logging
-
-```bash
-# Enable audit logging — classes:
-# 1 = Fabric events (topology changes, domain changes)
-# 2 = Security events (logins, policy changes)
-# 3 = Configuration events (zone changes, port config)
-# 4 = Firmware events (firmware download, HA failover)
-auditcfg --class 1,2,3,4
-
-# Verify audit logging is active
-auditcfg --show
-
-# View recent audit log entries
-auditlog --show
-
-# View last 100 audit entries
-auditlog --show -n 100
-```
-
-### Configure Syslog Forwarding
-
-```bash
-# Add SIEM syslog destination
-syslogadmin --add -ip <siem-ip>
-
-# Verify syslog destinations
-syslogadmin --show
-
-# Test by running a command that generates an audit event
-# e.g., cfgsave (triggers a zone config save audit event)
-# Then check the SIEM for the forwarded log entry
-```
-
-### Syslog Facility and Severity
-
-Brocade FabricOS sends syslog at facility `LOCAL1` (by default). Configure the SIEM to accept and parse this facility. Log format includes:
-
-```text
-<timestamp> <switch-hostname> RASLOG: <severity> [<module>/<id>] <message>
-```
-
-Severity levels map to standard syslog levels: `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`.
-
----
-
-## Default Zone Enforcement
-
-The default zone only applies when **no zoning configuration is active**. When one is active, it overrides the default zone. Set the default to **No Access**, so that devices can't all reach each other if zoning is turned off.
-
-!!! danger "Check the active configuration first"
-    If no zoning configuration is active, or the active one is later turned off, No Access **stops
-    all devices on the fabric from reaching each other**. Do this in a maintenance window, one
-    fabric at a time, and check that hosts have working paths through the other fabric.
-    `cfgsave` and `cfgenable` also commit any other zoning changes in the open transaction.
-
-```bash
-# Check the default zone, the active configuration and any open transactions
-defzone --show
-cfgactvshow
-cfgtransshow
-
-# Continue only if cfgactvshow lists the right configuration and no other changes are open
-defzone --noaccess
-cfgsave
-
-# Verify both
-defzone --show
-cfgactvshow
+auditcfg --show -filter
+auditdump --show
 ```
 
 ```text title="Expected output"
-Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/defZone.html
+Output varies by version. A blank result isn't a pass.
 ```
 
----
+`auditcfg --class` chooses what to record:
 
-## Security Baselines Summary
+| Number | What it covers |
+|---|---|
+| **1** | Zoning |
+| **2** | Security |
+| **3** | Configuration |
+| **4** | Firmware |
+| **5** | Fabric |
+| **7** | Logical switches |
+| **8** | Commands that people type |
+| **9** | MAPS |
 
-| Control | Standard | Command |
-|---|---|---|
-| Management CLI | SSH only; Telnet disabled | `sshutil --show` |
-| Web management | HTTPS only; HTTP disabled | `httpcfg --show` |
-| SNMP | SNMPv3 (SHA + AES-128); no v1/v2c | `snmpconfig --show` |
-| RADIUS/TACACS+ | Primary auth; local as fallback only | `aaaconfig --show` |
-| Local admin | Unique password in vault; break-glass only | Vault policy |
-| IPfilter | Management subnet restriction | `ipfilter --show` |
-| Audit logging | Classes 1–4 enabled; forwarded to SIEM | `auditcfg --show` |
-| Syslog | Forwarded to SIEM | `syslogadmin --show` |
-| NTP | Two internal servers; synced | `tsclockserver` |
-| Default zone | Disabled (`off`) | `defzone --show` |
-| Fabric binding | Enabled | `fabricbinding --show` |
-| Static domain ID | Set and documented | `switchshow \| grep Domain` |
+The command **replaces** the list, so include every number you want. A good start is `auditcfg --class 1,2,3,4,5,8,9`, then `auditcfg --enable -all`. The switch keeps only the newest 1,024 entries, so **send them to a log server**.
 
----
+## Log Server
 
-## Post-Hardening Verification
+Add one with `syslogadmin --set -ip <server> -secure`. Secure logs need a certificate on the switch first. Without `-secure`, the logs aren't encrypted. You can have up to six servers.
 
-Run this sequence after completing hardening to verify all controls are applied:
+Then check that a new entry **really arrives**.
+
+## Default Zone
+
+The default zone applies when **no zoning is active**. Set it to **No Access**, so that devices can't all reach each other.
 
 ```bash
-# 1. Management protocols
-sshutil --show        # telnetd disabled
-httpcfg --show        # HTTP disabled; HTTPS enabled
-snmpconfig --show     # SNMPv3 configured; no community strings
-
-# 2. Authentication
-aaaconfig --show      # RADIUS configured; auth order includes LOCAL fallback
-
-# 3. Network access control
-ipfilter --show       # Active policy restricting management plane
-
-# 4. Fabric security
-defzone --show        # Default zone off (no access)
-fabricbinding --show  # Fabric binding enabled
-
-# 5. Audit and logging
-auditcfg --show       # Audit classes 1,2,3,4 enabled
-syslogadmin --show    # SIEM syslog destination configured
-
-# 6. NTP
-tsclockserver         # NTP servers configured
-date                  # Clock is synced (matches expected time)
-
-# 7. Domain ID
-switchshow | grep Domain    # Static domain ID matches SAN design register
+defzone --show
+cfgactvshow
+cfgtransshow
 ```
 
-Take a configuration backup after completing verification:
-
-```bash
-cfgsave
-configupload -all -scp "<backup-server>,<user>,/backups/brocade/<switch>_post-hardening.cfg"
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
----
+!!! danger "Check the active zoning first"
+    If no zoning is active, or it's turned off later, No Access **stops every device from reaching its storage**. Continue only if `cfgactvshow` lists the right zoning, and `cfgtransshow` shows no open changes. Saving also saves anyone else's open changes.
 
-## Periodic Review
+In a change window, on one fabric, run `defzone --noaccess`, then `cfgsave`. Check the hosts' paths before you do the other fabric.
 
-Hardening is not a one-time task. Schedule these reviews:
+## Verify
 
-| Review | Frequency | Action |
-|---|---|---|
-| SNMP password rotation | Quarterly | Rotate auth and priv passwords; update monitoring platform |
-| Break-glass password rotation | Quarterly | Rotate local `admin` password; update vault |
-| IPfilter policy review | After network changes | Confirm management subnet is still correct |
-| Audit log review | Monthly | Review SIEM for unusual login patterns or config changes |
-| Firmware currency | Quarterly | Compare installed FOS version against Broadcom release notes |
-| CMDB accuracy | After any change | Update switch serial, firmware, port map in CMDB |
+Run each check in the [checklist](#checklist) again, and also check that:
 
----
+- You can log in with the login server, **and** with the emergency account on the console
+- Monitoring, SANnav and backups still connect
+- Every host has all its paths
+
+Then save a new backup with `configupload -all`. Use SCP or SFTP. **Treat the file as secret.**
+
+## Review
+
+| What | When |
+|---|---|
+| Accounts and roles | Every three months, and when someone leaves |
+| IP filter | When your network changes |
+| Certificates | At least 30 days before they end |
+| Fabric OS version | Every three months, against Broadcom's security notices |
 
 ## See also
 
-- [Fabric Os — Authentication](../authentication/)
-- [Fabric Os — Access Control](../access-control/)
-- [Fabric Os — Encryption](../encryption/)
+- [Authentication](authentication.md)
+- [Access Control](access-control.md)
+- [Encryption](encryption.md)

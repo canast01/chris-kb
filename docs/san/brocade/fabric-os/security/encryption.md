@@ -2,216 +2,141 @@
 tags:
   - san
   - security
-description: "FabricOS encryption: in-flight data encryption via FC-SP-2, IPsec for FCIP tunnels, certificate management with seccertmgmt, and key lifecycle policy."
+description: "Protect Brocade switch management and links: HTTPS certificates, strong SSH and TLS settings, SNMPv3, and encryption between switches."
 ---
 # FabricOS — Encryption
 
 <div class="kb-summary">
-FabricOS encryption: in-flight data encryption via FC-SP-2, IPsec for FCIP tunnels, certificate management with `seccertmgmt`, and key lifecycle policy.
+Protect management traffic and links: HTTPS certificates, strong SSH and TLS, SNMPv3, and encryption between switches.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x*
 </div>
-![FabricOS — Encryption](../../../../assets/san-brocade-fabric-os-security-encryption.svg)
 
----
+```d2
+direction: right
+adm: "Admin computer"
+mon: "Monitoring server"
+s1: "Switch A"
+s2: "Switch B"
+h: "Host or array"
+adm -> s1: "SSH and HTTPS"
+s1 -> mon: "SNMPv3, secure Syslog"
+s1 -> s2: "Can be encrypted"
+h -> s1: "Not encrypted by the switch"
+```
+
+!!! note "What was checked"
+    The facts come from Broadcom's Fabric OS 9.2.x administration guide and command reference. Nothing here was run on a real switch. Other versions can differ, so check yours with `help <command>`.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Approval:** use a change window, and work on **one fabric at a time**
+- **Way back in:** test the serial console login first. Keep a second session open while you work
+- **Backup:** save the settings with `configupload -all`
 
----
+## What's Protected
 
-## Management Plane Encryption Stack
+| Traffic | How to protect it |
+|---|---|
+| Command line | SSH. Block Telnet |
+| Web Tools and REST | HTTPS with your own certificate. Block HTTP |
+| Monitoring | SNMPv3 with a password **and** encryption |
+| Logs | Secure Syslog |
+| File transfers | SCP or SFTP, not FTP |
+| Between two switches | In-flight encryption, if the ports support it |
+| Host to switch | Not covered by in-flight encryption |
 
-![Management Plane Encryption Stack](../../../../assets/san-brocade-fabric-os-security-encryption-mermaid-svg.svg)
-
-### Test SNMP v3 from Monitoring Server
-
-```bash
-# From the monitoring server — verify SNMP v3 connectivity
-snmpwalk -v3 -u <snmp-username> \
-  -l authPriv \
-  -a SHA -A <auth-password> \
-  -x AES -X <priv-password> \
-  <switch-ip> 1.3.6.1.2.1.1.1.0
-# Expected: sysDescr value showing FabricOS and switch platform
-```
-
----
-
-## SSH Configuration
-
-SSH is the only permitted management protocol for CLI access. Telnet must be disabled on all production switches.
+## SSH and TLS Settings
 
 ```bash
-# Check SSH status and configuration
-sshutil --show
-
-# Generate or regenerate SSH host keys (RSA 2048-bit minimum)
-sshutil --genkey -t rsa
-
-# Generate an ECDSA host key (preferred for newer FOS versions)
-sshutil --genkey -t ecdsa
-
-# Verify Telnet is disabled (check sshutil output for telnetd state)
-sshutil --show | grep -i telnet
+seccryptocfg --show
+seccryptocfg --lstemplates
 ```
 
-### Disable Telnet
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Fabric OS has ready-made sets of settings. **`default_strong`** is the secure one. You can compare your switch with it, without changing anything:
 
 ```bash
-# Disable Telnet via configure (requires admin role)
-configure
-# At "Fabric parameters" prompt: press Enter (no change)
-# At "System services" prompt: enter Y
-# At "Telnet service" prompt: enter 0 (disable)
-# Complete configure wizard
+seccryptocfg --verify default_strong
 ```
 
-Verify Telnet is disabled by attempting a Telnet connection from a management workstation — the connection should be refused.
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-### SSH Host Key Rotation
+!!! warning "Stronger settings can break old tools"
+    Applying a set restarts SSH or HTTPS. Older SANnav versions, scripts and monitoring may not be able to connect afterward. List what connects to the switch, check that each one supports the new settings, and try one switch first.
 
-Rotate SSH host keys annually or after any suspected key compromise:
+## HTTPS Certificate
 
 ```bash
-# Generate new RSA host key
-sshutil --genkey -t rsa
-
-# After key rotation, update known_hosts on all management workstations
-# and jump hosts that connect to this switch
+seccertmgmt show -cert https -verbose
 ```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## HTTPS / TLS Configuration
+To use your own certificate:
 
-Web Tools and the FabricOS REST API use HTTPS. HTTP must be disabled so that management traffic cannot be intercepted.
+1. Make the request: `seccertmgmt generate -csr https`. It asks for the names
+2. Send the request file out: `seccertmgmt export -csr https`
+3. Get it signed by your certificate authority
+4. Load the authority's certificate: `seccertmgmt import -ca -server https`
+5. Load the switch's certificate: `seccertmgmt import -cert https`
+
+HTTPS starts by itself once the certificate is loaded. The commands ask for what they need, so **don't put a password on the command line**.
+
+!!! warning "A new request deletes the old ones"
+    Making a request deletes **all** existing requests on the switch, and uses a lot of processor time. Check that nobody is waiting for one to be signed.
+
+Then check it from another computer. This only reads:
 
 ```bash
-# Disable HTTP and enable HTTPS
-httpcfg --set -https 1    # Enable HTTPS
-httpcfg --set -http 0     # Disable HTTP
-
-# Verify HTTP/HTTPS state
-httpcfg --show
-
-# Check the current TLS certificate in use
-seccertmgmt --show
-
-# Show certificate details (subject, expiry)
-seccertmgmt --show -type https
+openssl s_client -connect <switch-name>:443 -servername <switch-name> </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
 ```
 
-### TLS Certificate Management
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-Brocade FOS supports self-signed certificates (default) and CA-signed certificates. Use CA-signed certificates in environments with automated certificate validation.
+Write down the end date, and set a reminder at least 30 days before.
 
-#### Generate a Certificate Signing Request (CSR)
+## SNMPv3
 
 ```bash
-# Generate a CSR for the HTTPS certificate
-seccertmgmt --action gencsr \
-  -type https \
-  -country GB \
-  -state "England" \
-  -locality "London" \
-  -org "Company Name" \
-  -orgunit "Infrastructure" \
-  -cn <switch-fqdn>
-
-# The CSR is saved to flash — export it
-seccertmgmt --export -type csr -scp <username>@<server>:<path>/switch.csr
+snmpconfig --show snmpv3
+snmpconfig --show snmpv1
+snmpconfig --show seclevel
 ```
 
-#### Import a Signed Certificate
-
-```bash
-# Import the CA-signed certificate
-seccertmgmt --import -type https \
-  -scp <username>@<server>:<path>/switch.crt
-
-# Import the CA certificate chain (if required by the CA)
-seccertmgmt --import -type ca \
-  -scp <username>@<server>:<path>/ca-chain.crt
-
-# Activate the new certificate (requires web service restart)
-seccertmgmt --activate -type https
-
-# Verify the certificate is active
-seccertmgmt --show -type https
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
-#### Certificate Expiry Monitoring
+- Use **SHA512** for the password and **AES256** for encryption, if your monitoring supports them. From 9.2.0, Broadcom has marked MD5 and SHA as outdated, and says **you must move to SHA512 before the next major version**
+- Look for `noAuth` or `noPriv`. They mean that there's no password check or no encryption
+- Move all your monitoring to SNMPv3 **before** you turn off SNMPv1. Otherwise you'll lose alerts
 
-Track certificate expiry dates in CMDB. MAPS does not natively alert on certificate expiry — monitor via SANnav or an external certificate monitoring tool.
+## Encryption Between Switches
 
-```bash
-# View current certificate expiry
-seccertmgmt --show -type https | grep -i expir
-```
+Fabric OS can encrypt links between two Brocade switches. It's off by default, and needs no extra license. **Only some ports support it**, and there are limits for each model.
 
----
+`portcfgencrypt` changes a live link. Check Broadcom's limits for both switches, set up the login between them first, and do it in a change window with another link working.
 
-## Disable Unused Protocols
+This protects data **on the cable**. It doesn't encrypt data stored on the array.
 
-Reduce the management attack surface by disabling all unnecessary services.
+## Verify
 
-```bash
-# Verify all management protocol states
-sshutil --show      # SSH: should be enabled; Telnet: should be disabled
-httpcfg --show      # HTTP: disabled; HTTPS: enabled
-snmpconfig --show   # SNMP v3 configured; v1/v2c community strings removed
-
-# Disable RSH (remote shell — insecure legacy protocol)
-configure
-# At "RSH service" prompt: enter 0 (disable)
-```
-
-### Protocol Compliance Table
-
-| Protocol | Required State | Verification |
-|---|---|---|
-| SSH | Enabled | `sshutil --show` |
-| Telnet | Disabled | `sshutil --show`; confirm refused connections |
-| HTTP | Disabled | `httpcfg --show` |
-| HTTPS | Enabled | `httpcfg --show` |
-| SNMP v3 | Enabled | `snmpconfig --show` |
-| SNMP v1/v2c | Disabled / no community strings | `snmpconfig --show snmpv1` |
-| RSH | Disabled | `configure` output |
-| FTP | Disabled (use SCP) | `configure` output |
-
----
-
-## Encryption Standards Summary
-
-| Control | Standard | Verification Command |
-|---|---|---|
-| Management CLI | SSH only — Telnet disabled | `sshutil --show` |
-| Web management | HTTPS only — HTTP disabled | `httpcfg --show` |
-| SNMP | SNMPv3 (SHA auth, AES-128 priv) — v1/v2c disabled | `snmpconfig --show` |
-| SSH key type | RSA 2048+ or ECDSA | `sshutil --show` |
-| TLS certificate | CA-signed preferred; self-signed acceptable for internal | `seccertmgmt --show` |
-| Password rotation | SNMP passwords rotated quarterly; stored in vault | Vault policy |
-| Config backup transfer | SCP only — not FTP | `configupload` SCP syntax |
-
----
-
-## Related Configuration
-
-Encryption settings work in conjunction with:
-
-- [Authentication](authentication.md) — RADIUS/TACACS+ for central identity
-- [Access Control](access-control.md) — IPfilter to limit management plane reachability
-- [Hardening](hardening.md) — Full hardening checklist referencing all security controls
-
----
+- `seccertmgmt show -cert https` lists your certificate
+- Telnet and HTTP are refused from another computer
+- SNMPv3 alerts arrive, and nothing uses SNMPv1
 
 ## See also
 
-- [Fabric Os — Hardening](../hardening/)
-- [Fabric Os — Authentication](../authentication/)
-- [Fabric Os — Access Control](../access-control/)
+- [Hardening](hardening.md)
+- [Access Control](access-control.md)
+- [TLS Certificates](../../../../security/index.md)
