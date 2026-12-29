@@ -2,111 +2,147 @@
 tags:
   - operations
   - san
+description: "The appmgr commands for a Cisco DCNM 11.5 appliance: check services, stop and start them safely, back up and collect support files."
 ---
 # Cisco DCNM — CLI Reference
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco DCNM — CLI Reference](../../../../assets/san-cisco-cisco-dcnm-operations-cli-reference.svg)
+<div class="kb-summary">
+The `appmgr` commands for a DCNM 11.5 appliance: check services, restart them safely, back up and collect support files.
 
-!!! danger "DCNM is no longer supported"
-    Cisco support ended on **April 30, 2026** for DCNM [11.5(1)-11.5(4)](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html), and on
-    **October 31, 2025** for [11.0-11.4](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-manager-11-0x-11-4x-eol.html). Cisco names Nexus Dashboard Fabric
-    Controller (NDFC) as the replacement. Plan your move, and use these pages only to run
-    DCNM until then.
+*Applies to: Cisco DCNM 11.5 (SAN)*
+</div>
 
-```bash
-# Start all DCNM services
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server start
-
-# Stop all DCNM services
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server stop
-
-# Restart all services
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server restart
-
-# Check status of all services
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server status
-
-# Start/stop individual services
-systemctl start dcnm-server
-systemctl stop dcnm-pm        # performance manager only
-systemctl restart dcnm-events
+```d2
+direction: down
+q: "Do you have two servers?" {shape: diamond}
+one1: "Stop everything"
+one2: "Start everything"
+s1: "Stop the standby"
+s2: "Stop the active"
+s3: "Start the active"
+s4: "Start the standby"
+ok: "appmgr status all"
+q -> one1: "No"
+one1 -> one2
+one2 -> ok
+q -> s1: "Yes"
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> ok
 ```
 
-```bash
-# Test SSH connectivity to a managed switch
-ssh -o ConnectTimeout=5 -o BatchMode=yes dcnm_mgmt@<switch-ip> 'show version' 2>&1
+!!! danger "Cisco no longer supports DCNM"
+    Support for 11.5 [ended on **April 30, 2026**](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). **There are no more fixes or security updates.** Plan your move to [Nexus Dashboard](../../nexus-dashboard/index.md), and use this page only until then.
 
-# Test SNMP v3 connectivity to a switch
-snmpget -v3 -u dcnm_poll -l authPriv -a SHA -A <auth-pass> \
-  -x AES -X <priv-pass> <switch-ip> sysDescr.0
-
-# Test if DCNM is receiving traps (capture for 30 seconds)
-sudo tcpdump -i eth0 -n udp port 162 -c 20
-```
-
-```bash
-# Check HA status
-/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-status.sh
-
-# Initiate manual failover (from active node — forces standby to become active)
-/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-failover.sh
-
-# Check VIP status
-ip addr show | grep <vip-address>
-```
-
-The old examples here weren't reliable. Their login check passed **even when the login failed**, and they turned off certificate checks. Cisco's [REST guide for DCNM 10.3(1)](https://developer.cisco.com/docs/data-center-network-manager/10-3-1/) uses a `DCNM-Token` header, not cookies. If you still need the API, check the API docs for your version. Otherwise, use the new API when you move to NDFC.
-
-Get this from the switches instead:
-
-```text
-show switchname
-show version
-show vsan
-show topology
-show interface brief
-```
-
-See Cisco's [Fundamentals Configuration Guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fundamentals/cisco-mds-9000-nx-os-fundamentals-configuration-guide-9x.html).
-
-Get this from the switches instead:
-
-```text
-show zoneset active vsan <vsan-id>
-show zoneset vsan <vsan-id>
-show device-alias database
-```
-
-See Cisco's [Fabric Configuration Guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x.html).
-
-Use the event and alarm pages in the DCNM web interface. On a switch, use `show logging logfile`.
-
-Don't start switch upgrades with the API. Check Cisco's upgrade path and release notes for your switch. On the switch, run `show install all impact` with your image files to see how the upgrade will affect traffic. Upgrade one fabric at a time, and check that hosts have working paths through the other one.
-
-Use the inventory and ISL pages in the DCNM web interface. On a switch, use `show interface counters brief` and `show topology`.
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** an SSH login to the appliance. Some tasks need root
+- **Storage traffic:** DCNM isn't in the storage path. If it stops, hosts keep their storage
+- **Changes:** get approval, and agree on a time, before you change anything
 
----
+!!! warning "Old commands were removed"
+    Older versions of this page had scripts, service names and folders that we couldn't find in Cisco's guides. **Don't use saved copies.**
 
----
+`appmgr` is only on the **OVA or ISO appliance**. On Windows or Linux, use the web page or the operating system's own tools.
+
+## Check the Server
+
+These only read information:
+
+```bash
+appmgr status all
+appmgr show ha-role
+appmgr afw show-cert-details
+df -h
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+| Command | What it shows |
+|---|---|
+| `appmgr status all` | Whether each service is running |
+| `appmgr show ha-role` | Whether this server is active or standby, if you have two |
+| `appmgr afw show-cert-details` | The web certificate that's installed |
+
+You can also use **Administration > DCNM Server > Server Status** in the web page.
+
+## Restart DCNM
+
+!!! warning "This stops monitoring"
+    You can't see alerts or manage switches from DCNM while it's stopped. Save the logs first if you're looking for the cause of a fault.
+
+**One server:**
+
+```bash
+appmgr stop all
+appmgr status all
+appmgr start all
+appmgr status all
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+**Two servers:** the order matters. Wait for each step to finish, and check it with `appmgr status all`:
+
+1. On the **standby**, run `appmgr stop all`
+2. On the **active**, run `appmgr stop all`
+3. On the **active**, run `appmgr start all`. Check that you can log in to the web page
+4. On the **standby**, run `appmgr start all`
+5. In the web page, check that the **Native HA** status is **OK**
+
+This order is from [Cisco's guide for 11.5(3)](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1153/installation/lanfabric/cisco-dcnm-lanfabric-install-and-upgrade-guide-1153/managing_applications_in_a_high_availability_environment.html).
+
+## Switch to the Standby Server
+
+Use the **Failover** button on the **Native HA** page, under **Administration**. **Only do it if the status is OK.** If the two servers aren't in step, you can lose data.
+
+Cisco says not to use `appmgr stop all` to force a switch. `appmgr failover` exists for when the web page won't open, but it has the same risk.
+
+## Back Up and Collect Support Files
+
+```bash
+appmgr backup
+appmgr tech_support
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Copy the files to another server. See [Backup and Restore](backup-restore.md) and [Collect the Logs](../troubleshooting/diagnostics.md#collect-the-logs).
+
+## Check a Switch
+
+If DCNM and a switch disagree, trust the switch. Log in to it with SSH:
+
+```bash
+show version
+show topology
+show zoneset active
+show snmp user
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+See the [MDS command reference](../../mds/operations/cli-reference.md).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Every service is running
+- You can log in to the web page
+- New data arrives from every switch
 
 ## See also
 
-- [Cisco Dcnm — Procedures](../procedures/)
-- [Cisco Dcnm — Scripts](../scripts/)
-- [Cisco Dcnm — Health Checks](../health-checks/)
+- [Cisco DCNM — Health Checks](health-checks.md)
+- [Cisco DCNM — Diagnostics](../troubleshooting/diagnostics.md)

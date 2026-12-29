@@ -2,184 +2,87 @@
 tags:
   - operations
   - san
-description: "Cisco DCNM known issues: inventory sync failures, zone push errors, fabric discovery timeouts, database corruption recovery, and version upgrade caveats."
+description: "Everyday Cisco DCNM SAN problems with a known cause: missing performance data, failed switch backups, and a SAN Client that will not start."
 ---
 # Cisco DCNM — Known Issues
 
 <div class="kb-summary">
-Cisco DCNM known issues: inventory sync failures, zone push errors, fabric discovery timeouts, database corruption recovery, and version upgrade caveats.
+Everyday DCNM SAN problems with a known cause, such as missing charts and failed switch backups.
 
-*Applies to: Cisco MDS · Nexus*
+*Applies to: Cisco DCNM 11.5 (SAN)*
 </div>
-![Cisco DCNM — Known Issues](../../../../assets/san-cisco-cisco-dcnm-operations-common-issues.svg)
+
+```d2
+direction: down
+q: "What isn't working?" {shape: diamond}
+a: "Charts are missing"
+b: "A switch backup failed"
+c: "SAN Client won't start"
+d: "The fabric looks out of date"
+a1: "License and managed state"
+b1: "SNMPv3 and file login"
+c1: "The web certificate"
+d1: "Rediscover the fabric"
+q -> a
+q -> b
+q -> c
+q -> d
+a -> a1
+b -> b1
+c -> c1
+d -> d1
+```
+
+!!! danger "Cisco no longer supports DCNM"
+    Support for 11.5 [ended on **April 30, 2026**](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). **There are no more fixes or security updates.** Plan your move to [Nexus Dashboard](../../nexus-dashboard/index.md), and use this page only until then.
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a DCNM login that can manage SAN fabrics
+- **Storage traffic:** DCNM isn't in the storage path. If it stops, hosts keep their storage
+- **Changes:** get approval, and agree on a time, before you change anything
 
----
+If the web page won't open, or people can't log in, use [Troubleshooting — Common Issues](../troubleshooting/common-issues.md) instead.
 
-## Fabric Discovery Failures
+!!! note "This page is about SAN"
+    Older versions of this page covered VXLAN, VPC and "Out-of-Sync" switches. Those belong to DCNM's **LAN** mode, so they were removed.
 
-### Switches Not Discovered / Stuck in "Unreachable"
+## A Fabric Has No Performance Data
 
-## Deployment Failures
+A fabric only appears under **Administration > Performance Setup > SAN Collections** if:
 
-### Configuration Push Fails — "Deploy Pending"
+- its switches have a **license** in DCNM. Check **Administration > Manage Licensing > DCNM**
+- its state is **managedContinuously**. Check **Inventory > Discovery > SAN Switches**
 
-Configs remain in "Deploy Pending" state when the switch is unreachable or there is a config conflict.
+Then select what to collect, and choose **Apply**. DCNM asks to restart the performance collector, so there'll be a short gap in the charts.
 
-```bash
-# On DCNM — check deployment status
-show fabric detail
+## A Switch Backup Job Fails
 
-# Check switch-specific config diff
-# DCNM UI: Fabric → Switches → right-click → View Config Diff
+| Cause | Fix |
+|---|---|
+| **"Switch is not managed using SNMPv3"**, or **Not Eligible** | Backup jobs need SNMPv3. Change how DCNM connects to the fabric |
+| No login for the file server | Set it under **Administration > DCNM Server > Archive FTP Credentials**. **Choose SFTP or SCP**, because TFTP isn't encrypted |
+| The switch already has a job | Each switch can only have one. Edit the job that's there |
 
-# Force re-sync
-# DCNM UI: Fabric → Deploy → Recalculate & Deploy
-```
+## SAN Client or Device Manager Won't Start
 
-### "Out-of-Sync" Switch After Manual Change
+If you use your own web certificate on an appliance, install the CA-signed certificate first, then **download the SAN Client again** from the web page. After an upgrade to 11.5(1) or later, Cisco also says to run `appmgr afw update-cert-dcnm-client` on the appliance.
 
-Direct CLI changes on switches bypass DCNM and cause out-of-sync status.
+## The Fabric Looks Out of Date
 
-```text
-Resolution:
-1. Fabric → Switches → select affected switch → Resync
-2. Review diff — accept DCNM intent (overwrite manual change) or
-   update DCNM policy to match the manual change
-3. Re-deploy
-```
-
-!!! warning "Avoid direct CLI changes on DCNM-managed switches"
-    All config changes should go through DCNM policies and templates. Direct CLI changes will be overwritten on next deploy unless captured in a freeform policy.
-
-## Performance / UI Issues
-
-### DCNM Web UI Slow or Unresponsive
-
-```bash
-# Check DCNM service health
-dcnm# appmgr status all
-
-# Check disk usage — full disk causes performance issues
-df -h /
-df -h /var
-
-# Check ElasticSearch/PostgreSQL health
-dcnm# appmgr show container-logs elasticsearch 100
-dcnm# appmgr show container-logs postgres 100
-
-# Restart DCNM services (causes brief outage)
-dcnm# appmgr stop all
-dcnm# appmgr start all
-```
-
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/managing_applications_after_dcnm_deployment.html
-```
-
-### High CPU on DCNM Server
-
-```bash
-# Identify top processes
-top -bn1 | head -20
-
-# DCNM-specific resource check
-dcnm# appmgr show resource-utilization
-
-# Reduce polling frequency if spikes are SNMP-related
-# DCNM UI: Administration → DCNM Server → Server Properties
-# → Performance → SNMP polling interval (increase from 30s to 60s)
-```
-
-## VXLAN / VPC Issues
-
-### VPC Peer-Link Down Alarm
-
-```bash
-# On affected NX-OS switches
-show vpc
-show vpc peer-keepalive
-show vpc consistency-parameters
-
-# Common causes
-show interface port-channel <vpc-peer-link>  # check physical member state
-show logging | include vpc                   # check for error messages
-```
-
-### VXLAN Tunnel Not Forming
-
-```bash
-# Check NVE interface
-show nve peers
-show nve vni
-show bgp l2vpn evpn summary    # EVPN peering state
-
-# Verify loopback reachability
-ping <remote-vtep-loopback-ip> source loopback0
-
-# Check MTU — VXLAN adds 50 bytes overhead
-show interface ethernet X/X | include MTU
-```
-
-## License Issues
-
-### "License Expired" Warning
-
-```bash
-# Check license status
-show license usage
-show license host-id
-
-# DCNM UI: Administration → Licensing
-# → Add license file or update SmartNet token
-```
-
-## Log Collection for TAC
-
-```bash
-# Collect DCNM logs for TAC case
-dcnm# appmgr collect-tech-support
-
-# Output location: /tmp/dcnm-tech-support-<timestamp>.tar.gz
-
-# Collect switch tech-support
-switch# show tech-support > bootflash:tech-support-$(date +%Y%m%d).txt
-```
-
-## Quick Diagnostics Reference
-
-| Symptom | First Check | Command |
-|---|---|---|
-| Switch unreachable | Credentials + reachability | `ping <mgmt-ip>` from DCNM |
-| Deploy pending | Config conflict or switch offline | UI: View Config Diff |
-| Out-of-sync | Manual CLI change on switch | UI: Resync → Deploy |
-| UI slow | Disk full / service unhealthy | `df -h /` then `appmgr status all` |
-| VPC down | Physical peer-link | `show vpc` + `show vpc peer-keepalive` |
-| VXLAN not forming | BGP EVPN / MTU | `show nve peers` + `show bgp l2vpn evpn summary` |
-| License warning | Expired SmartNet | UI: Administration → Licensing |
-
----
+Rediscover it. See [Procedures](procedures.md#rediscover-a-fabric). **Don't delete the fabric and add it again** unless that fails, because deleting it stops its data collection.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- New points appear on the charts
+- The next switch backup job succeeds
+- DCNM shows the same switches and zoning as the fabric
 
 ## See also
 
-- [Cisco DCNM — Backup and Restore](backup-restore.md)
-- [Cisco DCNM — CLI Reference](cli-reference.md)
+- [Cisco DCNM — Procedures](procedures.md)
 - [Cisco DCNM — Health Checks](health-checks.md)
-- [Cisco DCNM — Operations](index.md)
-- [Cisco DCNM — Architecture](../../architecture/)
-- [Cisco DCNM — Initial Deployment](../../deploy/)
-- [Cisco DCNM — Security](../../security/)
-- [Cisco DCNM — Troubleshooting](../../troubleshooting/)
+- [Cisco DCNM — Troubleshooting](../troubleshooting/index.md)

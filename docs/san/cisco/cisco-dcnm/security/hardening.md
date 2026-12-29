@@ -2,126 +2,92 @@
 tags:
   - san
   - security
+description: "Lower the risk of running Cisco DCNM after support ended: isolate it, install the last Cisco updates, and limit who can log in."
 ---
 # Cisco DCNM — Security Hardening
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco DCNM — Security Hardening](../../../../assets/san-cisco-cisco-dcnm-security-hardening.svg)
+<div class="kb-summary">
+Lower the risk of running DCNM after support ended: isolate it, install the last updates, and limit who can log in.
 
-```bash
-ssh root@dcnm-dc1.corp.example.com
+*Applies to: Cisco DCNM 11.5 (SAN)*
+</div>
 
-# Change default admin password via DCNM GUI first:
-# Administration > Security > Local User Management > admin > Change Password
-
-# Change OS root password
-passwd root
-# Store in vault; treat as break-glass only
-
-# Disable the default 'dcnm' local OS account if not needed
-usermod -L dcnm   # lock (disable password login)
+```d2
+direction: down
+a: "Limit the network"
+b: "Install Cisco's last updates"
+c: "Limit the accounts"
+d: "Encrypt every login"
+e: "Send logs to another system"
+f: "Set a date to move"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password)` | **Don't turn on root sign-ins or restart SSH.** Check the server, account, key and allowed sign-in methods with its owner. Use approved console access if you need it. Contact Cisco support before changing settings. |
+!!! danger "Cisco no longer supports DCNM"
+    Support for 11.5 [ended on **April 30, 2026**](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). **There are no more fixes or security updates.** Plan your move to [Nexus Dashboard](../../nexus-dashboard/index.md), and use this page only until then.
 
-```bash
-cat > /etc/issue.net << 'EOF'
-WARNING: This system is for authorized use only.
-All connections are monitored and recorded.
-Unauthorized access or use is prohibited.
-EOF
-```
-
-```bash
-# Check available security updates
-yum updateinfo list security
-
-# Apply security patches
-yum update --security -y
-
-# Reboot if kernel update was applied
-needs-restarting -r && echo "No reboot needed" || echo "Reboot required"
-
-# After reboot, verify DCNM services restarted
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server status
-```
-
-```bash
-# List all active services
-systemctl list-units --type=service --state=active
-
-# Disable services not required for DCNM
-systemctl disable --now avahi-daemon
-systemctl disable --now cups
-systemctl disable --now bluetooth
-systemctl disable --now postfix   # DCNM uses its own SMTP configuration
-
-# Verify DCNM services are unaffected
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server status
-```
-
-```bash
-# On DCNM appliance, configure SNMPv3 for inbound NMS polling
-# (DCNM acts as an SNMP agent for its own health)
-# Navigate to Administration > SNMP Credentials
-# Set: Auth protocol SHA, Priv protocol AES-128
-# Remove any v1/v2c community strings
-```
-```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# Verify no plaintext content is served on port 80
-curl -s -o /dev/null -w "%{redirect_url}" http://dcnm-dc1.corp.example.com/
-# Expected: redirect to https://...
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# Verify NTP
-timedatectl status
-# Expected: synchronized: yes
-
-# Configure NTP if not set
-vi /etc/chrony.conf
-# server 10.10.0.10 prefer
-# server 10.10.0.11
-
-systemctl enable --now chronyd
-chronyc tracking
-# Expect: reference from NTP server, offset < 50ms
-```
-
-```bash
-# Forward DCNM OS syslog to SIEM
-cat > /etc/rsyslog.d/dcnm-siem.conf << 'EOF'
-*.* @@10.10.3.50:514    # TCP syslog to SIEM
-EOF
-
-systemctl restart rsyslog
-
-# Test
-logger -t dcnm-test "Syslog forwarding test message"
-```
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** a DCNM administrator, and your firewall team
+- **Storage traffic:** DCNM isn't in the storage path. If it stops, hosts keep their storage
+- **Changes:** get approval, and agree on a time, before you change anything
 
----
+!!! danger "The real fix is to replace it"
+    DCNM holds logins for every switch, and **new security holes won't be fixed**. These steps lower the risk. They don't remove it. Tell your security team that it's still running, and get the risk accepted in writing, with an end date.
 
----
+## Limit the Network
+
+- Only let administrators' computers reach it, on **443** for the web page and **22** for SSH
+- Never let it be reached from the internet
+- Between DCNM and the switches, only allow the ports in [Cisco's list](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/running_dcnm_behind_firewall.html)
+- Do this on **your firewall**. Cisco says not to change the appliance's built-in firewall rules
+- With two appliances, don't put a firewall between them
+
+## Install Cisco's Last Updates
+
+!!! warning "Don't use yum on the appliance"
+    Cisco fixed the appliance with its own update files. Older versions of this page told you to run `yum update`, and to turn off services. That could break DCNM, and no one can support it now.
+
+| Your version | Update to look for | What it fixes |
+|---|---|---|
+| **11.5(1)** or **11.5(2)** | Maintenance update for **log4j2** | CVE-2021-44228 and CVE-2021-45046 |
+| **11.5(4)** | Maintenance update for **Spring4Shell** | CVE-2022-22965 |
+
+Back up first, and plan a time. See [Cisco's steps for 11.5(4)](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/installing-smu.html), and check whether the file can still be downloaded. If a virtual machine, take a snapshot too.
+
+If DCNM runs on **your own** Windows or Linux server, that system still gets updates from its maker. Test them first.
+
+## Limit the Accounts
+
+- Give each person their own account, with the lowest role that works. See [Access Control](access-control.md)
+- Change every default or shared password, and keep them in a password vault. See [Authentication](authentication.md#change-the-appliances-passwords)
+- Don't install other software on the appliance. Cisco says not to add a desktop or VNC
+
+## Encrypt Every Login
+
+- Use **SNMPv3** with **SHA_AES** to the switches. Remove old community strings when nothing else uses them
+- Use LDAP on port **636**, with SSL
+- Install a CA-signed certificate. See [Encryption](encryption.md)
+- Send switch backups with SFTP or SCP, not TFTP
+
+## Watch It From Outside
+
+Don't rely on DCNM to report its own problems. Send the **switches'** logs and alerts to your normal monitoring too, so that you still see faults if DCNM is down.
+
+## Verify
+
+- A computer outside the allowed list can't open the web page
+- Nobody uses a shared or default password
+- Your security team knows about it, and there's a date to turn it off
 
 ## See also
 
-- [Cisco Dcnm — Authentication](../authentication/)
-- [Cisco Dcnm — Access Control](../access-control/)
-- [Cisco Dcnm — Encryption](../encryption/)
+- [Cisco DCNM — Access Control](access-control.md)
+- [Nexus Dashboard — Security](../../nexus-dashboard/security/index.md)

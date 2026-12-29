@@ -2,19 +2,49 @@
 tags:
   - operations
   - san
+description: "Back up a Cisco DCNM 11.5 appliance with appmgr, save the zoning from the switches, and restore onto a new appliance."
 ---
 # Cisco DCNM — Backup and Restore
 
-*Applies to: Cisco MDS / NX-OS*
-![Cisco DCNM — Backup and Restore](../../../../assets/san-cisco-cisco-dcnm-operations-backup-restore.svg)
+<div class="kb-summary">
+Back up a DCNM appliance, save the zoning from the switches, and restore onto a new appliance.
 
-!!! danger "DCNM is no longer supported"
-    Cisco support ended on **April 30, 2026** for DCNM [11.5(1)-11.5(4)](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html), and on
-    **October 31, 2025** for [11.0-11.4](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-manager-11-0x-11-4x-eol.html). Cisco names Nexus Dashboard Fabric
-    Controller (NDFC) as the replacement. Plan your move, and use these pages only to run
-    DCNM until then.
+*Applies to: Cisco DCNM 11.5 (SAN)*
+</div>
 
-**Back up (DCNM 11.x appliance):** use Cisco's `appmgr backup`, not `pg_dumpall`. For the steps, see [Disaster Recovery](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html).
+```d2
+direction: down
+a: "Run appmgr backup"
+b: "Copy it to another server"
+c: "Compare the checksums"
+z: "Save the zoning from the switches"
+q: "Do you need to restore?" {shape: diamond}
+w: "Repeat on a schedule"
+n: "Install a new appliance"
+r: "Choose the backup file"
+v: "Check every fabric"
+a -> b
+b -> c
+c -> z
+z -> q
+q -> w: "No"
+q -> n: "Yes"
+n -> r
+r -> v
+```
+
+!!! danger "Cisco no longer supports DCNM"
+    Support for 11.5 [ended on **April 30, 2026**](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). **There are no more fixes or security updates.** Plan your move to [Nexus Dashboard](../../nexus-dashboard/index.md), and use this page only until then.
+
+## Before you begin
+
+- **Access:** root on the appliance, and a place on another server for the copy
+- **Storage traffic:** DCNM isn't in the storage path. If it stops, hosts keep their storage
+- **Changes:** read the SAN Insights note below before you make a backup. A restore needs approval and a planned time
+
+## Back Up the Appliance
+
+Use Cisco's `appmgr backup`, not `pg_dumpall`. For the steps, see [Disaster Recovery](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html).
 
 ```bash
 # Run on the appliance. In a cluster, run it on every node (active, standby and compute).
@@ -33,18 +63,9 @@ Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installa
 - **SAN Insights:** Cisco's upgrade steps say not to run `appmgr backup` if you use it. Read [Upgrading DCNM](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/upgrading_cisco_dcnm.html) first.
 - **Windows and RHEL installs** are different. Follow Cisco's guide for your install type.
 
-```bash
-# Key configuration directories
-tar -czf /var/backup/dcnm/dcnm-config-$(date +%Y%m%d).tar.gz \
-  /usr/local/cisco/dcm/dcnm/conf/ \
-  /etc/ssl/dcnm/ \
-  /var/dcnm/
+## Save the Zoning Too
 
-scp /var/backup/dcnm/dcnm-config-$(date +%Y%m%d).tar.gz \
-    bkp@backup-server.corp.example.com:/backups/dcnm/config/
-```
-
-**Zoning:** save this from the switches too, so you don't need DCNM to recover it. On one switch in each fabric, for every VSAN:
+Save the zoning from the switches too, so you don't need DCNM to recover it. On one switch in each fabric, for every VSAN:
 
 ```text
 show zoneset active vsan <vsan-id>
@@ -54,6 +75,8 @@ show running-config
 ```
 
 Save the output on another server, and check that it's complete. `show running-config` can include sensitive information. See Cisco's [Fabric Configuration Guide](https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x.html).
+
+## Restore
 
 !!! danger "Don't delete the DCNM databases to restore them"
     Our old steps ran `DROP DATABASE` before checking the backup. If the backup was bad,
@@ -72,27 +95,13 @@ Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installa
 
 **Clusters:** install new nodes with the **same hostnames**, then restore each one from **its own backup** in Cisco's order: active, standby, then compute. Follow all of Cisco's [cluster steps](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html). They use a special restore setting, and telemetry must be stopped first. Check each file name, because Cisco's example for the third compute node uses the standby node's backup. DCNM isn't supported any more, so **practice the restore first**.
 
-## Before you begin
-
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
----
-
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The backup is on another server, and its checksum matches
+- After a restore, every service is running and every fabric is managed
+- The zoning in DCNM matches the switches
 
 ## See also
 
-- [Cisco Dcnm — Procedures](../procedures/)
-- [Cisco Dcnm — Health Checks](../health-checks/)
-- [Cisco Dcnm — Common Issues](../../troubleshooting/common-issues/)
+- [Cisco DCNM — Install and Upgrade](install-upgrade.md)
+- [Cisco DCNM — Encryption](../security/encryption.md#encrypt-a-backup)

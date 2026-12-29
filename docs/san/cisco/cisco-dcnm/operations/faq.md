@@ -3,58 +3,78 @@ tags:
   - cisco-dcnm
   - faq
   - operations
-description: "Common questions about Cisco DCNM operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about running Cisco DCNM for SAN after support ended: versions, backups, licenses and the move to Nexus Dashboard."
 ---
 # Cisco DCNM — Frequently Asked Questions
 
-*Applies to: Cisco MDS / NX-OS*
-
 <div class="kb-summary">
-Common questions about Cisco DCNM operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers about running DCNM for SAN after support ended.
+
+*Applies to: Cisco DCNM 11.5 (SAN)*
 </div>
-![Cisco DCNM — Frequently Asked Questions](../../../../assets/san-cisco-cisco-dcnm-operations-faq.svg)
+
+```d2
+direction: down
+q: "Is DCNM still working?" {shape: diamond}
+a: "Back it up and limit access"
+b: "Manage the switches with SSH"
+mv: "Move to Nexus Dashboard"
+q -> a: "Yes"
+q -> b: "No"
+a -> mv
+b -> mv
+```
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.
 
 ## General
 
 **Q: What DCNM version is recommended?**
-A: None. Cisco support for DCNM 11.5 [ended on April 30, 2026](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). Plan a move to Nexus Dashboard Fabric Controller (NDFC). Check which versions work with your switches first.
+A: None. Cisco support for DCNM 11.5 [ended on April 30, 2026](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). Move to [Nexus Dashboard](../../nexus-dashboard/index.md).
 
-**Q: How do I check the current Cisco DCNM version?**
-A: `show version  # on DCNM CLI`
+**Q: What happens if DCNM stops working?**
+A: Hosts keep their storage, because DCNM isn't in the storage path. You lose its alerts, charts and tools. You can still manage each switch with SSH.
+
+**Q: How do I see which version I have?**
+A: Look in the web page's help or about box. If you upgraded, clear your browser's cache first, because it can show the old one.
 
 ## Configuration
 
-**Q: What is the default fabric management mode and when should it change?**
-A: Monitor mode (read-only) is the default after initial setup. Switch to Managed mode to allow DCNM to push configuration changes to switches. Change under Fabric Settings → Fabric Type.
+**Q: How do I add a fabric?**
+A: Use **Inventory > Discovery > SAN Switches > Add**, with SNMPv3. See [Add a Fabric](procedures.md#add-a-fabric).
 
-**Q: How do I enable DCNM telemetry streaming for real-time fabric metrics?**
-A: Configure Telemetry under Administration → Performance Setup. Select switches, enable gRPC streaming, and set the collection interval. Requires Nexus switches with NX-OS 9.3.5+ for full telemetry support.
+**Q: Why isn't my fabric in the SAN Collections list?**
+A: Only licensed fabrics appear there. See [Known Issues](common-issues.md#a-fabric-has-no-performance-data).
 
 ## Operations
 
-**Q: How do I upgrade DCNM without disrupting fabric management?**
-A: Back up DCNM database. Upgrade DCNM appliance via the inline upgrade process. During upgrade, switch management is unavailable but fabric forwarding continues unaffected. Plan for 30-60 minute management outage.
+**Q: Should I still upgrade DCNM?**
+A: Only if you need 11.5(4) to move to Nexus Dashboard. See [Install and Upgrade](install-upgrade.md#only-upgrade-to-leave).
 
-**Q: What is the correct procedure to add a new switch to DCNM?**
-A: Ensure DCNM can reach the switch management IP. Go to Fabric → Add Switches → Discover. Enter the seed IP, credentials, and SNMP community. DCNM discovers neighbours via CDP/LLDP and adds them automatically.
+**Q: How do I restart DCNM?**
+A: On an appliance, use `appmgr stop all`, then `appmgr start all`. With two servers, the order matters. See [Restart DCNM](cli-reference.md#restart-dcnm).
+
+**Q: Can I install Linux updates on the appliance?**
+A: Don't use `yum` on it. Cisco fixed the appliance with its own update files, and there are no new ones. See [Hardening](../security/hardening.md).
 
 ## Troubleshooting
 
-**Q: DCNM shows 'Out-of-Sync' for a switch. What does it mean?**
-A: The switch running config does not match what DCNM expects to have deployed. Use Fabric → Deploy → Recalculate and Deploy to reconcile. Review the diff before deploying to avoid unexpected config changes.
+**Q: DCNM and a switch show different things. Which one is right?**
+A: Trust the switch. Then [rediscover the fabric](procedures.md#rediscover-a-fabric).
 
-**Q: DCNM inventory refresh is very slow — where do I start?**
-A: Check DCNM server resource utilisation. Verify SNMP connectivity to all switches. Reduce poller frequency for large fabrics. Split very large fabrics into multiple DCNM-managed domains if needed.
+**Q: Can I open a Cisco case for DCNM?**
+A: Support has ended. You can still open one for the MDS switches, if they have a contract. See [Escalation](../troubleshooting/escalation.md).
 
 ## Backup and Recovery
 
 **Q: How often should I back up DCNM?**
-A: Weekly via DCNM Administration → Backup & Restore. Backup includes the database and switch configurations. Store off-appliance. Back up before any software upgrade.
+A: Back it up on a schedule that matches how much history you can afford to lose, and before every change. Keep the copy on another server.
 
-**Q: Can I restore a single switch configuration from DCNM backup?**
-A: Yes — individual switch configs are stored in DCNM. Go to Configure → Backup → select the switch and restore point. This restores only that switch's configuration, not the full DCNM database.
+**Q: Does a DCNM backup include my zoning?**
+A: Don't count on it. The switches hold the real zoning, so [save it from them](backup-restore.md#save-the-zoning-too).
 
-## See Also
+## See also
 
-- [Cisco DCNM Operations](index.md)
-- [Cisco DCNM Troubleshooting](../troubleshooting/index.md)
+- [Cisco DCNM — Operations](index.md)
+- [Cisco DCNM — Troubleshooting](../troubleshooting/index.md)

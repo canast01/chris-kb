@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Cisco DCNM pages rewritten for a product without support
+
+- **12 pages rewritten:** operations, security and deployment. Cisco support [ended on April 30, 2026](san/cisco/cisco-dcnm/operations/install-upgrade.md), so they now cover running it safely until you move.
+- **Commands removed:** scripts such as `dcnm-server`, and several folders, that we couldn't find in Cisco's guides. **Don't use saved copies.**
+- **Don't use yum on the appliance:** the old [hardening page](san/cisco/cisco-dcnm/security/hardening.md) told you to. Cisco used its own update files instead.
+- **Restarting two servers:** the [order matters](san/cisco/cisco-dcnm/operations/cli-reference.md#restart-dcnm), and the page now shows it.
+- **LAN steps removed:** VXLAN and "Save & Deploy" don't belong to DCNM's SAN mode.
+- Nothing was run on a real DCNM server.
+
 ### 2026-12-28 — Cisco SAN troubleshooting pages rewritten
 
 - **DCNM help has ended:** the old pages told you to open a Cisco case for DCNM, but [support ended on April 30, 2026](san/cisco/cisco-dcnm/troubleshooting/escalation.md). The new page says who can still help, and how to keep working without DCNM.

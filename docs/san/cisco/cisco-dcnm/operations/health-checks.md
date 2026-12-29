@@ -2,79 +2,101 @@
 tags:
   - operations
   - san
+description: "A short routine to check that a Cisco DCNM 11.5 server is running, sees every fabric and has a good backup."
 ---
 # Cisco DCNM — Health Checks
 
-*Applies to: Cisco MDS / NX-OS*
+<div class="kb-summary">
+A short routine to check that DCNM is running, sees every fabric and has a good backup.
 
-```bash
-ssh root@dcnm-dc1.corp.example.com
-
-# DCNM service status
-/usr/local/cisco/dcm/dcnm/sbin/dcnm-server status
-# All services should show as running
-
-# Disk usage
-df -h
-# Alert if /var/lib/pgsql or /var/dcnm is > 80% used
-
-# Database size
-du -sh /var/lib/pgsql/data/
-
-# Check DCNM server log for errors
-grep -i "ERROR\|SEVERE\|Exception" /var/log/dcnm/server.log | tail -50
-
-# NTP status
-timedatectl status
-# Expected: synchronized: yes
-```
+*Applies to: Cisco DCNM 11.5 (SAN)*
+</div>
 
 ```d2
-direction: right
-
-run_this_routine: "Run This Routine" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-run_this_routine -> verify
+direction: down
+a: "Services are running"
+b: "Every fabric is managed"
+c: "No new serious alarms"
+d: "Disk has free space"
+e: "The backup is recent"
+q: "Did all of them pass?" {shape: diamond}
+ok: "Write down the date"
+no: "Open the common issues page"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> q
+q -> ok: "Yes"
+q -> no: "No"
 ```
+
+!!! danger "Cisco no longer supports DCNM"
+    Support for 11.5 [ended on **April 30, 2026**](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html). **There are no more fixes or security updates.** Plan your move to [Nexus Dashboard](../../nexus-dashboard/index.md), and use this page only until then.
+
+!!! note "What was checked"
+    These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a login that can only read is enough for the web page. The disk check needs SSH
+- **Storage traffic:** DCNM isn't in the storage path. If it stops, hosts keep their storage
+- **Changes:** nothing in this routine changes anything
 
----
+!!! warning "Old commands were removed"
+    Older versions of this page had scripts, service names and folders that we couldn't find in Cisco's guides. **Don't use saved copies.**
 
 ## Run This Routine
 
-1. **DCNM service status** — SSH to the DCNM server and run `/usr/local/cisco/dcm/dcnm/sbin/dcnm-server status`; all listed services must show `running`; alternatively confirm the DCNM web UI loads successfully and you can log in.
-2. **Fabric discovery status** — In the DCNM web UI, navigate to **Fabric Builder → Fabrics → select fabric**; confirm every switch in the topology shows state `Managed` and is not `Unreachable` or `Unmanaged`.
-3. **Pending deployments** — In the DCNM web UI, check **Fabric Builder → Deploy** or the configuration compliance view; any switch showing `Out-of-Sync` or `Pending` has uncommitted config changes — review and deploy or roll back.
-4. **Switch connectivity** — Navigate to **DCNM → Topology**; verify all switches appear as reachable nodes with no greyed-out or disconnected links; an unreachable switch indicates an SNMP/SSH connectivity failure.
-5. **Active alarms** — Navigate to **DCNM → Alarms → Alarm Policies / Event Analytics**; review all open Critical and Major alarms; acknowledge resolved alarms and open incidents for any that are active.
-6. **Backup status** — Navigate to **DCNM → Administration → Backup and Restore**; confirm the last backup completed successfully and the timestamp is within the expected schedule; check `df -h /var/lib/dcnm` to confirm backup storage is below 80%.
-7. **Database disk space** — On the DCNM server run `df -h /var/lib/pgsql` (or the configured data directory); alert if usage exceeds 80%; also run `du -sh /var/lib/pgsql/data/` to confirm the database size is within expected range.
+| # | Check | Where | Good result |
+|---|---|---|---|
+| 1 | Services | **Administration > DCNM Server > Server Status** | Everything is running |
+| 2 | Fabrics | **Inventory > Discovery > SAN Switches** | Each one is **managedContinuously** |
+| 3 | Alarms | The alarm and event pages | Nothing serious that you can't explain |
+| 4 | Performance data | Any switch's charts | The newest point is recent |
+| 5 | Switch backups | **Configure > Backup > Switch Configuration** | Every switch has a recent copy |
+| 6 | DCNM backup | Where you store the copies | A recent file, on **another** server |
+
+!!! danger "Be careful on the Server Status page"
+    Its **Actions** column can stop services, clean up performance data and **reinitialize the Elasticsearch database**. Only read the **Status** column in a health check.
+
+On the appliance, also check the disk, memory and clock:
 
 ```bash
-# On MDS switch to verify zone set consistency
-show zoneset active vsan <vsan-id>
-# Compare against expected zone set exported from DCNM
+appmgr status all
+df -h
+free -h
+date
 ```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Write down how full each disk is. A number that grows every week matters more than one reading. If the clock is wrong, people may not be able to log in, and log times won't match the switches.
+
+**If you have two servers**, check that the **Native HA** status is **OK**.
+
+## Check the Zoning Matches
+
+DCNM can show old information. On one switch in each fabric, compare the active zoning with what DCNM shows:
+
+```bash
+show zoneset active vsan 10
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+`10` is an example VSAN. If they're different, trust the switch, then rediscover the fabric. See [Procedures](procedures.md#rediscover-a-fabric).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- All six checks passed, or each failure has an owner
+- You have a date for the move to Nexus Dashboard
 
 ## See also
 
-- [Cisco Dcnm — Procedures](../procedures/)
-- [Cisco Dcnm — CLI Reference](../cli-reference/)
-- [Cisco Dcnm — Common Issues](../../troubleshooting/common-issues/)
+- [Cisco DCNM — Common Issues](../troubleshooting/common-issues.md)
+- [Cisco DCNM — CLI Reference](cli-reference.md)
