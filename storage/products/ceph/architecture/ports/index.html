@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and heartbeat traffic, MDS (CephFS), RADOS Gateway (RGW/S3), Dashboard...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and heartbeat traffic, MDS (CephFS), RADOS Gateway (RGW/S3), Dashboard...", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
@@ -7910,7 +7910,7 @@
 <ul>
 <li>Ceph uses two networks: <strong>public</strong> (client-facing, MON, OSD client I/O) and <strong>cluster</strong> (OSD replication and heartbeat, ideally a separate NIC)</li>
 <li>If the cluster network is on separate NICs with no firewall between OSD nodes, no rules are needed there — only open ports on the public network boundary</li>
-<li>The OSD port range (6800–7300) is large because each OSD daemon uses 3 consecutive ports (check <code>ss -tlnp | grep ceph-osd</code> to see actual allocations)</li>
+<li>The OSD port range (6800–7568) is large because each OSD uses several ports (check <code>ss -tlnp | grep ceph-osd</code> to see actual allocations)</li>
 <li>Firewall rules between cluster nodes on the cluster network should be absent — add only on the boundary to the client/admin zone</li>
 </ul>
 <hr />
@@ -7953,18 +7953,18 @@
 </thead>
 <tbody>
 <tr>
-<td>6800–7300</td>
+<td>6800–7568</td>
 <td>TCP</td>
 <td>Clients, MON, other OSDs</td>
-<td>OSD data and heartbeat — each OSD uses 3 consecutive ports from this range</td>
+<td>OSD data and heartbeat. Each OSD uses several ports from this range</td>
 </tr>
 </tbody>
 </table>
-<p>Each OSD daemon binds to 3 ports:
+<p>Each OSD uses ports for:
 - <strong>front</strong>: client I/O (reads/writes) — on public network
 - <strong>back</strong>: replication/heartbeat — on cluster network (if separate) or same range
 - <strong>v2</strong>: msgr2 port for modern clients</p>
-<p>With 30 OSDs on a node, that node uses ports 6800–6889 (example). Actual assignments visible via <code>ceph osd find &lt;id&gt;</code>.</p>
+<p>You can see the real ports via <code>ceph osd find &lt;id&gt;</code>.</p>
 <hr />
 <h2 id="osd-cluster-network-replication">OSD — Cluster Network (Replication)<a class="headerlink" href="#osd-cluster-network-replication" title="Permanent link">&para;</a></h2>
 <table>
@@ -7978,7 +7978,7 @@
 </thead>
 <tbody>
 <tr>
-<td>6800–7300</td>
+<td>6800–7568</td>
 <td>TCP</td>
 <td>OSD ↔ OSD</td>
 <td>Replication data, PG recovery, scrub</td>
@@ -7999,7 +7999,7 @@
 </thead>
 <tbody>
 <tr>
-<td>6800–7300</td>
+<td>6800–7568</td>
 <td>TCP</td>
 <td>CephFS clients, other MDSs</td>
 <td>MDS client sessions and MDS-to-MDS communication</td>
@@ -8186,13 +8186,13 @@
 <tr>
 <td>Clients (block/file/object)</td>
 <td>OSD nodes</td>
-<td>6800-7300</td>
+<td>6800-7568</td>
 <td>Public network boundary</td>
 </tr>
 <tr>
 <td>OSD nodes</td>
 <td>OSD nodes (cluster net)</td>
-<td>6800-7300</td>
+<td>6800-7568</td>
 <td>Replication — no firewall if dedicated NIC</td>
 </tr>
 <tr>
@@ -8280,7 +8280,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     

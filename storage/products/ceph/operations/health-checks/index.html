@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph health check routine: cluster status, OSD up/in counts, PG state verification, MON quorum, capacity thresholds, and recovery progress monitoring.">
+        <meta name="description" content="A daily Ceph check, what the common warnings mean, how full the disks are, and how to follow a recovery.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph health check routine: cluster status, OSD up/in counts, PG state verification, MON quorum, capacity thresholds, and recovery progress monitoring.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Health Checks", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A daily Ceph check, what the common warnings mean, how full the disks are, and how to follow a recovery.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Health Checks - Chris KB" />
-<meta property="og:description" content="Ceph health check routine: cluster status, OSD up/in counts, PG state verification, MON quorum, capacity thresholds, and recovery progress monitoring." />
+<meta property="og:description" content="A daily Ceph check, what the common warnings mean, how full the disks are, and how to follow a recovery." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Ceph health check routine: cluster status, OSD up/in counts, PG state verification, MON quorum, capacity thresholds, and recovery progress monitoring." />
+<meta property="twitter:description" content="A daily Ceph check, what the common warnings mean, how full the disks are, and how to follow a recovery." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/health-checks/index.png" />
 </head>
   
@@ -7903,246 +7903,220 @@
 
 <h1 id="ceph-health-checks">Ceph — Health Checks<a class="headerlink" href="#ceph-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph health check routine: cluster status, OSD up/in counts, PG state verification, MON quorum, capacity thresholds, and recovery progress monitoring.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Is the cluster healthy? Three commands every day, and what to do with a warning.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
 </div>
-<p><img alt="Ceph — Health Checks diagram: Begin Checks, Run This Routine, Comprehensive Manual Checks, HEALTHWARN Triage, OSD-Specific Checks, Recovery Monitoring" src="kroki-generated-a0211dce-b38c-3555-b834-61b79332cb25.svg" /></p>
+<p><img alt="Ceph — Health Checks diagram: ceph health detail, Done, Is any data unavailable or an OSD full?, Urgent: call now. Don&#x27;t restart or delete anything" src="kroki-generated-8b424687-11fd-3af9-a158-2351288f092a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>You need a server with the <code>ceph</code> command, or run <code>cephadm shell</code> first</li>
+<li>All checks on this page only read, except in the part about <a href="#slow-down-or-speed-up-recovery">slowing down recovery</a></li>
+<li><code>HEALTH_OK (muted: ...)</code> isn't fully healthy: someone has hidden a warning</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<p>Run <code>ceph-health-check.sh</code> from the <a href="../scripts/#ceph-health-checksh">Scripts</a> page. Alert on exit codes 2 (problem or muted alert) and 3 (UNKNOWN). <strong>The old check always passed its monitor check</strong>, even if it couldn't reach the cluster.</p>
-<h2 id="comprehensive-manual-checks">Comprehensive Manual Checks<a class="headerlink" href="#comprehensive-manual-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Overall cluster health — always start here</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>-s
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2. OSD status — all should be up and in</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"down|out"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Any "down" or "out" entry requires immediate investigation</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 3. PG summary — look for non active+clean states</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">    </span><span class="c1"># show stuck PGs (inactive/unclean/undersized)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>inactive<span class="w">      </span><span class="c1"># detail on PGs that cannot service I/O</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>unclean<span class="w">       </span><span class="c1"># PGs with incorrect replica count</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 4. MON quorum — all MONs must be in quorum</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>ceph<span class="w"> </span>mon<span class="w"> </span>stat
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>ceph<span class="w"> </span>quorum_status<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"quorum_leader_name|quorum\b"</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># 5. Capacity — check per-pool and per-OSD utilisation</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>ceph<span class="w"> </span>df
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>ceph<span class="w"> </span>df<span class="w"> </span>detail<span class="w">                              </span><span class="c1"># per-pool usage with quota info</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k8<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10<span class="w"> </span><span class="c1"># top OSDs by usage %</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># 6. Recovery progress (if any)</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>ceph<span class="w"> </span>-s<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>recover
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>watch<span class="w"> </span>-n5<span class="w"> </span><span class="s2">"ceph -s | grep -E 'health|pgs|recover'"</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="c1"># 7. Recent errors in cluster log</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>ceph<span class="w"> </span>log<span class="w"> </span>last<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|warn|failed"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>tree
 </code></pre></div>
-<h2 id="health_warn-triage">HEALTH_WARN Triage<a class="headerlink" href="#health_warn-triage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Warning Code</th>
-<th>Cause</th>
-<th>Remediation</th>
+<th>Look at</th>
+<th>Good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>OSD_NEARFULL</code></td>
-<td>OSD disk &gt; 85% used</td>
-<td>Add OSDs; or <code>ceph osd reweight-by-utilization</code></td>
+<td>Health</td>
+<td><code>HEALTH_OK</code>, and nothing muted</td>
+</tr>
+<tr>
+<td>Monitors</td>
+<td>All in <code>quorum</code></td>
+</tr>
+<tr>
+<td>OSDs</td>
+<td>The same number for total, <code>up</code> and <code>in</code></td>
+</tr>
+<tr>
+<td>PGs</td>
+<td>All <code>active+clean</code>. <code>scrubbing</code> is normal too</td>
+</tr>
+<tr>
+<td>Fullest OSD</td>
+<td>Below 85%</td>
+</tr>
+</tbody>
+</table>
+<p>To run it automatically, use <a href="../scripts/#ceph-health-checksh"><code>ceph-health-check.sh</code></a>. Let it alert on exit code 2 <strong>and</strong> 3: code 3 means that the check itself failed.</p>
+<h2 id="what-a-warning-means">What a warning means<a class="headerlink" href="#what-a-warning-means" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Do this first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PG_AVAILABILITY</code></td>
+<td><strong>Some data can't be reached</strong></td>
+<td>Urgent. Find the OSDs that are down. Don't delete anything</td>
 </tr>
 <tr>
 <td><code>OSD_FULL</code></td>
-<td>OSD disk &gt; 95% used</td>
-<td>Stop writes, add OSDs immediately</td>
+<td><strong>Writing has stopped</strong></td>
+<td>Urgent. See <a href="../../troubleshooting/common-issues/#an-osd-is-full">OSD full</a></td>
 </tr>
 <tr>
-<td><code>CLOCK_SKEW_DETECTED</code></td>
-<td>NTP drift &gt; 0.05 s between hosts</td>
-<td><code>chronyc makestep</code> on offending host; verify with <code>ceph time-sync-status</code></td>
+<td><code>MON_DOWN</code></td>
+<td>A monitor is down</td>
+<td>Bring it back before another one fails</td>
 </tr>
 <tr>
-<td><code>TOO_FEW_PGS</code> / <code>TOO_MANY_PGS</code></td>
-<td>Pool PG count not optimised</td>
-<td><code>ceph osd pool set &lt;pool&gt; pg_autoscale_mode on</code></td>
+<td><code>OSD_DOWN</code></td>
+<td>An OSD is down</td>
+<td>See <a href="../../troubleshooting/common-issues/#an-osd-is-down">OSD down</a></td>
 </tr>
 <tr>
-<td><code>LARGE_OMAP_OBJECTS</code></td>
-<td>RGW/RBD index objects oversized</td>
-<td>Run <code>radosgw-admin bucket check</code> and compact with <code>radosgw-admin gc process</code></td>
+<td><code>PG_DEGRADED</code></td>
+<td>Some data has too few copies</td>
+<td>Normal while Ceph recovers. Check that the number goes down</td>
 </tr>
 <tr>
-<td><code>MON_DISK_LOW</code></td>
-<td>MON host disk &lt; 30% free</td>
-<td>Expand disk or clean old logs under <code>/var/lib/ceph/mon/</code></td>
+<td><code>PG_DAMAGED</code>, <code>OSD_SCRUB_ERRORS</code></td>
+<td>Copies aren't the same</td>
+<td>Find out why <a href="../procedures/#repair-an-inconsistent-pg">before you repair</a></td>
+</tr>
+<tr>
+<td><code>OSD_NEARFULL</code></td>
+<td>An OSD is over 85%</td>
+<td>Plan more disks. Check if one OSD is much fuller than the rest</td>
 </tr>
 <tr>
 <td><code>POOL_NO_REDUNDANCY</code></td>
-<td>Pool replicated with size=1</td>
-<td><code>ceph osd pool set &lt;pool&gt; size 3</code></td>
+<td>A pool has <strong>only 1 copy</strong></td>
+<td>Ask the owner. One failed disk loses this data</td>
 </tr>
 <tr>
 <td><code>SLOW_OPS</code></td>
-<td>OSD or MON slow request latency</td>
-<td>Check OSD disk health; see OSD-specific checks below</td>
+<td>Requests wait too long</td>
+<td>See <a href="../../troubleshooting/common-issues/#the-cluster-is-slow">Slow</a></td>
 </tr>
 <tr>
-<td><code>PG_NOT_SCRUBBED</code></td>
-<td>PG has not been scrubbed in &gt;2 weeks</td>
-<td>Find out why: check for <code>noscrub</code> flags, OSD health and load</td>
+<td><code>MON_CLOCK_SKEW</code></td>
+<td>Clocks differ</td>
+<td>Repair the time synchronization</td>
 </tr>
 <tr>
-<td><code>AUTH_INSECURE_GLOBAL_ID_RECLAIM</code></td>
-<td>Clients using old auth protocol</td>
-<td>Upgrade clients; then <code>ceph config set mon auth_allow_insecure_global_id_reclaim false</code></td>
+<td><code>MON_DISK_LOW</code></td>
+<td>A monitor has less than 30% free disk space</td>
+<td>Find what fills the disk. <strong>Don't delete files under <code>/var/lib/ceph</code></strong></td>
+</tr>
+<tr>
+<td><code>OSDMAP_FLAGS</code>, <code>OSD_FLAGS</code></td>
+<td>Someone turned something off, such as <code>noout</code> or <code>noscrub</code></td>
+<td>Ask who did it. Turn it on again when the work is done</td>
+</tr>
+<tr>
+<td><code>PG_NOT_SCRUBBED</code>, <code>PG_NOT_DEEP_SCRUBBED</code></td>
+<td>Ceph is late with checking the data</td>
+<td>Look for <code>noscrub</code>, for OSDs that are down, and for a heavy load</td>
+</tr>
+<tr>
+<td><code>LARGE_OMAP_OBJECTS</code></td>
+<td>One very large index, often of an S3 bucket</td>
+<td>Find the bucket in the log. More PGs <a href="https://docs.ceph.com/en/latest/rados/operations/health-checks/">don't solve this</a></td>
+</tr>
+<tr>
+<td><code>RECENT_CRASH</code></td>
+<td>A part of Ceph has crashed</td>
+<td><code>ceph crash ls</code>, then <code>ceph crash info &lt;id&gt;</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="osd-specific-checks">OSD-Specific Checks<a class="headerlink" href="#osd-specific-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check slow ops — OSD latency issues</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Sort by commit latency (column 3); highest values = slowest OSDs</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>perf<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k3<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Dump in-flight ops on a specific OSD (useful when SLOW_OPS warning is active)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>dump_ops_in_flight
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Look for ops with age &gt; 30 s; indicates slow disk or network</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Check OSD configuration at runtime</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"osd_op_timeout|osd_disk_threads"</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Check OSD disk device health (if smartmontools installed)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>ceph<span class="w"> </span>device<span class="w"> </span>get-health-metrics<span class="w"> </span>&lt;device-id&gt;
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>ceph<span class="w"> </span>device<span class="w"> </span>ls<span class="w">    </span><span class="c1"># list device IDs known to the cluster</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># To replace an OSD, follow the steps on the Procedures page. Don't force it.</span>
+<p>Ceph has a <a href="https://docs.ceph.com/en/latest/rados/operations/health-checks/">full list of all codes</a>.</p>
+<h2 id="how-full-is-it">How full is it?<a class="headerlink" href="#how-full-is-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>df<span class="w">                          </span><span class="c1"># per pool. MAX AVAIL is what you can still write</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>tree<span class="w">                 </span><span class="c1"># per disk</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ratio<span class="w">       </span><span class="c1"># the limits</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Limit</th>
+<th>Default</th>
+<th>What happens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error EBUSY: osd.&lt;id&gt; is still in use</code></td>
-<td><strong>Don't force it.</strong> Find out why Ceph still needs the OSD. See <a href="../procedures/">Procedures</a>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="recovery-monitoring">Recovery Monitoring<a class="headerlink" href="#recovery-monitoring" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Live recovery progress — updates every 5 s</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>watch<span class="w"> </span>-n5<span class="w"> </span><span class="s2">"ceph -s | grep -E 'health|pgs|recover|backfill'"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Detailed stuck PG information</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>degraded
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>unclean
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>inactive
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Don't set nobackfill to speed up recovery: it PAUSES backfill.</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Throttle recovery if impacting client I/O</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>ceph<span class="w"> </span>tell<span class="w"> </span>osd.*<span class="w"> </span>injectargs<span class="w"> </span><span class="s1">'--osd-max-backfills 1'</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>ceph<span class="w"> </span>tell<span class="w"> </span>osd.*<span class="w"> </span>injectargs<span class="w"> </span><span class="s1">'--osd-recovery-max-active 1'</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Watch bytes remaining</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>watch<span class="w"> </span>-n10<span class="w"> </span><span class="s2">"ceph -s | grep -E 'misplaced|degraded|recovering'"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
-</code></pre></div>
-<h2 id="capacity-thresholds">Capacity Thresholds<a class="headerlink" href="#capacity-thresholds" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Threshold</th>
-<th>Default %</th>
-<th>Flag Name</th>
-<th>Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Nearfull</td>
+<td>nearfull</td>
 <td>85%</td>
-<td><code>osd_nearfull_ratio</code></td>
-<td><code>HEALTH_WARN OSD_NEARFULL</code>; writes continue</td>
+<td>Warning</td>
 </tr>
 <tr>
-<td>Backfillfull</td>
+<td>backfillfull</td>
 <td>90%</td>
-<td><code>osd_backfillfull_ratio</code></td>
-<td>New backfill operations blocked to this OSD</td>
+<td>No more data is moved to this OSD</td>
 </tr>
 <tr>
-<td>Full</td>
+<td>full</td>
 <td>95%</td>
-<td><code>osd_full_ratio</code></td>
-<td><code>HEALTH_ERR OSD_FULL</code>; writes to this OSD stopped</td>
+<td><strong>Writing stops</strong></td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check current threshold settings</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"nearfull|full_ratio|backfillfull"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Don't lower the full ratio just to get earlier warnings. Writes stop when an OSD</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># goes over it, so this could stop writes straight away.</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># View per-OSD utilisation sorted by % used</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k7<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Column 7 = % used; top entries are the fullest OSDs</span>
+<p><strong>The fullest OSD counts, not the average.</strong> Don't lower the full limit to get an earlier warning: it could stop writing straight away.</p>
+<h2 id="follow-a-recovery">Follow a recovery<a class="headerlink" href="#follow-a-recovery" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>-s
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>ceph<span class="w"> </span>-s
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
-</code></pre></div>
-<h2 id="manual-spot-checks">Manual Spot Checks<a class="headerlink" href="#manual-spot-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Cluster I/O rates — real-time read/write throughput</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ceph<span class="w"> </span>-s<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"client:"</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Slow OSD requests (&gt; 30 s default threshold)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>slow
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Clock skew check</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ceph<span class="w"> </span>time-sync-status
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Scrub progress (background data integrity check)</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>scrubbing
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>ceph<span class="w"> </span>osd<span class="w"> </span>scrub<span class="w"> </span>osd.5<span class="w">    </span><span class="c1"># trigger scrub on specific OSD</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>ceph<span class="w"> </span>osd<span class="w"> </span>deep-scrub<span class="w"> </span>osd.5<span class="w">   </span><span class="c1"># trigger deep scrub (checksums)</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># Backfill/recovery progress</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>ceph<span class="w"> </span>-s<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"degraded|recovering|backfilling"</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>degraded<span class="w">   </span><span class="c1"># show degraded PG details</span>
-</code></pre></div>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p>The numbers of <code>degraded</code> and <code>misplaced</code> objects must go down. If they don't move for an hour, read <code>ceph health detail</code> again.</p>
 <ul>
-<li><a href="../../troubleshooting/common-issues/">Ceph — Common Issues</a></li>
-<li><a href="../procedures/">Ceph — Procedures</a></li>
-<li><a href="../cli-reference/">Ceph — CLI Reference</a></li>
+<li><strong>degraded:</strong> too few copies. This is the risk</li>
+<li><strong>misplaced:</strong> enough copies, but not in the right place yet. This is only work</li>
 </ul>
+<h2 id="slow-down-or-speed-up-recovery">Slow down or speed up recovery<a class="headerlink" href="#slow-down-or-speed-up-recovery" title="Permanent link">&para;</a></h2>
+<p>New versions of Ceph manage this with a <a href="https://docs.ceph.com/en/latest/rados/configuration/mclock-config-ref/">profile</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>balanced</code></td>
+<td>Default</td>
+</tr>
+<tr>
+<td><code>high_client_ops</code></td>
+<td>Users notice that it's slow</td>
+</tr>
+<tr>
+<td><code>high_recovery_ops</code></td>
+<td>You want the copies back quickly, for example at night</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>osd<span class="w"> </span>osd_mclock_profile
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_mclock_profile<span class="w"> </span>high_client_ops
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>osd<span class="w"> </span>osd_mclock_profile<span class="w">      </span><span class="c1"># back to the default</span>
+</code></pre></div>
+<p>An older version of this page changed <code>osd-max-backfills</code>. With the profiles, <a href="https://docs.ceph.com/en/latest/rados/configuration/mclock-config-ref/">Ceph puts that back</a> by itself.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The status is <code>HEALTH_OK</code>, or every warning has an owner and a ticket</li>
+<li>You saved the output if something was wrong</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
+<li><a href="../procedures/">Procedures</a></li>
 </ul>
 
 
@@ -8166,7 +8140,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     

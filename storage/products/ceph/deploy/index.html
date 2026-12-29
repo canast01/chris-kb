@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create initial pools, configure network, and validate cluster health before...">
+        <meta name="description" content="Install a Ceph cluster with cephadm: check the servers, start the first one, add servers and disks, make storage and test it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Deploy", "url": "https://chrisanastasiadis.com/storage/products/ceph/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create initial pools, configure network, and validate cluster health before...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Deploy", "url": "https://chrisanastasiadis.com/storage/products/ceph/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install a Ceph cluster with cephadm: check the servers, start the first one, add servers and disks, make storage and test it.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Deploy - Chris KB" />
-<meta property="og:description" content="Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create initial pools, configure network, and validate cluster health before..." />
+<meta property="og:description" content="Install a Ceph cluster with cephadm: check the servers, start the first one, add servers and disks, make storage and test it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Deploy - Chris KB" />
-<meta property="twitter:description" content="Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create initial pools, configure network, and validate cluster health before..." />
+<meta property="twitter:description" content="Install a Ceph cluster with cephadm: check the servers, start the first one, add servers and disks, make storage and test it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/deploy/index.png" />
 </head>
   
@@ -7477,13 +7477,11 @@
 
 
 <h1 id="ceph-deploy">Ceph — Deploy<a class="headerlink" href="#ceph-deploy" title="Permanent link">&para;</a></h1>
-<!-- diagram:ceph-deploy -->
-
 <div class="kb-summary">
-<p>Ceph deployment with cephadm: bootstrap on first node, add MONs and OSDs, create initial pools, configure network, and validate cluster health before production use.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Install a new Ceph cluster, step by step, and check it before you use it.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
 </div>
-<p><img alt="Ceph — Deploy diagram: Plan, Prerequisites, Bootstrap, Add Hosts, Add OSDs, Enable RBD Pool, Enable CephFS, Validate" src="kroki-generated-fab7381d-d1a8-3f33-867a-b874107b9ab4.svg" /></p>
+<p><img alt="Ceph — Deploy diagram: Check servers, time and network, Start the first server (bootstrap), Add the other servers, Preview the disks, Add the disks" src="kroki-generated-b5905aca-21ea-358d-b897-93aa86f4732d.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <!-- video-link -->
 <div class="admonition tip">
@@ -7493,390 +7491,146 @@
 <!-- /video-link -->
 
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li>Read <a href="../architecture/design-standards/">Design Standards</a> first. You need at least 3 servers</li>
+<li>Choose a release that still gets updates. See <a href="../release-notes/">Release Notes</a>. <strong>Don't start with Squid (19.2) any more</strong></li>
+<li>Umbrella (21.2) needs a <a href="https://docs.ceph.com/en/latest/releases/umbrella/">fairly new processor</a> (<code>x86-64-v3</code>)</li>
+<li>Each server needs Python 3, systemd, Podman or Docker, LVM and <a href="https://docs.ceph.com/en/latest/cephadm/install/">time synchronization</a></li>
+<li>Every server needs a fixed IP address and its own host name</li>
+<li>Write down the serial numbers of the disks that Ceph may use</li>
 </ul>
-<hr />
-<p><img alt="Ceph — Deploy — Diagram" src="../../../../assets/storage-ceph-deploy-diagram.svg" /></p>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<h3 id="supported-os-platforms">Supported OS Platforms<a class="headerlink" href="#supported-os-platforms" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>OS</th>
-<th>Min Version</th>
-<th>Python</th>
-<th>Container Runtime</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RHEL / Rocky / AlmaLinux</td>
-<td>9.x</td>
-<td>3.9+</td>
-<td>Podman 4+ (default)</td>
-</tr>
-<tr>
-<td>Ubuntu</td>
-<td>22.04 LTS</td>
-<td>3.10+</td>
-<td>Docker or Podman</td>
-</tr>
-<tr>
-<td>CentOS Stream</td>
-<td>9</td>
-<td>3.9+</td>
-<td>Podman 4+</td>
-</tr>
-<tr>
-<td>Debian</td>
-<td>12 (Bookworm)</td>
-<td>3.11+</td>
-<td>Docker or Podman</td>
-</tr>
-</tbody>
-</table>
-<h3 id="firewall-ports">Firewall Ports<a class="headerlink" href="#firewall-ports" title="Permanent link">&para;</a></h3>
+<h2 id="1-check-every-server">1. Check every server<a class="headerlink" href="#1-check-every-server" title="Permanent link">&para;</a></h2>
+<p>These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>hostname
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chronyc<span class="w"> </span>tracking<span class="w">                     </span><span class="c1"># is the clock right?</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>podman<span class="w"> </span>--version<span class="w"> </span><span class="o">||</span><span class="w"> </span>docker<span class="w"> </span>--version
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,MODEL,SERIAL,FSTYPE,MOUNTPOINT
+</code></pre></div>
+<p>A disk with a file system or a mount point isn't empty. <strong>Find out what it is before you go on.</strong></p>
+<p>Open these ports. <a href="../architecture/ports/">Ports</a> has the full list:</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Service</th>
-<th>Direction</th>
+<th>For</th>
+<th>From</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>6789</td>
-<td>TCP</td>
-<td>MON (client/peer)</td>
-<td>All nodes ↔ all nodes</td>
+<td>3300, 6789</td>
+<td>Monitors</td>
+<td>All Ceph servers and clients</td>
 </tr>
 <tr>
-<td>3300</td>
-<td>TCP</td>
-<td>MON (v2 protocol)</td>
-<td>All nodes ↔ all nodes</td>
+<td>6800–7568</td>
+<td>OSD, manager, MDS</td>
+<td>All Ceph servers and clients</td>
 </tr>
 <tr>
-<td>6800–7300</td>
-<td>TCP</td>
-<td>OSD (replication, heartbeat)</td>
-<td>OSD nodes ↔ OSD nodes</td>
+<td>22</td>
+<td>cephadm (SSH)</td>
+<td>Ceph servers</td>
 </tr>
 <tr>
 <td>8443</td>
-<td>TCP</td>
-<td>Ceph Dashboard (HTTPS)</td>
-<td>Admin → bootstrap node</td>
-</tr>
-<tr>
-<td>9283</td>
-<td>TCP</td>
-<td>Prometheus exporter (MGR)</td>
-<td>Prometheus → MGR nodes</td>
-</tr>
-<tr>
-<td>8080</td>
-<td>TCP</td>
-<td>RGW (object gateway)</td>
-<td>Clients → RGW nodes</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># RHEL/Rocky — open required ports</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-port<span class="o">=</span><span class="m">6789</span>/tcp
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-port<span class="o">=</span><span class="m">3300</span>/tcp
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-port<span class="o">=</span><span class="m">6800</span>-7300/tcp
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-port<span class="o">=</span><span class="m">8443</span>/tcp
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-port<span class="o">=</span><span class="m">9283</span>/tcp
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>firewall-cmd<span class="w"> </span>--reload
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Verify NTP synchronisation before bootstrapping</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>chronyc<span class="w"> </span>tracking<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"System time"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>timedatectl<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>synchronized
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Maximum tolerated drift between nodes: 0.05 s</span>
-</code></pre></div>
-<h3 id="ssh-key-distribution">SSH Key Distribution<a class="headerlink" href="#ssh-key-distribution" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Generate keypair on bootstrap node (if not present)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-f<span class="w"> </span>~/.ssh/ceph_deploy<span class="w"> </span>-N<span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Copy to all nodes that will join the cluster</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>ceph-node1<span class="w"> </span>ceph-node2<span class="w"> </span>ceph-node3<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span>ssh-copy-id<span class="w"> </span>-i<span class="w"> </span>~/.ssh/ceph_deploy.pub<span class="w"> </span>root@<span class="si">${</span><span class="nv">host</span><span class="si">}</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">done</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Verify passwordless access</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>ceph-node1<span class="w"> </span>ceph-node2<span class="w"> </span>ceph-node3<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/ceph_deploy<span class="w"> </span>root@<span class="si">${</span><span class="nv">host</span><span class="si">}</span><span class="w"> </span>hostname
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">done</span>
-</code></pre></div>
-<h2 id="bootstrap">Bootstrap<a class="headerlink" href="#bootstrap" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the first host (becomes initial MON + MGR)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Choose an active release, and check which Linux and Python versions it needs:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># https://docs.ceph.com/en/latest/cephadm/install/</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">CEPH_RELEASE</span><span class="o">=</span>&lt;release&gt;
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>curl<span class="w"> </span>--fail<span class="w"> </span>--silent<span class="w"> </span>--show-error<span class="w"> </span>--remote-name<span class="w"> </span>--location<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="s2">"https://download.ceph.com/rpm-</span><span class="si">${</span><span class="nv">CEPH_RELEASE</span><span class="si">}</span><span class="s2">/el9/noarch/cephadm"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>chmod<span class="w"> </span>+x<span class="w"> </span>cephadm
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>./cephadm<span class="w"> </span>install<span class="w">   </span><span class="c1"># installs cephadm into /usr/sbin/cephadm</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Bootstrap first MON + MGR</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># --mon-ip        : IP on the public (client-facing) network</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># --cluster-network: OSD replication CIDR (separate from public network)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>cephadm<span class="w"> </span>bootstrap<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>--mon-ip<span class="w"> </span><span class="m">10</span>.0.1.10<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span>--cluster-network<span class="w"> </span><span class="m">10</span>.0.2.0/24<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span>--initial-dashboard-user<span class="w"> </span>admin
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Output includes:</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1">#   Ceph Dashboard: https://10.0.1.10:8443</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1">#   Grafana:        https://10.0.1.10:3000</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1">#   Prometheus:     http://10.0.1.10:9095</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># Shell completion and ceph.conf are written to /etc/ceph/</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>ls<span class="w"> </span>/etc/ceph/
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># ceph.conf  ceph.client.admin.keyring  ceph.pub</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.ceph.com/en/latest/cephadm/install/
-</code></pre></div>
-<h2 id="add-hosts">Add Hosts<a class="headerlink" href="#add-hosts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Copy the cluster's SSH public key to each new node</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh-copy-id<span class="w"> </span>-f<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/ceph.pub<span class="w"> </span>root@ceph-node2
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ssh-copy-id<span class="w"> </span>-f<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/ceph.pub<span class="w"> </span>root@ceph-node3
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Add hosts — labels control which daemons are placed here</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>ceph-node2<span class="w"> </span><span class="m">10</span>.0.1.11<span class="w"> </span>--labels<span class="w"> </span>mon,mgr,osd
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>ceph-node3<span class="w"> </span><span class="m">10</span>.0.1.12<span class="w"> </span>--labels<span class="w"> </span>mon,mgr,osd
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Verify all hosts are visible and reachable</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ls
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Expected columns: HOST  ADDR  LABELS  STATUS</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Add MONs — 3 minimum; 5 for clusters &gt; 10 nodes</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>mon<span class="w"> </span><span class="m">3</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Or pin to specific hosts:</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>mon<span class="w"> </span>--placement<span class="w"> </span><span class="s2">"ceph-node1 ceph-node2 ceph-node3"</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Verify MON quorum — all 3 (or 5) must be in quorum</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>ceph<span class="w"> </span>mon<span class="w"> </span>stat
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Expected: 3 mons at ..., election epoch N, quorum 0,1,2 ...</span>
-</code></pre></div>
-<h2 id="add-osds">Add OSDs<a class="headerlink" href="#add-osds" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Option A - use EVERY available disk on every host. It can also use disks you add or</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># erase LATER. This only shows a preview. Check every disk before running it without --dry-run.</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>osd<span class="w"> </span>--all-available-devices<span class="w"> </span>--dry-run
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Option B — add specific devices per host</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>ceph-node1:/dev/sdb
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>ceph-node1:/dev/sdc
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>ceph-node2:/dev/sdb
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>ceph-node2:/dev/sdc
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>ceph-node3:/dev/sdb
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># List devices cephadm can see (available = not yet used)</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>ceph<span class="w"> </span>orch<span class="w"> </span>device<span class="w"> </span>ls
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># Verify OSDs appear with correct weight (1 TB ≈ weight 1.0)</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># Expected: all OSDs show "up  in" state</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="c1"># Expected: X osds: X up (since epoch N), X in (since epoch N)</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="c1"># Check OSD utilisation and weight</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://docs.ceph.com/en/latest/cephadm/install/
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EINVAL: osd.X: OSD does not have bluestore backend</code></td>
-<td>Find out what the disk is used for before changing anything. <strong>Don't zap it to clear an error: that erases it.</strong></td>
-</tr>
-<tr>
-<td><code>Error: device /dev/sdb is not available on ceph-node1</code></td>
-<td>Verify the device exists and is visible to cephadm by running <code>ceph orch device ls</code> and confirm the device is marked as <code>avail: True</code>. <strong>Don't zap it unless you're sure nothing needs its data</strong>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="enable-rbd-pool">Enable RBD Pool<a class="headerlink" href="#enable-rbd-pool" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Create dedicated RBD block storage pool</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># PG count: start with 128 for &lt; 5 OSDs; scale up later with autoscale</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>create<span class="w"> </span>rbd<span class="w"> </span><span class="m">128</span><span class="w"> </span><span class="m">128</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>application<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd<span class="w"> </span>rbd
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>rbd<span class="w"> </span>pool<span class="w"> </span>init<span class="w"> </span>rbd
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Verify pool exists and is healthy</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>lspools<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>rbd
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>stats<span class="w"> </span>rbd
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error EEXIST: pool 'rbd' already exists</code></td>
-<td><strong>Don't delete it: that would delete all of its data.</strong> Find out who uses it, then use it if that's right, or choose a new name.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="enable-cephfs">Enable CephFS<a class="headerlink" href="#enable-cephfs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Create a CephFS volume (creates data + metadata pools automatically)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>fs<span class="w"> </span>volume<span class="w"> </span>create<span class="w"> </span>myfs
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Place MDS daemons (at least 2: 1 active, 1 standby)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>mds<span class="w"> </span>myfs<span class="w"> </span>--placement<span class="w"> </span><span class="s2">"3 ceph-node1 ceph-node2 ceph-node3"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Verify filesystem and MDS daemons</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>ceph<span class="w"> </span>fs<span class="w"> </span>status
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Expected: active MDS count = 1, standby count ≥ 1</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>ceph<span class="w"> </span>mds<span class="w"> </span>stat
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Active: myfs:1 {0=myfs.ceph-node1=up:active} standby: 2</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Mount via kernel client (test)</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>mount<span class="w"> </span>-t<span class="w"> </span>ceph<span class="w"> </span><span class="m">10</span>.0.1.10:6789:/<span class="w"> </span>/mnt/cephfs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">  </span>-o<span class="w"> </span><span class="nv">name</span><span class="o">=</span>admin,secretfile<span class="o">=</span>/etc/ceph/ceph.client.admin.keyring
-</code></pre></div>
-<h2 id="enable-rgw-object-gateway">Enable RGW (Object Gateway)<a class="headerlink" href="#enable-rgw-object-gateway" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Deploy RGW daemons — two for HA</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># realm and zone are logical groupings for multi-site; "default" works for single-site</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>rgw<span class="w"> </span>default<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span>--placement<span class="w"> </span><span class="s2">"2 ceph-node1 ceph-node2"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span>--port<span class="w"> </span><span class="m">8080</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Verify RGW daemons are running</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>rgw
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>rgw
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Expected: rgw.default.default.ceph-node1  running</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># RGW creates its pools automatically; verify</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>ceph<span class="w"> </span>osd<span class="w"> </span>lspools<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>default
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># default.rgw.buckets.index  default.rgw.buckets.data  etc.</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># The old S3 test was removed. It put sample secrets in commands and didn't use SSL.</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="c1"># If it was used, ask the security and app teams to check the user "test".</span>
-</code></pre></div>
-<h2 id="post-deploy-validation">Post-Deploy Validation<a class="headerlink" href="#post-deploy-validation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cluster health</td>
-<td><code>ceph health</code></td>
-<td><code>HEALTH_OK</code></td>
-</tr>
-<tr>
-<td>OSD count</td>
-<td><code>ceph osd stat</code></td>
-<td>All OSDs <code>up</code> and <code>in</code></td>
-</tr>
-<tr>
-<td>PG state</td>
-<td><code>ceph pg stat</code></td>
-<td>All PGs <code>active+clean</code></td>
-</tr>
-<tr>
-<td>MON quorum</td>
-<td><code>ceph mon stat</code></td>
-<td>All MONs in quorum</td>
-</tr>
-<tr>
-<td>Capacity visible</td>
-<td><code>ceph df</code></td>
-<td>Total capacity matches disk inventory</td>
-</tr>
-<tr>
 <td>Dashboard</td>
-<td><code>https://&lt;mon-ip&gt;:8443</code></td>
-<td>Login works, graphs populate</td>
-</tr>
-<tr>
-<td>Prometheus</td>
-<td><code>http://&lt;mon-ip&gt;:9095</code></td>
-<td>Metrics endpoint responds</td>
+<td>Admins only</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Full cluster health</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>ceph<span class="w"> </span>status
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Must be HEALTH_OK with all OSDs up+in and MON quorum established</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Baseline I/O performance test with rados bench</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Write test — 30 s, 4 MB objects</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>rbd<span class="w"> </span><span class="m">30</span><span class="w"> </span>write<span class="w"> </span>--no-cleanup
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Read test (sequential)</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>rbd<span class="w"> </span><span class="m">30</span><span class="w"> </span>seq
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Cleanup bench objects</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>rbd<span class="w"> </span><span class="m">30</span><span class="w"> </span>cleanup
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># RBD block I/O test</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>rbd<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>10G<span class="w"> </span>rbd/bench-test
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span>write<span class="w"> </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>1G<span class="w"> </span>rbd/bench-test
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span><span class="nb">read</span><span class="w">  </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>1G<span class="w"> </span>rbd/bench-test
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>rbd<span class="w"> </span>rm<span class="w"> </span>rbd/bench-test
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="c1"># Verify CRUSH is placing data across all hosts (no single-host concentration)</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>ceph<span class="w"> </span>osd<span class="w"> </span>perf
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump<span class="w"> </span>pools<span class="w">   </span><span class="c1"># check per-pool distribution</span>
+<h2 id="2-start-the-first-server">2. Start the first server<a class="headerlink" href="#2-start-the-first-server" title="Permanent link">&para;</a></h2>
+<p><a href="https://docs.ceph.com/en/latest/cephadm/install/">Install <code>cephadm</code></a> as the guide describes for your Linux version. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cephadm<span class="w"> </span>bootstrap<span class="w"> </span>--mon-ip<span class="w"> </span><span class="m">10</span>.0.1.10
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># With a second network for traffic between the disks:</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># cephadm bootstrap --mon-ip 10.0.1.10 --cluster-network 10.0.2.0/24</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>rbd: error: image still has watchers</code></td>
-<td>Wait 10–15 seconds after the rbd bench completes before attempting <code>rbd rm</code>. Check which client is using it, and don't force it.</td>
-</tr>
-</tbody>
-</table>
+<p>It prints the address and the first password of the dashboard. <strong>Change that password when you sign in.</strong></p>
+<p><code>/etc/ceph/ceph.client.admin.keyring</code> now holds the admin key of the whole cluster. Anyone with this file can delete everything, so protect it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cephadm<span class="w"> </span>shell<span class="w"> </span>--<span class="w"> </span>ceph<span class="w"> </span>-s
+</code></pre></div>
+<p>You see a warning, because there are no disks yet. That is normal.</p>
+<h2 id="3-add-the-other-servers">3. Add the other servers<a class="headerlink" href="#3-add-the-other-servers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Give cephadm access. This copies only a public key</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ssh-copy-id<span class="w"> </span>-f<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/ceph.pub<span class="w"> </span>root@ceph-node2
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ssh-copy-id<span class="w"> </span>-f<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/ceph.pub<span class="w"> </span>root@ceph-node3
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>ceph-node2<span class="w"> </span><span class="m">10</span>.0.1.11
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>ceph-node3<span class="w"> </span><span class="m">10</span>.0.1.12
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ls
+</code></pre></div>
+<p>cephadm places more monitors and managers by itself. Wait until you see 3 monitors:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ceph<span class="w"> </span>mon<span class="w"> </span>stat
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps
+</code></pre></div>
+<h2 id="4-add-the-disks">4. Add the disks<a class="headerlink" href="#4-add-the-disks" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Ceph takes the whole disk</p>
+<p>With <code>--all-available-devices</code>, Ceph uses <strong>every empty disk, also disks that you add or erase later</strong>. Always look at the preview first.</p>
 </div>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>device<span class="w"> </span>ls<span class="w"> </span>--wide
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>osd<span class="w"> </span>--all-available-devices<span class="w"> </span>--dry-run
+</code></pre></div>
+<p>Compare the serial numbers with your list. The preview can need a minute; run it again if it's empty. <strong>It's safer to add the disks one by one:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>ceph-node1:/dev/sdb
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
+</code></pre></div>
+<p><strong>Do the disks have to be encrypted?</strong> Decide now. You can't turn it on later without making the OSD again. See <a href="../security/encryption/">Encryption</a>.</p>
+<p>If a disk is "not available", it isn't empty. Don't erase it to get rid of the message.</p>
+<h2 id="5-make-storage">5. Make storage<a class="headerlink" href="#5-make-storage" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Block (RBD), for VMs</label><label for="__tabbed_1_2">Files (CephFS)</label><label for="__tabbed_1_3">S3 (RGW)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>create<span class="w"> </span>rbd
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>rbd<span class="w"> </span>pool<span class="w"> </span>init<span class="w"> </span>rbd
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ceph<span class="w"> </span>fs<span class="w"> </span>volume<span class="w"> </span>create<span class="w"> </span>myfs
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>fs<span class="w"> </span>status
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># An account for one client. The key goes to a file, not to the screen</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="o">(</span><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="p">;</span><span class="w"> </span>ceph<span class="w"> </span>fs<span class="w"> </span>authorize<span class="w"> </span>myfs<span class="w"> </span>client.app1<span class="w"> </span>/<span class="w"> </span>rw<span class="w"> </span>&gt;<span class="w"> </span>/root/ceph.client.app1.keyring<span class="o">)</span>
+</code></pre></div>
+<p>Copy that file safely to <code>/etc/ceph/</code> on the client. Then, <a href="https://docs.ceph.com/en/latest/cephfs/mount-using-kernel-driver/">on the client</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>mount<span class="w"> </span>-t<span class="w"> </span>ceph<span class="w"> </span>app1@.myfs<span class="o">=</span>/<span class="w"> </span>/mnt/cephfs<span class="w"> </span>-o<span class="w"> </span><span class="nv">mon_addr</span><span class="o">=</span><span class="m">10</span>.0.1.10:6789
+</code></pre></div>
+<p><strong>Don't use the admin key on a client.</strong></p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>rgw<span class="w"> </span>myrgw<span class="w"> </span>--placement<span class="o">=</span><span class="s2">"2 ceph-node1 ceph-node2"</span><span class="w"> </span>--port<span class="o">=</span><span class="m">8080</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w"> </span>--daemon-type<span class="w"> </span>rgw
+</code></pre></div>
+<p>This is plain HTTP. For real use, <a href="https://docs.ceph.com/en/latest/cephadm/services/rgw/">add a certificate</a> and a load balancer.</p>
+</div>
+</div>
+</div>
+<p>If a pool already exists, don't delete it. Find out who uses it, or choose another name.</p>
+<h2 id="6-test-it">6. Test it<a class="headerlink" href="#6-test-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ceph<span class="w"> </span>-s
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>autoscale-status
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The status is <code>HEALTH_OK</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All OSDs are <code>up</code> and <code>in</code>, and all PGs are <code>active+clean</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can write a file from a client and read it back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>One server off:</strong> before real data is on it, stop one server. Clients must keep working. Start it again, and wait for <code>HEALTH_OK</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Alerts reach your team</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The admin key and the settings are <a href="../operations/backup-restore/">saved in a safe place</a></li>
+</ul>
+<p>A speed test on a <strong>new, empty</strong> cluster:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>create<span class="w"> </span>bench-test
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>bench-test<span class="w"> </span><span class="m">30</span><span class="w"> </span>write<span class="w"> </span>--no-cleanup
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>bench-test<span class="w"> </span><span class="m">30</span><span class="w"> </span>seq
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>rados<span class="w"> </span>-p<span class="w"> </span>bench-test<span class="w"> </span>cleanup
+</code></pre></div>
+<p>Don't run it on a cluster that is in use: it makes the cluster slow for others.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">Ceph — How It Works</a></li>
-<li><a href="../operations/health-checks/">Ceph — Health Checks</a></li>
-<li><a href="../troubleshooting/common-issues/">Ceph — Common Issues</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li><a href="../operations/health-checks/">Health Checks</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7900,7 +7654,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     

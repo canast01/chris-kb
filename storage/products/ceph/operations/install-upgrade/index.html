@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback...">
+        <meta name="description" content="Which Ceph releases still get updates, and how to upgrade a cluster with cephadm: check, start, follow, pause and verify.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Lifecycle &amp; Upgrades", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Lifecycle &amp; Upgrades", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Which Ceph releases still get updates, and how to upgrade a cluster with cephadm: check, start, follow, pause and verify.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Lifecycle &amp; Upgrades - Chris KB" />
-<meta property="og:description" content="Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback..." />
+<meta property="og:description" content="Which Ceph releases still get updates, and how to upgrade a cluster with cephadm: check, start, follow, pause and verify." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Lifecycle &amp; Upgrades - Chris KB" />
-<meta property="twitter:description" content="Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback..." />
+<meta property="twitter:description" content="Which Ceph releases still get updates, and how to upgrade a cluster with cephadm: check, start, follow, pause and verify." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/install-upgrade/index.png" />
 </head>
   
@@ -7903,305 +7903,136 @@
 
 <h1 id="ceph-lifecycle-upgrades">Ceph — Lifecycle &amp; Upgrades<a class="headerlink" href="#ceph-lifecycle-upgrades" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback considerations.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Which release do you need, and how do you upgrade without stopping your users?</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
 </div>
-<p><img alt="Ceph — Lifecycle &amp; Upgrades diagram: Plan, Version Compatibility, Pre-Upgrade Checklist, Upgrade with cephadm, Rolling Upgrade Behaviour" src="kroki-generated-2406a94d-be98-3e3b-9ce0-b4ba15f13531.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<h2 id="version-compatibility">Version Compatibility<a class="headerlink" href="#version-compatibility" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Security: upgrade to 20.2.4 or 19.2.6, or a later update in the same release</p>
-<p><strong>Every earlier version of Ceph is affected</strong>, and Ceph says to upgrade immediately:</p>
-<ul>
-<li><a href="https://docs.ceph.com/en/latest/security/CVE-2025-30156/">CVE-2025-30156</a>: an attacker with a basic login and network access can become an admin.</li>
-<li><a href="https://docs.ceph.com/en/latest/security/CVE-2026-50152/">CVE-2026-50152</a>: anyone with <code>mon allow r</code> can read <strong>disk encryption
-  passphrases and cephadm's SSH key</strong>, which can give them root access to your hosts.
-  Ceph strongly recommends <strong>replacing cephadm's SSH key</strong>.</li>
-<li><a href="https://docs.ceph.com/en/latest/security/CVE-2026-54330/">CVE-2026-54330</a>: a presigned upload link can be misused to read or change
-  objects. The fix blocks some badly signed requests, so <strong>test your S3 apps first</strong>.</li>
-</ul>
-<p><strong>Read each notice's upgrade steps first.</strong> New health warnings about login keys are
-normal. cephadm replaces the cluster's own keys, but <strong>you must replace client keys</strong>.
-Red Hat and other vendors use different version numbers, so check their notices.</p>
-</div>
-<p>These dates come from <a href="https://docs.ceph.com/en/latest/releases/">Ceph Releases</a> (checked 2026-11-29). Check again before you upgrade:</p>
+<p><img alt="Ceph — Lifecycle &amp; Upgrades diagram: Read the release notes. Check the processor and the clients, HEALTHOK and 2 managers?, Repair that first, Start the upgrade" src="kroki-generated-97c1566d-5047-38e8-94a4-ff499b6db6ae.svg" /></p>
+<h2 id="which-release">Which release?<a class="headerlink" href="#which-release" title="Permanent link">&para;</a></h2>
+<p>From <a href="https://docs.ceph.com/en/latest/releases/">Ceph's list</a>, checked on 2026-12-28:</p>
 <table>
 <thead>
 <tr>
 <th>Release</th>
-<th>Latest version</th>
-<th>Status</th>
-<th>Estimated end of life</th>
+<th>Newest version</th>
+<th>Gets updates until (estimate)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Umbrella</td>
-<td>21.2.0 (2026-10-28)</td>
-<td>Active</td>
+<td>21.2.2 (2026-12-21)</td>
 <td>2028-06-01</td>
 </tr>
 <tr>
 <td>Tentacle</td>
-<td>20.2.5</td>
-<td>Active</td>
+<td>20.2.6 (2026-12-21)</td>
 <td>2027-06-01</td>
 </tr>
 <tr>
 <td>Squid</td>
-<td>19.2.7</td>
-<td>Active, <strong>ending soon</strong></td>
-<td><strong>2026-12-02</strong></td>
+<td>19.2.9 (2026-12-28)</td>
+<td><strong>Ended. This was the last version</strong></td>
 </tr>
 <tr>
-<td>Reef, Quincy, Pacific and older</td>
+<td>Reef and older</td>
 <td>-</td>
-<td><strong>No longer supported</strong></td>
 <td>Ended</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Rules:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Update now: older versions have serious security holes</p>
+<p>Use at least <strong>21.2.2</strong> or <strong>20.2.6</strong>. On Squid, use 19.2.9 and plan the move to a newer release: <a href="https://docs.ceph.com/en/latest/releases/squid/">it gets no more security fixes</a>.</p>
 <ul>
-<li>Follow the release notes for the version you're upgrading <strong>to</strong>, because they list the versions you can upgrade from. For example, you can upgrade to <a href="https://docs.ceph.com/en/latest/releases/reef/">Reef</a> from Pacific or Quincy, to <a href="https://docs.ceph.com/en/latest/releases/squid/">Squid</a> from Quincy or Reef, and to <a href="https://docs.ceph.com/en/latest/releases/tentacle/">Tentacle</a> from Reef or Squid.</li>
-<li><strong>You can't go back to an earlier major release.</strong></li>
-<li>Check that your Linux kernel and other clients work with the new version before you upgrade.</li>
+<li><a href="https://docs.ceph.com/en/latest/security/CVE-2025-30156/">CVE-2025-30156</a>: someone with a simple account can become an admin</li>
+<li><a href="https://docs.ceph.com/en/latest/security/CVE-2026-50152/">CVE-2026-50152</a>: any Ceph account can read the <strong>disk encryption keys and the SSH key of cephadm</strong>. Ceph strongly recommends replacing that SSH key</li>
+<li><a href="https://docs.ceph.com/en/latest/security/CVE-2026-54330/">CVE-2026-54330</a> and <a href="https://docs.ceph.com/en/latest/security/CVE-2026-39944/">CVE-2026-39944</a>: S3 users can get more access than they should</li>
+<li><strong>New in December:</strong> with Swift TempURLs, a user could <a href="https://docs.ceph.com/en/latest/releases/tentacle/">read files of another user</a></li>
 </ul>
-<h2 id="pre-upgrade-checklist">Pre-Upgrade Checklist<a class="headerlink" href="#pre-upgrade-checklist" title="Permanent link">&para;</a></h2>
+<p>The first group was fixed in 19.2.6, 20.2.4 and 21.2.0. <strong>Read the steps in each notice first.</strong> You must replace the keys of your clients yourself. Red Hat and others use their own version numbers.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>You can't go back to an earlier release.</strong> Practice on a test cluster first</li>
+<li>Read the release notes of the version that you go <strong>to</strong>. They say from which releases you can come. Tentacle needs <a href="https://docs.ceph.com/en/latest/releases/tentacle/">Reef or Squid first</a></li>
+<li><strong>Umbrella needs a processor with <code>x86-64-v3</code>.</strong> Check every server:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/lib64/ld-linux-x86-64.so.2<span class="w"> </span>--help<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>x86-64-v3<span class="w">      </span><span class="c1"># must say "supported"</span>
+</code></pre></div>
+<ul>
+<li>Check that your clients (VMware, Kubernetes, Linux kernels, S3 apps) work with the new version</li>
+<li>Plan a quiet time. CephFS can stop for a moment during its part of the upgrade</li>
+<li><a href="../backup-restore/">Save the settings and keys</a>, and test that you can restore your data</li>
+</ul>
+<h2 id="1-check-the-cluster">1. Check the cluster<a class="headerlink" href="#1-check-the-cluster" title="Permanent link">&para;</a></h2>
+<p>These only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>versions
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ls<span class="w">                       </span><span class="c1"># no server offline or in maintenance</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w"> </span>--daemon-type<span class="w"> </span>mgr<span class="w">          </span><span class="c1"># you need at least 2</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>status<span class="w">                </span><span class="c1"># nothing running already</span>
+</code></pre></div>
+<p>Go on only if the status is <code>HEALTH_OK</code>. A server that is offline or in maintenance <a href="https://docs.ceph.com/en/latest/cephadm/upgrade/">blocks the upgrade</a>.</p>
+<p>You don't need to turn off the PG autoscaler: cephadm pauses it during the upgrade.</p>
+<h2 id="2-start">2. Start<a class="headerlink" href="#2-start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>start<span class="w"> </span>--ceph-version<span class="w"> </span>&lt;version&gt;
+</code></pre></div>
+<p>Always give an exact version, for example <code>20.2.6</code>. cephadm works in this order: managers, monitors, OSDs, MDS, RGW, then the rest. It restarts a part only when Ceph says that the data stays available.</p>
+<h2 id="3-follow-it">3. Follow it<a class="headerlink" href="#3-follow-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>status
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>-s
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>versions
+</code></pre></div>
+<p>A warning during the upgrade is normal. Different versions next to each other are normal too, <strong>but not for days</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Required State</th>
+<th>Problem</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cluster health</td>
-<td><code>ceph health</code></td>
-<td><code>HEALTH_OK</code></td>
+<td>You don't trust it</td>
+<td><code>ceph orch upgrade pause</code>, then read <code>ceph health detail</code></td>
 </tr>
 <tr>
-<td>OSD in/out ratio</td>
-<td><code>ceph osd stat</code></td>
-<td>All OSDs <code>up</code> and <code>in</code></td>
+<td>It can go on</td>
+<td><code>ceph orch upgrade resume</code></td>
 </tr>
 <tr>
-<td>PG states</td>
-<td><code>ceph pg stat</code></td>
-<td>All PGs <code>active+clean</code></td>
+<td><code>UPGRADE_OFFLINE_HOST</code></td>
+<td>Bring the server back, then <code>resume</code>. It doesn't go on by itself</td>
 </tr>
 <tr>
-<td>Recovery</td>
-<td><code>ceph -s \| grep recover</code></td>
-<td>0 bytes recovering</td>
+<td><code>UPGRADE_NO_STANDBY_MGR</code></td>
+<td>Start a second manager</td>
 </tr>
 <tr>
-<td>Scrub activity</td>
-<td><code>ceph pg dump \| grep -c scrubbing</code></td>
-<td>0 (pause if active)</td>
-</tr>
-<tr>
-<td>Client compatibility</td>
-<td>check kernel/client versions</td>
-<td>Above minimum for target release</td>
+<td><code>UPGRADE_FAILED_PULL</code></td>
+<td>Check the version number, and if the server can reach the registry</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Verify cluster is healthy — do not upgrade a degraded cluster</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>health
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Must be HEALTH_OK</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2. Verify all OSDs are up and in</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Expected: X osds: X up, X in</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># 3. Check for active recovery (must be zero)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ceph<span class="w"> </span>-s<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>recovering
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Should show 0 bytes/objects recovering</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 4. Pause scrubs to reduce I/O contention during upgrade</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noscrub
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nodeep-scrub
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># 5. Back up cluster configuration and auth keys</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># These files contain secrets: use ceph-config-export.sh on the Backup and Restore page.</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># 6. Check current version and what require-osd-release is set to</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>ceph<span class="w"> </span>version
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>require_osd_release
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Don't change this just to make them match. cephadm updates it after a major upgrade,</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="c1"># and it can't be lowered again.</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># 7. Check manager module health</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"enabled_modules|disabled_modules"</span>
+<p><code>ceph orch upgrade stop</code> ends the upgrade. <strong>It doesn't undo anything.</strong> Parts that are new stay new. Don't try to put them back; ask for help.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ceph<span class="w"> </span>versions<span class="w">                               </span><span class="c1"># one version for everything</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>require_osd_release<span class="w">    </span><span class="c1"># only look, don't change it</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
-</code></pre></div>
-<h2 id="upgrade-with-cephadm">Upgrade with cephadm<a class="headerlink" href="#upgrade-with-cephadm" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-update-cephadm-itself">Step 1 — Update cephadm itself<a class="headerlink" href="#step-1-update-cephadm-itself" title="Permanent link">&para;</a></h3>
-<p>Check both versions: <code>cephadm version</code> shows the tool on this host, and <code>ceph versions</code> shows what the cluster is running. Update the tool from the same source you used to install it. See <a href="https://docs.ceph.com/en/latest/cephadm/install/">Installing cephadm</a>.</p>
-<p>Don't turn off the <code>cephadm</code> manager module to update the tool. Ceph needs it to run the upgrade.</p>
-<h3 id="step-2-start-the-rolling-upgrade">Step 2 — Start the rolling upgrade<a class="headerlink" href="#step-2-start-the-rolling-upgrade" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Specify the exact version or a container image tag</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># quay.io/ceph/ceph:vX.Y.Z is the canonical source</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>start<span class="w"> </span>--ceph-version<span class="w"> </span>&lt;version&gt;<span class="w">   </span><span class="c1"># read its release notes first</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Or specify image directly:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># ceph orch upgrade start --image quay.io/ceph/ceph:v&lt;version&gt;</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Upgrade daemon order (automatic, orchestrated by cephadm):</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1">#   1. MGR daemons — active MGR fails over; standby becomes active</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1">#   2. MON daemons — one at a time; quorum maintained throughout</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1">#   3. OSD daemons — one at a time; cephadm sets noout automatically</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1">#   4. MDS daemons — active MDS fails over to standby before upgrade</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1">#   5. RGW daemons — rolling restart, gateway remains available</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
-</code></pre></div>
-<h3 id="step-3-monitor-upgrade-progress">Step 3 — Monitor upgrade progress<a class="headerlink" href="#step-3-monitor-upgrade-progress" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Watch upgrade status — refreshes every 10 s</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>status
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Output shows:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">#   target_image, progress (%), current daemon type being upgraded</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Secondary view — watch cluster health during upgrade</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="s2">"ceph -s | head -20"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Inspect which daemons are still on the old version</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>ceph<span class="w"> </span>versions
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Example mid-upgrade output:</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># {</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1">#   "mon": {"ceph version 18.2.2": 3},</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1">#   "mgr": {"ceph version 18.2.4": 2},</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1">#   "osd": {"ceph version 18.2.2": 9, "ceph version 18.2.4": 3},</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1">#   ...</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># }</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Typical duration: 30–120 min depending on OSD count and rebalancing speed</span>
-</code></pre></div>
-<h3 id="step-4-pause-and-resume-if-needed">Step 4 — Pause and resume if needed<a class="headerlink" href="#step-4-pause-and-resume-if-needed" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Pause upgrade (e.g., unexpected HEALTH_WARN during OSD upgrades)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>pause
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check cluster health while paused</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ceph<span class="w"> </span>-s
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Resume when cluster is stable</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>resume
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Stop upgrade entirely (reverts plan but does not downgrade already-upgraded daemons)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>stop
-</code></pre></div>
-<h2 id="rolling-upgrade-behaviour">Rolling Upgrade Behaviour<a class="headerlink" href="#rolling-upgrade-behaviour" title="Permanent link">&para;</a></h2>
-<ul>
-<li>cephadm pulls the new container image on each host before restarting the daemon.</li>
-<li>OSDs: cephadm waits for in-flight I/O to drain before killing the OSD process; the <code>noout</code> flag is set cluster-wide automatically and unset after all OSDs are upgraded.</li>
-<li>MONs: Ceph requires a quorum of MONs at all times; cephadm never restarts more than one MON simultaneously.</li>
-<li>If a daemon fails to come back after upgrade, cephadm halts and waits; the operator must investigate before the upgrade continues.</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All parts have the new version</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New warnings about keys: follow the security notices above</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Clients can read and write: test block, files and S3</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The dashboard and the alerts work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Everything you turned off, such as scrubbing, is on again</li>
 </ul>
-<h2 id="major-version-upgrade-requirements">Major-Version Upgrade Requirements<a class="headerlink" href="#major-version-upgrade-requirements" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Check that <code>ceph versions</code> shows the new version for <strong>every</strong> daemon, and that the upgrade has finished.</li>
-<li>Check <code>ceph health detail</code>, and follow the release notes to fix any warnings about login keys.</li>
-<li>cephadm updates <code>require_osd_release</code> for you. <strong>It can't be lowered again</strong>, so you don't need to change it yourself. See <a href="https://docs.ceph.com/en/latest/cephadm/upgrade/">Upgrading Ceph</a>.</li>
-<li>Don't change the oldest client version allowed (<code>require-min-compat-client</code>) unless you need to. Check <strong>every</strong> client first, because older ones could lose access.</li>
-<li>If you turned off scrubbing or the PG autoscaler for the upgrade, turn them back on.</li>
-</ol>
-<h2 id="post-upgrade-validation">Post-Upgrade Validation<a class="headerlink" href="#post-upgrade-validation" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All daemons on new version</td>
-<td><code>ceph versions</code></td>
-<td>Single version entry per daemon type</td>
-</tr>
-<tr>
-<td>Cluster health</td>
-<td><code>ceph health</code></td>
-<td><code>HEALTH_OK</code></td>
-</tr>
-<tr>
-<td>PG states</td>
-<td><code>ceph pg stat</code></td>
-<td>All PGs <code>active+clean</code></td>
-</tr>
-<tr>
-<td>OSD feature flags</td>
-<td><code>ceph osd features</code></td>
-<td>New release features present</td>
-</tr>
-<tr>
-<td>Dashboard</td>
-<td><code>ceph mgr services</code></td>
-<td>Dashboard URL resolves, shows new version</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify all daemons report the new version</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>versions
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># All entries must show target version only</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Example: {"mon": {"ceph version 18.2.4": 3}, "osd": {"ceph version 18.2.4": 12}, ...}</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Run full health check</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Expected: HEALTH_OK</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Confirm PG states recovered</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># All PGs should be active+clean</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Test I/O — write and read benchmark</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>rbd<span class="w"> </span>create<span class="w"> </span>--size<span class="w"> </span>5G<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span>write<span class="w"> </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>512M<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>rbd<span class="w"> </span>bench<span class="w"> </span>--io-type<span class="w"> </span><span class="nb">read</span><span class="w">  </span>--io-size<span class="w"> </span>4K<span class="w"> </span>--io-threads<span class="w"> </span><span class="m">16</span><span class="w"> </span>--io-total<span class="w"> </span>512M<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>rbd<span class="w"> </span>rm<span class="w"> </span>rbd/upgrade-test
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># Verify OSD feature flags reflect new release</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>ceph<span class="w"> </span>osd<span class="w"> </span>features
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># New features should be listed for the target codename</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># Check dashboard is accessible and shows correct cluster version</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>dashboard
-</code></pre></div>
-<h2 id="rollback-considerations">Rollback Considerations<a class="headerlink" href="#rollback-considerations" title="Permanent link">&para;</a></h2>
-<p>Ceph does <strong>not</strong> support automatic rollback. Key points:</p>
-<ul>
-<li>Daemons that have already been upgraded to the new image cannot be automatically reverted without manual intervention.</li>
-<li>If the upgrade is paused or stopped mid-way, the cluster will run a mixed-version state, which is stable for short periods but should be resolved promptly.</li>
-<li>Don't move one daemon back to an older version. <strong>Ceph doesn't support going back to an earlier major release.</strong> Pause the upgrade and get help.</li>
-</ul>
-<p>See <a href="https://docs.ceph.com/en/latest/cephadm/upgrade/">Upgrading Ceph</a> for how to pause, resume or stop an upgrade. Stopping doesn't undo the changes already made.</p>
-<ul>
-<li>Major version rollback (e.g., Reef → Quincy) is not supported. After <code>require_osd_release</code> is raised, OSDs from the earlier release can no longer start.</li>
-</ul>
-<hr />
+<p>cephadm changes <code>require_osd_release</code> by itself after a large upgrade. You can't lower it again.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Ceph — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Ceph — Common Issues</a></li>
-<li><a href="../procedures/">Ceph — Procedures</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><a href="../../troubleshooting/known-issues/">Known Issues</a>: read this before you choose a version</li>
+<li><a href="../health-checks/">Health Checks</a></li>
 </ul>
 
 
@@ -8225,7 +8056,7 @@ Red Hat and other vendors use different version numbers, so check their notices.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     

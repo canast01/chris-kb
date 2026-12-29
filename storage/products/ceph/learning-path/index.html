@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Ceph distributed storage. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn Ceph in five steps: the words, how data is spread, a small test cluster, daily work, and what to do when something breaks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph Distributed Storage — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/ceph/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Ceph distributed storage. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph Distributed Storage — Learning Path", "url": "https://chrisanastasiadis.com/storage/products/ceph/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Ceph in five steps: the words, how data is spread, a small test cluster, daily work, and what to do when something breaks.", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph Distributed Storage — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Ceph distributed storage. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn Ceph in five steps: the words, how data is spread, a small test cluster, daily work, and what to do when something breaks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph Distributed Storage — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Ceph distributed storage. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn Ceph in five steps: the words, how data is spread, a small test cluster, daily work, and what to do when something breaks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/learning-path/index.png" />
 </head>
   
@@ -7478,67 +7478,79 @@
 
 <h1 id="ceph-distributed-storage-learning-path">Ceph Distributed Storage — Learning Path<a class="headerlink" href="#ceph-distributed-storage-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Ceph distributed storage. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Red Hat Ceph Storage · Upstream Ceph</em></p>
+<p>New to Ceph? Read the pages in this order, and try each step on a test cluster.</p>
+<p><em>Applies to: Ceph with cephadm</em></p>
 </div>
-<p><img alt="Ceph Distributed Storage — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" /></p>
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand RADOS as the foundation, how CRUSH maps data to OSDs, and how the three storage interfaces (RBD, CephFS, RGW) sit on top of it.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — RADOS object store, OSD (BlueStore on-disk format), MON quorum and cluster map, MGR active/standby roles, placement groups (PGs) and their replication pipeline</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — CRUSH rule design, failure domain selection (host/rack/DC), PG count formula, replication vs erasure coding trade-offs, and NVMe vs HDD OSD ratios</li>
-<li><a href="../architecture/integrations/">Integrations</a> — RBD for block (Kubernetes CSI, VM disks), CephFS for shared file (NFS-Ganesha gateway), RGW for S3/Swift object, and cephadm orchestration model</li>
+<p><img alt="Ceph Distributed Storage — Learning Path diagram: 1. Learn the words, 2. Build a small test cluster, 3. Look at it every day" src="kroki-generated-d3b1f94c-0bae-334d-8499-a67c3c5adeb7.svg" /></p>
+<h2 id="the-words-you-need">The words you need<a class="headerlink" href="#the-words-you-need" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OSD</strong></td>
+<td>The program that looks after one disk</td>
+</tr>
+<tr>
+<td><strong>Monitor (MON)</strong></td>
+<td>Knows the state of the cluster. More than half of the monitors must be up</td>
+</tr>
+<tr>
+<td><strong>Manager (MGR)</strong></td>
+<td>Runs the dashboard and extra functions</td>
+</tr>
+<tr>
+<td><strong>Pool</strong></td>
+<td>A group of data with its own rules, for example "3 copies"</td>
+</tr>
+<tr>
+<td><strong>PG</strong></td>
+<td>A small part of a pool. Ceph moves and repairs data per PG</td>
+</tr>
+<tr>
+<td><strong>CRUSH</strong></td>
+<td>The rules that decide on which disks the data goes</td>
+</tr>
+<tr>
+<td><strong>RBD, CephFS, RGW</strong></td>
+<td>Block storage, file storage, and S3 storage</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-five-steps">The five steps<a class="headerlink" href="#the-five-steps" title="Permanent link">&para;</a></h2>
+<p><strong>1. Learn how it works.</strong> Read <a href="../architecture/how-it-works/">How It Works</a>, then <a href="../architecture/design-standards/">Design Standards</a>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can explain why 3 copies need at least 3 servers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know what happens at 85%, 90% and 95% full</li>
 </ul>
-<p><strong>Why first</strong>: Ceph's CRUSH algorithm determines data placement and resilience. Operators who skip this stage misinterpret HEALTH_WARN states and make CRUSH rule changes that cause unnecessary rebalancing.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand cephadm-based deployment, bootstrap sequence, and how to add OSDs and services to an existing cluster.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — cephadm bootstrap, SSH key distribution, initial MON/MGR placement, OSD spec files, and enabling RBD/CephFS/RGW services</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — cephadm upgrade path, upgrading one daemon type at a time, monitoring upgrade progress with <code>ceph versions</code>, and rollback considerations</li>
+<p><strong>2. Build a test cluster.</strong> Use three small VMs with an extra empty disk each. Follow <a href="../deploy/">Deploy</a>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ceph -s</code> says <code>HEALTH_OK</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can write a file and read it back</li>
 </ul>
-<p><strong>Why second</strong>: cephadm replaces ceph-deploy and ansible-based workflows. Understanding the orchestration model prevents manual daemon management that fights cephadm's reconciliation loop.</p>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Maintain cluster health day-to-day — interpret health states, manage PG rebalancing, and protect data through snapshots and backup.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; covers <code>ceph status</code>, OSD in/out/up/down states, HEALTH_OK/WARN/ERR transitions, and PG stuck detection</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>ceph</code>, <code>rbd</code>, <code>radosgw-admin</code>, and <code>ceph fs</code> command reference for pool management, OSD operations, and quota enforcement</li>
-<li><a href="../operations/procedures/">Procedures</a> — OSD replacement workflow, reweight-by-utilization, pool creation and quota setting, RGW user management, and CephFS snapshot policies</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — RBD snapshot export, CephFS snapshot-based backup, RGW bucket replication, and point-in-time restore procedures</li>
-<li><a href="../operations/scripts/">Scripts</a> — automation for PG health polling, OSD utilisation reporting, and RGW bucket stats collection</li>
+<p><strong>3. Look at it every day.</strong> Use <a href="../operations/health-checks/">Health Checks</a> and the <a href="../operations/cli-reference/">CLI Reference</a>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can say what <code>up</code>, <code>down</code>, <code>in</code> and <code>out</code> mean</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can find the fullest OSD</li>
 </ul>
-<p><strong>Why third</strong>: PG rebalancing and OSD replacement are the most frequent operational tasks. Mishandling them — marking OSDs out prematurely or ignoring HEALTH_WARN — leads to data unavailability.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Secure cluster communication with CephX authentication, enforce access controls per pool, and encrypt data at rest on OSDs.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — CephX capability model, per-pool client key scoping, and MGR module permission restrictions</li>
-<li><a href="../security/authentication/">Authentication</a> — CephX key generation and rotation, RGW IAM user/bucket policies, and CephFS client authentication via MDS caps</li>
-<li><a href="../security/encryption/">Encryption</a> — BlueStore OSD-level encryption at rest (dm-crypt), RGW SSE-S3 and SSE-KMS, and in-transit TLS for messenger v2</li>
-<li><a href="../security/hardening/">Hardening</a> — network segmentation (public vs cluster network), MON bind address isolation, and disabling unused RGW endpoints</li>
+<p><strong>4. Break it on purpose, only on the test cluster.</strong> Turn a VM off. See what <code>ceph -s</code> says, then turn it on again. Replace an OSD with the steps in <a href="../operations/procedures/">Procedures</a>. Read <a href="../troubleshooting/common-issues/">Common Issues</a> and <a href="../troubleshooting/diagnostics/">Diagnostics</a>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know why you never "force" the removal of an OSD</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know when to stop and ask for help</li>
 </ul>
-<p><strong>Why fourth</strong>: CephX is non-negotiable in production — an uncapped client key can wipe a pool. Understand the capability syntax before issuing keys to application teams.</p>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose HEALTH_WARN/ERR states, slow ops, and daemon crashes systematically before escalating.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — slow ops and blocked requests, full/nearfull OSDs, flapping MONs, PG inconsistency, and RGW 503 errors</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>ceph health detail</code>, OSD log analysis, <code>ceph osd perf</code>, PG query, and MON election trace interpretation</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Red Hat / Ceph upstream support, log collection (<code>ceph report</code>), and severity triage for data-at-risk states</li>
+<p><strong>5. Make it secure.</strong> Read <a href="../security/authentication/">Authentication</a>, <a href="../security/access-control/">Access Control</a>, <a href="../security/encryption/">Encryption</a> and <a href="../security/hardening/">Hardening</a>.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each app has its own account, and no app uses the admin key</li>
 </ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know the normal operating state — what healthy PG counts look like, which HEALTH_WARN states are benign, and what slow op thresholds are expected.</p>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="after-that">After that<a class="headerlink" href="#after-that" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Ceph — Deploy</a></li>
-<li><a href="../operations/procedures/">Ceph — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Ceph — Common Issues</a></li>
+<li><a href="../operations/install-upgrade/">Install and upgrade</a>: practice an upgrade on the test cluster</li>
+<li><a href="../operations/backup-restore/">Backup and restore</a>: <strong>copies in Ceph aren't a backup.</strong> If someone deletes a file, all copies are gone</li>
+<li><a href="../troubleshooting/known-issues/">Known Issues</a> and <a href="../troubleshooting/escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7562,7 +7574,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph security hardening: network isolation, msgr2 encryption, cephx least-privilege, OSD encryption, RGW HTTPS, dashboard TLS, audit logging, and...">
+        <meta name="description" content="Make a Ceph cluster safer: update, limit the network, protect the admin key and the dashboard, and keep an audit log.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Hardening", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph security hardening: network isolation, msgr2 encryption, cephx least-privilege, OSD encryption, RGW HTTPS, dashboard TLS, audit logging, and...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Hardening", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make a Ceph cluster safer: update, limit the network, protect the admin key and the dashboard, and keep an audit log.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Hardening - Chris KB" />
-<meta property="og:description" content="Ceph security hardening: network isolation, msgr2 encryption, cephx least-privilege, OSD encryption, RGW HTTPS, dashboard TLS, audit logging, and..." />
+<meta property="og:description" content="Make a Ceph cluster safer: update, limit the network, protect the admin key and the dashboard, and keep an audit log." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Hardening - Chris KB" />
-<meta property="twitter:description" content="Ceph security hardening: network isolation, msgr2 encryption, cephx least-privilege, OSD encryption, RGW HTTPS, dashboard TLS, audit logging, and..." />
+<meta property="twitter:description" content="Make a Ceph cluster safer: update, limit the network, protect the admin key and the dashboard, and keep an audit log." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/security/hardening/index.png" />
 </head>
   
@@ -7755,336 +7755,156 @@
 
 <h1 id="ceph-hardening">Ceph — Hardening<a class="headerlink" href="#ceph-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph security hardening: network isolation, msgr2 encryption, cephx least-privilege, OSD encryption, RGW HTTPS, dashboard TLS, audit logging, and CIS-aligned controls.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>The most important steps to protect a Ceph cluster, in order.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<p><img alt="Ceph — Hardening diagram: Network Isolation, Firewall Rules, Plan msgr2 changes, Dashboard Security, Disable Unnecessary MGR Modules, Audit Logging" src="kroki-generated-4c4bcf46-3922-33f8-b50e-48b6af2e0784.svg" /></p>
+<p><img alt="Ceph — Hardening diagram: 1. Update Ceph, 2. Close the network, 3. Protect the admin key, 4. Give each app its own account, 5. Protect the dashboard" src="kroki-generated-1f253249-8750-3fde-8b54-d4ef0d25c31f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Write down the settings before you change them, and change one thing at a time</li>
+<li>Test on a test cluster. A wrong firewall rule can stop the whole cluster</li>
+<li>Keep a second session open on a server while you change the firewall or SSH</li>
 </ul>
-<hr />
-<h2 id="network-isolation">Network Isolation<a class="headerlink" href="#network-isolation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify cluster network is configured (OSD replication stays on dedicated network)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>osd<span class="w"> </span>cluster_network
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>osd<span class="w"> </span>public_network
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Set if not configured</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>cluster_network<span class="w"> </span><span class="m">10</span>.0.1.0/24
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>public_network<span class="w"> </span><span class="m">10</span>.0.0.0/24
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Verify separation took effect on a running OSD</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.0<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"cluster_network|public_network"</span>
-</code></pre></div>
-<h2 id="firewall-rules">Firewall Rules<a class="headerlink" href="#firewall-rules" title="Permanent link">&para;</a></h2>
+<h2 id="1-update-ceph">1. Update Ceph<a class="headerlink" href="#1-update-ceph" title="Permanent link">&para;</a></h2>
+<p>Older versions let a simple account become an admin. <strong>Do this first.</strong> See <a href="../../operations/install-upgrade/#which-release">which release</a>.</p>
+<h2 id="2-close-the-network">2. Close the network<a class="headerlink" href="#2-close-the-network" title="Permanent link">&para;</a></h2>
+<p>Nobody on the internet or the office network should reach the Ceph servers directly.</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>From</th>
-<th>To</th>
-<th>Purpose</th>
+<th>For</th>
+<th>Who may connect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>6789</td>
-<td>TCP</td>
-<td>Client hosts</td>
-<td>MON nodes</td>
-<td>MON msgr1 (legacy)</td>
+<td>3300, 6789</td>
+<td>Monitors</td>
+<td>Ceph servers and storage clients</td>
 </tr>
 <tr>
-<td>3300</td>
-<td>TCP</td>
-<td>All Ceph nodes + clients</td>
-<td>MON nodes</td>
-<td>MON msgr2</td>
-</tr>
-<tr>
-<td>6800–7300</td>
-<td>TCP</td>
-<td>Ceph nodes only</td>
-<td>OSD nodes</td>
-<td>OSD replication + client I/O</td>
-</tr>
-<tr>
-<td>8080</td>
-<td>TCP</td>
-<td>Admin hosts</td>
-<td>MGR node</td>
-<td>Dashboard HTTP (disable; use 8443)</td>
-</tr>
-<tr>
-<td>8443</td>
-<td>TCP</td>
-<td>Admin hosts</td>
-<td>MGR node</td>
-<td>Dashboard HTTPS</td>
-</tr>
-<tr>
-<td>9283</td>
-<td>TCP</td>
-<td>Prometheus host</td>
-<td>MGR node</td>
-<td>Prometheus metrics exporter</td>
-</tr>
-<tr>
-<td>7480</td>
-<td>TCP</td>
-<td>Client hosts</td>
-<td>RGW nodes</td>
-<td>RGW HTTP default (prefer 443)</td>
+<td>6800–7568</td>
+<td>OSD, manager, MDS</td>
+<td>Ceph servers and storage clients</td>
 </tr>
 <tr>
 <td>443</td>
-<td>TCP</td>
-<td>Client hosts</td>
-<td>RGW nodes</td>
-<td>RGW HTTPS</td>
+<td>S3</td>
+<td>Your apps, through the load balancer</td>
+</tr>
+<tr>
+<td>8443</td>
+<td>Dashboard</td>
+<td>Admins only</td>
+</tr>
+<tr>
+<td>9283</td>
+<td>Metrics</td>
+<td><strong>Only the Prometheus server. It has no password</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td>SSH</td>
+<td>Admins and the Ceph servers</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># firewalld example for OSD nodes (cluster network must be internal-only)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--zone<span class="o">=</span>internal<span class="w"> </span>--add-source<span class="o">=</span><span class="m">10</span>.0.1.0/24<span class="w">  </span><span class="c1"># cluster network CIDR</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--zone<span class="o">=</span>internal<span class="w"> </span>--add-port<span class="o">=</span><span class="m">6800</span>-7300/tcp
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Public network (client access to MON and OSD)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--zone<span class="o">=</span>public<span class="w"> </span>--add-source<span class="o">=</span><span class="m">10</span>.0.0.0/24
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--zone<span class="o">=</span>public<span class="w"> </span>--add-port<span class="o">=</span><span class="m">3300</span>/tcp<span class="w">          </span><span class="c1"># MON msgr2</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--zone<span class="o">=</span>public<span class="w"> </span>--add-port<span class="o">=</span><span class="m">6800</span>-7300/tcp<span class="w">     </span><span class="c1"># OSD client I/O</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>firewall-cmd<span class="w"> </span>--reload
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Block all other inbound on cluster network from outside Ceph nodes</span>
+<p>If you have a separate network for the OSDs, it should <a href="https://docs.ceph.com/en/latest/rados/configuration/network-config-ref/">not be reachable</a> from other networks.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Look first</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>firewall-cmd<span class="w"> </span>--get-active-zones
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>firewall-cmd<span class="w"> </span>--list-all
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ss<span class="w"> </span>-tlnp
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Example: only the Prometheus server may read the metrics</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family="ipv4" source address="10.0.5.20/32" port port="9283" protocol="tcp" accept'</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>firewall-cmd<span class="w"> </span>--reload
 </code></pre></div>
-<h2 id="plan-msgr2-changes">Plan msgr2 changes<a class="headerlink" href="#plan-msgr2-changes" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that turned off msgr1 first removed</p>
-<p>The old block <strong>turned off the older connection method (msgr1) before changing the secure connection settings</strong>. Older apps and services could lose access straight away. If anyone used it, check cluster health, <strong>every app and service</strong>, and all the connection settings. <strong>Don't keep switching the settings, or restart monitors or storage services.</strong> Keep the logs, and contact your Ceph support provider. Before any change, find everything that connects to the cluster, and check each one using the guide for its version. Test one change at a time, and agree how to undo it. <strong>Don't turn off msgr1 until you've confirmed that nothing uses it.</strong> Follow the <a href="../authentication/#change-encryption-and-connection-settings-safely">safe steps</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show some connection settings (these don't prove that every connection is secure)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>mon<span class="w"> </span>ms_cluster_mode
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>osd<span class="w"> </span>ms_service_mode
+<p>This rule only helps if port 9283 isn't already open for everyone. Look for it in <code>--list-all</code>.</p>
+<h2 id="3-protect-the-admin-key">3. Protect the admin key<a class="headerlink" href="#3-protect-the-admin-key" title="Permanent link">&para;</a></h2>
+<p>The file <code>ceph.client.admin.keyring</code> gives full access, also to delete everything.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Which servers get a copy? Look for the label _admin</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ls
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Only root may read it</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ls<span class="w"> </span>-l<span class="w"> </span>/etc/ceph/ceph.client.admin.keyring
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<ul>
+<li>Keep the <code>_admin</code> label on as few servers as possible</li>
+<li>Never copy this key to a client, a script or a ticket</li>
+<li>cephadm logs in to all servers with SSH. <a href="https://docs.ceph.com/en/latest/security/CVE-2026-50152/">After the security update, replace that SSH key</a></li>
+</ul>
+<h2 id="4-give-each-app-its-own-account">4. Give each app its own account<a class="headerlink" href="#4-give-each-app-its-own-account" title="Permanent link">&para;</a></h2>
+<p>An app gets only the pool that it needs. See <a href="../access-control/">Access Control</a>. Some commands <a href="../authentication/#commands-that-show-keys">show keys on the screen</a>, so read that part first.</p>
+<p>Don't turn off the old connection method (msgr1) before you know that nothing uses it. Follow the <a href="../authentication/#change-encryption-and-connection-settings-safely">safe steps</a>.</p>
+<h2 id="5-protect-the-dashboard">5. Protect the dashboard<a class="headerlink" href="#5-protect-the-dashboard" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Use your own certificate</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>set-ssl-certificate<span class="w"> </span>-i<span class="w"> </span>dashboard.crt
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>set-ssl-certificate-key<span class="w"> </span>-i<span class="w"> </span>dashboard.key
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># A user that can only look. Put the password in a file, not in the command</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="o">(</span><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="p">;</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>pw.txt<span class="o">)</span><span class="w">      </span><span class="c1"># type the password, then Enter</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>ac-user-create<span class="w"> </span>monitoring<span class="w"> </span>-i<span class="w"> </span>pw.txt<span class="w"> </span>read-only
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>rm<span class="w"> </span>pw.txt
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Who has access, and where is it?</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>ac-user-show
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services<span class="w">                                        </span><span class="c1"># must say https://</span>
 </code></pre></div>
-<h2 id="dashboard-security">Dashboard Security<a class="headerlink" href="#dashboard-security" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Change default admin password</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>ac-user-set-password<span class="w"> </span>admin<span class="w"> </span>--password-policy-check-enabled<span class="w"> </span>NewSecurePassword123!
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Enable HTTPS with a signed certificate</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>set-ssl-certificate<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/dashboard.crt
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>set-ssl-certificate-key<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/dashboard.key
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>mgr<span class="w"> </span>mgr/dashboard/ssl<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Create self-signed cert for internal use (testing only)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>create-self-signed-cert
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Verify HTTPS is active</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>dashboard<span class="w">   </span><span class="c1"># URL should show https://</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Create read-only monitoring user (never use admin account for monitoring)</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>ac-user-create<span class="w"> </span>monitoring<span class="w"> </span>--roles<span class="o">=</span>read-only
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># List available roles</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># administrator, read-only, block-manager, rgw-manager, cluster-manager, pool-manager, cephfs-manager</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># Disable dashboard entirely if not needed</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>dashboard
+<ul>
+<li>Give each admin a personal account</li>
+<li>Not used? Turn it off: <code>ceph mgr module disable dashboard</code></li>
+</ul>
+<p><strong>An older version of this page put the password in the command.</strong> If you did that, change the password: it may be in the history of the shell.</p>
+<h2 id="6-keep-an-audit-log">6. Keep an audit log<a class="headerlink" href="#6-keep-an-audit-log" title="Permanent link">&para;</a></h2>
+<p>Ceph writes down which admin commands were run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>log<span class="w"> </span>last<span class="w"> </span><span class="m">50</span><span class="w"> </span>info<span class="w"> </span>audit
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>To <a href="https://docs.ceph.com/en/latest/cephadm/operations/">write logs to files</a>, so you can send them to your log server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>log_to_file<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>mon_cluster_log_to_file<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<p>They are in <code>/var/log/ceph/&lt;cluster id&gt;/</code>. Watch the free space. Keep a copy on another server: an attacker can delete local logs.</p>
+<h2 id="other-points">Other points<a class="headerlink" href="#other-points" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Point</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: User [monitoring] already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
+<td>Data sent to the Ceph project</td>
+<td>Off unless you turn it on. Check with <code>ceph telemetry status</code>. Stop it with <code>ceph telemetry off</code></td>
+</tr>
+<tr>
+<td>Disks that leave the building</td>
+<td>Use <a href="../encryption/">encrypted OSDs</a></td>
+</tr>
+<tr>
+<td>Clocks</td>
+<td>All servers use the same time servers</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Install security updates, one server at a time, in <a href="../../operations/procedures/#maintenance-mode">maintenance mode</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="disable-unnecessary-mgr-modules">Disable Unnecessary MGR Modules<a class="headerlink" href="#disable-unnecessary-mgr-modules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List enabled modules</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>enabled
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Disable modules not in use</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>telemetry<span class="w">      </span><span class="c1"># anonymous usage data sent to Ceph project</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>insights<span class="w">       </span><span class="c1"># workload analytics</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>rbd_support<span class="w">    </span><span class="c1"># RBD monitoring hooks (if not using)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Review pg_autoscaler (disable for manual PG control in production)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>pg_autoscaler
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># List currently exposed services</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services
-</code></pre></div>
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Enable auth debug logging for incident investigation</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># WARNING: verbose — disable after investigation; not for permanent production use</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>auth_debug<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Log slow ops (threshold in seconds — log ops slower than this)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_op_log_threshold<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Enable cluster-level audit log (records all config changes and auth events)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>log_to_file<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>log_file<span class="w"> </span>/var/log/ceph/ceph.log
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Verify audit log is capturing events</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/ceph/ceph.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"auth|audit"</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Reset debug logging after investigation</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>global<span class="w"> </span>auth_debug
-</code></pre></div>
-<h2 id="least-privilege-key-hygiene">Least Privilege: Key Hygiene<a class="headerlink" href="#least-privilege-key-hygiene" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that returned keys and gave false results removed</p>
-<p>The old block created accounts, which returned their <strong>keys</strong>. Its check could say <strong>"absent" when it failed</strong>, so an admin key could still be there. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Check each server again. If a check fails, record <strong>UNKNOWN</strong>. <strong>Don't delete a key file until the Ceph and security teams confirm it isn't needed.</strong> See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
-<h2 id="cis-hardening-controls">CIS Hardening Controls<a class="headerlink" href="#cis-hardening-controls" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Network separation</td>
-<td>Dedicated cluster network, firewall OSD ports</td>
-<td><code>ceph config set global cluster_network 10.0.1.0/24</code></td>
-</tr>
-<tr>
-<td>In-transit encryption</td>
-<td>Plan and test msgr2 secure mode. <strong>Don't turn off msgr1 until you've confirmed that nothing uses it</strong></td>
-<td><a href="../authentication/#change-encryption-and-connection-settings-safely">Safe steps</a></td>
-</tr>
-<tr>
-<td>Authentication</td>
-<td>CephX enabled (default). Each app has its own account, with only the access it needs</td>
-<td>Approved review. <a href="../authentication/#commands-that-show-keys">Some commands show keys</a></td>
-</tr>
-<tr>
-<td>At-rest encryption</td>
-<td>OSD dm-crypt enabled at creation</td>
-<td><code>ceph orch apply osd ... --data-encrypt</code></td>
-</tr>
-<tr>
-<td>Dashboard access</td>
-<td>HTTPS only, non-admin roles for monitoring</td>
-<td><code>ceph config set mgr mgr/dashboard/ssl true</code></td>
-</tr>
-<tr>
-<td>Audit logging</td>
-<td>Ceph audit log + OS audit (auditd)</td>
-<td><code>ceph config set global log_to_file true</code></td>
-</tr>
-<tr>
-<td>SSH hardening</td>
-<td>Disable password auth; cephadm SSH key only</td>
-<td><code>/etc/ssh/sshd_config: PasswordAuthentication no</code></td>
-</tr>
-<tr>
-<td>NTP enforced</td>
-<td>Clock skew &gt; 50 ms causes MON warnings</td>
-<td><code>systemctl enable --now chronyd</code></td>
-</tr>
-<tr>
-<td>Prometheus auth</td>
-<td>mTLS or basic auth on scrape endpoint</td>
-<td><code>ceph dashboard set-prometheus-credentials</code></td>
-</tr>
-<tr>
-<td>Unused modules</td>
-<td>Disable telemetry, insights, rbd_support</td>
-<td><code>ceph mgr module disable telemetry</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="prometheus-exporter-hardening">Prometheus Exporter Hardening<a class="headerlink" href="#prometheus-exporter-hardening" title="Permanent link">&para;</a></h2>
-<p>The MGR Prometheus exporter (port 9283) exposes detailed cluster metrics. Restrict access and enable authentication to prevent information disclosure.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Restrict Prometheus scrape to specific IP (use firewall zone or Prometheus credentials)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--zone<span class="o">=</span>internal<span class="w"> </span>--add-source<span class="o">=</span>&lt;prometheus-host-ip&gt;
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--zone<span class="o">=</span>internal<span class="w"> </span>--add-port<span class="o">=</span><span class="m">9283</span>/tcp
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>firewall-cmd<span class="w"> </span>--reload
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Enable basic auth for Prometheus endpoint</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>ceph<span class="w"> </span>dashboard<span class="w"> </span>set-prometheus-credentials<span class="w"> </span>&lt;username&gt;<span class="w"> </span>&lt;password&gt;
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Verify exporter is only listening on expected interface</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">9283</span>
-</code></pre></div>
-<h2 id="admin-socket-permissions">Admin Socket Permissions<a class="headerlink" href="#admin-socket-permissions" title="Permanent link">&para;</a></h2>
-<p>Each Ceph daemon creates a Unix domain socket for runtime queries. Restrict these to prevent local privilege escalation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Admin sockets are located at /var/run/ceph/</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ls<span class="w"> </span>-la<span class="w"> </span>/var/run/ceph/
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Verify sockets are owned by ceph user only (no world-readable sockets)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>find<span class="w"> </span>/var/run/ceph<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.asok"</span><span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-la<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Expected: srwxr-x--- (owner: ceph, group: ceph or cephadm)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Set socket permissions explicitly if incorrect</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global<span class="w"> </span>admin_socket_mode<span class="w"> </span><span class="m">0660</span>
-</code></pre></div>
-<h2 id="hardening-verification-commands">Hardening Verification Commands<a class="headerlink" href="#hardening-verification-commands" title="Permanent link">&para;</a></h2>
-<p>Run these after applying hardening controls to confirm the state matches intent.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Verify msgr2 secure mode</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>mon<span class="w"> </span>ms_cluster_mode<span class="w">    </span><span class="c1"># expect: secure</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>osd<span class="w"> </span>ms_service_mode<span class="w">    </span><span class="c1"># expect: secure</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Verify network config</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>osd<span class="w"> </span>public_network
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>ceph<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>osd<span class="w"> </span>cluster_network
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Verify dashboard TLS</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>dashboard<span class="w">     </span><span class="c1"># URL must be https://</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># Verify OSD encryption in spec</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ls<span class="w"> </span>--service-type<span class="w"> </span>osd<span class="w"> </span>-f<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>encrypt
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="c1"># Verify NTP on all nodes</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ls<span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="w">  </span><span class="s2">"import sys,json; [print(h['hostname']) for h in json.load(sys.stdin)]"</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$host</span><span class="s2">: "</span><span class="p">;</span><span class="w"> </span>ssh<span class="w"> </span><span class="s2">"</span><span class="nv">$host</span><span class="s2">"</span><span class="w"> </span>chronyc<span class="w"> </span>tracking<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"System time"</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="k">done</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: entity name 'client.admin' does not have caps</code></td>
-<td><strong>Stop. Don't create a new admin key or guess at permissions.</strong> Keep the logs, and contact your Ceph support provider.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><strong>Don't try to turn off <code>rbd_support</code> or <code>pg_autoscaler</code></strong>, as the old page said. Ceph needs these modules and <a href="https://docs.ceph.com/en/latest/mgr/administrator/">refuses to disable them</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A normal office computer can't reach ports 3300, 8443 and 9283</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ceph health detail</code> shows no new warnings, and all clients still work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The dashboard uses a trusted certificate</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The audit log arrives on the log server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No app uses <code>client.admin</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Ceph — Access Control</a></li>
-<li><a href="../authentication/">Ceph — Authentication</a></li>
-<li><a href="../../operations/health-checks/">Ceph — Health Checks</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../encryption/">Encryption</a></li>
 </ul>
 
 
@@ -8108,7 +7928,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     

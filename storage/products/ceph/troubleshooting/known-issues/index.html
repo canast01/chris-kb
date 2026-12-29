@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known Ceph bugs, error codes, and workarounds covering OSD failures, MON quorum, RGW, and performance issues.">
+        <meta name="description" content="Real bugs and changes in recent Ceph versions, from the official release notes, with the version that fixes them.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Ceph bugs, error codes, and workarounds covering OSD failures, MON quorum, RGW, and performance issues.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Real bugs and changes in recent Ceph versions, from the official release notes, with the version that fixes them.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known Ceph bugs, error codes, and workarounds covering OSD failures, MON quorum, RGW, and performance issues." />
+<meta property="og:description" content="Real bugs and changes in recent Ceph versions, from the official release notes, with the version that fixes them." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known Ceph bugs, error codes, and workarounds covering OSD failures, MON quorum, RGW, and performance issues." />
+<meta property="twitter:description" content="Real bugs and changes in recent Ceph versions, from the official release notes, with the version that fixes them." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/known-issues.png" />
 </head>
   
@@ -1927,10 +1927,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#osd-issues" class="md-nav__link">
+  <a href="#data-and-security" class="md-nav__link">
     <span class="md-ellipsis">
       
-        OSD Issues
+        Data and security
       
     </span>
   </a>
@@ -1938,10 +1938,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mon-quorum" class="md-nav__link">
+  <a href="#upgrades-and-cephadm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MON Quorum
+        Upgrades and cephadm
       
     </span>
   </a>
@@ -1949,10 +1949,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rgw-object-storage" class="md-nav__link">
+  <a href="#s3-rgw" class="md-nav__link">
     <span class="md-ellipsis">
       
-        RGW (Object Storage)
+        S3 (RGW)
       
     </span>
   </a>
@@ -1960,10 +1960,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dashboard" class="md-nav__link">
+  <a href="#not-a-bug-but-often-asked" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dashboard
+        Not a bug, but often asked
       
     </span>
   </a>
@@ -7811,153 +7811,130 @@
 
 <h1 id="ceph-known-issues-and-error-codes">Ceph — Known Issues and Error Codes<a class="headerlink" href="#ceph-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known Ceph bugs, error codes, and workarounds covering OSD failures, MON quorum, RGW, and performance issues.</p>
-<p><em>Applies to: Ceph Reef (18.x) / Quincy (17.x)</em></p>
+<p>Bugs and surprises in recent Ceph versions, and which version fixes them.</p>
+<p><em>Applies to: Ceph Squid (19.2), Tentacle (20.2) and Umbrella (21.2), checked on 2026-12-28</em></p>
 </div>
-<p><img alt="Ceph — Known Issues and Error Codes" src="../../../../../assets/storage-ceph-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Ceph — Known Issues and Error Codes diagram: OSD Issues, MON Quorum, RGW (Object Storage), Dashboard" src="kroki-generated-70a9927b-49d0-3020-9c61-7de1d37e57da.svg" /></p>
+<p><img alt="Ceph — Known Issues and Error Codes diagram: ceph versions, Which release?, Go to 19.2.9 now. Then plan 20.2 or 21.2, Go to 20.2.6 or newer" src="kroki-generated-2875ec2f-f127-3c2e-aa09-a2dd2405214f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Run <code>ceph -s</code> for overall cluster health; <code>ceph health detail</code> for detailed warnings.</li>
-<li>OSD logs: <code>journalctl -u ceph-osd@&lt;id&gt;</code> or <code>/var/log/ceph/ceph-osd.&lt;id&gt;.log</code>.</li>
-<li><code>HEALTH_WARN</code> is advisory; <code>HEALTH_ERR</code> means data integrity is at risk — act immediately.</li>
+<li>Run <code>ceph versions</code> to see which version <strong>every</strong> part has</li>
+<li>This list comes from the release notes of <a href="https://docs.ceph.com/en/latest/releases/squid/">Squid</a>, <a href="https://docs.ceph.com/en/latest/releases/tentacle/">Tentacle</a> and <a href="https://docs.ceph.com/en/latest/releases/umbrella/">Umbrella</a>. It isn't complete</li>
+<li>Red Hat and other companies use their own version numbers. Ask them</li>
 </ul>
-<h2 id="osd-issues">OSD Issues<a class="headerlink" href="#osd-issues" title="Permanent link">&para;</a></h2>
+<h2 id="data-and-security">Data and security<a class="headerlink" href="#data-and-security" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Problem</th>
+<th>Where</th>
+<th>Fixed in</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>HEALTH_ERR: X osds down</code></td>
-<td>Any</td>
-<td>OSD process crashed or disk failed</td>
-<td>Check: <code>ceph osd tree</code>; <code>journalctl -u ceph-osd@&lt;id&gt;</code>; replace disk if SMART errors found</td>
-<td>N/A</td>
+<td><strong>Data can be damaged</strong> in erasure-coded pools, when one request both writes and truncates</td>
+<td>Squid</td>
+<td>19.2.9. For other releases, look for "truncate" in the release notes, or ask support</td>
 </tr>
 <tr>
-<td>OSD slow ops warnings (<code>slow request</code>)</td>
-<td>Any</td>
-<td>Disk latency spike, network congestion, or full journal</td>
-<td>Check disk SMART; check network MTU on OSD public/cluster networks; check <code>osd_max_backfills</code></td>
-<td>N/A</td>
+<td>A simple account can become admin, or read the disk keys (<a href="https://docs.ceph.com/en/latest/security/CVE-2025-30156/">CVE-2025-30156</a>, <a href="https://docs.ceph.com/en/latest/security/CVE-2026-50152/">CVE-2026-50152</a>)</td>
+<td>All older versions</td>
+<td>19.2.6, 20.2.4, 21.2.0. <strong>You must also replace keys</strong></td>
 </tr>
 <tr>
-<td>OSD fill alarm: <code>nearfull OSDs</code></td>
-<td>Any</td>
-<td>OSDs approaching <code>osd_nearfull_ratio</code> (default 0.85)</td>
-<td>Add capacity; or rebalance: <code>ceph osd reweight-by-utilization</code></td>
-<td>N/A</td>
+<td>S3 users can get more access (<a href="https://docs.ceph.com/en/latest/security/CVE-2026-39944/">CVE-2026-39944</a>, <a href="https://docs.ceph.com/en/latest/security/CVE-2026-54330/">CVE-2026-54330</a>)</td>
+<td>All older versions</td>
+<td>19.2.6, 20.2.4, 21.2.0</td>
 </tr>
 <tr>
-<td><code>ceph osd out</code> unexpected — OSD ejected</td>
-<td>Any</td>
-<td>OSD missed heartbeat for <code>osd_heartbeat_grace</code> seconds</td>
-<td>Investigate OSD host: network latency or disk stall; restart OSD: <code>systemctl restart ceph-osd@&lt;id&gt;</code></td>
-<td>N/A</td>
+<td>With Swift TempURLs, a user can read files of another user</td>
+<td>RGW</td>
+<td>19.2.8, 20.2.6, 21.2.2</td>
 </tr>
 </tbody>
 </table>
-<h2 id="mon-quorum">MON Quorum<a class="headerlink" href="#mon-quorum" title="Permanent link">&para;</a></h2>
+<h2 id="upgrades-and-cephadm">Upgrades and cephadm<a class="headerlink" href="#upgrades-and-cephadm" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Problem</th>
+<th>Where</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>HEALTH_ERR: mon down</code> — 1 of 3 MONs unreachable</td>
-<td>Any</td>
-<td>MON host crashed or network partition</td>
-<td>Restore MON host; cluster continues with 2/3 quorum — do not lose another MON</td>
-<td>N/A</td>
+<td>Umbrella doesn't run on older processors. It needs <code>x86-64-v3</code></td>
+<td>21.x</td>
+<td><a href="../../operations/install-upgrade/#before-you-begin">Check every server</a> first</td>
 </tr>
 <tr>
-<td><code>Clock skew detected on mon</code></td>
-<td>Any</td>
-<td>NTP offset &gt;0.05s between MON hosts</td>
-<td>Sync all MON hosts to same NTP source; verify <code>chronyc tracking</code></td>
-<td>N/A</td>
+<td>cephadm uses a <strong>development image</strong> by default</td>
+<td>21.2.0</td>
+<td>Use 21.2.1 or newer</td>
 </tr>
 <tr>
-<td>MON database full: <code>leveldb too large</code></td>
-<td>Any</td>
-<td>Long-term cluster running without MON compaction</td>
-<td>Compact MON DB: <code>ceph tell mon.* compact</code></td>
-<td>N/A</td>
+<td><code>ceph orch osd rm --replace</code> <strong>also erases the old disk</strong></td>
+<td>Some versions. The release notes list the fix in 21.2.1</td>
+<td>Don't count on the old disk as a spare copy</td>
+</tr>
+<tr>
+<td>Don't install this version. Ceph withdrew its advice</td>
+<td>19.2.1</td>
+<td>Use the newest version</td>
 </tr>
 </tbody>
 </table>
-<h2 id="rgw-object-storage">RGW (Object Storage)<a class="headerlink" href="#rgw-object-storage" title="Permanent link">&para;</a></h2>
+<h2 id="s3-rgw">S3 (RGW)<a class="headerlink" href="#s3-rgw" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Problem</th>
+<th>Where</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>S3 <code>503 Service Unavailable</code> from RGW</td>
-<td>Any</td>
-<td>RGW process down or OSD pool degraded</td>
-<td>Check: <code>systemctl status ceph-radosgw@*</code>; check cluster health for degraded pools</td>
-<td>N/A</td>
+<td>Uploads with a presigned link fail if <code>Content-Type</code> isn't signed</td>
+<td>19.2.6, 20.2.4</td>
+<td>Fixed in 19.2.7, 20.2.5 and 21.2.0</td>
 </tr>
 <tr>
-<td>Multipart upload orphans growing</td>
-<td>Ceph 17.x</td>
-<td>Failed multipart uploads not expired</td>
-<td>Set lifecycle policy to expire incomplete multiparts; or run <code>radosgw-admin orphans find --pool .rgw.root</code></td>
-<td>18.x</td>
+<td>S3 Select stops working</td>
+<td>19.2.9 turns it off</td>
+<td>If you still need it, set <code>rgw_disable_s3select</code> to <code>false</code> before the update</td>
 </tr>
 </tbody>
 </table>
-<h2 id="dashboard">Dashboard<a class="headerlink" href="#dashboard" title="Permanent link">&para;</a></h2>
+<h2 id="not-a-bug-but-often-asked">Not a bug, but often asked<a class="headerlink" href="#not-a-bug-but-often-asked" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>You see</th>
+<th>Page</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Ceph Dashboard shows <code>MGR unavailable</code></td>
-<td>Any</td>
-<td>Active MGR crashed; standby promoting</td>
-<td>Wait for standby to promote (30–60s); check <code>ceph mgr stat</code></td>
-<td>N/A</td>
+<td>An OSD is down or full, or the cluster is slow</td>
+<td><a href="../common-issues/">Common Issues</a></td>
 </tr>
 <tr>
-<td>Dashboard login returns <code>SSO failure</code></td>
-<td>Ceph 18.x</td>
-<td>Ceph Dashboard SSO misconfigured after upgrade</td>
-<td>Disable SSO: <code>ceph dashboard sso disable</code>; reconfigure</td>
-<td>N/A</td>
+<td>A warning code</td>
+<td><a href="../../operations/health-checks/#what-a-warning-means">What a warning means</a></td>
+</tr>
+<tr>
+<td>Old S3 data that belongs to no bucket</td>
+<td>Use <a href="https://docs.ceph.com/en/latest/radosgw/orphans/"><code>rgw-orphan-list</code></a>. Don't use the old <code>orphans</code> commands of <code>radosgw-admin</code>, and don't delete anything without checking it</td>
 </tr>
 </tbody>
 </table>
+<p>The old version of this page listed general problems as "known issues", with versions that we couldn't confirm. We removed them.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Ceph — Common Issues</a></li>
+<li><a href="../../operations/install-upgrade/">Lifecycle &amp; Upgrades</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7981,7 +7958,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump review, network and latency diagnostics, PG deep dives, and gathering data...">
+        <meta name="description" content="Collect facts about a Ceph problem: daemon logs, crashes, slow requests, network tests, damaged PGs, and a safe support package.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump review, network and latency diagnostics, PG deep dives, and gathering data...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Collect facts about a Ceph problem: daemon logs, crashes, slow requests, network tests, damaged PGs, and a safe support package.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Diagnostics - Chris KB" />
-<meta property="og:description" content="Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump review, network and latency diagnostics, PG deep dives, and gathering data..." />
+<meta property="og:description" content="Collect facts about a Ceph problem: daemon logs, crashes, slow requests, network tests, damaged PGs, and a safe support package." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump review, network and latency diagnostics, PG deep dives, and gathering data..." />
+<meta property="twitter:description" content="Collect facts about a Ceph problem: daemon logs, crashes, slow requests, network tests, damaged PGs, and a safe support package." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -7723,205 +7723,130 @@
 
 <h1 id="ceph-diagnostics">Ceph — Diagnostics<a class="headerlink" href="#ceph-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump review, network and latency diagnostics, PG deep dives, and gathering data for support cases.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Collect the facts about a Ceph problem without making it worse.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<p><img alt="Ceph — Diagnostics diagram: Health Code Reference, Crash Collection, OSD Daemon Diagnostics, OSD Log Analysis, Log Levels (Debugging), Crash Dump Analysis" src="kroki-generated-ff7d87ab-e1f1-3a68-8ed6-75833cbb3144.svg" /></p>
+<p><img alt="Ceph — Diagnostics diagram: ceph health detail, What is it about?, Read its log, ceph crash ls, Slow requests: ceph tell osd.N, Network test, ceph pg query" src="kroki-generated-52a93967-48e6-395f-9d79-320daf84aca3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li>Save the output of <code>ceph health detail</code> before you change anything</li>
+<li>Do these commands not answer? Then most monitors are down. Go to <a href="../common-issues/#most-monitors-are-down">Monitors are down</a></li>
+<li><strong>Stop and get help</strong> if data is unavailable, if more than one disk failed, or if you want to use a word like <code>force</code>, <code>zap</code> or <code>lost</code></li>
+<li>The commands here only read, except in <a href="#more-details-in-the-log">more details in the log</a></li>
 </ul>
-<hr />
-<h2 id="health-code-reference">Health Code Reference<a class="headerlink" href="#health-code-reference" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Get full health detail with error codes</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<h2 id="read-a-log">Read a log<a class="headerlink" href="#read-a-log" title="Permanent link">&para;</a></h2>
+<p>With cephadm, the logs are <a href="https://docs.ceph.com/en/latest/cephadm/troubleshooting/">on the server where the part runs</a>, in the journal:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Where does it run?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>osd.5
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Common health codes and meanings:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># OSD_DOWN           = OSD not responding; check disk and daemon log</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># OSD_OUT            = OSD marked out manually; data migrating</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># OSD_NEARFULL       = OSD disk &gt; nearfull ratio (per-OSD)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># OSD_FULL           = All writes blocked; free space immediately</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># PG_DEGRADED        = PG has fewer than desired replicas</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># PG_INACTIVE        = PG can't serve I/O; check which OSD primary is down</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># PG_BACKFILL_TOOFULL= OSD too full to receive backfill; add capacity</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># SLOW_OPS           = Ops queued &gt; 30s; check disk I/O or network</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># CLOCK_SKEW         = MON node NTP drift &gt; 50ms; fix NTP</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># MON_DOWN           = MON daemon down; quorum may be at risk</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># POOL_NEAR_FULL     = Pool quota nearly exceeded</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># AUTH_INSECURE_GLOBAL_ID_RECLAIM = msgr2 security issue; patch required</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># On that server</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>cephadm<span class="w"> </span>logs<span class="w"> </span>--name<span class="w"> </span>osd.5<span class="w"> </span>--<span class="w"> </span>-n<span class="w"> </span><span class="m">200</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cephadm<span class="w"> </span>logs<span class="w"> </span>--name<span class="w"> </span>osd.5<span class="w"> </span>--<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># The same with journalctl</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>ceph-&lt;cluster<span class="w"> </span>id&gt;@osd.5<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
 </code></pre></div>
-<h2 id="crash-collection">Crash Collection<a class="headerlink" href="#crash-collection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>crash<span class="w"> </span>ls<span class="w">                          </span><span class="c1"># list crashes with timestamp and ID</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>crash<span class="w"> </span>info<span class="w"> </span>&lt;crash-id&gt;<span class="w">             </span><span class="c1"># full crash detail: backtrace, daemon version, message</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive<span class="w"> </span>&lt;crash-id&gt;<span class="w">          </span><span class="c1"># acknowledge crash after review</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive-all<span class="w">                 </span><span class="c1"># acknowledge all pending crashes</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Crash minidumps stored on disk at:</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>ls<span class="w"> </span>/var/lib/ceph/crash/
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Each crash directory contains: metadata JSON, backtrace, and OSD log at time of crash</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Count crashes by daemon type</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>ceph<span class="w"> </span>crash<span class="w"> </span>stat
+<p><code>ceph fsid</code> shows the cluster ID. <strong>An older version of this page used <code>ceph orch daemon logs</code>. That command doesn't exist.</strong></p>
+<p>Messages from the whole cluster and from cephadm:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>log<span class="w"> </span>last<span class="w"> </span><span class="m">100</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>log<span class="w"> </span>last<span class="w"> </span><span class="m">100</span><span class="w"> </span>info<span class="w"> </span>cephadm
 </code></pre></div>
-<h2 id="osd-daemon-diagnostics">OSD Daemon Diagnostics<a class="headerlink" href="#osd-daemon-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Performance counters (all metrics the OSD tracks internally)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>perf<span class="w"> </span>dump
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Show active configuration for messaging and OSD parameters</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ms_|osd_max"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Recent slow ops — shows ops that exceeded slow_op threshold</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>dump_historic_ops
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Current in-flight ops — shows what is actively being processed</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>dump_ops_in_flight
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># BlueStore internal stats (fragmentation, read/write latency breakdown)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>perf<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"bluestore"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Cache stats for BlueStore buffer cache</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.&lt;id&gt;<span class="w"> </span>perf<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"cache_|throttle"</span>
+<table>
+<thead>
+<tr>
+<th>In the log of an OSD</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slow request</code></td>
+<td>The disk, the network or another OSD is slow</td>
+</tr>
+<tr>
+<td><code>heartbeat_check: no reply from</code></td>
+<td>It can't reach another OSD. Often the network</td>
+</tr>
+<tr>
+<td><code>wrongly marked me down</code></td>
+<td>It was running, but others couldn't reach it. Often the network or a heavy load</td>
+</tr>
+<tr>
+<td><code>FAILED ceph_assert</code></td>
+<td>It crashed. Look at <code>ceph crash ls</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="crashes">Crashes<a class="headerlink" href="#crashes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>crash<span class="w"> </span>ls
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>crash<span class="w"> </span>info<span class="w"> </span><span class="s2">"</span><span class="nv">$CRASH_ID</span><span class="s2">"</span><span class="w">      </span><span class="c1"># an ID from the list above</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>crash<span class="w"> </span>stat
 </code></pre></div>
-<h2 id="osd-log-analysis">OSD Log Analysis<a class="headerlink" href="#osd-log-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Ceph OSD logs (cephadm-managed clusters use container logs)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>logs<span class="w"> </span>osd.5<span class="w">            </span><span class="c1"># recent container logs</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>logs<span class="w"> </span>osd.5<span class="w"> </span>--follow<span class="w">   </span><span class="c1"># live tail</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># On OSD node directly</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>ceph-osd@5<span class="w"> </span>-n<span class="w"> </span><span class="m">200</span><span class="w"> </span>--no-pager
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Common OSD log messages and their meaning:</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># "slow request"                       → latency issue (disk or network)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># "wrongly marked me down"             → network partition between OSD and MON</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># "bluestore osd ... fsck failed"      → disk corruption; run: ceph-osd --osd-id 5 --repair</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># "FAILED assert" followed by crash    → OSD bug or disk error</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># "heartbeat_check: no reply from osd.X" → OSD-to-OSD network issue</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Get OSD perf dump (runtime metrics)</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.5<span class="w"> </span>perf<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span><span class="s2">"commit_latency\|apply_latency"</span>
+<p>Compare the text with the <a href="../known-issues/">Known Issues</a> and the <a href="https://tracker.ceph.com/">Ceph bug list</a>. When you have saved it, <code>ceph crash archive &lt;crash-id&gt;</code> hides the warning. It doesn't solve the problem.</p>
+<h2 id="slow-requests">Slow requests<a class="headerlink" href="#slow-requests" title="Permanent link">&para;</a></h2>
+<p>You can run these from any server with the <code>ceph</code> command:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span>perf
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>tell<span class="w"> </span>osd.5<span class="w"> </span>dump_ops_in_flight<span class="w">       </span><span class="c1"># what it is doing now</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>tell<span class="w"> </span>osd.5<span class="w"> </span>dump_historic_ops<span class="w">        </span><span class="c1"># the slowest ones of the last minutes</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>ceph<span class="w"> </span>tell<span class="w"> </span>osd.5<span class="w"> </span>perf<span class="w"> </span>dump<span class="w">                </span><span class="c1"># all counters</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>device<span class="w"> </span>ls-by-daemon<span class="w"> </span>osd.5<span class="w">           </span><span class="c1"># which disk is it?</span>
 </code></pre></div>
-<h2 id="log-levels-debugging">Log Levels (Debugging)<a class="headerlink" href="#log-levels-debugging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Increase OSD log verbosity for debugging (reset after use — very verbose)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>debug_osd<span class="w"> </span><span class="m">10</span><span class="w">       </span><span class="c1"># verbose OSD log</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>debug_ms<span class="w"> </span><span class="m">1</span><span class="w">         </span><span class="c1"># message layer debug</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>debug_bluestore<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="c1"># BlueStore internals</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Reset after debugging (do not leave elevated in production)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>osd<span class="w"> </span>debug_osd
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>osd<span class="w"> </span>debug_ms
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>osd<span class="w"> </span>debug_bluestore
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Via cephadm orchestrator log tailing</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>logs<span class="w"> </span>osd.&lt;id&gt;<span class="w">         </span><span class="c1"># tail daemon log via orchestrator</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Journald query on OSD host</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>ceph-osd@&lt;id&gt;<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<p>In <code>dump_historic_ops</code>, look at which step took the most time.</p>
+<h2 id="test-the-network">Test the network<a class="headerlink" href="#test-the-network" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">OTHER_SERVER</span><span class="o">=</span><span class="m">10</span>.0.1.11<span class="w">      </span><span class="c1"># change this</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Large packets, if you use MTU 9000. Test both networks and both directions</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>-c<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OTHER_SERVER</span><span class="s2">"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ip<span class="w"> </span>-s<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;<span class="w">              </span><span class="c1"># errors and dropped packets</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Speed. Start "iperf3 -s" on the other server first</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>iperf3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$OTHER_SERVER</span><span class="s2">"</span><span class="w"> </span>-t<span class="w"> </span><span class="m">10</span>
 </code></pre></div>
-<h2 id="crash-dump-analysis">Crash Dump Analysis<a class="headerlink" href="#crash-dump-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># View specific crash detail</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>crash<span class="w"> </span>info<span class="w"> </span>&lt;crash-id&gt;<span class="w">   </span><span class="c1"># shows backtrace, OSD version, message</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Archive crash (acknowledge it after review)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive<span class="w"> </span>&lt;crash-id&gt;
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive-all<span class="w">       </span><span class="c1"># archive all</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Crash logs on disk: one directory per crash</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ls<span class="w"> </span>/var/lib/ceph/crash/
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Each crash has: metadata, backtrace, and log at time of crash</span>
-</code></pre></div>
-<h2 id="network-diagnostics">Network Diagnostics<a class="headerlink" href="#network-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Test cluster network bandwidth between OSD nodes</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Node 1 (receiver):</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>iperf3<span class="w"> </span>-s
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Node 2 (sender):</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>iperf3<span class="w"> </span>-c<span class="w"> </span><span class="m">10</span>.0.1.11<span class="w"> </span>-t<span class="w"> </span><span class="m">30</span><span class="w"> </span>-P<span class="w"> </span><span class="m">4</span><span class="w"> </span>-i<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Expected: near line rate (9+ Gbps for 10 GbE, 23+ Gbps for 25 GbE)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Check OSD heartbeat timeouts (indicates network issues)</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>ceph<span class="w"> </span>config<span class="w"> </span>show-with-defaults<span class="w"> </span>osd.0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"heartbeat|timeout"</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Measure round-trip latency between OSD nodes</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">10</span>.0.1.11<span class="w">   </span><span class="c1"># cluster network; expected &lt; 0.5 ms</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Check for packet loss (can cause OSD down events)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>mtr<span class="w"> </span>--report<span class="w"> </span>--report-cycles<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">10</span>.0.1.11
-</code></pre></div>
-<h2 id="pg-inconsistency-deep-dive">PG Inconsistency Deep Dive<a class="headerlink" href="#pg-inconsistency-deep-dive" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Full PG state JSON (useful for support cases)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>&lt;pgid&gt;<span class="w"> </span>query<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Find which pools have inconsistent PGs</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>rados<span class="w"> </span>list-inconsistent-pg<span class="w"> </span>&lt;pool&gt;
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Find which objects are inconsistent within a specific PG</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>rados<span class="w"> </span>list-inconsistent-obj<span class="w"> </span>&lt;pgid&gt;<span class="w"> </span>--format<span class="o">=</span>json-pretty
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Don't repair it yet: "ceph pg repair" can keep the damaged copy. See Procedures.</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Check PG states across all pools</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>inconsistent
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'$1 ~ /^[0-9]+\.[0-9a-f]+/ &amp;&amp; $9 != "active+clean" {print $1, $9}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
-</code></pre></div>
-<h2 id="sosreport-for-red-hat-ceph-storage">sosreport for Red Hat Ceph Storage<a class="headerlink" href="#sosreport-for-red-hat-ceph-storage" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Collect sos report on any RHCS node (includes all Ceph-specific diagnostics)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sos<span class="w"> </span>report<span class="w"> </span>-e<span class="w"> </span>ceph<span class="w"> </span>-k<span class="w"> </span>ceph.all<span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Output tarball written to:</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>ls<span class="w"> </span>/var/tmp/sosreport-*.tar.xz
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Collect on all MON hosts and affected OSD hosts before opening a case</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Transfer to admin workstation for upload to access.redhat.com</span>
-</code></pre></div>
-<h2 id="gather-support-data">Gather Support Data<a class="headerlink" href="#gather-support-data" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># 1. Full cluster status</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ceph<span class="w"> </span>status<span class="w"> </span>&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>ceph<span class="w"> </span>-s<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># 2. OSD map and tree</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span>&gt;<span class="w"> </span>/tmp/osd-dump.txt
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span>&gt;<span class="w"> </span>/tmp/osd-tree.txt
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>&gt;<span class="w"> </span>/tmp/osd-df.txt
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># 3. PG dump</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pg-dump.txt
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pg-stuck.txt
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># 4. Config</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>ceph<span class="w"> </span>config<span class="w"> </span>dump<span class="w"> </span>&gt;<span class="w"> </span>/tmp/ceph-config.txt
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># 5. MON logs (last 1000 lines per MON)</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="k">for</span><span class="w"> </span>mon<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>ceph<span class="w"> </span>mon<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/^[0-9]/{print $3}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d:<span class="w"> </span>-f1<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">  </span>ssh<span class="w"> </span><span class="nv">$mon</span><span class="w"> </span><span class="s2">"journalctl -u ceph-mon@</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2"> -n 1000 --no-pager"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/mon-<span class="si">${</span><span class="nv">mon</span><span class="si">}</span>.log
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="k">done</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="c1"># 6. OSD logs from affected OSDs</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>logs<span class="w"> </span>osd.5<span class="w"> </span>&gt;<span class="w"> </span>/tmp/osd5.log
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="c1"># Compress all for upload</span>
-<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a>tar<span class="w"> </span>czf<span class="w"> </span>ceph-support-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.tar.gz<span class="w"> </span>/tmp/ceph-*.txt<span class="w"> </span>/tmp/osd*.log<span class="w"> </span>/tmp/mon-*.log
-</code></pre></div>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Ceph — Common Issues</a></li>
-<li><a href="../escalation/">Ceph — Escalation</a></li>
+<li><strong>If the large ping fails but a normal ping works, the MTU is wrong somewhere.</strong> OSDs then go up and down in strange ways</li>
+<li>iperf3 fills the network. Don't run it when the cluster is busy</li>
 </ul>
+<h2 id="a-damaged-or-stuck-pg">A damaged or stuck PG<a class="headerlink" href="#a-damaged-or-stuck-pg" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>&lt;pg<span class="w"> </span>id&gt;<span class="w"> </span>query<span class="w"> </span>&gt;<span class="w"> </span>pg-query.json
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>rados<span class="w"> </span>list-inconsistent-pg<span class="w"> </span>&lt;pool&gt;
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>rados<span class="w"> </span>list-inconsistent-obj<span class="w"> </span>&lt;pg<span class="w"> </span>id&gt;<span class="w"> </span>--format<span class="o">=</span>json-pretty
+</code></pre></div>
+<p><code>dump_stuck</code> accepts only <code>inactive</code>, <code>unclean</code>, <code>stale</code>, <code>undersized</code> and <code>degraded</code>. For damaged PGs, use <code>rados list-inconsistent-pg</code>.</p>
+<p><strong>Don't run <code>ceph pg repair</code> yet.</strong> It can keep the damaged copy. Read <a href="../../operations/procedures/#repair-an-inconsistent-pg">Repair an Inconsistent PG</a>.</p>
+<p>If the log says that an OSD's own database is damaged, don't start a repair tool. If the other copies are healthy, it's safer to <a href="../../operations/procedures/#replace-a-failed-osd">replace the OSD</a>.</p>
+<h2 id="more-details-in-the-log">More details in the log<a class="headerlink" href="#more-details-in-the-log" title="Permanent link">&para;</a></h2>
+<p>Use this only for a short time. It can fill the disk of the server and make the OSD slow.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd.5<span class="w"> </span>debug_osd<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd.5<span class="w"> </span>debug_ms<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Make the problem happen again, save the log, then put it back:</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>osd.5<span class="w"> </span>debug_osd
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>osd.5<span class="w"> </span>debug_ms
+</code></pre></div>
+<p>Do it for <strong>one</strong> OSD, not for all of them.</p>
+<h2 id="collect-everything-for-support">Collect everything for support<a class="headerlink" href="#collect-everything-for-support" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">D</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="w"> </span>~/ceph-case-XXXXXX<span class="k">)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"versions"</span><span class="w"> </span><span class="s2">"-s"</span><span class="w"> </span><span class="s2">"health detail"</span><span class="w"> </span><span class="s2">"osd tree"</span><span class="w"> </span><span class="s2">"osd df tree"</span><span class="w"> </span><span class="s2">"osd dump"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">         </span><span class="s2">"pg dump_stuck"</span><span class="w"> </span><span class="s2">"df detail"</span><span class="w"> </span><span class="s2">"crash ls"</span><span class="w"> </span><span class="s2">"orch ps"</span><span class="w"> </span><span class="s2">"orch host ls"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>ceph<span class="w"> </span><span class="nv">$c</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">/ceph-</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">' '</span><span class="w"> </span><span class="s1">'-'</span><span class="k">)</span><span class="s2">.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED: ceph </span><span class="nv">$c</span><span class="s2">"</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">done</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ls<span class="w"> </span>-l<span class="w"> </span><span class="s2">"</span><span class="nv">$D</span><span class="s2">"</span>
+</code></pre></div>
+<p>Add the logs of the parts that have a problem. For Red Hat Ceph Storage, also make an <code>sos report</code> on the monitor servers and the servers with a problem.</p>
+<div class="admonition warning">
+<p class="admonition-title">Look for secrets before you send it</p>
+<p>Logs and settings can hold passwords, keys, names and IP addresses. Read the files, remove what support doesn't need, and use only the upload page of your support company.</p>
+</div>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The debug settings are gone: <code>ceph config dump | grep debug</code> shows nothing that you added</li>
+<li>You wrote down the time of the problem, what changed before it, and what you did</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -7945,7 +7870,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:18:51 UTC"><span class="timeago" datetime="2026-12-29T01:18:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:18:51 UTC">2026-12-29</span>
   </span>
 
     
