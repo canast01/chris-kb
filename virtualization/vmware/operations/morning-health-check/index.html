@@ -7574,11 +7574,11 @@
 </code></pre></div>
 <p>Check alarms in vSphere Client: <strong>Home → Alarms → All Alarms</strong> — filter to <code>Critical</code>. Any critical alarm here blocks the rest of the routine until acknowledged or resolved.</p>
 <p>Verify backup:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># VAMI: https://&lt;vcenter-fqdn&gt;:5480 → Backup → Last backup status</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># CLI alternative:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>grep<span class="w"> </span><span class="s2">"Backup completed"</span><span class="w"> </span>/var/log/vmware/applmgmt/backup.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Best: open https://&lt;vcenter-fqdn&gt;:5480, then Backup. Look at the list of backups</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Did it fail? Read the end of the log</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vmware/applmgmt/backup.log
 </code></pre></div>
-<p><strong>Expected output:</strong> Timestamp within last 24 hours.</p>
+<p><strong>Expected output:</strong> the newest backup in the list is less than 24 hours old, and it succeeded. Broadcom uses this log to find out why a backup failed (<a href="https://knowledge.broadcom.com/external/article/415665">KB 415665</a>).</p>
 <p><strong>Escalate if:</strong> A needed service doesn't start · Last backup &gt; 24 h ago · Critical alarms present.</p>
 <hr />
 <h2 id="2-esxi-cluster">2. ESXi Cluster<a class="headerlink" href="#2-esxi-cluster" title="Permanent link">&para;</a></h2>
@@ -7733,7 +7733,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 21:59:05 UTC"><span class="timeago" datetime="2026-12-28T21:59:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 21:59:05 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 23:58:26 UTC"><span class="timeago" datetime="2026-12-28T23:58:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 23:58:26 UTC">2026-12-28</span>
   </span>
 
     
