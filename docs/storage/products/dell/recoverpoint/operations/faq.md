@@ -25,7 +25,7 @@ A: Run `get_versions` in the RecoverPoint CLI (`ssh <rpa-cluster-mgmt-ip> -l adm
 ## Configuration
 
 **Q: What is the default journal size and when should it change?**
-A: Default journal size is 10% of protected volume size. Increase for longer RPO windows or high-change-rate workloads. Under-sized journals cause journal overflow, which forces a full sweep (similar to a full resync).
+A: Don't use a fixed share of the data size. Work it out from how fast the data changes and how far back you need to go. See [Standards](../architecture/design-standards.md#journal-size).
 
 **Q: How do I enable bookmark-based recovery in RecoverPoint?**
 A: A bookmark names a point in time that you can test or recover to. In the RP4VMs CLI, run `bookmark_image groups=<cg_name> bookmark=<name>` (Dell's CLI guide). For RecoverPoint (classic), see Dell's Administrator's Guide for your version.
@@ -41,10 +41,10 @@ A: In Unisphere for RecoverPoint, select **Protection > Manage Protection**, sel
 ## Troubleshooting
 
 **Q: RecoverPoint shows 'Journal overflow'. What does it mean?**
-A: The journal volume is full — incoming writes exceed journal capacity faster than they can be applied to the replica. Increase journal size, reduce protected volume write rate, or reduce RPO target. Overflow forces a full resync.
+A: A full journal is normal: RecoverPoint removes the oldest moment to make room. It's a problem if you can't go back as far as you agreed, or if the group shows **high load**. See [Common Issues](../troubleshooting/common-issues.md#a-full-journal-is-normal).
 
 **Q: Replication lag is increasing — where do I start?**
-A: Check WAN bandwidth between RPA clusters. Review journal utilisation. Check RPA CPU and memory. Reduce replication traffic with compression (enabled by default). Throttle non-critical CGs during peak hours.
+A: Compare how much the servers write with how much the link sends, for the same hour. Then check for image access left on, and slow journal disks. See [Diagnostics](../troubleshooting/diagnostics.md).
 
 ## Backup and Recovery
 

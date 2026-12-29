@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — RecoverPoint: twenty pages rewritten or corrected
+
+- **Wrong firewall ports removed:** three pages had different port lists, and none matched the vendor's guides. If you built firewall rules from them, check those rules against the new [Ports page](storage/products/dell/recoverpoint/architecture/ports.md).
+- **Encryption corrected:** the old page said RecoverPoint encrypts traffic between sites. The 4.1 security guide says it doesn't, and suggests a VPN. See [Encryption](storage/products/dell/recoverpoint/security/encryption.md).
+- **A full journal is normal:** it removes the oldest moment, and doesn't stop replication. See [Common Issues](storage/products/dell/recoverpoint/troubleshooting/common-issues.md) and the [worked journal example](storage/products/dell/recoverpoint/architecture/design-standards.md).
+- **Empty pages filled in:** [Access Control](storage/products/dell/recoverpoint/security/access-control.md), [Authentication](storage/products/dell/recoverpoint/security/authentication.md) and [Standards](storage/products/dell/recoverpoint/architecture/design-standards.md).
+- **API examples and appliance file edits that we couldn't confirm were removed.**
+- The facts were checked against copies of the vendor's guides, some of them old. Nothing was run on a real system.
+
 ### 2026-12-28 — PowerPath: fifteen pages rewritten or corrected
 
 - **Unsafe advice removed:** many pages said to run `powermt restore` to bring back saved settings, or after every change. It tests paths, and **can mark working ones dead**. `powermt load` brings back settings. See [Backup and restore](storage/products/dell/powerpath/operations/backup-restore.md).

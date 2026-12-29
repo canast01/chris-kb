@@ -2,65 +2,83 @@
 tags:
   - dell
   - security
-description: "Hardening reference covering Hardening Checklist, Network Port Reference."
+description: "A RecoverPoint security checklist based on the vendor's secure deployment steps."
 ---
 # RecoverPoint — Hardening
 
 <div class="kb-summary">
-Hardening reference covering Hardening Checklist, Network Port Reference.
+A security checklist for RecoverPoint, based on the vendor's own secure setup steps.
 
-*Applies to: RecoverPoint 5.x*
+*Applies to: RecoverPoint 4.1 guide. Check your own version*
 </div>
-![RecoverPoint — Hardening](../../../../../assets/storage-dell-recoverpoint-security-hardening.svg)
 
-> Part of the [RecoverPoint](../index.md) > [Security](index.md) reference.
+!!! danger "Don't edit files on the appliance"
+    An RPA is a closed appliance. **Don't change its Linux files**, such as the SSH or profile settings. That isn't in the vendor's guide, and it could break an upgrade or your support. Use the RecoverPoint menus.
 
----
+```d2
+direction: down
+net: "Separate network"
+pw: "New passwords and roles"
+rem: "Remote support sign-in off"
+san: "Zoning and masking"
+log: "Logs sent elsewhere"
+rev: "Check every three months"
+net -> pw -> rem -> san -> log -> rev
+```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** use your own account, with only the rights you need
+- **Guide:** have Dell's guide for your **exact** product and version
+- **Approval:** get change approval before you change anything
+- **Records:** have an approved list of clusters, groups, copies, journals and owners
 
----
+- **Way back:** write down each setting before you change it, and keep a working session open
 
-## Hardening Checklist
+## Checklist
 
-| Control | Standard | Action |
-|---|---|---|
-| **Root login disabled** | SSH root login off | Confirm `PermitRootLogin no` in `/etc/ssh/sshd_config` on each RPA node. Use named admin accounts and `sudo` for privileged operations. |
-| **SSH access restriction** | Management jump hosts only | Restrict SSH to the management VLAN and specific jump host IPs with firewall rules between the management VLAN and the RPAs. Deny SSH from general server VLANs. |
-| **SSH idle session timeout** | 10 minutes | Set `TMOUT=600` in `/etc/profile` on each RPA node to enforce automatic session termination after 10 minutes of inactivity. |
-| **SSH host key documentation** | CMDB entry per RPA | Record SSH host key fingerprints for each RPA node in the CMDB. Validate fingerprints after any RPA replacement or OS-level rebuild to detect unauthorised key changes. |
-| **Admin account control** | Named accounts only | Create individual named admin accounts for each administrator. Remove or disable the default `admin` account after initial setup. Enforce a minimum 16-character password with complexity requirements. |
-| **Admin password rotation** | Every 90 days | Rotate all RecoverPoint admin account passwords on a 90-day cycle. Store credentials in a secrets vault. Do not reuse passwords across accounts or systems. |
-| **RPA network isolation** | Dedicated replication VLAN | Place RPA replication interfaces on a dedicated replication VLAN, separate from management and production data VLANs. Apply ACLs to permit only inter-site RPA traffic on replication ports (TCP 2049, 7225, and 11111). |
-| **Replication traffic encryption** | WAN Encryption enabled | Enable WAN Encryption on journal-to-journal replication links traversing untrusted networks (internet WAN, shared MPLS). RecoverPoint uses AES-256 for replication traffic encryption when this feature is active. Verify the setting under System > WAN Encryption in Unisphere for RecoverPoint. |
-| **API access control** | Service accounts only | Use dedicated service accounts for any integration with the RecoverPoint REST API or Unisphere for RecoverPoint. Assign the minimum required role (Monitor where read-only access suffices). Rotate API credentials every 90 days. |
-| **Certificate management** | Trusted CA-signed certificates | Replace the default self-signed certificate on the Unisphere for RecoverPoint management interface with a certificate signed by your internal CA or a trusted public CA. Document the certificate expiry date and set a renewal reminder at 60 days before expiry. |
-| **Audit log configuration** | Remote syslog enabled | Configure RecoverPoint to forward audit logs to a centralised syslog server or SIEM. Review logs monthly for unexpected login attempts, configuration changes, and replication policy modifications. Retain logs for a minimum of 90 days. |
-| **Unisphere for RecoverPoint access** | HTTPS only, restricted IPs | Ensure Unisphere for RecoverPoint is only accessible over HTTPS (TLS 1.2+). Restrict access to the management VLAN. If the environment supports IP-based access control at the load balancer or firewall level, allowlist only administrator workstations and jump hosts. |
-| **Firmware and software currency** | Current supported release | Apply RecoverPoint software updates within 90 days of general availability. Critical security patches should be applied within 30 days. Track the RecoverPoint release notes for security-relevant changes. |
-| **Consistency group access** | Least-privilege role per team** | Assign RecoverPoint roles (Admin, Operator, Monitor) at the consistency group level where possible. Do not grant site-wide Admin to teams that only manage specific applications. |
+| Area | Do this |
+|---|---|
+| **Web access** | Allow HTTPS only. In 4.1, plain HTTP is off by default on new installs |
+| **Remote support sign-in** | Keep `SE` and `root` remote sign-in **off** on every RPA |
+| **Passwords** | Change every built-in password. Turn on the high security level |
+| **Roles** | Give each person only what they need. See [Access Control](access-control.md) |
+| **Network** | Put RPAs in their own subnet or VLAN. Only admin computers and the other RPAs should reach them |
+| **Firewall** | Allow only the ports you use. See [Ports](../architecture/ports.md) |
+| **Traffic between sites** | Use a VPN or an encrypted link. See [Encryption](encryption.md) |
+| **Zoning** | Zone RPAs only with the arrays they use, **never with servers** |
+| **Masking** | Only RPAs should see the repository and the journals |
+| **iSCSI** (virtual RPAs) | Use CHAP, with **different** names and secrets in each direction |
+| **SNMP** | Leave it off if you don't use it. Otherwise use SNMPv3 |
+| **Hardware management** (iDRAC or BMC) | Turn it off, or put it on a separate network. **Change its password** |
+| **Logs** | Send events to a separate log server |
+| **Sign-in banner** | Show your company's warning text |
+| **The room** | Lock it. Anyone who can touch an RPA can restart it |
 
-## Network Port Reference
+Many of these are set in the **Installation Manager**, separately on **each RPA**. Do them all, or one RPA stays weak.
 
-| Port | Protocol | Direction | Purpose |
-|---|---|---|---|
-| TCP 443 | HTTPS | Inbound to RPA cluster | Unisphere for RecoverPoint management |
-| TCP 22 | SSH | Inbound to RPA (restricted) | CLI administration from jump hosts |
-| TCP 2049 | TCP | Inter-site RPA | Journal replication |
-| TCP 7225 | TCP | Inter-site RPA | RecoverPoint communication |
-| TCP 11111 | TCP | Inter-site RPA | RecoverPoint communication |
+## Order of work
 
-All other inbound connections to RPA nodes should be denied by perimeter and internal firewall policy.
+1. Record the settings, and check that every group is replicating
+2. Change **one** setting on **one** RPA
+3. Check sign-in, replication, alerts and SRM
+4. Do the same on the other RPAs, then the other cluster
+5. Do firewall changes **last**, with the network team watching. **A wrong rule can stop replication**
 
----
+## After an upgrade or a replaced RPA
+
+**Check the whole list again.** A new RPA may have the first passwords and settings.
+
+## Verify
+
+- Plain `http://` access is off, or only sends people to HTTPS
+- `SE` and `root` can't sign in remotely, on **any** RPA
+- A server that isn't an RPA can't see the journals or the repository
+- A test event reached the log server
 
 ## See also
 
-- [Recoverpoint — Authentication](../authentication/)
-- [Recoverpoint — Access Control](../access-control/)
-- [Recoverpoint — Encryption](../encryption/)
+- [Access Control](access-control.md)
+- [Authentication](authentication.md)
+- [Encryption](encryption.md)
+- [RecoverPoint 4.1 Security Configuration Guide (copy)](https://usermanual.wiki/m/c72102d149525812d7013bc492ec06d3498f23caa5f8a9096c4c014c65a2635d.pdf)

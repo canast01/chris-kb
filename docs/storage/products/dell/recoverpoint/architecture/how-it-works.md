@@ -2,154 +2,32 @@
 tags:
   - architecture
   - dell
-description: "How It Works reference covering Overview, Topology, Journal Sizing, Journal Monitoring Thresholds, High Availability."
+description: "How RecoverPoint copies each write to a journal, and why that lets you go back to an earlier moment."
 ---
 # RecoverPoint — How It Works
 
 <div class="kb-summary">
-How It Works reference covering Overview, Topology, Journal Sizing, Journal Monitoring Thresholds, High Availability.
+How RecoverPoint copies each write to a journal, and why that lets you go back to an earlier moment.
 
 *Applies to: RecoverPoint 5.x*
 </div>
 ![RecoverPoint — How It Works](../../../../../assets/storage-dell-recoverpoint-architecture-how-it-works.svg)
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Production Host" as HOST
-participant "Write Splitter\n(ESXi VAIO / FC splitter)" as SPL
-participant "Production Volume\n(primary)" as PVOL
-participant "RPA Cluster\n(RecoverPoint Appliance)" as RPA
-participant "Journal Volume" as JRN
-participant "Replica Volume\n(copy)" as RVOL
-
-HOST -> SPL: Write I/O
-SPL -> PVOL: Write to production (continues)
-SPL -> RPA: Split copy of write
-RPA -> JRN: Journal write (ordered, timestamped)
-JRN -> RVOL: Apply to replica (lag = RPO)
-RVOL --> RPA: Applied LSN
-RPA --> HOST: Asynchronous ack
-
-note over JRN,RVOL: Any journal point-in-time\ncan be mounted for recovery
-@enduml
-```
-
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "How It Works \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "> 70%",
-        "zone": "Safe",
-        "val": 70
-      },
-      {
-        "metric": "> 70%",
-        "zone": "Alert",
-        "val": 30
-      },
-      {
-        "metric": "> 80%",
-        "zone": "Safe",
-        "val": 80
-      },
-      {
-        "metric": "> 80%",
-        "zone": "Alert",
-        "val": 20
-      },
-      {
-        "metric": "> 90%",
-        "zone": "Safe",
-        "val": 90
-      },
-      {
-        "metric": "> 90%",
-        "zone": "Alert",
-        "val": 10
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+```d2
+direction: down
+h: "Server"
+s: "Splitter"
+p: "Production disk" {shape: cylinder}
+r: "RPA: site A"
+t: "RPA: site B"
+j: "Journal" {shape: cylinder}
+c: "Copy disk" {shape: cylinder}
+h -> s: "1. Write"
+s -> p: "2. Write"
+s -> r: "2. Same write"
+r -> t: "3. Send"
+t -> j: "4. Save in order"
+j -> c: "5. Update the copy"
 ```
 
 ## Overview
@@ -173,31 +51,26 @@ r -> t: "WAN, compressed"
 t -> b: "journal first, then copy"
 ```
 
-| Environment Write Rate | Minimum Journal Size | Recommended Retention |
-|---|---|---|
-| < 10 MB/s | 50 GB | 8 hours |
-| 10–50 MB/s | 200–750 GB | 4–8 hours |
-| 50–200 MB/s | 750 GB – 3 TB | 2–4 hours |
+## The journal
 
-## Journal Monitoring Thresholds
+The journal holds many earlier moments of the data. **It's meant to be full.** When it is, RecoverPoint removes the oldest moment to make room for the newest. Replication carries on.
 
-| Threshold | Action |
-|---|---|
-| > 70% | Warning alert; review write rate and link bandwidth |
-| > 80% | Critical alert; plan immediate journal expansion |
-| > 90% | Emergency; expand journal before replication halts |
-| 100% | Replication halted; full resync required after expansion |
+- **Bigger journal:** you can go back further
+- **More writes:** you can go back **less** far with the same journal
+- **High load:** new data arrives faster than the journal can take it. RecoverPoint tries again, and may then pause and wait for you
+
+To work out the size, see [Standards](design-standards.md#journal-size). There's no single size that fits every system.
 
 ## High Availability
 
 - RPA clusters operate active-active within a site; an RPA failure causes automatic redistribution of CGs to surviving RPAs
-- Quorum is maintained within the cluster; loss of majority halts replication to protect data consistency
+- The repository volume holds the settings, and helps the RPAs choose a leader. If the cluster can't agree, call Dell Support
 - Minimum 2 RPAs per cluster for HA; 4+ for large environments
 
 ---
 
 ## See also
 
-- [Recoverpoint — Design Standards](../design-standards/)
-- [Recoverpoint — Integrations](../integrations/)
-- [Recoverpoint — Deploy](../../deploy/)
+- [Recoverpoint — Design Standards](design-standards.md)
+- [Recoverpoint — Integrations](integrations.md)
+- [Recoverpoint — Deploy](../deploy/index.md)

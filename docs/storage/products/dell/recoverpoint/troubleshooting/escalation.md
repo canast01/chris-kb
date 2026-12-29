@@ -4,292 +4,126 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologies support: what data to collect, how to collect RPA support bundles..."
+description: "When to call Dell Support about RecoverPoint, what to collect, and what not to do while you wait."
 ---
 # RecoverPoint — Escalation
 
 <div class="kb-summary">
-How to escalate Dell RecoverPoint (RP4VM) replication issues to Dell Technologies support: what data to collect, how to collect RPA support bundles, step-by-step case creation on dell.com/support, and the escalation path when progress stalls.
+When to call Dell Support, what to collect, and what not to do while you wait.
 
-*Applies to: RecoverPoint for Virtual Machines (RP4VM) 5.x / 6.x*
+*Applies to: RecoverPoint 5.x. Some facts come from older guides*
 </div>
-![RecoverPoint — Escalation](../../../../../assets/storage-dell-recoverpoint-troubleshooting-escalation.svg)
-
-
-
-
----
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-preescalation_selfcheck: "Pre-Escalation Self-Check" {shape: rectangle}
-stepbystep_data_collection: "Step-by-Step Data Collection" {shape: rectangle}
-how_to_open_the_case_on_dellcomsuppo: "How to Open the Case on dell.com/support" {shape: rectangle}
-escalation_path: "Escalation Path" {shape: rectangle}
-what_not_to_do: "What NOT to Do" {shape: rectangle}
-useful_commands_for_case_updates: "Useful Commands for Case Updates" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> preescalation_selfcheck: investigate
-symptom -> stepbystep_data_collection: investigate
-symptom -> how_to_open_the_case_on_dellcomsuppo: investigate
-symptom -> escalation_path: investigate
-symptom -> what_not_to_do: investigate
-symptom -> useful_commands_for_case_updates: investigate
-preescalation_selfcheck -> resolution
-stepbystep_data_collection -> resolution
-how_to_open_the_case_on_dellcomsuppo -> resolution
-escalation_path -> resolution
-what_not_to_do -> resolution
-useful_commands_for_case_updates -> resolution
+q: "Is recovery needed now?" {shape: diamond}
+call: "Phone Dell and the incident lead"
+save: "Save the state at both sites"
+sec: "Check the files for secrets"
+case: "Open the case"
+q -> call: "Yes"
+call -> save
+q -> save: "No"
+save -> sec -> case
 ```
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
 ## Before you begin
 
-- **Access required:** SSH to each RPA appliance (admin user); RecoverPoint management console access (Unisphere for RecoverPoint or the standalone RP management console); Dell support account at dell.com/support linked to the RPA cluster serial number
-- **Both sites required:** RecoverPoint issues almost always require RPA bundles from both Site A and Site B — collect and upload bundles from all RPA appliances at both sites
-- **Do NOT fail over** a consistency group without Dell confirmation — an incorrect failover can break the replication relationship, and if the source data was not yet fully journaled at the target, the failover image may be incomplete
-- **Do NOT delete journal volumes** — the journal is the only record of all writes since the last baseline; deleting it makes point-in-time recovery impossible
+- **Access:** use your own account, with only the rights you need
+- **Guide:** have Dell's guide for your **exact** product and version
+- **Approval:** get change approval before you change anything
+- **Records:** have an approved list of clusters, groups, copies, journals and owners
 
----
+## When to call
 
-## Pre-Escalation Self-Check
+**Phone Dell straight away if:**
 
-Run these before opening the case.
+- production is down and the copy won't open
+- you need to fail over, but the group has an error
+- more than one RPA is down in a cluster
+- the earlier moments have gone, and you need one of them
+- something wrote to a copy, or you suspect an attack. **Call your security team too**
 
-| Check | Command / Location | Expected result |
-|---|---|---|
-| RP version (Site A) | SSH to RPA-A: `get_versions` or RP UI → About | Note full version string |
-| RP version (Site B) | SSH to RPA-B: `get_versions` | Both sites same version |
-| CG state | RP Management Console → Consistency Groups | All CGs in Active Replicating state |
-| Replication lag | RP Console → CG → Copy status → Lag | Below RPO target |
-| Journal fill level | RP Console → CG → Journal → Journal utilization | Below 80% |
-| RPA health | RP Console → Infrastructure | All RPAs Online |
-| Link state | RP Console → Infrastructure → Links | WAN links Connected |
-| Journal volume accessible | Storage array hosting journal LUNs | All journal LUNs presented and accessible |
+**Open a case online if** the copy is behind but still moving, one RPA is down, or a splitter shows an error and production is fine.
 
----
+Find the phone number, severity levels and reply times in **your own support contract**. The ones on old versions of this page couldn't be confirmed.
 
-## Step-by-Step Data Collection
+## While you wait
 
-### 1. Get the RP version and cluster serial numbers
+| Don't | Because |
+|---|---|
+| Fail over from a group with an error | The copy may be old or incomplete |
+| Disable a group | It **deletes the journal** |
+| Delete, shrink or format a journal | You lose the earlier moments |
+| Remove a splitter | It can force a full copy |
+| Restart several RPAs | Replication may stop, and evidence is lost |
+| Upgrade | It adds a second problem |
+| Finish a test copy that you still need | It can discard its changes |
 
-```bash
-# SSH to each RPA as admin
-ssh admin@<rpa-site-a-ip>
+If Dell asks for one of these, **ask what will be lost**, and get your incident lead's approval.
 
-# System information (version, serial)
-get_system_settings
+## Collect
 
-# RP cluster serial number (used to open the support case)
-get_clusters_topology
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-Collect from every RPA at both Site A and Site B. The version and serial must match (or a version mismatch may itself be the issue).
-
-### 2. Capture consistency group state and lag
-
-In the RecoverPoint Management Console:
-1. Navigate to **Protect** → **Consistency Groups**.
-2. For each affected CG, note:
-   - State (Active Replicating / Paused / Error)
-   - Replication lag (in seconds or minutes)
-   - Journal utilization percentage
-   - Last consistent image timestamp
-3. Take a screenshot or export the CG state table.
+**1. The state at both sites:**
 
 ```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# From RPA CLI — show all CG names and states
-get_groups
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-### 3. Check journal fill level and link state
-
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# SSH to RPA
-
-# Journal state per CG
-get_group_statistics
-
-# WAN link state between sites
-get_group_state output_entity=link
-
-# RPA cluster health
+ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA cluster>"
+get_versions
+get_system_status
 get_rpa_states
+get_splitter_states
+get_groups
+get_group_state group=<group>
+get_events_log
 ```
-
 
 ```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
+Output varies by version. A blank result isn't a pass.
 ```
 
-### 4. Collect system information (logs)
+**2. The logs:** in Unisphere for RecoverPoint, select **Admin > System Analysis Tools > Collect System Information**. Include both sites and the splitters. You may need `boxmgmt` rights to download the file.
 
-Dell's Administrator's Guide collects logs in Unisphere for RecoverPoint:
-
-1. Select **Admin > System Analysis Tools > Collect System Information**.
-2. Click **Start** (or **Start New Collection Process**) and follow the wizard. Check its prerequisites for your splitter type.
-3. To collect around one event, select it under **Dashboard > System Events** and click **Collect System Information**.
-
-Retrieving the output file needs a user with `boxmgmt` permissions. The support-bundle CLI steps that were here aren't in Dell's guides.
-
-### 5. Write the timeline
+**3. What happened:**
 
 ```text
-RP version: Site A = <version>, Site B = <version> (same version — good)
-RPA cluster: Site A (rpa-a1, rpa-a2), Site B (rpa-b1, rpa-b2)
-Cluster serial: XXXXXXXX (Site A), XXXXXXXX (Site B)
-CGs: 12 consistency groups protecting 48 VMs (SAP HANA, Oracle 19c, SQL Server)
-Replication type: CDP (Continuous Data Protection)
-Issue first observed: 2026-06-15 08:00 UTC
-Last confirmed healthy: 2026-06-15 06:00 UTC
-Changes in 24h before the issue:
-  - 06:00: Journal volumes on storage array expanded (added 2 TB to CG-ORACLE journal)
-  - 08:00: RP Console: CG-ORACLE shows state "Paused — journal full (102%)"
-  - 08:05: CG-SAP and CG-SQL also pause as journal capacity fills
-  - 08:10: WAN link between sites shows "Reduced bandwidth (saturation event)"
-Steps already taken:
-  - Did NOT fail over any CG
-  - Did NOT delete journal data
-  - Journal volumes confirmed accessible on storage array; utilization 102% on CG-ORACLE
-Blast radius: 12 CGs paused; replication stopped; RPO growing; DR images stale since 06:00 UTC
+Product and version, both sites:
+Array, splitter and their versions:
+What is broken:
+Groups affected (how many, how important):
+Is production working?
+Last good moment on the copy:
+Started (time and time zone):
+Changes in the last 24 hours:
+What we have tried:
+What we need (for example: fail over by 14:00):
+Contact, and who can approve a failover:
 ```
 
----
+!!! danger "Check for secrets before you share anything"
+    Logs and command output can contain passwords, keys, customer data and details about your systems. Check **all** of it, get approval, and use only Dell's official upload. If you find a secret, **don't send the file. Contact the security team.**
 
-## How to Open the Case on dell.com/support
+## Open the case
 
-1. Go to **dell.com/support** and sign in with your Dell account.
+1. Sign in to Dell's support site. Use your RecoverPoint serial number or service tag
+2. Choose the severity that fits the **real effect on the business**
+3. Paste the "what happened" text, and upload the files with Dell's own upload
+4. If it's urgent, **phone as well**, and give the case number
+5. Write down every instruction, who gave it and when
 
-2. Click **My Cases** → **Create New Case**.
+## If nobody replies
 
-3. Under **Product**, select **Dell RecoverPoint** or **Dell RecoverPoint for Virtual Machines (RP4VM)**. Enter the RPA cluster serial number from Step 1.
+Phone and ask for the **duty manager**. Say what the business loses each hour. Tell your Dell account manager too.
 
-4. Under **Severity**, select:
-   - **Severity 1 — Production Down**: All CGs for a critical workload are paused and journal data is being lost; a failover is required to activate DR but the CG cannot be enabled at the recovery site; data loss is imminent; no workaround
-   - **Severity 2 — Degraded**: Replication lag is growing and approaching RPO violation; journal fill level above 80% and still growing; CG is active but in a degraded state; workaround is partial
-   - **Severity 3 — Non-Critical**: A single CG is paused but others are healthy; replication is active at degraded performance; image access is available for DR testing; workaround exists
-   - **Severity 4 — General**: How-to, upgrade planning, compatibility question, CG design review
+## Verify
 
-5. In the **Summary** field: symptom + scope. Example: `RecoverPoint <version> — CG-ORACLE paused (journal full 102%), 12 CGs stopped, DR images stale since 06:00 UTC`.
-
-6. In the **Description** field, paste:
-   - RP versions at both sites from Step 1
-   - CG states and lag from Step 2
-   - Journal fill levels and link state from Step 3
-   - The timeline from Step 5
-
-7. Under **Attachments**, upload:
-   - RPA support bundles from all appliances at both sites (Step 4)
-
-8. Click **Submit**. You receive a case number immediately.
-
-9. **Severity 1 only:** call Dell support after submission:
-    - North America: +1 800 945 3355 (24×7 for production-down)
-    - State "Severity 1 — RecoverPoint all CGs paused, DR images stale, data loss risk, case XXXXXXXX" at the start of the call.
-
----
-
-## Escalation Path
-
-![RecoverPoint — Escalation — Diagram](../../../../../assets/storage-dell-recoverpoint-troubleshooting-escalation-diagram.svg)
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Fail over a CG without Dell confirmation when the CG is in an error state | Failing over from an error state may activate an incomplete or inconsistent image; if the last consistent journal point is hours old, the application may start with corrupted data | Let Dell confirm what the last valid consistent image is before any failover |
-| Delete journal volumes to free space | The journal is the only record of all writes; deleting it makes all point-in-time images between the baseline and now inaccessible | Expand the journal volumes on the storage array; engage Dell to assess whether journal trimming is safe |
-| Pause and resume CGs without Dell guidance during a journal full event | Pausing a CG mid-write can leave the journal in an inconsistent commit state; resuming on a partially committed journal may produce corrupted images | Let Dell direct the exact pause/resume sequence to ensure journal consistency is maintained |
-| Upgrade RecoverPoint mid-incident | An upgrade on an RPA cluster with paused CGs can leave appliances at mixed versions and make CG activation impossible | Resolve the CG pause and confirm the RP cluster is fully healthy before any upgrade |
-| Access image (image access mode) on a journal that is still filling | Accessing a journal image while the journal is full can lock the image access state and make the CG unavailable for additional writes | Wait until journal capacity is resolved before initiating image access |
-| Remove and re-add a splitter without Dell direction | Removing the splitter disconnects the host from the RPA; on reconnect, the CG must do a full baseline sync that may take hours or days for large VMs | Only remove/re-add splitters with Dell's documented procedure for splitter maintenance |
-
----
-
-## Useful Commands for Case Updates
-
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# SSH to each RPA — check for secrets first, then use the secure upload
-
-# RPA version and cluster info
-get_system_settings
-get_clusters_topology
-
-# CG states
-get_groups
-
-# Journal fill levels
-get_group_statistics
-
-# WAN link state
-get_group_state output_entity=link
-
-# RPA health
-get_rpa_states
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
----
-
-## Support SLA Reference
-
-| Tier | Severity | Definition | Initial Response SLA |
-|---|---|---|---|
-| ProSupport Plus | P1 — Production Down | All CGs paused; DR images stale; data loss imminent; failover blocked | < 2 hours (24×7) |
-| ProSupport Plus | P2 — Degraded | Lag growing; journal filling; CG active but RPO at risk | < 4 hours (24×7) |
-| ProSupport Plus | P3 — Non-Critical | Single CG paused; others healthy; workaround available | Next business day |
-| ProSupport Plus | P4 — General | How-to, design review, upgrade planning | Next business day |
-| ProSupport | P1 | As above | < 4 hours (24×7) |
-
----
+- Every group is replicating, and the delay is normal
+- You know **why** it happened
+- A new bookmark can be opened in a test
+- The case says what was done. Your runbook is up to date
+- Private copies of the logs have been deleted
 
 ## See also
 
-- [RecoverPoint — Diagnostics](../diagnostics/)
-- [RecoverPoint — Common Issues](../common-issues/)
-
----
-
-## Verify resolution
-
-- RecoverPoint Management Console: all CGs show Active Replicating state
-- Replication lag for each CG is below the RPO target (typically < 30 seconds for CDP)
-- Journal utilization is below 80% for all CGs
-- WAN links between Site A and Site B show Connected with normal bandwidth utilization
-- Run `get_groups` on each RPA and confirm all CGs show Active
-- Run `get_group_statistics` and confirm journal fill levels are decreasing or stable below threshold
-- Create a test bookmark in the RP console and confirm image access works for a non-production CG
-- Monitor CG state and lag for 15 minutes to confirm no CGs pause again
+- [Diagnostics](diagnostics.md)
+- [Common Issues](common-issues.md)
+- [Procedures](../operations/procedures.md)

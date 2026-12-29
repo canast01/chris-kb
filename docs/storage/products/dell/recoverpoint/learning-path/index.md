@@ -53,7 +53,7 @@ r -> j -> c
 **Goal:** know that you could recover today.
 
 1. [Health Checks](../operations/health-checks.md): groups, delay and journal
-2. [CLI Reference](../operations/cli-reference.md): commands and the REST API
+2. [CLI Reference](../operations/cli-reference.md): commands that read and commands that change
 3. [Procedures](../operations/procedures.md): bookmarks, test access and failover
 4. [Backup and Restore](../operations/backup-restore.md): go back to an earlier moment
 5. [Scripts](../operations/scripts.md): why the old scripts were removed

@@ -16,7 +16,7 @@ RecoverPoint day-to-day operations — consistency group management, RPO monitor
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>RecoverPoint CLI and REST API command reference.</span>
+  <span>Commands that only read, and commands that change something.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
@@ -31,7 +31,7 @@ RecoverPoint day-to-day operations — consistency group management, RPO monitor
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install & Upgrade</strong>
-  <span>Version matrix, upgrade path, and lifecycle planning.</span>
+  <span>Plan, run and check an upgrade.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
@@ -41,7 +41,7 @@ RecoverPoint day-to-day operations — consistency group management, RPO monitor
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts for health checks, DR tests, and RPO reporting.</span>
+  <span>Why the old scripts were removed, and how to test a new one.</span>
 </a>
 
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>

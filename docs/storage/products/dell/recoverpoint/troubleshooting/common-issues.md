@@ -4,80 +4,98 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
+description: "What to check first when a RecoverPoint copy is behind, paused, or cannot be used."
 ---
 # RecoverPoint — Common Issues
 
-*Applies to: Dell EMC Storage*
-![RecoverPoint — Common Issues](../../../../../assets/storage-dell-recoverpoint-troubleshooting-common-issues.svg)
+<div class="kb-summary">
+What to check first when a copy falls behind, stops, or can't be used.
 
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-get_group_state group=<CG-name>
-get_groups
-get_system_status
-```
+*Applies to: RecoverPoint 5.x. Some facts come from older guides*
+</div>
 
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-get_group_state group=<CG-name>
-get_group_statistics group=<CG-name>
-```
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-To test a copy or recover production, use Unisphere for RecoverPoint (classic) or the vSphere plugin (RP4VMs). The
-image-access commands that were here aren't in Dell's guides.
+!!! danger "Don't make it worse"
+    - **Don't disable a group.** It deletes the journal, and you lose every earlier moment
+    - **Don't fail over to "fix" replication.** It changes which copy is production
+    - **Don't delete or format a journal.** If you suspect an attack or damaged data, **pause and call the incident lead**: the journal may hold the last good copy
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
+s: "One group, or many?" {shape: diamond}
+one: "Check its copy, journal and test access"
+many: "Check RPAs, link and splitters"
+j: "Copy behind?" {shape: diamond}
+w: "Compare write speed and link speed"
+e: "Call Dell Support"
+s -> one: "One"
+s -> many: "Many"
+one -> j
+j -> w: "Yes"
+j -> e: "No, and still failing"
+many -> e: "Not the network"
 ```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** use your own account, with only the rights you need
+- **Guide:** have Dell's guide for your **exact** product and version
+- **Approval:** get change approval before you change anything
+- **Records:** have an approved list of clusters, groups, copies, journals and owners
 
----
+## First five minutes
 
----
+```bash
+ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA cluster>"
+get_system_status
+get_rpa_states
+get_splitter_states
+get_groups
+get_events_log
+```
 
-## Verify resolution
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+1. **Is production working?** If not, that comes first
+2. Did it start after a change to the network, array, VPLEX or ESXi?
+3. Is it one group, one site, or everything?
+4. When was the last good moment on the copy? **Write it down now**
 
----
+## What you see
+
+| Problem | Likely cause | Do this |
+|---|---|---|
+| **Copy falls behind** | More writes than the link can carry, slow journal disks, or a busy RPA | Compare write speed with link speed. See [Diagnostics](diagnostics.md) |
+| **High load** | The journal can't take new writes. RecoverPoint tries again by itself first. If it lasts, it **pauses and waits for you** | Find out what's writing so much. Check for image access left on |
+| **All groups stopped** | The link between the sites, a firewall change or an expired VPN | Ask the network team. See [Ports](../architecture/ports.md) |
+| **One RPA is down** | Hardware, power or network | Its groups should move. Check them, then open a case |
+| **Splitter error** | Zoning, masking, or an array upgrade | Check what changed. **Don't remove the splitter** |
+| **Fewer earlier moments than before** | The journal is too small, or the app writes more now | See the next section |
+| **All earlier moments have gone** | The group did a full copy again, or was disabled | Find out why. **You can't go back past this point** |
+| **Writes to a test copy fail** | The image access log is full | End the test, or add journal space |
+| **SRM can't fail over a group** | The group isn't set to be managed by SRM | See [Integrations](../architecture/integrations.md) |
+
+## A full journal is normal
+
+The journal **is meant to be full**. When it is, RecoverPoint removes the **oldest** moment to make room. It doesn't stop replication or need a full copy.
+
+It's a problem only if:
+
+- the oldest moment is **newer** than you agreed, or
+- new data arrives faster than it can be handled (**high load**)
+
+After a long pause, the changes may be **bigger than the journal**. RecoverPoint then does a long resync, and **you lose the earlier moments**. Add journal space **before** a long pause.
+
+## Verify
+
+- Every group is replicating, and nothing is missing from the list
+- The delay is within the agreed limit, and stays there through a busy period
+- The oldest moment is as old as you agreed
+- You know the cause, and have written it down
 
 ## See also
 
-- [Recoverpoint — Diagnostics](../diagnostics/)
-- [Recoverpoint — Escalation](../escalation/)
-- [Recoverpoint — Health Checks](../../operations/health-checks/)
+- [Diagnostics](diagnostics.md)
+- [Escalation](escalation.md)
+- [Health Checks](../operations/health-checks.md)

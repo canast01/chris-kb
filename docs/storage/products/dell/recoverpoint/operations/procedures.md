@@ -27,7 +27,7 @@ RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery
 
 - [ ] All CGs are in a Consistent state before beginning any storage-side or server-side maintenance
 - [ ] Current RPO for each production CG has been noted as a pre-change baseline
-- [ ] Journal capacity has sufficient headroom to absorb the expected I/O during the maintenance window (rule of thumb: journal should be < 50% at start of window)
+- [ ] The journal can hold the changes expected during the window, **so you keep the earlier moments you need**
 - [ ] RecoverPoint CLI access (SSH to RPA) is confirmed and credentials are available
 - [ ] DR site RecoverPoint cluster is reachable and healthy
 - [ ] Maintenance window duration has been agreed and does not exceed the journal protection window
@@ -36,7 +36,7 @@ RecoverPoint procedures: adding consistency groups, bookmarking for CDP recovery
 |---|---|---|
 | All CGs in Consistent state | | |
 | Pre-change RPO baseline recorded | | |
-| Journal headroom sufficient (< 50% at window start) | | |
+| Journal can hold the changes expected | | |
 | RPA CLI access confirmed | | |
 | DR site cluster healthy and reachable | | |
 | Window duration within journal protection window | | |
@@ -169,7 +169,7 @@ get_events_log
 | DR copy role | Now marked as Production |
 | CG state | ACTIVE (replicating back to original site, or paused) |
 | Image access | None active |
-| Journal | < 70% utilization |
+| Oldest moment you can go back to | As old as you agreed |
 | Alarms | No critical alarms |
 
 ### Failover and Failback Sequence
@@ -357,6 +357,6 @@ without slowing the production hosts.
 
 ## See also
 
-- [Recoverpoint — Health Checks](../health-checks/)
-- [Recoverpoint — CLI Reference](../cli-reference/)
-- [Recoverpoint — Common Issues](../../troubleshooting/common-issues/)
+- [Recoverpoint — Health Checks](health-checks.md)
+- [Recoverpoint — CLI Reference](cli-reference.md)
+- [Recoverpoint — Common Issues](../troubleshooting/common-issues.md)

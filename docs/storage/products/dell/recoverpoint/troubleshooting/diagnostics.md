@@ -4,254 +4,149 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and..."
+description: "Find where a RecoverPoint problem is: splitter, appliance, link, journal or copy."
 ---
 # RecoverPoint — Diagnostics
 
 <div class="kb-summary">
-RecoverPoint diagnostic commands: RPA health, consistency group state, journal utilization, splitter status, and support bundle collection via SSH CLI and the management web interface.
+Follow a write from the server to the copy, and find where it stops.
 
-*Applies to: Dell RecoverPoint 5.x / 6.x*
+*Applies to: RecoverPoint 5.x. Some facts come from older guides*
 </div>
-![RecoverPoint — Diagnostics](../../../../../assets/storage-dell-recoverpoint-troubleshooting-diagnostics.svg)
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+Follow the path of a write. **Find the first step that fails**, and look there.
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_overall_system_status: "Step 1 — Check overall system status" {shape: rectangle}
-step_2_check_consistency_group_state: "Step 2 — Check consistency group states" {shape: rectangle}
-step_3_check_journal_utilization_and: "Step 3 — Check journal utilization and lag" {shape: rectangle}
-step_4_check_network_connectivity_be: "Step 4 — Check network connectivity between sites" {shape: rectangle}
-step_5_check_splitter_status: "Step 5 — Check splitter status" {shape: rectangle}
-step_6_collect_support_bundle: "Step 6 — Collect support bundle" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_overall_system_status: investigate
-symptom -> step_2_check_consistency_group_state: investigate
-symptom -> step_3_check_journal_utilization_and: investigate
-symptom -> step_4_check_network_connectivity_be: investigate
-symptom -> step_5_check_splitter_status: investigate
-symptom -> step_6_collect_support_bundle: investigate
-step_1_check_overall_system_status -> resolution
-step_2_check_consistency_group_state -> resolution
-step_3_check_journal_utilization_and -> resolution
-step_4_check_network_connectivity_be -> resolution
-step_5_check_splitter_status -> resolution
-step_6_collect_support_bundle -> resolution
+direction: right
+s: "1. Splitter"
+r: "2. RPA"
+l: "3. Link"
+j: "4. Journal"
+c: "5. Copy"
+s -> r -> l -> j -> c
 ```
 
 ## Before you begin
 
-- **Access:** SSH to the RecoverPoint management IP as `admin`; or log in to the RecoverPoint management web UI
-- **Gather first:** which consistency group is affected, current RPO lag values, and the exact error shown in the management web UI
-- **Scope:** confirm whether the issue affects a single CG, all CGs at one cluster, or all CGs across both clusters
-- **Do not fail over:** do not initiate image access or failover without confirming the root cause — image access on a CG breaks the active replication link for that group
-- **Logging:** run each diagnostic command and save the output before calling Dell support
+- **Access:** use your own account, with only the rights you need
+- **Guide:** have Dell's guide for your **exact** product and version
+- **Approval:** get change approval before you change anything
+- **Records:** have an approved list of clusters, groups, copies, journals and owners
 
----
+!!! warning "Keep it read-only"
+    Commands that start with `get_` only show information. Don't pause, disable or fail over anything to "see what happens".
 
-## Step 1 — Check overall system status
+## Save the state first
 
 ```bash
-# SSH to the RecoverPoint management appliance
-ssh admin@<rpa-management-ip>
-
-# System-wide health summary
+ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA cluster>"
+get_versions
 get_system_status
-
-# Check active alerts
-get_events_log
-
-# Check each RPA appliance health
 get_rpa_states
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-**If output shows:**
-- The system status shows an error → check `get_events_log` for the specific fault
-- One RPA offline → check ESXi host where the RPA VM runs; verify power state and datastore access
-- `Connectivity ERROR` between RPAs → network issue between sites; proceed to Step 4
-
----
-
-## Step 2 — Check consistency group states
-
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# List all CGs and their current state
+get_splitter_states
 get_groups
-# Healthy state: Protection State = Active
-# Problem states: Paused, Error, Initializing, Image Access
-
-# Detailed state for a specific CG
-get_group_state group=<cg-name>
-# Shows: R/W state per copy, journal utilization %, current lag, last bookmark time
-
-# If the CG is in Error state — look for the error string in output
-# Common errors:
+get_group_state group=<group>
+get_group_statistics group=<group>
+get_events_log
 ```
-
 
 ```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
+Output varies by version. A blank result isn't a pass.
 ```
 
-**Decision flow:**
-- `Active` with high lag → proceed to journal and link diagnostics (Steps 3–4)
-- `Paused` → identify who paused it; check for maintenance windows; resume only after confirming data is consistent
-- `Error` → get the full error string and match to Common Issues
-- `Initializing` → monitor sync progress with `get_group_statistics`
+Do this at **both** sites. Note the time and time zone. **If you can't reach a site, its state is unknown, not healthy.**
 
----
+## Step 1: Splitter
 
-## Step 3 — Check journal utilization and lag
+Is every splitter listed, with no errors?
+
+- **No:** check zoning, masking and recent array, VPLEX or ESXi changes
+- If RecoverPoint for VMs uses IP to the splitter, check ports 5042 and 5044
+- **Don't remove or detach a splitter.** It can force a full copy
+
+## Step 2: RPA
+
+Is every RPA up, and is the work shared?
+
+- **One is down:** check its power, hardware (or VM) and network. Its groups should be on the others
+- **One is much busier:** look for a very busy group on it
+- **Time differs between RPAs:** check NTP. Wrong time gives earlier moments the **wrong time**
+
+## Step 3: Link
 
 ```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# Journal statistics for a specific CG
-get_group_statistics group=<cg-name>
-# Key fields to review:
-
-# Review each CG row for utilization; highlight any > 50%
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-**If journal utilization is high (> 60%):**
-1. Check if host I/O to the production LUNs is abnormally elevated
-2. Check WAN link bandwidth in Step 4 — journal drains to DR over the replication link
-3. Check RPA CPU utilization in `get_rpa_states` — if > 80%, RPA may not be processing the journal fast enough
-
----
-
-## Step 4 — Check network connectivity between sites
-
-```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# Network connectivity between clusters
+ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA cluster>"
 get_group_state output_entity=link
-
-# Check replication link bandwidth and quality
 get_cluster_traffic_statistics
-# Key fields:
-
-# Lists reachability of each RPA node from every other RPA node in the cluster pair
 ```
-
 
 ```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
+Output varies by version. A blank result isn't a pass.
 ```
 
-**If connectivity is degraded:**
-- Contact the network team to check the WAN link quality between sites
-- Verify QoS policy is applying the correct priority to RecoverPoint replication traffic
+| You see | Likely cause |
+|---|---|
+| Every link is down | The network, a firewall rule or the VPN |
+| Links keep going up and down | Lost packets, or a problem at the provider |
+| The link is full all day | Too much data for the link |
+| The link is quiet, but the copy is behind | **Not the link.** Go to step 4 |
 
----
+Give the network team the WAN addresses of both sites, the [ports](../architecture/ports.md) and the exact times.
 
-## Step 5 — Check splitter status
+## Step 4: Journal
+
+- Is image access on? **The copy can't move forward while it is**
+- Are the journal disks slow? Look at their response time in the array
+- How far back can you go? List the moments:
 
 ```bash
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-# Splitter health from the RPA CLI
-get_splitter_states
-# Lists each splitter by name, type (vRPA / array), and connectivity state
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied` | Log in to the CLI as `admin` or your own CLI user. The `boxmgmt` user opens the Installation Manager menu, not the CLI. |
-
-**If a vSphere splitter shows "Disconnected":**
-1. Check network from RPA to ESXi management interface (TCP 7225)
-2. On the ESXi host, verify the splitter VIB is installed:
-   - vCenter → Hosts → `<host>` → Configure → Software → Installed VIBs → search for `rp`
-
-**For array-based splitters:** check the splitter state with `get_splitter_states` and the array's own tools. RecoverPoint doesn't use SRDF between production and journal volumes, so `symrdf` doesn't check them.
-
----
-
-## Step 6 — Collect support bundle
-
-```bash
-# Collect logs in Unisphere for RecoverPoint: Admin > System Analysis Tools > Collect System Information
-ssh admin@<rpa-management-ip>
-# Output file path is displayed after collection completes
-
-# Method 2: Web UI
-# Navigate to RecoverPoint Management UI → Administration → Support → Collect Support Bundle
-# Click "Collect" → download the ZIP when complete
-```
-
-
-```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
-```
-
----
-
-## Log locations
-
-| Component | Path / Location | What to look for |
-|---|---|---|
-| RPA system log | Support bundle: `rp-system.log` | Connectivity errors, journal overflow events |
-| vRPA service log | Support bundle: `vrpa-service.log` | Splitter communication errors |
-| RecoverPoint events | Management UI → Events | Alerts with severity WARNING or ERROR |
-| ESXi host log | ESXi: `/var/log/vmkwarning.log` | VIB/filter errors for the RP splitter |
-
----
-
-## Quick all-in-one diagnostic snapshot
-
-```bash
-# Run from your workstation — saves output for SR attachment
-ssh <rpa-cluster-mgmt-ip> -l admin   # RecoverPoint CLI; the prompt is "RPA cluster>"
-get_system_status
-get_events_log
-get_groups
-get_rpa_states
-get_splitter_states
-# Copy the results into the SR. Collect logs in Unisphere: Admin > System Analysis Tools > Collect System Information
+ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA cluster>"
+get_images group=<group> copy=<copy>
 ```
 
 ```text title="Expected output"
-(The output depends on your RecoverPoint version. See Dell's CLI reference guide for your version.)
+Output varies by version. A blank result isn't a pass.
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Permission denied (publickey,password)` | Check the user name and password. Log in with `ssh <address> -l admin` (or your own CLI user), not as `boxmgmt`, which opens the Installation Manager menu. |
+A full journal is normal. See [Common Issues](common-issues.md#a-full-journal-is-normal).
 
----
+## Step 5: Copy
+
+- Are the copy disks slow, or on the same disks as something busy?
+- Can **only** the RPAs, and an approved test server, see them?
+- Has a server written to the copy outside a test? **Stop, and call Dell Support.** The copy may not be safe to use
+
+## Compare the numbers
+
+Collect these for **the same hour**:
+
+| Number | Where |
+|---|---|
+| Writes to the group's production disks | The array |
+| Data sent over the link | RecoverPoint and the network team |
+| Response time of the journal and copy disks | The array at the recovery site |
+| Delay (lag) | RecoverPoint |
+
+- **More writes than sent data:** the link or the RPAs can't keep up
+- **Sent data keeps up, but the copy is behind:** look at the journal and copy disks
+
+## Collect logs
+
+1. In Unisphere for RecoverPoint, select **Admin > System Analysis Tools > Collect System Information**
+2. Choose the time of the problem, and both sites
+3. Keep the file private
+
+!!! danger "Check for secrets before you share anything"
+    Logs and command output can contain passwords, keys, customer data and details about your systems. Check **all** of it, get approval, and use only Dell's official upload. If you find a secret, **don't send the file. Contact the security team.**
+
+## Verify
+
+- You can name **the step that failed**, and show evidence
+- After the fix, every step passes at both sites
+- The delay is normal through a busy period
 
 ## See also
 
-- [RecoverPoint — Common Issues](../common-issues/)
-- [RecoverPoint — Escalation](../escalation/)
-- [RecoverPoint — Health Checks](../../operations/health-checks/)
-
-## Verify resolution
-
-- `get_groups` shows all CGs in `Active` state
-- `get_group_statistics` shows production and remote journal utilization below 30%
-- RPO lag values are within the configured RPO threshold for each CG
-- `get_events_log` shows no new errors
-- Monitor CG state for 15 minutes to confirm no re-occurrence
+- [Common Issues](common-issues.md)
+- [Escalation](escalation.md)
+- [CLI Reference](../operations/cli-reference.md)

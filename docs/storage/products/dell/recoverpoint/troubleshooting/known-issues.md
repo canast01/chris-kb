@@ -4,67 +4,77 @@ tags:
   - recoverpoint
   - dell
   - known-issues
-description: "Catalog of known RecoverPoint bugs, error codes, and workarounds covering RPA clustering, replication groups, and failover."
+description: "Documented RecoverPoint behavior that surprises people, and where to find the known issues for your version."
 ---
 # Dell RecoverPoint — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known RecoverPoint bugs, error codes, and workarounds covering RPA clustering, replication groups, and failover.
+Documented behavior that surprises people, and how to find the known issues for your version.
 
-*Applies to: RecoverPoint for VMs (RP4VM) 5.x / RecoverPoint Classic 5.x*
+*Applies to: RecoverPoint 5.x. Some facts come from older guides*
 </div>
-![Dell RecoverPoint — Known Issues and Error Codes](../../../../../assets/storage-dell-recoverpoint-troubleshooting-known-issues.svg)
 
-
-
-
+!!! warning "The old table was removed"
+    Its error messages, ports and check tool **weren't from any source we could check**. If you wrote a runbook from it, check that runbook.
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-replication_groups: "Replication Groups" {shape: rectangle}
-rpa_cluster: "RPA Cluster" {shape: rectangle}
-failover: "Failover" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> replication_groups: investigate
-symptom -> rpa_cluster: investigate
-symptom -> failover: investigate
-replication_groups -> resolution
-rpa_cluster -> resolution
-failover -> resolution
+direction: right
+msg: "Copy the exact message"
+ver: "Note every version"
+rel: "Read the release notes"
+kb: "Search Dell's articles"
+sr: "Open a case"
+msg -> ver -> rel -> kb
+kb -> sr: "No match"
 ```
 
 ## Before you begin
 
-- RecoverPoint errors appear in Unisphere for RecoverPoint → Alerts.
-- `rpcheck` tool on the RPA for connectivity diagnostics.
-- Most replication failures are WAN port (11111/7218) or storage splitter issues.
+- **Access:** use your own account, with only the rights you need
+- **Guide:** have Dell's guide for your **exact** product and version
+- **Approval:** get change approval before you change anything
+- **Records:** have an approved list of clusters, groups, copies, journals and owners
 
-## Replication Groups
+## Behavior that surprises people
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Replication group `Error — link lost` | RecoverPoint 5.x | TCP 11111 or 7218 blocked between RPA clusters | Verify ports 11111/7218 between RPA management IPs cross-site | N/A |
-| RPO violation alarm despite recent writes | RecoverPoint 5.x | WAN bandwidth saturated; replication behind | Reduce replication group bandwidth limit; or increase WAN capacity | N/A |
-| `Splitter error` on vSphere with RP4VM | RP4VM 5.x | RP4VM vSphere plugin not registered on ESXi host | Re-register RP4VM splitter on affected ESXi hosts | N/A |
+| What happens | Why | What to do |
+|---|---|---|
+| **An old moment disappears while you're opening it** | Replication carries on, and new data pushes out the oldest moments | To test an **old** moment, follow Dell's advice on pausing first. Or add journal space |
+| **The copy falls behind during a test** | New data waits in the journal while the copy is in use | Keep tests short. Finish them properly |
+| **Writes to the test copy start failing** | The image access log is full. It's about 20% of the journal by default | Plan the space before a long test |
+| **You can't start image access** | SRM is managing the group | Run the test from SRM, or use maintenance mode and **set it back** |
+| **Earlier moments vanish after a long pause** | The changes were bigger than the journal | Add journal space before a long pause |
+| **Everything is copied again** | The group was disabled, then enabled | **Pause** the transfer instead |
+| **The adapter disappears after an SRM upgrade** | Its connection to SRM fails | Remove it in the SRM management page, then add it again (Broadcom) |
+| **No events from last month** | The log keeps about 9,000 events (4.1 guide) | Send events to a log server |
 
-## RPA Cluster
+## Find issues for your version
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| RPA cluster shows `Partial failure` | RecoverPoint 5.x | One RPA offline in HA pair | Check RPA hardware; cluster continues with degraded HA | N/A |
-| `RPA cluster communication error` | RecoverPoint 5.x | Port 7225 blocked between RPAs within cluster | Verify TCP 7225 between all RPAs in the same cluster | N/A |
+1. Get the versions of RecoverPoint, the splitter and the array:
 
-## Failover
+```bash
+ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA cluster>"
+get_versions
+get_splitter_states
+```
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Test failover success but production failover fails | RecoverPoint 5.x | Production failover requires additional steps (enable access on copy) | Follow RecoverPoint failover procedure: `Enable Image Access` → `Failover` | N/A |
-| `Cannot failover — consistency group not synchronized` | RecoverPoint 5.x | Group behind RPO; data may be lost | Accept data loss up to last consistent image; or wait for sync | N/A |
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+2. Read **Known issues** and **Fixed issues** in the release notes for your version **and the newer ones**
+3. Search Dell's support site for the **exact** message, without your own names or addresses
+4. Check the date and version on each article. **Advice for RecoverPoint for VMs may not fit the classic product**
+5. If nothing matches, [open a case](escalation.md)
+
+## Verify
+
+- The article lists **your** version and the **same** message
+- You know what the fix changes, and how to undo it
+- The problem hasn't come back after a busy day
 
 ## See also
 
-- [Dell RecoverPoint — Common Issues](../common-issues/)
-- [Dell VPLEX — Known Issues](../../vplex/troubleshooting/known-issues.md)
+- [Common Issues](common-issues.md)
+- [Diagnostics](diagnostics.md)
+- [Broadcom: adapter not found after an SRM upgrade](https://knowledge.broadcom.com/external/article/314067/storage-replication-adapter-sra-not-foun.html)

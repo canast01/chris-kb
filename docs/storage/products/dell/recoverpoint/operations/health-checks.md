@@ -2,10 +2,15 @@
 tags:
   - dell
   - operations
+description: "Daily RecoverPoint checks: appliances, splitters, links, groups, delay and how far back you can recover."
 ---
 # RecoverPoint — Health Checks
 
-*Applies to: Dell EMC Storage*
+<div class="kb-summary">
+Daily checks that show whether you could recover today, and how far back.
+
+*Applies to: RecoverPoint 5.x. Check the commands in the guide for your version*
+</div>
 
 ```bash
 # RecoverPoint CLI; the prompt is "RPA cluster>". Commands from Dell's RP4VMs 6.0.3 CLI Reference Guide
@@ -27,12 +32,14 @@ get_cluster_traffic_statistics
 ```
 
 ```d2
-direction: right
-
-run_this_routine: "Run This Routine" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-run_this_routine -> verify
+direction: down
+sys: "RPAs and splitters up?"
+lnk: "Links between sites up?"
+grp: "Every group on the list replicating?"
+lag: "Delay within the agreed limit?"
+old: "Can you go back far enough?"
+act: "Any no: find the cause today"
+sys -> lnk -> grp -> lag -> old -> act
 ```
 
 ## Before you begin
@@ -61,14 +68,14 @@ Run these commands via SSH to the RPA cluster management IP each day for a compl
    ```bash
    get_groups
    ```
-4. **RPO compliance** — review each CG's displayed RPO lag; flag any CG reporting "RPO Violated" and escalate immediately.
-5. **Journal space** — verify journal free space is above 20 % per CG:
-   Check journal usage for each copy in Unisphere for RecoverPoint (classic) or the vSphere plugin (RP4VMs).
+4. **Delay (lag)** — compare each group with its agreed limit (RPO). Find out why any group is over it.
+5. **How far back you can go** — check that the oldest moment is as old as you agreed. **A full journal is normal**, so its fill level alone proves nothing:
+   Check the protection window for each copy in Unisphere for RecoverPoint (classic) or the vSphere plugin (RP4VMs).
 6. **Splitter connectivity** — all splitters must show Status: Connected:
    ```bash
    get_splitter_states
    ```
-7. **WAN link bandwidth** — check replication throughput against link capacity; sustained >80 % utilisation requires investigation:
+7. **Link between sites** — compare the traffic with what the link can carry, at the busiest time:
    ```bash
    get_group_statistics
    ```
@@ -119,6 +126,6 @@ ssh <dr-rpa-cluster-ip> -l admin   # then run get_system_status and get_groups
 
 ## See also
 
-- [Recoverpoint — Procedures](../procedures/)
-- [Recoverpoint — CLI Reference](../cli-reference/)
-- [Recoverpoint — Common Issues](../../troubleshooting/common-issues/)
+- [Recoverpoint — Procedures](procedures.md)
+- [Recoverpoint — CLI Reference](cli-reference.md)
+- [Recoverpoint — Common Issues](../troubleshooting/common-issues.md)
