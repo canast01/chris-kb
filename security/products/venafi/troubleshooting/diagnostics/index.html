@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Venafi TLS Protect diagnostic commands: check Windows service status, test SQL Server connectivity, inspect TPP and VdcLogFile logs, diagnose CA connector...">
+        <meta name="description" content="Find the cause of a Venafi problem: check services, database, ports, events and the CA, turn on debug logging, and collect details for support.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Diagnostics", "url": "https://chrisanastasiadis.com/security/products/venafi/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Venafi TLS Protect diagnostic commands: check Windows service status, test SQL Server connectivity, inspect TPP and VdcLogFile logs, diagnose CA connector...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Diagnostics", "url": "https://chrisanastasiadis.com/security/products/venafi/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find the cause of a Venafi problem: check services, database, ports, events and the CA, turn on debug logging, and collect details for support.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Diagnostics - Chris KB" />
-<meta property="og:description" content="Venafi TLS Protect diagnostic commands: check Windows service status, test SQL Server connectivity, inspect TPP and VdcLogFile logs, diagnose CA connector..." />
+<meta property="og:description" content="Find the cause of a Venafi problem: check services, database, ports, events and the CA, turn on debug logging, and collect details for support." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Venafi TLS Protect diagnostic commands: check Windows service status, test SQL Server connectivity, inspect TPP and VdcLogFile logs, diagnose CA connector..." />
+<meta property="twitter:description" content="Find the cause of a Venafi problem: check services, database, ports, events and the CA, turn on debug logging, and collect details for support." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -7487,173 +7487,97 @@
 
 <h1 id="venafi-diagnostics">Venafi — Diagnostics<a class="headerlink" href="#venafi-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Venafi TLS Protect diagnostic commands: check Windows service status, test SQL Server connectivity, inspect TPP and VdcLogFile logs, diagnose CA connector failures, test certificate issuance via REST API, and collect the diagnostic bundle for Venafi support cases.</p>
-<p><em>Applies to: Venafi TLS Protect (TPP) on Windows Server</em></p>
+<p>Find out where the problem is: the server, the database, the CA or the target.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Venafi — Diagnostics diagram: Status of the servers, Database, Events of the certificate, CA or target, Debug log" src="kroki-generated-0b71ce7a-b860-30c4-92e6-759782c55c5e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
 </div>
-<p><img alt="Venafi — Diagnostics diagram: Step 1 — Check Venafi Windows services, Step 2 — Test SQL Server connectivity, Step 3 — Check the certificate object for errors" src="kroki-generated-63c16e77-b29c-3a2a-a69b-3bc431a2b6da.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Venafi TPP admin role; Windows admin on the TPP server; SQL Server read access to the VenafiDB</li>
-<li><strong>Gather first:</strong> the certificate DN (Distinguished Name in the object tree), the exact error message from the certificate object or log, and whether the issue affects one certificate or all issuance through a specific CA</li>
-<li><strong>Scope:</strong> confirm whether the issue is a single certificate, all certificates issued by one CA connector, or all Venafi functionality</li>
-<li><strong>CA connector dependency:</strong> most issuance failures trace to the CA connector — always test the connector before deep log diving</li>
+<li><strong>Access:</strong> administrator on the Venafi servers, and <em>Read</em> on the certificate</li>
+<li><strong>Changes:</strong> steps 1 to 4 only read. Debug logging writes a lot into the database</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="step-1-check-venafi-windows-services">Step 1 — Check Venafi Windows services<a class="headerlink" href="#step-1-check-venafi-windows-services" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># On the Venafi TPP server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"Venafi*"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Expected services:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c">#   VedWebSDK:      Running (REST API and web UI backend)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c">#   VenafiEngine:   Running (certificate lifecycle policy engine)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c">#   VenafiLog:      Running (audit and event logging)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># Start any stopped service</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Start-Service</span> <span class="n">-Name</span> <span class="s2">"VenafiEngine"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Start-Service</span> <span class="n">-Name</span> <span class="s2">"VedWebSDK"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Windows Application Event Log for Venafi errors</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-Source</span> <span class="s2">"Venafi*"</span> <span class="n">-Newest</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  <span class="nb">Format-Table</span> <span class="n">TimeGenerated</span><span class="p">,</span> <span class="n">EntryType</span><span class="p">,</span> <span class="n">Message</span> <span class="n">-Wrap</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># IIS application pool for Venafi</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">Import-Module</span> <span class="n">WebAdministration</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">Get-WebConfiguration</span> <span class="s2">"system.applicationHost/applicationPools/add"</span> <span class="p">|</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">name</span> <span class="o">-match</span> <span class="s2">"Venafi"</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">name</span><span class="p">,</span> <span class="n">state</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c"># Expected: state = Started; managedRuntimeVersion = v4.0</span>
+<h2 id="step-1-are-the-servers-up">Step 1: Are the Servers Up?<a class="headerlink" href="#step-1-are-the-servers-up" title="Permanent link">&para;</a></h2>
+<p>Open the <strong>System Status</strong> dashboard. Then, on a server that has a problem:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Old versions say "Venafi", new versions can say "Palo Alto Networks"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">DisplayName</span> <span class="o">-match</span> <span class="s1">'Venafi|Palo Alto Networks|Trust Protection'</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Status</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-Service</span> <span class="n">W3SVC</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Errors of the last day</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Application'</span><span class="p">;</span> <span class="n">Level</span> <span class="p">=</span> <span class="n">1</span><span class="p">,</span><span class="n">2</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  <span class="nb">Where-Object</span> <span class="n">ProviderName</span> <span class="o">-match</span> <span class="s1">'Venafi|Trust Protection|MSSQL|\.NET|ASP'</span> <span class="p">|</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">30</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">ProviderName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
 </code></pre></div>
-<hr />
-<h2 id="step-2-test-sql-server-connectivity">Step 2 — Test SQL Server connectivity<a class="headerlink" href="#step-2-test-sql-server-connectivity" title="Permanent link">&para;</a></h2>
-<p>Venafi TPP stores all certificate metadata and the object tree in SQL Server. Loss of SQL connectivity stops all TPP functions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Quick connectivity test to the Venafi SQL database</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$sql</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Data</span><span class="p">.</span><span class="n">SqlClient</span><span class="p">.</span><span class="n">SqlConnection</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$sql</span><span class="p">.</span><span class="n">ConnectionString</span> <span class="p">=</span> <span class="s2">"Server=&lt;sql-server-fqdn&gt;;Database=VenafiDB;Integrated Security=True;Connect Timeout=10"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">try</span> <span class="p">{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  <span class="nv">$sql</span><span class="p">.</span><span class="n">Open</span><span class="p">()</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  <span class="nb">Write-Host</span> <span class="s2">"SQL connection: </span><span class="p">$(</span><span class="nv">$sql</span><span class="p">.</span><span class="n">State</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  <span class="nv">$sql</span><span class="p">.</span><span class="n">Close</span><span class="p">()</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span> <span class="k">catch</span> <span class="p">{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  <span class="nb">Write-Host</span> <span class="s2">"SQL connection FAILED: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Exception</span><span class="p">.</span><span class="n">Message</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c"># Test TCP port to SQL Server (default port 1433)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">sql-server-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">1433</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c"># Expected: TcpTestSucceeded: True</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c"># Check SQL Server Agent jobs on the VenafiDB (from SQL Server)</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c"># SSMS → SQL Server Agent → Jobs → look for Venafi maintenance jobs</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c"># Failed SQL Agent jobs can cause log table bloat leading to performance issues</span>
+<p>Start and stop the services in the <strong>Configuration Console &gt; Product</strong>. If a service stops again, find out why first.</p>
+<h2 id="step-2-does-the-database-answer">Step 2: Does the Database Answer?<a class="headerlink" href="#step-2-does-the-database-answer" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-NetConnection</span> <span class="s2">"&lt;sql_server&gt;"</span> <span class="n">-Port</span> <span class="n">1433</span>
 </code></pre></div>
-<hr />
-<h2 id="step-3-check-the-certificate-object-for-errors">Step 3 — Check the certificate object for errors<a class="headerlink" href="#step-3-check-the-certificate-object-for-errors" title="Permanent link">&para;</a></h2>
-<p>Find the certificate in the web interface, then check its status and error messages.</p>
-<p>Use the API guide for your exact version. <code>vcert</code> sends the token as <code>Authorization: Bearer &lt;token&gt;</code>. Don't put passwords in commands, and <strong>keep certificate checks on</strong>. For a tested read-only example, see <a href="../../operations/scripts/">Scripts</a>.</p>
-<hr />
-<h2 id="step-4-check-ca-connector-status">Step 4 — Check CA connector status<a class="headerlink" href="#step-4-check-ca-connector-status" title="Permanent link">&para;</a></h2>
-<p>Test the CA connection in the web interface. Don't turn off certificate checks to make a test pass: that can hide the real problem.</p>
-<p>Use the API guide for your exact version. <code>vcert</code> sends the token as <code>Authorization: Bearer &lt;token&gt;</code>. Don't put passwords in commands, and <strong>keep certificate checks on</strong>. For a tested read-only example, see <a href="../../operations/scripts/">Scripts</a>.</p>
-<hr />
-<h2 id="step-5-inspect-tpp-log-files">Step 5 — Inspect TPP log files<a class="headerlink" href="#step-5-inspect-tpp-log-files" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Primary Venafi engine log</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$logDir</span> <span class="p">=</span> <span class="s2">"C:\ProgramData\Venafi\log"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Get-ChildItem</span> <span class="nv">$logDir</span> <span class="n">-Filter</span> <span class="s2">"VdcLogFile*.log"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">3</span>
+<p><code>TcpTestSucceeded</code> must be <code>True</code>. This only tests the network. For more, ask the database team: is the disk full, are there locks, does <em>Always On</em> sync?</p>
+<h2 id="step-3-what-happened-to-this-certificate">Step 3: What Happened to This Certificate?<a class="headerlink" href="#step-3-what-happened-to-this-certificate" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open the certificate, and read the red banner and the <a href="../known-issues/#stages">stage number</a>.</li>
+<li>Read its log. <strong>The first error is mostly the real one.</strong></li>
+<li>Which server did the work? It isn't always the one that you're signed in to.</li>
+<li>In the Configuration Console, the <strong>Event Viewer</strong> shows the events of the last 7 days.</li>
+</ol>
+<h2 id="step-4-can-it-reach-the-ca-and-the-target">Step 4: Can It Reach the CA and the Target?<a class="headerlink" href="#step-4-can-it-reach-the-ca-and-the-target" title="Permanent link">&para;</a></h2>
+<p>Run this on the server that did the work:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Microsoft CA</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Test-NetConnection</span> <span class="s2">"&lt;ca_server&gt;"</span> <span class="n">-Port</span> <span class="n">135</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">certutil</span> <span class="n">-ping</span> <span class="n">-config</span> <span class="s2">"&lt;ca_server&gt;\&lt;ca_name&gt;"</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Read the most recent log file and filter for errors</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nv">$latestLog</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="nv">$logDir</span> <span class="n">-Filter</span> <span class="s2">"VdcLogFile*.log"</span> <span class="p">|</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-Content</span> <span class="nv">$latestLog</span><span class="p">.</span><span class="n">FullName</span> <span class="n">-Tail</span> <span class="n">500</span> <span class="p">|</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  <span class="nb">Select-String</span> <span class="n">-Pattern</span> <span class="s2">"Error|Exception|Failed|WARNING|CA.*reject"</span> <span class="o">-CaseSensitive</span><span class="p">:</span><span class="nv">$false</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Another CA, or a load balancer</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Test-NetConnection</span> <span class="s2">"&lt;host&gt;"</span> <span class="n">-Port</span> <span class="n">443</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Linux</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Test-NetConnection</span> <span class="s2">"&lt;host&gt;"</span> <span class="n">-Port</span> <span class="n">22</span>
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># IIS log for REST API calls (access.log equivalent)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nv">$iisLog</span> <span class="p">=</span> <span class="s2">"C:\inetpub\logs\LogFiles\"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">Get-ChildItem</span> <span class="nv">$iisLog</span> <span class="n">-Recurse</span> <span class="n">-Filter</span> <span class="s2">"*.log"</span> <span class="p">|</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">3</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c"># Look for: 500 errors, 401 auth failures</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c"># Search VdcLogFile for a specific certificate</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nv">$certCommonName</span> <span class="p">=</span> <span class="s2">"app.corp.example.com"</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="s2">"$logDir\VdcLogFile*.log"</span> <span class="n">-Pattern</span> <span class="nv">$certCommonName</span> <span class="p">|</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">50</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Windows, with WinRM and TLS</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Test-NetConnection</span> <span class="s2">"&lt;host&gt;"</span> <span class="n">-Port</span> <span class="n">5986</span>
 </code></pre></div>
-<hr />
-<h2 id="step-6-test-certificate-issuance-via-rest-api">Step 6 — Test certificate issuance via REST API<a class="headerlink" href="#step-6-test-certificate-issuance-via-rest-api" title="Permanent link">&para;</a></h2>
-<p>Use the API guide for your exact version. <code>vcert</code> sends the token as <code>Authorization: Bearer &lt;token&gt;</code>. Don't put passwords in commands, and <strong>keep certificate checks on</strong>. For a tested read-only example, see <a href="../../operations/scripts/">Scripts</a>.</p>
-<hr />
-<h2 id="step-7-collect-diagnostic-bundle-for-venafi-support">Step 7 — Collect diagnostic bundle for Venafi support<a class="headerlink" href="#step-7-collect-diagnostic-bundle-for-venafi-support" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Create diagnostic directory</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$diagDir</span> <span class="p">=</span> <span class="s2">"C:\Temp\Venafi-Diag-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd-HHmm</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="nv">$diagDir</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Copy all Venafi log files</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Copy-Item</span> <span class="s2">"C:\ProgramData\Venafi\log\*"</span> <span class="nv">$diagDir</span> <span class="n">-Force</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Windows event log export</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-Source</span> <span class="s2">"Venafi*"</span> <span class="n">-Newest</span> <span class="n">200</span> <span class="p">|</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$diagDir\venafi-applog.csv"</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">System</span> <span class="n">-Newest</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  <span class="nb">Export-Csv</span> <span class="s2">"$diagDir\system-eventlog.csv"</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c"># IIS config and logs</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nb">Copy-Item</span> <span class="s2">"C:\Windows\System32\inetsrv\config\applicationHost.config"</span> <span class="nv">$diagDir</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c"># Venafi version</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="nb">Get-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SOFTWARE\Venafi\Platform"</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="s2">"$diagDir\version.csv"</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="c"># Compress</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="nb">Compress-Archive</span> <span class="n">-Path</span> <span class="nv">$diagDir</span> <span class="n">-DestinationPath</span> <span class="s2">"$diagDir.zip"</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="nb">Write-Host</span> <span class="s2">"Diagnostic bundle: $diagDir.zip"</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="c"># Upload to Venafi support portal at my.venafi.com</span>
+<p>From a Linux computer, look at what a server really shows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;server&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null
 </code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Path</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Engine / CA activity</td>
-<td><code>C:\ProgramData\Venafi\log\VdcLogFile*.log</code></td>
-<td>CA errors, policy failures, renewal events</td>
-</tr>
-<tr>
-<td>IIS web access</td>
-<td><code>C:\inetpub\logs\LogFiles\</code></td>
-<td>500 errors, 401 auth failures</td>
-</tr>
-<tr>
-<td>Windows Event Log</td>
-<td><code>Get-EventLog Application -Source Venafi*</code></td>
-<td>Service crashes, startup errors</td>
-</tr>
-<tr>
-<td>SQL Server</td>
-<td>SQL Server error log and VenafiDB</td>
-<td>Database connectivity and query errors</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="step-5-turn-on-debug-logging">Step 5: Turn On Debug Logging<a class="headerlink" href="#step-5-turn-on-debug-logging" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Only for a short time</p>
+<p>It writes a lot into the database. Turn it off as soon as you have the error.</p>
+</div>
+<ol>
+<li>In the <strong>Policy Tree</strong>, change to the <strong>Platforms</strong> tree, and open the server.</li>
+<li>Tick <strong>Log Debug</strong>, and save.</li>
+<li>Do what fails again, and note the exact time.</li>
+<li><strong>Clear <em>Log Debug</em> again.</strong></li>
+</ol>
+<h2 id="collect-details-for-support">Collect Details for Support<a class="headerlink" href="#collect-details-for-support" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The exact error, the stage number, the time and time zone</li>
+<li>The version from the <em>System Status</em></li>
+<li>What changed before it started</li>
+<li>The events of this certificate, as CSV. In the <strong>Logging</strong> tree, open the <em>Default SQL Channel</em>, and use <em>Export</em></li>
+<li>Files in <code>C:\Program Files\Venafi\Logs</code> from the time of the error</li>
+</ul>
+<p>Support may ask for the <em>Venafi Support Console</em>. It's a tool that comes with the installer and records errors inside a program.</p>
+<p><strong><a href="../escalation/#check-for-secrets-first">Check everything for secrets</a> before you send it.</strong></p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><em>Log Debug</em> is off again on all servers</li>
+<li>What failed now works, two times in a row</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Venafi — Common Issues</a></li>
-<li><a href="../escalation/">Venafi — Escalation</a></li>
-<li><a href="../../operations/procedures/">Venafi — Procedures</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>Get-Service -Name "Venafi*"</code> shows all Venafi services in <code>Running</code> state</li>
-<li>SQL connectivity test succeeds from each TPP server</li>
-<li>CA connector Test Connection in TPP UI returns "Connection Successful"</li>
-<li>A test certificate request via REST API (<code>/vedsdk/certificates/request</code>) completes with <code>Status = Enrolled</code></li>
-<li>The original failing certificate object in TPP shows <code>Status = Active</code> and the Error field is empty</li>
+<li><a href="../common-issues/">Common issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="https://community.cyberark.com/s/article/How-to--Enable-Debug-logging-on-Venafi-Trust-Protection-Platform">Vendor article: debug logging</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Configuration/r-vcc-event-viewer-node.php">Vendor: events in the console</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Install/c-support-center-install.php">Vendor: support tool</a></li>
 </ul>
 
 
@@ -7677,7 +7601,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

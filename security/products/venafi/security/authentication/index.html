@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Venafi RBAC is managed through built-in roles: Master Admin (full access to **everything**, including private keys and credentials), Certificate Manager (issue, renew, revoke within assigned...">
+        <meta name="description" content="Sign in to Venafi: users from Active Directory, SAML or OIDC with MFA, certificates, API tokens with scopes, and the local master administrator.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Authentication", "url": "https://chrisanastasiadis.com/security/products/venafi/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Venafi RBAC is managed through built-in roles: Master Admin (full access to **everything**, including private keys and credentials), Certificate Manager (issue, renew, revoke within assigned...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Authentication", "url": "https://chrisanastasiadis.com/security/products/venafi/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign in to Venafi: users from Active Directory, SAML or OIDC with MFA, certificates, API tokens with scopes, and the local master administrator.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Authentication - Chris KB" />
-<meta property="og:description" content="Venafi RBAC is managed through built-in roles: Master Admin (full access to **everything**, including private keys and credentials), Certificate Manager (issue, renew, revoke within assigned..." />
+<meta property="og:description" content="Sign in to Venafi: users from Active Directory, SAML or OIDC with MFA, certificates, API tokens with scopes, and the local master administrator." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Authentication - Chris KB" />
-<meta property="twitter:description" content="Venafi RBAC is managed through built-in roles: Master Admin (full access to **everything**, including private keys and credentials), Certificate Manager (issue, renew, revoke within assigned..." />
+<meta property="twitter:description" content="Sign in to Venafi: users from Active Directory, SAML or OIDC with MFA, certificates, API tokens with scopes, and the local master administrator." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/authentication/index.png" />
 </head>
   
@@ -7512,47 +7512,176 @@
 
 <h1 id="venafi-authentication">Venafi — Authentication<a class="headerlink" href="#venafi-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Venafi RBAC is managed through built-in roles: Master Admin (full access to <strong>everything</strong>, including private keys and credentials), Certificate Manager (issue, renew, revoke within assigned folders), and Approver (approve or reject certificate requests without issuing).</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>How people and programs sign in to Venafi.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<p>API keys must be rotated on a defined schedule and immediately upon personnel change.</p>
+<p><img alt="Venafi — Authentication diagram: People, SAML or OIDC with MFA, Programs, Token with a small scope, Venafi" src="kroki-generated-661fa159-8652-359c-869a-2875dcd3e3e3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> <em>Master Admin</em></li>
+<li><strong>Changes:</strong> a mistake can lock everyone out. Keep a second window open, where you're signed in as the <strong>local</strong> master administrator</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="ways-to-sign-in">Ways to Sign In<a class="headerlink" href="#ways-to-sign-in" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Detail</th>
+<th>Way</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RBAC roles</td>
-<td>Use system roles and folder permissions, with only the access each person needs</td>
+<td>SAML or OIDC, with your company sign-in</td>
+<td><strong>People.</strong> Your sign-in service asks for MFA</td>
 </tr>
 <tr>
-<td>API key rotation</td>
-<td>Rotate on schedule and on personnel change; store in secrets manager</td>
+<td>Windows sign-in</td>
+<td>People in the domain</td>
 </tr>
 <tr>
-<td>Admin account review</td>
-<td>Quarterly review of Venafi admin and service accounts</td>
+<td>Client certificate</td>
+<td>People with a smart card, and programs</td>
+</tr>
+<tr>
+<td>User name and password from AD or LDAP</td>
+<td>Only if nothing better works</td>
+</tr>
+<tr>
+<td>Local user</td>
+<td>Only the emergency account</td>
+</tr>
+<tr>
+<td>Token</td>
+<td><strong>Programs</strong></td>
 </tr>
 </tbody>
 </table>
-<p><img alt="Venafi — Authentication diagram: User / Service, Authentication, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-81186e01-4459-3a96-aa38-edf4de0b7302.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>For AD and LDAP, use an encrypted connection (LDAPS on port 636).</p>
+<h2 id="the-local-master-administrator">The Local Master Administrator<a class="headerlink" href="#the-local-master-administrator" title="Permanent link">&para;</a></h2>
+<p>You need this account for upgrades and for <strong>every recovery</strong>. If nobody knows the password, only the vendor can help.</p>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Keep a long password in a vault that works when Venafi and Active Directory are down</li>
+<li>Don't use it for daily work</li>
+<li>Set an alert for each sign-in</li>
 </ul>
-<hr />
+<h2 id="tokens">Tokens<a class="headerlink" href="#tokens" title="Permanent link">&para;</a></h2>
+<p>API keys are gone since version 21.3. Programs use tokens:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access token</td>
+<td>Works for <strong>90 days</strong></td>
+</tr>
+<tr>
+<td>Refresh token</td>
+<td>Gets a new access token. Works <strong>once</strong></td>
+</tr>
+<tr>
+<td>The whole grant</td>
+<td>Ends after <strong>1 year</strong>. Then someone must sign in again</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Send it as <code>Authorization: Bearer &lt;token&gt;</code></li>
+<li>Note when each grant ends, and set a reminder. <strong>An ended token is a common cause of failed renewals</strong></li>
+<li>Make the times shorter for programs that can refresh by themselves</li>
+</ul>
+<h2 id="allow-a-program">Allow a Program<a class="headerlink" href="#allow-a-program" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open <strong>Platform &gt; API &gt; Integrations</strong>, and create an integration, or import the vendor's file.</li>
+<li>
+<p>Give it the smallest scope that works:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>certificate</code></td>
+<td>Only reading</td>
+</tr>
+<tr>
+<td><code>certificate:manage</code></td>
+<td>Requesting and renewing</td>
+</tr>
+<tr>
+<td><code>certificate:manage,revoke</code></td>
+<td>Also revoking</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Allow only the user or group that needs it.</p>
+</li>
+<li>Give this user rights on <strong>one</strong> folder. The token never allows more than the user.</li>
+</ol>
+<p><code>vcert</code> uses the name <code>vcert-cli</code> and the scope <code>certificate:manage,revoke</code>, if you don't choose others.</p>
+<h2 id="turn-off-a-token">Turn Off a Token<a class="headerlink" href="#turn-off-a-token" title="Permanent link">&para;</a></h2>
+<p>If a token was seen by someone else, turn it off <strong>at once</strong>, and tell your security team:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vcert<span class="w"> </span>voidcred<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$VCERT_URL</span><span class="s2">"</span>
+</code></pre></div>
+<p>This reads the token from <code>VCERT_TOKEN</code>. Then make a new one, and look in the log for what the old one did.</p>
+<p>An administrator can also turn off the grant in the web page. Do this too when someone leaves.</p>
+<div class="admonition note">
+<p class="admonition-title">It can take some minutes</p>
+<p>With the setting <em>Normal</em>, servers remember a sign-in for up to 5 minutes. <em>Strict</em> asks each time, but the vendor says that it's at least 40% slower.</p>
+</div>
+<h2 id="error-codes">Error Codes<a class="headerlink" href="#error-codes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401</td>
+<td>The token has ended, was turned off, or is wrong</td>
+</tr>
+<tr>
+<td>403</td>
+<td>The scope is too small</td>
+</tr>
+<tr>
+<td>400 when you refresh</td>
+<td>The grant has ended. Sign in again</td>
+</tr>
+</tbody>
+</table>
+<h2 id="accounts-for-services">Accounts for Services<a class="headerlink" href="#accounts-for-services" title="Permanent link">&para;</a></h2>
+<p>The Windows services and the database use accounts too. Give the database account few rights. Use the <strong>owner</strong> only for upgrades.</p>
+<p>Changing the database account to a <em>gMSA</em> gives an error in 26.2. See the <a href="../../troubleshooting/known-issues/#known-issues-in-262">known issues</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A normal user can sign in, and is asked for MFA</li>
+<li>A user who isn't in the right group <strong>can't</strong> sign in</li>
+<li>The emergency account works, and its use gives an alert</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Venafi — Access Control</a></li>
-<li><a href="../encryption/">Venafi — Encryption</a></li>
-<li><a href="../hardening/">Venafi — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="../../operations/cli-reference/">vcert commands</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/identity-modern/c-alternate-authentication-options.php">Vendor: ways to sign in</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/SDK/AuthSDK/t-SDKa-Setup-OAuth.php">Vendor: set up tokens</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/SDK/AuthSDK/r-SDKa-OAuthScopePrivilegeMapping.php">Vendor: scopes</a></li>
 </ul>
 
 
@@ -7576,7 +7705,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:43:37 UTC"><span class="timeago" datetime="2026-11-29T10:43:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:43:37 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

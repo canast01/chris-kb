@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Automation scripts for Venafi cover certificate expiry reporting, automated renewal via VCert, discovery scan triggering, policy compliance reporting, and...">
+        <meta name="description" content="A tested read-only Python script that lists Venafi certificates that have ended or will end soon, and how to run it from monitoring.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Scripts", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Automation scripts for Venafi cover certificate expiry reporting, automated renewal via VCert, discovery scan triggering, policy compliance reporting, and...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Scripts", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A tested read-only Python script that lists Venafi certificates that have ended or will end soon, and how to run it from monitoring.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Scripts - Chris KB" />
-<meta property="og:description" content="Automation scripts for Venafi cover certificate expiry reporting, automated renewal via VCert, discovery scan triggering, policy compliance reporting, and..." />
+<meta property="og:description" content="A tested read-only Python script that lists Venafi certificates that have ended or will end soon, and how to run it from monitoring." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/scripts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/operations/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Scripts - Chris KB" />
-<meta property="twitter:description" content="Automation scripts for Venafi cover certificate expiry reporting, automated renewal via VCert, discovery scan triggering, policy compliance reporting, and..." />
+<meta property="twitter:description" content="A tested read-only Python script that lists Venafi certificates that have ended or will end soon, and how to run it from monitoring." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/scripts/index.png" />
 </head>
   
@@ -7667,48 +7667,18 @@
 
 <h1 id="venafi-scripts">Venafi — Scripts<a class="headerlink" href="#venafi-scripts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Automation scripts for Venafi cover certificate expiry reporting, automated renewal via VCert, discovery scan triggering, policy compliance reporting, and ADCS template alignment checking.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>A script that lists the certificates that end soon.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<p>Scripts are maintained in PowerShell (Windows environments) and Python (cross-platform / Linux runners).</p>
-<p>All scripts authenticate via API token (not username/password) and should store credentials in a secrets manager or environment variable — never hardcoded.</p>
-<table>
-<thead>
-<tr>
-<th>Script</th>
-<th>Language</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>venafi-expiry-report.py</code></td>
-<td>Python</td>
-<td>List certificates that have expired or will expire within N days</td>
-</tr>
-<tr>
-<td><code>venafi-auto-renew.py</code></td>
-<td>Python</td>
-<td>Trigger renewal for certificates past 80% validity via VCert</td>
-</tr>
-<tr>
-<td><code>venafi-discovery-trigger.ps1</code></td>
-<td>PowerShell</td>
-<td>Initiate an Edge Proxy discovery scan via REST API</td>
-</tr>
-<tr>
-<td><code>venafi-policy-compliance.ps1</code></td>
-<td>PowerShell</td>
-<td>Report certificates violating key algorithm or validity standards</td>
-</tr>
-<tr>
-<td><code>venafi-adcs-template-check.ps1</code></td>
-<td>PowerShell</td>
-<td>Verify ADCS template assignments align with Venafi policy folder settings</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example: expiry report (Python)</strong></p>
+<p><img alt="Venafi — Scripts diagram: Password vault, Script, Venafi API, Monitoring, token, reads the list, 0, 2 or 3" src="kroki-generated-c63fcb3d-dc95-36b2-a416-8f55f380e0c9.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> a service account with <em>View</em> and <em>Read</em> on the folders to check, and a token with the scope <code>certificate</code></li>
+<li><strong>Changes:</strong> nothing. The script only reads</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="expiry-report">Expiry Report<a class="headerlink" href="#expiry-report" title="Permanent link">&para;</a></h2>
+<p>It was tested with made-up answers, and not with a real Venafi. Test it on your version first.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/usr/bin/env python3</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># venafi-expiry-report.py - list certificates that have expired or will expire soon</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Read-only. Uses the same API calls as the vcert tool. Test it on your version first.</span>
@@ -7793,30 +7763,76 @@
 <a id="__codelineno-0-82" name="__codelineno-0-82" href="#__codelineno-0-82"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
 <a id="__codelineno-0-83" name="__codelineno-0-83" href="#__codelineno-0-83"></a>    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
 </code></pre></div>
-<p><img alt="Venafi — Scripts diagram: Verify" src="kroki-generated-f58e50a0-4213-37c7-b2c0-188891d59dd3.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<h2 id="run-it">Run It<a class="headerlink" href="#run-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VENAFI_HOST</span><span class="o">=</span><span class="s1">'&lt;venafi_server&gt;'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VENAFI_CA</span><span class="o">=</span><span class="s1">'&lt;path_to_your_ca.pem&gt;'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">WARN_DAYS</span><span class="o">=</span><span class="m">30</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>VENAFI_TOKEN<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span>VENAFI_TOKEN
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>python3<span class="w"> </span>venafi-expiry-report.py<span class="w"> </span>&gt;<span class="w"> </span>expiring.csv
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Exit code: </span><span class="nv">$?</span><span class="s2">"</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Exit code</th>
+<th>Meaning</th>
+<th>Alert?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Nothing ends soon</td>
+<td>No</td>
+</tr>
+<tr>
+<td>2</td>
+<td>At least one certificate has ended or ends soon</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The check didn't work, so you don't know</td>
+<td><strong>Yes</strong></td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>The script only sees what the token may see. <strong>Look at the number of checked certificates</strong>, and compare it with the web page</li>
+<li><code>expiring.csv</code> shows your server names. Keep it private</li>
+<li>In a scheduled job, read the token from a password vault. Don't write it in the script</li>
+<li>An access token ends after 90 days by default. The script then gives 3</li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
+<h2 id="other-jobs">Other Jobs<a class="headerlink" href="#other-jobs" title="Permanent link">&para;</a></h2>
+<p>We removed four scripts from the old list, because they never existed. Venafi does these jobs itself:</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Use this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Renew automatically</td>
+<td><a href="../procedures/#renew-a-certificate">Renewal on the folder</a>, or <code>vcert renew</code></td>
+</tr>
+<tr>
+<td>Start a network scan</td>
+<td><a href="../procedures/#find-certificates-on-the-network">A job with a schedule</a></td>
+</tr>
+<tr>
+<td>Find weak keys</td>
+<td>The risk filter in the inventory</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Venafi — Procedures</a></li>
-<li><a href="../health-checks/">Venafi — Health Checks</a></li>
-<li><a href="../cli-reference/">Venafi — CLI Reference</a></li>
-<li><a href="../backup-restore/">Venafi — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">Venafi — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../cli-reference/">vcert commands</a></li>
+<li><a href="../../security/authentication/#tokens">Tokens</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
 </ul>
 
 
@@ -7840,7 +7856,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

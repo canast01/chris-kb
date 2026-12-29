@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Venafi Trust Protection Platform operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations...">
+        <meta name="description" content="Short answers about Venafi: versions, renewal, network scans, upgrades, adding a CA, backups and private keys.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi Trust Protection Platform — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Venafi Trust Protection Platform operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations...", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi Trust Protection Platform — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about Venafi: versions, renewal, network scans, upgrades, adding a CA, backups and private keys.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi Trust Protection Platform — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Venafi Trust Protection Platform operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..." />
+<meta property="og:description" content="Short answers about Venafi: versions, renewal, network scans, upgrades, adding a CA, backups and private keys." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi Trust Protection Platform — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Venafi Trust Protection Platform operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations..." />
+<meta property="twitter:description" content="Short answers about Venafi: versions, renewal, network scans, upgrades, adding a CA, backups and private keys." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/faq.png" />
 </head>
   
@@ -4152,7 +4152,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7754,40 +7754,42 @@
 
 
 <h1 id="venafi-trust-protection-platform-frequently-asked-questions">Venafi Trust Protection Platform — Frequently Asked Questions<a class="headerlink" href="#venafi-trust-protection-platform-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Venafi Trust Protection Platform</em></p>
 <div class="kb-summary">
-<p>Common questions about Venafi Trust Protection Platform operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers to common questions about Venafi.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<p><img alt="Venafi Trust Protection Platform — Frequently Asked Questions" src="../../../../../assets/security-venafi-operations-faq.svg" /></p>
+<p><img alt="Venafi Trust Protection Platform — Frequently Asked Questions diagram: Question, This page, Steps in Procedures, Vendor support" src="kroki-generated-d57a8f52-d473-3797-944c-c641bde4dfcd.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What Venafi version is recommended for new deployments?</strong>
-A: Venafi TPP 23.4+ or Venafi as a Service (cloud) for new deployments. Check TPP version via Administration → About Venafi. Keep within 2 major versions for support and security patches.</p>
-<p><strong>Q: How do I check the current Venafi Trust Protection Platform version?</strong>
-A: <code>Administration → About Venafi</code></p>
+<p><strong>Q: Which version should I use?</strong>
+A: The newest one that you have tested. In December 2026, that's 26.2 or 26.1. Version 24.3 and older get no more fixes. See <a href="../install-upgrade/#supported-versions">supported versions</a>.</p>
+<p><strong>Q: Why does everything have a new name?</strong>
+A: Venafi went to CyberArk, and then to Palo Alto Networks. <em>Trust Protection Platform</em> is now <em>Trust Protection Foundation</em>. <em>TLS Protect</em> is now <em>Certificate Manager, Self-Hosted</em>.</p>
+<p><strong>Q: How do I see my version?</strong>
+A: Open the <em>System Status</em> dashboard, or ask the <a href="../cli-reference/#check-the-servers-with-the-api">API</a>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default certificate discovery schedule and when should it change?</strong>
-A: Discovery is manual by default. Enable scheduled network scanning (TPP → Discovery → Network Scanning) weekly for your certificate inventory. Increase to daily for large, dynamic environments or when approaching audit season.</p>
-<p><strong>Q: How do I enable Venafi automated certificate renewal?</strong>
-A: Configure Certificate Management → Auto-Renewal: set renewal threshold (e.g., 30 days before expiry). Install the Venafi Agent on servers for automated replacement. Configure application-specific renewal workflows (IIS, Apache, F5).</p>
+<p><strong>Q: How often does Venafi look for new certificates?</strong>
+A: Only when you start a job, until you set a schedule. Once a week is a good start. See <a href="../procedures/#find-certificates-on-the-network">the steps</a>.</p>
+<p><strong>Q: Does Venafi renew certificates automatically?</strong>
+A: Yes, if the type is <em>Enrollment</em> or <em>Provisioning</em>. The default is 30 days before the end. Only <em>Provisioning</em> also installs it. See <a href="../procedures/#choose-the-management-type">the types</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade Venafi TPP without disrupting certificate operations?</strong>
-A: Back up TPP database and config. Upgrade in a maintenance window. Policy-based renewals queue during upgrade. Post-upgrade, verify engine health and resume processing. Rolling upgrades across nodes are supported in clustered deployments.</p>
-<p><strong>Q: What is the correct procedure to add a new CA to Venafi?</strong>
-A: In TPP: Administration → CA Templates → Add. Provide CA type (ADCS, DigiCert, Entrust), connection parameters, and credentials. Test with a certificate request before adding to production policy folders.</p>
+<p><strong>Q: Can I upgrade without an outage?</strong>
+A: Yes, with two or more servers behind a load balancer. See <a href="../install-upgrade/#upgrade-one-server-after-another">the steps</a>.</p>
+<p><strong>Q: How do I add a CA?</strong>
+A: Add a <em>CA Template</em> in the Policy Tree. See <a href="../procedures/#add-a-microsoft-ca">the steps for a Microsoft CA</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: Venafi shows 'Certificate Expiring in 7 days — No Renewal Pending'. What does it mean?</strong>
-A: Auto-renewal failed or was not configured for this certificate. Manually renew via TPP or the certificate owner's workflow immediately. Investigate why auto-renewal did not trigger — check policy folder settings and agent connectivity.</p>
-<p><strong>Q: Venafi discovery scan is not completing within the scheduled window — where do I start?</strong>
-A: Reduce scan scope (narrow IP range, specific ports). Increase scanner thread count in Discovery settings. Deploy additional distributed engines close to large subnets. Schedule scans during off-peak hours.</p>
+<p><strong>Q: A certificate ends soon, and nothing happens. Why?</strong>
+A: Look at the type, at <em>Processing Disabled</em>, at the red error banner, and for a missing approval. See <a href="../../troubleshooting/common-issues/#a-certificate-isnt-renewed">Common issues</a>.</p>
+<p><strong>Q: A network scan takes too long. What can I do?</strong>
+A: Make several small jobs, and only scan the ports that you need. Run them at quiet times. Servers near the network can do the work, with <em>discovery zones</em>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up Venafi TPP?</strong>
-A: Daily database backup (SQL Server). Weekly config export via <code>VEDiag</code>. The TPP database contains all certificate metadata, keys, and policy — protect it at least as carefully as a CA database.</p>
-<p><strong>Q: Can I restore a single certificate and private key from Venafi without a full restore?</strong>
-A: Yes — in TPP, navigate to the certificate object → Private Key → Download. Venafi stores private keys escrow if configured. If keys are not escrowed, a new key pair must be generated and the certificate reissued.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><strong>Q: What must I back up?</strong>
+A: The database every day, its log every 15 to 30 minutes, and the <strong>encryption key</strong> each time it changes. See <a href="../backup-restore/">Backup</a>.</p>
+<p><strong>Q: Can I get one certificate with its key, without a restore?</strong>
+A: Yes, if Venafi has the key and you have <em>Private Key Read</em>. Use <strong>Download</strong>. If the key was made elsewhere, Venafi doesn't have it. Then make a new certificate.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Venafi Trust Protection Platform Operations</a></li>
-<li><a href="../../../../troubleshooting/">Venafi Trust Protection Platform Troubleshooting</a></li>
+<li><a href="../">Operations</a></li>
+<li><a href="../../troubleshooting/">Troubleshooting</a></li>
 </ul>
 
 
@@ -7811,7 +7813,7 @@ A: Yes — in TPP, navigate to the certificate object → Private Key → Downlo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

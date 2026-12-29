@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Certificate policy standards enforced through the Venafi policy tree. All certificates issued through Venafi must comply with these standards...">
+        <meta name="description" content="A simple standard for Venafi: folders, names, key types, how long certificates last, when to renew, wildcards, private keys and approvals.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Standards", "url": "https://chrisanastasiadis.com/security/products/venafi/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Certificate policy standards enforced through the Venafi policy tree. All certificates issued through Venafi must comply with these standards...", "dateModified": "2026-11-30", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Standards", "url": "https://chrisanastasiadis.com/security/products/venafi/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A simple standard for Venafi: folders, names, key types, how long certificates last, when to renew, wildcards, private keys and approvals.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Standards - Chris KB" />
-<meta property="og:description" content="Certificate policy standards enforced through the Venafi policy tree. All certificates issued through Venafi must comply with these standards..." />
+<meta property="og:description" content="A simple standard for Venafi: folders, names, key types, how long certificates last, when to renew, wildcards, private keys and approvals." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/architecture/design-standards/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Standards - Chris KB" />
-<meta property="twitter:description" content="Certificate policy standards enforced through the Venafi policy tree. All certificates issued through Venafi must comply with these standards..." />
+<meta property="twitter:description" content="A simple standard for Venafi: folders, names, key types, how long certificates last, when to renew, wildcards, private keys and approvals." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/architecture/design-standards/index.png" />
 </head>
   
@@ -7487,300 +7487,168 @@
 
 <h1 id="venafi-standards">Venafi — Standards<a class="headerlink" href="#venafi-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Certificate policy standards enforced through the Venafi policy tree. All certificates issued through Venafi must comply with these standards. Non-compliant requests are rejected at the policy folder level.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>A simple standard for certificates. Change it to fit your company.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<hr />
-<p><img alt="Venafi — Standards diagram: Policy Tree Naming Conventions, Key Algorithm Standards, Validity Period Standards, Subject and SAN Requirements" src="kroki-generated-bb312556-19e9-33e3-b58a-83e0dc1968d8.svg" /></p>
+<p><img alt="Venafi — Standards diagram: Policy, Internal, Public, Unassigned, Team A, Team B, from scans" src="kroki-generated-20931ca2-f1e5-3c6a-bae4-32ccd180a10b.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
+<p><strong>What is a rule, and what is only our suggestion?</strong> The limits for public certificates are rules of the CA/Browser Forum. The rest is our suggestion.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>Agree on the standard with the security team and the teams that use certificates</li>
+<li>Try new rules on a test folder. A new <strong>locked</strong> rule can stop renewals that worked before</li>
 </ul>
-<hr />
-<h2 id="policy-tree-naming-conventions">Policy Tree Naming Conventions<a class="headerlink" href="#policy-tree-naming-conventions" title="Permanent link">&para;</a></h2>
-<p>Policy folders use lowercase-hyphenated names. Certificate objects (leaf nodes) use the FQDN as the object name.</p>
-<p><img alt="Venafi — Standards — Diagram" src="../../../../../assets/security-venafi-architecture-design-standards-diagram.svg" /></p>
-<p>Certificate object naming within a folder: <code>&lt;fqdn&gt;</code> (e.g., <code>app01.corp.example.com</code>). For wildcard certificates: <code>wildcard.&lt;domain&gt;</code> (e.g., <code>wildcard.corp.example.com</code>). No spaces or special characters in object names.</p>
-<hr />
-<h2 id="key-algorithm-standards">Key Algorithm Standards<a class="headerlink" href="#key-algorithm-standards" title="Permanent link">&para;</a></h2>
+<h2 id="folders">Folders<a class="headerlink" href="#folders" title="Permanent link">&para;</a></h2>
+<ul>
+<li>First by <strong>who may trust it</strong> (internal or public), then by <strong>team</strong></li>
+<li>Test and production in different folders</li>
+<li>One extra folder for certificates that scans find. Empty it each week</li>
+<li>Give rights and rules on folders, and not on single certificates</li>
+</ul>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Name the entry like the main DNS name, for example <code>app01.example.com</code></li>
+<li>For a wildcard, use <code>wildcard.example.com</code></li>
+<li>The name can't contain <code>\</code> or <code>&lt;</code></li>
+<li>Each certificate has a <strong>group</strong> as owner, and not one person</li>
+</ul>
+<h2 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Usage</th>
-<th>Algorithm</th>
-<th>Minimum Key Size</th>
+<th>Use</th>
+<th>Suggestion</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Server / service certificates</td>
-<td>RSA</td>
-<td>4096 bits</td>
+<td>Servers</td>
+<td>ECDSA P-256, or RSA with 2048 bits or more</td>
 </tr>
 <tr>
-<td>Server / service certificates</td>
-<td>ECDSA</td>
-<td>P-256 (NIST secp256r1)</td>
+<td>Old devices that don't know ECDSA</td>
+<td>RSA 2048</td>
 </tr>
 <tr>
 <td>Code signing</td>
-<td>RSA</td>
-<td>4096 bits</td>
+<td>RSA 3072 or more, in an HSM</td>
 </tr>
 <tr>
-<td>User / client certificates</td>
-<td>RSA</td>
-<td>2048 bits minimum; 4096 preferred</td>
-</tr>
-<tr>
-<td>CA certificates (Issuing CA)</td>
-<td>RSA</td>
-<td>4096 bits</td>
-</tr>
-<tr>
-<td>CA certificates (Root CA)</td>
-<td>RSA</td>
-<td>4096 bits</td>
+<td>Your own CA</td>
+<td>RSA 4096 or ECDSA P-384, in an HSM</td>
 </tr>
 </tbody>
 </table>
-<p>RSA-2048 is accepted for user/client certificates only. RSA-2048 server certificates are rejected by Venafi policy for internal production and all external certificates.</p>
-<p>SHA-256 is the minimum hash algorithm. SHA-1 certificates are blocked at the policy level.</p>
-<hr />
-<h2 id="validity-period-standards">Validity Period Standards<a class="headerlink" href="#validity-period-standards" title="Permanent link">&para;</a></h2>
+<p>Use SHA-256 or better. Don't allow SHA-1 or RSA 1024.</p>
+<h2 id="how-long-certificates-last">How Long Certificates Last<a class="headerlink" href="#how-long-certificates-last" title="Permanent link">&para;</a></h2>
+<p>Public TLS certificates have a <strong>limit</strong>, and it gets shorter:</p>
 <table>
 <thead>
 <tr>
-<th>Certificate Type</th>
-<th>Maximum Validity</th>
-<th>Renewal Window</th>
+<th>Issued from</th>
+<th>Longest time</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Internal — Production</td>
-<td>2 years</td>
-<td>30 days before expiry</td>
+<td>15 March 2026</td>
+<td>200 days</td>
 </tr>
 <tr>
-<td>Internal — Non-production</td>
-<td>3 years</td>
-<td>30 days before expiry</td>
+<td><strong>15 March 2027</strong></td>
+<td><strong>100 days</strong></td>
 </tr>
 <tr>
-<td>External / Public-facing</td>
-<td>200 days max (CA/B limit; 100 days from 2027-03-15)</td>
-<td>30 days before expiry</td>
-</tr>
-<tr>
-<td>Internal CA (Issuing)</td>
-<td>10 years</td>
-<td>Renew 12 months before expiry</td>
-</tr>
-<tr>
-<td>Root CA</td>
-<td>20 years</td>
-<td>Renew 24 months before expiry</td>
-</tr>
-<tr>
-<td>Code signing</td>
-<td>1 year</td>
-<td>30 days before expiry</td>
+<td>15 March 2029</td>
+<td>47 days</td>
 </tr>
 </tbody>
 </table>
-<p>Note: the CA/Browser Forum Baseline Requirements (ballot SC081) cap publicly trusted TLS certificates at 200 days for certificates issued on or after 15 March 2026, then 100 days from 15 March 2027 and 47 days from 15 March 2029. The old 398-day limit, and any 1-year policy for public certificates, no longer applies: set the external policy maximum at or below the current CA/B limit and rely on automated renewal.</p>
-<hr />
-<h2 id="subject-and-san-requirements">Subject and SAN Requirements<a class="headerlink" href="#subject-and-san-requirements" title="Permanent link">&para;</a></h2>
+<p>For internal servers, you decide. One year or less is a good goal. If you renew automatically, choose a shorter time.</p>
+<p><strong>By hand doesn't work any more.</strong> With 47 days, 100 certificates mean about 800 or more renewals each year.</p>
+<h2 id="when-to-renew">When to Renew<a class="headerlink" href="#when-to-renew" title="Permanent link">&para;</a></h2>
+<p>The default is 30 days before the end. A simple rule: <strong>renew when one third of the time is left.</strong></p>
 <table>
 <thead>
 <tr>
-<th>Field</th>
-<th>Requirement</th>
+<th>Certificate lasts</th>
+<th>Renew before the end</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Common Name (CN)</td>
-<td>Must be the primary FQDN or service name</td>
+<td>200 days</td>
+<td>60 days</td>
 </tr>
 <tr>
-<td>Subject Alternative Name</td>
-<td>Mandatory on all certificates</td>
+<td>100 days</td>
+<td>30 days</td>
 </tr>
 <tr>
-<td>CN must appear in SAN</td>
-<td>Yes — CN alone is not accepted by modern browsers/clients</td>
-</tr>
-<tr>
-<td>IP SANs</td>
-<td>Permitted for infrastructure; must be in addition to DNS SAN</td>
-</tr>
-<tr>
-<td>Email SANs</td>
-<td>Only for S/MIME or user certificates</td>
-</tr>
-<tr>
-<td>Organisation (O)</td>
-<td>Required for OV and EV certificates</td>
-</tr>
-<tr>
-<td>Country (C)</td>
-<td>Required for OV and EV certificates</td>
+<td>47 days</td>
+<td>15 days</td>
 </tr>
 </tbody>
 </table>
-<p>Venafi policy rejects CSRs where:
-- No SAN extension is present
-- The CN is not also listed as a DNS SAN
-- The SAN contains an internal hostname (<code>*.local</code>, <code>*.internal</code>) in an external policy folder</p>
-<hr />
-<h2 id="wildcard-certificate-policy">Wildcard Certificate Policy<a class="headerlink" href="#wildcard-certificate-policy" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scope</th>
-<th>Policy</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Internal production</td>
-<td>Permitted with documented justification</td>
-</tr>
-<tr>
-<td>Internal non-production</td>
-<td>Permitted</td>
-</tr>
-<tr>
-<td>External / public-facing</td>
-<td>Restricted — explicit approval required</td>
-</tr>
-<tr>
-<td>External wildcard for <code>*.com</code> TLD</td>
-<td>Prohibited</td>
-</tr>
-</tbody>
-</table>
-<p>Wildcard approval process (external):
-1. Requestor submits a certificate request with business justification.
-2. Security team reviews and approves or rejects within 5 business days.
-3. Approved wildcards are subject to annual review.
-4. Approved wildcards must be onboarded to CyberArk for private key protection.</p>
-<hr />
-<h2 id="certificate-request-workflow">Certificate Request Workflow<a class="headerlink" href="#certificate-request-workflow" title="Permanent link">&para;</a></h2>
-<h3 id="certificate-request-decision-flow">Certificate Request Decision Flow<a class="headerlink" href="#certificate-request-decision-flow" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<h3 id="internal-production-auto-issue">Internal Production (Auto-Issue)<a class="headerlink" href="#internal-production-auto-issue" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Requestor submits CSR via Venafi UI or API
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>         |
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>         v
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Venafi validates against folder policy
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  (key size, hash, SAN, validity)
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>         |
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    Pass: auto-submit to ADCS
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    Fail: reject with policy violation message
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>         |
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>         v
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ADCS issues certificate
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>         |
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>         v
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>Venafi stores certificate, notifies requestor
-</code></pre></div>
-<h3 id="external-public-manual-approval">External Public (Manual Approval)<a class="headerlink" href="#external-public-manual-approval" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Requestor submits CSR via Venafi UI or API
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>         |
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>         v
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Venafi validates against folder policy
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>         |
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>         v
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Certificate request enters Approval Queue
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>         |
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>         v
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Security team reviews and approves/rejects
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>         |
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    Approved: Venafi submits to DigiCert connector
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    Rejected: requestor notified with reason
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>         |
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>         v
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>DigiCert performs DV/OV validation and issues
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>         |
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>         v
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>Venafi stores certificate, notifies requestor
-</code></pre></div>
-<hr />
-<h2 id="private-key-handling">Private Key Handling<a class="headerlink" href="#private-key-handling" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Standard</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Key generated by requestor</td>
-<td>Private key stays on origin host; only CSR sent to Venafi</td>
-</tr>
-<tr>
-<td>Key generated by Venafi</td>
-<td>Venafi generates key, stores encrypted copy; key exported once to requestor</td>
-</tr>
-<tr>
-<td>Key export from Venafi</td>
-<td>Requires <code>Safe</code> permission level in Venafi RBAC; logged as audit event</td>
-</tr>
-<tr>
-<td>Production server keys</td>
-<td>Never exported or stored outside of the origin host and CyberArk (if applicable)</td>
-</tr>
-</tbody>
-</table>
-<p>Keys for high-value services (CA certificates, wildcard certificates, code signing) must be stored in an HSM or managed within CyberArk with controlled retrieval.</p>
-<hr />
-<h2 id="policy-configuration">Policy Configuration<a class="headerlink" href="#policy-configuration" title="Permanent link">&para;</a></h2>
-<h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Use this page for practical Venafi Policy notes, checks, troubleshooting, commands, change notes, and field references.</p>
-<h2 id="common-checks">Common checks<a class="headerlink" href="#common-checks" title="Permanent link">&para;</a></h2>
+<p>So before March 2029, change the setting on folders with public certificates.</p>
+<h2 id="dns-names">DNS Names<a class="headerlink" href="#dns-names" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
+<li>Put every name in the <em>Subject Alternative Name</em>. Browsers don't read the common name</li>
+<li>Public certificates can't have internal names, such as <code>.local</code>, or private IP addresses</li>
+<li>All public certificates are in <strong>public logs</strong>. Don't use names that tell a secret</li>
 </ul>
-<h2 id="incident-notes">Incident notes<a class="headerlink" href="#incident-notes" title="Permanent link">&para;</a></h2>
-<p>Capture:</p>
+<h2 id="wildcards">Wildcards<a class="headerlink" href="#wildcards" title="Permanent link">&para;</a></h2>
+<p>If someone steals the key of a wildcard, all names below are at risk. So:</p>
 <ul>
-<li>Symptom</li>
-<li>Start time</li>
-<li>Impact</li>
-<li>System or service name</li>
-<li>Error message</li>
-<li>What changed</li>
-<li>What was checked</li>
-<li>Next action</li>
+<li>Use one only if single certificates really don't work</li>
+<li>Someone must approve it</li>
+<li>Don't copy one key to many servers. Each server can have its own certificate for the same wildcard</li>
 </ul>
-<h2 id="change-notes">Change notes<a class="headerlink" href="#change-notes" title="Permanent link">&para;</a></h2>
+<h2 id="private-keys">Private Keys<a class="headerlink" href="#private-keys" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Best: the key is made <strong>on the server</strong>, and never leaves it.</li>
+<li>If Venafi installs the certificate, Venafi may make the key.</li>
+<li>Never send a key by email or chat.</li>
+<li>Make a new key at each renewal.</li>
+</ol>
+<h2 id="approvals">Approvals<a class="headerlink" href="#approvals" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Approval?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Internal, follows all rules</td>
+<td>No. This keeps it fast</td>
+</tr>
+<tr>
+<td>Public</td>
+<td>The first time, by the certificate team</td>
+</tr>
+<tr>
+<td>Wildcard</td>
+<td>Yes, each time</td>
+</tr>
+<tr>
+<td>Revoking</td>
+<td>Yes, by a second person</td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
+<li><a href="../../security/access-control/">Access control</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
+<li><a href="https://cabforum.org/working-groups/server/baseline-requirements/requirements/">CA/Browser Forum: the limits</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Policies/r-certificate-policy-configuring-Aperture-tpp.php">Vendor: settings on a folder</a></li>
 </ul>
-<h2 id="useful-commands">Useful commands<a class="headerlink" href="#useful-commands" title="Permanent link">&para;</a></h2>
-<p>Add tested commands here.</p>
-<h2 id="known-issues">Known issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
-<p>Add known issues here as they come up.</p>
 
 
 
@@ -7803,7 +7671,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

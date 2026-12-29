@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Venafi TPP manages the full certificate lifecycle — discovery, policy enforcement, issuance, renewal automation, and expiry alerting. This page covers...">
+        <meta name="description" content="Install and upgrade Venafi Trust Protection Foundation: supported versions, upgrade paths, requirements, upgrade steps and changes in 26.2.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi Lifecycle", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Venafi TPP manages the full certificate lifecycle — discovery, policy enforcement, issuance, renewal automation, and expiry alerting. This page covers...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi Lifecycle", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install and upgrade Venafi Trust Protection Foundation: supported versions, upgrade paths, requirements, upgrade steps and changes in 26.2.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi Lifecycle - Chris KB" />
-<meta property="og:description" content="Venafi TPP manages the full certificate lifecycle — discovery, policy enforcement, issuance, renewal automation, and expiry alerting. This page covers..." />
+<meta property="og:description" content="Install and upgrade Venafi Trust Protection Foundation: supported versions, upgrade paths, requirements, upgrade steps and changes in 26.2." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi Lifecycle - Chris KB" />
-<meta property="twitter:description" content="Venafi TPP manages the full certificate lifecycle — discovery, policy enforcement, issuance, renewal automation, and expiry alerting. This page covers..." />
+<meta property="twitter:description" content="Install and upgrade Venafi Trust Protection Foundation: supported versions, upgrade paths, requirements, upgrade steps and changes in 26.2." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/install-upgrade/index.png" />
 </head>
   
@@ -7667,175 +7667,218 @@
 
 <h1 id="venafi-lifecycle">Venafi Lifecycle<a class="headerlink" href="#venafi-lifecycle" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Venafi TPP manages the full certificate lifecycle — discovery, policy enforcement, issuance, renewal automation, and expiry alerting. This page covers operational lifecycle procedures including upgrades and migration to TLS Protect Cloud (VaaS).</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>Which versions are supported, and how to install and upgrade.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<hr />
-<p><img alt="Venafi Lifecycle diagram: Plan, Machine Identity Discovery Topology, Certificate Discovery, Policy Enforcement, Automated Renewal Sequence, Renewal Automation" src="kroki-generated-bda7f105-fd3d-37e3-a32e-92fc13a6784c.svg" /></p>
+<p><img alt="Venafi Lifecycle diagram: Check: tool, path, changes, Test it, Back up the key and database, Upgrade server by server, Renew a test certificate" src="kroki-generated-5b9cc411-8710-332c-9042-0c8fbcdd2602.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> local administrator on the servers, the local master administrator of Venafi, and the <strong>owner account</strong> of the database</li>
+<li><strong>Changes:</strong> test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="machine-identity-discovery-topology">Machine Identity Discovery Topology<a class="headerlink" href="#machine-identity-discovery-topology" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="certificate-discovery">Certificate Discovery<a class="headerlink" href="#certificate-discovery" title="Permanent link">&para;</a></h2>
-<p>Venafi Discovery scans the network for certificates on well-known TLS endpoints, Windows certificate stores, and F5/network devices. Discovery is the first step in bringing unmanaged certificates under Venafi control.</p>
-<h3 id="network-discovery">Network Discovery<a class="headerlink" href="#network-discovery" title="Permanent link">&para;</a></h3>
-<ol>
-<li>In Venafi TPP, go to <strong>Discovery &gt; Network Discovery</strong>.</li>
-<li>Create a scan job targeting an IP range or CIDR block.</li>
-<li>Set target ports: 443, 8443, 636, 3389, and any other TLS ports in use.</li>
-<li>Schedule scans to run nightly.</li>
-<li>After scan, review discovered certificates in <strong>Certificates &gt; Certificate Discovery</strong>.</li>
-<li>Move discovered certificates to the appropriate policy folder to bring them under management.</li>
-</ol>
-<h3 id="windows-certificate-store-discovery">Windows Certificate Store Discovery<a class="headerlink" href="#windows-certificate-store-discovery" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Deploy the Venafi Agent (or use agentless WMI scan) on target Windows hosts.</li>
-<li>Agent reports all certificates from <code>LocalMachine\My</code>, <code>LocalMachine\WebHosting</code>, and <code>LocalMachine\CA</code> stores.</li>
-<li>Discovered certificates appear in the Venafi inventory and can be associated with a policy folder.</li>
-</ol>
-<hr />
-<h2 id="policy-enforcement">Policy Enforcement<a class="headerlink" href="#policy-enforcement" title="Permanent link">&para;</a></h2>
-<p>Policy enforcement ensures all certificates in a folder meet the defined standards before issuance.</p>
-<p>Key policy controls (configured per policy folder):</p>
+<h2 id="supported-versions">Supported Versions<a class="headerlink" href="#supported-versions" title="Permanent link">&para;</a></h2>
+<p>A version gets fixes for <strong>2 years</strong>. After that, there are 2 more years of help, but <strong>without fixes</strong>.</p>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Typical Value</th>
+<th>Version</th>
+<th>Released</th>
+<th>Fixes until</th>
+<th>Help until</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Allowed CA</td>
-<td>Internal ADCS or DigiCert (not both)</td>
+<td>26.1</td>
+<td>28 May 2026</td>
+<td>28 May 2028</td>
+<td>28 May 2030</td>
 </tr>
 <tr>
-<td>Key algorithm</td>
-<td>RSA-4096 or ECDSA P-256 minimum</td>
+<td>25.3</td>
+<td>16 Nov 2025</td>
+<td>16 Nov 2027</td>
+<td>16 Nov 2029</td>
 </tr>
 <tr>
-<td>Hash algorithm</td>
-<td>SHA-256 minimum</td>
+<td>25.1</td>
+<td>17 Apr 2025</td>
+<td><strong>16 Apr 2027</strong></td>
+<td>16 Apr 2029</td>
 </tr>
 <tr>
-<td>Minimum validity</td>
-<td>30 days</td>
+<td>24.3</td>
+<td>23 Sep 2024</td>
+<td><strong>Ended 22 Sep 2026</strong></td>
+<td>22 Sep 2028</td>
 </tr>
 <tr>
-<td>Maximum validity</td>
-<td>2 years (internal), 1 year (external)</td>
-</tr>
-<tr>
-<td>SANs required</td>
-<td>Yes — CN alone rejected</td>
-</tr>
-<tr>
-<td>Wildcard allowed</td>
-<td>Internal: yes with approval; External: no</td>
-</tr>
-<tr>
-<td>Auto-issuance</td>
-<td>Internal Production: yes; External: manual approval</td>
+<td>24.1</td>
+<td>22 Apr 2024</td>
+<td><strong>Ended 21 Apr 2026</strong></td>
+<td>21 Apr 2028</td>
 </tr>
 </tbody>
 </table>
-<p>Policy violations are surfaced in the Venafi UI and via API. Non-compliant certificates generate alerts and block automated renewal until the violation is resolved.</p>
-<hr />
-<h2 id="automated-renewal-sequence">Automated Renewal Sequence<a class="headerlink" href="#automated-renewal-sequence" title="Permanent link">&para;</a></h2>
-<p><img alt="Automated Renewal Sequence diagram" src="kroki-generated-6cbef31f-7bee-34a2-aa8d-0690cb3edbbb.svg" /></p>
-<hr />
-<h2 id="renewal-automation">Renewal Automation<a class="headerlink" href="#renewal-automation" title="Permanent link">&para;</a></h2>
-<p>Venafi TPP monitors certificate validity and triggers renewal at the configured renewal window (typically 30 days before expiry). Renewal can be fully automated or require approval.</p>
-<h3 id="automated-renewal-flow">Automated Renewal Flow<a class="headerlink" href="#automated-renewal-flow" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Venafi detects a certificate within the renewal window.</li>
-<li>Venafi generates a new CSR using the stored key algorithm settings.</li>
-<li>CSR submitted to the configured CA connector.</li>
-<li>CA issues the new certificate.</li>
-<li>Venafi stores the new certificate and (if an agent/driver is configured) pushes the certificate to the target system automatically.</li>
-<li>If automatic installation is not configured, a notification is sent to the certificate owner.</li>
-</ol>
-<p>Renew one certificate in the web interface, or with <code>vcert renew</code> (run <code>vcert renew -h</code> first). Find out where it's used, and how the new certificate will be installed. <strong>After renewing it, check that each service is using the new one.</strong> See the <a href="https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md">vcert guide</a>.</p>
-<hr />
-<h2 id="expiry-alerting">Expiry Alerting<a class="headerlink" href="#expiry-alerting" title="Permanent link">&para;</a></h2>
-<p>Venafi sends email notifications to certificate contacts at configurable thresholds.</p>
-<p>Default alert schedule (configured in Administration &gt; Notification Rules):
-- 30 days before expiry: notification to certificate owner
-- 14 days before expiry: escalation to team DL
-- 7 days before expiry: escalation to manager + security team
-- Day of expiry: critical alert</p>
-<p>Use <code>venafi-expiry-report.py</code> on the <a href="../scripts/">Scripts</a> page. It reads every page, and reports UNKNOWN if anything is missing. Also check the certificate that each service is <strong>using</strong>, because it can be different from the one in Venafi.</p>
-<hr />
-<h2 id="tpp-upgrade-procedure">TPP Upgrade Procedure<a class="headerlink" href="#tpp-upgrade-procedure" title="Permanent link">&para;</a></h2>
-<p>Venafi upgrades must be tested in a non-production environment first. Check the Venafi compatibility matrix for supported SQL Server, Windows Server, and CA integration versions before upgrading.</p>
-<h3 id="pre-upgrade-checklist">Pre-Upgrade Checklist<a class="headerlink" href="#pre-upgrade-checklist" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review Venafi release notes and compatibility matrix</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Take full SQL Server database backup</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Take VM snapshot of both TPP nodes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify CA connector compatibility with new TPP version</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Notify certificate owners of maintenance window</li>
+<p>Version <strong>26.2</strong> came out in December 2026, and wasn't in the <a href="https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&amp;id=kA1hj00000014UjCAI">vendor's list</a> yet.</p>
+<h2 id="can-i-go-there-directly">Can I Go There Directly?<a class="headerlink" href="#can-i-go-there-directly" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You have</th>
+<th>Way to 26.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24.3, 25.1, 25.3 or 26.1</td>
+<td>Directly</td>
+</tr>
+<tr>
+<td>24.1 or older</td>
+<td><strong>First 25.1 on all servers</strong>, then 26.2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-a-server-needs">What a Server Needs<a class="headerlink" href="#what-a-server-needs" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Windows Server 2016, 2019, 2022 or 2025, <strong>with a desktop</strong>, installed from English media</li>
+<li>At least 4 cores, 16 GB memory and 5 GB free disk</li>
+<li>IIS, .NET 4.8, URL Rewrite 2.1 and Visual C++ (32 and 64 bit). From 25.3 also the <em>WebView2 Evergreen Runtime</em></li>
+<li>No <em>Default Web Site</em> in IIS</li>
+<li>SQL Server 2014 to 2022, English, on <strong>another</strong> server</li>
+<li>Two database accounts: an <strong>owner</strong>, only for install and upgrade, and one with few rights for each day</li>
+<li>At least two servers behind a load balancer</li>
 </ul>
-<h3 id="upgrade-steps">Upgrade Steps<a class="headerlink" href="#upgrade-steps" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># 1. Stop Venafi services on the secondary node first</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Stop-Service</span> <span class="n">-Name</span> <span class="s2">"Venafi*"</span> <span class="n">-Force</span>  <span class="c"># run on secondary TPP node</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># 2. Run the installer on the primary node</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># (Download from Venafi support portal; run as Administrator)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># 3. Validate primary node after upgrade</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># - Log in to TPP UI</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># - Check CA connector health</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># - Issue a test certificate</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># 4. Upgrade the secondary node</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Run installer on secondary node</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># 5. Verify load balancer routes to both nodes</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># Test-NetConnection -ComputerName venafi-vip.corp.example.com -Port 443</span>
-</code></pre></div>
-<p>Post-upgrade validation:
-- Validate all CA connectors (Administration &gt; CA Templates)
-- Trigger a manual renewal on a test certificate
-- Verify Edge Proxy re-registers after upgrade
-- Check syslog/SIEM event forwarding is intact</p>
-<hr />
-<h2 id="tpp-to-vaas-migration">TPP to VaaS Migration<a class="headerlink" href="#tpp-to-vaas-migration" title="Permanent link">&para;</a></h2>
-<p>Migration from on-premises TPP to Venafi as a Service (TLS Protect Cloud) is a significant project. High-level steps:</p>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Export policy tree configuration from TPP.</li>
-<li>Re-create policy folders and CA integrations in VaaS.</li>
-<li>Re-onboard managed certificates to VaaS (via discovery or bulk import).</li>
-<li>Update automation integrations (REST API base URL changes from TPP to VaaS endpoint).</li>
-<li>Decommission TPP after all certificates are confirmed managed in VaaS.</li>
+<li>Prepare Windows and IIS, and create an empty database.</li>
+<li>Run <code>UpgradeReadiness.exe</code>, as described below. It works for new servers too.</li>
+<li>Run the installer, and follow the Configuration Console.</li>
+<li>Choose the encryption: a software key, an HSM or both. <strong><a href="../backup-restore/#export-the-software-key">Export the software key</a> right away.</strong></li>
+<li>Save the local master administrator in a password vault.</li>
+<li>Add the second server, <strong>with the same key</strong>.</li>
+<li>Replace the <a href="../../security/hardening/#replace-the-self-signed-certificate">self-signed certificate</a>.</li>
 </ol>
-<p>Refer to Venafi Professional Services for migration tooling and assistance.</p>
-<hr />
-<h2 id="eol-tracking">EOL Tracking<a class="headerlink" href="#eol-tracking" title="Permanent link">&para;</a></h2>
-<p>Review the Venafi support lifecycle page quarterly:
-<code>https://support.venafi.com/hc/en-us/articles/360024784232</code></p>
-<p>Plan upgrades at least 6 months before the current version reaches End of Standard Support. Versions on Extended Support receive security fixes only.</p>
-<hr />
+<h2 id="changes-that-can-break-things">Changes That Can Break Things<a class="headerlink" href="#changes-that-can-break-things" title="Permanent link">&para;</a></h2>
+<p>Read the vendor's <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">full list</a> first. The most important ones:</p>
+<table>
+<thead>
+<tr>
+<th>From version</th>
+<th>What changes</th>
+<th>Do this first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>26.2</td>
+<td>Log server with TLS: the certificate must have exactly the name or IP address in the field <em>Host</em></td>
+<td>Check the certificate, or <strong>no more logs arrive</strong></td>
+</tr>
+<tr>
+<td>26.2</td>
+<td>PKCS#12 files use new encryption. Windows Server 2016 and older can't read them</td>
+<td>For these servers, set <code>PBE-SHA1-3DES</code> on the application</td>
+</tr>
+<tr>
+<td>26.2</td>
+<td>ACME version 1 is gone</td>
+<td>Move clients to version 2</td>
+</tr>
+<tr>
+<td>26.2</td>
+<td>VikingCloud and QuoVadis are gone as CAs</td>
+<td>Move the certificates to another CA</td>
+</tr>
+<tr>
+<td>26.2</td>
+<td>Sign-in with SAML or OIDC: some addresses change, and settings only move if SAML is on</td>
+<td>Test the sign-in, and have a local administrator ready</td>
+</tr>
+<tr>
+<td>26.2</td>
+<td>The API checks requests more strictly</td>
+<td>Test your scripts</td>
+</tr>
+<tr>
+<td>26.1</td>
+<td>Entrust isn't its own CA any more. It moved to Sectigo</td>
+<td>Move the CA templates</td>
+</tr>
+<tr>
+<td>26.1</td>
+<td>Reports can't be sent by FTP</td>
+<td>Use SFTP or a Windows share</td>
+</tr>
+<tr>
+<td>25.1</td>
+<td>If a folder has a <strong>locked</strong> old key type, such as RSA 1024, the upgrade never finishes. Nothing shows an error, only the event <em>Migration - Run Error</em></td>
+<td>Change the folder's rule first</td>
+</tr>
+<tr>
+<td>25.1</td>
+<td>Windows Server 2012 isn't supported</td>
+<td>New servers</td>
+</tr>
+<tr>
+<td>21.3</td>
+<td>API keys are gone</td>
+<td>Use <a href="../../security/authentication/#tokens">tokens</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="before-the-upgrade">Before the Upgrade<a class="headerlink" href="#before-the-upgrade" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Test it with a <strong>recent copy</strong> of the database, in a closed network. <strong>Never connect a test server to the live database:</strong> the upgrade changes it.</li>
+<li>
+<p>At most 7 days before, run this on <strong>every</strong> server, in PowerShell as administrator:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">UpgradeReadiness</span><span class="p">.</span><span class="n">exe</span>
+</code></pre></div>
+<p>It only checks, and writes a report. Solve everything that says <strong>FAIL</strong>. The tool is in the release file, next to the installer.</p>
+</li>
+<li>
+<p><a href="../backup-restore/#export-the-software-key">Export the software key</a>.</p>
+</li>
+<li>Have the password of the database owner ready.</li>
+</ol>
+<h2 id="upgrade-one-server-after-another">Upgrade One Server After Another<a class="headerlink" href="#upgrade-one-server-after-another" title="Permanent link">&para;</a></h2>
+<p>This works without an outage if you have two or more servers behind a load balancer.</p>
+<ol>
+<li>Take the first server out of the load balancer.</li>
+<li>Wait until nobody is connected: <code>netstat -an | findstr ESTABLISHED</code></li>
+<li>In the <strong>Configuration Console &gt; Product</strong>, stop all services, IIS too. If Windows restarts a service by itself, turn that off first.</li>
+<li>Close the console, and sign out other users.</li>
+<li><strong>Back up the database.</strong></li>
+<li>In a command prompt as administrator, run <code>PaloAltoNetworksTrustProtectionFoundationInstall-26.2.x.msi</code>.</li>
+<li>Enter the local master administrator and the database owner.</li>
+<li>Start the services. Open <code>https://localhost/Aperture</code> on the server, and sign in.</li>
+<li>Put the server back in the load balancer.</li>
+<li>Do the same with the next server.</li>
+</ol>
+<p><strong>Other ways:</strong> you can replace each server with a new one, for example for a new Windows. Or you stop all servers and upgrade them together, which means an outage.</p>
+<h2 id="if-it-goes-wrong">If It Goes Wrong<a class="headerlink" href="#if-it-goes-wrong" title="Permanent link">&para;</a></h2>
+<p>The first server changes the database. So <strong>you can't just go back to the old version</strong>: you need the database backup <strong>and</strong> the old program on all servers. Contact <a href="../../troubleshooting/escalation/">support</a> before you do this.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>All servers show the same new version in the <em>System Status</em></li>
+<li><strong>Renew a test certificate</strong>, from the request to the installation</li>
+<li>Logs still arrive in the log system</li>
+<li>Sign-in, notifications and your scripts work</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Venafi — Procedures</a></li>
-<li><a href="../health-checks/">Venafi — Health Checks</a></li>
-<li><a href="../cli-reference/">Venafi — CLI Reference</a></li>
-<li><a href="../scripts/">Venafi — Scripts</a></li>
-<li><a href="../backup-restore/">Venafi — Backup and Restore</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../../troubleshooting/known-issues/">Known issues in 26.2</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-supported-upgrade-paths-tpp.php">Vendor: upgrade paths</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-rolling-upgrade-in-place.php">Vendor: upgrade one server after another</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Install/t-upgrade-readiness.php">Vendor: check tool</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-deploy-windows-server.php">Vendor: server requirements</a></li>
 </ul>
 
 
@@ -7859,7 +7902,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

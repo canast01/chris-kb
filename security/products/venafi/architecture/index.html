@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Enterprise certificate lifecycle management — TPP enforces policy, integrates with ADCS and commercial CAs, automates renewal via CA connectors, and...">
+        <meta name="description" content="How Venafi is built: equal servers behind a load balancer, one SQL Server database, certificate authorities, and the servers that get certificates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Architecture", "url": "https://chrisanastasiadis.com/security/products/venafi/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Enterprise certificate lifecycle management — TPP enforces policy, integrates with ADCS and commercial CAs, automates renewal via CA connectors, and...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Architecture", "url": "https://chrisanastasiadis.com/security/products/venafi/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Venafi is built: equal servers behind a load balancer, one SQL Server database, certificate authorities, and the servers that get certificates.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Architecture - Chris KB" />
-<meta property="og:description" content="Enterprise certificate lifecycle management — TPP enforces policy, integrates with ADCS and commercial CAs, automates renewal via CA connectors, and..." />
+<meta property="og:description" content="How Venafi is built: equal servers behind a load balancer, one SQL Server database, certificate authorities, and the servers that get certificates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Architecture - Chris KB" />
-<meta property="twitter:description" content="Enterprise certificate lifecycle management — TPP enforces policy, integrates with ADCS and commercial CAs, automates renewal via CA connectors, and..." />
+<meta property="twitter:description" content="How Venafi is built: equal servers behind a load balancer, one SQL Server database, certificate authorities, and the servers that get certificates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/architecture/index.png" />
 </head>
   
@@ -7455,11 +7455,9 @@
 
 <h1 id="venafi-architecture">Venafi — Architecture<a class="headerlink" href="#venafi-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Enterprise certificate lifecycle management — TPP enforces policy, integrates with ADCS and commercial CAs, automates renewal via CA connectors, and provides visibility across all managed certificates; SQL Server-backed HA pair behind a load balancer.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>How Venafi is built, what it connects to, and a simple standard for certificates.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform)</em></p>
 </div>
-<p><img alt="Venafi — Architecture — Diagram" src="../../../../assets/security-venafi-architecture-diagram.svg" /></p>
-<p><img alt="Venafi Architecture" src="../../../../assets/venafi-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="how-it-works/">
@@ -7479,50 +7477,40 @@
 
 </div>
 
-<h2 id="component-overview">Component Overview<a class="headerlink" href="#component-overview" title="Permanent link">&para;</a></h2>
+<h2 id="main-parts">Main Parts<a class="headerlink" href="#main-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
-<th>Deployment</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Policy Server</td>
-<td>Lifecycle management, CA integration, policy enforcement</td>
-<td>On-prem VM (primary + secondary)</td>
+<td>Venafi servers</td>
+<td>Ask CAs for certificates, install and renew them. All are equal</td>
 </tr>
 <tr>
-<td>Edge Proxy</td>
-<td>Certificate discovery across segmented networks</td>
-<td>Lightweight on-prem agent</td>
+<td>Website and API</td>
+<td>For people and programs</td>
 </tr>
 <tr>
-<td>Log Server</td>
-<td>Audit event aggregation and SIEM forwarding</td>
-<td>On-prem VM or syslog target</td>
+<td>Logging</td>
+<td>Events, emails and syslog</td>
 </tr>
 <tr>
-<td>VaaS / TLS Protect Cloud</td>
-<td>SaaS alternative to TPP</td>
-<td>Hosted by Venafi</td>
+<td>SQL Server</td>
+<td>Keeps all data</td>
 </tr>
 <tr>
-<td>CA Connectors</td>
-<td>Integration adapters for ADCS, DigiCert, Entrust</td>
-<td>Configured on Policy Server</td>
-</tr>
-<tr>
-<td>Venafi SDK / REST API</td>
-<td>Automation and integration interface</td>
-<td>Consumed by CI/CD and scripts</td>
+<td>Encryption key</td>
+<td>Protects the private keys in the database</td>
 </tr>
 </tbody>
 </table>
-<h2 id="trust-protection-platform-topology">Trust Protection Platform Topology<a class="headerlink" href="#trust-protection-platform-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Trust Protection Platform Topology diagram: Security administrator, Venafi Trust Protection Platform, Discovery finds existing certificates" src="kroki-generated-124ee964-16f0-36bf-b355-b839af41250a.svg" /></p>
+<p>More: <a href="how-it-works/">How it works</a>.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p><img alt="Overview diagram: Security administrator, Venafi Trust Protection Platform, Discovery finds existing certificates" src="kroki-generated-5586c193-e1b5-3565-bef2-93cfa9526466.svg" /></p>
 
 
 
@@ -7545,7 +7533,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

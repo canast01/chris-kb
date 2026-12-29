@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="HSM integration protects the CA private keys and Venafi service credentials. Keys for high-value services (CA certificates, wildcard certificates, code...">
+        <meta name="description" content="How Venafi protects keys and passwords: the software key, the HSM, changing the HSM PIN, private keys, TLS versions and checking other servers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Encryption", "url": "https://chrisanastasiadis.com/security/products/venafi/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "HSM integration protects the CA private keys and Venafi service credentials. Keys for high-value services (CA certificates, wildcard certificates, code...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Encryption", "url": "https://chrisanastasiadis.com/security/products/venafi/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Venafi protects keys and passwords: the software key, the HSM, changing the HSM PIN, private keys, TLS versions and checking other servers.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Encryption - Chris KB" />
-<meta property="og:description" content="HSM integration protects the CA private keys and Venafi service credentials. Keys for high-value services (CA certificates, wildcard certificates, code..." />
+<meta property="og:description" content="How Venafi protects keys and passwords: the software key, the HSM, changing the HSM PIN, private keys, TLS versions and checking other servers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Encryption - Chris KB" />
-<meta property="twitter:description" content="HSM integration protects the CA private keys and Venafi service credentials. Keys for high-value services (CA certificates, wildcard certificates, code..." />
+<meta property="twitter:description" content="How Venafi protects keys and passwords: the software key, the HSM, changing the HSM PIN, private keys, TLS versions and checking other servers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/encryption/index.png" />
 </head>
   
@@ -7512,135 +7512,133 @@
 
 <h1 id="venafi-encryption">Venafi — Encryption<a class="headerlink" href="#venafi-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>HSM integration protects the CA private keys and Venafi service credentials. Keys for high-value services (CA certificates, wildcard certificates, code signing) must be stored in an HSM or managed within CyberArk with controlled retrieval.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>How Venafi protects private keys and passwords, and what you must do yourself.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<p><img alt="Venafi — Encryption diagram: Encryption Controls, HSM Configuration Reference, Key Rotation and Lifecycle" src="kroki-generated-4d94ab78-71be-3890-a905-5e5d5b3fa9e5.svg" /></p>
+<p><img alt="Venafi — Encryption diagram: Private keys and passwords, Software key or HSM key, SQL database, encrypted with, stored in" src="kroki-generated-11b74272-bed6-37fa-b337-c6ff79d1cab2.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the local master administrator, and administrator on the servers</li>
+<li><strong>Changes:</strong> a wrong key or PIN can stop <strong>all</strong> Venafi servers. Test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="encryption-controls">Encryption Controls<a class="headerlink" href="#encryption-controls" title="Permanent link">&para;</a></h2>
+<h2 id="the-key-for-the-database">The Key for the Database<a class="headerlink" href="#the-key-for-the-database" title="Permanent link">&para;</a></h2>
+<p>Private keys, passwords and other secrets are encrypted before they go into the database. You choose where the key for this is:</p>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Detail</th>
+<th></th>
+<th>Software key</th>
+<th>HSM</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>HSM integration</td>
-<td>Private key protection for CA trust anchors and Venafi credentials; PKCS#11 interface to on-premises HSM or cloud KMS (e.g., AWS CloudHSM, Thales Luna)</td>
+<td>What it is</td>
+<td>An AES-256 key in the Windows registry of each server</td>
+<td>The key stays in a special device</td>
 </tr>
 <tr>
-<td>Certificate pinning</td>
-<td>Policy enforcement for pinned certificate use cases; Venafi policy folders enforce Subject and SAN constraints to prevent mis-issuance</td>
+<td>Who could steal it</td>
+<td>An administrator of any Venafi server</td>
+<td>Much harder</td>
 </tr>
 <tr>
-<td>TLS enforcement</td>
-<td>All Venafi Trust Protection Platform (TPP) web interfaces enforce TLS 1.2 minimum; TLS 1.0/1.1 disabled in IIS bindings and TPP <code>appsettings.json</code></td>
+<td>Backup</td>
+<td><strong>You must <a href="../../operations/backup-restore/#export-the-software-key">export it</a></strong></td>
+<td>With the steps of the HSM vendor</td>
 </tr>
 <tr>
-<td>Key protection tiers</td>
-<td>CA signing keys: HSM-resident only; issued end-entity private keys: encrypted at rest in SQL using AES-256 column encryption; never stored in clear text</td>
-</tr>
-<tr>
-<td>Certificate lifecycle encryption</td>
-<td>Private keys generated for managed certificates are transmitted only over mTLS to the requesting system or injected via encrypted payload in the provisioning workflow</td>
-</tr>
-<tr>
-<td>Credential storage for service accounts</td>
-<td>Venafi service account credentials (SDK API keys, IIS app pool identity) stored in CyberArk PAM; rotated on 90-day schedule via CPM</td>
-</tr>
-<tr>
-<td>Database encryption</td>
-<td>TPP SQL database configured with Transparent Data Encryption (TDE); backup files encrypted with a separate key managed outside the database server</td>
+<td>Same on all servers?</td>
+<td>Yes, it must be</td>
+<td>Yes, the same HSM keys</td>
 </tr>
 </tbody>
 </table>
-<h2 id="hsm-configuration-reference">HSM Configuration Reference<a class="headerlink" href="#hsm-configuration-reference" title="Permanent link">&para;</a></h2>
+<p>You can use both. Without the key, the database backup is <strong>useless</strong>.</p>
+<h2 id="protect-the-software-key">Protect the Software Key<a class="headerlink" href="#protect-the-software-key" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every administrator of a Venafi server can take the key. So treat these servers like a CA</li>
+<li>Backups and snapshots of the <strong>server</strong> contain the key too. Encrypt them</li>
+<li>Keep the exported file away from the database backup. <strong>With both, someone can read everything</strong></li>
+</ul>
+<h2 id="change-the-hsm-pin">Change the HSM PIN<a class="headerlink" href="#change-the-hsm-pin" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Wrong PINs can lock the HSM</p>
+<p>Each wrong PIN counts. Check the PIN before you start, and before you try again.</p>
+</div>
+<ol>
+<li>Change the PIN <strong>on the HSM</strong> first.</li>
+<li>On a Venafi server, open a command prompt as administrator in <code>C:\Program Files\Venafi\Platform</code>.</li>
+<li>
+<p>Run this. It asks for the PIN and the password, so they don't stay in the history:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>TppConfiguration.exe -hsmpin -username:&lt;local_master_administrator&gt;
+</code></pre></div>
+</li>
+<li>
+<p>It must end with code <strong>0</strong>. With <strong>403</strong>, the HSM refused the PIN and nothing was changed. With <strong>404</strong>, only this server was changed: read the message, solve it, and run it again.</p>
+</li>
+<li>Restart the services and IIS.</li>
+<li>Do the same on <strong>every</strong> server.</li>
+</ol>
+<p>This is for 26.2. In older versions, use the guide for your version.</p>
+<h2 id="private-keys">Private Keys<a class="headerlink" href="#private-keys" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Best: <strong>make the key on the server that uses it</strong>, and only send the CSR. Then Venafi never has the key</li>
+<li>If Venafi makes the key, people with <em>Private Key Read</em> can download it. Give this to very few people</li>
+<li>Turn off <em>Reuse Private Key</em> on the folder. Then each renewal gets a new key</li>
+<li><em>Master Admins</em> can read all private keys</li>
+</ul>
+<h2 id="tls-versions">TLS Versions<a class="headerlink" href="#tls-versions" title="Permanent link">&para;</a></h2>
+<p>This is for connections <strong>from</strong> Venafi to other servers. It's in the <strong>Platforms</strong> tree, on the <em>Platforms</em> object:</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Value</th>
+<th>Version</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Interface</td>
-<td>PKCS#11 (Luna Network HSM) or CNG provider (Thales)</td>
+<td>SSL 3.0, TLS 1.0, TLS 1.1</td>
+<td>Off</td>
 </tr>
 <tr>
-<td>Key type for CA root</td>
-<td>RSA-4096 or ECDSA P-384; generated and non-exportable</td>
+<td>TLS 1.2</td>
+<td>On (the only one that's on by default)</td>
 </tr>
 <tr>
-<td>Key type for issuing CA</td>
-<td>RSA-2048 minimum; P-256 preferred for new deployments</td>
-</tr>
-<tr>
-<td>HSM slot assignment</td>
-<td>Dedicated slot per environment (prod / non-prod); separate partition credentials</td>
-</tr>
-<tr>
-<td>Failover</td>
-<td>Active-passive HSM cluster with synchronised key material</td>
-</tr>
-<tr>
-<td>Audit</td>
-<td>HSM audit logs forwarded to SIEM alongside TPP event logs</td>
+<td>TLS 1.3</td>
+<td>On</td>
 </tr>
 </tbody>
 </table>
-<h2 id="key-rotation-and-lifecycle">Key Rotation and Lifecycle<a class="headerlink" href="#key-rotation-and-lifecycle" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Rotation Cadence</th>
-<th>Responsibility</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Venafi API keys (user / application)</td>
-<td>90 days</td>
-<td>Venafi admin via Access Management UI</td>
-</tr>
-<tr>
-<td>IIS application pool identity password</td>
-<td>90 days (CPM-managed)</td>
-<td>CyberArk CPM + Venafi admin</td>
-</tr>
-<tr>
-<td>TPP encryption key for SQL</td>
-<td>Annual; or on suspected compromise</td>
-<td>DBA + Venafi admin; requires TPP service restart</td>
-</tr>
-<tr>
-<td>HSM partition PIN</td>
-<td>On personnel change or annual</td>
-<td>Security team</td>
-</tr>
-<tr>
-<td>Issuing CA certificate</td>
-<td>Per CA validity period (typically 5 years)</td>
-<td>PKI team; requires re-enrollment of all issued certificates</td>
-</tr>
-</tbody>
-</table>
+<p>After a change, reset IIS and restart the log service. For connections <strong>to</strong> Venafi, the TLS settings of Windows count.</p>
+<h2 id="check-other-servers">Check Other Servers<a class="headerlink" href="#check-other-servers" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">The default is no check</p>
+<p><em>Certificate Verification</em> is <strong>None</strong> by default. Venafi then talks to a server even if its certificate is wrong, and only writes a warning.</p>
+</div>
+<ol>
+<li>Look for the event <em>Certificate Verification Warning</em>, and solve each one.</li>
+<li>Set the <em>Verification Mode</em> to <strong>Strict</strong>.</li>
+<li>Leave <em>Check CRL</em> on <em>When Possible</em>, or use <em>Always</em> if your CRLs are always reachable.</li>
+<li>Restart the log service, and check that logs still arrive.</li>
+</ol>
+<h2 id="the-database-connection">The Database Connection<a class="headerlink" href="#the-database-connection" title="Permanent link">&para;</a></h2>
+<p>Encrypt the connection to SQL Server too, and encrypt the database backups. Certificate names and settings aren't secret in the database, but they show an attacker where to look.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Venafi — Access Control</a></li>
-<li><a href="../authentication/">Venafi — Authentication</a></li>
-<li><a href="../hardening/">Venafi — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/backup-restore/">Backup and restore</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-vcc-encryption-files.php">Vendor: encryption choices</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/TPP-DisasterRecovery/r-tpp-DisasterRecovery-HSMRecovery.php">Vendor: HSM connection and PIN</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Configuration/r-objects-tppServer-config.php">Vendor: server settings</a></li>
 </ul>
 
 
@@ -7664,7 +7662,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

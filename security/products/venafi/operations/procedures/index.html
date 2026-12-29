@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Operational procedures for certificate renewal, automation, and reporting.">
+        <meta name="description" content="Daily Venafi tasks step by step: request, renew, download, install and revoke a certificate, fix an error, find certificates and add a CA.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Procedures", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Operational procedures for certificate renewal, automation, and reporting.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Procedures", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily Venafi tasks step by step: request, renew, download, install and revoke a certificate, fix an error, find certificates and add a CA.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Procedures - Chris KB" />
-<meta property="og:description" content="Operational procedures for certificate renewal, automation, and reporting." />
+<meta property="og:description" content="Daily Venafi tasks step by step: request, renew, download, install and revoke a certificate, fix an error, find certificates and add a CA." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Procedures - Chris KB" />
-<meta property="twitter:description" content="Operational procedures for certificate renewal, automation, and reporting." />
+<meta property="twitter:description" content="Daily Venafi tasks step by step: request, renew, download, install and revoke a certificate, fix an error, find certificates and add a CA." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/procedures/index.png" />
 </head>
   
@@ -7667,233 +7667,181 @@
 
 <h1 id="venafi-procedures">Venafi — Procedures<a class="headerlink" href="#venafi-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Operational procedures for certificate renewal, automation, and reporting.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>The most common tasks in Venafi, step by step.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
+</div>
+<p><img alt="Venafi — Procedures diagram: Request, Approve if needed, Install, Check the real server, Renew in time" src="kroki-generated-a544cdb5-07b9-3595-9d2c-a5f967e8e9a8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> rights on the folder that you work in: <em>View</em>, <em>Read</em>, <em>Write</em> and <em>Create</em>. To revoke, also <em>Revoke</em>. To download a private key, also <em>Private Key Read</em></li>
+<li><strong>Changes:</strong> a new certificate on a live server can cause an outage if it's wrong. Try it with a test certificate first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="renewal-and-reporting-workflow">Renewal and Reporting Workflow<a class="headerlink" href="#renewal-and-reporting-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Renewal and Reporting Workflow diagram: Expiry alert, Is renewal automated?, Venafi renews and installs it, Owner makes a new request, CA issues it" src="kroki-generated-ac259ee5-c7f1-3034-9b69-0265b88ac807.svg" /></p>
-<hr />
-<h2 id="renewal">Renewal<a class="headerlink" href="#renewal" title="Permanent link">&para;</a></h2>
-<p>Use this section for certificate renewal procedures and field references.</p>
-<h3 id="common-checks">Common Checks<a class="headerlink" href="#common-checks" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="change-notes">Change Notes<a class="headerlink" href="#change-notes" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<hr />
-<h2 id="automation">Automation<a class="headerlink" href="#automation" title="Permanent link">&para;</a></h2>
-<p>Use this section for Venafi automation procedures and field references.</p>
-<h3 id="common-checks_1">Common Checks<a class="headerlink" href="#common-checks_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="change-notes_1">Change Notes<a class="headerlink" href="#change-notes_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<hr />
-<h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
-<p>Use this section for Venafi reporting procedures and field references.</p>
-<h3 id="common-checks_2">Common Checks<a class="headerlink" href="#common-checks_2" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="change-notes_2">Change Notes<a class="headerlink" href="#change-notes_2" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<hr />
-<h2 id="request-a-certificate-via-venafi">Request a Certificate via Venafi<a class="headerlink" href="#request-a-certificate-via-venafi" title="Permanent link">&para;</a></h2>
-<p>Use the Venafi console to request a new certificate for a workload or service. The request is validated against the policy folder before being submitted to the configured CA.</p>
+<h2 id="request-a-certificate">Request a Certificate<a class="headerlink" href="#request-a-certificate" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to the <strong>Venafi Console</strong> (TPP: <code>https://tpp.corp.example.com/vedadmin</code> or TLS Protect Cloud).</li>
-<li>Navigate to <strong>Certificates → Request</strong>.</li>
-<li>Select the correct <strong>policy folder</strong> for the target environment (e.g., <code>\VED\Policy\Production\Web</code>).</li>
-<li>Fill in the certificate details:</li>
-<li><strong>Common Name (CN)</strong>: primary FQDN (e.g., <code>api.corp.example.com</code>).</li>
-<li><strong>Subject Alternative Names (SANs)</strong>: add all additional FQDNs or IP addresses.</li>
-<li><strong>Key Algorithm / Size</strong>: RSA 2048 or ECC P-256 as per policy.</li>
-<li>Select the <strong>Certificate Authority</strong> from the drop-down (must be approved for the policy folder).</li>
-<li>Click <strong>Submit</strong>.</li>
-<li>Monitor the request status — once the CA issues the certificate, status changes to <strong>Issued</strong>.</li>
-<li>Click <strong>Download</strong> → choose format (PEM, PFX, or JKS depending on target platform).</li>
+<li>In the Certificate Manager menu, open <strong>Inventory &gt; Certificates</strong>, and click <strong>Create a New Certificate</strong>.</li>
+<li>Choose the folder. <strong>The folder decides the rules:</strong> which CA, which key size and who must approve.</li>
+<li>Choose the <a href="#choose-the-management-type">management type</a>.</li>
+<li>Enter the name, and add <strong>every</strong> DNS name that people use as a <em>Subject Alternative Name</em>. Browsers only look there.</li>
+<li>Choose the CA, and click <strong>Create Certificate</strong>.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Request via vcert CLI (alternative to UI)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vcert<span class="w"> </span>enroll<span class="w"> </span>--url<span class="w"> </span>https://tpp.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--token<span class="w"> </span><span class="nv">$VENAFI_TOKEN</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>--zone<span class="w"> </span><span class="s2">"Production\\Web"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>--cn<span class="w"> </span><span class="s2">"api.corp.example.com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span>--san-dns<span class="w"> </span><span class="s2">"api.corp.example.com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span>--san-dns<span class="w"> </span><span class="s2">"api-internal.corp.example.com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span>--format<span class="w"> </span>pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span>--file<span class="w"> </span>api-cert.pem
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>If someone must approve it, the certificate waits until they do.</p>
+<h2 id="choose-the-management-type">Choose the Management Type<a class="headerlink" href="#choose-the-management-type" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Type</th>
+<th>Venafi warns you</th>
+<th>Venafi gets the new certificate</th>
+<th>Venafi installs it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: failed to authenticate: invalid token</code></td>
-<td>Verify the <code>$VENAFI_TOKEN</code> environment variable is set and has not expired with <code>vcert checkcred -h</code> (don't print the token).</td>
+<td>Unassigned</td>
+<td><strong>No</strong></td>
+<td>No</td>
+<td>No</td>
 </tr>
 <tr>
-<td><code>Error: certificate already exists for api.corp.example.com</code></td>
-<td>Don't revoke the existing certificate to fix this. If a service is using it, revoking it can cause an outage. Find out who owns it and where it's used. Then renew it, or get and install a replacement, and check the service <strong>before</strong> you decide whether to revoke the old one.</td>
+<td>Monitoring</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Enrollment</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No. You do it</td>
+</tr>
+<tr>
+<td>Provisioning</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="renew-an-expiring-certificate">Renew an Expiring Certificate<a class="headerlink" href="#renew-an-expiring-certificate" title="Permanent link">&para;</a></h2>
-<p>Renew a certificate that is approaching its expiry date. Venafi can automate this for managed applications; use the manual process when automation is not configured.</p>
-<h3 id="manual-renewal-via-console">Manual Renewal via Console<a class="headerlink" href="#manual-renewal-via-console" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Log in to the <strong>Venafi Console</strong> → <strong>Certificates</strong>.</li>
-<li>Apply a filter: <strong>Expiration</strong> → less than 30 days.</li>
-<li>Select one or more certificates requiring renewal.</li>
-<li>Click <strong>Renew</strong> (or right-click → Renew).</li>
-<li>Confirm the CN, SANs, and CA are correct → <strong>Approve</strong>.</li>
-<li>Venafi re-requests the certificate from the CA using the existing key or a new key pair (depending on policy).</li>
-<li>Once issued, Venafi pushes the new certificate to all configured application bindings.</li>
-<li>Verify the new expiry date in the certificate details pane.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Trigger renewal via vcert CLI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vcert<span class="w"> </span>renew<span class="w"> </span>--url<span class="w"> </span>https://tpp.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>--token<span class="w"> </span><span class="nv">$VENAFI_TOKEN</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span>--thumbprint<span class="w"> </span>&lt;certificate-thumbprint&gt;
-</code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Unassigned certificates can expire without a warning</p>
+<p>Use <em>Unassigned</em> only for a short time, for example right after a network scan. Then give each certificate an owner and another type.</p>
+</div>
+<h2 id="renew-a-certificate">Renew a Certificate<a class="headerlink" href="#renew-a-certificate" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find it in <strong>Inventory &gt; Certificates</strong>.</li>
+<li>Click <strong>Renew Now</strong>.</li>
+<li>Wait until the status is good. If there's a red banner, see <a href="#fix-an-error">Fix an error</a>.</li>
+<li>For <em>Enrollment</em>: download it, and install it yourself. <strong>A renewed certificate does nothing until it's on the server.</strong></li>
+<li><a href="#check-the-real-server">Check the real server</a>.</li>
+</ol>
+<p>By default, Venafi renews automatically, <strong>30 days</strong> before the end. You can change both on the folder.</p>
+<h2 id="download-a-certificate">Download a Certificate<a class="headerlink" href="#download-a-certificate" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find the certificate, and choose <strong>Download</strong>.</li>
+<li>Choose the format. For Windows and Java, that's mostly PKCS#12. For Linux, it's mostly PEM.</li>
+<li>Set a strong password for the file. Send the password another way than the file.</li>
+<li>Delete the file when it's installed.</li>
+</ol>
+<p><strong>PKCS#12 isn't in the list?</strong> You don't have <em>Private Key Read</em>, or Venafi doesn't have the key. That's normal if someone made the CSR elsewhere, or if a network scan found the certificate.</p>
+<h2 id="let-venafi-install-it">Let Venafi Install It<a class="headerlink" href="#let-venafi-install-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Set the type to <strong>Provisioning</strong>.</li>
+<li>On the certificate, click <strong>Add Installation</strong>.</li>
+<li>Choose or create the device, and choose what runs there.</li>
+<li>Try <em>Track and validate</em> first. It only looks. Choose <em>automate installation</em> when this works.</li>
+<li>Venafi needs a login on the device. Give this account only the rights that it needs.</li>
+</ol>
+<h2 id="fix-an-error">Fix an Error<a class="headerlink" href="#fix-an-error" title="Permanent link">&para;</a></h2>
+<p>Open the certificate, and read the red banner. <strong>Solve the cause first.</strong> Then choose:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Button</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: connection refused to https://tpp.corp.example.com</code></td>
-<td>Confirm the TPP server is reachable and the URL is correct; test connectivity with <code>curl --cacert "$CA" https://tpp.corp.example.com/vedsdk/</code> from your host.</td>
+<td><strong>Retry</strong></td>
+<td>Does the last step again. Mostly the right one</td>
+</tr>
+<tr>
+<td><strong>Restart</strong></td>
+<td>Forgets the error, and starts from the beginning</td>
+</tr>
+<tr>
+<td><strong>Reset</strong></td>
+<td>Forgets the error, and <strong>stops</strong>. The certificate isn't renewed</td>
 </tr>
 </tbody>
 </table>
+<p>What each number means: <a href="../../troubleshooting/known-issues/#stages">Known issues</a>.</p>
+<h2 id="revoke-a-certificate">Revoke a Certificate<a class="headerlink" href="#revoke-a-certificate" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">You can't undo this</p>
+<p>Programs that check for it stop trusting the certificate. If a server still uses it, that can cause an <strong>outage</strong>.</p>
 </div>
-<p>Confirm the application is serving the renewed certificate using <code>openssl s_client -connect &lt;host&gt;:443</code> and checking the <code>Not After</code> date.</p>
-<hr />
-<h2 id="configure-a-discovery-job-agentless">Configure a Discovery Job (Agentless)<a class="headerlink" href="#configure-a-discovery-job-agentless" title="Permanent link">&para;</a></h2>
-<p>Network Discovery scans IP ranges for TLS certificates on open ports without requiring an agent on the target hosts, enabling inventory of unmanaged certificates.</p>
 <ol>
-<li>Log in to the <strong>Venafi Console</strong> → <strong>Certificates → Discovery</strong>.</li>
-<li>Click <strong>New Network Scan</strong> → give the job a descriptive name (e.g., <code>Prod-DMZ-Scan</code>).</li>
-<li>Configure the scan settings:</li>
-<li><strong>IP Ranges</strong>: enter CIDR ranges or individual IPs to scan (e.g., <code>10.0.10.0/24</code>).</li>
-<li><strong>Ports</strong>: add all relevant TLS ports — <code>443, 8443, 636, 993, 995, 3389, 5671</code>.</li>
-<li><strong>Scan Frequency</strong>: set a schedule (weekly or monthly for most environments).</li>
-<li>Click <strong>Save</strong> → <strong>Run Now</strong> to trigger an immediate scan.</li>
-<li>Monitor job progress under <strong>Discovery → Active Jobs</strong>.</li>
-<li>Once complete, review <strong>Discovered Certificates</strong> — certificates not currently managed by Venafi appear here.</li>
-<li>For each discovered certificate, choose <strong>Onboard to Policy</strong> → assign to the correct policy folder and CA.</li>
+<li>Is the private key stolen? Tell your security team first.</li>
+<li>Get a <strong>new certificate with a new key</strong>, install it everywhere, and check it.</li>
+<li>Then open the old one in the <strong>History</strong> tab, and revoke it there.</li>
+<li>Choose the right reason. If you use the API, keep the comment under 250 characters. Longer ones fail in 26.2.</li>
+<li>Look again later. <strong>If a revocation fails, Venafi doesn't try again by itself.</strong> Click <strong>Retry</strong>.</li>
 </ol>
-<p>Newly onboarded certificates will be included in Venafi's lifecycle management and expiry alerting from that point forward.</p>
-<hr />
-<h2 id="set-up-certificate-push-to-iis-apache">Set Up Certificate Push to IIS / Apache<a class="headerlink" href="#set-up-certificate-push-to-iis-apache" title="Permanent link">&para;</a></h2>
-<p>Configure Venafi to automatically provision (push) issued certificates to an application server, removing the manual install step.</p>
+<p>For DigiCert CertCentral and GlobalSign MSSL, you can't revoke from the <em>History</em> tab. Do it at the CA.</p>
+<h2 id="find-certificates-on-the-network">Find Certificates on the Network<a class="headerlink" href="#find-certificates-on-the-network" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to the <strong>Venafi Console</strong> → <strong>Applications</strong>.</li>
-<li>Click <strong>Add</strong> → select the target platform:</li>
-<li><strong>Microsoft IIS</strong> for Windows web servers.</li>
-<li><strong>Apache</strong> for Linux-based Apache HTTPD.</li>
-<li><strong>F5 BIG-IP</strong> for load balancers.</li>
-<li>Enter the application details:</li>
-<li><strong>Hostname / IP</strong>: address of the target server.</li>
-<li><strong>Credentials</strong>: service account with permission to manage certificates on the target (e.g., IIS admin, SSH key for Apache).</li>
-<li><strong>Install Location</strong>: for IIS, specify the site binding; for Apache, specify the certificate and key file paths.</li>
-<li>Click <strong>Test Connection</strong> — Venafi will attempt to reach the target using the provided credentials.</li>
-<li>Navigate to the relevant certificate → <strong>Edit</strong> → <strong>Applications</strong> tab → associate the certificate with the new application.</li>
-<li>Click <strong>Provision</strong> to push the current certificate to the application immediately.</li>
-<li>Verify the application is serving the new certificate.</li>
+<li>Open <strong>Configuration &gt; Jobs</strong>, and click <strong>+ Create New Job &gt; Network Discovery</strong>.</li>
+<li>Enter the targets: IP address, range, CIDR, host name, or <code>&lt;ip&gt;:&lt;port&gt;</code>. IPv6 doesn't work here.</li>
+<li>Add <strong>placement rules</strong>. The first rule that fits decides the folder.</li>
+<li>Choose a default folder for the rest. Its type should be <em>Unassigned</em>.</li>
+<li><strong>Tell the network and security teams first.</strong> A scan can look like an attack.</li>
+<li>Click <strong>Create &amp; Run</strong>, or set a schedule. You can set times when it must not run.</li>
 </ol>
-<p>Future renewals will automatically push the new certificate to all associated applications without manual intervention.</p>
-<hr />
-<h2 id="audit-certificate-policy-compliance">Audit Certificate Policy Compliance<a class="headerlink" href="#audit-certificate-policy-compliance" title="Permanent link">&para;</a></h2>
-<p>Use Venafi's compliance reporting to identify certificates that violate organisational policy (weak keys, wrong CA, self-signed) and generate audit evidence.</p>
+<h2 id="add-a-microsoft-ca">Add a Microsoft CA<a class="headerlink" href="#add-a-microsoft-ca" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to the <strong>Venafi Console</strong> → <strong>Reporting → Compliance</strong>.</li>
-<li>Select the <strong>Policy</strong> to audit (e.g., <code>\VED\Policy\Production</code>).</li>
-<li>Review the compliance summary — violations are grouped by rule:</li>
-<li><strong>Weak Key Size</strong>: RSA &lt; 2048 or ECC &lt; P-256.</li>
-<li><strong>Self-Signed</strong>: certificates not issued by an approved CA.</li>
-<li><strong>Wrong CA</strong>: issued by a CA not listed in the policy folder's allowed CA list.</li>
-<li><strong>Expired</strong>: certificates past their <code>Not After</code> date still in service.</li>
-<li><strong>Short Validity</strong>: certificates issued with a validity period exceeding policy maximum.</li>
-<li>Click into each violation category to see the list of non-compliant certificates with Subject, Expiry, and Owner fields.</li>
-<li>Assign remediation tasks to certificate owners directly from the report.</li>
-<li>Click <strong>Generate PDF</strong> to export the full compliance report for audit evidence submission.</li>
+<li>Use an account only for this. On the CA it needs <em>Read</em>, <em>Issue and Manage Certificates</em> and <em>Request Certificates</em>. On each template it needs <em>Read</em> and <em>Enroll</em>.</li>
+<li>
+<p>In the certificate template, the subject must be <strong>supplied in the request</strong>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Protect this template</p>
+<p>Anyone who can enroll with it can ask for <strong>any name</strong>, even an administrator's. Allow only the Venafi account, and don't allow <em>Client Authentication</em> unless you need it.</p>
+</div>
+</li>
+<li>
+<p>In the <strong>Policy Tree</strong>, add a user name credential, and then a <strong>CA Template &gt; Microsoft</strong>.</p>
+</li>
+<li>Enter the host name and the service name, which is the CA's own common name. Click <strong>Retrieve</strong>, and choose the template.</li>
+<li>Request a test certificate before other people use it.</li>
 </ol>
-<p>Schedule automated compliance reports via <strong>Reporting → Scheduled Reports</strong> to receive a weekly or monthly email with the compliance summary for each policy folder.</p>
-<hr />
+<h2 id="check-the-real-server">Check the Real Server<a class="headerlink" href="#check-the-real-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;server&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;server&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates<span class="w"> </span>-fingerprint<span class="w"> </span>-sha256
+</code></pre></div>
+<p>Do the certificate and key files belong together? Both lines must be the same:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>server.crt<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>sha256
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>server.key<span class="w"> </span>-pubout<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>sha256
+</code></pre></div>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The real server shows the <strong>new</strong> end date, and not only Venafi</li>
+<li>Every server behind a load balancer has it</li>
+<li><strong>Validate Now</strong> in Venafi shows success</li>
+<li>The certificate has an owner</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Venafi — Health Checks</a></li>
-<li><a href="../cli-reference/">Venafi — CLI Reference</a></li>
-<li><a href="../scripts/">Venafi — Scripts</a></li>
-<li><a href="../backup-restore/">Venafi — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">Venafi — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
+<li><a href="../cli-reference/">Commands with vcert</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Aperture/t-get-new-cert-aperture-tpp.php">Vendor: create a certificate</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Certificates/c-cert-revoking-manually-about.php">Vendor: about revoking</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/r-MSCertServerCATempObjSettings-tpp.php">Vendor: Microsoft CA settings</a></li>
 </ul>
 
 
@@ -7917,7 +7865,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

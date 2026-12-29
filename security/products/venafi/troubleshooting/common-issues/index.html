@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Known issues and resolution steps for frequent Venafi problems.">
+        <meta name="description" content="Fix common Venafi problems: a certificate is not renewed or installed, the CA gives an error, the web page is down, no logs or no emails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Common Issues", "url": "https://chrisanastasiadis.com/security/products/venafi/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known issues and resolution steps for frequent Venafi problems.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Common Issues", "url": "https://chrisanastasiadis.com/security/products/venafi/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Venafi problems: a certificate is not renewed or installed, the CA gives an error, the web page is down, no logs or no emails.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Common Issues - Chris KB" />
-<meta property="og:description" content="Known issues and resolution steps for frequent Venafi problems." />
+<meta property="og:description" content="Fix common Venafi problems: a certificate is not renewed or installed, the CA gives an error, the web page is down, no logs or no emails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Known issues and resolution steps for frequent Venafi problems." />
+<meta property="twitter:description" content="Fix common Venafi problems: a certificate is not renewed or installed, the CA gives an error, the web page is down, no logs or no emails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -7487,69 +7487,134 @@
 
 <h1 id="venafi-common-issues">Venafi — Common Issues<a class="headerlink" href="#venafi-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Known issues and resolution steps for frequent Venafi problems.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>What to check when a certificate or Venafi itself has a problem.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
+<p><img alt="Venafi — Common Issues diagram: One certificate, or all?, Read its red banner, Same CA?, Check the CA, Check servers and database, one, many, yes" src="kroki-generated-5a35f6ff-1966-356d-91e1-3e71ab04f551.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> <em>Read</em> on the certificate. To try again, also <em>Write</em></li>
+<li><strong>Changes:</strong> <strong>don't revoke a certificate to solve an error.</strong> If a server still uses it, that can cause an outage</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">It ends today?</p>
+<p>Get a certificate directly from the CA, and install it by hand. Solve the problem in Venafi after that, and then import the certificate.</p>
+</div>
+<h2 id="a-certificate-isnt-renewed">A Certificate Isn't Renewed<a class="headerlink" href="#a-certificate-isnt-renewed" title="Permanent link">&para;</a></h2>
+<p>Check in this order:</p>
+<ol>
+<li><strong>Is there a red error banner?</strong> Read it. The <a href="../known-issues/#stages">stage number</a> shows where it stopped.</li>
+<li><strong>Which type is it?</strong> <em>Monitoring</em> only warns. <em>Unassigned</em> doesn't even do that.</li>
+<li><strong>Is <em>Processing Disabled</em> set?</strong> Then nothing happens.</li>
+<li><strong>Is automatic renewal turned off</strong>, on the certificate or on a folder above it?</li>
+<li><strong>Does it wait for an approval?</strong></li>
+<li>Solve the cause, and click <strong>Retry</strong>.</li>
+</ol>
+<p>After an upgrade from 24.3 or older, look for the event <em>Migration - Run Error</em>. It names a folder with an old locked key type. See <a href="../../operations/install-upgrade/#changes-that-can-break-things">the upgrade page</a>.</p>
+<h2 id="renewed-but-the-server-shows-the-old-one">Renewed, but the Server Shows the Old One<a class="headerlink" href="#renewed-but-the-server-shows-the-old-one" title="Permanent link">&para;</a></h2>
+<ol>
+<li>With <em>Enrollment</em>, someone must install it. Venafi doesn't.</li>
+<li>Was the service restarted or loaded again?</li>
+<li>Is it on <strong>every</strong> server behind the load balancer, and on the load balancer itself?</li>
+<li>Click <strong>Validate Now</strong>, and look at <a href="../known-issues/#validation-results">the result</a>.</li>
+</ol>
+<h2 id="errors-from-a-microsoft-ca">Errors from a Microsoft CA<a class="headerlink" href="#errors-from-a-microsoft-ca" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>First Check</th>
+<th>Error</th>
+<th>Cause</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Certificate renewal stuck in pending</td>
-<td>Check CA connector health; verify CA is reachable; check approval workflow</td>
+<td><code>The RPC server is unavailable 0x800706BA</code></td>
+<td>The network blocks it, or DCOM is off</td>
+<td>Open TCP 135 and 49152–65535 to the CA. Test it as shown below</td>
 </tr>
 <tr>
-<td>TPP web UI unreachable</td>
-<td>Verify IIS app pool running; check SQL connectivity; review VdcLogFile</td>
+<td><code>Failed to launch CA communication process</code></td>
+<td>The Windows service <em>Secondary Logon</em> is disabled on the Venafi server</td>
+<td>Set it to <em>Manual</em></td>
 </tr>
 <tr>
-<td>Discovery scan finds no certificates</td>
-<td>Check scan range, port list, and Edge Proxy registration</td>
+<td><code>Denied by policy module</code></td>
+<td>Often the template doesn't take the name from the request</td>
+<td>Set <em>Supply in the request</em>, and <a href="../../operations/procedures/#add-a-microsoft-ca">protect the template</a></td>
 </tr>
 <tr>
-<td>LDAP/AD auth failing in Venafi</td>
-<td>Test LDAP bind from TPP server; verify service account password not expired</td>
-</tr>
-<tr>
-<td>Syslog events not appearing in SIEM</td>
-<td>Check Log Server service; verify syslog target IP/port; check firewall</td>
+<td>Stage 500, <code>Verify 'CA certificate manager' approval is required</code></td>
+<td>The CA waits for a manual approval, or the DNS names don't match</td>
+<td>Check the template, and the DNS names in the request</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="Venafi — Common Issues diagram: Diagnostic Flow, Known Issues, Verify resolution" src="kroki-generated-9c11445a-624d-3841-a9a5-5c8b574e662f.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Test from the Venafi server, as the account that Venafi uses. It only reads:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">certutil</span> <span class="n">-ping</span> <span class="n">-config</span> <span class="s2">"&lt;ca_server&gt;\&lt;ca_name&gt;"</span>
+</code></pre></div>
+<h2 id="errors-from-another-ca">Errors from Another CA<a class="headerlink" href="#errors-from-another-ca" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Has the password or API key at the CA ended?</li>
+<li>Can the Venafi server reach the CA on port 443? Is there a proxy?</li>
+<li>Is the domain still validated at the CA?</li>
+<li>Is there enough money or quota in the CA account?</li>
+</ol>
+<h2 id="an-installation-fails">An Installation Fails<a class="headerlink" href="#an-installation-fails" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li>Has the password of the device account changed?</li>
+<li>Can the Venafi server reach the device? See <a href="../../architecture/ports/">the ports</a></li>
+<li>Is the disk full, or is the path wrong?</li>
+<li>NetScaler as a pair: in 26.2 it fails while the second one is offline</li>
+<li><strong>Windows Server 2016 or older, since 26.2:</strong> set <code>PBE-SHA1-3DES</code> on the application</li>
 </ul>
-<hr />
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
-<p>Add known issues here as they come up.</p>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<h2 id="the-web-page-doesnt-work">The Web Page Doesn't Work<a class="headerlink" href="#the-web-page-doesnt-work" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Does it work on another server? Then take the bad one out of the load balancer.</li>
+<li>Is IIS running (<code>Get-Service W3SVC</code>)?</li>
+<li>Can the server reach the database?</li>
+<li>Is the certificate of the web page still good?</li>
+</ol>
+<h2 id="nobody-can-sign-in">Nobody Can Sign In<a class="headerlink" href="#nobody-can-sign-in" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Use the <strong>local</strong> master administrator.</li>
+<li>Does Active Directory or your sign-in service work?</li>
+<li>After an upgrade to 26.2: check the <a href="../../operations/install-upgrade/#changes-that-can-break-things">changed SAML and OIDC addresses</a>.</li>
+</ol>
+<h2 id="no-logs-in-the-log-system">No Logs in the Log System<a class="headerlink" href="#no-logs-in-the-log-system" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>After an upgrade to 26.2:</strong> with TLS, the certificate of the log server must have exactly what is in the field <em>Host</em>. See <a href="../../architecture/integrations/#syslog-with-tls">Syslog with TLS</a>.</li>
+<li>Does the service <em>Logging</em> run on at least one server?</li>
+<li>Does a notification rule send the events to this channel?</li>
+<li>After a database restore: is the <a href="../../operations/backup-restore/#the-database-is-lost">service broker</a> on?</li>
+</ol>
+<h2 id="a-network-scan-finds-nothing">A Network Scan Finds Nothing<a class="headerlink" href="#a-network-scan-finds-nothing" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Can the Venafi server reach the targets on these ports?</li>
+<li>Are the targets IPv4? IPv6 doesn't work here</li>
+<li>Is the target in the <em>Exclusions</em>?</li>
+<li>Did the job run, or is it only planned?</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The banner is gone, and the certificate has a new end date</li>
+<li>The <strong>real server</strong> shows the new certificate</li>
+<li>Other certificates with the same CA work too</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Venafi — Diagnostics</a></li>
-<li><a href="../escalation/">Venafi — Escalation</a></li>
-<li><a href="../../operations/procedures/">Venafi — Procedures</a></li>
+<li><a href="../known-issues/">Known issues and codes</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Certificates/r-cert-errors-explained.php">Vendor: errors explained</a></li>
+<li><a href="https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&amp;id=kA1hj0000001XoLCAU">Vendor article: RPC server is unavailable</a></li>
+<li><a href="https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&amp;id=kA1hj00000019nlCAA">Vendor article: CA communication process</a></li>
+<li><a href="https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&amp;id=kA1hj0000001IiwCAE">Vendor article: stage 500</a></li>
 </ul>
 
 
@@ -7573,7 +7638,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

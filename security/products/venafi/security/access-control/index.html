@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Venafi access control: least-privilege role assignment in Trust Protection Platform, API token scoping, certificate team RBAC configuration, and audit log...">
+        <meta name="description" content="Who may do what in Venafi: system roles, permissions on folders, locked policies, approvals, service accounts and a regular access review.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Access Control", "url": "https://chrisanastasiadis.com/security/products/venafi/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Venafi access control: least-privilege role assignment in Trust Protection Platform, API token scoping, certificate team RBAC configuration, and audit log...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Access Control", "url": "https://chrisanastasiadis.com/security/products/venafi/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who may do what in Venafi: system roles, permissions on folders, locked policies, approvals, service accounts and a regular access review.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Access Control - Chris KB" />
-<meta property="og:description" content="Venafi access control: least-privilege role assignment in Trust Protection Platform, API token scoping, certificate team RBAC configuration, and audit log..." />
+<meta property="og:description" content="Who may do what in Venafi: system roles, permissions on folders, locked policies, approvals, service accounts and a regular access review." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Access Control - Chris KB" />
-<meta property="twitter:description" content="Venafi access control: least-privilege role assignment in Trust Protection Platform, API token scoping, certificate team RBAC configuration, and audit log..." />
+<meta property="twitter:description" content="Who may do what in Venafi: system roles, permissions on folders, locked policies, approvals, service accounts and a regular access review." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/access-control/index.png" />
 </head>
   
@@ -7512,179 +7512,186 @@
 
 <h1 id="venafi-access-control">Venafi — Access Control<a class="headerlink" href="#venafi-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Venafi access control: least-privilege role assignment in Trust Protection Platform, API token scoping, certificate team RBAC configuration, and audit log review.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>Who may do what in Venafi: roles for the system, and permissions on folders.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<blockquote>
-<p>Part of the <a href="../../">Venafi</a> reference.</p>
-</blockquote>
-<p>Least-privilege role assignment must be enforced, with service account permissions scoped to specific policy folders only. Separation of duties separates CA trust anchor management from day-to-day certificate operations.</p>
-<hr />
+<p><img alt="Venafi — Access Control diagram: Policy folder, Team A folder, Team B folder, Certificates of A, Certificates of B, rights go down" src="kroki-generated-c04f50d5-91e8-3fab-869b-4542f5c3ba33.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> <em>Admin</em> rights on the folder, or <em>Master Admin</em></li>
+<li><strong>Changes:</strong> new rights on a high folder count for everything below it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="rbac-roles">RBAC Roles<a class="headerlink" href="#rbac-roles" title="Permanent link">&para;</a></h2>
+<h2 id="system-roles">System Roles<a class="headerlink" href="#system-roles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>Capabilities</th>
-<th>Typical Assignees</th>
+<th>What it can do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Master Admin</strong></td>
-<td><strong>Full access to everything</strong>, including certificates, private keys, credentials and permissions. The vendor says to assign it with extreme caution. See "Understanding system roles" in the <a href="https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Administration_Guide.pdf">Administration Guide</a></td>
-<td>As few people as possible, plus emergency access</td>
+<td><strong>Everything</strong>, and it can read all private keys. Give it to as few people as possible</td>
 </tr>
 <tr>
-<td><strong>Certificate Manager</strong></td>
-<td>Request, renew, revoke, and retire certificates within assigned policy folders; manage CSRs; trigger manual validation; push certificates to target systems</td>
-<td>PKI operations, platform engineers managing certificate lifecycle</td>
+<td>Access Management Admin</td>
+<td>Manages users and access</td>
 </tr>
 <tr>
-<td><strong>Certificate Approver</strong></td>
-<td>Review and approve or reject pending certificate requests; cannot request or revoke directly</td>
-<td>Security team, compliance officers</td>
+<td>Auditor</td>
+<td>Only reads. <strong>All other rights of this user are ignored</strong></td>
 </tr>
 <tr>
-<td><strong>Viewer</strong></td>
-<td>Read-only access to certificate inventory, expiry status, and policy configuration; cannot request, approve, or modify anything</td>
-<td>Audit staff, monitoring tool service accounts, helpdesk</td>
+<td>Code Sign Manager Administrator</td>
+<td>Manages code signing</td>
+</tr>
+<tr>
+<td>Recycle Bin Administrator</td>
+<td>Manages deleted objects</td>
+</tr>
+<tr>
+<td>Schema Administrator</td>
+<td>Changes the types of objects</td>
 </tr>
 </tbody>
 </table>
-<h2 id="policy-folder-permission-model">Policy Folder Permission Model<a class="headerlink" href="#policy-folder-permission-model" title="Permanent link">&para;</a></h2>
-<p>Venafi TPP permissions are scoped to <strong>policy folders</strong> — the organizational unit that defines certificate issuance rules for a given domain or team.</p>
+<p>For the daily work there are <strong>no</strong> ready-made roles. You give <em>permissions</em> on folders.</p>
+<h2 id="permissions-on-folders">Permissions on Folders<a class="headerlink" href="#permissions-on-folders" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Concept</th>
-<th>Detail</th>
+<th>Permission</th>
+<th>What it allows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Inheritance</strong></td>
-<td>Permissions granted at a parent folder automatically propagate to all sub-folders unless explicitly overridden at the child level.</td>
+<td>View</td>
+<td>See that it exists</td>
 </tr>
 <tr>
-<td><strong>Scoping</strong></td>
-<td>Assign Certificate Manager or Approver roles at the lowest folder that covers the team's scope — never grant permissions at the root policy folder unless required.</td>
+<td>Read</td>
+<td>Read the details</td>
 </tr>
 <tr>
-<td><strong>Isolation</strong></td>
-<td>Separate policy folders per environment (production, non-production) and per business unit. Cross-folder access requires explicit justification and approval from the policy owner.</td>
+<td>Write</td>
+<td>Change it. For a certificate also <em>Renew Now</em>, <em>Restart</em>, <em>Retry</em> and <em>Reset</em></td>
 </tr>
 <tr>
-<td><strong>CA binding</strong></td>
-<td>Each policy folder binds to one or more CA templates. A Certificate Manager cannot request from a CA template outside their assigned folder's binding.</td>
+<td>Create</td>
+<td>Make new objects in the folder</td>
+</tr>
+<tr>
+<td>Associate</td>
+<td>Connect a certificate with a server</td>
+</tr>
+<tr>
+<td>Revoke</td>
+<td>Revoke a certificate, together with <em>Write</em></td>
+</tr>
+<tr>
+<td>Private Key Read</td>
+<td><strong>Download private keys</strong></td>
+</tr>
+<tr>
+<td>Private Key Write</td>
+<td>Upload private keys</td>
+</tr>
+<tr>
+<td>Manage Policy</td>
+<td>Change the rules of the folder</td>
+</tr>
+<tr>
+<td>Rename, Delete</td>
+<td>Rename, move or delete</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>Give rights to others</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Recommended folder structure:</strong></p>
-<p><img alt="Venafi — Access Control — Diagram" src="../../../../../assets/security-venafi-security-access-control-diagram.svg" /></p>
-<h2 id="service-account-configuration">Service Account Configuration<a class="headerlink" href="#service-account-configuration" title="Permanent link">&para;</a></h2>
-<p>Minimum TPP permissions required for each integration type:</p>
+<p>Rights go down to all folders below.</p>
+<h2 id="who-needs-what">Who Needs What?<a class="headerlink" href="#who-needs-what" title="Permanent link">&para;</a></h2>
+<p>This is our suggestion:</p>
 <table>
 <thead>
 <tr>
-<th>Integration</th>
-<th>Required Role</th>
-<th>Folder Scope</th>
-<th>Notes</th>
+<th>Who</th>
+<th>Permissions</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>CertBot</strong></td>
-<td>Certificate Manager</td>
-<td>Target policy folders only</td>
-<td>Needs request, renew, revoke. Grant no access to CA configuration folders.</td>
+<td>Team that requests certificates</td>
+<td>View, Read, Write, Create</td>
+<td>Its own folder</td>
 </tr>
 <tr>
-<td><strong>Venafi PKI Secrets Engine (Vault)</strong></td>
-<td>Certificate Manager</td>
-<td>Folders bound to Vault-issued certificates</td>
-<td>The Vault plugin authenticates via a dedicated service account token. Rotate the token every 90 days.</td>
+<td>Same team, if it installs by hand</td>
+<td>Also Private Key Read</td>
+<td>Its own folder</td>
 </tr>
 <tr>
-<td><strong>REST API apps (custom integrations)</strong></td>
-<td>Viewer or Certificate Manager</td>
-<td>Narrowest folder covering the app's certificates</td>
-<td>Grant Viewer if the app only reads certificate metadata. Grant Certificate Manager only if the app must trigger renewals.</td>
+<td>Certificate team</td>
+<td>All but Admin</td>
+<td>The folders that it manages</td>
 </tr>
 <tr>
-<td><strong>Monitoring / SIEM</strong></td>
-<td>Viewer</td>
-<td>Root (read-only audit use)</td>
-<td>Monitoring tools need read access to expiry data only. Restrict to Viewer to prevent accidental changes.</td>
+<td>Program, for example with <code>vcert</code></td>
+<td>View, Read, Write, Create, and if needed Revoke and Private Key Read</td>
+<td><strong>One</strong> folder</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>View, Read</td>
+<td>What it must check</td>
 </tr>
 </tbody>
 </table>
-<p>Service accounts must:</p>
 <ul>
-<li>Be named to identify the owning system (e.g., <code>svc-vault-pki</code>, <code>svc-certbot-prod</code>)</li>
-<li>Never share credentials with human user accounts</li>
-<li>Use API key authentication rather than password-based authentication where supported</li>
+<li>Give rights to <strong>groups</strong> from Active Directory, and not to single people</li>
+<li>Someone who asks for a certificate shouldn't approve it</li>
 </ul>
-<h2 id="api-key-permission-scopes">API Key Permission Scopes<a class="headerlink" href="#api-key-permission-scopes" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Capability</th>
-<th>API Key Can Do</th>
-<th>API Key Cannot Do</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Certificate lifecycle</td>
-<td>Request, renew, revoke within authorized policy folders</td>
-<td>Modify policy folder permissions or CA trust configuration</td>
-</tr>
-<tr>
-<td>Certificate retrieval</td>
-<td>Download issued certificate and private key (if key generation is server-side)</td>
-<td>Access certificates outside the key's authorized folder scope</td>
-</tr>
-<tr>
-<td>Reporting</td>
-<td>Query certificate inventory and expiry data</td>
-<td>Export CA private keys or trust anchor material</td>
-</tr>
-<tr>
-<td>Approvals</td>
-<td>Submit requests for approval</td>
-<td>Self-approve requests (Approver role required separately)</td>
-</tr>
-</tbody>
-</table>
-<p>API keys are scoped to the permissions of the TPP user account that generated them — a Viewer account's API key cannot perform Certificate Manager actions regardless of how the key is configured.</p>
-<h2 id="quarterly-access-review-procedure">Quarterly Access Review Procedure<a class="headerlink" href="#quarterly-access-review-procedure" title="Permanent link">&para;</a></h2>
+<h2 id="rules-on-folders">Rules on Folders<a class="headerlink" href="#rules-on-folders" title="Permanent link">&para;</a></h2>
+<p>A folder can set a value, for example the CA or the key size:</p>
+<ul>
+<li><strong>Locked:</strong> nobody below can change it. If two folders lock it, the higher one wins</li>
+<li><strong>Not locked:</strong> it's only the default</li>
+</ul>
+<p>Lock the CA, the smallest key size and the allowed domains. Before you lock something, check which certificates don't follow it. Their next renewal could fail.</p>
+<h2 id="approvals">Approvals<a class="headerlink" href="#approvals" title="Permanent link">&para;</a></h2>
+<p>With a <em>workflow</em>, a certificate waits until someone approves it. Use it for public certificates, wildcards and revoking.</p>
+<ul>
+<li>Have at least two approvers, or nothing works during a holiday</li>
+<li>If nobody is set, the <em>master administrator</em> must approve</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Known issue in 26.2</p>
+<p>Through the API, someone who <strong>isn't</strong> an approver can approve a request (number 75433). So give <em>Write</em> to few people, and check in the log who approved what.</p>
+</div>
+<h2 id="review-every-three-months">Review Every Three Months<a class="headerlink" href="#review-every-three-months" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Export the full user and service account list from TPP: <strong>Configuration</strong> → <strong>Users and Groups</strong> → export to CSV.</li>
-<li>Compare against the HR leavers report and contractor roster for the quarter.</li>
-<li>For each account, confirm:</li>
-<li>The account is still associated with an active staff member or running system.</li>
-<li>The assigned role matches the current job function or integration requirement.</li>
-<li>Policy folder scope is no broader than needed.</li>
-<li>Revoke or disable accounts with no activity in the past 90 days.</li>
-<li>Escalate any account with Master Admin access that is not documented in the PKI RACI.</li>
-<li>Record findings and sign-off in the quarterly PKI access review document in the CMDB.</li>
+<li>Who has the role <em>Master Admin</em>, and does each person still need it?</li>
+<li>Who has <em>Private Key Read</em> or <em>Admin</em> on a high folder?</li>
+<li>Which accounts belong to people who left?</li>
+<li>Which tokens exist, and which program uses each one?</li>
+<li>Write down what you removed, and who approved the rest.</li>
 </ol>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Venafi — Authentication</a></li>
-<li><a href="../encryption/">Venafi — Encryption</a></li>
-<li><a href="../hardening/">Venafi — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../../architecture/design-standards/">Design standards</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Identity/c-identities-Roles-about.php">Vendor: roles</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Permissions/r_permissions-and-abilities.php">Vendor: permissions</a></li>
 </ul>
 
 
@@ -7708,7 +7715,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 10:43:37 UTC"><span class="timeago" datetime="2026-11-29T10:43:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 10:43:37 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

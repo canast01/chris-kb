@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="All certificate lifecycle events are captured in the Venafi audit log and should be forwarded to a SIEM via the Log Server. Admin and service accounts...">
+        <meta name="description" content="A checklist to protect Venafi servers: IIS host names, a real certificate, TLS, few administrators, network rules, logs and separate accounts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Hardening", "url": "https://chrisanastasiadis.com/security/products/venafi/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "All certificate lifecycle events are captured in the Venafi audit log and should be forwarded to a SIEM via the Log Server. Admin and service accounts...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Hardening", "url": "https://chrisanastasiadis.com/security/products/venafi/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A checklist to protect Venafi servers: IIS host names, a real certificate, TLS, few administrators, network rules, logs and separate accounts.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Hardening - Chris KB" />
-<meta property="og:description" content="All certificate lifecycle events are captured in the Venafi audit log and should be forwarded to a SIEM via the Log Server. Admin and service accounts..." />
+<meta property="og:description" content="A checklist to protect Venafi servers: IIS host names, a real certificate, TLS, few administrators, network rules, logs and separate accounts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Hardening - Chris KB" />
-<meta property="twitter:description" content="All certificate lifecycle events are captured in the Venafi audit log and should be forwarded to a SIEM via the Log Server. Admin and service accounts..." />
+<meta property="twitter:description" content="A checklist to protect Venafi servers: IIS host names, a real certificate, TLS, few administrators, network rules, logs and separate accounts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/security/hardening/index.png" />
 </head>
   
@@ -7512,145 +7512,75 @@
 
 <h1 id="venafi-hardening">Venafi — Hardening<a class="headerlink" href="#venafi-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>All certificate lifecycle events are captured in the Venafi audit log and should be forwarded to a SIEM via the Log Server. Admin and service accounts should be reviewed quarterly.</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>How to protect the servers that hold your certificates and keys.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<p><img alt="Venafi — Hardening diagram: Hardening Controls, Hardening Checklist" src="kroki-generated-c43fd458-857d-3022-89c5-bc7d5c601902.svg" /></p>
+<p><img alt="Venafi — Hardening diagram: Few networks may connect, Clean server, Few admins, Logs to the SIEM" src="kroki-generated-9015fc3f-9c54-31b2-883e-d34cebb2611a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> local administrator on the servers, and the local master administrator</li>
+<li><strong>Changes:</strong> test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="hardening-controls">Hardening Controls<a class="headerlink" href="#hardening-controls" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Audit log</td>
-<td>All lifecycle events logged; forward to SIEM via Log Server</td>
-</tr>
-<tr>
-<td>Certificate pinning</td>
-<td>Policy enforcement for pinned certificate use cases</td>
-</tr>
-<tr>
-<td>Admin account review</td>
-<td>Quarterly review of Venafi admin and service accounts</td>
-</tr>
-<tr>
-<td>Admin account separation</td>
-<td>Dedicated named admin accounts only; no shared <code>admin</code> credential; break-glass account stored in CyberArk with dual-approval workflow</td>
-</tr>
-<tr>
-<td>MFA for console access</td>
-<td>SAML 2.0 SSO with MFA enforced for all Venafi Trust Protection Platform (TPP) web console logins; local fallback accounts disabled except break-glass</td>
-</tr>
-<tr>
-<td>Service account least privilege</td>
-<td>Venafi SDK / REST API service accounts granted only the policy folder permissions required for their function; no global admin role for automation accounts</td>
-</tr>
-<tr>
-<td>API access controls</td>
-<td>API keys scoped per application; key expiry set to 90 days maximum in TPP <code>Access Management</code>; unused API keys revoked on detection</td>
-</tr>
-<tr>
-<td>TLS version enforcement</td>
-<td>TLS 1.2 minimum on all TPP web endpoints; configured in IIS bindings and confirmed via <code>appsettings.json</code>; SSLv3 / TLS 1.0 / TLS 1.1 explicitly disabled</td>
-</tr>
-<tr>
-<td>Network ACLs</td>
-<td>TPP web console (443) accessible only from approved admin VLANs and automation subnets; direct database port (1433) blocked from all external hosts</td>
-</tr>
-<tr>
-<td>Log forwarding</td>
-<td>TPP Log Server configured to forward to SIEM (Splunk/QRadar) via syslog-TLS; alert on failed login bursts and policy override events</td>
-</tr>
-<tr>
-<td>Patch management</td>
-<td>TPP hotfixes applied within 30 days of release; OS patches applied monthly; patching performed in non-prod first with a 7-day soak period</td>
-</tr>
-<tr>
-<td>Outbound CA connectivity</td>
-<td>TPP connections to upstream CAs (DigiCert, Entrust, internal EJBCA) restricted by egress firewall rule to approved IP ranges on port 443 only</td>
-</tr>
-</tbody>
-</table>
-<h2 id="hardening-checklist">Hardening Checklist<a class="headerlink" href="#hardening-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Status Indicator</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>SSO + MFA enforced for web console</td>
-<td>Verify via TPP <code>Configuration &gt; Certificates &gt; Permissions</code> and IDP configuration</td>
-<td>No local password logins for standard admins</td>
-</tr>
-<tr>
-<td>Break-glass account in CyberArk</td>
-<td>Confirm account in CyberArk PAM with dual-approval access policy</td>
-<td>Rotate password after each use</td>
-</tr>
-<tr>
-<td>API key expiry ≤ 90 days</td>
-<td>Review in <code>Access Management &gt; Application Integrations</code></td>
-<td>Alert on keys nearing expiry</td>
-</tr>
-<tr>
-<td>TLS 1.0/1.1 disabled</td>
-<td>Run <code>nmap --script ssl-enum-ciphers</code> against TPP hostname</td>
-<td>Must show TLS 1.2+ only</td>
-</tr>
-<tr>
-<td>SIEM log forwarding active</td>
-<td>Confirm log events appearing in SIEM within 5 minutes of a test certificate request</td>
-<td>Check Log Server service status if delayed</td>
-</tr>
-<tr>
-<td>Network ACL — admin VLAN only</td>
-<td>Verify firewall rule restricting port 443 to approved source ranges</td>
-<td>Quarterly review with network team</td>
-</tr>
-<tr>
-<td>Service account permission audit</td>
-<td>Export TPP permission report; cross-reference with CMDB service account register</td>
-<td>Revoke excess permissions on finding</td>
-</tr>
-<tr>
-<td>Database port blocked externally</td>
-<td>Confirm SQL port 1433 not reachable from DMZ or internet via firewall rule review</td>
-<td>TPP app server should be the only permitted SQL client</td>
-</tr>
-<tr>
-<td>Quarterly account review completed</td>
-<td>Evidence in change ticket; stale accounts deactivated</td>
-<td>Accounts inactive &gt; 90 days should be disabled</td>
-</tr>
-<tr>
-<td>HSM partition PIN changed on personnel change</td>
-<td>Confirm with security team; document in HSM runbook</td>
-<td>Required after any HSM admin departure</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Protect it like a CA</p>
+<p>Someone who controls Venafi can get certificates for your names, and can log in to the servers where it installs them.</p>
+</div>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only Venafi runs on these servers. No other software, no web browsing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only a few people are administrators, and they use separate admin accounts with MFA</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only the networks that need it can reach <a href="../../architecture/ports/">the ports</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <em>Default Web Site</em> is removed from IIS</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> IIS <a href="#only-accept-your-host-names">only accepts your host names</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <a href="#replace-the-self-signed-certificate">self-signed certificate</a> is replaced</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../encryption/#tls-versions">Only TLS 1.2 and 1.3</a> are on</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <em>Verification Mode</em> is <a href="../encryption/#check-other-servers">Strict</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The daily database account isn't the <strong>owner</strong> of the database</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each program has its own account and token, for one folder</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Logs go to another system, and someone gets alerts</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You use a <a href="../../operations/install-upgrade/#supported-versions">supported version</a></li>
+</ul>
+<h2 id="only-accept-your-host-names">Only Accept Your Host Names<a class="headerlink" href="#only-accept-your-host-names" title="Permanent link">&para;</a></h2>
+<p>This stops attacks that send a false host name.</p>
+<ol>
+<li>In <strong>IIS Manager</strong>, open <strong>Sites</strong>, and select the Venafi site.</li>
+<li>Click <strong>Bindings</strong>, select the HTTPS binding, and click <strong>Edit</strong>.</li>
+<li>Enter the name in <em>Host name</em>, for example <code>venafi.example.com</code>.</li>
+<li>Do this for each name that people and programs use. <strong>Don't forget the name on the load balancer</strong> and its health check.</li>
+<li>Do it on each server, and test the web page, the API and your scripts.</li>
+</ol>
+<h2 id="replace-the-self-signed-certificate">Replace the Self-Signed Certificate<a class="headerlink" href="#replace-the-self-signed-certificate" title="Permanent link">&para;</a></h2>
+<p>Each new server has a self-signed <em>Venafi Operational Certificate</em>. People then learn to click away warnings, so replace it:</p>
+<ol>
+<li>In the <strong>Policy Tree</strong>, open the folder <em>Venafi Operational Certificate</em>, and select the certificate of the server.</li>
+<li>Clear <em>Processing Disabled</em>, and set the type to <em>Enrollment</em>.</li>
+<li>Choose a CA template. Add the server name <strong>and the name on the load balancer</strong> as DNS names.</li>
+<li>In the <strong>Platforms</strong> tree, check that the server uses this certificate.</li>
+<li>Click <strong>Renew Now</strong>, and wait until it's ready.</li>
+<li>Reset IIS on this server, and check the certificate in a browser.</li>
+</ol>
+<p>Read the vendor's <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Install/t_install_replace_VOC_tpp.php">exact steps</a> for your version first.</p>
+<h2 id="send-logs-to-another-system">Send Logs to Another System<a class="headerlink" href="#send-logs-to-another-system" title="Permanent link">&para;</a></h2>
+<p>Use a <a href="../../architecture/integrations/#syslog-with-tls">syslog channel with TLS</a>. Set alerts for these:</p>
+<ul>
+<li>Someone becomes <em>Master Admin</em>, or rights on a high folder change</li>
+<li>A private key is downloaded</li>
+<li>Many failed sign-ins</li>
+<li>A policy or CA template changes</li>
+<li><strong>No events at all</strong> for some time</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Venafi — Access Control</a></li>
-<li><a href="../authentication/">Venafi — Authentication</a></li>
-<li><a href="../encryption/">Venafi — Encryption</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Security/co-security-hardening-best-practices.php">Vendor: hardening</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Security/t-security-iis-hardening.php">Vendor: host names in IIS</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Logging/c-logging-sysLogChannelConfig-tpp.php">Vendor: logs with syslog</a></li>
 </ul>
 
 
@@ -7674,7 +7604,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

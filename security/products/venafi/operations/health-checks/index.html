@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Daily operations centre on the Venafi Policy Server dashboard: review certificates expiring within 30, 60, and 90-day buckets, check for failed renewal...">
+        <meta name="description" content="A daily and weekly check for Venafi: servers, certificates with errors, certificates that end soon, backups, tokens and unassigned certificates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Health Checks", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily operations centre on the Venafi Policy Server dashboard: review certificates expiring within 30, 60, and 90-day buckets, check for failed renewal...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Health Checks", "url": "https://chrisanastasiadis.com/security/products/venafi/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A daily and weekly check for Venafi: servers, certificates with errors, certificates that end soon, backups, tokens and unassigned certificates.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Venafi — Health Checks - Chris KB" />
-<meta property="og:description" content="Daily operations centre on the Venafi Policy Server dashboard: review certificates expiring within 30, 60, and 90-day buckets, check for failed renewal..." />
+<meta property="og:description" content="A daily and weekly check for Venafi: servers, certificates with errors, certificates that end soon, backups, tokens and unassigned certificates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/venafi/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Venafi — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Daily operations centre on the Venafi Policy Server dashboard: review certificates expiring within 30, 60, and 90-day buckets, check for failed renewal..." />
+<meta property="twitter:description" content="A daily and weekly check for Venafi: servers, certificates with errors, certificates that end soon, backups, tokens and unassigned certificates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/venafi/operations/health-checks/index.png" />
 </head>
   
@@ -7667,70 +7667,104 @@
 
 <h1 id="venafi-health-checks">Venafi — Health Checks<a class="headerlink" href="#venafi-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Daily operations centre on the Venafi Policy Server dashboard: review certificates expiring within 30, 60, and 90-day buckets, check for failed renewal jobs, review discovery scan results for newly found unmanaged certificates, confirm no policy violations exist, and verify CA co</p>
-<p><em>Applies to: Venafi TLS Protect</em></p>
+<p>What to check in Venafi each day, week and month.</p>
+<p><em>Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service</em></p>
 </div>
-<p><img alt="Venafi — Health Checks diagram: Begin Checks, Run This Routine, Daily Health Check Flow, Daily Checklist, Weekly Checklist, Certificate Inventory, Verify" src="kroki-generated-1d0de56a-e78d-3abc-8a27-3ea251a7412c.svg" /></p>
+<p><img alt="Venafi — Health Checks diagram: Servers run, No errors, Nothing ends soon, Backup worked" src="kroki-generated-140305d5-d0fe-3d82-ba88-c532af425cce.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php">vendor's documentation for version 26.2</a>, read in December 2026. <strong>Nothing was run on a real Venafi server.</strong> Menus can differ in your version.</p>
+<p>Venafi Trust Protection Platform is now called <strong>Trust Protection Foundation</strong>, from Palo Alto Networks. The part for certificates is called <strong>Certificate Manager, Self-Hosted</strong>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a user with <em>View</em> and <em>Read</em>. For the system status, also on the root of the Platforms tree</li>
+<li><strong>Changes:</strong> these checks only read</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
+<p>Do it every morning, in this order:</p>
 <ol>
-<li><strong>Venafi Trust Protection Platform service</strong> — On the Venafi server run <code>Get-Service VenafiTrustProtectionPlatform | Select-Object Name, Status</code>; the service must show <code>Running</code>; if stopped, check the Windows Event Log under Application for startup errors before attempting a restart.</li>
-<li><strong>Venafi web console accessibility</strong> — Run <code>Invoke-WebRequest -Uri https://&lt;venafi-server&gt;/vedadmin -UseBasicParsing | Select-Object StatusCode</code>; expect <code>200</code>; a non-200 response or connection failure indicates the web tier is down or a TLS certificate issue on the server itself.</li>
-<li><strong>Discovery job status</strong> — In the Venafi console, navigate to <strong>Discovery</strong> and review the last completed discovery job; confirm it finished without errors and the discovery timestamp is within the expected schedule; failed discovery means newly issued unmanaged certificates will not be visible.</li>
-<li><strong>Certificate expiry alerts</strong> — Navigate to <strong>Venafi → Dashboard</strong> and review the certificates expiring within 30 days panel; for each certificate listed, confirm a renewal ticket exists or auto-renewal is configured; escalate any without an assigned owner.</li>
-<li><strong>Policy compliance</strong> — Navigate to <strong>Venafi → Policy</strong> and check for any active policy violations; violations indicate certificates in managed folders that do not meet the defined key length, algorithm, or CA requirements — each must be reviewed and either remediated or approved via exception.</li>
-<li><strong>Database size</strong> — Connect to the SQL Server instance hosting the Venafi database and run <code>SELECT name, size * 8 / 1024 AS size_mb FROM sys.databases WHERE name = 'VenafiTPP'</code>; alert if the database is consuming more than 80% of its allocated file growth limit.</li>
-<li><strong>Certificate renewal failures</strong> — In the Venafi console, navigate to <strong>Reports → Renewal Activity</strong> and filter by status <code>Failed</code> for the last 7 days; for each failure, review the error detail — common causes include CA connector credential expiry, template permission changes, or network connectivity to the issuing CA.</li>
+<li>Open the <strong>System Status</strong> dashboard. Every server must be up. It's updated every 5 minutes, and shows a server as down after 6 minutes.</li>
+<li>In <strong>Inventory &gt; Certificates</strong>, set the filter <em>Status</em> to <strong>In Error</strong>. The list should be empty.</li>
+<li>Look at the certificates that end in the next 30 days. <strong>Each one needs an owner and a plan.</strong></li>
+<li>Look for requests that wait for an approval.</li>
+<li>Check that last night's database backup worked.</li>
 </ol>
-<p>nnectivity health for each integrated CA. Certificate counts by state (active, expiring, expired, revoked) should be trended over time.</p>
-<h2 id="daily-health-check-flow">Daily Health Check Flow<a class="headerlink" href="#daily-health-check-flow" title="Permanent link">&para;</a></h2>
-<p>Weekly tasks include reviewing orphaned or unmanaged certificates surfaced by Edge Proxy discovery scans and assigning them to appropriate policy folders or scheduling revocation.</p>
-<h2 id="daily-checklist">Daily Checklist<a class="headerlink" href="#daily-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review expiring certificates (30 / 60 / 90-day buckets)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check failed renewal jobs — investigate and re-trigger as needed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review discovery scan results for new unmanaged certificates</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm no active policy violations</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify CA connectivity health (ADCS, DigiCert, Entrust)</li>
-</ul>
-<h2 id="weekly-checklist">Weekly Checklist<a class="headerlink" href="#weekly-checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review orphaned and unmanaged certificate report</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Assign discovered certificates to policy folders or schedule revocation</li>
-</ul>
-<h2 id="certificate-inventory">Certificate Inventory<a class="headerlink" href="#certificate-inventory" title="Permanent link">&para;</a></h2>
-<p>Use this section for practical certificate inventory notes, checks, and field references.</p>
-<h3 id="common-checks">Common Checks<a class="headerlink" href="#common-checks" title="Permanent link">&para;</a></h3>
+<p>On a Venafi server, in PowerShell:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Old versions say "Venafi", new versions can say "Palo Alto Networks"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">DisplayName</span> <span class="o">-match</span> <span class="s1">'Venafi|Palo Alto Networks|Trust Protection'</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># IIS must run too</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-Service</span> <span class="n">W3SVC</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># Can this server reach the database?</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Test-NetConnection</span> <span class="s2">"&lt;sql_server&gt;"</span> <span class="n">-Port</span> <span class="n">1433</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># Disk space</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">Get-PSDrive</span> <span class="n">C</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Used</span><span class="p">,</span> <span class="n">Free</span>
+</code></pre></div>
+<p>With monitoring, use the <a href="../cli-reference/#check-the-servers-with-the-api">API check</a> and the <a href="../scripts/#expiry-report">expiry report</a>. <strong>Send an alert if a check can't run</strong>, and not only if it finds something.</p>
+<h2 id="what-the-results-mean">What the Results Mean<a class="headerlink" href="#what-the-results-mean" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>It means</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A server is down</td>
+<td>No contact for 6 minutes</td>
+<td>Check the server, its services and the database</td>
+</tr>
+<tr>
+<td>IIS shows <em>Unknown</em></td>
+<td>The main service on that server is down, so nobody checks IIS</td>
+<td>Start the main service first</td>
+</tr>
+<tr>
+<td>A server that you removed is still there</td>
+<td>Its entry still exists</td>
+<td>Delete it in the Platforms tree</td>
+</tr>
+<tr>
+<td>Failed validation</td>
+<td>The real server has another certificate</td>
+<td>See <a href="../../troubleshooting/known-issues/#validation-results">the results</a></td>
+</tr>
+<tr>
+<td>No new events</td>
+<td>The log service may be down</td>
+<td>At least one server must run <em>Logging</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="every-week">Every Week<a class="headerlink" href="#every-week" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
+<li>Certificates without an owner: filter by the risk <strong>No Owner Assigned</strong></li>
+<li>Certificates that should be installed automatically, but have nowhere to go: <strong>No Provisioning Targets</strong></li>
+<li>Weak keys, and certificates from a CA that you don't allow</li>
+<li>Certificates of type <em>Unassigned</em>. <strong>They give no warning before they end</strong></li>
+<li>Did all discovery jobs finish?</li>
+<li>The database team rebuilds the indexes. The vendor asks for this once a week</li>
 </ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<h2 id="every-month">Every Month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Test a <a href="../backup-restore/#test-the-restore">restore</a> of the database <strong>with its key</strong>, in a closed network</li>
+<li>When do tokens of important programs end? By default, an access token works for 90 days, and its grant for one year</li>
+<li>When does the certificate of the Venafi servers themselves end?</li>
+<li>Who is <em>Master Admin</em>? See <a href="../../security/access-control/">Access control</a></li>
+<li>Is your version <a href="../install-upgrade/#supported-versions">still supported</a>?</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Venafi — Procedures</a></li>
-<li><a href="../cli-reference/">Venafi — CLI Reference</a></li>
-<li><a href="../scripts/">Venafi — Scripts</a></li>
-<li><a href="../backup-restore/">Venafi — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">Venafi — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Venafi — Common Issues</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Dashboard/c-dashboard-systemstatus-widget.php">Vendor: system status</a></li>
+<li><a href="https://docs.venafi.com/Docs/current/TopNav/Content/Certificates/r-cert-statuses-explained.php">Vendor: status and risks</a></li>
 </ul>
 
 
@@ -7754,7 +7788,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Learning Path", "url": "https://chrisanastasiadis.com/security/products/venafi/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Venafi — Learning Path", "url": "https://chrisanastasiadis.com/security/products/venafi/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in...", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
@@ -7258,9 +7258,9 @@
 <p><strong>Goal</strong>: Understand how Venafi TLS Protect discovers, classifies, and enforces certificate policy across the enterprise, and how it integrates with CAs and downstream consumers.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — Venafi Trust Protection Platform (TPP) or TLS Protect Cloud architecture: certificate discovery engine, policy tree structure, CA connector model, certificate lifecycle automation (request, approve, issue, install, renew, revoke)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — Policy tree design (by environment, team, certificate type), CA connector assignment per policy folder, certificate validity and key algorithm enforcement, discovery scope design for network scanners and Kubernetes clusters</li>
-<li><a href="../architecture/integrations/">Integrations</a> — CA integrations (Microsoft ADCS, DigiCert, Entrust, Let's Encrypt via ACME), HashiCorp Vault PKI connector, Kubernetes cert-manager integration, Terraform provider, ITSM ticketing for approval workflows, syslog for audit events</li>
+<li><a href="../architecture/how-it-works/">How It Works</a> — The servers, the database, policy folders, and the way of a certificate from request to renewal</li>
+<li><a href="../architecture/design-standards/">Design Standards</a> — A simple standard: folders, names, key types, how long certificates last, and when to renew</li>
+<li><a href="../architecture/integrations/">Integrations</a> — Certificate authorities, Kubernetes, HashiCorp Vault, Terraform, ServiceNow and syslog</li>
 </ul>
 <p><strong>Why first</strong>: Venafi's policy tree determines which CA issues which certificate type and who can approve requests — understanding this model before deployment prevents certificate issuance policy gaps.</p>
 <hr />
@@ -7268,38 +7268,37 @@
 <p><strong>Goal</strong>: Install Venafi TPP, configure CA connectors, build the policy tree, and run initial certificate discovery.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../operations/install-upgrade/">Deploy</a> — TPP server installation, SQL database configuration, CA connector setup, policy tree creation, network discovery configuration, Aperture management console setup</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — TPP version upgrade procedure, database backup before upgrade, CA connector re-validation after upgrade, Venafi Agent update to endpoints</li>
+<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Supported versions, what a server needs, how to install and upgrade, and what can break</li>
 </ul>
 <hr />
 <h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Run discovery, manage certificate requests and renewals, enforce policy violations, and report on machine identity inventory.</p>
 <p><strong>Read in this order</strong>:</p>
 <ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — Run the routine first on every shift; check certificates expiring within 30/60/90 days, review policy violations, validate CA connector health, check discovery job completion</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — Venafi REST API (WebSDK): certificate request, renew, revoke, policy read/write; <code>vcert</code> CLI tool for certificate operations from the command line</li>
-<li><a href="../operations/procedures/">Procedures</a> — Request a new certificate through Venafi policy, approve a certificate request in the workflow, renew an expiring certificate, revoke a compromised certificate, configure auto-renewal for a certificate</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — TPP database backup, policy tree export, CA connector configuration backup, restore after TPP server failure</li>
-<li><a href="../operations/scripts/">Scripts</a> — Automated renewal trigger scripts via REST API, expiry report generation, policy violation remediation scripts, Kubernetes cert-manager secret sync</li>
+<li><a href="../operations/health-checks/">Health Checks</a> — What to check each day, week and month</li>
+<li><a href="../operations/cli-reference/">CLI Reference</a> — Request, renew and revoke certificates with <code>vcert</code>, and check the servers with the API</li>
+<li><a href="../operations/procedures/">Procedures</a> — Request, renew, install and revoke a certificate, scan the network, and add a CA</li>
+<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — Back up the database <strong>and the encryption key</strong>, and restore them</li>
+<li><a href="../operations/scripts/">Scripts</a> — A read-only report of certificates that end soon</li>
 </ul>
 <hr />
 <h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Enforce certificate policy, protect Venafi's own credentials, and ensure only authorised users can request or approve certificates.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../security/access-control/">Access Control</a> — Venafi RBAC: Master Admin vs Policy Owner vs Certificate Owner vs Read-Only; policy folder permission inheritance; approval workflow roles</li>
-<li><a href="../security/authentication/">Authentication</a> — AD/LDAP integration for TPP login, service account management for CA connector credentials, API key management for automation access</li>
-<li><a href="../security/encryption/">Encryption</a> — HTTPS enforcement for TPP portal and REST API, encrypted CA connector credentials in TPP database, TLS for CA communication</li>
-<li><a href="../security/hardening/">Hardening</a> — Restrict TPP server network access to management and CA subnets, audit log export to SIEM, enforce policy violation alerts to security team, rate-limit API key usage</li>
+<li><a href="../security/access-control/">Access Control</a> — System roles, permissions on folders, approvals and reviews</li>
+<li><a href="../security/authentication/">Authentication</a> — Sign-in with MFA, tokens for programs, and the emergency account</li>
+<li><a href="../security/encryption/">Encryption</a> — The software key and the HSM, private keys, and TLS versions</li>
+<li><a href="../security/hardening/">Hardening</a> — A checklist to protect the servers</li>
 </ul>
 <hr />
 <h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Goal</strong>: Diagnose failed certificate requests, CA connector errors, missed renewals, and discovery gaps.</p>
 <p><strong>Read</strong>:</p>
 <ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — Certificate request stuck in pending approval, CA connector returning error (credential expired, CA unreachable), auto-renewal not triggering, discovery not finding certificates on known hosts</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — TPP application logs (<code>C:\Program Files\Venafi\logs</code>), CA connector test from Aperture, <code>vcert</code> CLI request test, network connectivity check from TPP to CA server</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Venafi support case process, log bundle export from TPP, CA vendor support for connector-side failures</li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a> — A certificate is not renewed or installed, errors from the CA, no logs</li>
+<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — Check the servers, the database, the events and the CA, step by step</li>
+<li><a href="../troubleshooting/escalation/">Escalation</a> — Open a case in the new portal, and what to send</li>
 </ul>
 <p><strong>Why last</strong>: Venafi troubleshooting maps errors back to policy tree configuration and CA connector state — context established in the Architecture and Operations stages.</p>
 
@@ -7324,7 +7323,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 11:09:00 UTC"><span class="timeago" datetime="2026-12-29T11:09:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 11:09:00 UTC">2026-12-29</span>
   </span>
 
     
