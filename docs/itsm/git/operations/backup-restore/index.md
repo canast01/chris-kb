@@ -2,246 +2,175 @@
 tags:
   - git
   - operations
+description: "Back up Git repositories, GitLab and GitHub Enterprise Server, know what each backup leaves out, and test the restore."
 ---
 # Git — Backup and Restore
 
-```bash
-# Initial mirror clone
-git clone --mirror https://github.com/org/repo.git /backup/repo.git
+<div class="kb-summary">
+How to back up repositories and servers, what each backup leaves out, and how to test it.
 
-# Update an existing mirror (run on schedule)
-# WARNING: this copies force-pushes and deleted branches too. Keep separate dated copies
-# (such as git bundles), because a mirror alone can't undo them.
-cd /backup/repo.git && git remote update --prune
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
-# Verify the mirror is complete
-git fsck --full
-git count-objects -vH
+```d2
+direction: right
+g: "Git server"
+b: "Backup\nother storage"
+s: "Secrets\nkept apart"
+t: "Test server\nrestore each month"
+g -> b
+g -> s
+b -> t
+s -> t
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path '/backup/repo.git' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
+
+## Before you begin
+
+- **Access:** admin on the server
+- **Changes:** a restore replaces everything on the target. Use a separate server for tests
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
+
+!!! danger "`git bundle verify` doesn't find a damaged backup"
+    We changed one byte in a bundle, and we cut the end off another one. **Both times, `git bundle verify` said that it's okay, with exit code 0.** The clone failed. It checks only the list at the start, not the data. **Only a test restore proves a backup.** Our [script](../scripts/index.md#back-up-repositories) does one each time.
+
+## A Clone or a Mirror Isn't a Backup
+
+- A mirror with `--prune` also copies **deletions**. A branch that someone deletes on the server is gone from the mirror after the next run (tested)
+- A normal clone has only your own branches, and no issues or merge requests
+- Neither has Git LFS files
+
+Make **dated** copies, and keep several.
+
+## One Repository
 
 ```bash
-# Create a full backup (stops writes briefly for consistency)
+git clone --mirror <address> repo.git
+git -C repo.git bundle create "$PWD/repo-$(date +%F).bundle" --all
+git clone --mirror "repo-$(date +%F).bundle" test.git && git -C test.git fsck --full
+```
+
+If the last line gives no error, the backup works. To get your files from it:
+
+```bash
+git clone repo-<date>.bundle restored
+git -C restored remote set-url origin <address>
+```
+
+If the project uses LFS: `git -C repo.git lfs fetch --all`, and keep the folder `repo.git/lfs` too.
+
+## GitLab
+
+```bash
 sudo gitlab-backup create
-
-# Backup to a custom directory
-sudo gitlab-backup create BACKUP=custom_label STRATEGY=copy
-
-# Backup output location (Omnibus default)
-ls -lh /var/opt/gitlab/backups/
-# Example: 1715000000_2024_05_06_16.11.0_gitlab_backup.tar
-
-# WARNING: anything skipped is NOT in this backup (here: LFS files, uploads and more).
-# Use this only if those are backed up another way.
-sudo gitlab-backup create SKIP=artifacts,lfs,uploads,registry
+sudo ls -lh /var/opt/gitlab/backups/
 ```
 
-```bash
-# Always backup configuration separately — it contains secrets
-sudo tar -czf /secure/gitlab-config-$(date +%Y%m%d).tar.gz \
-  /etc/gitlab/gitlab.rb \
-  /etc/gitlab/gitlab-secrets.json
-```
+If it stops with *file changed as we read it*, use `sudo gitlab-backup create STRATEGY=copy`. It needs up to twice the space.
+
+### What This Backup Leaves Out
+
+| Missing | What to do |
+|---|---|
+| **`/etc/gitlab/gitlab-secrets.json`** | Without it, CI/CD variables and two-factor sign-in are lost |
+| **`/etc/gitlab/gitlab.rb`** | Your settings |
+| Certificates in `/etc/gitlab/ssl` and `trusted-certs`, and the SSH host keys | Save them too |
+| Files in object storage (S3 and similar) | Use the backup of the storage |
+| Server hooks | Copy them |
 
 ```bash
+sudo gitlab-ctl backup-etc --backup-path /secure/gitlab-config
+```
+
+**Keep this copy in another place than the data backup**, and protect it. Whoever has both can read all your secrets.
+
+### Each Night
+
+```text
 # /etc/cron.d/gitlab-backup
-0 2 * * * root /opt/gitlab/bin/gitlab-backup create CRON=1 >> /var/log/gitlab-backup.log 2>&1
+0 2 * * * root /opt/gitlab/bin/gitlab-backup create CRON=1
+```
 
-# Cleanup old backups (keep 7 days)
-# /etc/gitlab/gitlab.rb:
-# gitlab_rails['backup_keep_time'] = 604800   # seconds = 7 days
-```
-```ruby
-# /etc/gitlab/gitlab.rb
-gitlab_rails['backup_upload_connection'] = {
-  'provider'              => 'AWS',
-  'region'               => 'eu-west-1',
-  'aws_access_key_id'    => ENV['AWS_ACCESS_KEY_ID'],
-  'aws_secret_access_key' => ENV['AWS_SECRET_ACCESS_KEY'],
-}
-gitlab_rails['backup_upload_remote_directory'] = 'my-gitlab-backups'
-gitlab_rails['backup_multipart_chunk_size']    = 104857600   # 100 MB
-```
-```bash
-# Request an archive (GitHub generates a tarball of source at HEAD)
-curl -L \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/ORG/REPO/tarball/main" \
-  -o repo-backup.tar.gz
+`CRON=1` shows only errors, and cron sends them by email. Then copy the file to **another** server or storage. To delete old local ones, set `gitlab_rails['backup_keep_time'] = 604800` (7 days) in `gitlab.rb`. This doesn't work if you give the backup your own name with `BACKUP=`.
 
-# Full git history — use mirror clone instead
-git clone --mirror git@github.com:ORG/REPO.git repo.git
-```
+Above 100 GB of database or about 400 GB of repositories, this command gets too slow. See [large servers](https://docs.gitlab.com/administration/backup_restore/backup_large_reference_architectures/).
+
+## Restore GitLab
+
+!!! danger "A restore erases the database of the target"
+    Use a **new, empty** GitLab. If a repository with the same name exists, the restore fails. Get approval before you restore over a production server, and save its current state first.
+
+You need:
+
+- **Exactly** the same version and edition (CE or EE) as the backup
+- Free space of at least **three times** the size of the backup file
+- `gitlab-secrets.json` from the old server
 
 ```bash
-# Install
-git clone https://github.com/github/backup-utils.git /opt/github-backup-utils
-cp /opt/github-backup-utils/backup.config-example /etc/github-backup/backup.config
-
-# /etc/github-backup/backup.config
-GHE_HOSTNAME="github.example.com"
-GHE_DATA_DIR="/backup/ghes"
-GHE_EXTRA_USER_DISK_REQUIRED_PERCENTAGE=50
-
-# Run backup
-/opt/github-backup-utils/bin/ghe-backup
-
-# Verify backup
-/opt/github-backup-utils/bin/ghe-backup-verify
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path '/opt/github-backup-utils' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# /etc/cron.d/ghes-backup
-0 */4 * * * root /opt/github-backup-utils/bin/ghe-backup >> /var/log/ghes-backup.log 2>&1
-```
-
-```bash
-# Option 1: Push mirror to a new remote
-# WARNING: --mirror overwrites and DELETES branches and tags in the target.
-# Only use it with a new, empty repository, and check the URL first.
-cd /backup/repo.git && git push --mirror https://github.com/org/new-empty-repo.git
-
-# Option 2: Clone from the mirror locally
-git clone /backup/repo.git ~/restored-repo
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path '/root/restored-repo' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-!!! danger "Restoring can overwrite the target server"
-    A restore or rollback can erase everything added since the backup or snapshot was taken. Before any restore below, protect the target's current data and settings, then get approval from the data owner. Check the server name with a second person. If you can, restore to a separate, isolated server first. This is a general safety rule, not a vendor procedure.
-
-```bash
-# 1. Ensure GitLab version matches the backup version
-sudo gitlab-rake gitlab:env:info | grep "GitLab information"
-
-#    (the exact version AND the same edition, CE or EE)
-
-# 2. Restore the matching gitlab-secrets.json and gitlab.rb FIRST.
-#    Without the right secrets, encrypted data (such as CI/CD variables and 2FA) can't be read.
-#    Keep a copy of the current files, and check gitlab.rb is right for this server.
-sudo cp -a /etc/gitlab "/etc/gitlab.before-restore.$(date +%Y%m%d%H%M%S)"
-sudo tar -xzf /secure/gitlab-config-20240506.tar.gz -C /
+# 1. Put the saved secrets and settings in /etc/gitlab. Then:
 sudo gitlab-ctl reconfigure
 
-# 3. Stop services that use the database
+# 2. Put the backup in place
+sudo cp <id>_gitlab_backup.tar /var/opt/gitlab/backups/
+sudo chown git:git /var/opt/gitlab/backups/<id>_gitlab_backup.tar
+
+# 3. Stop the parts that use the database
 sudo gitlab-ctl stop puma
 sudo gitlab-ctl stop sidekiq
+sudo gitlab-ctl status
 
-# 4. Restore. This OVERWRITES the current GitLab data.
-#    https://docs.gitlab.com/administration/backup_restore/restore_gitlab/
-sudo gitlab-backup restore BACKUP=1715000000_2024_05_06_16.11.0
+# 4. Restore. <id> is the file name without _gitlab_backup.tar
+sudo gitlab-backup restore BACKUP=<id>
 
-# 5. Restart
+# 5. Start, and check
 sudo gitlab-ctl reconfigure
-sudo gitlab-ctl restart
-
-# 6. Verify
+sudo gitlab-ctl start
 sudo gitlab-rake gitlab:check SANITIZE=true
 sudo gitlab-rake gitlab:doctor:secrets
 ```
 
-```bash
-# Restore to a fresh GHES appliance (same version)
-/opt/github-backup-utils/bin/ghe-restore github-new.example.com
+A test server with real data can send **real emails, webhooks and deployments**. Block its way out in the firewall before you start it.
 
-# Restore specific snapshot
-/opt/github-backup-utils/bin/ghe-restore -s /backup/ghes/20240506T020000 github-new.example.com
-```
+## GitHub Enterprise Server
 
-```bash
-# Create bare backup
-git clone --bare https://github.com/org/repo.git /backup/repo.git
+| Your version | Use |
+|---|---|
+| **3.20 and later** | The built-in **Backup Service** in the Management Console |
+| 3.21 and earlier | The old *Backup Utilities* on a separate server still work |
+| **3.22 and later** | **Only** the built-in service. The old tool is retired |
 
-# Bundle into a single file (portable, can be sent via email/SCP)
-git -C /backup/repo.git bundle create /backup/repo.bundle --all
-
-# Verify the bundle
-git bundle verify /backup/repo.bundle
-
-# Clone from bundle
-git clone /backup/repo.bundle ~/restored-repo
-git -C ~/restored-repo remote set-url origin https://github.com/org/repo.git
-git -C ~/restored-repo fetch origin
-```
+It needs its own storage volume. For a backup before maintenance:
 
 ```bash
-#!/usr/bin/env bash
-# verify-backup.sh
-set -euo pipefail
-
-BACKUP_PATH="${1:?Usage: $0 <path-to-repo.git>}"
-
-echo "[1/4] Checking object database integrity..."
-git -C "$BACKUP_PATH" fsck --full --strict
-
-echo "[2/4] Counting objects..."
-git -C "$BACKUP_PATH" count-objects -vH
-
-echo "[3/4] Verifying pack files..."
-for pack in "$BACKUP_PATH"/objects/pack/*.idx; do
-  [ -e "$pack" ] || continue   # no pack files
-  # Not "command && echo": set -e ignores a failure there
-  git -C "$BACKUP_PATH" verify-pack -v "$pack" > /dev/null
-  echo "OK: $pack"
-done
-
-echo "[4/4] Listing refs..."
-git -C "$BACKUP_PATH" for-each-ref --count=20
-
-echo "Verification complete for: $BACKUP_PATH"
+ssh -p 122 admin@<server>
+ghe-backup
 ```
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
+**Restore**, on a **new** server. It replaces everything there:
 
-participant "Source\n(Backup Restore)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
+1. The backup can be at most two feature versions older than the server, and never newer
+2. If the target was a replica, run `ghe-repl-teardown`. Stopping the replication isn't enough
+3. Turn on maintenance mode, and attach the backup volume
+4. Run `ghe-restore -s <timestamp>`. Add `-c` to take over the settings, certificates and license too
+5. In the Management Console, check all settings and select **Save settings**. Until then, it isn't ready
+6. Register your own runners again
 
-SRC -> ENG: Verify
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
+Source: [Restoring from a backup](https://docs.github.com/en/enterprise-server@3.23/admin/backing-up-and-restoring-your-instance/restoring-from-a-backup). A replica isn't a backup: it copies mistakes too.
 
-@enduml
-```
+## Test the Restore
 
-## Before you begin
+Each month, on a separate server. Write down the date, the version and the time it took. Then check:
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- [ ] You can sign in, also with two-factor sign-in
+- [ ] A clone works, and `git fsck` finds nothing
+- [ ] The last commit is as new as you expect
+- [ ] A pipeline can read its variables (GitLab: `gitlab:doctor:secrets`)
+- [ ] LFS files and attachments open
 
 ## See also
 
-- [Git — Procedures](../procedures/)
-- [Git — Health Checks](../health-checks/)
-- [Git — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Install and Upgrade](../install-upgrade/index.md)
+- [Escalation](../../troubleshooting/escalation/index.md)

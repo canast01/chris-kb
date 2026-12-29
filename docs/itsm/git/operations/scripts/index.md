@@ -2,315 +2,189 @@
 tags:
   - git
   - operations
+description: "Three tested scripts: back up repositories with a real test restore, check a GitLab server, and find work that exists only on one computer."
 ---
 # Git — Operations Scripts
 
-```bash
-#!/usr/bin/env bash
-# clone-org-repos.sh
-# Usage:
-#   GitHub: PLATFORM=github ORG=myorg GITHUB_TOKEN=xxx ./clone-org-repos.sh
-#   GitLab: PLATFORM=gitlab GROUP_ID=12 GITLAB_TOKEN=xxx GITLAB_URL=https://gitlab.example.com ./clone-org-repos.sh
-set -euo pipefail
+<div class="kb-summary">
+Three tested scripts, for backup, a server check, and work that nobody else has.
 
-PLATFORM="${PLATFORM:?Set PLATFORM=github or PLATFORM=gitlab}"
-DEST_DIR="${DEST_DIR:-$HOME/repos}"
-mkdir -p "$DEST_DIR"
-
-clone_or_update() {
-  local url="$1"
-  local name="$2"
-  local dest="$DEST_DIR/$name"
-
-  if [[ -d "$dest/.git" ]]; then
-    echo "Updating: $name"
-    git -C "$dest" fetch --all --prune --tags --quiet
-  elif [[ -d "$dest" ]]; then
-    echo "ERROR: folder exists but is not a Git repo: $dest" >&2
-    return 1
-  else
-    echo "Cloning: $name"
-    mkdir -p "$(dirname "$dest")"
-    git clone --quiet "$url" "$dest"
-  fi
-}
-
-if [[ "$PLATFORM" == "github" ]]; then
-  ORG="${ORG:?Set ORG}"
-  PAGE=1
-  while :; do
-    repos=$(curl -sf \
-      -H "Authorization: Bearer $GITHUB_TOKEN" \
-      -H "Accept: application/vnd.github+json" \
-      "https://api.github.com/orgs/$ORG/repos?per_page=100&page=$PAGE&type=all" | \
-      jq -r '.[] | "\(.ssh_url) \(.name)"')
-    [[ -z "$repos" ]] && break
-    while IFS=' ' read -r url name; do
-      clone_or_update "$url" "$name"
-    done <<< "$repos"
-    ((PAGE++))
-  done
-
-elif [[ "$PLATFORM" == "gitlab" ]]; then
-  GROUP_ID="${GROUP_ID:?Set GROUP_ID}"
-  GITLAB_URL="${GITLAB_URL:-https://gitlab.com}"
-  PAGE=1
-  while :; do
-    repos=$(curl -sf \
-      --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-      "$GITLAB_URL/api/v4/groups/$GROUP_ID/projects?include_subgroups=true&per_page=100&page=$PAGE" | \
-      jq -r '.[] | "\(.ssh_url_to_repo) \(.path_with_namespace)"')
-    [[ -z "$repos" ]] && break
-    while IFS=' ' read -r url path; do
-      clone_or_update "$url" "$path"
-    done <<< "$repos"
-    ((PAGE++))
-  done
-fi
-
-echo "Done. Repositories in: $DEST_DIR"
-```
-
-```bash
-#!/usr/bin/env bash
-# scan-secrets.sh
-# Usage: REPOS_DIR=/backup/git SINCE="90 days ago" ./scan-secrets.sh
-# Exit codes: 0 = nothing found, 1 = possible secrets found, 2 = a repo could not be scanned
-# This is a basic check. Use gitleaks or TruffleHog for full scans. It skips binary files
-# and commits older than SINCE (set SINCE="1970-01-01" for all history).
-set -euo pipefail
-umask 077   # only you can read the report
-
-REPOS_DIR="${REPOS_DIR:?Set REPOS_DIR}"
-SINCE="${SINCE:-90 days ago}"
-REPORT_FILE="$(mktemp "${TMPDIR:-/tmp}/secret-scan.XXXXXX")"
-FINDINGS=0; ERRORS=0; SCANNED=0
-
-# POSIX patterns only: use [[:space:]], not \s or \S
-PATTERNS=(
-  'AKIA[0-9A-Z]{16}'                                        # AWS access key ID
-  'aws_secret_access_key[[:space:]]*=[[:space:]]*[^[:space:]]+' # AWS secret key
-  'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'                   # Private keys
-  'ghp_[A-Za-z0-9]{36}'                                     # GitHub classic token
-  'github_pat_[A-Za-z0-9_]{20,}'                            # GitHub fine-grained token
-  'glpat-[A-Za-z0-9_-]{20}'                                 # GitLab token
-  "password[[:space:]]*[:=][[:space:]]*[\"'][^[:space:]]+"  # Generic passwords
-)
-REGEX=$(IFS='|'; echo "${PATTERNS[*]}")
-
-# Test the pattern first. grep returns 1 for "no match" and 2 for an error.
-rc=0; grep -E -e "$REGEX" < /dev/null > /dev/null || rc=$?
-[ "$rc" -eq 1 ] || { echo "ERROR: invalid search pattern" >&2; exit 2; }
-[ -d "$REPOS_DIR" ] || { echo "ERROR: $REPOS_DIR not found" >&2; exit 2; }
-
-# List each commit and file, never the secret itself
-scan_repo() {
-  git -C "$1" -c core.quotePath=false log --all -m -p --no-color --no-ext-diff --no-textconv \
-    --src-prefix=a/ --dst-prefix=b/ --since="$SINCE" --format='COMMIT %H' |
-  awk '/^COMMIT [0-9a-f]+$/ {c=$2; h=1; next}
-       /^diff --git / {h=1; next}
-       /^@@ / {h=0; next}
-       h && /^\+\+\+ / {f=substr($0,7); next}
-       !h && /^\+/ {print c "\t" f "\t" substr($0,2)}' |
-  { grep -E -e "$REGEX" || [ $? -eq 1 ]; } | cut -f1,2 | sort -u
-}
-
-# Process substitution keeps the counts. "find | while" would lose them.
-while IFS= read -r -d '' repo; do
-  SCANNED=$((SCANNED + 1))
-  # Don't let Git fall back to a parent repository
-  if ! top=$(cd "$repo" && GIT_DIR=. git rev-parse --absolute-git-dir 2>/dev/null) ||
-     ! matches=$(scan_repo "$top"); then
-    echo "[ERROR]   $repo could not be scanned"
-    ERRORS=$((ERRORS + 1))
-  elif [ -n "$matches" ]; then
-    echo "[FINDING] $repo"
-    printf '## %s\n%s\n\n' "$repo" "$matches" >> "$REPORT_FILE"
-    FINDINGS=$((FINDINGS + 1))
-  else
-    echo "[OK]      $repo: no matches"
-  fi
-done < <(find "$REPOS_DIR" -maxdepth 2 -name "*.git" -type d -print0)
-
-echo "Repos: $SCANNED | With findings: $FINDINGS | Errors: $ERRORS"
-echo "Report (commits and files only): $REPORT_FILE"
-[ "$SCANNED" -gt 0 ] || { echo "ERROR: no repositories found" >&2; exit 2; }
-[ "$ERRORS" -eq 0 ] || exit 2
-[ "$FINDINGS" -eq 0 ] || exit 1
-```
-
-```bash
-#!/usr/bin/env bash
-# webhook-health.sh
-# Usage: PLATFORM=github ORG=myorg GITHUB_TOKEN=xxx ./webhook-health.sh
-set -euo pipefail
-
-PLATFORM="${PLATFORM:?Set PLATFORM=github or PLATFORM=gitlab}"
-TIMEOUT=10
-FAILURES=0
-TOTAL=0
-
-check_url() {
-  local url="$1"
-  local code
-  # No -f, so curl reports the real status (000 = no response)
-  code=$(curl -s -o /dev/null -w "%{http_code}" \
-    --max-time "$TIMEOUT" \
-    --connect-timeout 5 \
-    "$url" 2>/dev/null) || true
-  echo "$code"
-}
-
-if [[ "$PLATFORM" == "github" ]]; then
-  ORG="${ORG:?Set ORG}"
-  PAGE=1
-  while :; do
-    repos=$(curl -sf \
-      -H "Authorization: Bearer $GITHUB_TOKEN" \
-      -H "Accept: application/vnd.github+json" \
-      "https://api.github.com/orgs/$ORG/repos?per_page=100&page=$PAGE" | \
-      jq -r '.[].name')
-    [[ -z "$repos" ]] && break
-
-    while read -r repo; do
-      hooks=$(curl -sf \
-        -H "Authorization: Bearer $GITHUB_TOKEN" \
-        "https://api.github.com/repos/$ORG/$repo/hooks" | \
-        jq -r '.[] | "\(.id) \(.config.url // "no-url") \(.active)"')
-
-      while IFS=' ' read -r id url active; do
-        [[ "$url" == "no-url" || -z "$url" ]] && continue
-        ((TOTAL++)) || true
-        code=$(check_url "$url")
-        if [[ "$code" =~ ^(200|204|201|301|302|307|308|404|405)$ ]]; then
-          printf "[OK %s]   %s/%s hook %s -> %s\n" "$code" "$ORG" "$repo" "$id" "$url"
-        else
-          printf "[FAIL %s] %s/%s hook %s -> %s\n" "$code" "$ORG" "$repo" "$id" "$url"
-          ((FAILURES++)) || true
-        fi
-      done <<< "$hooks"
-    done <<< "$repos"
-    ((PAGE++))
-  done
-
-elif [[ "$PLATFORM" == "gitlab" ]]; then
-  GITLAB_URL="${GITLAB_URL:-https://gitlab.com}"
-  GROUP_ID="${GROUP_ID:?Set GROUP_ID}"
-
-  hooks=$(curl -sf \
-    --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-    "$GITLAB_URL/api/v4/groups/$GROUP_ID/hooks" | \
-    jq -r '.[] | "\(.id) \(.url) \(.push_events)"')
-
-  while IFS=' ' read -r id url push; do
-    ((TOTAL++)) || true
-    code=$(check_url "$url")
-    if [[ "$code" =~ ^(200|204|201|301|302|307|308|404|405)$ ]]; then
-      printf "[OK %s]   Group hook %s -> %s\n" "$code" "$id" "$url"
-    else
-      printf "[FAIL %s] Group hook %s -> %s\n" "$code" "$id" "$url"
-      ((FAILURES++)) || true
-    fi
-  done <<< "$hooks"
-fi
-
-echo ""
-echo "Webhook health check: $TOTAL total, $FAILURES failures"
-[[ $FAILURES -gt 0 ]] && exit 1 || exit 0
-```
-
-```bash
-#!/usr/bin/env bash
-# lfs-audit.sh
-# Usage: REPO_PATH=/path/to/repo ./lfs-audit.sh
-set -euo pipefail
-
-REPO_PATH="${REPO_PATH:-.}"
-TOP_N="${TOP_N:-20}"
-
-echo "LFS Storage Audit"
-echo "Repository: $(realpath $REPO_PATH)"
-echo "Generated:  $(date -u '+%Y-%m-%d %H:%M UTC')"
-echo "==="
-
-# Check LFS is initialised
-if ! git -C "$REPO_PATH" lfs status &>/dev/null; then
-  echo "LFS not initialised in this repository."
-  exit 0
-fi
-
-echo ""
-echo "## LFS Objects — Top $TOP_N by Size"
-echo ""
-git -C "$REPO_PATH" lfs ls-files --size --all 2>/dev/null | \
-  awk '{print $NF, $0}' | \
-  sort -rh | \
-  head -"$TOP_N" | \
-  awk '{$1=""; print NR". "$0}' | \
-  sed 's/  */ /g'
-
-echo ""
-echo "## LFS Storage Summary"
-total_bytes=$(git -C "$REPO_PATH" lfs ls-files --size --all 2>/dev/null | \
-  awk '{
-    match($NF, /([0-9.]+) ([KMGT]?B)/, a)
-    size = a[1]
-    unit = a[2]
-    if (unit == "KB") size *= 1024
-    else if (unit == "MB") size *= 1048576
-    else if (unit == "GB") size *= 1073741824
-    else if (unit == "TB") size *= 1099511627776
-    total += size
-  } END {print total}')
-
-echo "Total LFS tracked bytes: $(numfmt --to=iec-i --suffix=B $total_bytes 2>/dev/null || echo "${total_bytes} bytes")"
-echo "LFS object count: $(git -C "$REPO_PATH" lfs ls-files --all 2>/dev/null | wc -l)"
-
-echo ""
-echo "## LFS Tracked File Extensions"
-git -C "$REPO_PATH" lfs track 2>/dev/null | grep -v "^Listing" || echo "(none configured)"
-
-echo ""
-echo "## Stale LFS Pointers (in history, object may not exist locally)"
-git -C "$REPO_PATH" lfs fsck --pointers 2>&1 || true
-
-echo ""
-echo "## .gitattributes LFS Configuration"
-if [[ -f "$REPO_PATH/.gitattributes" ]]; then
-  grep "filter=lfs" "$REPO_PATH/.gitattributes" || echo "(no LFS attributes defined)"
-else
-  echo ".gitattributes not found"
-fi
-```
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
+direction: right
+a: "backup-repos.sh"
+b: "check-gitlab.sh"
+c: "check-repo.sh"
+x: "Exit code\n0 good, 1 problem, 2 not checked"
+a -> x
+b -> x
+c -> x
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** read access to the repositories. For the server check, a computer on the monitoring allowlist
+- **Changes:** the scripts never delete or change a repository. The first one writes new backup files
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+!!! warning "The old scripts are gone"
+    This page had other scripts before. The webhook check called code 404 *OK*. The LFS report didn't work on macOS and some Linux systems. If you used them, use these or the tools below.
 
----
+## Back Up Repositories
 
-## Verify
+Makes one dated file for each repository. Then it **restores each file** to a temporary folder, checks it, and compares all branches and tags.
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+#!/usr/bin/env bash
+# backup-repos.sh LIST_FILE BACKUP_FOLDER
+# LIST_FILE has one repository per line: NAME ADDRESS
+# Makes one dated bundle per repository, then restores it to a temporary folder to test it.
+# Never deletes old backups. Git LFS files are NOT in a bundle.
+# Exit: 0 = all saved and tested, 1 = at least one failed, 2 = wrong use
+set -uo pipefail
+umask 077
+export GIT_TERMINAL_PROMPT=0   # fail instead of waiting for a password
+[ $# -eq 2 ] && [ -r "$1" ] && [ -d "$2" ] || { echo "Usage: $0 LIST_FILE BACKUP_FOLDER" >&2; exit 2; }
+list=$1; out=$(cd "$2" && pwd) || exit 2
+stamp=$(date +%Y%m%d-%H%M%S); good=0; bad=0
+work=$(mktemp -d) || exit 2
+trap 'rm -rf "$work"' EXIT
+refs() { git -C "$1" for-each-ref --format='%(refname) %(objectname)'; }
 
----
+save() {
+  local m="$work/$1.git" t="$work/$1.test" f="$out/$1-$stamp.bundle"
+  git clone --quiet --mirror -- "$2" "$m" </dev/null      || { echo "can't copy it"; return 1; }
+  [ -n "$(refs "$m")" ]                                  || { echo "it is empty"; return 1; }
+  git -C "$m" bundle create --quiet "$f.part" --all      || { echo "can't make the bundle"; return 1; }
+  git clone --quiet --mirror -- "$f.part" "$t" </dev/null || { echo "test restore failed"; return 1; }
+  git -C "$t" fsck --full >/dev/null 2>&1                || { echo "damaged data in the backup"; return 1; }
+  [ "$(refs "$m")" = "$(refs "$t")" ]                    || { echo "branches or tags are missing"; return 1; }
+  mv "$f.part" "$f"
+}
+
+while read -r name url rest || [ -n "$name" ]; do
+  case $name in ''|\#*) continue;; esac
+  if [[ ! $name =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ || -z $url || -n $rest ]]; then
+    echo "FAILED  bad line in the list, near: $name"; bad=$((bad+1)); continue
+  fi
+  if why=$(save "$name" "$url" 2>"$work/err"); then
+    echo "OK      $name"; good=$((good+1))
+  else
+    echo "FAILED  $name: $why"; sed 's#//[^/@]*@#//***@#g; s/^/        /' "$work/err" | tail -3; bad=$((bad+1))
+    rm -f "$out/$name-$stamp.bundle.part"
+  fi
+  rm -rf "$work/$name.git" "$work/$name.test"
+done < "$list"
+echo "Saved and tested: $good   Failed: $bad"
+[ "$bad" -eq 0 ] && [ "$good" -gt 0 ]
+```
+
+The list file:
+
+```text
+# name    address
+website   git@gitlab.example.com:web/website.git
+dns       git@gitlab.example.com:infra/dns.git
+```
+
+```bash
+./backup-repos.sh repos.txt /backup/git
+```
+
+- It needs an SSH key with **read** access. Don't put a token in the list
+- **Git LFS files, issues and merge requests aren't in it**
+- It needs free space for two extra copies of the largest repository, in the temporary folder
+- Copy the files to another place, and delete the old ones yourself
+
+**Tested with:** a good repository, an empty one, a missing one, a damaged one, a bad line, a server that doesn't answer, and an empty list. Only the good one gave *OK*, and it left no half-finished files.
+
+## Check a GitLab Server
+
+```bash
+#!/usr/bin/env bash
+# check-gitlab.sh https://gitlab.example.com
+# Asks GitLab if it and its services are ready. Read-only, no token.
+# Your computer must be on the GitLab monitoring allowlist.
+# Exit: 0 = all OK, 1 = a problem, 2 = could not check
+set -uo pipefail
+[ $# -eq 1 ] && [[ $1 == https://* ]] || { echo "Usage: $0 https://SERVER" >&2; exit 2; }
+command -v jq >/dev/null || { echo "jq is not installed" >&2; exit 2; }
+body=$(mktemp) || exit 2; trap 'rm -f "$body"' EXIT
+code=$(curl -sS --max-time 20 -o "$body" -w '%{http_code}' "${1%/}/-/readiness?all=1") || { echo "PROBLEM: no answer"; exit 1; }
+case $code in
+  200|503) ;;
+  404) echo "CAN'T CHECK: code 404. Is this computer on the monitoring allowlist?"; exit 2;;
+  *)   echo "PROBLEM: code $code"; exit 1;;
+esac
+rows=$(jq -r 'to_entries[] | select(.value|type=="array") | .key as $k | .value[]
+              | [$k, (.status // "none"), (.message // "")] | @tsv' "$body" 2>/dev/null) || rows=
+[ -n "$rows" ] || { echo "CAN'T CHECK: the answer isn't the expected JSON"; exit 2; }
+echo "$rows"
+for need in db_check gitaly_check; do
+  grep -q "^$need" <<<"$rows" || { echo "CAN'T CHECK: no result for $need"; exit 2; }
+done
+if [ "$code" = 200 ] && ! awk -F'\t' '$2!="ok"{f=1} END{exit !f}' <<<"$rows"; then
+  echo "OK: all checks passed"
+else
+  echo "PROBLEM: see the lines that aren't ok"; exit 1
+fi
+```
+
+```bash
+./check-gitlab.sh https://gitlab.example.com
+```
+
+It ends with *OK* only if the answer contains the database **and** Gitaly. **Tested with made-up answers, not with a real GitLab:** all good, one Gitaly server down, codes 404, 500 and 503, a web page instead of data, and a certificate error.
+
+## Find Work That Nobody Else Has
+
+Run it before you delete a folder, or give a computer back.
+
+```bash
+#!/usr/bin/env bash
+# check-repo.sh [FOLDER]
+# Shows work that exists only on this computer, and checks for damage. Read-only: it doesn't fetch.
+# Exit: 0 = nothing found, 1 = look at the lines marked with !, 2 = not a repository
+set -uo pipefail
+cd "${1:-.}" 2>/dev/null && git rev-parse --git-dir >/dev/null 2>&1 || { echo "Not a Git repository" >&2; exit 2; }
+n=0; warn() { echo "! $*"; n=$((n+1)); }
+if [ "$(git rev-parse --is-bare-repository)" = false ]; then
+  c=$(git status --porcelain | wc -l | tr -d ' ');  [ "$c" = 0 ] || warn "$c changed or new files, not committed"
+  git symbolic-ref -q HEAD >/dev/null || warn "Not on a branch (detached HEAD)"
+  c=$(git stash list | wc -l | tr -d ' ');          [ "$c" = 0 ] || warn "$c stashes, only on this computer"
+  if git rev-parse -q --verify HEAD >/dev/null; then
+    c=$(git rev-list --count HEAD --branches --not --remotes)
+    [ "$c" = 0 ] || warn "$c commits not on any server (as of the last fetch)"
+  else warn "No commits yet"; fi
+fi
+git config --get-regexp '^remote\..*url$' | grep -qE '://([^/@ ]*:[^/@ ]+|(gh[a-z]_|github_pat_|glpat-)[^/@ ]+)@' && warn "A password or token is in a remote address"
+git fsck --full --no-dangling >/dev/null 2>&1 || warn "Damage found. Run: git fsck --full. Don't repair before you make a copy"
+[ "$n" = 0 ] && echo "OK: nothing found" || exit 1
+```
+
+```bash
+for d in ~/projects/*/; do echo "== $d"; ./check-repo.sh "$d"; done
+```
+
+Run `git fetch` in the folder first, because the script uses what your computer knows. **Tested with:** a clean clone, changes, a stash, a commit that wasn't pushed, a password in the address, a damaged repository, and a new one.
+
+It doesn't look at files that `.gitignore` hides. Show them with `git status --ignored`.
+
+## Other Good Tools
+
+| Tool | For |
+|---|---|
+| [gitleaks](https://github.com/gitleaks/gitleaks) | Finds passwords in files and history. See [Hardening](../../security/hardening/index.md#look-for-secrets) |
+| [git-filter-repo](https://github.com/newren/git-filter-repo) | Removes a file from the whole history |
+| [git-sizer](https://github.com/github/git-sizer) | Shows why a repository is large |
 
 ## See also
 
-- [Git — Procedures](../procedures/)
-- [Git — CLI Reference](../cli-reference/)
-- [Git — Health Checks](../health-checks/)
+- [Backup and Restore](../backup-restore/index.md)
+- [Health Checks](../health-checks/index.md)
+- [Common Commands](../cli-reference/index.md)

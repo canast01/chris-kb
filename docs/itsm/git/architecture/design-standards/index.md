@@ -1,186 +1,108 @@
 ---
 tags:
-  - architecture
   - git
+  - architecture
+description: "Rules for Git in a team: short branches, protected main, commit messages, tags, line endings, large files and no secrets."
 ---
 # Git — Design Standards
 
-```bash
-# Conventional Commits format
-<type>(<scope>): <short summary>
+<div class="kb-summary">
+Our rules for a repository that is safe and easy to work with.
 
-[optional body — wrap at 72 chars]
-
-[optional footer: BREAKING CHANGE, issue refs]
-
-# Examples
-feat(auth): add OAuth2 PKCE flow
-fix(api): handle null response from billing service
-chore(deps): upgrade boto3 to 1.34.0
-docs(runbook): add k8s drain procedure
-refactor(cache): replace in-memory store with Redis
-```
-
-```bash
-# Cherry-pick a single commit by hash
-git cherry-pick a1b2c3d4
-
-# Cherry-pick a range of commits
-git cherry-pick a1b2c3d4^..e5f6g7h8
-
-# Cherry-pick without auto-committing (inspect first)
-git cherry-pick -n a1b2c3d4
-
-# Cherry-pick a merge commit (specify parent)
-git cherry-pick -m 1 a1b2c3d4
-
-# Abort a cherry-pick in progress
-git cherry-pick --abort
-```
-
-```bash
-# Oneline log
-git log --oneline -20
-
-# Graph view across branches
-git log --oneline --graph --decorate --all
-
-# Log with diff stats
-git log --stat -5
-
-# Search commits by message
-git log --grep="PLAT-42" --oneline
-
-# Show commits by author
-git log --author="Chris" --oneline --since="2 weeks ago"
-
-# Show the full diff of a specific commit
-git show a1b2c3d4
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: your current branch 'main' does not have any commits yet` | Initialize the repository with at least one commit (e.g., `git commit --allow-empty -m "Initial commit"`) before creating or renaming branches. |
-
-```bash
-# Create a lightweight tag
-git tag v2.3.0
-
-# Create an annotated tag (preferred for releases)
-git tag -a v2.3.0 -m "Release v2.3.0: add S3 lifecycle management"
-
-# Create an annotated tag on a past commit
-git tag -a v2.2.1 a1b2c3d4 -m "Backport fix for auth timeout"
-
-# List all tags
-git tag
-
-# List tags matching a pattern
-git tag -l "v2.*"
-
-# Show tag details (annotated)
-git show v2.3.0
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: tag 'v2.3.0' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# Sign a tag with your default GPG key
-git tag -s v2.3.0 -m "Signed release v2.3.0"
-
-# Sign with a specific key
-git tag -u KEYID -a v2.3.0 -m "Release v2.3.0"
-
-# Verify a signed tag
-git tag -v v2.3.0
-
-# Configure default signing key
-git config --global user.signingkey YOUR_GPG_KEY_ID
-git config --global tag.gpgsign true
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: tag 'v2.3.0' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# Push a single tag
-git push origin v2.3.0
-
-# Push all local tags
-git push origin --tags
-
-# Push all annotated tags only
-git push origin --follow-tags
-
-# Delete a remote tag
-git push origin --delete v2.3.0
-git push origin :refs/tags/v2.3.0   # equivalent
-
-# Delete a local tag
-git tag -d v2.3.0
-```
-
-```bash
-# 1. Ensure you're on main and up to date
-git switch main
-git pull --rebase origin main
-
-# 2. Run tests / build
-make test
-
-# 3. Create the annotated tag
-git tag -a v2.4.0 -m "Release v2.4.0
-
-Changes:
-- feat: S3 lifecycle management
-- fix: auth token expiry handling
-- chore: upgrade boto3 to 1.34.0"
-
-# 4. Push commits and tag together
-git push origin main
-git push origin v2.4.0
-
-# 5. Create GitHub/GitLab release from tag (gh CLI)
-gh release create v2.4.0 \
-  --title "v2.4.0" \
-  --notes "See CHANGELOG.md for details"
-```
-
-```bash
-# Find the latest release tag
-git describe --tags --abbrev=0
-
-# Get full version string including commits since last tag
-git describe --tags
-
-# Check if current commit is exactly on a tag
-git describe --exact-match --tags HEAD 2>/dev/null || echo "not a tagged commit"
-
-# List tags sorted by semver
-git tag -l "v*" | sort -V
-```
-
----
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
-direction: down
-
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+direction: right
+m: "main\nprotected"
+f: "short branch\nfix/dns-timeout"
+r: "Review\nand tests"
+t: "Tag\nv2.4.0"
+m -> f: "start"
+f -> r: "merge request"
+r -> m: "merge"
+m -> t: "release"
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
+
+## Before you begin
+
+- **Access:** write access to the repository. For the server rules, the Maintainer role (GitLab) or admin (GitHub)
+- **Changes:** agree on these rules with the team first
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
+
+## The Rules
+
+| Rule | Why |
+|---|---|
+| **Nobody pushes to `main` directly** | Each change gets a review and a test. See [how to protect it](../../security/access-control/index.md) |
+| Keep a branch short: some days, not weeks | Old branches have more conflicts |
+| **Never rewrite a branch that others use** | Their copies stop matching, and work can get lost |
+| One change in one commit | Easy to review, and easy to undo |
+| **No passwords, keys or tokens, ever** | History keeps them. See [Hardening](../../security/hardening/index.md) |
+| Sign release tags | Others can check who made the release |
+| Delete a branch after the merge | The list stays short |
+
+## Branch Names
+
+| Start | For |
+|---|---|
+| `feature/` | Something new |
+| `fix/` | A repair |
+| `docs/` | Text only |
+| `release/` | Preparing a release |
+
+Add the ticket number: `fix/OPS-42-dns-timeout`.
+
+## Commit Messages
+
+```text
+fix(dns): retry when the first server doesn't answer
+
+The monitor reported an outage each time the first DNS server
+restarted. It now tries the second one before it raises an alert.
+
+Refs: OPS-42
+```
+
+- First line: what the change does, in 50 to 72 characters
+- Then an empty line, and **why** you made the change
+- `fix(dns):` is the style of [Conventional Commits](https://www.conventionalcommits.org/). It's useful if a tool makes your release notes
+
+## Files Every Repository Needs
+
+| File | What it does |
+|---|---|
+| `README.md` | What it is, how to use it, who owns it |
+| `.gitignore` | Files that Git must not add |
+| `.gitattributes` | Line endings and binary files |
+| `CODEOWNERS` | Who must review which files |
+
+A good start for `.gitattributes`:
+
+```text
+* text=auto
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.pdf binary
+```
+
+`* text=auto` stores text with Linux line endings in the repository. Then Windows and Linux users don't change each other's files.
+
+!!! warning ".gitignore doesn't protect a file that's already in Git"
+    If the file was committed before, Git goes on tracking it. `git rm --cached <file>` stops that. But the old versions stay in the history.
+
+## Large Files
+
+- GitHub.com warns at 50 MiB, and **blocks files above 100 MiB**
+- Use Git LFS for large binary files, or keep them in a package registry
+- **A Git bundle or mirror doesn't contain LFS files.** They need their own backup
 
 ## See also
 
-- [Git — Deploy](../../deploy/)
+- [Tasks](../../operations/procedures/index.md)
+- [Access Control](../../security/access-control/index.md)
+- [Encryption and Signing](../../security/encryption/index.md)

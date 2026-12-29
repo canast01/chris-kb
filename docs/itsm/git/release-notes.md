@@ -1,41 +1,75 @@
 ---
 tags:
   - git
-description: "Version history and release notes for Git."
+description: "Current versions of Git, GitLab and GitHub Enterprise Server, the October 2026 security fixes, end dates, and what Git 3.0 will change."
 ---
 # Git — Release Notes
 
-*Applies to: Git*
-
 <div class="kb-summary">
-Version history and release notes for Git.
+Current versions, end dates, and what is coming.
+
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
 </div>
 
-![Release Notes](../../assets/git-release-notes.svg)
+```d2
+direction: right
+g: "Git\nseveral each year"
+l: "GitLab\nevery month"
+h: "GitHub Enterprise Server\nevery quarter"
+s: "Security fixes\ninstall these fast"
+g -> s
+l -> s
+h -> s
+```
 
-## Version History
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
-Checked against the Git project's release tags on 2026-11-29.
+## Git
 
-| Version | Released | Summary | Notes |
-|---------|----------|---------|-------|
-| 2.56.1 | See tag | Latest release tag found | [Tag](https://github.com/git/git/releases/tag/v2.56.1) |
-| 2.56.0 | See tag | First 2.56 release | [Tag](https://github.com/git/git/releases/tag/v2.56.0) |
+| Version | Date | What to know | Source |
+|---|---|---|---|
+| **2.98.0** | 21 Dec 2026 | Latest. One of the last versions before 3.0 | [Notes](https://github.com/git/git/blob/v2.98.0/Documentation/RelNotes/2.98.0.adoc) |
+| **2.56.1** | 23 Oct 2026 | Six security fixes | [Notes](https://github.com/git/git/blob/v2.56.1/Documentation/RelNotes/2.56.1.adoc) |
+| 2.50.2 – 2.55.1 | Oct 2026 | The same fixes for older versions | [Details](https://github.com/git/git/blob/v2.50.2/Documentation/RelNotes/2.50.2.adoc) |
+| 2.56.0 | 28 Sep 2026 | Better advice for diverged branches | [Notes](https://github.com/git/git/blob/v2.56.0/Documentation/RelNotes/2.56.0.adoc) |
 
-## Key Terminology
+The most serious fix is CVE-2026-111760: a clone **with submodules** from a bad repository could run code on your computer.
 
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
+### What Git 3.0 Will Change
 
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
+There's no date yet. From the [plan of the Git project](https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc):
 
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
+- New repositories use SHA-256, not SHA-1. **Old repositories stay as they are**
+- New repositories start with the branch `main`
+- New repositories store branches in a new format (*reftable*)
+- Git ignores a bare repository hidden inside another one, unless you name it. That's safer. Scripts may need `--git-dir`
 
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+Old tools may not read the new formats. Check your build tools before you move.
 
-## Upgrade Path
+## GitLab
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+| Version | Date | What to know | Source |
+|---|---|---|---|
+| **19.7** | 17 Dec 2026 | Latest | [Notes](https://docs.gitlab.com/releases/19/gitlab-19-7-released) |
+| 19.6.4, 19.5.11 | 15 Dec 2026 | Marked **critical** | [Patches](https://docs.gitlab.com/releases/patches/) |
+| 19.0 | 2026 | Needs PostgreSQL 17. No packages for Ubuntu 20.04. No Redis 6 | [Notes](https://docs.gitlab.com/update/versions/gitlab_19_changes/) |
+
+GitLab normally makes security fixes for the **latest three monthly versions** only. So plan an update every month.
+
+## GitHub Enterprise Server
+
+| Version | Date | Support ends | Source |
+|---|---|---|---|
+| **3.23** | 15 Dec 2026 | 15 Dec 2027 | [Dates](https://docs.github.com/en/enterprise-server@3.23/admin/all-releases) |
+| 3.22 | 8 Sep 2026 | 8 Sep 2027 | [Notes](https://docs.github.com/en/enterprise-server@3.22/admin/release-notes) |
+| 3.21 | 11 Jun 2026 | 11 Jun 2027 | [Dates](https://docs.github.com/en/enterprise-server@3.23/admin/all-releases) |
+| 3.20 | 17 Mar 2026 | 17 Mar 2027 | [Dates](https://docs.github.com/en/enterprise-server@3.23/admin/all-releases) |
+| 3.19 | 9 Dec 2025 | **6 Jan 2027** | [Dates](https://docs.github.com/en/enterprise-server@3.23/admin/all-releases) |
+
+**Version 3.22 ended the separate Backup Utilities.** Move to the built-in backup service *before* you upgrade to 3.22. See [Backup](operations/backup-restore/index.md#github-enterprise-server).
+
+## See also
+
+- [Install and Upgrade](operations/install-upgrade/index.md)
+- [Hardening](security/hardening/index.md)

@@ -2,225 +2,131 @@
 tags:
   - git
   - security
+description: "Sign commits and tags with an SSH key, check signatures, protect connections with TLS, and encrypt secrets and backups."
 ---
 # Git — Encryption
 
-```bash
-# Verify SSH cipher negotiated for a Git host
-ssh -vvv git@github.com 2>&1 | grep -E "kex|cipher|mac"
+<div class="kb-summary">
+Sign your commits, check who made a tag, and protect connections and backups.
 
-# Restrict ciphers to strong options only (~/.ssh/config)
-Host github.com gitlab.corp.example.com
-    KexAlgorithms curve25519-sha256,ecdh-sha2-nistp521
-    Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
-    MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
-    HostKeyAlgorithms ssh-ed25519,rsa-sha2-512
-```
-
-```nginx
-# Minimum TLS 1.2; prefer TLS 1.3
-ssl_protocols TLSv1.2 TLSv1.3;
-ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305';
-ssl_prefer_server_ciphers on;
-ssl_session_cache shared:SSL:10m;
-ssl_session_timeout 10m;
-```
-```bash
-# Configure Git to sign all commits with GPG
-git config --global user.signingkey <GPG_KEY_ID>
-git config --global commit.gpgsign true
-git config --global tag.gpgsign true
-
-# Sign a commit manually (overrides global setting)
-git commit -S -m "Signed commit"
-
-# Create a signed tag
-git tag -s v1.2.3 -m "Release 1.2.3"
-
-# Verify a signed commit
-git verify-commit HEAD
-
-# Verify a signed tag
-git verify-tag v1.2.3
-
-# Show signatures in log
-git log --show-signature --oneline -10
-```
-
-```bash
-# Generate an Ed25519 GPG key
-gpg --expert --full-generate-key
-# Select: (9) ECC (sign and encrypt) → (1) Curve 25519
-
-# Export public key for GitHub/GitLab upload
-gpg --armor --export <KEY_ID>
-
-# Backup private key (store offline/in secrets manager)
-gpg --armor --export-secret-keys <KEY_ID> > gpg_private_backup.asc
-```
-
-```bash
-# Use the same SSH key for transport and signing
-git config --global gpg.format ssh
-git config --global user.signingkey ~/.ssh/id_ed25519_git.pub
-git config --global commit.gpgsign true
-
-# Configure allowed signers for verification
-mkdir -p ~/.config/git
-echo "user@corp.example.com $(cat ~/.ssh/id_ed25519_git.pub)" \
-  >> ~/.config/git/allowed_signers
-git config --global gpg.ssh.allowedSignersFile ~/.config/git/allowed_signers
-
-# Verify a commit signed with SSH
-git verify-commit HEAD
-```
-
-```bash
-# macOS — store in Keychain
-git config --global credential.helper osxkeychain
-
-# Windows — Git Credential Manager (encrypted in Windows Credential Store)
-git config --global credential.helper manager
-
-# Linux — GNOME Keyring (libsecret)
-git config --global credential.helper /usr/lib/git-core/git-credential-libsecret
-
-# Linux — pass (GPG-encrypted password store)
-git config --global credential.helper /usr/share/doc/git/contrib/credential/gnome-keyring/git-credential-gnome-keyring
-```
-
-```bash
-# List credentials currently stored by the helper
-git credential-osxkeychain get <<'EOF'
-protocol=https
-host=github.com
-EOF
-
-# Remove a stored credential
-git credential-osxkeychain erase <<'EOF'
-protocol=https
-host=github.com
-EOF
-
-# Verify no plaintext credentials in global git config
-grep -i "password\|token\|secret" ~/.gitconfig
-```
-
-```bash
-# Install
-brew install git-crypt   # macOS
-apt-get install git-crypt  # Debian/Ubuntu
-
-# Initialise in a repository
-cd /path/to/repo
-git-crypt init
-
-# Add a GPG user who can decrypt
-git-crypt add-gpg-user <GPG_KEY_ID>
-
-# Export a symmetric key (for CI systems)
-git-crypt export-key /path/to/git-crypt-key
-
-# Define which files to encrypt (.gitattributes)
-echo "secrets/** filter=git-crypt diff=git-crypt" >> .gitattributes
-echo ".env filter=git-crypt diff=git-crypt" >> .gitattributes
-echo "*.pem filter=git-crypt diff=git-crypt" >> .gitattributes
-git add .gitattributes
-git commit -m "Encrypt secrets with git-crypt"
-
-# Unlock repository (after clone)
-git-crypt unlock /path/to/git-crypt-key
-# or with GPG:
-git-crypt unlock
-```
-
-```bash
-# Install
-brew install sops
-
-# Create SOPS config (.sops.yaml in repo root)
-cat > .sops.yaml <<'EOF'
-creation_rules:
-  - path_regex: secrets/.*\.yaml$
-    pgp: "FINGERPRINT1,FINGERPRINT2"
-    aws_profile: default
-  - path_regex: config/.*\.env$
-    pgp: "FINGERPRINT1"
-EOF
-
-# Encrypt a file
-sops --encrypt secrets/database.yaml > secrets/database.enc.yaml
-
-# Decrypt and edit in place
-sops secrets/database.enc.yaml
-
-# Decrypt to stdout
-sops --decrypt secrets/database.enc.yaml
-```
-
-```bash
-# Verify LFS endpoint
-git lfs env | grep Endpoint
-
-# Lock a file to prevent concurrent writes
-git lfs lock path/to/large/file.bin
-
-# List locked files
-git lfs locks
-
-# Unlock a file
-git lfs unlock path/to/large/file.bin
-```
-
-```bash
-# Scan entire history with truffleHog
-trufflehog git file://. --only-verified
-
-# Scan with gitleaks
-gitleaks detect --source . --report-format json --report-path gitleaks-report.json
-
-# If secrets are found, revoke or replace them FIRST. That may be all you need to do.
-# Rewriting history affects everyone. Get approval, pause pushes, and keep a private backup.
-# Start from a FRESH clone: filter-repo removes the "origin" remote, so add it back.
-# Old copies can remain in forks, pull requests and caches. See:
-# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
-pip install git-filter-repo
-git clone --mirror <repo-url> repo-clean.git && cd repo-clean.git && (
-  set -e
-  git filter-repo --invert-paths --path secrets/old-secret.env
-  git remote add origin <repo-url>
-)
-
-# Check the result first. Then (WARNING: this replaces every branch and tag in the remote):
-# git push --force --mirror origin
-```
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
-direction: down
-
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+direction: right
+a: "Your private key"
+b: "Signed commit"
+c: "List of trusted\npublic keys"
+d: "Good signature\nor not"
+a -> b: "signs"
+b -> d
+c -> d: "needed to check"
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** your own SSH key. For the server parts, admin
+- **Changes:** signing changes only new commits. Old ones stay unsigned
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## Why Sign?
 
----
+Anyone can write any name in a commit: `git config user.name` isn't checked. **Only a signature proves who made it.** Signing doesn't hide the content.
+
+## Sign with Your SSH Key
+
+```bash
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+```
+
+Then add the same public key to your account **as a signing key**:
+
+- GitHub: **Settings > SSH and GPG keys > New SSH key**, *Key type:* **Signing Key**. A key for sign-in alone isn't enough
+- GitLab: usage type **Authentication & Signing**
+
+The email address of the commit must belong to your account. Otherwise, the server says *Unverified*.
+
+## Check Signatures
+
+On your computer, Git needs a list of keys that you trust:
+
+```bash
+mkdir -p ~/.config/git
+echo "colleague@example.com $(cat colleague.pub)" >> ~/.config/git/allowed_signers
+git config --global gpg.ssh.allowedSignersFile ~/.config/git/allowed_signers
+```
+
+Check that the key is really from your colleague before you add it.
+
+```bash
+git verify-commit <commit>
+git verify-tag <tag>
+git log --format='%h %G? %an %s' -10
+```
+
+| Letter | Meaning |
+|---|---|
+| `G` | Good |
+| `N` | No signature |
+| `U` | Good, but you don't trust the key |
+| `B` | **Bad.** Something changed |
+| `E` | Git can't check it |
+
+!!! warning "In a script, use `verify-commit` or `verify-tag`"
+    `git log --show-signature` always ends with exit code 0, also for unsigned commits (tested). `git verify-commit` gave 1 for an unsigned commit, and also 1 without the list of trusted keys.
+
+## What *Verified* on the Website Means
+
+- GitHub keeps *Verified* on old commits, also after you delete the key
+- By default, GitHub shows **nothing** on unsigned commits. *Vigilant mode* in your settings marks them as *Unverified*
+- To allow only signed commits, turn on *Require signed commits* (GitHub ruleset) or *Reject unsigned commits* (GitLab push rule, Premium)
+- A rebase or squash makes new commits. The old signatures are gone
+
+## Connections
+
+**Never switch off the certificate check** with `http.sslVerify`. Then anyone between you and the server can read your token. If your company has its own certificate authority:
+
+```bash
+git config --global http.https://gitlab.example.com/.sslCAInfo /etc/ssl/certs/<company_ca>.pem
+```
+
+On Windows, Git can use the Windows certificate store: `git config --global http.sslBackend schannel`.
+
+### Certificate of the GitLab Server
+
+```bash
+sudo gitlab-ctl renew-le-certs                                     # Let's Encrypt
+echo | openssl s_client -connect gitlab.example.com:443 -servername gitlab.example.com 2>/dev/null | openssl x509 -noout -enddate -issuer
+```
+
+For your own certificate: put `gitlab.example.com.crt` (with the whole chain) and `.key` in `/etc/gitlab/ssl/`, then run `sudo gitlab-ctl hup nginx`. Other certificate authorities that GitLab must trust go in `/etc/gitlab/trusted-certs/`.
+
+## Data on Disk
+
+Git doesn't encrypt a repository. Use disk encryption (LUKS, BitLocker, or your storage), on the server and on laptops.
+
+Encrypt a backup before it leaves the building:
+
+```bash
+gpg --encrypt --recipient <backup_key> repo-<date>.bundle
+```
+
+Keep the private key in another place than the backup, and test that you can open the file.
+
+## Secrets in a Repository
+
+It's best not to have any: use a vault. If you must, encrypt them with [SOPS](https://github.com/getsops/sops). It encrypts only the values, so you can still see in a review which one changed.
+
+**An encrypted secret stays in the history.** If the key gets out, all old versions are open. Then replace every secret.
 
 ## See also
 
-- [Git — Hardening](../hardening/)
-- [Git — Authentication](../authentication/)
-- [Git — Access Control](../access-control/)
+- [Hardening](../hardening/index.md)
+- [Authentication](../authentication/index.md)
+- [Backup and Restore](../../operations/backup-restore/index.md)

@@ -2,282 +2,140 @@
 tags:
   - git
   - security
-description: "Access control in Git hosting platforms governs who can read, write, and administer repositories. Poor access control is the primary vector for insider..."
+description: "Give the right role in GitLab and GitHub, protect the main branch and tags, use CODEOWNERS, and review access regularly."
 ---
 # Git — Access Control
 
 <div class="kb-summary">
-Access control in Git hosting platforms governs who can read, write, and administer repositories. Poor access control is the primary vector for insider threats and supply-chain attacks in software development.
+Who may do what, and how to protect the main branch.
 
-*Applies to: Git 2.x*
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
 </div>
 
----
+```d2
+direction: right
+p: "Person"
+g: "Group or team"
+r: "Role"
+b: "Protected branch\nreview needed"
+p -> g
+g -> r
+r -> b: "limits a push"
+```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** Maintainer or Owner (GitLab), admin (GitHub)
+- **Changes:** a protected branch stops direct pushes at once. Tell the team first
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## GitLab Roles
 
-## Access Control Model Overview
-
-Git platforms implement access control at multiple layers:
-
----
-
-## Branch Protection Rules
-
-Branch protection prevents direct pushes to critical branches (main, release/*) and enforces review requirements.
-
-### GitHub Branch Protection Configuration
-
-Navigate to: Repository → Settings → Branches → Add rule
-
-**Recommended settings for `main`:**
-
-| Setting | Value |
+| Role | Can |
 |---|---|
-| Require pull request before merging | Enabled |
-| Required approvals | 2 (1 minimum) |
-| Dismiss stale pull request approvals | Enabled |
-| Require review from code owners | Enabled |
-| Require status checks to pass | Enabled |
-| Require branches to be up to date | Enabled |
-| Require signed commits | Enabled |
-| Include administrators | Enabled |
-| Restrict who can push to matching branches | Enabled |
-| Allow force pushes | Disabled |
-| Allow deletions | Disabled |
+| **Guest** | See issues. **Not the code** of a private or internal project |
+| **Planner** | Work with issues and plans |
+| **Reporter** | Read the code |
+| **Developer** | Push to branches that aren't protected, and make merge requests |
+| **Maintainer** | Push to protected branches, and change most settings |
+| **Owner** | Everything, also delete |
 
-```bash
-# Configure branch protection via API
-gh api --method PUT \
-  /repos/{org}/{repo}/branches/main/protection \
-  --input - <<'EOF'
-{
-  "required_status_checks": {
-    "strict": true,
-    "contexts": ["ci/build", "security/sast"]
-  },
-  "enforce_admins": true,
-  "required_pull_request_reviews": {
-    "dismiss_stale_reviews": true,
-    "require_code_owner_reviews": true,
-    "required_approving_review_count": 2
-  },
-  "restrictions": null,
-  "required_linear_history": true,
-  "required_conversation_resolution": true,
-  "required_signatures": true
-}
-EOF
-```
+[All rights](https://docs.gitlab.com/user/permissions/). A role in a group counts for all projects in it. In a project, someone can get a higher role, but **not a lower one**.
 
-### GitLab Protected Branches
+## GitHub Roles
 
-```bash
-# Protect a branch via GitLab API
-curl --request POST \
-  --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.corp.example.com/api/v4/projects/{id}/protected_branches" \
-  --data "name=main&push_access_level=0&merge_access_level=40&allow_force_push=false"
-```
+| Role | Can |
+|---|---|
+| **Read** | Read, and open issues |
+| **Triage** | Sort issues and pull requests |
+| **Write** | Push |
+| **Maintain** | Manage, but not the dangerous settings |
+| **Admin** | Everything |
 
-Access levels: 0=No access, 30=Developer, 40=Maintainer, 60=Admin.
+Give roles to teams, not to people. Set the *base permission* of the organization to **Read** or **None**.
 
----
+## Protect the Main Branch
+
+=== "GitLab"
+    **Settings > Repository > Branch rules**
+
+    | Setting | Our choice |
+    |---|---|
+    | Allowed to merge | Maintainers, or Developers and Maintainers |
+    | Allowed to push and merge | **No one** |
+    | Allowed to force push | Off |
+    | Require approval from code owners (Premium) | On |
+
+    Also: **Settings > Merge requests > Pipelines must succeed**
+
+=== "GitHub"
+    **Settings > Rules > Rulesets > New branch ruleset**
+
+    | Setting | Our choice |
+    |---|---|
+    | Enforcement status | Active |
+    | Target branches | Default branch |
+    | Bypass list | Empty, or one emergency team |
+    | Require a pull request before merging | On, with 1 approval or more |
+    | Require status checks to pass | On, with your tests |
+    | Block force pushes, Restrict deletions | On |
+
+!!! warning "Two traps"
+    - **GitHub:** the older *branch protection rules* **don't apply to admins** by default. Turn on *Do not allow bypassing the above settings*
+    - **GitLab:** if two rules match the same branch, the **less strict** one normally wins. Look for a rule such as `*`
+
+**Protect tags too.** If a tag like `v*` starts a release, anyone who can make this tag can release. GitLab: **Settings > Repository > Protected tags**. GitHub: a *tag ruleset*.
 
 ## CODEOWNERS
 
-`CODEOWNERS` defines file-level ownership. When a PR modifies owned files, the listed owners must approve.
-
-```bash
-# Location options (checked in order)
-# CODEOWNERS
-# .github/CODEOWNERS
-# docs/CODEOWNERS
-
-cat .github/CODEOWNERS
-```
-
-**Example CODEOWNERS file:**
-
-```bash
-# Default owner for everything
-*                          @org/platform-team
-
-# Infrastructure code requires infra team review
-/terraform/                @org/infra-team
-/ansible/                  @org/infra-team
-
-# Security-sensitive files require security team
-/.github/workflows/        @org/security-team
-/scripts/deploy.sh         @org/security-team @org/infra-team
-
-# Documentation
-/docs/                     @org/docs-team
-
-# Specific file — multiple owners
-/config/production.yaml    @alice @bob @org/infra-team
-```
-
-**Rules:**
-- Last matching pattern wins.
-- At least one owner from each required team must approve.
-- Combine with "Require review from code owners" branch protection.
-
----
-
-## Repository Visibility
-
-| Visibility | Access | When to Use |
-|---|---|---|
-| Private | Invited members only | Default for all internal repos |
-| Internal (GitHub Enterprise) | All org members | Shared libraries, inner-source |
-| Public | Everyone | Open-source releases only |
-
-```bash
-# Audit all public repos in an org
-gh api /orgs/{org}/repos --paginate \
-  --jq '.[] | select(.private == false) | .full_name'
-
-# Make a repo private
-gh api --method PATCH /repos/{org}/{repo} -f private=true
-```
-
----
-
-## Deploy Key Access Control
-
-Deploy keys grant per-repository SSH access to automation systems.
-
-```bash
-# List deploy keys on a repo
-gh api /repos/{org}/{repo}/keys
-
-# Add a deploy key (read-only)
-gh api --method POST /repos/{org}/{repo}/keys \
-  -f title="CI Deploy Key - $(date +%Y-%m-%d)" \
-  -f key="$(cat deploy_key.pub)" \
-  -f read_only=true
-
-# Remove a deploy key by ID
-gh api --method DELETE /repos/{org}/{repo}/keys/{key_id}
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `HTTP 422: Validation Failed - Key is already in use` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-**Controls:**
-- One deploy key per pipeline/environment — never share keys across repos.
-- Grant read-only unless the pipeline explicitly needs to push.
-- Rotate annually or on personnel change.
-
----
-
-## GitHub Actions Permissions
-
-Constrain what GitHub Actions workflows can do by limiting the default token permissions.
-
-```yaml
-# Organisation or repository default: restrict to read-only
-# Settings → Actions → General → Workflow permissions → Read repository contents
-
-# Per-workflow explicit permissions (principle of least privilege)
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write
-  id-token: write     # Required for OIDC cloud auth
-
-jobs:
-  build:
-    permissions:
-      contents: read  # Override at job level — even more restrictive
-```
-
-```bash
-# Verify org-level workflow permissions via API
-gh api /orgs/{org}/actions/permissions/workflow \
-  --jq '.default_workflow_permissions'
-```
-
----
-
-## GitLab Group and Project Permissions
-
 ```text
-Instance level
-  └── Group (namespace)
-        └── Subgroup
-              └── Project (repository)
+# Later lines win
+*                    @infra-team
+/network/            @network-team
+/.github/            @security-team
+/CODEOWNERS          @security-team
 ```
 
-| Role | View code | Push | Merge | Manage members | Admin |
-|---|---|---|---|---|---|
-| Guest | No | No | No | No | No |
-| Reporter | Yes | No | No | No | No |
-| Developer | Yes | Yes | Yes | No | No |
-| Maintainer | Yes | Yes | Yes | Yes | No |
-| Owner | Yes | Yes | Yes | Yes | Yes |
+The file alone only **suggests** reviewers on GitHub. You must also turn on *Require review from Code Owners*. In GitLab, it needs Premium. Protect the file itself: the last line does that.
+
+## Outside People and Machines
+
+- Give outside people access to single projects, with an end date (GitLab has a field for it)
+- Deploy keys: read-only, unless it must write. **A key with write access can stay after its owner leaves**
+- Look at the list of installed apps and webhooks too. They have access as well
+
+## Review Access Every Three Months
+
+- [ ] Who is Owner or Admin? Two or three people are enough
+- [ ] Is anyone here who left the team?
+- [ ] Which deploy keys and tokens did nobody use lately?
+- [ ] Is the main branch of each important project still protected?
+- [ ] Is any private project public by mistake?
 
 ```bash
-# List project members
-curl --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.corp.example.com/api/v4/projects/{id}/members/all"
-
-# Remove a member from a project
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.corp.example.com/api/v4/projects/{id}/members/{user_id}"
+# GitHub: who has access, and what
+gh api --paginate repos/<owner>/<repository>/collaborators --jq '.[] | [.login, .role_name] | @tsv'
+# GitHub: deploy keys, and if they only read
+gh api --paginate repos/<owner>/<repository>/keys --jq '.[] | [.title, .read_only, .last_used] | @tsv'
 ```
 
----
+`--paginate` is important. Without it, you see only the first page.
 
-## Access Review Process
+## Verify
 
-Conduct quarterly access reviews for all repositories.
+Use a normal account, not an admin. In a test repository with the same rules:
 
 ```bash
-#!/bin/bash
-# Audit org members and their repo access
-ORG="your-org"
-
-# Export all repo collaborators to CSV
-gh api /orgs/$ORG/repos --paginate --jq '.[].name' | while read repo; do
-  gh api "/repos/$ORG/$repo/collaborators" --paginate \
-    --jq ".[] | [\"$repo\", .login, .permissions.admin, .permissions.push] | @csv"
-done > repo_access_audit.csv
-
-echo "Audit written to repo_access_audit.csv"
+git switch main && git commit --allow-empty -m "test" && git push
 ```
 
-**Review checklist:**
-
-- [ ] Remove access for departed employees immediately on offboarding
-- [ ] Review and reduce outside collaborator access quarterly
-- [ ] Verify no personal repos have org code cloned
-- [ ] Audit tokens and deploy keys — remove unused
-- [ ] Confirm branch protection is enabled on all default branches
-
----
-
-## Related Pages
-
-- [Git — Authentication](../authentication/index.md)
-- [Git — Encryption](../encryption/index.md)
-- [Git — Hardening](../hardening/index.md)
-
----
+The server must refuse. Then remove the test commit: `git reset --keep origin/main`.
 
 ## See also
 
-- [Git — Authentication](../authentication/)
-- [Git — Hardening](../hardening/)
-- [Git — Encryption](../encryption/)
+- [Authentication](../authentication/index.md)
+- [Hardening](../hardening/index.md)
+- [Standards](../../architecture/design-standards/index.md)

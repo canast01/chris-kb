@@ -4,435 +4,144 @@ tags:
   - git
 search:
   boost: 1.5
-description: "Step-by-step guide to installing Git, configuring global settings, setting up SSH key authentication, and establishing a working local development..."
+description: "Set up Git on Linux, macOS or Windows: install, name and email, SSH key, first clone, safe settings and a test."
 ---
 # Git — Environment Setup
 
 <div class="kb-summary">
-Step-by-step guide to installing Git, configuring global settings, setting up SSH key authentication, and establishing a working local development environment.
+From nothing to a first clone, on your own computer.
 
-*Applies to: Git 2.x*
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
 </div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-install_git: "Install Git" {shape: rectangle}
-configure_global_user_settings: "Configure Global User Settings" {shape: rectangle}
-set_up_ssh_key_authentication: "Set Up SSH Key Authentication" {shape: rectangle}
-clone_first_repository: "Clone First Repository" {shape: rectangle}
-configure_default_editor_and_diff_to: "Configure Default Editor and Diff Tool" {shape: rectangle}
-set_up_gitignore: "Set Up .gitignore" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> install_git
-install_git -> configure_global_user_settings
-configure_global_user_settings -> set_up_ssh_key_authentication
-set_up_ssh_key_authentication -> clone_first_repository
-clone_first_repository -> configure_default_editor_and_diff_to
-configure_default_editor_and_diff_to -> set_up_gitignore
-set_up_gitignore -> validate
+a: "1. Install"
+b: "2. Name\nand email"
+c: "3. SSH key"
+d: "4. Clone"
+e: "5. Settings"
+a -> b
+b -> c
+c -> d
+d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+- **Access:** an account on GitLab or GitHub, and the right to install software
+- **Changes:** this page changes only your own computer
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## 1. Install
 
-## Install Git
+=== "RHEL, Fedora"
+    ```bash
+    sudo dnf install git
+    ```
+=== "Ubuntu, Debian"
+    ```bash
+    sudo apt update && sudo apt install git
+    ```
+=== "macOS"
+    ```bash
+    brew install git
+    ```
+=== "Windows"
+    ```powershell
+    winget install --id Git.Git -e
+    ```
 
-**Linux (RHEL/CentOS 8+):**
+Then run `git --version`.
 
-```bash
-sudo dnf install git -y
-git --version
-```
+!!! warning "Old versions have a serious problem"
+    In October 2026, Git fixed a problem that lets a bad repository **run code on your computer** when you clone it with its submodules (CVE-2026-111760). Fixed versions are 2.50.2, 2.51.3, 2.52.1, 2.53.1, 2.54.1, 2.55.1, 2.56.1 and later. Linux distributions often put the fix in an older version number, so check their security notice. On a Mac, `/usr/bin/git` comes from Apple, and has its own updates.
 
-**Linux (Ubuntu/Debian):**
-
-```bash
-sudo apt update && sudo apt install git -y
-git --version
-```
-
-**macOS:**
-
-```bash
-# Install via Homebrew (recommended — keeps Git updated separately from Xcode)
-brew install git
-git --version
-
-# Confirm Homebrew git takes precedence over Xcode git
-which git  # should return /usr/local/bin/git or /opt/homebrew/bin/git
-```
-
-**Windows:**
-
-1. Download the Git for Windows installer from `https://git-scm.com/download/win`.
-2. Run the installer and accept the defaults with the following exceptions:
-   - **Default editor:** select your preferred editor (VS Code, Vim, Notepad++)
-   - **Adjusting PATH:** select **Git from the command line and also from 3rd-party software**
-   - **Line ending conversions:** select **Checkout Windows-style, commit Unix-style** (recommended for cross-platform repos)
-3. Open Git Bash and confirm: `git --version`
-
----
-
-## Configure Global User Settings
-
-Set the identity that Git attaches to every commit. These settings are written to `~/.gitconfig`.
+## 2. Your Name and Email
 
 ```bash
-# Set full name
-git config --global user.name "Jane Smith"
-
-# Set email address (use the same email as your GitHub/GitLab account)
-git config --global user.email "jane.smith@company.local"
-
-# Confirm settings
-git config --global --list
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
 ```
 
-**Set the default branch name for new repositories:**
+Every commit shows these, and everyone with the repository can see them. Use the same email address as in your GitLab or GitHub account. GitHub can give you a private address, if you don't want to show yours.
+
+## 3. SSH Key
 
 ```bash
-git config --global init.defaultBranch main
+ssh-keygen -t ed25519 -C "you@example.com"
 ```
 
-**Set pull behaviour (rebase recommended for clean history):**
+Give it a passphrase. Then show the **public** part, and add it to your account:
 
 ```bash
-git config --global pull.rebase true
-```
-
-**Confirm the full global config:**
-
-```bash
-cat ~/.gitconfig
-```
-
----
-
-## Set Up SSH Key Authentication
-
-SSH key authentication is required for push access to GitHub, GitLab, Bitbucket, and most self-hosted Git servers.
-
-**Generate an Ed25519 key pair:**
-
-```bash
-# Ed25519 is preferred over RSA for new keys
-ssh-keygen -t ed25519 -C "jane.smith@company.local"
-```
-
-When prompted:
-- **File location:** press Enter to accept the default (`~/.ssh/id_ed25519`)
-- **Passphrase:** enter a passphrase (required for security — use the SSH agent to avoid re-entering it)
-
-**Start the SSH agent and add the key:**
-
-```bash
-# Linux/macOS
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
-```
-
-**On macOS, add this to `~/.ssh/config` to persist key loading across reboots:**
-
-```text
-Host *
-  AddKeysToAgent yes
-  UseKeychain yes
-  IdentityFile ~/.ssh/id_ed25519
-```
-
-**Add the public key to your Git server:**
-
-```bash
-# Display the public key
 cat ~/.ssh/id_ed25519.pub
 ```
 
-Copy the output and paste it into:
-- **GitHub:** Settings → SSH and GPG keys → New SSH key
-- **GitLab:** User Settings → SSH Keys → Add key
-- **Bitbucket:** Personal settings → SSH keys → Add key
-- **Self-hosted Gitea/Gogs:** Profile → Settings → SSH / GPG Keys
+- GitHub: **Settings > SSH and GPG keys**
+- GitLab: select your picture, **Edit profile**, then **Access > SSH keys**
 
-**Test the connection:**
+Test it:
 
 ```bash
-# GitHub
 ssh -T git@github.com
-
-# GitLab
-ssh -T git@gitlab.com
-
-# Self-hosted
-ssh -T git@git.company.local
 ```
 
-Expected response (GitHub): `Hi jane.smith! You've successfully authenticated, but GitHub does not provide shell access.`
+The first time, SSH shows a fingerprint. **Compare it before you type `yes`.** For GitHub.com, the Ed25519 one must be `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`. All of them are [on this page](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). For your own server, ask its admin.
 
----
+GitHub then greets you, and says that it doesn't provide shell access. That's right. The exit code is 1, even though it worked.
 
-## Clone First Repository
-
-**Clone via SSH (recommended after SSH key setup):**
+## 4. Clone
 
 ```bash
-git clone git@github.com:org/repo-name.git
-cd repo-name
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path 'repo-name' already exists and is not an empty directory.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-**Clone via HTTPS (if SSH is not yet set up):**
-
-```bash
-git clone https://github.com/org/repo-name.git
-cd repo-name
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path 'repo-name' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-**Confirm the remote is set correctly:**
-
-```bash
-git remote -v
-# Expected:
-# origin  git@github.com:org/repo-name.git (fetch)
-# origin  git@github.com:org/repo-name.git (push)
-```
-
-**Verify you can fetch updates:**
-
-```bash
-git fetch origin
+git clone git@gitlab.example.com:<group>/<project>.git
+cd <project>
 git status
 ```
 
----
+If the folder is there already, choose another name: `git clone <address> <new_folder>`.
 
-## Configure Default Editor and Diff Tool
+No SSH allowed? Use the HTTPS address, with a token. See [Authentication](../security/authentication/index.md).
 
-**Set the default commit message editor:**
-
-```bash
-# VS Code
-git config --global core.editor "code --wait"
-
-# Vim
-git config --global core.editor "vim"
-
-# Nano
-git config --global core.editor "nano"
-```
-
-**Set the diff and merge tool:**
+## 5. Useful Settings
 
 ```bash
-# Use VS Code as the diff and merge tool
-git config --global diff.tool vscode
-git config --global difftool.vscode.cmd 'code --wait --diff $LOCAL $REMOTE'
-
-git config --global merge.tool vscode
-git config --global mergetool.vscode.cmd 'code --wait $MERGED'
+git config --global init.defaultBranch main     # name of the first branch in a new repository
+git config --global pull.ff only                # git pull never makes a merge by surprise
+git config --global fetch.prune true            # forget branches that are gone on the server
+git config --global rerere.enabled true         # remember how you solved a conflict
+git config --global core.editor "code --wait"   # VS Code. Or: vim, nano
 ```
 
-**Test the diff tool:**
+Without `init.defaultBranch`, Git 2.50 still calls the first branch `master` (tested). Git plans to change this to `main` in version 3.0.
+
+On **Windows** only: `git config --global core.autocrlf true`. A `.gitattributes` file in the repository is better, because [it works for everyone](../architecture/design-standards/index.md#files-every-repository-needs).
+
+## Files to Always Ignore
 
 ```bash
-# Make a small change to a tracked file, then run
-git difftool HEAD
-# VS Code (or the configured tool) should open showing the diff
+git config --global core.excludesFile ~/.gitignore_global
+printf '%s\n' .DS_Store Thumbs.db '*.swp' .env >> ~/.gitignore_global
 ```
 
-**Enable colour output:**
-
-```bash
-git config --global color.ui auto
-```
-
----
-
-## Set Up .gitignore
-
-**Create a global .gitignore for files that should never be committed on this machine:**
-
-```bash
-touch ~/.gitignore_global
-git config --global core.excludesfile ~/.gitignore_global
-```
-
-**Recommended global .gitignore entries:**
-
-```bash
-cat >> ~/.gitignore_global << 'EOF'
-# OS files
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Editor and IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Environment files
-.env
-.env.local
-*.env
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-
-# Node
-node_modules/
-
-# Build artefacts
-dist/
-build/
-*.o
-*.a
-EOF
-```
-
-**Per-project .gitignore:**
-
-Add a `.gitignore` in the root of each repository for project-specific patterns. Use `gitignore.io` (`https://www.toptal.com/developers/gitignore`) to generate language and framework-specific templates.
-
----
-
-## Configure Credential Helper
-
-The credential helper stores HTTPS credentials so you are not prompted on every push or fetch.
-
-**macOS — use the Keychain:**
-
-```bash
-git config --global credential.helper osxkeychain
-```
-
-**Linux — use the libsecret store (GNOME Keyring):**
-
-```bash
-sudo apt install libsecret-tools git-credential-libsecret  # Ubuntu
-sudo make --directory=/usr/share/doc/git/contrib/credential/libsecret
-git config --global credential.helper /usr/share/doc/git/contrib/credential/libsecret/git-credential-libsecret
-```
-
-**Linux — cache credentials in memory for 1 hour:**
-
-```bash
-git config --global credential.helper 'cache --timeout=3600'
-```
-
-**Windows — use the Windows Credential Manager (set automatically by Git for Windows):**
-
-```bash
-git config --global credential.helper manager-core
-```
-
-**GitHub — use the GitHub CLI for credential management:**
-
-```bash
-# Install gh CLI, then authenticate
-gh auth login
-# Follow prompts — select HTTPS, authenticate via browser
-# gh configures the credential helper automatically
-```
-
----
-
-## Validate Setup
-
-Run through the following checks to confirm the Git environment is fully configured.
-
-**Identity and config:**
-
-```bash
-git config --global user.name    # must return your full name
-git config --global user.email   # must return your email
-git config --global --list       # review all settings
-```
-
-**SSH authentication:**
-
-```bash
-ssh -T git@github.com            # or your Git server
-# Expected: authentication success message
-```
-
-**Create a test repository and make a commit:**
-
-```bash
-mkdir ~/git-test && cd ~/git-test
-git init
-echo "# Test" > README.md
-git add README.md
-git commit -m "Initial commit"
-git log --oneline
-# Expected: one commit entry with your name and email in git log --format=full
-```
-
-**Diff tool:**
-
-```bash
-# Modify README.md, then:
-git diff README.md
-# Output should be colour-formatted
-```
-
-**Clone over SSH:**
-
-```bash
-# Clone a repository you have access to
-git clone git@github.com:org/some-repo.git /tmp/clone-test
-ls /tmp/clone-test
-# Repository contents must be present
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path '/tmp/clone-test' already exists and is not an empty directory.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-**Confirm .gitignore is active:**
-
-```bash
-touch ~/.DS_Store
-git -C ~/git-test status
-# .DS_Store must not appear in the untracked files list
-```
-
----
+Keep this list short. Things like `build/` belong in the `.gitignore` of the project, so everyone has them.
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
+```bash
+git config --global --list --show-origin
+mkdir /tmp/git-test && cd /tmp/git-test && git init
+echo test > README.md && git add README.md && git commit -m "Test"
+git log --format='%an <%ae> %s'
+```
 
----
+The last line shows your name, your email address and `Test`.
 
 ## See also
 
-- [Git — Procedures](../operations/procedures/)
-- [Git — Common Issues](../troubleshooting/common-issues/)
-- [Git — How It Works](../architecture/how-it-works/)
+- [Tasks](../operations/procedures/index.md)
+- [Common Commands](../operations/cli-reference/index.md)
+- [Common Issues](../troubleshooting/common-issues/index.md)

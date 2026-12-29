@@ -6,90 +6,105 @@ tags:
   - networking
   - firewall
   - ports
-description: "Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Center). Covers web/API, SSH Git operations, CI/CD runner connections, and..."
+description: "Network ports for GitLab Self-Managed and GitHub Enterprise Server: users, runners, admins, Gitaly, replicas, and how to test them."
 ---
 # Git (Self-Hosted) — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Center). Covers web/API, SSH Git operations, CI/CD runner connections, and webhook delivery.
+Which ports to open for GitLab and GitHub Enterprise Server, and how to test them.
 
-*Applies to: GitLab CE/EE 16.x / Bitbucket Data Center 8.x*
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
 </div>
-![Git (Self-Hosted) — Ports and Network Requirements](../../../assets/itsm-git-architecture-ports.svg)
 
-## Inbound — Client Access
+```d2
+direction: right
+u: "Users and runners"
+g: "Git server"
+a: "Admins"
+x: "LDAP, email, webhooks"
+u -> g: "443 and 22"
+a -> g: "admin ports"
+g -> x: "636, 465, 443"
+```
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Developers, CI/CD pipelines, API clients | HTTPS — web UI, REST API, HTTPS Git clone/push/pull |
-| 80 | TCP | Clients | HTTP — redirects to 443 |
-| 22 | TCP | Developers, CI/CD runners | SSH — Git clone/push/pull via SSH protocol |
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
-## CI/CD Runner to GitLab/Bitbucket
+## Before you begin
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | GitLab Runner / Bamboo | GitLab / Bitbucket server | Job polling, artifact upload |
-| 443 | TCP | GitLab / Bitbucket | Deployment targets (via webhook) | Webhook delivery to external services |
+- **Access:** to change a firewall, the network team
+- **Changes:** open only what you use, and only from the networks that need it
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
-## Database
+## Users and Runners
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 5432 | TCP | PostgreSQL | GitLab primary database |
-| 6379 | TCP | Redis | GitLab Sidekiq job queue, caching |
+| Port | For |
+|---|---|
+| **443** | Website, API, Git over HTTPS, runners |
+| **22** | Git over SSH |
+| 80 | Sends people on to 443 |
 
-## GitLab Cluster (Gitaly, Praefect)
+A runner connects **to** the server. The server doesn't connect to the runner.
 
-| Port | Protocol | Between | Purpose |
-|---|---|---|---|
-| 8075 | TCP | GitLab app → Gitaly | Gitaly gRPC — Git repository operations |
-| 2305 | TCP | Praefect nodes ↔ Praefect nodes | Praefect cluster (HA Gitaly) |
+## GitLab, Between Its Own Servers
 
-## Outbound — Server to External
+On one server, most parts talk over local sockets, so you don't open these ports. You need them if you put the parts on different servers.
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 25 | TCP | SMTP relay | Email notifications (MR, pipeline, issue alerts) |
-| 443 | TCP | External webhook receivers, Slack, Jira | Outbound webhooks and integrations |
-| 443 | TCP | Container registry (gcr.io, DockerHub) | Pipeline image pulls (if no local registry) |
+| Port | Part |
+|---|---|
+| 8075, or **9999 with TLS** | Gitaly |
+| 2305, or **3305 with TLS** | Praefect (Gitaly Cluster) |
+| 5432 | PostgreSQL |
+| 6432 | PgBouncer |
+| 6379 | Redis |
+| 26379 | Redis Sentinel |
+| 8300, 8301 (TCP and UDP), 8500, 8600 | Consul |
+| 8008 | Patroni |
+| 5050 | Container registry, if it has its own port |
+| 9090, 9100, 9168 | Monitoring. Never open these to users |
 
-## Firewall Zone Summary
+The [GitLab list](https://docs.gitlab.com/administration/package_information/defaults/) has all of them.
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Developers | Git server | 443, 22 | HTTPS and SSH Git |
-| CI/CD runners | Git server | 443 | Job coordination |
-| Git server | PostgreSQL | 5432 | Database |
-| Git server | Redis | 6379 | Queue and cache |
-| Git app | Gitaly | 8075 | Git operations |
-| Git server | SMTP | 25 | Email notifications |
+## GitHub Enterprise Server
+
+| Port | For | Open to |
+|---|---|---|
+| 443, 80, 22 | Users | Users |
+| **8443** | Management Console | Admins only |
+| **122** | Admin SSH | Admins, and the other nodes |
+| **1194/UDP** | Replica (VPN) | The other nodes |
+| 123/UDP | Time | |
+| 161/UDP | SNMP | Monitoring |
+| 25 | Email replies | Mail server |
+| 9418 | Unencrypted Git | **Leave closed** |
+
+Source: [GitHub Enterprise Server ports](https://docs.github.com/en/enterprise-server@3.23/admin/configuring-settings/configuring-network-settings/network-ports).
+
+## From the Server to Others
+
+| Port | To |
+|---|---|
+| 636 | LDAP with TLS |
+| 465 or 587 | Mail server |
+| 443 | Webhooks, Jira, SAML, updates |
 
 ## Verify
 
 ```bash
-# Uses the system's trusted CAs. Never skip the certificate check with -k
-# From developer workstation — test HTTPS clone
-git clone https://<gitlab-host>/test/repo.git /tmp/test-clone
+# Website and API
+curl -sS -o /dev/null -w '%{http_code}\n' https://gitlab.example.com/users/sign_in
 
-# From developer workstation — test SSH
-ssh -T git@<gitlab-host>
+# Git over SSH. It should greet you by name
+ssh -T git@gitlab.example.com
 
-# From CI runner — test API connectivity
-curl -s -o /dev/null -w "%{http_code}" https://<gitlab-host>/api/v4/projects
-
-# From GitLab app server — test Gitaly
-nc -zv <gitaly-host> 8075
+# From the GitLab server to Gitaly on another server
+nc -zv <gitaly_server> 9999
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: unable to access 'https://<gitlab-host>/test/repo.git/': SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it. |
+`200` means that the website answers. A certificate error is a real problem: ask the owner of the server, and don't switch the check off.
 
 ## See also
 
-- [Git — Architecture](../how-it-works/)
-- [Git — Operations](../../operations/)
-- [Jira — Ports](../../jira/architecture/ports.md)
+- [Integrations](integrations/index.md)
+- [Diagnostics](../troubleshooting/diagnostics/index.md)
 - [GitHub Actions — Ports](../../../automation/github-actions/architecture/ports.md)

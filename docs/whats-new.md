@@ -19,6 +19,18 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Git pages rewritten
+
+- **22 pages rewritten** in plain English for Git, GitLab and GitHub, checked against their documentation.
+- **Security:** Git had a serious problem until October 2026. [Check your version](itsm/git/release-notes.md#git).
+- **Tested with Git 2.50.1.** Some results are surprising:
+    - `git bundle verify` says *okay* for a [damaged backup](itsm/git/operations/backup-restore/index.md)
+    - `--force-with-lease` can [still delete a colleague's work](itsm/git/operations/procedures/index.md#force-push-safely)
+    - After you revert a merge, [merging again brings nothing back](itsm/git/operations/procedures/index.md#undo)
+- **Wrong steps removed:** the old pages upgraded the GitHub Enterprise Server replica first. [The primary goes first](itsm/git/operations/install-upgrade/index.md#with-a-replica). They also turned off certificate checks.
+- **Three new scripts** replace the old ones. If you used the old ones, read [the note](itsm/git/operations/scripts/index.md).
+- Nothing was run on a real GitLab or GitHub server.
+
 ### 2026-12-29 — Ansible pages rewritten
 
 - **21 pages rewritten** in plain English for Ansible and Ansible Automation Platform, checked against the Ansible and Red Hat documentation.

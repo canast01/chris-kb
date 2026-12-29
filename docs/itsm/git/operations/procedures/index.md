@@ -2,346 +2,215 @@
 tags:
   - git
   - operations
+description: "Daily Git tasks step by step: start a change, solve conflicts, undo a commit, force push safely, and recover lost work."
 ---
 # Git — Operations Procedures
 
-```bash
-# Common prefixes
-feature/  — New functionality (feature/add-login-page)
-fix/      — Bug fixes (fix/null-pointer-on-startup)
-chore/    — Maintenance, deps, config (chore/upgrade-node-18)
-docs/     — Documentation changes (docs/update-api-reference)
-hotfix/   — Urgent production fixes (hotfix/payment-timeout)
-release/  — Release preparation (release/v2.4.0)
-```
+<div class="kb-summary">
+Daily tasks step by step, how to undo things, and how to get lost work back.
 
-```bash
-# Set upstream when pushing for the first time
-git push -u origin feature/PLAT-42-s3-lifecycle
-
-# Check tracking relationships
-git branch -vv
-
-# Change the upstream for an existing branch
-git branch --set-upstream-to=origin/main feature/PLAT-42-s3-lifecycle
-
-# Push to a differently named remote branch
-git push origin local-branch:remote-branch
-```
-
-```bash
-# Merge feature into main (creates merge commit)
-git switch main
-git merge feature/PLAT-42-s3-lifecycle
-
-# Rebase feature branch onto updated main
-git switch feature/PLAT-42-s3-lifecycle
-git rebase main
-
-# Interactive rebase to squash last 3 commits
-git rebase -i HEAD~3
-
-# Abort a rebase in progress
-git rebase --abort
-```
-
-```bash
-# Find branches with no commits ahead of main
-git branch --merged main
-
-# Find branches with no recent activity (older than 90 days)
-git for-each-ref --sort=committerdate refs/heads/ \
-  --format='%(committerdate:short) %(refname:short)' \
-  | awk '$1 < "'$(date -v-90d +%Y-%m-%d)'"'
-```
-
-```bash
-# View full reflog
-git reflog
-
-# View reflog for a specific branch
-git reflog show feature/my-branch
-
-# Reflog with timestamps
-git reflog --date=iso
-
-# Find the commit hash before a bad reset
-git reflog | grep "before reset"
-```
-
-```bash
-# Soft reset — keep changes staged
-git reset --soft HEAD~1
-
-# Mixed reset (default) — keep changes unstaged
-git reset HEAD~1
-
-# WARNING: a hard reset permanently deletes uncommitted changes, and reflog can't bring them back.
-# Run "git status" first, and commit or stash anything you need.
-# Hard reset — discard all changes (destructive)
-git reset --hard HEAD~1
-
-# Reset to a specific commit hash
-git reset --hard a1b2c3d4
-
-# Undo a reset using reflog
-git reset --hard HEAD@{3}
-```
-
-```bash
-# Revert the most recent commit
-git revert HEAD
-
-# Revert a specific commit
-git revert a1b2c3d4
-
-# Revert a range of commits (oldest first)
-git revert a1b2c3d4..e5f6g7h8
-
-# Revert without auto-committing (batch multiple reverts)
-git revert -n a1b2c3d4
-git revert -n b2c3d4e5
-git commit -m "revert: undo broken deployment commits"
-
-# Revert a merge commit (specify parent branch)
-git revert -m 1 <merge-commit-hash>
-```
-
-```bash
-# Step 1: find the tip commit of the deleted branch in reflog
-git reflog | grep "branch-name"
-
-# Step 2: recreate the branch at that commit
-git switch -c recovered-branch a1b2c3d4
-
-# Alternative: search all unreachable commits
-git fsck --lost-found
-ls .git/lost-found/commit/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: A branch named 'recovered-branch' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# Find dangling commits (not reachable from any ref)
-git fsck --no-reflogs | grep "dangling commit"
-
-# Inspect a dangling commit
-git show <dangling-commit-hash>
-
-# Recover by creating a branch
-git switch -c recovery-branch <dangling-commit-hash>
-
-# If you know the commit was recent, check reflog
-git reflog --all | head -30
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: A branch named 'recovery-branch' already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# List all stashes
-git stash list
-
-# Apply a specific stash without removing it
-git stash apply stash@{2}
-
-# Drop a stash after applying
-git stash drop stash@{2}
-
-# Find stashes lost after git stash drop
-git fsck --no-reflogs | grep "dangling commit" | awk '{print $3}' | \
-  xargs -I{} git stash show {}
-```
-
----
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
-direction: right
-
-create_a_repository: "Create a Repository" {shape: rectangle}
-clone_a_repository: "Clone a Repository" {shape: rectangle}
-create_and_switch_branches: "Create and Switch Branches" {shape: rectangle}
-commit_and_push_changes: "Commit and Push Changes" {shape: rectangle}
-create_a_merge_request_pull_request: "Create a Merge Request / Pull Request" {shape: rectangle}
-resolve_a_merge_conflict: "Resolve a Merge Conflict" {shape: rectangle}
-
-create_a_repository -> clone_a_repository
-clone_a_repository -> create_and_switch_branches
-create_and_switch_branches -> commit_and_push_changes
-commit_and_push_changes -> create_a_merge_request_pull_request
-create_a_merge_request_pull_request -> resolve_a_merge_conflict
+direction: down
+q: "What do you want to undo?" {shape: diamond}
+a: "Not committed\ngit restore"
+b: "Committed, not pushed\ngit reset --soft"
+c: "Pushed\ngit revert"
+q -> a
+q -> b
+q -> c
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** write access to the repository
+- **Changes:** steps marked with a warning can delete work or change what others see
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
-
-## Create a Repository
-
-Set up a new repository in the UI or locally and connect to a remote.
-
-GitLab/GitHub UI: navigate to **New Repository** → set name, visibility (public / private / internal), optionally initialise with a README → copy the clone URL.
-
-CLI (local init then push):
+## Start a Change
 
 ```bash
-git init <name>
-cd <name>
-git remote add origin <url>
-git add README.md
-git commit -m "init"
-git push -u origin main
+git switch main
+git pull --ff-only
+git switch -c fix/<ticket>-<short_name>
 ```
 
----
+If `git pull --ff-only` refuses, your `main` has a commit that the server doesn't have. Look with `git log origin/main..main` before you do anything else.
 
-## Clone a Repository
-
-Download a copy of an existing repository to a local working directory.
+## Save and Send
 
 ```bash
-# HTTPS clone (uses username + token)
-git clone https://<host>/<owner>/<repo>.git
-
-# SSH clone (uses SSH key)
-git clone git@<host>:<owner>/<repo>.git
+git status
+git add <file>
+git diff --staged                # read it before you commit
+git commit -m "fix: <what it does>"
+git push -u origin HEAD
 ```
 
-After cloning, verify `git status` shows a clean working tree before making changes.
+Add files by name. `git add .` also takes files that you forgot, such as a password file.
 
----
+Then open the merge request (GitLab) or pull request (GitHub). Say what changed, why, and how you tested it.
 
-## Create and Switch Branches
-
-Create a feature branch from the latest main and push it to the remote to enable pull requests.
+## Bring Your Branch Up to Date
 
 ```bash
-# Create and switch (legacy syntax)
-git checkout -b feature/my-branch
-
-# Create and switch (modern syntax)
-git switch -c feature/my-branch
-
-# Push the new branch and set upstream tracking
-git push -u origin feature/my-branch
-```
-
-Always branch from an up-to-date main: `git switch main && git pull` before creating the branch.
-
----
-
-## Commit and Push Changes
-
-Stage, commit, and push changes to the remote branch.
-
-```bash
-# Stage specific files
-git add <file1> <file2>
-
-# Stage interactively (review each hunk)
-git add -p
-
-# Commit with a descriptive message
-git commit -m "fix: handle null pointer on startup"
-
-# Push to the tracked remote branch
-git push
-```
-
-Write commit messages in the imperative mood and reference the issue or ticket number where applicable.
-
----
-
-## Create a Merge Request / Pull Request
-
-Open a review request from a pushed feature branch.
-
-**GitLab:** Push branch → navigate to the repository → click **New Merge Request** → set source branch and target branch → assign a reviewer → add a description linking the issue → **Submit**.
-
-**GitHub:** Navigate to **Pull Requests > New Pull Request** → compare branches → fill in title and description → assign reviewers → **Create Pull Request**.
-
-Ensure CI passes before requesting review.
-
----
-
-## Resolve a Merge Conflict
-
-Conflicts occur when two branches modify the same lines. Resolve them before the merge or rebase can complete.
-
-```bash
-# Fetch latest and attempt merge
 git fetch
 git merge origin/main
-
-# Git marks conflicting files — open each and look for conflict markers:
-# <<<<<<< HEAD
-# your changes
-# =======
-# incoming changes
-# >>>>>>> origin/main
-
-# Edit the file to keep the correct content, remove the markers, then:
-git add <resolved-file>
-git commit
 ```
 
----
+This is always safe. If your team wants a straight history and **only you** use the branch, use `git rebase origin/main`. A rebase makes new commits, so you must then [force push](#force-push-safely).
 
-## Revert a Bad Commit
+## Solve a Conflict
 
-Choose the approach based on whether the bad commit has already been pushed.
+1. `git status` shows the files under *both modified*
+2. Open each one, and look for the marks:
+
+    ```text
+    <<<<<<< HEAD
+    your version
+    =======
+    their version
+    >>>>>>> origin/main
+    ```
+
+3. Keep what's right. It may be a mix of both. Remove the three marks
+4. `git diff --check` shows marks that you forgot
+5. `git add <file>`, then `git merge --continue` (or `git rebase --continue`)
+6. Test it. A merge without conflicts can still be wrong
+
+To stop and go back: `git merge --abort` or `git rebase --abort`.
+
+!!! warning "In a rebase, *ours* and *theirs* change places"
+    In a merge, *ours* is your branch. In a rebase, *ours* is the branch that you rebase **onto**, and *theirs* is your own work.
+
+## Undo
+
+| Situation | Command | What happens |
+|---|---|---|
+| You changed a file and don't want it | `git restore <file>` | **The change is gone for good** |
+| You staged a file by mistake | `git restore --staged <file>` | Only the staging goes away |
+| Wrong message, not pushed | `git commit --amend` | New commit, new ID |
+| Last commit wrong, not pushed | `git reset --soft HEAD~1` | The changes stay, staged |
+| A pushed commit is wrong | `git revert <commit>` | A new commit that undoes it |
+| A pushed merge is wrong | `git revert -m 1 <merge>` | Read the warning below |
+
+!!! danger "`git reset --hard` deletes changes that you didn't commit"
+    Run `git status` first. If there's anything you need, commit it or run `git stash -u`.
+
+**A range:** `git revert <old>..<new>` starts with the newest commit, and leaves out `<old>` itself. To include it, write `<old>^..<new>`.
+
+!!! warning "After you revert a merge, you can't simply merge the branch again"
+    Git says *Already up to date*, and **the work is still missing** (tested). To bring it back later, revert the revert: `git revert <commit_of_the_revert>`. Then merge the branch, if it has new commits.
+
+## Force Push Safely
+
+Only on your **own** branch. Never on `main`.
 
 ```bash
-# Safe revert — creates a new commit that undoes the changes (use after push)
-git revert <commit-sha>
-git push
-
-# Hard reset — discards the commit locally (use only before push)
-git reset --hard <commit-sha>
+git push --force-with-lease --force-if-includes
 ```
 
-Never hard-reset a commit that others have already pulled from a shared branch.
+`--force-with-lease` alone should stop you from overwriting the work of others. But it compares with your last fetch. **If a tool fetches in the background, as VS Code can, that protection is gone.** In our test, it overwrote a colleague's commit after a fetch. With `--force-if-includes`, Git refused.
 
----
+## Put Work Aside
 
-## Manage Access Tokens and Deploy Keys
+```bash
+git stash push -u -m "<what it is>"
+git stash list
+git stash pop
+```
 
-Control programmatic access to repositories via tokens and deploy keys.
+- Without `-u`, **new files stay behind** in the folder (tested)
+- A stash is only on your computer. For more than a day, commit to a branch and push it
 
-**GitLab personal access token:**
+## Recover Lost Work
 
-1. **Settings > Access Tokens > Add new token** → set a name, expiry date, and required scopes (e.g., `read_repository`, `write_repository`).
-2. Copy the token immediately — it is not shown again.
-3. Store in a secrets manager; never commit to a repository.
+**Do nothing else in this repository first.** Don't run `git gc` or `git prune`.
 
-**Deploy keys (read-only CI access):**
+| You lost | Can you get it back? |
+|---|---|
+| A commit, after a reset or a rebase | Yes, normally for 30 days |
+| A deleted local branch | Yes, the same |
+| A dropped stash | Often, for about 2 weeks |
+| A file that you staged with `git add` | Often, but without its name |
+| A change that you never staged | **No.** Try the local history of your editor |
 
-1. **Settings > Repository > Deploy Keys > Add Deploy Key** → paste the public key from the CI service.
-2. Enable **Write access** only if the CI pipeline needs to push (e.g., auto-tagging).
-3. Rotate tokens and keys on a schedule or immediately on suspected compromise.
+### A Commit or a Branch
 
----
+```bash
+git reflog --date=iso
+git branch rescue/<name> <commit>
+git log rescue/<name>
+```
+
+Each reflog line shows where you were. The commit you want is normally on the line *before* the mistake. Making a branch is safe: it changes nothing else.
+
+`git reflog show <deleted_branch>` doesn't work, because the log of a branch is deleted with it (tested). Search the log of HEAD: `git reflog | grep <word>`.
+
+### A Dropped Stash
+
+```bash
+git fsck --unreachable --no-reflogs 2>/dev/null |
+  awk '$2=="commit"{print $3}' |
+  xargs git log --no-walk --merges --format='%h %ci %s'
+```
+
+Look for *WIP on* or your own text. Then: `git stash apply <commit>`.
+
+### A Staged File
+
+```bash
+git fsck --lost-found
+grep -rl '<words from the file>' .git/lost-found/other
+```
+
+Copy the file that it finds, and give it its name again.
+
+### A Branch on the Server
+
+1. Ask the team first: anyone with a recent copy can push it again: `git push origin <commit>:refs/heads/<name>`
+2. GitHub: open the pull request, and select **Restore branch**
+3. GitLab: open the merge request or **Activity**, find the last commit, and make a new branch from it: **Code > Branches > New branch**
+
+## Make a Release Tag
+
+```bash
+git switch main && git pull --ff-only
+git tag -s v<version> -m "Release v<version>"
+git push origin v<version>
+```
+
+`-s` signs the tag: set up [signing](../../security/encryption/index.md) first. Without it, use `-a`.
+
+**Never move a tag that you published.** Others keep the old one: their fetch says *would clobber existing tag*. Make a new version number.
+
+## Clean Up Old Branches
+
+```bash
+git fetch --prune
+git branch --merged origin/main
+git branch -d <branch>
+```
+
+If your team uses *squash and merge*, these branches **don't** show as merged, and `-d` refuses. Check that the merge request is merged before you use `-D`.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+git status
+git log --oneline --graph -10
+git fetch && git status -sb
+```
 
----
+The last line must not say *ahead* or *behind*. Then look at the merge request in the browser: it shows what others get.
 
 ## See also
 
-- [Git — Health Checks](../health-checks/)
-- [Git — CLI Reference](../cli-reference/)
-- [Git — Common Issues](../../troubleshooting/common-issues/)
+- [Common Commands](../cli-reference/index.md)
+- [Common Issues](../../troubleshooting/common-issues/index.md)
+- [Backup and Restore](../backup-restore/index.md)

@@ -3,58 +3,82 @@ tags:
   - git
   - faq
   - operations
-description: "Common questions about Git operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Git versions, branches, pull, force push, lost work, signing, backups and large repositories."
 ---
 # Git — Frequently Asked Questions
 
-*Applies to: Git*
-
 <div class="kb-summary">
-Common questions about Git operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions.
+
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
 </div>
-![Git — Frequently Asked Questions](../../../assets/itsm-git-operations-faq.svg)
+
+```d2
+direction: right
+q: "Your question"
+a: "Short answer here"
+p: "Steps in Tasks"
+q -> a
+a -> p
+```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## General
 
-**Q: What Git version is recommended?**
-A: Git 2.40+ for new installations. Check with `git --version`. Older versions lack security fixes and features like `git switch`/`git restore`. Update via OS package manager.
+**Q: Which version should I use?**
+A: A version with the fixes from October 2026: 2.50.2, 2.51.3, 2.52.1, 2.53.1, 2.54.1, 2.55.1, 2.56.1 or later. See [Release Notes](../release-notes.md).
 
-**Q: How do I check the current Git version?**
-A: `git --version`
+**Q: Is the first branch called main or master?**
+A: Git itself still uses `master`, also in version 2.50 (tested). GitHub and GitLab use `main`. Set it with `git config --global init.defaultBranch main`.
 
-## Configuration
+**Q: What is the difference between Git and GitHub?**
+A: Git is the program on your computer. GitHub and GitLab are servers that keep a copy, and add reviews, tickets and pipelines.
 
-**Q: What is the default branch name and when should it be changed?**
-A: Historically `master`, now `main` is the default in Git 2.28+. Set globally: `git config --global init.defaultBranch main`. Update existing repos with `git branch -m master main`.
+## Daily Work
 
-**Q: How do I enable GPG commit signing?**
-A: `git config --global commit.gpgsign true` and `git config --global user.signingkey <key-id>`. Verify with `git log --show-signature`. GitHub/GitLab display 'Verified' badge on signed commits.
+**Q: What is the difference between fetch and pull?**
+A: `git fetch` only gets the news. `git pull` also changes your branch and your files.
 
-## Operations
+**Q: Merge or rebase?**
+A: Merge is always safe. Rebase only a branch that nobody else uses, because it makes new commits.
 
-**Q: How do I update Git across all servers without disrupting CI pipelines?**
-A: Update Git via OS package manager during a low-traffic window. Git is backward compatible — newer Git reads older repos without issue. Test with `git --version` and a basic `git status` after updating.
+**Q: How do I undo a commit that I pushed?**
+A: With `git revert <commit>`. It adds a new commit, so nobody loses anything.
 
-**Q: What is the correct procedure to add a new remote to an existing repository?**
-A: `git remote add <name> <url>`. Verify with `git remote -v`. For mirrors: `git remote add mirror git@internal:repo.git` and push with `git push mirror --all --tags`.
+**Q: Why does Git refuse my push?**
+A: The server has commits that you don't have. Run `git fetch`, look at them, and merge them. Don't force it.
 
-## Troubleshooting
+**Q: Is --force-with-lease safe?**
+A: Only if nothing fetched in the background. Add `--force-if-includes`. See [Force push safely](procedures/index.md#force-push-safely).
 
-**Q: Git shows 'warning: LF will be replaced by CRLF'. What does it mean?**
-A: Line ending conversion is configured via `core.autocrlf`. On Windows, `autocrlf=true` converts LF to CRLF on checkout. Set `.gitattributes` to enforce consistent line endings across the team.
+**Q: What does "LF will be replaced by CRLF" mean?**
+A: Git changes the line endings for Windows. It's harmless. A `.gitattributes` file sets one rule for the whole team.
 
-**Q: Git operations are slow on large repositories — where do I start?**
-A: Enable partial clone (`git clone --filter=blob:none`). Use `git sparse-checkout` for large monorepos. Run `git gc --aggressive` to compact object store. Shallow clones (`--depth=1`) speed up CI pipelines.
+## Problems
 
-## Backup and Recovery
+**Q: I deleted a branch. Can I get it back?**
+A: Normally yes, for about 30 days, on the computer where you deleted it. See [Recover lost work](procedures/index.md#recover-lost-work).
 
-**Q: How often should I back up Git repositories?**
-A: Mirror to a secondary Git server (Gitea, internal GitLab) with `git push --mirror`. For GitHub/GitLab SaaS, use the platform's built-in backup features or a third-party tool like Gitprotect.
+**Q: A password is in the repository. What do I do first?**
+A: Replace the password. Deleting the file isn't enough, because it stays in the history. See [the steps](../security/hardening/index.md#a-secret-is-in-the-repository).
 
-**Q: Can I restore a deleted branch without a full repository restore?**
-A: Yes — if the commits are still in the reflog: `git reflog | grep 'checkout: moving from branchname'`. Find the commit SHA and `git checkout -b branchname <sha>`. Reflog expires after 90 days by default.
+**Q: The repository is slow. What helps?**
+A: Clone with `--filter=blob:none`, and run `git maintenance start`. For the reason, look with git-sizer.
 
-## See Also
+## Servers and Backup
 
-- [Git Operations](index.md)
-- [Git Troubleshooting](../../troubleshooting//)
+**Q: Is every clone a backup?**
+A: No. It has no issues, no LFS files, and often not all branches. See [Backup](backup-restore/index.md).
+
+**Q: How do I copy a repository to a new server?**
+A: `git clone --mirror <old>`, then `git push --mirror <new>` from that folder. The new repository must be **empty**, because `--mirror` deletes what it doesn't know. GitHub refuses the hidden `refs/pull` names, and that's normal.
+
+**Q: Can I go straight to the newest GitLab?**
+A: Often not. There are [required stops](install-upgrade/index.md#gitlab-plan-the-way).
+
+## See also
+
+- [Tasks](procedures/index.md)
+- [Common Issues](../troubleshooting/common-issues/index.md)

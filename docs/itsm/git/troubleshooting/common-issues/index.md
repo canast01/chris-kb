@@ -4,357 +4,151 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
+description: "Fix the usual Git problems: refused push, sign-in errors, conflicts, detached HEAD, large files, certificates and line endings."
 ---
 # Git — Common Issues
 
-```bash
-# See which files are conflicted
-git status
-# "both modified:   src/config.go"
+<div class="kb-summary">
+The usual Git problems, with the reason and the fix.
 
-# Show the conflict markers in a file
-git diff
-
-# Use a 3-way diff tool
-git mergetool
-```
-
-```bash
-# Enable rerere (re-use recorded resolution)
-git config --global rerere.enabled true
-
-# After resolving, rerere records the resolution automatically
-# Future identical conflicts are resolved automatically
-git rerere
-```
-
-```bash
-git status
-# HEAD detached at a1b2c3d
-
-git log --oneline -5
-```
-
-```bash
-# Return to wherever you were before
-git switch -
-# or
-git checkout -
-```
-
-```bash
-# Create a new branch at the current (detached) commit
-git switch -c feature/save-my-work
-
-# Or attach to an existing branch (only if no new commits were made)
-git switch main
-```
-
-```bash
-# Return to main, discarding any uncommitted detached-HEAD changes
-git switch main
-# Any commits made in detached HEAD state are now unreachable (dangling)
-# They will be garbage collected after ~2 weeks
-```
-```yaml
-! [rejected] main -> main (non-fast-forward)
-error: failed to push some refs to 'origin'
-hint: Updates were rejected because the tip of your current branch is behind
-hint: its remote counterpart.
-```
-```bash
-# Fetch and rebase your commits on top of remote
-git pull --rebase origin main
-
-# Resolve any conflicts that arise during rebase
-# Then push
-git push origin main
-```
-
-```bash
-git pull origin main        # creates a merge commit
-git push origin main
-```
-
-```bash
-# WARNING: rewrites remote history — never use on shared/protected branches
-git push --force-with-lease origin feature/my-branch
-# --force-with-lease is safer than --force: fails if someone else pushed since your last fetch
-```
-
-```bash
-# Via API — enable branch protection
-curl -X POST \
-  --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.example.com/api/v4/projects/:id/protected_branches" \
-  --data 'name=main&push_access_level=0&merge_access_level=40&allow_force_push=false'
-```
-```text
-remote: error: File large-binary.bin is 150.00 MB; this exceeds GitHub's file size limit of 100.00 MB.
-remote: error: GH001: Large files detected. You may want to try Git Large File Storage.
-```
-```bash
-# Undo the last commit, keep changes staged
-git reset --soft HEAD~1
-
-# Remove the large file from staging
-git rm --cached path/to/large-binary.bin
-echo "path/to/large-binary.bin" >> .gitignore
-git add .gitignore
-
-git commit -m "Remove large binary; add to .gitignore"
-```
-
-```bash
-# Rewriting history affects everyone. Get approval, pause pushes, and keep a private backup.
-# Start from a FRESH clone: filter-repo removes the "origin" remote, so add it back.
-# Old copies can remain in forks, pull requests and caches. See:
-# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
-pip install git-filter-repo
-git clone --mirror <repo-url> repo-clean.git && cd repo-clean.git && (
-  set -e
-  git filter-repo --invert-paths --path path/to/large-binary.bin
-  git remote add origin <repo-url>
-)
-
-# Check the result first. Then (WARNING: this replaces every branch and tag in the remote):
-# git push --force --mirror origin
-```
-
-```bash
-# Install LFS
-git lfs install
-
-# Track the file pattern
-git lfs track "*.bin"
-git lfs track "*.zip"
-git add .gitattributes
-
-# Migrate existing history (all branches)
-git lfs migrate import --include="*.bin" --everything
-
-git push --force-with-lease origin main
-```
-```text
-remote: HTTP Basic: Access denied
-fatal: Authentication failed for 'https://gitlab.example.com/org/repo.git'
-```
-```bash
-# curl asks for the password or API token (-u with a user name only), so it stays out of the command and history
-# Check which credential store is active
-git config --global credential.helper
-
-# List cached credentials (macOS Keychain)
-git credential-osxkeychain erase <<EOF
-protocol=https
-host=github.com
-EOF
-
-# Test authentication
-curl -sf -u username https://api.github.com/user | jq .login
-```
-
-```bash
-# macOS — remove cached entry and let Git re-prompt
-git credential-osxkeychain erase <<EOF
-protocol=https
-host=github.com
-EOF
-git fetch   # will prompt for new credentials
-
-# Linux (libsecret / GNOME keyring)
-git config --global credential.helper libsecret
-
-# Don't use "credential.helper store" (it saves tokens as plain text), and don't put tokens
-# in remote URLs (they can end up in .git/config, shell history and logs).
-# To remove a token from the URL:
-git remote set-url origin https://gitlab.example.com/org/repo.git
-
-# Git Credential Manager (cross-platform)
-git credential-manager-core erase
-```
-
-```bash
-# Verify new token works
-curl -H "Authorization: Bearer $NEW_TOKEN" https://api.github.com/user | jq .login
-
-# Update remote URL with new token (use credential store instead when possible)
-git remote set-url origin https://github.com/org/repo.git
-git config --global credential.helper osxkeychain   # or manager-core
-```
-```text
-git@github.com: Permission denied (publickey).
-fatal: Could not read from remote repository.
-```
-```bash
-# Test SSH connection with verbose output
-ssh -vT git@github.com
-ssh -vT git@gitlab.example.com
-
-# Check which key is being offered
-ssh-add -l
-
-# Check known_hosts
-ssh-keygen -F github.com
-```
-
-```bash
-# Start agent if not running
-eval "$(ssh-agent -s)"
-
-# Add key
-ssh-add ~/.ssh/id_ed25519
-
-# Verify
-ssh-add -l
-
-# Persist across reboots (macOS)
-ssh-add --apple-use-keychain ~/.ssh/id_ed25519
-```
-
-```bash
-# Copy public key
-cat ~/.ssh/id_ed25519.pub
-
-# Add to GitHub via API
-curl -X POST \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  https://api.github.com/user/keys \
-  -d "{\"title\":\"$(hostname)\",\"key\":\"$(cat ~/.ssh/id_ed25519.pub)\"}"
-
-# Add to GitLab via API
-curl -X POST \
-  --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.example.com/api/v4/user/keys" \
-  --data "title=$(hostname)&key=$(cat ~/.ssh/id_ed25519.pub)"
-```
-
-```bash
-# ~/.ssh/config
-Host github.com
-    HostName github.com
-    User git
-    IdentityFile ~/.ssh/id_ed25519_github
-    IdentitiesOnly yes
-
-Host gitlab.example.com
-    HostName gitlab.example.com
-    User git
-    IdentityFile ~/.ssh/id_ed25519_gitlab
-    IdentitiesOnly yes
-    Port 22
-```
-```text
-error: Server does not allow request for unadvertised object
-fatal: remote error: upload-pack: not our ref
-```
-```bash
-# Initialise and clone all submodules recursively
-git submodule update --init --recursive
-
-# Clone with submodules from the start
-git clone --recurse-submodules https://github.com/org/repo.git
-```
-
-```bash
-# Check submodule status
-git submodule status
-
-# Update all submodules to the commit recorded in the parent repo
-git submodule update --recursive
-
-# Update submodule to remote HEAD (use with caution — changes the pinned commit)
-git submodule update --remote --merge
-
-# Force-reset a submodule to its recorded commit
-git submodule foreach git reset --hard
-git submodule update --recursive
-```
-
-```bash
-# Check what changed
-git submodule foreach git status
-git submodule foreach git diff
-
-# Fix file mode differences
-git submodule foreach git config core.fileMode false
-
-# Reset silently modified submodule
-git submodule foreach git checkout -- .
-```
-
-```bash
-# Proper removal — three steps required
-git submodule deinit -f path/to/submodule
-git rm -f path/to/submodule
-rm -rf .git/modules/path/to/submodule
-git commit -m "Remove submodule path/to/submodule"
-```
-
-```bash
-# Show full config (effective, merged from all scopes)
-git config --list --show-origin
-
-# Show all remotes
-git remote -v
-
-# Show current branch tracking info
-git branch -vv
-
-# Show reflog (last 20 operations — useful for recovery)
-git reflog -20
-
-# Show what changed between local and remote
-git fetch origin
-git log origin/main..HEAD --oneline    # commits you have, remote doesn't
-git log HEAD..origin/main --oneline    # commits remote has, you don't
-git diff origin/main...HEAD            # diff of diverged changes
-```
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-verify_resolution -> resolution
+q: "What fails?" {shape: diamond}
+a: "Sign-in\nkey or token"
+b: "Push\nserver has more, or a rule"
+c: "Merge\nconflict"
+d: "Something is gone\nreflog"
+q -> a
+q -> b
+q -> c
+q -> d
 ```
 
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** your clone. For server problems, admin
+- **Changes:** read the warning before a command that deletes. If unsure, copy the folder first
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## Sign-In and Connection
 
----
+| Message | Reason | Fix |
+|---|---|---|
+| `Permission denied (publickey)` | The server doesn't know this key | `ssh -vT git@<server>` shows which key SSH offers. Add its `.pub` file to your account |
+| `Repository not found` | Wrong address, **or you have no access** | Open it in the browser with the same account. The server doesn't say which one it is |
+| `Authentication failed` over HTTPS | You used your password, or the token ended | Make a new token. Delete the old one from the password store of your computer |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | The server has a new key, **or someone is in between** | **Stop.** Ask the admin for the new fingerprint. Only then: `ssh-keygen -R <server>` |
+| `SSL certificate problem` | Certificate ended, or your computer doesn't know the authority | [Add the authority](../../security/encryption/index.md#connections). Don't switch the check off |
+| `Connection closed by remote host`, at busy times | The SSH server limits new connections | See [Known Issues](../known-issues.md#connections) |
 
-## Verify resolution
+## The Server Refuses the Push
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+**`rejected (fetch first)` or `(non-fast-forward)`** — the server has commits that you don't have:
 
----
+```bash
+git fetch
+git log --oneline HEAD..@{u}     # what the server has more
+git merge @{u}
+git push
+```
+
+Don't use force. It would delete the work of the others.
+
+**`protected branch hook declined`** or **`GH013`** — a rule stops you, and that's right. Move your commits to a new branch:
+
+```bash
+git switch -c fix/<name>
+git push -u origin HEAD
+git branch -f main origin/main   # your local main is clean again
+```
+
+**`stale info`** after `--force-with-lease` — someone pushed. Fetch, and look at it before you go on.
+
+**`GH001: Large files detected`** — a file is larger than 100 MiB. Deleting it in a new commit isn't enough, because it's still in the older one. If only your **last** commit has it:
+
+```bash
+git rm --cached <file>
+git commit --amend --no-edit
+git push
+```
+
+Is it further back, but not pushed? Then: `git rebase -i origin/main`, and take it out of the right commit.
+
+**`GH013` with *Push cannot contain secrets*** — GitHub found a password or token. Remove it from the commit. If it's a real one, and it was anywhere else, replace it.
+
+## Pull
+
+**`Not possible to fast-forward, aborting`** or **`divergent branches`** — you and the server both have new commits:
+
+```bash
+git log --oneline --graph HEAD @{u} -15
+git merge @{u}
+```
+
+If only you use this branch, `git rebase @{u}` is also fine.
+
+**`local changes would be overwritten`** — commit your changes, or put them aside: `git stash push -u`, then pull, then `git stash pop`.
+
+**`refusing to merge unrelated histories`** — these are two different projects. Check the address first with `git remote -v`. Use `--allow-unrelated-histories` only if you really want to join two repositories.
+
+## Merge and Rebase
+
+- **Conflict:** [solve it step by step](../../operations/procedures/index.md#solve-a-conflict)
+- **You want to go back:** `git merge --abort` or `git rebase --abort`
+- **The merge is finished, but wrong, and not pushed:** `git reset --merge ORIG_HEAD`
+- ***Already up to date*, but the work is missing:** someone reverted the merge. [Revert the revert](../../operations/procedures/index.md#undo)
+- **The same conflict again and again:** `git config --global rerere.enabled true`
+
+## Detached HEAD
+
+You opened a commit, not a branch. This is no error. If you made commits there:
+
+```bash
+git switch -c <new_branch>
+```
+
+If not, go back with `git switch main`. Changes that you didn't commit come with you.
+
+## Something Is Gone
+
+**Stop, and don't run `git gc`.** Then see [Recover lost work](../../operations/procedures/index.md#recover-lost-work).
+
+## Files
+
+| Problem | Fix |
+|---|---|
+| `.gitignore` doesn't work | The file is in Git already: `git rm --cached <file>`, then commit. `git check-ignore -v <file>` shows which rule counts |
+| The whole file shows as changed | Line endings. Add a [`.gitattributes`](../../architecture/design-standards/index.md#files-every-repository-needs), then `git add --renormalize .` |
+| Only the rights changed | `git config core.fileMode false`, on Windows or shared folders |
+| `Filename too long` on Windows | `git config --global core.longpaths true` |
+| A file is small, and starts with `version https://git-lfs` | Git LFS isn't installed: `git lfs install`, then `git lfs pull` |
+
+## `index.lock` Exists
+
+Another Git program is running, or one crashed. First check:
+
+```bash
+ps aux | grep '[g]it '
+```
+
+If nothing is running, also in your editor, delete the file: `rm .git/index.lock`.
+
+## Submodules
+
+| Problem | Fix |
+|---|---|
+| The folder is empty | `git submodule update --init --recursive` |
+| The address changed | `git submodule sync --recursive`, then update again |
+| `not our ref` | Someone forgot to push the submodule. Ask them to push it first |
 
 ## See also
 
-- [Git — Diagnostics](../diagnostics/)
-- [Git — Escalation](../escalation/)
-- [Git — Health Checks](../../operations/health-checks/)
+- [Diagnostics](../diagnostics/index.md)
+- [Known Issues](../known-issues.md)
+- [Tasks](../../operations/procedures/index.md)

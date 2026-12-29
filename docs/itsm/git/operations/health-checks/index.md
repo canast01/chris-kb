@@ -2,255 +2,118 @@
 tags:
   - git
   - operations
+description: "What to check on GitLab and GitHub Enterprise Server each day, week and month, and how to check one repository for damage."
 ---
 # Git — Health Checks
 
-```bash
-# Basic integrity check
-git fsck
+<div class="kb-summary">
+What to check each day, week and month on a Git server, and in one repository.
 
-# Full check — also verifies pack files and reachability of all objects
-git fsck --full --strict
-
-# Check a bare/mirror repository
-git -C /backup/repo.git fsck --full
-
-# Common output messages:
-# "dangling commit <sha>"    — commit exists but no ref points to it (may be from force-push)
-# "dangling blob <sha>"      — orphaned blob, usually from git add then reset
-# "missing blob <sha>"       — CORRUPTION — object referenced but missing from disk
-# "broken link from tree"    — CORRUPTION — tree references a missing object
-```
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> verify
-verify -> generate_report
+d: "Each day\nservices, backup, disk"
+w: "Each week\nerrors, runners"
+m: "Each month\nupdate, restore test"
+d -> w
+w -> m
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** admin on the server. For one repository, a clone is enough
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## Each Day
 
-## Run This Routine
-
-1. **Git service status** — On a GitLab server run `sudo gitlab-ctl status`; on a Gitea server run `systemctl status gitea`; on Bitbucket Server run `systemctl status bitbucket`; all component services (puma, gitaly, sidekiq, postgresql, nginx) must show `run:` status; any stopped service requires immediate investigation.
-2. **Web UI accessible** — Run `curl -s -o /dev/null -w "%{http_code}" https://<git-server>/api/v4/version` for GitLab or the equivalent health endpoint for your platform; expect HTTP `200`; a non-200 or connection refused response indicates the web tier is down.
-3. **Runner status** — Run `gitlab-runner status` on each CI runner host; all registered runners must show `Service is running`; also verify runners appear as `online` in **GitLab Admin → CI/CD → Runners**; offline runners will cause pipelines to queue indefinitely.
-4. **Backup recency** — Check the backup destination configured in `/etc/gitlab/gitlab.rb` (key: `gitlab_rails['backup_path']`); run `ls -lht /var/opt/gitlab/backups/*.tar | head -5` and confirm the most recent backup file timestamp is within the last 24 hours; a missing recent backup means the next data loss event will have no recovery point.
-5. **Disk space** — Run `df -h /var/opt/gitlab` and `df -h /var/opt/gitlab/git-data`; alert if either volume exceeds 80%; also run the top-20 largest repositories check: `du -sh /var/opt/gitlab/git-data/repositories/*/*/*.git 2>/dev/null | sort -rh | head -20` to identify unexpected growth.
-6. **Database size** — Run `sudo gitlab-psql -c "SELECT pg_size_pretty(pg_database_size('gitlabhq_production'));"` and compare against the previous week; rapid database growth (more than 10% week-over-week) should be investigated for runaway audit log or CI artifact storage.
-7. **Background jobs (Sidekiq)** — Navigate to **GitLab Admin → Monitoring → Background Jobs**; review the Sidekiq queue depths — all queues should be draining; a persistently growing queue (especially `default` or `mailers`) indicates Sidekiq is unable to keep up and jobs are at risk of being dropped.
+| Check | Where | Good |
+|---|---|---|
+| Is GitLab ready? | [check-gitlab.sh](../scripts/index.md#check-a-gitlab-server) | *OK: all checks passed* |
+| Services | `sudo gitlab-ctl status` | All say `run:` |
+| Disk | `df -h /var/opt/gitlab` | Our limit: below 80% |
+| Last backup | See below | Less than a day old, normal size |
+| Real test | Clone a small test repository | It works |
 
 ```bash
-# Set auto-gc thresholds in repo config
-git config gc.auto 6700             # loose object threshold (0 = disable auto-gc)
-git config gc.autoPackLimit 50      # number of packs before repacking
-git config gc.pruneExpire "14 days" # how old objects must be before pruning
-git config pack.compression 9       # max compression
-```
-
-```bash
-BASE="https://gitlab.example.com"
-
-# Basic liveness probe (no auth required)
-curl -sf "$BASE/-/health" && echo "UP"
-
-# Readiness — checks all service dependencies
-curl -sf "$BASE/-/readiness"
-
-# Full metrics (Prometheus format)
-curl -sf "$BASE/-/metrics" | grep -E "^(gitlab_|ruby_|rails_)"
-
-# Database connectivity check
-curl -sf "$BASE/-/readiness?all=1" | jq '.db_check'
-
-# Gitaly connectivity check
-curl -sf "$BASE/-/readiness?all=1" | jq '.gitaly_check'
-```
-```json
-{
-  "master_check": [{"status": "ok"}],
-  "db_check":     [{"status": "ok"}],
-  "cache_check":  [{"status": "ok"}],
-  "gitaly_check": [{"status": "ok"}],
-  "queues_check": [{"status": "ok"}]
-}
-```
-```bash
-# GitLab component status via gitlab-ctl
 sudo gitlab-ctl status
-
-# Check individual service logs
-sudo gitlab-ctl tail puma
-sudo gitlab-ctl tail gitaly
-sudo gitlab-ctl tail sidekiq
-sudo gitlab-ctl tail postgresql
-
-# Gitaly health via gRPC
-/opt/gitlab/embedded/bin/grpc_health_probe \
-  -addr=unix:///var/opt/gitlab/gitaly/gitaly.socket
-```
-
-```bash
-GHES="github.example.com"
-
-# Maintenance status
-curl -sf "https://$GHES/api/v3/maintenance" \
-  -H "Authorization: Bearer $GHES_TOKEN" | jq .
-
-# System health check
-ssh -p 122 admin@$GHES "ghe-check-disk-usage"
-ssh -p 122 admin@$GHES "ghe-config-check"
-ssh -p 122 admin@$GHES "ghe-repl-status"     # HA replication status
-
-# GHES Management Console status
-curl -sf "https://$GHES:8443/setup/api/check-disk-usage" \
-  -u "api_key:$MANAGEMENT_CONSOLE_PASSWORD"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# Size of a single repository
-du -sh /var/opt/gitlab/git-data/repositories/group/project.git
-
-# Top 20 largest repositories
-du -sh /var/opt/gitlab/git-data/repositories/*/*/*.git 2>/dev/null | \
-  sort -rh | head -20
-
-# Objects breakdown per repo
-git -C /path/to/repo.git count-objects -vH
-
-# Find large objects in git history
-git rev-list --objects --all | \
-  git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)' | \
-  awk '/^blob/ {print substr($0,6)}' | \
-  sort -k2 -rn | \
-  numfmt --field=1 --to=iec-i | \
-  head -20
-
-# LFS objects disk usage
-git lfs ls-files --size | sort -k2 -rh | head -20
-```
-
-```bash
-# GitLab disk usage summary
-sudo gitlab-rake gitlab:storage:list_hashed 2>/dev/null | tail -5
-
-# Top projects by storage (GitLab API)
-curl -s --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.example.com/api/v4/projects?order_by=last_activity_at&per_page=100" | \
-  jq -r '.[] | "\(.statistics.repository_size | . / 1048576 | floor)MB \(.path_with_namespace)"' | \
-  sort -rn | head -20
-
-# Filesystem usage
 df -h /var/opt/gitlab
-df -h /var/opt/gitlab/git-data
-
-# Alert thresholds (add to monitoring)
-# Warning:  >75% of git-data partition
-# Critical: >90% of git-data partition
+df -i /var/opt/gitlab
+sudo find /var/opt/gitlab/backups -name '*_gitlab_backup.tar' -mtime -1 -exec ls -lh {} +
 ```
+
+If `find` shows nothing, there's **no backup from the last day**. `df -i` shows the number of free file entries: a disk can be full with gigabytes free.
+
+## What the GitLab Addresses Really Test
+
+| Address | Tests |
+|---|---|
+| `/-/health` | Only that the web part runs. **Not the database** |
+| `/-/liveness` | Only that Rails isn't stuck |
+| `/-/readiness` | Only this server, without the services |
+| **`/-/readiness?all=1`** | Database, Redis and Gitaly too. Use this one |
+
+They answer only to computers on the *monitoring allowlist*. By default, that's the server itself. Others get code 404. Add your monitoring server in `/etc/gitlab/gitlab.rb`:
+
+```ruby
+gitlab_rails['monitoring_whitelist'] = ['127.0.0.0/8', '<monitoring_ip>']
+```
+
+Then run `sudo gitlab-ctl reconfigure`.
+
+## Each Week
+
+- **Admin > Monitoring > Background jobs**: a queue that only grows is a problem
+- **Admin > CI/CD > Runners**: which ones are offline?
+- **Admin > Monitoring > Health check**
+- `sudo gitlab-rake gitlab:check SANITIZE=true`: fix what it says in red
+- The date of your certificate, and the size of the largest projects
+
+## Each Month
+
+- Install the [monthly update](../install-upgrade/index.md)
+- [Test a restore](../backup-restore/index.md#test-the-restore) on another server
+- Look at the admins, tokens and deploy keys. Remove the old ones
+- Turn on the automatic repository check: **Admin > Settings > Repository > Repository maintenance**. GitLab then checks each project about once a month, and sends an email if it finds damage
+
+## GitHub Enterprise Server
 
 ```bash
-# On the Geo Primary — check replication status
-sudo gitlab-rake geo:status
-
-# Example output:
-# Name                          | URL                              | Status    | Repositories  | Wikis  | LFS  | Attachments
-# Geo-DR-Site                   | https://gitlab-dr.example.com   | Healthy   | 98.7%         | 99.1%  | 100% | 97.3%
-
-# On the Geo Secondary — detailed status
-sudo gitlab-rake geo:check
-
-# Via API (from Primary)
-curl -s --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.example.com/api/v4/geo_nodes/status" | \
-  jq '.[] | {name: .name, healthy: .healthy, repositories_synced_count, repositories_failed_count, last_event_timestamp}'
-
-# Check replication lag via PostgreSQL
-sudo gitlab-psql -c "
-SELECT
-  now() - pg_last_xact_replay_timestamp() AS replication_lag,
-  pg_is_in_recovery() AS is_secondary;
-"
-
-# Geo replication lag alert: > 5 minutes is warning, > 15 minutes is critical
+ssh -p 122 admin@<server> -- ghe-version
+ssh -p 122 admin@<server> -- ghe-check-disk-usage
+ssh -p 122 admin@<server> -- ghe-repl-status     # run it on the replica
 ```
+
+`ghe-repl-status` must say *OK* for each service. Look also at the **Backup Service** page in the Management Console.
+
+## Check One Repository
 
 ```bash
-#!/usr/bin/env bash
-# gitlab-health-check.sh
-set -euo pipefail
-
-GITLAB_URL="https://gitlab.example.com"
-GITLAB_TOKEN="${GITLAB_TOKEN:?Set GITLAB_TOKEN}"
-ALERT_EMAIL="ops@example.com"
-FAILURES=()
-
-check() {
-  local name="$1"; local cmd="$2"; local expected="$3"
-  result=$(eval "$cmd" 2>&1) || true
-  if echo "$result" | grep -q "$expected"; then
-    echo "[OK]   $name"
-  else
-    echo "[FAIL] $name — got: $result"
-    FAILURES+=("$name")
-  fi
-}
-
-check "Readiness" \
-  "curl -sf '$GITLAB_URL/-/readiness?all=1'" \
-  '"status":"ok"'
-
-check "Disk <75%" \
-  "df /var/opt/gitlab/git-data | awk 'NR==2{print \$5}' | tr -d '%'" \
-  "^[0-7][0-9]$"
-
-check "Gitaly socket" \
-  "/opt/gitlab/embedded/bin/grpc_health_probe -addr=unix:///var/opt/gitlab/gitaly/gitaly.socket" \
-  "SERVING"
-
-check "Backup recent" \
-  "find /var/opt/gitlab/backups -name '*.tar' -mtime -1 | wc -l" \
-  "^[1-9]"
-
-if [[ ${#FAILURES[@]} -gt 0 ]]; then
-  echo "FAILURES: ${FAILURES[*]}" | mail -s "[ALERT] GitLab health check failed" "$ALERT_EMAIL"
-  exit 1
-fi
-
-echo "All health checks passed."
+git fsck --full --no-dangling
+echo "exit code: $?"
 ```
 
----
+| Message | What it means |
+|---|---|
+| Nothing, code 0 | Good |
+| `dangling commit` or `dangling blob` | **Normal.** Old work that no branch uses |
+| `missing blob`, `broken link`, `object corrupt` | **Damage.** [Don't repair it yet](../../troubleshooting/diagnostics/index.md#damaged-repository) |
 
-## Verify
+On a GitLab server, use its own Git and its own account:
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+sudo -u git /opt/gitlab/embedded/bin/git -C /var/opt/gitlab/git-data/repositories/<relative_path> fsck --no-dangling
+```
 
----
+*Detected dubious ownership* means that you used the wrong account. **Don't** add the folder to `safe.directory`: run it as `git`.
 
 ## See also
 
-- [Git — Procedures](../procedures/)
-- [Git — CLI Reference](../cli-reference/)
-- [Git — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Backup and Restore](../backup-restore/index.md)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)

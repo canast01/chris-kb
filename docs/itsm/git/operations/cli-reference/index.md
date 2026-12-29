@@ -2,193 +2,139 @@
 tags:
   - git
   - operations
+description: "The Git commands that you need most, in tables: look, change, share, search and clean up, with the dangerous ones marked."
 ---
 # Git — CLI Reference
 
-```bash
-# Identity (required — used in every commit you make)
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-git config --global core.editor vim
-git config --list
+<div class="kb-summary">
+The commands that you need most. The dangerous ones have a mark.
 
-# Useful alias
-git config --global alias.st status
-
-# Initialize and clone
-git init
-git clone <url>
-git clone <url> <directory>
-git clone --depth 1 <url>       # shallow clone — just the latest snapshot, no full history
-
-# Remotes
-git remote -v
-git remote add origin <url>
-git remote remove <name>
-git remote set-url origin <new_url>
-```
-
-```bash
-# List
-git branch
-git branch -a                   # include remote-tracking branches
-git branch -v                   # with last commit
-
-# Create / switch
-git branch <name>
-git checkout -b <name>          # create and switch (classic syntax)
-git switch -c <name>            # create and switch (modern syntax)
-git switch <name>               # switch to existing branch
-
-# Rename
-git branch -m <old> <new>
-
-# Delete
-git branch -d <name>            # safe delete (refuses if unmerged)
-git branch -D <name>            # force delete
-git push origin --delete <name> # delete the remote branch
-
-# Set upstream (track remote branch)
-git branch --set-upstream-to=origin/<name>
-```
-
-```bash
-# Merge
-git merge <branch>
-git merge --no-ff <branch>      # always create a merge commit (even if fast-forward possible)
-git merge --squash <branch>     # squash all branch commits into one unstaged change
-git merge --abort               # abort a conflicted merge
-
-# Rebase (replay current branch commits on top of <branch>)
-git rebase <branch>
-git rebase -i HEAD~3            # interactive rebase of last 3 commits (squash, reword, drop)
-git rebase --continue           # after resolving conflicts
-git rebase --abort
-git rebase --skip
-```
-
-```bash
-git fetch
-git fetch --all                 # fetch all remotes
-git fetch --prune               # also remove remote-tracking branches that no longer exist
-
-git pull
-git pull --rebase               # rebase instead of merge (keeps linear history)
-git pull origin <branch>
-
-git push
-git push -u origin <branch>     # push and set upstream tracking
-git push --force-with-lease     # safe force push — fails if remote has changes you haven't seen
-git push --tags                 # push all tags
-git push origin :<branch>       # delete a remote branch (older syntax)
-```
-
-```bash
-git stash
-git stash push -m "description"  # stash with a label
-git stash list
-git stash pop                    # apply top stash and remove it from the stack
-git stash apply stash@{0}        # apply without removing from stack
-git stash drop stash@{0}         # remove a specific stash
-git stash clear                  # remove all stashes
-git stash show -p stash@{0}      # view the diff of a stash
-```
-
-```bash
-git tag                          # list all tags
-git tag <name>                   # create lightweight tag at HEAD
-git tag -a <name> -m "msg"       # create annotated tag (preferred for releases)
-git tag -a <name> <commit>       # annotate a specific past commit
-git push origin <tag>            # push a single tag
-git push --tags                  # push all tags
-git tag -d <name>                # delete local tag
-git push origin --delete <tag>   # delete remote tag
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: tag 'v2.0.0' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `[rejected] v2.0.0 -> v2.0.0 (already exists)` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# Unstage a file (keep the changes in working directory)
-git restore --staged <file>
-
-# Discard working directory changes (permanent — gone immediately)
-git restore <file>
-
-# Move branch pointer back N commits
-git reset --soft HEAD~1          # move pointer back, keep changes staged
-git reset --mixed HEAD~1         # move pointer back, keep changes unstaged (default)
-git reset --hard HEAD~1          # move pointer back, discard all changes
-
-# Reset to match the remote branch exactly
-git fetch && git reset --hard origin/<branch>
-```
-
-```bash
-git cherry-pick <commit>
-git cherry-pick <commit1>..<commit2>   # range (exclusive start)
-git cherry-pick --no-commit <commit>   # apply changes without committing
-git cherry-pick --abort
-```
-
-```bash
-git bisect start
-git bisect bad                   # mark current commit as broken
-git bisect good <commit>         # mark last known working commit
-# Git checks out the midpoint — test it, then:
-git bisect good                  # or: git bisect bad
-git bisect reset                 # end bisect session
-```
-
-```bash
-git submodule add <url> <path>
-git submodule update --init --recursive   # after cloning a repo with submodules
-git submodule foreach git pull            # update all submodules to latest
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: destination path '<path>' already exists and is not an empty directory` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-```bash
-git config --global alias.lg "log --oneline --graph --all --decorate"
-git config --global alias.undo "reset --soft HEAD~1"
-git config --global alias.unstage "restore --staged"
-git config --global alias.aliases "config --get-regexp alias"
-```
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
-direction: down
-
-verify: "Verify" {shape: rectangle}
-
+direction: right
+l: "Look\nstatus, log, diff"
+c: "Change\nadd, commit, switch"
+s: "Share\nfetch, pull, push"
+l -> c
+c -> s
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a clone of the repository
+- **Changes:** ⚠️ marks a command that can delete work or change what others see
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## Look
 
----
+| Command | What it shows |
+|---|---|
+| `git status -sb` | Branch, and changed files |
+| `git log --oneline --graph --all -20` | The last commits of all branches |
+| `git log -p -- <file>` | Every change to one file |
+| `git log -S '<text>'` | Commits that added or removed this text |
+| `git log origin/main..HEAD` | Commits that you have, and the server doesn't |
+| `git diff` | Changes that aren't staged |
+| `git diff --staged` | What the next commit will contain |
+| `git diff origin/main...HEAD` | What your branch changed |
+| `git show <commit>` | One commit |
+| `git blame <file>` | Who changed each line last |
+| `git branch -vv` | Branches, and what they follow |
+| `git remote -v` | Addresses of the servers. **It shows a password if one is in the address** |
+| `git config --list --show-origin` | All settings, and the file they come from |
 
-## Verify
+## Change
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+| Command | What it does |
+|---|---|
+| `git switch <branch>` | Opens a branch |
+| `git switch -c <branch>` | Makes a branch, and opens it |
+| `git add -p` | Stages changes piece by piece |
+| `git commit -m "<message>"` | Saves what is staged |
+| `git stash push -u -m "<text>"` | Puts everything aside, with new files |
+| `git cherry-pick <commit>` | Copies one commit to this branch |
+| `git cherry-pick <old>^..<new>` | Copies a range, with `<old>` |
+| `git revert <commit>` | Makes a commit that undoes another one |
+| ⚠️ `git restore <file>` | Throws away your changes to a file |
+| ⚠️ `git reset --hard <commit>` | Throws away all changes that aren't committed |
+| ⚠️ `git clean -fd` | Deletes new files. Run `git clean -nd` first: it only shows them |
+| ⚠️ `git rebase <branch>` | Makes your commits again on top of another branch |
 
----
+Without the `^`, a range leaves out its first commit. This is a common mistake.
+
+## Share
+
+| Command | What it does |
+|---|---|
+| `git fetch --prune` | Gets news. Changes none of your files |
+| `git pull --ff-only` | Gets news and moves your branch, but never makes a merge |
+| `git push -u origin HEAD` | Sends this branch, and remembers the server |
+| `git push origin <tag>` | Sends one tag |
+| `git push --follow-tags` | Sends the branch and its *annotated* tags. Not the simple ones |
+| ⚠️ `git push --force-with-lease --force-if-includes` | Replaces your own branch on the server |
+| ⚠️ `git push origin --delete <branch>` | Deletes the branch on the server |
+| ⚠️ `git push --mirror <address>` | **Deletes everything there that you don't have.** Only for a new, empty repository |
+
+`git push --all --tags` gives an error: you can't use the two together. Run it twice.
+
+## Find the Commit That Broke It
+
+```bash
+git bisect start
+git bisect bad
+git bisect good <commit_that_worked>
+git bisect run <test_script>
+git bisect reset
+```
+
+The script must end with 0 for good, and with 1 for bad. Code 125 means: skip this commit. Git halves the list each time, so 1,000 commits need about 10 tests.
+
+## Work on Two Branches at Once
+
+```bash
+git worktree add ../<folder> <branch>
+git worktree list
+git worktree remove ../<folder>
+```
+
+You get a second folder with the same history. It's good for an urgent fix, because you don't have to stash anything.
+
+## Large Repositories
+
+| Command | Good for |
+|---|---|
+| `git clone --filter=blob:none <address>` | People. All commits, and it gets file contents when needed |
+| `git clone --depth 1 <address>` | Pipelines that need only the newest files |
+| `git sparse-checkout set <folder>` | Only some folders |
+| `git maintenance start` | Cleans up in the background |
+
+A copy made with `--depth` or `--filter` **isn't a backup**. It isn't complete.
+
+## Submodules
+
+```bash
+git clone --recurse-submodules <address>
+git submodule update --init --recursive
+git submodule status
+```
+
+Only do this with a repository that you trust, and with an [updated Git](../../release-notes.md#git). `git submodule update` leaves each submodule on a commit, not on a branch. So make a branch there before you change something.
+
+## Useful Short Names
+
+```bash
+git config --global alias.lg "log --oneline --graph --all --decorate"
+git config --global alias.unstage "restore --staged"
+git config --global alias.last "log -1 --stat"
+```
 
 ## See also
 
-- [Git — Procedures](../procedures/)
-- [Git — Scripts](../scripts/)
-- [Git — Health Checks](../health-checks/)
+- [Tasks](../procedures/index.md)
+- [Scripts](../scripts/index.md)
+- [Git documentation](https://git-scm.com/docs)

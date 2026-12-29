@@ -1,208 +1,136 @@
 ---
 tags:
-  - architecture
   - git
+  - architecture
+description: "Connect GitLab and GitHub to pipelines, Jira, webhooks, LDAP, SAML and container registries, with the checks that keep it safe."
 ---
 # Git — Integrations
 
-```yaml
-# .github/workflows/ci.yml
-name: CI
+<div class="kb-summary">
+How to connect GitLab or GitHub to other tools, safely.
 
-on:
-  push:
-    branches: ["main", "release/**"]
-  pull_request:
-    branches: ["main"]
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0          # full history for tools like git describe
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: "1.22"
-
-      - name: Build
-        run: go build ./...
-
-      - name: Test
-        run: go test -race ./...
+```d2
+direction: right
+g: "GitLab or GitHub"
+i: "LDAP or SAML\nwho you are"
+c: "Pipelines"
+j: "Jira"
+h: "Your own tool"
+i -> g: "sign-in"
+g -> c: "push"
+g -> j: "ticket number"
+g -> h: "signed webhook"
 ```
 
-```yaml
-git commit -m "PROJ-123 Add retry logic for payment API
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
-- Exponential backoff with 3 retries
-- PROJ-123 #comment Fixed the race condition
-- PROJ-123 #time 2h"
-```
-```yaml
-# gitlab.rb (Omnibus) — system-wide Jira configuration
-# Or configure per-project: Settings > Integrations > Jira
+## Before you begin
 
-# Fields required in the UI:
-# URL: https://yourcompany.atlassian.net
-# Username: service-account@company.com
-# Password/Token: <Jira API token>
-# Transition IDs: 31 (In Progress), 41 (Done)
-```
-```bash
-# Verify integration via GitLab API
-curl -s --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.example.com/api/v4/projects/:id/integrations/jira"
-```
+- **Access:** admin of the project. For LDAP and SAML, admin of the server
+- **Changes:** sign-in settings can lock everyone out. Keep one local admin account that works without LDAP or SAML
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
-```bash
-# Create webhook via API
-curl -X POST \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/ORG/REPO/hooks \
-  -d '{
-    "name": "web",
-    "active": true,
-    "events": ["push", "pull_request", "release"],
-    "config": {
-      "url": "https://hooks.example.com/github",
-      "content_type": "json",
-      "secret": "'"$WEBHOOK_SECRET"'",
-      "insecure_ssl": "0"
-    }
-  }'
+## Pipelines
+
+- GitHub: see [GitHub Actions](../../../../automation/github-actions/index.md)
+- GitLab: a file `.gitlab-ci.yml` in the repository. Jobs run on a *runner*, which asks GitLab for work over HTTPS
+
+## Jira
+
+| You have | Use |
+|---|---|
+| Jira Cloud and GitLab | The app **GitLab for Jira Cloud** |
+| Jira Data Center and GitLab | **Settings > Integrations > Jira** in the project |
+| GitHub | The app **GitHub for Atlassian** |
+
+Put the ticket number in the branch, commit or merge request: `OPS-42 Retry the DNS check`. Jira then shows the link.
+
+With *smart commits*, a message can also add a comment or log time:
+
+```text
+OPS-42 #comment Tested on two servers #time 2h
 ```
 
-```bash
-# Create project webhook via API
-curl -X POST \
-  --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  --header "Content-Type: application/json" \
-  "https://gitlab.example.com/api/v4/projects/:id/hooks" \
-  --data '{
-    "url": "https://hooks.example.com/gitlab",
-    "push_events": true,
-    "merge_requests_events": true,
-    "pipeline_events": true,
-    "token": "'"$WEBHOOK_SECRET"'",
-    "enable_ssl_verification": true
-  }'
-```
+The email address of the commit must match exactly one Jira user.
 
-```bash
-# Bash — verify GitHub webhook signature
-verify_signature() {
-  local payload="$1"
-  local signature="$2"        # X-Hub-Signature-256 header value
-  local secret="$WEBHOOK_SECRET"
+## Webhooks
 
-  expected="sha256=$(echo -n "$payload" | openssl dgst -sha256 -hmac "$secret" | awk '{print $2}')"
-  [ "$signature" = "$expected" ]
-}
-```
+A webhook sends a message to your tool when something happens. **Anyone who knows the address can send a false one.** So check the signature before you use the content.
+
+| Platform | Set up | Your tool checks |
+|---|---|---|
+| **GitHub** | A webhook secret | Header `X-Hub-Signature-256` |
+| **GitLab 19.1+** | **Generate signing token** | Headers `webhook-signature`, `webhook-id`, `webhook-timestamp` |
+| Older GitLab | A secret token | Header `X-Gitlab-Token`. It's the plain secret, so it's weaker |
+
+Use the examples from [GitHub](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) or [GitLab](https://docs.gitlab.com/user/project/integrations/webhooks/). Three rules:
+
+1. Check the **raw** message, before anything reads it as JSON
+2. Compare with a constant-time function, such as `hmac.compare_digest` in Python. Not with `=` or `==`
+3. With GitLab, refuse a message with an old timestamp, so nobody can send it again
+
+## LDAP for GitLab
+
 ```ruby
 # /etc/gitlab/gitlab.rb
 gitlab_rails['ldap_enabled'] = true
-gitlab_rails['prevent_ldap_sign_in'] = false
-
 gitlab_rails['ldap_servers'] = {
   'main' => {
-    'label' => 'Corporate AD',
-    'host' =>  'ldap.example.com',
+    'label' => 'Company',
+    'host' => 'ldap.example.com',
     'port' => 636,
     'uid' => 'sAMAccountName',
-    'bind_dn' => 'CN=gitlab-svc,OU=Service Accounts,DC=example,DC=com',
-    'password' => ENV['LDAP_BIND_PASSWORD'],
-    'encryption' => 'simple_tls',   # 'start_tls' or 'plain'
+    'encryption' => 'simple_tls',
     'verify_certificates' => true,
     'base' => 'OU=Users,DC=example,DC=com',
-    'user_filter' => '(memberOf=CN=GitLab-Users,OU=Groups,DC=example,DC=com)',
-    'attributes' => {
-      'username' => ['uid', 'userid', 'sAMAccountName'],
-      'email'    => ['mail', 'email', 'userPrincipalName'],
-      'name'     => 'cn',
-    },
-    'group_base' => 'OU=Groups,DC=example,DC=com',
-    'admin_group' => 'GitLab-Admins',
-    'sync_ssh_keys' => false,
+    'user_filter' => '(memberOf=CN=GitLab-Users,OU=Groups,DC=example,DC=com)'
   }
 }
 ```
+
+Keep the account and password out of this file. GitLab has an encrypted file for them:
+
 ```bash
-# Test LDAP configuration
+sudo gitlab-rake gitlab:ldap:secret:edit EDITOR=vim
+sudo gitlab-ctl reconfigure
 sudo gitlab-rake gitlab:ldap:check
-
-# Force LDAP group sync
-sudo gitlab-rake gitlab:ldap:group_sync
 ```
-```ruby
-# /etc/gitlab/gitlab.rb
-gitlab_rails['omniauth_providers'] = [
-  {
-    name: "saml",
-    label: "Company SSO",
-    args: {
-      assertion_consumer_service_url: "https://gitlab.example.com/users/auth/saml/callback",
-      idp_cert_fingerprint: "AB:CD:EF:...",
-      idp_sso_target_url: "https://idp.example.com/sso/saml",
-      issuer: "https://gitlab.example.com",
-      name_identifier_format: "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent",
-      attribute_statements: {
-        email: ["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"],
-        name:  ["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"],
-        groups: ["Groups"]
-      }
-    }
-  }
-]
+
+In the encrypted file:
+
+```yaml
+main:
+  bind_dn: 'CN=svc-gitlab,OU=Service,DC=example,DC=com'
+  password: '<password>'
 ```
-```bash
-# Authenticate
-docker login registry.gitlab.example.com -u $USER -p $GITLAB_TOKEN
 
-# Push image using CI variables
-docker build -t "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHORT_SHA" .
-docker push "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHORT_SHA"
+The check must show some users. Then test with a normal account, in a private browser window, **before** you close your admin session.
 
-# Tag latest
-docker tag "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHORT_SHA" \
-           "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:latest"
-docker push "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:latest"
+## SAML for GitLab
 
-# List tags via API
-curl -s --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.example.com/api/v4/projects/:id/registry/repositories" | jq .
-```
+Follow the [GitLab guide](https://docs.gitlab.com/integration/saml/). Two points matter:
+
+- The fingerprint of the certificate must match. When your sign-in service gets a new certificate, **nobody can sign in with SAML** until you change it. Put the date in your calendar
+- A wrong or missing `groups_attribute` blocks **all** users when you use required groups
+
+## Container Registry
+
+In a GitLab pipeline, GitLab gives the job its own short-lived password:
 
 ```bash
-# Authenticate
-echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-
-# Push
-docker build -t ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA .
-docker push ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA
+echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
 ```
-```jsonc
-// .vscode/settings.json
-{
-  "git.autofetch": true,
-  "git.autofetchPeriod": 180,
-  "git.pruneOnFetch": true,
-  "git.decorations.enabled": true,
-  "git.openRepositoryInParentFolders": "always",
-  // Disable for very large monorepos:
-  "git.detectSubmodules": false,
-  "search.followSymlinks": false
-}
-```
-![Git — Integrations](../../../../assets/itsm-git-architecture-integrations-mermaid-svg.svg)
 
----
+`--password-stdin` keeps the password out of the process list.
 
 ## See also
 
-- [Git — Design Standards](../design-standards/)
+- [Authentication](../../security/authentication/index.md)
+- [Ports](../ports.md)
+- [Jira](../../../jira/index.md)

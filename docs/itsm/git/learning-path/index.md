@@ -2,123 +2,83 @@
 tags:
   - git
   - learning-path
-description: "Recommended reading order for Git version control. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Git in six steps, from the first commit to running a Git server, with something to do in each step."
 ---
 # Git — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Git version control. Follow these stages in order to build a complete mental model before working with it in production.
+Six steps, from the first commit to running a server. Each step has something to do.
 
-*Applies to: Git 2.x*
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
 </div>
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a: "1. Basics"
+b: "2. Branches"
+c: "3. Repair"
+d: "4. Security"
+e: "5. Server"
+f: "6. Emergency"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | DAG object model, refs, branching strategy | 3–4 h |
-| 2 — Deployment | Hosted service config, branch protection, signing | 1–2 h |
-| 3 — Operations | PR workflow, tags, submodules, hook management | ongoing |
-| 4 — Security | Signed commits, secret scanning, force-push protection | 2 h |
-| 5 — Troubleshooting | Reflog recovery, conflict resolution, fsck | as needed |
 
----
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
-## Stage 1 — Architecture
+Steps 1 to 4 are for everyone. Steps 5 and 6 are for people who run a Git server.
 
-**Goal**: Understand Git's directed acyclic graph (DAG) object model — blobs, trees, commits, and refs — before using branching strategies on shared team projects.
+## Step 1: Basics
 
-**Read in this order**:
+Read [How It Works](../architecture/how-it-works/index.md) and [Environment Setup](../deploy/index.md).
 
-- [How It Works](../architecture/how-it-works/) — object store (blob for file content, tree for directory snapshot, commit for DAG node, tag for named commit), ref model (branches are mutable pointers, tags are immutable, HEAD points to current branch), the index (staging area between working tree and repository), and the three-way merge algorithm
-- [Design Standards](../architecture/design-standards/) — branching strategy selection criteria (trunk-based development vs Gitflow vs GitHub Flow), commit message conventions (Conventional Commits format), `.gitignore` standards by language/framework, and monorepo vs multi-repo trade-offs for an infra team
-- [Integrations](../architecture/integrations/) — GitHub/GitLab/Bitbucket hosting, pull request workflow as the primary collaboration mechanism, CI/CD triggered on `push` and `pull_request` events, pre-receive hooks for policy enforcement on the server side, and Git submodule patterns for shared code
+**Do:** make a repository in a test folder, and make three commits. Look at them with `git log --oneline`.
 
-**Key concepts before moving on**:
+**You're ready when** you can say what `git fetch` changes, and what `git pull` changes.
 
-- A branch is just a named pointer to a commit — creating a branch is instant and costs nothing
-- `git rebase` rewrites commit history (new SHA hashes); `git merge` preserves history with a merge commit — choose based on your team's history policy
-- `git reflog` records every change to HEAD — it is the recovery tool for accidentally deleted branches and lost commits
-- Never rewrite history (force push) on shared branches that others have already pulled — it requires everyone to hard-reset their local copy
+## Step 2: Branches and Reviews
 
-**Why first**: Git's mental model (the DAG) is non-obvious. Engineers who skip this stage routinely create problems — force pushes to main, lost commits, broken histories — that are difficult to recover from.
+Read [Standards](../architecture/design-standards/index.md) and [Tasks](../operations/procedures/index.md).
 
----
+**Do:** change the same line in two branches, merge them, and solve the conflict.
 
-## Stage 2 — Deployment
+**You're ready when** you can explain why you don't rebase a branch that others use.
 
-**Goal**: Configure a Git hosting service with protected branches, required reviews, and signing requirements before teams start committing to shared repositories.
+## Step 3: Repair
 
-**Read**:
+Read [Recover lost work](../operations/procedures/index.md#recover-lost-work).
 
-- [Deploy](../deploy/) — repository initialisation, `git remote add origin` setup, branch protection rules (require PR reviews, status checks, no force push), CODEOWNERS file, and initial `.gitignore` and `.gitattributes` configuration
-- [Install & Upgrade](../operations/install-upgrade/) — Git version management, global `~/.gitconfig` configuration (user.name, user.email, core.editor, pull.rebase), credential helper setup (keychain/libsecret), and SSH key provisioning for GitHub/GitLab
+**Do:** in your test folder, delete a branch that you didn't merge, and get it back. Then drop a stash, and get that back too.
 
-**Deployment principles**:
+**You're ready when** you know what Git can't bring back: changes that you never staged or committed.
 
-- Enable branch protection on `main`/`master` immediately — require at least one reviewer and passing CI before merging
-- Add a `CODEOWNERS` file to assign automatic review requests to the right team when specific paths change
-- Configure `.gitattributes` for line ending normalisation (`text=auto`) to prevent Windows/Linux line-ending conflicts in mixed teams
+## Step 4: Security
 
----
+Read [Authentication](../security/authentication/index.md) and [Hardening](../security/hardening/index.md).
 
-## Stage 3 — Operations
+**Do:** sign a commit with your SSH key, and check it.
 
-**Goal**: Keep repositories clean, manage contributions safely, and recover from common mistakes without rewriting shared history.
+**You're ready when** you know the *first* thing to do after a password got into a repository. (Replace the password. Cleaning the history comes later, if at all.)
 
-**Read in this order**:
+## Step 5: Run a Server
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; remote reachability (`git fetch --dry-run`), branch protection rule status on GitHub/GitLab, CI pipeline health for main branch, and repository disk size for self-hosted Git servers
-- [CLI Reference](../operations/cli-reference/) — `git log --oneline --graph`, `git diff`, `git stash`, `git rebase -i`, `git cherry-pick`, `git bisect`, `git reflog`, `git shortlog` — the commands needed beyond basic commit/push/pull
-- [Procedures](../operations/procedures/) — pull request workflow (branch → PR → review → squash-and-merge or merge commit), tag and release creation (`git tag -s v1.0.0`), submodule update (`git submodule update --remote`), and `.gitignore` maintenance
-- [Backup & Restore](../operations/backup-restore/) — bare repository backup with `git bundle create repo.bundle --all`, mirroring to a secondary remote with `git push --mirror`, and commit recovery via `git reflog` and `git cherry-pick`
-- [Scripts](../operations/scripts/) — pre-commit hooks for code linting and secret scanning (`detect-secrets`), commit-msg hooks for Conventional Commits enforcement, and repository health reporting scripts using GitHub/GitLab APIs
+Read [Health Checks](../operations/health-checks/index.md), [Backup and Restore](../operations/backup-restore/index.md) and [Install and Upgrade](../operations/install-upgrade/index.md).
 
-**Daily rhythm**: Main branch CI status → open PRs awaiting review → stale feature branches → repository disk usage (self-hosted).
+**Do:** restore a backup on a separate test server.
 
----
+**You're ready when** you can name the two files that the GitLab backup leaves out.
 
-## Stage 4 — Security
+## Step 6: Emergency
 
-**Goal**: Prevent sensitive data from entering history, enforce signed commits, and restrict force pushes on all protected branches.
+Read [Diagnostics](../troubleshooting/diagnostics/index.md) and [Escalation](../troubleshooting/escalation/index.md).
 
-**Read**:
-
-- [Access Control](../security/access-control/) — branch protection rules (required status checks, required reviewers, dismiss stale reviews), CODEOWNERS for automatic reviewer assignment, and repository-level access controls (read/triage/write/maintain/admin roles)
-- [Authentication](../security/authentication/) — SSH key vs HTTPS token authentication best practices, deploy keys for read-only CI access, fine-grained personal access tokens (scoped to specific repos and permissions), and GitHub Apps tokens for organisation-level automation
-- [Encryption](../security/encryption/) — GPG or SSH commit signing (`git config --global commit.gpgsign true`), signed tag creation (`git tag -s`), signature verification in GitHub/GitLab, TLS for all HTTPS remote operations, and `git-crypt` for encrypting specific files checked into the repository
-- [Hardening](../security/hardening/) — scanning history for secrets with `trufflehog` or `gitleaks`, `git-secrets` pre-commit hook to prevent future secret commits, disabling force push to `main` and release branches, and enabling signed pushes via pre-receive hooks on self-hosted servers
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Recover from merge conflicts, detached HEAD states, and accidental commits of sensitive data without losing work.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — merge conflict resolution strategy (ours vs theirs vs manual), detached HEAD recovery (`git checkout -b recovery-branch`), accidental commit to wrong branch (`git cherry-pick` + `git reset`), undoing a pushed commit (`git revert`), and submodule pointer mismatch (`git submodule update --init`)
-- [Diagnostics](../troubleshooting/diagnostics/) — `git reflog` for finding lost commits and branch tips, `git fsck --lost-found` for dangling objects, `git log --graph --all --oneline` for full history visualisation, and `git bisect run <test-script>` for automated regression hunting
-- [Escalation](../troubleshooting/escalation/) — GitHub/GitLab Support for hosting-side issues (repository corruption, access failures), `git gc --aggressive` and `git repack` for local repository performance, and data recovery specialists for catastrophic history loss on self-hosted servers
-
-**Why last**: Troubleshooting makes most sense once you can visualise the DAG and understand how reflog, stash, and the index interact with the working tree.
-
----
+**Do:** write down who to call, and where the backups are. Print it: during an outage, you may not be able to open it.
 
 ## See also
 
-- [Git — Deploy](../deploy/)
-- [Git — Procedures](../operations/procedures/)
-- [Git — Common Issues](../troubleshooting/common-issues/)
+- [Common Issues](../troubleshooting/common-issues/index.md)
+- [FAQ](../operations/faq.md)

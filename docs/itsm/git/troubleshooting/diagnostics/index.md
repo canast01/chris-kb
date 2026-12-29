@@ -4,390 +4,140 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-level debug output, verify remote URLs and connectivity with git ls-remote..."
+description: "Find out why Git is slow or fails: trace commands, GitLab logs and checks, damaged repositories, and GitHub Enterprise Server tools."
 ---
 # Git — Diagnostics
 
 <div class="kb-summary">
-Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-level debug output, verify remote URLs and connectivity with git ls-remote, use ssh -vvvT to diagnose SSH key and host verification failures, check git config for proxy and credential settings, recover lost commits and branches with git reflog, and collect a sanitised diagnostic bundle for escalation.
+How to find the reason: your computer, the network, or the server.
 
-*Applies to: Git 2.x*
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
 </div>
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_enable_trace_logging: "Step 1 — Enable trace logging" {shape: rectangle}
-step_2_verify_remote_connectivity: "Step 2 — Verify remote connectivity" {shape: rectangle}
-step_3_inspect_git_configuration: "Step 3 — Inspect git configuration" {shape: rectangle}
-step_4_diagnose_ssh_authentication: "Step 4 — Diagnose SSH authentication" {shape: rectangle}
-step_5_diagnose_https_authentication: "Step 5 — Diagnose HTTPS authentication and proxy" {shape: rectangle}
-step_6_recover_lost_work: "Step 6 — Recover lost work" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_enable_trace_logging: investigate
-symptom -> step_2_verify_remote_connectivity: investigate
-symptom -> step_3_inspect_git_configuration: investigate
-symptom -> step_4_diagnose_ssh_authentication: investigate
-symptom -> step_5_diagnose_https_authentication: investigate
-symptom -> step_6_recover_lost_work: investigate
-step_1_enable_trace_logging -> resolution
-step_2_verify_remote_connectivity -> resolution
-step_3_inspect_git_configuration -> resolution
-step_4_diagnose_ssh_authentication -> resolution
-step_5_diagnose_https_authentication -> resolution
-step_6_recover_lost_work -> resolution
+q: "Who has the problem?" {shape: diamond}
+a: "Only you\nyour computer"
+b: "One repository\nsize or damage"
+c: "Everyone\nserver or network"
+q -> a
+q -> b
+q -> c
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** terminal access on the affected workstation; SSH key files in `~/.ssh/`; git config at `~/.gitconfig`; admin access to the remote Git platform (GitHub, GitLab, Bitbucket) to verify key registration and permissions
-- **Gather first:** the exact error message text, the git command that failed, the remote URL (`git remote -v`), the transport being used (SSH or HTTPS), and whether the issue is repository-specific or affects all repos
-- **Scope:** confirm whether the issue is: one command on one repo, all git operations, a specific remote, or a specific user — this determines whether it is a credential, network, or repository-integrity issue
-- **Safety:** `GIT_TRACE_CURL` may expose authorization headers; always redact before sharing outputs with support teams
+- **Access:** your clone. For the server, admin
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## Start Here
 
-## Step 1 — Enable trace logging
+1. Does it fail for one person, one repository, or everyone?
+2. When did it work last? What changed: password, network, update?
+3. Does `git ls-remote <address> HEAD` work? Then sign-in and network are fine
+4. Is there a [known outage](../escalation/index.md#is-it-a-known-outage)?
 
-Git environment variables activate protocol-level debug output without modifying config files.
-
-```bash
-# Basic command trace — shows every git operation step
-GIT_TRACE=1 git fetch origin
-
-# Redirect trace output to a log file (useful for long operations)
-GIT_TRACE=/tmp/git-trace.log git push origin main
-cat /tmp/git-trace.log
-
-# Enable multiple traces simultaneously
-GIT_TRACE=1 GIT_TRACE_PERFORMANCE=1 GIT_TRACE_SETUP=1 git status
-
-# Performance profiling — identify slow operations
-GIT_TRACE_PERFORMANCE=1 git log --oneline -100 2>&1 | grep "performance"
-
-# Pack protocol trace — for clone/fetch/push object negotiation
-GIT_TRACE_PACKET=1 git fetch origin 2>&1 | head -80
-
-# HTTP/HTTPS header trace
-GIT_CURL_VERBOSE=1 git fetch 2>&1 | head -60
-
-# Full curl trace including auth headers (redact before sharing)
-GIT_TRACE_CURL=1 git fetch 2>&1 | sed 's/Authorization: Basic .*/Authorization: Basic <REDACTED>/'
-```
-
----
-
-## Step 2 — Verify remote connectivity
+## On Your Computer
 
 ```bash
-# Show all remotes with fetch and push URLs
-git remote -v
-# origin  git@github.com:org/repo.git (fetch)
-# origin  git@github.com:org/repo.git (push)
-
-# Show full remote configuration
-git remote show origin
-
-# Test that the remote is reachable and list its refs (confirms auth + connectivity)
-git ls-remote origin
-
-# Check if a specific ref exists on the remote
-git ls-remote origin refs/heads/main
-git ls-remote origin refs/tags/v1.0.0
-```
-
-`git ls-remote origin` is the fastest test — it authenticates and fetches the remote ref list. If this succeeds, the auth and network path are working. If it fails, the error message narrows the problem to DNS, firewall, auth, or permissions.
-
----
-
-## Step 3 — Inspect git configuration
-
-```bash
-# List all effective config (merged: system → global → local → worktree)
-git config --list
-
-# Show config with source file for each key
+git --version
 git config --list --show-origin
-
-# Show only local repo config
-git config --local --list
-
-# Show only global user config
-git config --global --list
-
-# Get a specific key
-git config user.email
-git config --get remote.origin.url
-git config --get core.sshCommand
-
-# Key config items to verify during troubleshooting
-git config user.name
-git config user.email
-git config core.autocrlf
-git config http.proxy
-git config http.sslVerify
-git config credential.helper
-git config core.sshCommand
-
-# Safe config dump — redact secrets before sharing
-git config --list --show-origin | grep -v -i "password\|secret\|token\|key"
+git remote -v
+ssh -vT git@<server>
 ```
 
----
+| To see | Command |
+|---|---|
+| What Git does | `GIT_TRACE=1 git <command>` |
+| Which step is slow | `GIT_TRACE2_PERF=1 git <command>` |
+| Problems with HTTPS | `GIT_TRACE_CURL=1 git <command>` |
+| Problems with SSH | `GIT_SSH_COMMAND="ssh -vvv" git <command>` |
+| What Git and the server say | `GIT_TRACE_PACKET=1 git <command>` |
 
-## Step 4 — Diagnose SSH authentication
+!!! warning "Read a trace before you send it"
+    `GIT_TRACE_CURL` hides the sign-in header by default. But GitLab warns that such traces may contain passwords, and an address with a token in it shows too.
+
+## A Slow Repository
 
 ```bash
-# Basic verbose SSH test to GitHub
-ssh -vT git@github.com
-
-# Triple-verbose for full protocol trace
-ssh -vvvT git@github.com
-
-# Test to GitLab
-ssh -vvvT git@gitlab.example.com
-
-# Test to GitLab on a non-standard port
-ssh -vvvT -p 2222 git@gitlab.example.com
+git count-objects -vH
+git rev-list --objects --all |
+  git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' |
+  awk '$1=="blob"' | sort -k2 -nr | head -20
 ```
 
-Key signatures in `ssh -vvvT` output:
+`size-pack` is the real size. The second command shows the 20 largest files in the whole history, in bytes. For a clean-up, run `git maintenance run`. It's safe, but wait with it if you still want to [recover something](../../operations/procedures/index.md#recover-lost-work).
 
-```yaml
-# Key being offered
-debug1: Offering public key: /Users/user/.ssh/id_ed25519 ED25519
-# Platform's response to the offered key:
-debug1: Authentications that can continue: publickey
-# Successful auth:
-debug1: Authentication succeeded (publickey).
+## Damaged Repository
 
-# Common failure signatures:
-# "Permission denied (publickey)" — key not registered on remote
-# "No supported authentication methods available" — server config issue
-# "Host key verification failed" — known_hosts mismatch
-# "Connection refused" — wrong host/port or firewall block
-# "Connection timed out" — firewall or network routing issue
-```
+`git fsck --full` says `missing`, `broken link` or `corrupt`.
+
+!!! danger "Copy first. Don't repair the only copy"
+    Copy the whole folder, with `.git`. Don't run `git gc`, `git prune` or `git repack -d`: they can delete parts that you still need.
+
+**On your computer:**
+
+1. Is your work on the server? Clone again into a **new** folder, and copy your changed files into it
+2. Commits that aren't pushed: in the old folder, try `git push origin <branch>`, or `git format-patch origin/main`
+3. A missing object may exist in another clone: `git cat-file -e <object_id>` there ends with 0 if it has it
+
+**Check the disk too.** Damage often comes from a bad disk, a full disk, or a crash. A `.git` folder in OneDrive, Dropbox or on a network share is another usual reason.
+
+**On a GitLab server:** stop writing to this project, and don't copy files into the folder by hand. **Restore from a backup, or push from a good clone to a new project.** If neither works, [call support](../escalation/index.md).
+
+## GitLab Server
 
 ```bash
-# Check the SSH config being applied
-ssh -G git@github.com | grep -E "^(hostname|user|port|identityfile|identitiesonly)"
-
-# List keys currently loaded in the SSH agent
-ssh-add -l
-
-# If no agent is running or no keys loaded:
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
-
-# Test with explicit key (bypass agent)
-ssh -i ~/.ssh/id_ed25519 -vT git@github.com
-
-# Check known_hosts
-ssh-keygen -F github.com
-ssh-keygen -F gitlab.example.com
-
-# Regenerate known_hosts entry if server key changed (after verifying legitimacy)
-ssh-keygen -R github.com
-ssh-keyscan -H github.com >> ~/.ssh/known_hosts
-
-# Use custom SSH flags for a single git command
-GIT_SSH_COMMAND="ssh -vvv -i ~/.ssh/id_ed25519" git fetch origin
-
-# Set permanently in repo config for troubleshooting session
-git config core.sshCommand "ssh -vvv -i ~/.ssh/id_ed25519"
-# Remember to unset when done
-git config --unset core.sshCommand
+sudo gitlab-ctl status
+sudo gitlab-rake gitlab:check SANITIZE=true
+sudo gitlab-ctl tail gitaly
+df -h; df -i; free -h
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Host key verification failed.` | Run `ssh-keyscan -H github.com >> ~/.ssh/known_hosts` to add the host key, after verifying the fingerprint against GitHub's published SSH key fingerprints. |
+| Problem | Log in `/var/log/gitlab/` |
+|---|---|
+| Error page 500 | `gitlab-rails/production_json.log` |
+| API | `gitlab-rails/api_json.log` |
+| Git over SSH | `gitlab-shell/gitlab-shell.log` |
+| Repository on disk | `gitaly/current` |
+| Webhooks and email | `sidekiq/current` |
+| Jira and other tools | `gitlab-rails/integrations_json.log` |
+| Repository check | `gitlab-rails/repocheck.log` |
+| Error 502 | `nginx/gitlab_error.log`, `puma/current` |
 
----
-
-## Step 5 — Diagnose HTTPS authentication and proxy
+**Follow one request:** each answer has an `X-Request-Id`. GitLab calls it `correlation_id`, and all logs have it:
 
 ```bash
-# Show HTTP credential helper in use
-git config credential.helper
-
-# Test HTTPS connectivity with full header trace
-GIT_TRACE_CURL=1 git ls-remote origin 2>&1 | grep -E "^> |^< HTTP"
-
-# Check if a proxy is set (relevant in corporate environments)
-git config http.proxy
-echo $http_proxy
-echo $https_proxy
-
-# Test HTTPS through a proxy explicitly
-git config http.proxy http://proxy.corp.example.com:8080
-git ls-remote origin   # test
-git config --unset http.proxy   # revert
-
-# SSL verification
-git config http.sslVerify       # should be true
-git config http.sslCAInfo       # custom CA bundle path if set
-
-# Disable SSL verify temporarily to test if cert is the issue (TESTING ONLY — revert immediately)
-git -c http.sslVerify=false ls-remote origin
-
-# Refresh GitHub PAT credential
-git credential reject <<'EOF'
-protocol=https
-host=github.com
-EOF
-# Next git operation will prompt for new credentials
+curl -sSI https://gitlab.example.com/<group>/<project> | grep -i x-request-id
+sudo grep -rh '<request_id>' /var/log/gitlab/ | head
 ```
 
----
-
-## Step 6 — Recover lost work
-
-### Recover a lost commit
+**Slow requests:**
 
 ```bash
-# See what HEAD was before the reset
-git reflog | head -10
-# abc1234 HEAD@{0}: reset: moving to HEAD~1
-# def5678 HEAD@{1}: commit: Add important feature   <-- this is the lost commit
-
-# Show reflog with timestamps
-git reflog --format='%C(auto)%h %gd %gs %cr%Creset' | head -30
-
-# Restore it
-git cherry-pick def5678
-# or create a branch at that point
-git branch recover/lost-commit def5678
+sudo tail -5000 /var/log/gitlab/gitlab-rails/production_json.log |
+  jq -r 'select(.duration_s > 5) | [.time, .duration_s, .path] | @tsv'
 ```
 
-### Recover a deleted branch
+After a start, error 502 for some minutes is normal. If it stays, look at the memory: `dmesg -T | grep -i 'out of memory'`.
+
+## GitHub Enterprise Server
 
 ```bash
-# Find the commit the branch pointed to
-git reflog | grep "checkout: moving from deleted-branch"
-# or search by branch name
-git reflog --all | grep deleted-branch | head -5
-
-# Recreate the branch
-git branch recovered-branch <sha-from-reflog>
-git switch recovered-branch
+ssh -p 122 admin@<server> -- ghe-version
+ssh -p 122 admin@<server> -- ghe-check-disk-usage
+ssh -p 122 admin@<server> -- ghe-diagnostics > diagnostics.txt
+ssh -p 122 admin@<server> -- ghe-repl-status -v
 ```
 
-### Recover a dropped stash
-
-```bash
-# List unreachable commits (includes dropped stashes)
-git fsck --unreachable | grep commit | awk '{print $3}' | \
-  xargs git log --merges --no-walk --oneline
-
-# Apply a recovered stash by SHA
-git stash apply <sha>
-```
-
-### Recover staged content discarded by checkout
-
-```bash
-# If content was staged (git add) before checkout:
-git fsck --lost-found
-ls .git/lost-found/other/   # blobs that were staged but not committed
-```
-
----
-
-## Step 7 — Collect diagnostic bundle
-
-Run this script from within the affected repository. Review the output before sharing — it sanitises secrets but verify manually.
-
-```bash
-#!/usr/bin/env bash
-# collect-git-diagnostics.sh — run from within the affected repository
-OUTPUT_FILE="git-diagnostics-$(date +%Y%m%d-%H%M%S).txt"
-
-{
-  echo "=== Git Diagnostics ==="
-  echo "Collected: $(date -u)"
-  echo ""
-
-  echo "--- Git Version ---"
-  git version
-
-  echo ""
-  echo "--- Config (sanitized) ---"
-  git config --list --show-origin | grep -v -iE "password|secret|token|key"
-
-  echo ""
-  echo "--- Remote URLs ---"
-  git remote -v
-
-  echo ""
-  echo "--- Branch Status ---"
-  git branch -vv
-
-  echo ""
-  echo "--- Last 10 Reflog Entries ---"
-  git reflog -10
-
-  echo ""
-  echo "--- Object Count ---"
-  git count-objects -vH
-
-  echo ""
-  echo "--- SSH Config ---"
-  ssh -G git@github.com 2>/dev/null | grep -E "^(hostname|user|port|identityfile)"
-
-  echo ""
-  echo "--- SSH Keys in Agent ---"
-  ssh-add -l 2>&1
-
-  echo ""
-  echo "--- Network: github.com ---"
-  curl -sv --max-time 10 https://github.com 2>&1 | head -30
-
-} > "$OUTPUT_FILE" 2>&1
-
-echo "Diagnostics written to: $OUTPUT_FILE"
-echo "Review before sharing to ensure no secrets are present."
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: not a git repository (or any of the parent directories): .git` | Ensure the script is run from inside the repository's working tree (`cd` into the repo first), or pass the path with `git -C <repo-path>`. |
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
-|---|---|---|
-| Trace log | `GIT_TRACE=/tmp/git-trace.log git <cmd>` | Internal operation sequence, timing |
-| Curl trace | `GIT_TRACE_CURL=1 git fetch 2>&1` | HTTP status codes, auth headers |
-| SSH trace | `ssh -vvvT git@host 2>&1` | Key offered, auth method, host key |
-| Pack protocol | `GIT_TRACE_PACKET=1 git fetch 2>&1` | Object negotiation, pack statistics |
-| Reflog | `git reflog` | History of all ref movements including lost commits |
-| Object store | `git fsck --full` | Missing objects, dangling refs, corrupt packs |
-| Config | `git config --list --show-origin` | Proxy, SSL, credential, SSH settings |
-| Diagnostic bundle | `collect-git-diagnostics.sh` | All-in-one — attach to support ticket |
-
----
+Look also at **Monitor** in the Management Console, on port 8443.
 
 ## See also
 
-- [Git — Common Issues](../common-issues/)
-- [Git — Escalation](../escalation/)
-- [Git — Health Checks](../../operations/health-checks/)
-
-## Verify resolution
-
-- `git ls-remote origin` succeeds and returns the current ref list with no errors
-- `ssh -vT git@github.com` returns `Hi <user>! You've successfully authenticated` (GitHub) or equivalent
-- The git command that was failing now completes successfully: `git fetch origin`, `git push origin main`
-- `git fsck --full` shows no missing or corrupt objects
-- `git config --get remote.origin.url` shows the correct remote URL for the repository
+- [Common Issues](../common-issues/index.md)
+- [Escalation](../escalation/index.md)
+- [Health Checks](../../operations/health-checks/index.md)

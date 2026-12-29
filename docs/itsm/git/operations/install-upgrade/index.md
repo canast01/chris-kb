@@ -2,230 +2,164 @@
 tags:
   - git
   - operations
+description: "Upgrade Git, GitLab Self-Managed and GitHub Enterprise Server: required stops, background migrations, replicas, and what to do if it fails."
 ---
 # Git — Install and Upgrade
 
-```bash
-# Install from distro repo
-sudo apt-get update && sudo apt-get install -y git
+<div class="kb-summary">
+Upgrade Git, GitLab and GitHub Enterprise Server in the right order.
 
-# Check installed version
-git --version
-
-# Install latest stable via PPA (Ubuntu)
-sudo add-apt-repository ppa:git-core/ppa -y
-sudo apt-get update
-sudo apt-get install -y git
-
-# Upgrade only
-sudo apt-get install --only-upgrade git
-```
-
-```powershell
-# Upgrade via winget
-winget upgrade --id Git.Git -e --include-unknown
-
-# Check version
-git --version
-```
-```bash
-# 1. Back up
-sudo gitlab-backup create CRON=1
-sudo cp /etc/gitlab/gitlab-secrets.json /secure/
-sudo cp /etc/gitlab/gitlab.rb /secure/
-
-# 2. Update package (Ubuntu/Debian)
-curl -s https://packages.gitlab.com/install/repositories/gitlab/gitlab-ee/script.deb.sh | sudo bash
-sudo apt-get update
-sudo apt-get install -y gitlab-ee=17.0.3-ee.0
-
-# 3. Reconfigure and restart
-sudo gitlab-ctl reconfigure
-sudo gitlab-ctl restart
-
-# 4. Run post-upgrade checks
-sudo gitlab-rake gitlab:check SANITIZE=true
-sudo gitlab-rake db:migrate:status | tail -5
-curl -sf https://gitlab.example.com/-/readiness?all=1 | jq .
-```
-```text
-15.4 → 15.11.x → 16.0.x → 16.3.x → 16.11.x → 17.1.x
-```
-```bash
-# Stop at each required version, run migrations, verify, then continue
-
-# Upgrade to 15.11 (last minor before 16)
-sudo apt-get install -y gitlab-ee=15.11.13-ee.0
-sudo gitlab-ctl reconfigure
-sudo gitlab-rake db:migrate:status
-sudo gitlab-rake gitlab:check SANITIZE=true
-
-# Wait for background migrations to complete before upgrading to 16.0
-sudo gitlab-rails runner "Gitlab::Database::BackgroundMigration::BatchedMigration.where(status: [:active, :queued]).count"
-# Must return 0 before proceeding
-
-# Upgrade to 16.0
-sudo apt-get install -y gitlab-ee=16.0.9-ee.0
-# ... repeat for each stop version
-```
-
-```bash
-# Check for in-progress background migrations (must be 0 before major upgrade)
-sudo gitlab-rails runner "
-  count = Gitlab::Database::BackgroundMigration::BatchedMigration
-            .where(status: [:active, :queued]).count
-  puts \"Pending background migrations: #{count}\"
-"
-
-# Force-run pending migrations (if needed)
-sudo gitlab-rake db:migrate
-```
-```yaml
-# docker-compose.yml (excerpt)
-services:
-  gitlab:
-    image: gitlab/gitlab-ee:17.0.3-ee.0   # pin the version
-    ...
-```
-```bash
-# Pull new image
-docker compose pull gitlab
-
-# Stop, upgrade, start
-docker compose down gitlab
-docker compose up -d gitlab
-
-# Check logs
-docker compose logs -f gitlab
-
-# Verify
-docker exec -it gitlab gitlab-rake gitlab:check SANITIZE=true
-```
-
-```bash
-# Add / update GitLab Helm repo
-helm repo add gitlab https://charts.gitlab.io
-helm repo update
-
-# Check current deployed chart version
-helm list -n gitlab
-
-# Upgrade (always review values diff first)
-helm diff upgrade gitlab gitlab/gitlab \
-  --namespace gitlab \
-  --version 8.0.3 \
-  -f values.yaml
-
-helm upgrade gitlab gitlab/gitlab \
-  --namespace gitlab \
-  --version 8.0.3 \
-  -f values.yaml \
-  --timeout 600s \
-  --wait
-
-# Monitor rollout
-kubectl rollout status deployment/gitlab-webservice -n gitlab
-kubectl rollout status deployment/gitlab-sidekiq-all-in-1-v2 -n gitlab
-```
-
-```bash
-# 1. Enable maintenance mode
-curl -X POST \
-  -H "Authorization: Bearer $GHES_TOKEN" \
-  "https://github.example.com/api/v3/maintenance" \
-  -d '{"maintenance": {"enabled": true, "message": "Upgrading to 3.13"}}'
-
-# 2. Verify maintenance mode is active
-curl -s "https://github.example.com/api/v3/maintenance" \
-  -H "Authorization: Bearer $GHES_TOKEN" | jq .
-
-# 3. Take snapshot backup
-/opt/github-backup-utils/bin/ghe-backup
-```
-
-```bash
-# Upload upgrade package to appliance
-scp -P 122 ghes-3.13.0.pkg admin@github.example.com:
-
-# Apply via SSH
-ssh -p 122 admin@github.example.com
-ghe-upgrade /home/admin/ghes-3.13.0.pkg
-
-# Monitor progress (takes 15–45 minutes)
-# The appliance reboots automatically during upgrade
-
-# After reboot — disable maintenance mode
-curl -X POST \
-  -H "Authorization: Bearer $GHES_TOKEN" \
-  "https://github.example.com/api/v3/maintenance" \
-  -d '{"maintenance": {"enabled": false}}'
-
-# Verify version
-curl -s "https://github.example.com/api/v3/meta" \
-  -H "Authorization: Bearer $GHES_TOKEN" | jq .installed_version
-```
-
-```bash
-# 1. Upgrade replica
-ssh -p 122 admin@github-replica.example.com "ghe-upgrade /home/admin/ghes-3.13.0.pkg"
-
-# 2. Failover to replica (replica becomes primary)
-ssh -p 122 admin@github-replica.example.com "ghe-repl-promote"
-
-# 3. Upgrade old primary (now replica)
-ssh -p 122 admin@github-primary.example.com "ghe-upgrade /home/admin/ghes-3.13.0.pkg"
-
-# 4. Re-establish replication
-ssh -p 122 admin@github-primary.example.com "ghe-repl-setup github-replica.example.com"
-ssh -p 122 admin@github-primary.example.com "ghe-repl-start"
-
-# 5. Verify replication
-ssh -p 122 admin@github-primary.example.com "ghe-repl-status"
-```
-
-!!! danger "Downgrade and restore commands removed"
-    A restore or rollback can erase everything added since the backup or snapshot was taken. The GitLab steps installed an older version and restored over the live data. The GitHub Enterprise Server downgrade command wasn't verified. **Don't use saved copies.** Use the guide for your exact product and version, and contact the vendor first. This is a general safety rule, not a vendor procedure.
+*Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23*
+</div>
 
 ```d2
-direction: down
-
-problem: "A change, upgrade or system has failed" {shape: rectangle}
-stop: "Stop making changes\nRecord the errors and what's affected" {shape: rectangle}
-protect: "Protect the current data, including anything\nnewer than the last backup or snapshot" {shape: rectangle}
-sure: "Is the current data protected,\nand is the copy tested?" {shape: diamond}
-help: "Don't roll back, restore or fail over\nGet help from the data owner and vendor" {shape: rectangle}
-agree: "Have the incident lead, data owner and vendor\napproved a plan and a way to undo it?" {shape: diamond}
-follow: "Follow the approved plan" {shape: rectangle}
-check: "Check the app and its data with their owners\nKeep all copies until they agree" {shape: rectangle}
-
-problem -> stop -> protect -> sure
-sure -> help: "No or not sure"
-help -> protect: "With their help"
-sure -> agree: "Yes"
-agree -> help: "No"
-agree -> follow: "Yes"
-follow -> check
+direction: right
+b: "Backup\nand secrets"
+s: "Next required stop"
+m: "Background\nmigrations finished"
+t: "Target version"
+b -> s
+s -> m
+m -> s: "more stops"
+m -> t
 ```
+
+!!! note "What was checked"
+    The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked **tested** ran with Git 2.50.1 on one Mac, in throwaway repositories. **Nothing was run on a real GitLab or GitHub server.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** admin on the server
+- **Changes:** an upgrade interrupts work. Use a change window, and try it on a test server first
+- **Names:** replace anything in `<angle_brackets>`, and `gitlab.example.com`, with your own values
 
----
+## Git on a Computer
 
----
+=== "Ubuntu, Debian"
+    ```bash
+    sudo apt update && sudo apt install --only-upgrade git
+    ```
+=== "RHEL"
+    ```bash
+    sudo dnf upgrade git
+    ```
+=== "macOS"
+    ```bash
+    brew upgrade git
+    ```
+=== "Windows"
+    ```powershell
+    winget upgrade --id Git.Git -e
+    ```
+
+GitLab brings its own Git. You don't update that one yourself.
+
+## GitLab: Plan the Way
+
+You **can't** jump to the newest version. GitLab has required stops:
+
+| From | Stops |
+|---|---|
+| 16 | 16.3.9, 16.7.10, 16.11.10 |
+| 17 | 17.3.7, 17.5.5, 17.8.7, 17.11.7 |
+| 18 | 18.2, 18.5, 18.8, 18.11 |
+| 19 | 19.2, 19.5, then 19.8 and 19.11 when they're out |
+
+At each stop, take the newest patch. Some servers have extra stops (16.1, 16.2, 17.1). The [official page](https://docs.gitlab.com/update/upgrade_paths/) says which.
+
+**Before 19.0:** you need PostgreSQL 17, and there are no packages for Ubuntu 20.04. Look at the [notes for 19](https://docs.gitlab.com/update/versions/gitlab_19_changes/).
+
+## GitLab: Each Stop
+
+1. **Back up**, with the [secrets](../backup-restore/index.md#what-this-backup-leaves-out). Copy it off the server
+2. Read the notes for this version
+3. Check that no background migration is still running:
+
+    ```bash
+    sudo gitlab-rake gitlab:background_migrations:list
+    ```
+
+    All must be `finished` or `finalized`. In 18.5 to 18.8, the command ends in `:status`. In older versions, look at **Admin > Monitoring > Background migrations**. **If you go on too early, the upgrade can fail**
+
+4. Tell the users. With Premium or Ultimate, turn on [Maintenance Mode](https://docs.gitlab.com/administration/maintenance_mode/): people can still read. It doesn't stop scheduled jobs
+5. Install the exact version:
+
+    === "Ubuntu, Debian"
+        ```bash
+        sudo apt update && sudo apt install gitlab-ee=<version>-ee.0
+        ```
+    === "RHEL 9"
+        ```bash
+        sudo dnf install gitlab-ee-<version>-ee.0.el9
+        ```
+
+    For the Community Edition, write `gitlab-ce` and `-ce.0`
+
+6. Check it:
+
+    ```bash
+    sudo gitlab-ctl status
+    sudo gitlab-rake gitlab:check SANITIZE=true
+    sudo gitlab-rake gitlab:doctor:secrets
+    ```
+
+7. Clone, push, and run a pipeline
+8. Wait for the background migrations. This can take hours. Then take the next stop
+
+After each upgrade, bring the runners to the same version.
+
+!!! warning "Hold the package, so a normal system update can't jump"
+    `apt upgrade` or `dnf upgrade` can install the newest GitLab, and skip a stop. On Ubuntu, run `sudo apt-mark hold gitlab-ee`, and `unhold` before you upgrade. On RHEL, use `exclude=gitlab-ee` in the repository file.
+
+## GitHub Enterprise Server
+
+1. Check the way with the [upgrade guide](https://docs.github.com/en/enterprise-server@3.23/admin/upgrading-your-instance). **Before 3.22, move to the built-in backup service**
+2. Back up, and take a snapshot of the virtual machine in maintenance mode
+3. Download the `.pkg` file for your platform to the server
+4. Turn on maintenance mode
+5. Run it, and confirm:
+
+    ```bash
+    ssh -p 122 admin@<server>
+    ghe-upgrade <package>.pkg
+    ```
+
+    The server restarts by itself
+
+6. Follow the rest: `tail -f /data/user/common/ghe-config.log`
+7. Check with `ghe-version`. Then turn off maintenance mode
+
+Before the *next* feature upgrade, `ghe-check-background-upgrade-jobs` must show that the jobs are finished.
+
+### With a Replica
+
+**The primary goes first.** If you upgrade a replica first, it fails.
+
+1. Maintenance mode on the primary
+2. `ghe-repl-stop` on the replica
+3. Upgrade the primary, and wait until it's ready
+4. Upgrade the replica
+5. `ghe-repl-start` on the replica, then `ghe-repl-status` until all say *OK*
+6. Turn off maintenance mode **last**
+
+While the replication is stopped, there's no copy of new work. That's why the maintenance mode stays on.
+
+## If the Upgrade Fails
+
+1. **Stop. Don't install the older version over it.** The database may have changed already
+2. Save the messages, and the logs: `sudo gitlab-ctl tail`, or `ghe-config.log`
+3. Look for the message in the notes of this version
+4. Call [support](../../troubleshooting/escalation/index.md)
+5. The way back is: the *old* version on a clean server, and then a restore. All work since the backup is lost, so the owner must decide
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The version is right: **Admin** page, or `ghe-version`
+- Sign-in, clone, push, a pipeline and a webhook work
+- The next backup runs, and has a normal size
 
 ## See also
 
-- [Git — Deploy](../../deploy/)
+- [Release Notes](../../release-notes.md)
+- [Backup and Restore](../backup-restore/index.md)
+- [Health Checks](../health-checks/index.md)

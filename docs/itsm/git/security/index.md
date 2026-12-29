@@ -2,36 +2,34 @@
 tags:
   - git
   - security
-description: "Git security controls — SSH key management, GPG commit signing, repository access control, and secret scanning."
+description: "Protect Git: SSH keys and tokens, roles and protected branches, signed commits, and what to do with a leaked password."
 ---
 # Git — Security
 
 <div class="kb-summary">
-Git security controls — SSH key management, GPG commit signing, repository access control, and secret scanning.
-
-*Applies to: Git 2.x*
+How to protect Git, your code and your server.
 </div>
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>SSH keys, GPG signing, and credential management.</span>
+  <span>SSH keys, tokens, and two-factor sign-in.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
   <strong>Access Control</strong>
-  <span>Repository permissions and branch protection.</span>
+  <span>Roles, protected branches, and a regular review.</span>
 </a>
 
 <a class="kb-card" href="encryption/">
   <strong>Encryption</strong>
-  <span>Signing commits, tags, and data encryption.</span>
+  <span>Signed commits, certificates, and encrypted backups.</span>
 </a>
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Security hardening and secret scanning.</span>
+  <span>A leaked password: what to do first. And safe settings.</span>
 </a>
 
 </div>
