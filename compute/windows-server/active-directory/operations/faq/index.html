@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Active Directory operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about Active Directory: domain controllers, functional levels, passwords, the Recycle Bin, trust errors and backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Active Directory operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about Active Directory: domain controllers, functional levels, passwords, the Recycle Bin, trust errors and backups.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Active Directory operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about Active Directory: domain controllers, functional levels, passwords, the Recycle Bin, trust errors and backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Active Directory operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about Active Directory: domain controllers, functional levels, passwords, the Recycle Bin, trust errors and backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/operations/faq.png" />
 </head>
   
@@ -2644,7 +2644,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -8027,13 +8027,6 @@
       
       
       
-        <span class="md-tag">active-directory</span>
-      
-    
-      
-      
-      
-      
         <span class="md-tag">faq</span>
       
     
@@ -8044,6 +8037,13 @@
         <span class="md-tag">operations</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">windows</span>
+      
+    
   </nav>
 
 
@@ -8052,40 +8052,47 @@
 
 
 <h1 id="active-directory-frequently-asked-questions">Active Directory — Frequently Asked Questions<a class="headerlink" href="#active-directory-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Windows Server 2022 · Active Directory</em></p>
 <div class="kb-summary">
-<p>Common questions about Active Directory operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers about domain controllers, passwords, the Recycle Bin and backups.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Frequently Asked Questions" src="../../../../../assets/compute-windows-server-active-directory-operations-faq.svg" /></p>
+<p><img alt="Active Directory — Frequently Asked Questions diagram: Two or more DCs, Daily backups, Daily health check" src="kroki-generated-973e18df-4b5e-3eb7-8c07-66473a4e294f.svg" /></p>
+<p>DC means domain controller.</p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I check the Active Directory functional level?</strong>
-A: Run <code>Get-ADDomain | Select DomainMode</code> and <code>Get-ADForest | Select ForestMode</code> in PowerShell. Alternatively, in ADUC, right-click the domain → Raise Domain Functional Level to view current level.</p>
-<p><strong>Q: How do I check the current Active Directory version?</strong>
-A: <code>Get-ADDomain | Select DomainMode, PDCEmulator</code></p>
+<p><strong>Q: How many domain controllers do I need?</strong>
+A: At least two in every domain, on different hosts. If you have only one and it fails, nobody can log in.</p>
+<p><strong>Q: How do I see the functional level?</strong>
+A: Run <code>Get-ADDomain | Select-Object DomainMode</code> and <code>Get-ADForest | Select-Object ForestMode</code>.</p>
+<p><strong>Q: Why is there no 2019 or 2022 functional level?</strong>
+A: Microsoft didn't make one. Those versions use the 2016 level. The next one is 2025. See <a href="../install-upgrade/#raise-the-functional-level">Raise the functional level</a>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default password policy and when should it be changed?</strong>
-A: Default Domain Policy sets 7-character minimum, 42-day maximum age. Modern guidance (NIST 800-63B) recommends 12+ character minimum, no regular expiry, and breach detection instead. Use Fine-Grained Password Policies for service accounts.</p>
-<p><strong>Q: How do I enable AD Recycle Bin?</strong>
-A: <code>Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target (Get-ADForest).Name</code>. Requires Forest Functional Level 2008 R2+. Objects are recoverable for <code>msDS-deletedObjectLifetime</code> days (default 180).</p>
+<p><strong>Q: Should passwords expire?</strong>
+A: Microsoft and NIST no longer recommend regular expiry for people's passwords. Use long passwords, block known bad ones and add a second factor. Some rules you must follow may still require expiry, so ask your security team.</p>
+<p><strong>Q: Can one group have stricter password rules?</strong>
+A: Yes, with a <a href="../procedures/#set-stricter-password-rules-for-a-group">fine-grained password policy</a>.</p>
+<p><strong>Q: What should service accounts use?</strong>
+A: A group managed service account (gMSA). AD changes its password by itself. See <a href="../../security/authentication/#service-accounts">Service accounts</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I add a new Windows Server 2022 DC and decommission an old one?</strong>
-A: Promote the new DC (<code>Install-ADDSDomainController</code>). Verify replication (<code>repadmin /replsummary</code>). Transfer FSMO roles if needed (<code>Move-ADDirectoryServerOperationMasterRole</code>). Then demote the old DC with <code>Uninstall-ADDSDomainController</code>. Forced removal is a last resort: it needs metadata cleanup afterward.</p>
-<p><strong>Q: What is the correct procedure to add a new OU?</strong>
-A: Run <code>New-ADOrganizationalUnit -Name 'ServerOU' -Path 'DC=corp,DC=local' -ProtectedFromAccidentalDeletion $true</code>. Apply GPOs to the OU. Verify delegation is correct before moving objects in.</p>
+<p><strong>Q: How do I replace an old domain controller?</strong>
+A: Add a new one, check it, move the roles, then remove the old one. See <a href="../install-upgrade/#replace-the-dcs">Replace the DCs</a>.</p>
+<p><strong>Q: Can I take a snapshot of a domain controller before a change?</strong>
+A: Don't rely on it. Microsoft says not to restore a DC from a snapshot. Take a <a href="../backup-restore/#back-up-a-dc">system state backup</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: Event ID 5805 — 'The session setup from computer X failed'. What does it mean?</strong>
-A: The machine account password is out of sync between the computer and the DC. Reset with <code>Test-ComputerSecureChannel -Repair</code> from the affected computer (requires domain admin). Alternatively, disjoin and rejoin the domain.</p>
-<p><strong>Q: AD authentication is slow — where do I start?</strong>
-A: Check DC replication status (<code>repadmin /showrepl</code>). Review LDAP response times with <code>nltest /dsgetdc:&lt;domain&gt; /force</code>. Check DC CPU/memory. Verify DNS resolution is working correctly for all clients.</p>
+<p><strong>Q: "The trust relationship between this workstation and the primary domain failed". Do I have to rejoin the domain?</strong>
+A: Usually not. See <a href="../../troubleshooting/common-issues/#the-trust-relationship-failed">The trust relationship failed</a>.</p>
+<p><strong>Q: Why does an account keep getting locked?</strong>
+A: Something still uses the old password, often a phone, a service or a saved login. See <a href="../../troubleshooting/common-issues/#an-account-keeps-locking">An account keeps locking</a>.</p>
+<p><strong>Q: An old app stopped working after the July 2026 updates. Why?</strong>
+A: It may need RC4, an old kind of Kerberos encryption that domain controllers no longer use by default. See <a href="../../security/encryption/#kerberos-and-rc4">Kerberos and RC4</a>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up Active Directory?</strong>
-A: Daily Windows Server Backup or Veeam backup of all DCs. Ensure System State is included (contains SYSVOL and AD database). Protect at least one DC per site. Test AD restore quarterly using an isolated lab.</p>
-<p><strong>Q: Can I restore a single deleted user without a full DC restore?</strong>
-A: Yes — use AD Recycle Bin: find the object with <code>Get-ADObject -IncludeDeletedObjects</code>, confirm its GUID, then run <code>Restore-ADObject -Identity &lt;ObjectGUID&gt;</code>. Don't pipe a name search into <code>Restore-ADObject</code>, because it restores every match. Without Recycle Bin, use an authoritative restore from backup (<code>ntdsutil</code>).</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><strong>Q: How often should I back up?</strong>
+A: Every day, on at least two DCs in each domain.</p>
+<p><strong>Q: Can I bring back one deleted user?</strong>
+A: Yes, if the Recycle Bin was on before the user was deleted. See <a href="../backup-restore/#bring-back-a-deleted-object">Bring back a deleted object</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Active Directory Operations</a></li>
-<li><a href="../../../troubleshooting//">Active Directory Troubleshooting</a></li>
+<li><a href="../">Active Directory — Operations</a></li>
+<li><a href="../../troubleshooting/">Active Directory — Troubleshooting</a></li>
 </ul>
 
 
@@ -8109,7 +8116,7 @@ A: Yes — use AD Recycle Bin: find the object with <code>Get-ADObject -IncludeD
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 06:04:34 UTC"><span class="timeago" datetime="2026-11-29T06:04:34+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 06:04:34 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     

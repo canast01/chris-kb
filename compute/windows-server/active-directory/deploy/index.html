@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deploy a new Active Directory forest on Windows Server 2022 — first DC, DNS, NTP, replica DCs, OU structure, and security baseline GPO.">
+        <meta name="description" content="Deploy a new Active Directory forest: naming, first domain controller, time, DNS, second domain controller, sites, OUs and first backup.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deploy a new Active Directory forest on Windows Server 2022 — first DC, DNS, NTP, replica DCs, OU structure, and security baseline GPO.", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Deploy a new Active Directory forest: naming, first domain controller, time, DNS, second domain controller, sites, OUs and first backup.", "dateModified": "2026-12-29", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Initial Deployment - Chris KB" />
-<meta property="og:description" content="Deploy a new Active Directory forest on Windows Server 2022 — first DC, DNS, NTP, replica DCs, OU structure, and security baseline GPO." />
+<meta property="og:description" content="Deploy a new Active Directory forest: naming, first domain controller, time, DNS, second domain controller, sites, OUs and first backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="Deploy a new Active Directory forest on Windows Server 2022 — first DC, DNS, NTP, replica DCs, OU structure, and security baseline GPO." />
+<meta property="twitter:description" content="Deploy a new Active Directory forest: naming, first domain controller, time, DNS, second domain controller, sites, OUs and first backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/deploy/index.png" />
 </head>
   
@@ -7732,11 +7732,21 @@
 
 <h1 id="active-directory-initial-deployment">Active Directory — Initial Deployment<a class="headerlink" href="#active-directory-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Deploy a new Active Directory forest on Windows Server 2022 — first DC, DNS, NTP, replica DCs, OU structure, and security baseline GPO.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Build a new Active Directory forest with two domain controllers, working DNS and time, and a first backup.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Initial Deployment diagram: Plan, Prerequisites — Hardware and Network, Install Active Directory Domain Services" src="kroki-generated-70793712-c62e-3cff-a252-4da461005fcd.svg" /></p>
+<p><img alt="Active Directory — Initial Deployment diagram: Choose the name, Build the first DC, Set time and DNS, Add a second DC, Add sites and OUs, Back up and check" src="kroki-generated-a29bdc1a-53e0-3666-9946-ffa255b26b65.svg" /></p>
+<p>DC means domain controller.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft's Active Directory documentation</a>. Nothing here was run on a production domain.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> local administrator on the new servers</li>
+<li><strong>Changes:</strong> some choices, such as the domain name, are very hard to change later. Read the first section before you start</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
+</ul>
 <!-- video-link -->
 <div class="admonition tip">
 <p class="admonition-title">Video Walkthrough</p>
@@ -7744,187 +7754,134 @@
 </div>
 <!-- /video-link -->
 
-<ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
-</ul>
-<hr />
-<hr />
-<h2 id="prerequisites-hardware-and-network">Prerequisites — Hardware and Network<a class="headerlink" href="#prerequisites-hardware-and-network" title="Permanent link">&para;</a></h2>
+<h2 id="decide-these-first">Decide These First<a class="headerlink" href="#decide-these-first" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Minimum</th>
+<th>Choice</th>
+<th>Advice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>OS</td>
-<td>Windows Server 2022 Standard or Datacenter</td>
+<td>Name</td>
+<td>A part of a domain that you <strong>own</strong>, such as <code>corp.example.com</code>. Don't use your public website's name, or <code>.local</code></td>
 </tr>
 <tr>
-<td>vCPU</td>
-<td>2</td>
+<td>Short name</td>
+<td>15 characters or fewer</td>
 </tr>
 <tr>
-<td>RAM</td>
-<td>4 GB</td>
+<td>Number of domains</td>
+<td>One, unless you have a strong reason for more</td>
 </tr>
 <tr>
-<td>Disk</td>
-<td>80 GB (separate volume for NTDS database recommended)</td>
+<td>DCs</td>
+<td>At least two, on different hosts</td>
 </tr>
 <tr>
-<td>Network</td>
-<td>Static IP, DNS resolvable FQDN</td>
-</tr>
-<tr>
-<td>Time</td>
-<td>NTP source reachable before promotion</td>
+<td>Windows version</td>
+<td>The newest one that your apps support</td>
 </tr>
 </tbody>
 </table>
-<p>Confirm the server hostname resolves forward and reverse in DNS before proceeding.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">hostname</span><span class="p">&gt;</span>
+<p>New Windows Server 2025 domains require LDAP signing. Check that your old apps can do it.</p>
+<h2 id="prepare-the-servers">Prepare the Servers<a class="headerlink" href="#prepare-the-servers" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install Windows Server and all updates</li>
+<li>Set the final computer name now</li>
+<li>
+<p>Give it a fixed IP address:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">New-NetIPAddress</span> <span class="n">-InterfaceAlias</span> <span class="s2">"&lt;nic&gt;"</span> <span class="n">-IPAddress</span> <span class="p">&lt;</span><span class="n">ip</span><span class="p">&gt;</span> <span class="n">-PrefixLength</span> <span class="p">&lt;</span><span class="n">prefix</span><span class="p">&gt;</span> <span class="n">-DefaultGateway</span> <span class="p">&lt;</span><span class="n">gateway</span><span class="p">&gt;</span>
 </code></pre></div>
-<hr />
-<h2 id="install-active-directory-domain-services">Install Active Directory Domain Services<a class="headerlink" href="#install-active-directory-domain-services" title="Permanent link">&para;</a></h2>
-<p>Install the AD DS role and management tools on the server that will become the first domain controller.</p>
+</li>
+<li>
+<p>For virtual DCs, stop the host from setting their time</p>
+</li>
+<li>Open the <a href="../architecture/ports/">needed ports</a> between the DCs, and from the clients</li>
+</ol>
+<h2 id="create-the-forest">Create the Forest<a class="headerlink" href="#create-the-forest" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Install the role on the first server:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">AD-Domain-Services</span> <span class="n">-IncludeManagementTools</span>
 </code></pre></div>
-<p>Verify the role installed successfully:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-WindowsFeature</span> <span class="n">AD-Domain-Services</span>
+</li>
+<li>
+<p>Test first. It asks for a new DSRM password. <strong>Save it in your password vault</strong>, because you need it for restores:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Test-ADDSForestInstallation</span> <span class="n">-DomainName</span> <span class="s2">"corp.example.com"</span> <span class="n">-DomainNetbiosName</span> <span class="s2">"CORP"</span> <span class="n">-InstallDns</span>
 </code></pre></div>
-<p>Expected output: <code>Install State: Installed</code>.</p>
-<hr />
-<h2 id="promote-the-first-domain-controller-new-forest">Promote the First Domain Controller (New Forest)<a class="headerlink" href="#promote-the-first-domain-controller-new-forest" title="Permanent link">&para;</a></h2>
-<p>Promote the server and create the new forest. Replace <code>corp.local</code> and <code>CORP</code> with your domain name and NetBIOS name.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Install-ADDSForest</span> <span class="p">`</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">-DomainName</span> <span class="s2">"corp.local"</span> <span class="p">`</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">-DomainNetbiosName</span> <span class="s2">"CORP"</span> <span class="p">`</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">-InstallDns</span> <span class="p">`</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">-SafeModeAdministratorPassword</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="n">-AsSecureString</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">-Force</span>
+</li>
+<li>
+<p>Create the forest. The server restarts:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Install-ADDSForest</span> <span class="n">-DomainName</span> <span class="s2">"corp.example.com"</span> <span class="n">-DomainNetbiosName</span> <span class="s2">"CORP"</span> <span class="n">-InstallDns</span>
 </code></pre></div>
-<p>The server will reboot automatically. After reboot, log in as <code>CORP\Administrator</code>.</p>
-<p>Verify forest creation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-ADForest</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-ADDomain</span>
+</li>
+</ol>
+<p>A warning about DNS delegation is normal for a new internal name.</p>
+<h2 id="set-the-time">Set the Time<a class="headerlink" href="#set-the-time" title="Permanent link">&para;</a></h2>
+<p>The first DC gets its time from outside, and everything else follows it. See <a href="../operations/procedures/#set-the-time-source">Set the time source</a>.</p>
+<h2 id="set-up-dns">Set Up DNS<a class="headerlink" href="#set-up-dns" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Forward other names to your company's DNS servers, or your provider's:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Set-DnsServerForwarder</span> <span class="n">-IPAddress</span> <span class="p">&lt;</span><span class="n">dns1</span><span class="p">&gt;,</span> <span class="p">&lt;</span><span class="n">dns2</span><span class="p">&gt;</span>
 </code></pre></div>
-<hr />
-<h2 id="configure-dns-forwarders">Configure DNS Forwarders<a class="headerlink" href="#configure-dns-forwarders" title="Permanent link">&para;</a></h2>
-<p>After promotion the DNS Server role is active. Configure forwarders so internal clients can resolve external names.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Set-DnsServerForwarder</span> <span class="n">-IPAddress</span> <span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">,</span> <span class="n">8</span><span class="p">.</span><span class="n">8</span><span class="p">.</span><span class="n">4</span><span class="p">.</span><span class="n">4</span>
+</li>
+<li>
+<p>Add a reverse zone for each network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Add-DnsServerPrimaryZone</span> <span class="n">-NetworkId</span> <span class="s2">"&lt;network&gt;/&lt;prefix&gt;"</span> <span class="n">-ReplicationScope</span> <span class="n">Domain</span> <span class="n">-DynamicUpdate</span> <span class="n">Secure</span>
 </code></pre></div>
-<p>Verify forwarders are set:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Get-DnsServerForwarder</span>
+</li>
+<li>
+<p>Clean up old records by turning on scavenging. Try it on one zone first, because it deletes records</p>
+</li>
+</ol>
+<p><strong>Clients must use only the DCs for DNS.</strong> Don't add a public server as the second one, or logins will fail now and then.</p>
+<h2 id="add-the-second-dc">Add the Second DC<a class="headerlink" href="#add-the-second-dc" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> you put users in the domain. Follow <a href="../operations/procedures/#add-a-dc">Add a DC</a>.</p>
+<p>Then set DNS on both. Each DC uses the <strong>other one first</strong>, and itself (<code>127.0.0.1</code>) second.</p>
+<h2 id="add-sites-and-subnets">Add Sites and Subnets<a class="headerlink" href="#add-sites-and-subnets" title="Permanent link">&para;</a></h2>
+<p>If you have more than one location, tell AD, so that people use a DC near them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">New-ADReplicationSite</span> <span class="n">-Name</span> <span class="s2">"&lt;site&gt;"</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">New-ADReplicationSubnet</span> <span class="n">-Name</span> <span class="s2">"&lt;network&gt;/&lt;prefix&gt;"</span> <span class="n">-Site</span> <span class="s2">"&lt;site&gt;"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">New-ADReplicationSiteLink</span> <span class="n">-Name</span> <span class="s2">"&lt;link&gt;"</span> <span class="n">-SitesIncluded</span> <span class="s2">"&lt;site1&gt;"</span><span class="p">,</span> <span class="s2">"&lt;site2&gt;"</span> <span class="n">-Cost</span> <span class="n">100</span> <span class="n">-ReplicationFrequencyInMinutes</span> <span class="n">15</span>
 </code></pre></div>
-<p>Test external resolution from the DC:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Resolve-DnsName</span> <span class="n">google</span><span class="p">.</span><span class="n">com</span>
+<h2 id="create-the-ous">Create the OUs<a class="headerlink" href="#create-the-ous" title="Permanent link">&para;</a></h2>
+<p>Keep it simple. Make an OU when you need a different policy or a different team:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">$root</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ADDomain</span><span class="p">).</span><span class="n">DistinguishedName</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="s1">'Admin'</span><span class="p">,</span> <span class="s1">'Servers'</span><span class="p">,</span> <span class="s1">'Workstations'</span><span class="p">,</span> <span class="s1">'Users and Groups'</span><span class="p">,</span> <span class="s1">'Service Accounts'</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="nv">$_</span> <span class="n">-Path</span> <span class="nv">$root</span> <span class="n">-ProtectedFromAccidentalDeletion</span> <span class="nv">$true</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">}</span>
 </code></pre></div>
-<hr />
-<h2 id="configure-ntp-on-domain-controller">Configure NTP on Domain Controller<a class="headerlink" href="#configure-ntp-on-domain-controller" title="Permanent link">&para;</a></h2>
-<p>The PDC Emulator must synchronise with an external time source. All other DCs and domain members sync from the PDC Emulator automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">config</span> <span class="p">/</span><span class="n">manualpeerlist</span><span class="p">:</span><span class="s2">"time.windows.com"</span> <span class="p">/</span><span class="n">syncfromflags</span><span class="p">:</span><span class="n">manual</span> <span class="p">/</span><span class="n">reliable</span><span class="p">:</span><span class="n">yes</span> <span class="p">/</span><span class="n">update</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Restart-Service</span> <span class="n">w32tm</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">resync</span> <span class="p">/</span><span class="n">force</span>
+<p><strong>Leave the DCs in the built-in Domain Controllers OU.</strong> Their policies are linked there.</p>
+<p>Send new computers to the right place, instead of the default container:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>redircmp "OU=Workstations,&lt;domain_DN&gt;"
 </code></pre></div>
-<p>Verify synchronisation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
-</code></pre></div>
-<p>Confirm <code>Stratum</code> is 2 or lower and <code>Last Successful Sync Time</code> is recent.</p>
-<hr />
-<h2 id="add-replica-domain-controllers">Add Replica Domain Controllers<a class="headerlink" href="#add-replica-domain-controllers" title="Permanent link">&para;</a></h2>
-<p>Deploying at least two DCs in every site provides fault tolerance. Repeat the steps below for each additional DC.</p>
-<p><strong>Step 1 — Install the AD DS role on the new server:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">AD-Domain-Services</span> <span class="n">-IncludeManagementTools</span>
-</code></pre></div>
-<p><strong>Step 2 — Promote as a replica DC:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Install-ADDSDomainController</span> <span class="p">`</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">-DomainName</span> <span class="s2">"corp.local"</span> <span class="p">`</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="n">-InstallDns</span> <span class="p">`</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    <span class="n">-Force</span>
-</code></pre></div>
-<p>The server reboots and joins the domain as a domain controller. Replication begins immediately after reboot.</p>
-<p>Verify the new DC is registered:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span>
-</code></pre></div>
-<hr />
-<h2 id="create-organisational-unit-structure">Create Organisational Unit Structure<a class="headerlink" href="#create-organisational-unit-structure" title="Permanent link">&para;</a></h2>
-<p>A clear OU hierarchy is the foundation of GPO scope and delegation. Adjust the structure to your organisation.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c"># Top-level OUs</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"Servers"</span>    <span class="n">-Path</span> <span class="s2">"DC=corp,DC=local"</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"Workstations"</span> <span class="n">-Path</span> <span class="s2">"DC=corp,DC=local"</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"Users"</span>      <span class="n">-Path</span> <span class="s2">"DC=corp,DC=local"</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"Groups"</span>     <span class="n">-Path</span> <span class="s2">"DC=corp,DC=local"</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"ServiceAccounts"</span> <span class="n">-Path</span> <span class="s2">"DC=corp,DC=local"</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c"># Server sub-OUs</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"Domain Controllers"</span> <span class="n">-Path</span> <span class="s2">"OU=Servers,DC=corp,DC=local"</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"Member Servers"</span>     <span class="n">-Path</span> <span class="s2">"OU=Servers,DC=corp,DC=local"</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="nb">New-ADOrganizationalUnit</span> <span class="n">-Name</span> <span class="s2">"File Servers"</span>       <span class="n">-Path</span> <span class="s2">"OU=Servers,DC=corp,DC=local"</span>
-</code></pre></div>
-<p>Verify structure:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Get-ADOrganizationalUnit</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DistinguishedName</span>
-</code></pre></div>
-<hr />
-<h2 id="apply-security-baseline-gpo">Apply Security Baseline GPO<a class="headerlink" href="#apply-security-baseline-gpo" title="Permanent link">&para;</a></h2>
-<p>Download the Microsoft Security Compliance Toolkit from Microsoft, extract the Windows Server 2022 Security Baseline GPO, and import it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># Import the GPO backup (adjust GpoName and Path to match your download)</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Import-GPO</span> <span class="n">-BackupGpoName</span> <span class="s2">"MSFT Windows Server 2022 - Domain Controller"</span> <span class="p">`</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>           <span class="n">-Path</span> <span class="s2">"C:\SCT\GPOs"</span> <span class="p">`</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>           <span class="n">-TargetName</span> <span class="s2">"Server Baseline - Domain Controllers"</span> <span class="p">`</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>           <span class="n">-CreateIfNeeded</span>
-</code></pre></div>
-<p>Link the GPO to the Domain Controllers OU:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">New-GPLink</span> <span class="n">-Name</span> <span class="s2">"Server Baseline - Domain Controllers"</span> <span class="p">`</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>           <span class="n">-Target</span> <span class="s2">"OU=Domain Controllers,OU=Servers,DC=corp,DC=local"</span>
-</code></pre></div>
-<p>Force policy refresh and verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">gpupdate</span> <span class="p">/</span><span class="n">force</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="n">gpresult</span> <span class="p">/</span><span class="nb">r</span>
-</code></pre></div>
-<p>Confirm the GPO name appears under <code>Applied Group Policy Objects</code>.</p>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<p>Run all checks from an elevated PowerShell session on a DC.</p>
-<p><strong>Replication health:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
-</code></pre></div>
-<p>No failures should be listed. All DCs should show <code>0 consecutive failures</code>.</p>
-<p><strong>DNS health:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">dns</span> <span class="p">/</span><span class="n">v</span>
-</code></pre></div>
-<p>All tests should pass. Investigate any <code>FAIL</code> entries before proceeding.</p>
-<p><strong>Secure channel and Kerberos:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">sc_verify</span><span class="p">:</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="n">klist</span> <span class="n">tickets</span>
-</code></pre></div>
-<p><strong>General DC health:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">replications</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">services</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">fsmocheck</span> <span class="p">/</span><span class="n">v</span>
-</code></pre></div>
-<p><strong>FSMO role placement:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span>
-</code></pre></div>
-<p>All five FSMO roles (Schema Master, Domain Naming Master, PDC Emulator, RID Master, Infrastructure Master) should be assigned.</p>
-<hr />
+<h2 id="protect-it-before-you-use-it">Protect It Before You Use It<a class="headerlink" href="#protect-it-before-you-use-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="../operations/backup-restore/#turn-on-the-recycle-bin">Turn on the Recycle Bin</a></li>
+<li>Link <a href="../security/hardening/#use-microsofts-security-baseline">Microsoft's baseline</a> to the Domain Controllers OU</li>
+<li>Set up the <a href="../security/access-control/#split-your-admins-into-tiers">admin tiers</a> and your own admin accounts</li>
+<li>Put the built-in Administrator's password in the vault, and stop using that account</li>
+<li><a href="../operations/backup-restore/#back-up-a-dc">Back up both DCs</a></li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dcdiag /e /q
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>repadmin /replsummary
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>netdom query fsmo
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>nltest /dsgetdc:corp.example.com
+</code></pre></div>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li>There are no errors, and both DCs share <code>SYSVOL</code> and <code>NETLOGON</code></li>
+<li>A test computer can join, and a test user can log in</li>
+<li>Turn off the first DC for a moment. Logins <strong>still work</strong></li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Active Directory — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Active Directory — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Active Directory — How It Works</a></li>
+<li><a href="../operations/health-checks/">Active Directory — Health checks</a></li>
+<li><a href="../security/hardening/">Active Directory — Hardening</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-">Install AD DS (microsoft.com)</a></li>
 </ul>
 
 
@@ -7948,7 +7905,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     

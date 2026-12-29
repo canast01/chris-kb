@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Encryption reference covering AD Protocol Encryption Overview, Enforcing LDAP Signing and Channel Binding, Kerberos Encryption Policy.">
+        <meta name="description" content="Active Directory encryption: the 2026 Kerberos RC4 change, LDAP signing, channel binding, LDAPS certificates and SMB signing.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Encryption", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference covering AD Protocol Encryption Overview, Enforcing LDAP Signing and Channel Binding, Kerberos Encryption Policy.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Encryption", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory encryption: the 2026 Kerberos RC4 change, LDAP signing, channel binding, LDAPS certificates and SMB signing.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Encryption - Chris KB" />
-<meta property="og:description" content="Encryption reference covering AD Protocol Encryption Overview, Enforcing LDAP Signing and Channel Binding, Kerberos Encryption Policy." />
+<meta property="og:description" content="Active Directory encryption: the 2026 Kerberos RC4 change, LDAP signing, channel binding, LDAPS certificates and SMB signing." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Encryption - Chris KB" />
-<meta property="twitter:description" content="Encryption reference covering AD Protocol Encryption Overview, Enforcing LDAP Signing and Channel Binding, Kerberos Encryption Policy." />
+<meta property="twitter:description" content="Active Directory encryption: the 2026 Kerberos RC4 change, LDAP signing, channel binding, LDAPS certificates and SMB signing." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/security/encryption.png" />
 </head>
   
@@ -2665,10 +2665,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ad-protocol-encryption-overview" class="md-nav__link">
+  <a href="#kerberos-and-rc4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AD Protocol Encryption Overview
+        Kerberos and RC4
       
     </span>
   </a>
@@ -2676,10 +2676,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enforcing-ldap-signing-and-channel-binding" class="md-nav__link">
+  <a href="#ldap-signing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enforcing LDAP Signing and Channel Binding
+        LDAP Signing
       
     </span>
   </a>
@@ -2687,10 +2687,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kerberos-encryption-policy" class="md-nav__link">
+  <a href="#ldap-channel-binding" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Kerberos Encryption Policy
+        LDAP Channel Binding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ldaps-certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LDAPS Certificates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#smb-signing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SMB Signing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encrypt-the-disks-and-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encrypt the Disks and Backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7951,49 +7995,126 @@
 
 <h1 id="active-directory-encryption">Active Directory — Encryption<a class="headerlink" href="#active-directory-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Encryption reference covering AD Protocol Encryption Overview, Enforcing LDAP Signing and Channel Binding, Kerberos Encryption Policy.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Move Kerberos off RC4, and require signed LDAP, without breaking old applications.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Encryption" src="../../../../../assets/compute-windows-server-active-directory-security-encryption.svg" /></p>
+<p><img alt="Active Directory — Encryption diagram: Read the events on every DC, Fix each old client, Wait, and read the events again, Is the list empty?, Require it, Yes" src="kroki-generated-267703a9-0001-39cc-8ad2-c49384b6e1c5.svg" /></p>
+<p>DC means domain controller.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft's Active Directory documentation</a>. Nothing here was run on a production domain.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Domain Admin</li>
+<li><strong>Changes:</strong> each of these settings can stop old clients. Read the events first, and change one thing at a time</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="ad-protocol-encryption-overview">AD Protocol Encryption Overview<a class="headerlink" href="#ad-protocol-encryption-overview" title="Permanent link">&para;</a></h2>
-<p><img alt="AD Protocol Encryption Overview diagram: Domain members and applications, LDAP signing and channel binding, Kerberos AES, with RC4 turned off" src="kroki-generated-09491d18-a5f1-3e87-96f7-732cba4d3a85.svg" /></p>
-<h2 id="enforcing-ldap-signing-and-channel-binding">Enforcing LDAP Signing and Channel Binding<a class="headerlink" href="#enforcing-ldap-signing-and-channel-binding" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Verify current LDAP signing requirement via registry on DC</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\System\CurrentControlSet\Services\NTDS\Parameters"</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nb">Select-Object</span> <span class="s2">"LDAPServerIntegrity"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># 2 = Require (desired); 1 = Negotiate; 0 = None</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c"># Verify channel binding token requirements</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Get-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\System\CurrentControlSet\Services\NTDS\Parameters"</span> <span class="p">|</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="nb">Select-Object</span> <span class="s2">"LdapEnforceChannelBinding"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># 2 = Always (desired); 1 = When Supported; 0 = Never</span>
+<h2 id="kerberos-and-rc4">Kerberos and RC4<a class="headerlink" href="#kerberos-and-rc4" title="Permanent link">&para;</a></h2>
+<p>RC4 is an old, weak kind of encryption. Microsoft turned it off by default on DCs during 2026, because of <a href="https://support.microsoft.com/help/5073381">CVE-2026-20833</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Update</th>
+<th>What it did</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>January 2026</td>
+<td>Warnings only</td>
+</tr>
+<tr>
+<td>April 2026</td>
+<td>AES only by default. You could still go back</td>
+</tr>
+<tr>
+<td>July 2026</td>
+<td>AES only by default. <strong>You can't go back</strong></td>
+</tr>
+</tbody>
+</table>
+<p>An account that needs RC4, and has no setting of its own, now fails. The usual error is <code>The encryption type requested is not supported by the KDC</code>.</p>
+<p><strong>Find what still uses it.</strong> Look at the ticket type in events 4768 and 4769. <code>0x17</code> means RC4:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc</span><span class="p">&gt;</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="n">4769</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">4</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">}</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nv">$d</span> <span class="p">=</span> <span class="p">@{};</span> <span class="p">(</span><span class="no">[xml]</span><span class="nv">$_</span><span class="p">.</span><span class="n">ToXml</span><span class="p">()).</span><span class="n">Event</span><span class="p">.</span><span class="n">EventData</span><span class="p">.</span><span class="n">Data</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$d</span><span class="p">[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">]</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="s1">'#text'</span> <span class="p">}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="k">if</span> <span class="p">(</span><span class="nv">$d</span><span class="p">.</span><span class="n">TicketEncryptionType</span> <span class="o">-eq</span> <span class="s1">'0x17'</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">Service</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">ServiceName</span><span class="p">;</span> <span class="n">User</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">TargetUserName</span><span class="p">;</span> <span class="n">From</span> <span class="p">=</span> <span class="nv">$d</span><span class="p">.</span><span class="n">IpAddress</span> <span class="p">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="p">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Service</span><span class="p">,</span> <span class="n">User</span> <span class="n">-Unique</span>
 </code></pre></div>
-<h2 id="kerberos-encryption-policy">Kerberos Encryption Policy<a class="headerlink" href="#kerberos-encryption-policy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Verify Kerberos encryption GPO is applied to DCs</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># GPO setting: Computer → Windows Settings → Security Settings →</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c"># Local Policies → Security Options → "Network security: Configure encryption types allowed for Kerberos"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Desired: AES128_HMAC_SHA1, AES256_HMAC_SHA1 only (DES and RC4 unchecked)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Check if RC4 is still in use (legacy clients will fail after disabling)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Event ID 4769 with "Ticket Encryption Type: 0x17" = RC4 in use</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="n">dc1</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4769</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span> <span class="o">-match</span> <span class="s2">"0x17"</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
+<p>Run it on every DC. It can be slow on a busy one.</p>
+<p><strong>Fix it in this order:</strong></p>
+<ol>
+<li>Change the service account's password. Very old accounts have no AES keys until you do</li>
+<li>For a Linux or storage system, make a new keytab with AES</li>
+<li>Update or replace the device</li>
+<li>
+<p>If nothing else works, allow RC4 <strong>for that one account only</strong>, and write down when you'll remove it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-ADUser</span> <span class="s2">"&lt;service_account&gt;"</span> <span class="o">-Replace</span> <span class="p">@{</span><span class="s1">'msDS-SupportedEncryptionTypes'</span> <span class="p">=</span> <span class="n">0x1C</span><span class="p">}</span>
 </code></pre></div>
-<hr />
+<p><code>0x1C</code> means RC4 and AES. For a computer account, use <code>Set-ADComputer</code>.</p>
+</li>
+</ol>
+<p>Test with <code>klist get &lt;service&gt;/&lt;server&gt;</code>. See <a href="https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos">Microsoft's guide</a>.</p>
+<h2 id="ldap-signing">LDAP Signing<a class="headerlink" href="#ldap-signing" title="Permanent link">&para;</a></h2>
+<p>Signing stops someone from changing LDAP traffic on its way. New Windows Server 2025 domains <strong>require it by default</strong>. Older or upgraded ones may not.</p>
+<ol>
+<li>Look for event <strong>2887</strong> in the <strong>Directory Service</strong> log. It counts unsigned logins once a day</li>
+<li>
+<p>To see who they are, turn on more detail on each DC:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>reg add HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics /v "16 LDAP Interface Events" /t REG_DWORD /d 2 /f
+</code></pre></div>
+</li>
+<li>
+<p>Read event <strong>2889</strong>. It shows the IP address and account</p>
+</li>
+<li>Turn the detail off again by setting the value to <code>0</code></li>
+<li>Fix each app: use LDAPS, or turn on signing</li>
+<li>When 2887 stops, open the <strong>Default Domain Controllers Policy</strong> and set <strong>Domain controller: LDAP server signing requirements</strong> to <strong>Require signing</strong></li>
+</ol>
+<p>After that, event <strong>2888</strong> counts what was refused.</p>
+<h2 id="ldap-channel-binding">LDAP Channel Binding<a class="headerlink" href="#ldap-channel-binding" title="Permanent link">&para;</a></h2>
+<p>This protects LDAPS from someone in the middle. The policy is <strong>Domain controller: LDAP server channel binding token requirements</strong>.</p>
+<ol>
+<li>Set <strong>When supported</strong>, and watch for events <strong>3039</strong>, <strong>3074</strong> and <strong>3075</strong></li>
+<li>Fix or update those clients</li>
+<li>Then set <strong>Always</strong></li>
+</ol>
+<h2 id="ldaps-certificates">LDAPS Certificates<a class="headerlink" href="#ldaps-certificates" title="Permanent link">&para;</a></h2>
+<p>A DC needs a certificate with:</p>
+<ul>
+<li>its full name in the subject or the alternative names</li>
+<li><strong>Server Authentication</strong> as a purpose</li>
+<li>a private key, in the computer's <strong>Personal</strong> store</li>
+<li>a CA that the clients trust</li>
+</ul>
+<p>With an enterprise CA, use the <strong>Kerberos Authentication</strong> template and automatic enrollment. Test from another computer:</p>
+<ol>
+<li>Start <code>ldp.exe</code></li>
+<li>Choose <strong>Connection &gt; Connect</strong>, enter the DC's full name and port <code>636</code>, and tick <strong>SSL</strong></li>
+</ol>
+<p>The certificate protects the whole connection, so watch its end date.</p>
+<h2 id="smb-signing">SMB Signing<a class="headerlink" href="#smb-signing" title="Permanent link">&para;</a></h2>
+<p>DCs already ask for signed SMB, which protects Group Policy files. <strong>Don't turn it off</strong> for an old device. Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EnableSMB1Protocol</span>
+</code></pre></div>
+<p>You want <code>True</code> and <code>False</code>.</p>
+<h2 id="encrypt-the-disks-and-backups">Encrypt the Disks and Backups<a class="headerlink" href="#encrypt-the-disks-and-backups" title="Permanent link">&para;</a></h2>
+<p>The AD database holds every password hash. Use BitLocker on DCs, above all in small offices, and encrypt their backups. For virtual DCs, limit who can copy the disks.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The RC4 script finds nothing, or only the exceptions you wrote down</li>
+<li>Event 2887 no longer appears</li>
+<li>Your most important apps can still log in</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Active Directory — Hardening</a></li>
 <li><a href="../authentication/">Active Directory — Authentication</a></li>
-<li><a href="../access-control/">Active Directory — Access Control</a></li>
+<li><a href="../hardening/">Active Directory — Hardening</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing">LDAP signing (microsoft.com)</a></li>
 </ul>
 
 
@@ -8017,7 +8138,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:01:50 UTC"><span class="timeago" datetime="2026-12-22T07:01:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:01:50 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Tiered Administration Model, Core Security Controls, AdminSDHolder Monitoring.">
+        <meta name="description" content="Active Directory access control: admin tiers, separate admin accounts, delegation, admin groups, AdminSDHolder and local administrator passwords.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Access Control", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Tiered Administration Model, Core Security Controls, AdminSDHolder Monitoring.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Access Control", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory access control: admin tiers, separate admin accounts, delegation, admin groups, AdminSDHolder and local administrator passwords.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Tiered Administration Model, Core Security Controls, AdminSDHolder Monitoring." />
+<meta property="og:description" content="Active Directory access control: admin tiers, separate admin accounts, delegation, admin groups, AdminSDHolder and local administrator passwords." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Tiered Administration Model, Core Security Controls, AdminSDHolder Monitoring." />
+<meta property="twitter:description" content="Active Directory access control: admin tiers, separate admin accounts, delegation, admin groups, AdminSDHolder and local administrator passwords." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/security/access-control.png" />
 </head>
   
@@ -2609,10 +2609,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tiered-administration-model" class="md-nav__link">
+  <a href="#split-your-admins-into-tiers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tiered Administration Model
+        Split Your Admins into Tiers
       
     </span>
   </a>
@@ -2620,10 +2620,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-security-controls" class="md-nav__link">
+  <a href="#block-logins-to-lower-tiers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Security Controls
+        Block Logins to Lower Tiers
       
     </span>
   </a>
@@ -2631,10 +2631,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#adminsdholder-monitoring" class="md-nav__link">
+  <a href="#keep-admin-groups-small" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AdminSDHolder Monitoring
+        Keep Admin Groups Small
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#give-a-team-only-what-it-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Give a Team Only What It Needs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-delegated-rights-disappear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Delegated Rights Disappear
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-windows-laps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use Windows LAPS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7951,110 +7995,126 @@
 
 <h1 id="active-directory-access-control">Active Directory — Access Control<a class="headerlink" href="#active-directory-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Access Control reference covering Tiered Administration Model, Core Security Controls, AdminSDHolder Monitoring.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Keep the strongest accounts away from everyday computers, and give each team only the rights it needs.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Access Control" src="../../../../../assets/compute-windows-server-active-directory-security-access-cont.svg" /></p>
+<p><img alt="Active Directory — Access Control diagram: Tier 0 admin account, Tier 0 admin workstation, Tier 0: DCs, AD CS, Entra Connect, Tier 1 admin account" src="kroki-generated-4fa50257-85e3-32d1-ad36-40201e2d69c8.svg" /></p>
+<p>DC means domain controller. AD CS is Microsoft's certificate service.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft's Active Directory documentation</a>. Nothing here was run on a production domain.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Domain Admin to change the setup</li>
+<li><strong>Changes:</strong> a wrong logon rule can lock out every administrator. Test it on one OU first, and keep an emergency account that it doesn't cover</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="tiered-administration-model">Tiered Administration Model<a class="headerlink" href="#tiered-administration-model" title="Permanent link">&para;</a></h2>
-<p>Active Directory security is built around the three-tier admin model:</p>
-<p><img alt="Tiered Administration Model diagram: Tier 0 admin account adm0-, Tier 0 admin workstation no internet or email, Tier 0 DCs, AD CS, Entra Connect" src="kroki-generated-083ba7da-5570-304f-bc87-1b0062724cf9.svg" /></p>
+<h2 id="split-your-admins-into-tiers">Split Your Admins into Tiers<a class="headerlink" href="#split-your-admins-into-tiers" title="Permanent link">&para;</a></h2>
+<p>An attacker who takes over a normal PC can steal the logins used on it. Tiers stop a stolen login from reaching the DCs.</p>
 <table>
 <thead>
 <tr>
 <th>Tier</th>
-<th>Scope</th>
-<th>Examples</th>
-<th>Access Restriction</th>
+<th>What's in it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tier 0</td>
-<td>Identity infrastructure</td>
-<td>DCs, ADCS, AAD Connect, CyberArk</td>
-<td>Only from Tier 0 PAW</td>
+<td>0</td>
+<td>DCs, AD CS, Entra Connect, and <strong>anything that can control them</strong>, such as their hosts and backups</td>
 </tr>
 <tr>
-<td>Tier 1</td>
-<td>Servers and services</td>
-<td>App servers, SQL, ESXi</td>
-<td>Only from Tier 1 PAW or jump host</td>
+<td>1</td>
+<td>Servers and business applications</td>
 </tr>
 <tr>
-<td>Tier 2</td>
-<td>Workstations</td>
-<td>End-user PCs</td>
-<td>From standard workstation</td>
+<td>2</td>
+<td>User devices and the helpdesk</td>
 </tr>
 </tbody>
 </table>
-<p>Tier model is enforced by GPO logon restrictions (<code>Deny log on locally</code>, <code>Deny access to this computer from the network</code>) and CyberArk safe membership.</p>
-<h2 id="core-security-controls">Core Security Controls<a class="headerlink" href="#core-security-controls" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Protected Users group</td>
-<td>Disables NTLM, DES, RC4, and unconstrained delegation for members</td>
-</tr>
-<tr>
-<td>AdminSDHolder</td>
-<td>ACL template propagated every 60 min to all protected accounts</td>
-</tr>
-<tr>
-<td>PAW</td>
-<td>Dedicated hardened workstations; Tier 0 access only from Tier 0 PAW</td>
-</tr>
-<tr>
-<td>LDAP signing</td>
-<td><code>Domain Controller: LDAP server signing requirements</code> = Require signing</td>
-</tr>
-<tr>
-<td>LDAP channel binding</td>
-<td><code>Domain Controller: LDAP server channel binding token requirements</code> = Always</td>
-</tr>
-<tr>
-<td>Kerberos AES-256 only</td>
-<td>Disable RC4 via <code>Network security: Configure encryption types allowed for Kerberos</code></td>
-</tr>
-<tr>
-<td>Fine-grained PSO</td>
-<td>Stricter password/lockout policies for admin and service accounts</td>
-</tr>
-<tr>
-<td>Defender for Identity</td>
-<td>Sensor on all DCs; detects lateral movement, pass-the-hash, DCSync</td>
-</tr>
-</tbody>
-</table>
-<h2 id="adminsdholder-monitoring">AdminSDHolder Monitoring<a class="headerlink" href="#adminsdholder-monitoring" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># List all accounts protected by AdminSDHolder (adminCount=1)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span> <span class="n">AdminCount</span> <span class="o">-eq</span> <span class="n">1</span> <span class="p">}</span> <span class="n">-Properties</span> <span class="n">AdminCount</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">DistinguishedName</span><span class="p">,</span> <span class="n">AdminCount</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Check if non-privileged accounts have adminCount=1 (sign of ACL tampering or orphaned admin membership)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span> <span class="n">AdminCount</span> <span class="o">-eq</span> <span class="n">1</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="p">(</span><span class="nb">Get-ADUser</span> <span class="nv">$_</span> <span class="n">-Properties</span> <span class="n">MemberOf</span><span class="p">).</span><span class="n">MemberOf</span> <span class="o">-eq</span> <span class="nv">$null</span> <span class="p">}</span>
+<ul>
+<li>Each administrator has a <strong>separate account for each tier</strong>, plus a normal one for email</li>
+<li>Tier 0 accounts only log in to tier 0</li>
+<li>Tier 0 work is done from a dedicated workstation, without email or web browsing</li>
+</ul>
+<p>Microsoft's newer <a href="https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model">enterprise access model</a> builds on this and adds the cloud.</p>
+<h2 id="block-logins-to-lower-tiers">Block Logins to Lower Tiers<a class="headerlink" href="#block-logins-to-lower-tiers" title="Permanent link">&para;</a></h2>
+<p>Make a policy for the server and workstation OUs. In <strong>Computer Configuration &gt; Policies &gt; Windows Settings &gt; Security Settings &gt; Local Policies &gt; User Rights Assignment</strong>, add your tier 0 groups to:</p>
+<ul>
+<li>Deny log on locally</li>
+<li>Deny log on through Remote Desktop Services</li>
+<li>Deny access to this computer from the network</li>
+<li>Deny log on as a batch job</li>
+<li>Deny log on as a service</li>
+</ul>
+<p>First, find any service or task that runs as Domain Admin, because it would stop. <strong>Don't link this policy to the Domain Controllers OU.</strong></p>
+<h2 id="keep-admin-groups-small">Keep Admin Groups Small<a class="headerlink" href="#keep-admin-groups-small" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>Enterprise Admins</code> and <code>Schema Admins</code>: empty, except during a change that needs them</li>
+<li><code>Domain Admins</code>: only people who manage DCs, using their tier 0 account</li>
+<li><code>Account Operators</code>, <code>Server Operators</code>, <code>Print Operators</code>: empty. They can do more than their names suggest</li>
+<li><code>Backup Operators</code>: only your backup team. Its members can read the whole AD database</li>
+<li><code>DnsAdmins</code>: treat it as tier 0</li>
+</ul>
+<p>Use the <a href="../../operations/scripts/#who-is-an-administrator">admin report</a> every month.</p>
+<h2 id="give-a-team-only-what-it-needs">Give a Team Only What It Needs<a class="headerlink" href="#give-a-team-only-what-it-needs" title="Permanent link">&para;</a></h2>
+<p>Example: let the helpdesk reset passwords in one OU.</p>
+<ol>
+<li>Create a group for that right</li>
+<li>In <strong>Active Directory Users and Computers</strong>, right-click the OU and choose <strong>Delegate Control</strong></li>
+<li>Pick the group, then <strong>Reset user passwords and force password change at next logon</strong></li>
+<li>
+<p>Check the result:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dsacls "&lt;ou_DN&gt;"
 </code></pre></div>
-<hr />
+</li>
+<li>
+<p>Test it with a helpdesk account, inside and outside the OU</p>
+</li>
+</ol>
+<p>Never delegate rights over tier 0 accounts, or on the top of the domain.</p>
+<h2 id="why-delegated-rights-disappear">Why Delegated Rights Disappear<a class="headerlink" href="#why-delegated-rights-disappear" title="Permanent link">&para;</a></h2>
+<p>AD resets the permissions on members of the admin groups about every 60 minutes. It copies them from an object called <code>AdminSDHolder</code>. That's a protection, so don't turn it off.</p>
+<p>An account that <strong>used to be</strong> an admin can keep the locked permissions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-ADUser</span> <span class="n">-LDAPFilter</span> <span class="s2">"(adminCount=1)"</span> <span class="n">-Properties</span> <span class="n">adminCount</span><span class="p">,</span> <span class="n">MemberOf</span> <span class="p">|</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">MemberOf</span>
+</code></pre></div>
+<p>If it's no longer in any admin group, clear <code>adminCount</code> and turn on inheritance under <strong>Security &gt; Advanced</strong>.</p>
+<h2 id="use-windows-laps">Use Windows LAPS<a class="headerlink" href="#use-windows-laps" title="Permanent link">&para;</a></h2>
+<p><a href="https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview">Windows LAPS</a> gives every computer its own local administrator password, and changes it by itself. It can also look after the DSRM password on DCs.</p>
+<ol>
+<li>
+<p>Prepare AD once. <strong>This changes the schema, and you can't undo it:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Update-LapsADSchema</span>
+</code></pre></div>
+</li>
+<li>
+<p>Let the computers save their own password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Set-LapsADComputerSelfPermission</span> <span class="n">-Identity</span> <span class="s2">"&lt;ou_DN&gt;"</span>
+</code></pre></div>
+</li>
+<li>
+<p>Turn it on with Group Policy, first for a test OU</p>
+</li>
+<li>
+<p>Check who can read the passwords:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Find-LapsADExtendedRights</span> <span class="n">-Identity</span> <span class="s2">"&lt;ou_DN&gt;"</span>
+</code></pre></div>
+</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A tier 0 account can't log in to a normal server or PC</li>
+<li>Every name in the admin groups has an owner and a reason</li>
+<li>The emergency account works, and an alert fires when someone uses it</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">Active Directory — Authentication</a></li>
 <li><a href="../hardening/">Active Directory — Hardening</a></li>
-<li><a href="../encryption/">Active Directory — Encryption</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/implementing-least-privilege-administrative-models">Least-privilege admin (microsoft.com)</a></li>
 </ul>
 
 
@@ -8078,7 +8138,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:01:50 UTC"><span class="timeago" datetime="2026-12-22T07:01:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:01:50 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     

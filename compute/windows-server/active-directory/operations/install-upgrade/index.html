@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Active Directory domain and forest functional levels determine which features are available and which DC OS versions are supported. Raising functional...">
+        <meta name="description" content="Move Active Directory to a newer Windows Server: check the functional level, add new domain controllers, retire old ones and raise the level.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory domain and forest functional levels determine which features are available and which DC OS versions are supported. Raising functional...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Move Active Directory to a newer Windows Server: check the functional level, add new domain controllers, retire old ones and raise the level.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Active Directory domain and forest functional levels determine which features are available and which DC OS versions are supported. Raising functional..." />
+<meta property="og:description" content="Move Active Directory to a newer Windows Server: check the functional level, add new domain controllers, retire old ones and raise the level." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Active Directory domain and forest functional levels determine which features are available and which DC OS versions are supported. Raising functional..." />
+<meta property="twitter:description" content="Move Active Directory to a newer Windows Server: check the functional level, add new domain controllers, retire old ones and raise the level." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/operations/install-upgrade.png" />
 </head>
   
@@ -2653,10 +2653,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#domain-functional-level-upgrade-flow" class="md-nav__link">
+  <a href="#check-what-you-need-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Domain Functional Level Upgrade Flow
+        Check What You Need First
       
     </span>
   </a>
@@ -2664,10 +2664,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#domain-and-forest-functional-levels" class="md-nav__link">
+  <a href="#replace-the-dcs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Domain and Forest Functional Levels
+        Replace the DCs
       
     </span>
   </a>
@@ -2675,10 +2675,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sysvol-frs-to-dfsr-migration" class="md-nav__link">
+  <a href="#move-sysvol-to-dfsr" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SYSVOL FRS to DFSR Migration
+        Move SYSVOL to DFSR
       
     </span>
   </a>
@@ -2686,10 +2686,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ad-schema-updates" class="md-nav__link">
+  <a href="#raise-the-functional-level" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AD Schema Updates
+        Raise the Functional Level
       
     </span>
   </a>
@@ -2697,32 +2697,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fsmo-role-management" class="md-nav__link">
+  <a href="#monthly-updates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FSMO Role Management
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dc-decommission-procedure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DC Decommission Procedure
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ad-recycle-bin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AD Recycle Bin
+        Monthly Updates
       
     </span>
   </a>
@@ -8090,158 +8068,96 @@
 
 <h1 id="active-directory-install-upgrade">Active Directory — Install &amp; Upgrade<a class="headerlink" href="#active-directory-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Active Directory domain and forest functional levels determine which features are available and which DC OS versions are supported. Raising functional levels is a one-way operation and requires all DCs to run at least the corresponding Windows Server version.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Move domain controllers to a newer Windows Server, one at a time, with a way back.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Install &amp; Upgrade" src="../../../../../assets/compute-windows-server-active-directory-operations-install-u.svg" /></p>
-<p>SYSVOL replication must be migrated from FRS to DFSR before the domain functional level can be raised to Windows Server 2008 R2 or higher.</p>
+<p><img alt="Active Directory — Install &amp; Upgrade diagram: Check health and take backups, Add a new DC, Check that it replicates, Move the roles, Remove an old DC" src="kroki-generated-ce08413c-bbff-3a64-951b-49ea3b7661d3.svg" /></p>
+<p>DC means domain controller.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft's Active Directory documentation</a>. Nothing here was run on a production domain.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> Domain Admin. The first new version also needs Enterprise Admin and Schema Admin</li>
+<li><strong>Changes:</strong> get approval, agree on a time, and check that you have a recent backup of two domain controllers</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="domain-functional-level-upgrade-flow">Domain Functional Level Upgrade Flow<a class="headerlink" href="#domain-functional-level-upgrade-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Domain Functional Level Upgrade Flow diagram: Plan DFL / FFL upgrade, Inventory all DCs Get-ADDomainController -Filter, All DCs running target OS version?" src="kroki-generated-9c117a51-b9f4-391f-8c06-c2780be03ad1.svg" /></p>
-<hr />
-<h2 id="domain-and-forest-functional-levels">Domain and Forest Functional Levels<a class="headerlink" href="#domain-and-forest-functional-levels" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Windows Server 2016 is nearly out of support</p>
+<p>Extended support ends on <strong>12 January 2027</strong>. Move any DC that still runs it.</p>
+</div>
+<h2 id="check-what-you-need-first">Check What You Need First<a class="headerlink" href="#check-what-you-need-first" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">OperatingSystem</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ADDomain</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DomainMode</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-ADForest</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ForestMode</span>
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Domain Functional Level</th>
-<th>Minimum DC OS</th>
-<th>Key Feature Unlocked</th>
+<th>To add a DC on</th>
+<th>The domain and forest must be at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Windows Server 2016</td>
-<td>Server 2016</td>
-<td>Privileged Access Management, PAC compression</td>
+<td>Windows Server 2025</td>
+<td>The <strong>2016</strong> level or later</td>
 </tr>
 <tr>
-<td>Windows Server 2025</td>
-<td>Server 2025</td>
-<td>Optional 32k database pages</td>
+<td>Windows Server 2019 or 2022</td>
+<td>The 2008 level or later, with SYSVOL on DFSR</td>
 </tr>
 </tbody>
 </table>
-<p>Windows Server 2019 and 2022 have no new functional levels: they use the 2016 level. Every DC must run Server 2025 before you raise to the 2025 level. See <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels">functional levels</a>.</p>
-<p>Raise domain functional level after confirming all DCs are running the target OS version:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Verify all DC OS versions before raising DFL</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">OperatingSystem</span><span class="p">,</span> <span class="n">OperatingSystemVersion</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Raise domain functional level</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Set-ADDomainMode</span> <span class="n">-Identity</span> <span class="s2">"corp.example.com"</span> <span class="n">-DomainMode</span> <span class="n">Windows2016Domain</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># Raise forest functional level (requires DFL to already be at target level)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">Set-ADForestMode</span> <span class="n">-Identity</span> <span class="s2">"example.com"</span> <span class="n">-ForestMode</span> <span class="n">Windows2016Forest</span>
-</code></pre></div>
-<hr />
-<h2 id="sysvol-frs-to-dfsr-migration">SYSVOL FRS to DFSR Migration<a class="headerlink" href="#sysvol-frs-to-dfsr-migration" title="Permanent link">&para;</a></h2>
-<p>Run from the PDC Emulator. Do not skip states — wait for convergence at each stage.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Check current SYSVOL replication state</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">GetMigrationState</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Run ONE stage at a time. Before each new stage, /GetMigrationState must say</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># that all DCs have reached the current one.</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">SetGlobalState</span> <span class="n">1</span>   <span class="c"># Prepared</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">dfsrmig</span> <span class="p">/</span><span class="n">GetMigrationState</span>  <span class="c"># wait until every DC is done</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Only after every DC is Prepared:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># dfsrmig /SetGlobalState 2   # Redirected</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c"># dfsrmig /GetMigrationState</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Only after every DC is Redirected, with backups and SYSVOL checked.</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c"># WARNING: you cannot roll back after Eliminated.</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c"># dfsrmig /SetGlobalState 3   # Eliminated</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c"># dfsrmig /GetMigrationState</span>
-</code></pre></div>
-<hr />
-<h2 id="ad-schema-updates">AD Schema Updates<a class="headerlink" href="#ad-schema-updates" title="Permanent link">&para;</a></h2>
-<p>Schema updates are required before adding the first DC of a new OS version. Run <code>adprep</code> from the media of the highest new OS version being introduced.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># From Windows Server installation media, run on the Schema Master:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">adprep</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">forestprep</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Run on each domain that will contain the new OS DC:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">adprep</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">domainprep</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Verify schema version</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-ADObject</span> <span class="p">(</span><span class="nb">Get-ADRootDSE</span><span class="p">).</span><span class="n">schemaNamingContext</span> <span class="n">-Property</span> <span class="n">objectVersion</span> <span class="p">|</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  <span class="nb">Select-Object</span> <span class="n">objectVersion</span>
-</code></pre></div>
-<p>Schema version reference: Server 2016 = 87, Server 2019 = 88, Server 2022 = 88, Server 2025 = 91.</p>
-<hr />
-<h2 id="fsmo-role-management">FSMO Role Management<a class="headerlink" href="#fsmo-role-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Show current FSMO role holders</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Transfer FSMO roles (preferred — run on the target DC)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Move-ADDirectoryServerOperationMasterRole</span> <span class="n">-Identity</span> <span class="s2">"DC02"</span> <span class="n">-OperationMasterRole</span> <span class="p">`</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  <span class="n">PDCEmulator</span><span class="p">,</span> <span class="n">RIDMaster</span><span class="p">,</span> <span class="n">InfrastructureMaster</span><span class="p">,</span> <span class="n">SchemaMaster</span><span class="p">,</span> <span class="n">DomainNamingMaster</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># Seize FSMO roles (only if they can't be transferred and the old DC is permanently offline)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># WARNING: never reconnect the old DC with its old roles. Rebuild it or forcibly demote it,</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c"># and clean up its metadata.</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c"># https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Seize only the roles the failed DC held. These are ntdsutil prompts, not a script.</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">ntdsutil</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  <span class="n">roles</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  <span class="n">connections</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">connect</span> <span class="n">to</span> <span class="n">server</span> <span class="n">DC02</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="n">quit</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>  <span class="n">seize</span> <span class="n">PDC</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  <span class="n">seize</span> <span class="n">RID</span> <span class="n">master</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>  <span class="n">quit</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="n">quit</span>
-</code></pre></div>
-<hr />
-<h2 id="dc-decommission-procedure">DC Decommission Procedure<a class="headerlink" href="#dc-decommission-procedure" title="Permanent link">&para;</a></h2>
+<p>Then check that:</p>
+<ul>
+<li>the <a href="../health-checks/">health check</a> is clean</li>
+<li>two DCs have a backup from today</li>
+<li>old apps, printers and storage can work with the new DCs. See <a href="../../security/encryption/#kerberos-and-rc4">RC4</a> and <a href="../../security/encryption/#ldap-signing">LDAP signing</a></li>
+</ul>
+<h2 id="replace-the-dcs">Replace the DCs<a class="headerlink" href="#replace-the-dcs" title="Permanent link">&para;</a></h2>
+<p>Microsoft recommends adding new DCs and removing the old ones, instead of upgrading Windows on a DC.</p>
 <ol>
-<li>Confirm target DC is not holding any FSMO roles (transfer first if it is).</li>
-<li>Confirm DNS and SYSVOL are healthy on remaining DCs.</li>
-<li>Demote the DC gracefully:</li>
+<li><a href="../procedures/#add-a-dc">Add a new DC</a> with the new version. This updates the schema for you the first time</li>
+<li>Wait until it replicates, then run the health check</li>
+<li>Point servers and DHCP at the new DC's DNS, if they use the old one's address</li>
+<li><a href="../procedures/#move-the-fsmo-roles">Move the roles</a></li>
+<li>Turn the old DC off for a few days. <strong>See what stops working</strong>, then turn it on again</li>
+<li><a href="../procedures/#remove-a-dc">Remove the old DC</a></li>
+<li>Repeat for the next one</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Graceful demotion via PowerShell (preferred)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Uninstall-ADDSDomainController</span> <span class="p">`</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="n">-DemoteOperationMasterRole</span><span class="p">:</span><span class="nv">$true</span> <span class="p">`</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="n">-RemoveDnsDelegation</span><span class="p">:</span><span class="nv">$true</span> <span class="p">`</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
+<p>Don't leave the old DC off for long. It has to replicate again before you remove it.</p>
+<p><strong>You can't undo a schema update.</strong> The only way back is a <a href="../backup-restore/#if-every-dc-is-lost-or-attacked">forest recovery</a>, so test it on a copy first.</p>
+<h2 id="move-sysvol-to-dfsr">Move SYSVOL to DFSR<a class="headerlink" href="#move-sysvol-to-dfsr" title="Permanent link">&para;</a></h2>
+<p>Only very old domains still need this. Check with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>dfsrmig /getmigrationstate
 </code></pre></div>
-<ol>
-<li>If the DC is offline and cannot be demoted, clean up AD metadata:</li>
-</ol>
-<p>Confirm the DC is permanently offline, then follow Microsoft's <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup">metadata cleanup steps</a>. Check the server name carefully: removing the wrong DC can break replication.</p>
-<ol>
-<li>Remove the associated DNS records and computer account from AD after demotion.</li>
-</ol>
-<hr />
-<h2 id="ad-recycle-bin">AD Recycle Bin<a class="headerlink" href="#ad-recycle-bin" title="Permanent link">&para;</a></h2>
-<p>Enable once per forest; requires DFL 2008 R2 or higher. Cannot be disabled after enabling.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Enable AD Recycle Bin</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Enable-ADOptionalFeature</span> <span class="s1">'Recycle Bin Feature'</span> <span class="p">`</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  <span class="n">-Scope</span> <span class="n">ForestOrConfigurationSet</span> <span class="p">`</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  <span class="n">-Target</span> <span class="s2">"example.com"</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c"># Find the deleted object and confirm its GUID, then restore only that one</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">DisplayName</span> <span class="o">-eq</span> <span class="s2">"John Smith"</span> <span class="o">-and</span> <span class="n">isDeleted</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="n">-IncludeDeletedObjects</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">Restore-ADObject</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">ObjectGUID</span><span class="p">&gt;</span>
+<p>If it says <code>Eliminated</code>, you're done. If not, follow <a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr">Microsoft's guide</a> <strong>one stage at a time</strong>. Wait for every DC before each stage. You can't go back after the last one.</p>
+<h2 id="raise-the-functional-level">Raise the Functional Level<a class="headerlink" href="#raise-the-functional-level" title="Permanent link">&para;</a></h2>
+<p>There are no 2019 or 2022 levels. After 2016 comes <strong>2025</strong>, and every DC must run Windows Server 2025 for that.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Set-ADDomainMode</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">domain</span><span class="p">&gt;</span> <span class="n">-DomainMode</span> <span class="n">Windows2016Domain</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Set-ADForestMode</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">forest</span><span class="p">&gt;</span> <span class="n">-ForestMode</span> <span class="n">Windows2016Forest</span>
 </code></pre></div>
-<hr />
+<p>Raise every domain first, then the forest. For the 2025 level, use <code>Windows2025Domain</code> and <code>Windows2025Forest</code>.</p>
+<p>You <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels">can lower a level again</a> if you haven't used its new features. If you have any 2025 DCs, 2016 is the lowest you can go.</p>
+<h2 id="monthly-updates">Monthly Updates<a class="headerlink" href="#monthly-updates" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Read the known problems for the update</li>
+<li>Update one DC, and check it for a day</li>
+<li>Update the others one at a time. <strong>Never restart all the DCs together</strong></li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Every DC runs the version you planned, and <code>repadmin /replsummary</code> shows no failures</li>
+<li>Logins, Group Policy and DNS work at every site</li>
+<li>No server or DHCP scope points to a DC that's gone</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Active Directory — Procedures</a></li>
-<li><a href="../health-checks/">Active Directory — Health Checks</a></li>
-<li><a href="../../deploy/">Active Directory — Deploy</a></li>
+<li><a href="../../release-notes/">Active Directory — Version history</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels">Raise the functional level (microsoft.com)</a></li>
 </ul>
 
 
@@ -8265,7 +8181,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     

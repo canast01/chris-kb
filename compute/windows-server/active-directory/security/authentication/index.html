@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Privileged Access and Kerberos Security Flow, Privileged Access Workstations (PAWs), Protected Users Group, Kerberos...">
+        <meta name="description" content="Active Directory authentication: Kerberos and NTLM, Protected Users, service accounts, delegation and password policy.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Authentication", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Privileged Access and Kerberos Security Flow, Privileged Access Workstations (PAWs), Protected Users Group, Kerberos...", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Authentication", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory authentication: Kerberos and NTLM, Protected Users, service accounts, delegation and password policy.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Privileged Access and Kerberos Security Flow, Privileged Access Workstations (PAWs), Protected Users Group, Kerberos..." />
+<meta property="og:description" content="Active Directory authentication: Kerberos and NTLM, Protected Users, service accounts, delegation and password policy." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Privileged Access and Kerberos Security Flow, Privileged Access Workstations (PAWs), Protected Users Group, Kerberos..." />
+<meta property="twitter:description" content="Active Directory authentication: Kerberos and NTLM, Protected Users, service accounts, delegation and password policy." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/security/authentication.png" />
 </head>
   
@@ -2637,10 +2637,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#privileged-access-and-kerberos-security-flow" class="md-nav__link">
+  <a href="#kerberos-or-ntlm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Privileged Access and Kerberos Security Flow
+        Kerberos or NTLM
       
     </span>
   </a>
@@ -2648,10 +2648,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#privileged-access-workstations-paws" class="md-nav__link">
+  <a href="#find-out-who-still-uses-ntlm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Privileged Access Workstations (PAWs)
+        Find Out Who Still Uses NTLM
       
     </span>
   </a>
@@ -2670,10 +2670,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kerberos-encryption-policy" class="md-nav__link">
+  <a href="#service-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Kerberos Encryption Policy
+        Service Accounts
       
     </span>
   </a>
@@ -2681,10 +2681,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify-kerberos-encryption-gpo-is-applied-to-dcs-gpo-setting-computer-windows-settings-security-settings-local-policies-security-options-network-security-configure-encryption-types-allowed-for-kerberos-desired-aes128_hmac_sha1-aes256_hmac_sha1-only-des-and-rc4-unchecked-check-if-rc4-is-still-in-use-legacy-clients-will-fail-after-disabling-event-id-4769-with-ticket-encryption-type-0x17-rc4-in-use-get-winevent-computername-dc1-filterhashtable-lognamesecurity-id4769-maxevents-500-where-object-_message-match-0x17-select-object-first-10-timecreated-message" class="md-nav__link">
+  <a href="#delegation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        # Verify Kerberos encryption GPO is applied to DCs # GPO setting: Computer → Windows Settings → Security Settings → # Local Policies → Security Options → "Network security: Configure encryption types allowed for Kerberos" # Desired: AES128_HMAC_SHA1, AES256_HMAC_SHA1 only (DES and RC4 unchecked) # Check if RC4 is still in use (legacy clients will fail after disabling) # Event ID 4769 with "Ticket Encryption Type: 0x17" = RC4 in use Get-WinEvent -ComputerName dc1 -FilterHashtable @{ LogName='Security'; Id=4769 } -MaxEvents 500 | Where-Object { $_.Message -match "0x17" } | Select-Object -First 10 TimeCreated, Message
+        Delegation
       
     </span>
   </a>
@@ -2692,10 +2692,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
+  <a href="#password-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Reference
+        Password Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7984,74 +7995,124 @@
 
 <h1 id="active-directory-authentication">Active Directory — Authentication<a class="headerlink" href="#active-directory-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Authentication reference covering Privileged Access and Kerberos Security Flow, Privileged Access Workstations (PAWs), Protected Users Group, Kerberos Encryption Policy, Related Reference.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>How logins work, how to protect admin and service accounts, and how to move away from NTLM.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Authentication" src="../../../../../assets/compute-windows-server-active-directory-security-authenticat.svg" /></p>
+<p><img alt="Active Directory — Authentication diagram: User logs in, DC gives a Kerberos ticket, User asks for a service, DC gives a service ticket" src="kroki-generated-0c70fca0-7d75-383b-9cbd-b9ec007d1d5a.svg" /></p>
+<p>DC means domain controller.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft's Active Directory documentation</a>. Nothing here was run on a production domain.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Domain Admin</li>
+<li><strong>Changes:</strong> login changes can lock people out. Test with one account, and keep an emergency account</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="privileged-access-and-kerberos-security-flow">Privileged Access and Kerberos Security Flow<a class="headerlink" href="#privileged-access-and-kerberos-security-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<h2 id="privileged-access-workstations-paws">Privileged Access Workstations (PAWs)<a class="headerlink" href="#privileged-access-workstations-paws" title="Permanent link">&para;</a></h2>
-<p>PAWs are hardened, dedicated hosts:
-- No internet browsing, email, or productivity apps
-- AppLocker / WDAC policy allows only admin tools
-- BitLocker + TPM + Secure Boot enforced
-- Joined to separate PAW OU with restricted GPO</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Verify PAW OU GPO — confirm internet-facing apps are blocked</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-GPInheritance</span> <span class="n">-Target</span> <span class="s2">"OU=PAW,OU=Tier0,DC=corp,DC=local"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Check logon restriction policy on DC</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-GPOReport</span> <span class="n">-Name</span> <span class="s2">"Tier0-Logon-Restrictions"</span> <span class="n">-ReportType</span> <span class="n">Html</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">Reports</span><span class="p">\</span><span class="n">tier0-gpo</span><span class="p">.</span><span class="n">html</span>
-</code></pre></div>
-<h2 id="protected-users-group">Protected Users Group<a class="headerlink" href="#protected-users-group" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Command that added two administrators at once removed</p>
-<p>The old block added two Tier 0 administrators to <code>Protected Users</code> together. Microsoft says <strong>never to add all highly privileged accounts until you've thoroughly tested the impact</strong>. If you do, <strong>every one of them could be locked out</strong>. The restrictions can't be worked around, and they also apply to administrators. <strong>Never add service or computer accounts.</strong></p>
+<h2 id="kerberos-or-ntlm">Kerberos or NTLM<a class="headerlink" href="#kerberos-or-ntlm" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Kerberos</th>
+<th>NTLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Used when</td>
+<td>You connect by name, and the name is registered</td>
+<td>You connect by IP address, or the name isn't registered</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>The good choice</td>
+<td>Old, and easier to attack</td>
+</tr>
+</tbody>
+</table>
+<p>Check the tickets on a computer with <code>klist</code>. If a service only works with NTLM, look for a <a href="../../troubleshooting/common-issues/#kerberos-fails">missing SPN</a>.</p>
+<h2 id="find-out-who-still-uses-ntlm">Find Out Who Still Uses NTLM<a class="headerlink" href="#find-out-who-still-uses-ntlm" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Keep a tested emergency administrator account <strong>out</strong> of the group. Make sure it can sign in.</li>
-<li>Check that each account can use Kerberos with AES. An account may need a password change first, so plan that with the Active Directory team.</li>
-<li>Test apps, remote access and admin tools with <strong>one approved test account</strong> that isn't highly privileged. Keep another administrator signed in, and have a tested way to recover.</li>
-<li>Get approval before you add each highly privileged account. Add <strong>one at a time</strong>, and check that it can sign in before you add the next.</li>
+<li>In a policy for the <strong>Domain Controllers</strong> OU, set <strong>Network security: Restrict NTLM: Audit NTLM authentication in this domain</strong> to <strong>Enable all</strong></li>
+<li>Read <strong>Applications and Services Logs &gt; Microsoft &gt; Windows &gt; NTLM &gt; Operational</strong> on the DCs</li>
+<li>Fix the apps one by one: use names instead of IP addresses, and register the SPNs</li>
+<li>Only then plan to block NTLM, with exceptions for what's left</li>
 </ol>
-<p>If someone used the old command or checklist, have the Active Directory and security teams check who is in the group. They should also make sure administrators can sign in. <strong>Don't remove anyone until they've checked.</strong> <strong>Source:</strong> Microsoft's <em>Protected Users security group</em> and <em>Guidance about how to configure protected accounts</em>. The advice on approval, emergency accounts and recovery is general safety guidance.</p>
+<p>Turn off the oldest kinds first. Set <strong>LAN Manager authentication level</strong> to <strong>Send NTLMv2 response only. Refuse LM &amp; NTLM</strong>, after a test with old devices.</p>
+<h2 id="protected-users-group">Protected Users Group<a class="headerlink" href="#protected-users-group" title="Permanent link">&para;</a></h2>
+<p>Members get stronger protection, and there's no way to switch parts of it off:</p>
+<ul>
+<li>no NTLM, and no DES or RC4</li>
+<li>no delegation</li>
+<li>no login while the computer is offline</li>
+<li>a new login after 4 hours</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Add one admin at a time</p>
+<p>Microsoft warns that adding all your admins at once can lock out all of them. Keep the emergency account out of the group.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Show current members (this only shows information)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="s2">"Protected Users"</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Select-Object</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">DistinguishedName</span>
+<ol>
+<li>Change the account's password first, so that it has AES keys</li>
+<li>In <strong>Active Directory Users and Computers</strong>, open the <strong>Protected Users</strong> group in the <strong>Users</strong> container, and add that one account</li>
+<li>The person logs out and in again</li>
+<li>Test everything that person does for a few days. Remote Desktop must use the server's <strong>name</strong>, not its IP address</li>
+<li>Then add the next one</li>
+</ol>
+<p><strong>Never add service accounts or computers.</strong> Their logins would fail.</p>
+<h2 id="service-accounts">Service Accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h2>
+<p>Use a <strong>group managed service account (gMSA)</strong>. AD makes a long password and changes it by itself.</p>
+<ol>
+<li>
+<p>Check for a root key. Create one only if there's none:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-KdsRootKey</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Add-KdsRootKey</span> <span class="n">-EffectiveImmediately</span>
 </code></pre></div>
-<p>Protected Users group members cannot:
-- Authenticate with NTLM, DES, or RC4
-- Use unconstrained delegation
-- Have their credentials cached on non-DCs</p>
-<h2 id="kerberos-encryption-policy">Kerberos Encryption Policy<a class="headerlink" href="#kerberos-encryption-policy" title="Permanent link">&para;</a></h2>
-<h2 id="verify-kerberos-encryption-gpo-is-applied-to-dcs-gpo-setting-computer-windows-settings-security-settings-local-policies-security-options-network-security-configure-encryption-types-allowed-for-kerberos-desired-aes128_hmac_sha1-aes256_hmac_sha1-only-des-and-rc4-unchecked-check-if-rc4-is-still-in-use-legacy-clients-will-fail-after-disabling-event-id-4769-with-ticket-encryption-type-0x17-rc4-in-use-get-winevent-computername-dc1-filterhashtable-lognamesecurity-id4769-maxevents-500-where-object-_message-match-0x17-select-object-first-10-timecreated-message"><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Verify Kerberos encryption GPO is applied to DCs</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c"># GPO setting: Computer → Windows Settings → Security Settings →</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c"># Local Policies → Security Options → "Network security: Configure encryption types allowed for Kerberos"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Desired: AES128_HMAC_SHA1, AES256_HMAC_SHA1 only (DES and RC4 unchecked)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># Check if RC4 is still in use (legacy clients will fail after disabling)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Event ID 4769 with "Ticket Encryption Type: 0x17" = RC4 in use</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Get-WinEvent</span> <span class="n">-ComputerName</span> <span class="n">dc1</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4769</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">500</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span> <span class="o">-match</span> <span class="s2">"0x17"</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
-</code></pre></div><a class="headerlink" href="#verify-kerberos-encryption-gpo-is-applied-to-dcs-gpo-setting-computer-windows-settings-security-settings-local-policies-security-options-network-security-configure-encryption-types-allowed-for-kerberos-desired-aes128_hmac_sha1-aes256_hmac_sha1-only-des-and-rc4-unchecked-check-if-rc4-is-still-in-use-legacy-clients-will-fail-after-disabling-event-id-4769-with-ticket-encryption-type-0x17-rc4-in-use-get-winevent-computername-dc1-filterhashtable-lognamesecurity-id4769-maxevents-500-where-object-_message-match-0x17-select-object-first-10-timecreated-message" title="Permanent link">&para;</a></h2>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<hr />
+<p>Despite the name, wait <strong>10 hours</strong> so that every DC has it.</p>
+</li>
+<li>
+<p>Create the account, and say which servers may use it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">New-ADServiceAccount</span> <span class="n">-Name</span> <span class="s2">"&lt;gmsa&gt;"</span> <span class="n">-DNSHostName</span> <span class="s2">"&lt;gmsa&gt;.&lt;domain&gt;"</span> <span class="p">`</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  <span class="n">-PrincipalsAllowedToRetrieveManagedPassword</span> <span class="s2">"&lt;server_group&gt;"</span>
+</code></pre></div>
+</li>
+<li>
+<p>Restart the servers, so that they see their new group. Then, on each one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Install-ADServiceAccount</span> <span class="s2">"&lt;gmsa&gt;"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Test-ADServiceAccount</span> <span class="s2">"&lt;gmsa&gt;"</span>
+</code></pre></div>
+</li>
+<li>
+<p>Set the service to log in as <code>&lt;DOMAIN&gt;\&lt;gmsa&gt;$</code>, with an empty password</p>
+</li>
+</ol>
+<p>If an app can't use a gMSA, give it its own account with a random password of 25 characters or more, few rights, and no interactive login.</p>
+<h2 id="delegation">Delegation<a class="headerlink" href="#delegation" title="Permanent link">&para;</a></h2>
+<p>Delegation lets a server act as the user on another server. <strong>Unconstrained</strong> delegation is dangerous, because the server keeps the user's ticket. Find it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-ADComputer</span> <span class="n">-Filter</span> <span class="s1">'TrustedForDelegation -eq $true'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="s1">'TrustedForDelegation -eq $true'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">SamAccountName</span>
+</code></pre></div>
+<p>DCs are normal in this list. For anything else, move to resource-based constrained delegation. Also set <strong>Account is sensitive and cannot be delegated</strong> on every admin account.</p>
+<h2 id="password-rules">Password Rules<a class="headerlink" href="#password-rules" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Long passwords matter more than strange characters</li>
+<li>Block known bad passwords, for example with <a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad-on-premises">Entra Password Protection</a></li>
+<li>Use a second factor for admins, VPN and remote access</li>
+<li>Lock accounts after some wrong tries, but not too few. An attacker can lock everyone out on purpose</li>
+</ul>
+<p>See <a href="../../operations/procedures/#set-stricter-password-rules-for-a-group">Set stricter password rules for a group</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>An admin in Protected Users can do their work, and <code>klist</code> shows only AES tickets</li>
+<li><code>Test-ADServiceAccount</code> returns <code>True</code></li>
+<li>The NTLM log gets shorter each month</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Active Directory — Access Control</a></li>
-<li><a href="../hardening/">Active Directory — Hardening</a></li>
 <li><a href="../encryption/">Active Directory — Encryption</a></li>
+<li><a href="../access-control/">Active Directory — Access control</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group">Protected Users (microsoft.com)</a></li>
 </ul>
 
 
@@ -8075,7 +8136,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 10:59:19 UTC"><span class="timeago" datetime="2026-12-01T10:59:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 10:59:19 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     

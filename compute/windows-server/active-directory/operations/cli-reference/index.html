@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Active Directory management uses native tools (repadmin, dcdiag, nltest, netdom, dsquery) and the ActiveDirectory PowerShell module. All commands assume...">
+        <meta name="description" content="Active Directory command reference: repadmin, dcdiag, nltest, netdom, w32tm and the ActiveDirectory PowerShell module.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory CLI Reference", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory management uses native tools (repadmin, dcdiag, nltest, netdom, dsquery) and the ActiveDirectory PowerShell module. All commands assume...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory CLI Reference", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory command reference: repadmin, dcdiag, nltest, netdom, w32tm and the ActiveDirectory PowerShell module.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory CLI Reference - Chris KB" />
-<meta property="og:description" content="Active Directory management uses native tools (repadmin, dcdiag, nltest, netdom, dsquery) and the ActiveDirectory PowerShell module. All commands assume..." />
+<meta property="og:description" content="Active Directory command reference: repadmin, dcdiag, nltest, netdom, w32tm and the ActiveDirectory PowerShell module." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/operations/cli-reference.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory CLI Reference - Chris KB" />
-<meta property="twitter:description" content="Active Directory management uses native tools (repadmin, dcdiag, nltest, netdom, dsquery) and the ActiveDirectory PowerShell module. All commands assume..." />
+<meta property="twitter:description" content="Active Directory command reference: repadmin, dcdiag, nltest, netdom, w32tm and the ActiveDirectory PowerShell module." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/operations/cli-reference.png" />
 </head>
   
@@ -2569,10 +2569,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replication-health-triage-flow" class="md-nav__link">
+  <a href="#install-the-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Health Triage Flow
+        Install the Tools
       
     </span>
   </a>
@@ -2580,10 +2580,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replication-health" class="md-nav__link">
+  <a href="#replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Health
+        Replication
       
     </span>
   </a>
@@ -2591,10 +2591,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dc-diagnostics" class="md-nav__link">
+  <a href="#dc-health" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DC Diagnostics
+        DC Health
       
     </span>
   </a>
@@ -2602,10 +2602,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fsmo-roles" class="md-nav__link">
+  <a href="#find-a-dc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FSMO Roles
+        Find a DC
       
     </span>
   </a>
@@ -2613,10 +2613,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#users-groups" class="md-nav__link">
+  <a href="#check-the-computers-trust" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Users &amp; Groups
+        Check the Computer's Trust
       
     </span>
   </a>
@@ -2624,10 +2624,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#computers" class="md-nav__link">
+  <a href="#time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Computers
+        Time
       
     </span>
   </a>
@@ -2635,10 +2635,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#domain-controllers" class="md-nav__link">
+  <a href="#users-groups-and-computers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Domain Controllers
+        Users, Groups and Computers
       
     </span>
   </a>
@@ -2646,10 +2646,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#trusts" class="md-nav__link">
+  <a href="#the-domain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Trusts
+        The Domain
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#group-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group Policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands-that-change-things" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands That Change Things
       
     </span>
   </a>
@@ -8101,142 +8123,118 @@
 
 <h1 id="active-directory-cli-reference">Active Directory CLI Reference<a class="headerlink" href="#active-directory-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Active Directory management uses native tools (<code>repadmin</code>, <code>dcdiag</code>, <code>nltest</code>, <code>netdom</code>, <code>dsquery</code>) and the ActiveDirectory PowerShell module. All commands assume RSAT-AD-PowerShell is installed or the command is run on a Domain Controller.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>The everyday Active Directory commands, and which ones change something.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory CLI Reference" src="../../../../../assets/compute-windows-server-active-directory-operations-cli-refer.svg" /></p>
+<p><img alt="Active Directory CLI Reference diagram: What do you need to check?, repadmin, dcdiag, nltest, w32tm, PowerShell, Replication, DC health" src="kroki-generated-1bc7b119-241f-3539-b1b8-cd797e9a8c4a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft's Active Directory documentation</a>. Nothing here was run on a production domain.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> any domain user can run most of the read commands. <code>dcdiag</code> needs an administrator</li>
+<li><strong>Changes:</strong> most steps only read. Get approval, and agree on a time, before you change anything</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="replication-health-triage-flow">Replication Health Triage Flow<a class="headerlink" href="#replication-health-triage-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Replication Health Triage Flow diagram: Suspected replication issue, repadmin /replsummary (high-level success/failure), Errors found?" src="kroki-generated-6aec3c87-0c7e-33ed-b67d-a30c1a2be40b.svg" /></p>
-<hr />
-<h2 id="replication-health">Replication Health<a class="headerlink" href="#replication-health" title="Permanent link">&para;</a></h2>
-<p>Replication issues cause authentication failures and stale data. Check replication before and after any DC change.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># High-level replication health across all DCs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>repadmin<span class="w"> </span>/replsummary
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Show replication partners and last sync time for a DC</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>repadmin<span class="w"> </span>/showrepl<span class="w"> </span>&lt;DC_name&gt;
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show replication failures only</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>repadmin<span class="w"> </span>/showrepl<span class="w"> </span>*<span class="w"> </span>/errorsonly
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Force replication from all partners</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>repadmin<span class="w"> </span>/syncall<span class="w"> </span>/Ade
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check replication queue</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>repadmin<span class="w"> </span>/queue
+<h2 id="install-the-tools">Install the Tools<a class="headerlink" href="#install-the-tools" title="Permanent link">&para;</a></h2>
+<p>On Windows 11:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Add-WindowsCapability</span> <span class="n">-Online</span> <span class="n">-Name</span> <span class="s2">"Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0"</span>
 </code></pre></div>
-<hr />
-<h2 id="dc-diagnostics">DC Diagnostics<a class="headerlink" href="#dc-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Full verbose DC diagnostic</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>dcdiag<span class="w"> </span>/v
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Replication-only test</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>dcdiag<span class="w"> </span>/test:replications
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># DNS diagnostic</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>dcdiag<span class="w"> </span>/test:dns<span class="w"> </span>/v
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Run all tests on a remote DC</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>dcdiag<span class="w"> </span>/s:&lt;DC_name&gt;<span class="w"> </span>/v
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Locate a DC for a domain</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>nltest<span class="w"> </span>/dsgetdc:&lt;domain_name&gt;
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Verify secure channel to domain</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>nltest<span class="w"> </span>/sc_verify:&lt;domain_name&gt;
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c1"># Reset secure channel</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>nltest<span class="w"> </span>/sc_reset:&lt;domain_name&gt;
+<p>On Windows Server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">RSAT-AD-Tools</span>
 </code></pre></div>
-<hr />
-<h2 id="fsmo-roles">FSMO Roles<a class="headerlink" href="#fsmo-roles" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all FSMO role holders</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>netdom<span class="w"> </span>query<span class="w"> </span>fsmo
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Transfer PDC emulator role (PowerShell)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Move-ADDirectoryServerOperationMasterRole<span class="w"> </span>-Identity<span class="w"> </span>&lt;target_dc&gt;<span class="w"> </span>-OperationMasterRole<span class="w"> </span>PDCEmulator
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Seize a role (only if holder is permanently offline)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Move-ADDirectoryServerOperationMasterRole<span class="w"> </span>-Identity<span class="w"> </span>&lt;target_dc&gt;<span class="w"> </span>-OperationMasterRole<span class="w"> </span>PDCEmulator<span class="w"> </span>-Force
+<h2 id="replication">Replication<a class="headerlink" href="#replication" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>repadmin /replsummary
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>repadmin /showrepl &lt;dc&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>repadmin /showrepl * /errorsonly
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>repadmin /queue &lt;dc&gt;
 </code></pre></div>
-<hr />
-<h2 id="users-groups">Users &amp; Groups<a class="headerlink" href="#users-groups" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># List all users with password metadata</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-Properties</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">LastLogonDate</span> <span class="p">|</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="nb">Select </span><span class="n">SamAccountName</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">PasswordExpired</span><span class="p">,</span> <span class="n">LastLogonDate</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Find users inactive for 90+ days</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">$cutoff</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">90</span><span class="p">)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">LastLogonDate</span> <span class="o">-lt</span> <span class="nv">$cutoff</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">LastLogonDate</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># Find disabled accounts</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">Enabled</span> <span class="o">-eq</span> <span class="nv">$false</span><span class="p">}</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Find users with passwords set to never expire</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">PasswordNeverExpires</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">PasswordNeverExpires</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c"># List members of a group</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="s2">"&lt;group_name&gt;"</span> <span class="n">-Recursive</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c"># List all groups in an OU</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">Get-ADGroup</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-SearchBase</span> <span class="s2">"OU=&lt;ou&gt;,DC=&lt;domain&gt;,DC=&lt;tld&gt;"</span>
+<p>These only read. <code>repadmin /syncall &lt;dc&gt; /AdeP</code> sends that DC's changes to all the others now. Use it after a fix, not as the fix.</p>
+<h2 id="dc-health">DC Health<a class="headerlink" href="#dc-health" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>dcdiag /s:&lt;dc&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>dcdiag /s:&lt;dc&gt; /test:dns /v
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>dcdiag /e /q
 </code></pre></div>
-<hr />
-<h2 id="computers">Computers<a class="headerlink" href="#computers" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># List all computers with last logon</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-ADComputer</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="n">-Properties</span> <span class="n">LastLogonDate</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">LastLogonDate</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LastLogonDate</span> <span class="n">-Descending</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Find stale computer accounts (90+ days)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$cutoff</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">90</span><span class="p">)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Get-ADComputer</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">LastLogonDate</span> <span class="o">-lt</span> <span class="nv">$cutoff</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">LastLogonDate</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c"># Test and repair machine secure channel</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">Test-ComputerSecureChannel</span> <span class="n">-Repair</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c"># Check if a computer is joined to the domain</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="p">(</span><span class="nb">Get-WmiObject</span> <span class="n">Win32_ComputerSystem</span><span class="p">).</span><span class="n">PartOfDomain</span>
+<p><code>/e</code> checks every DC in the forest, so it can take a long time. <code>/q</code> shows only errors.</p>
+<h2 id="find-a-dc">Find a DC<a class="headerlink" href="#find-a-dc" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>nltest /dsgetdc:&lt;domain&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nltest /dclist:&lt;domain&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>nltest /dsgetsite
 </code></pre></div>
-<hr />
-<h2 id="domain-controllers">Domain Controllers<a class="headerlink" href="#domain-controllers" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># List all DCs in the domain</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Site</span><span class="p">,</span> <span class="n">IPv4Address</span><span class="p">,</span> <span class="n">IsGlobalCatalog</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Show replication failures across the forest</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Get-ADReplicationFailure</span> <span class="n">-Scope</span> <span class="n">Forest</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c"># Check AD services on a DC</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">Get-Service</span> <span class="n">adws</span><span class="p">,</span> <span class="n">kdc</span><span class="p">,</span> <span class="n">netlogon</span><span class="p">,</span> <span class="n">dns</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">Status</span>
+<p>If a computer uses a DC that's far away, check that its subnet is in <strong>Active Directory Sites and Services</strong>.</p>
+<h2 id="check-the-computers-trust">Check the Computer's Trust<a class="headerlink" href="#check-the-computers-trust" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Test-ComputerSecureChannel</span> <span class="n">-Verbose</span>
 </code></pre></div>
-<hr />
-<h2 id="trusts">Trusts<a class="headerlink" href="#trusts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List domain trusts</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>netdom<span class="w"> </span>trust<span class="w"> </span>&lt;domain&gt;<span class="w"> </span>/verify
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># List all trusts via PowerShell</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Get-ADTrust<span class="w"> </span>-Filter<span class="w"> </span>*<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>TrustType,<span class="w"> </span>Direction,<span class="w"> </span>TrustAttributes
+<p><code>True</code> is good. To fix it, see <a href="../../troubleshooting/common-issues/#the-trust-relationship-failed">The trust relationship failed</a>.</p>
+<h2 id="time">Time<a class="headerlink" href="#time" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>w32tm /query /status
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>w32tm /query /source
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>w32tm /monitor
 </code></pre></div>
-<hr />
+<h2 id="users-groups-and-computers">Users, Groups and Computers<a class="headerlink" href="#users-groups-and-computers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-ADUser</span> <span class="p">&lt;</span><span class="n">user</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">LockedOut</span><span class="p">,</span> <span class="n">PasswordLastSet</span><span class="p">,</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">MemberOf</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-ADGroupMember</span> <span class="p">&lt;</span><span class="n">group</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">objectClass</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">Search-ADAccount</span> <span class="n">-LockedOut</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">Get-ADComputer</span> <span class="p">&lt;</span><span class="n">computer</span><span class="p">&gt;</span> <span class="n">-Properties</span> <span class="n">OperatingSystem</span><span class="p">,</span> <span class="n">LastLogonDate</span>
+</code></pre></div>
+<ul>
+<li><code>LastLogonDate</code> can be up to about two weeks behind</li>
+<li><code>Get-ADGroupMember -Recursive</code> shows only the people and computers inside nested groups. It leaves out the nested groups themselves</li>
+</ul>
+<p>Every group a user is in, including nested ones:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$dn</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ADUser</span> <span class="p">&lt;</span><span class="n">user</span><span class="p">&gt;).</span><span class="n">DistinguishedName</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-ADGroup</span> <span class="n">-LDAPFilter</span> <span class="s2">"(member:1.2.840.113556.1.4.1941:=$dn)"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">GroupScope</span>
+</code></pre></div>
+<h2 id="the-domain">The Domain<a class="headerlink" href="#the-domain" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">Get-ADDomain</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DNSRoot</span><span class="p">,</span> <span class="n">DomainMode</span><span class="p">,</span> <span class="n">PDCEmulator</span><span class="p">,</span> <span class="n">RIDMaster</span><span class="p">,</span> <span class="n">InfrastructureMaster</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Get-ADForest</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ForestMode</span><span class="p">,</span> <span class="n">SchemaMaster</span><span class="p">,</span> <span class="n">DomainNamingMaster</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Site</span><span class="p">,</span> <span class="n">IPv4Address</span><span class="p">,</span> <span class="n">OperatingSystem</span><span class="p">,</span> <span class="n">IsGlobalCatalog</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">Get-ADTrust</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Direction</span><span class="p">,</span> <span class="n">TrustType</span>
+</code></pre></div>
+<h2 id="group-policy">Group Policy<a class="headerlink" href="#group-policy" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>gpresult /h &lt;file&gt;.html
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>gpupdate
+</code></pre></div>
+<p>Open the report in a browser. It shows which policy set each value, and which policies didn't apply and why.</p>
+<h2 id="commands-that-change-things">Commands That Change Things<a class="headerlink" href="#commands-that-change-things" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unlock-ADAccount &lt;user&gt;</code></td>
+<td>Unlocks the account</td>
+</tr>
+<tr>
+<td><code>Set-ADAccountPassword &lt;user&gt; -Reset</code></td>
+<td>Sets a new password. It asks you for it</td>
+</tr>
+<tr>
+<td><code>Disable-ADAccount &lt;user&gt;</code></td>
+<td>Stops new logins</td>
+</tr>
+<tr>
+<td><code>Remove-ADUser &lt;user&gt;</code></td>
+<td><strong>Deletes the user.</strong> Disable the account first, and wait</td>
+</tr>
+</tbody>
+</table>
+<p>Add <code>-WhatIf</code> to see what a PowerShell command would do.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>You're connected to the right domain</li>
+<li>After a change, the same value shows on another DC. Add <code>-Server &lt;dc&gt;</code> to check</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Active Directory — Procedures</a></li>
 <li><a href="../scripts/">Active Directory — Scripts</a></li>
-<li><a href="../health-checks/">Active Directory — Health Checks</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/">ActiveDirectory module (microsoft.com)</a></li>
 </ul>
 
 
@@ -8260,7 +8258,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     

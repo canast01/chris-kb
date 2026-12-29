@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AD failures typically trace back to replication, DNS, time sync, or Kerberos. This page covers the most common failure categories with diagnostic commands.">
+        <meta name="description" content="Fix common Active Directory problems: replication, logins, Kerberos, time, DNS, Group Policy, lockouts and trust errors.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Common Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "AD failures typically trace back to replication, DNS, time sync, or Kerberos. This page covers the most common failure categories with diagnostic commands.", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Common Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Active Directory problems: replication, logins, Kerberos, time, DNS, Group Policy, lockouts and trust errors.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Common Issues - Chris KB" />
-<meta property="og:description" content="AD failures typically trace back to replication, DNS, time sync, or Kerberos. This page covers the most common failure categories with diagnostic commands." />
+<meta property="og:description" content="Fix common Active Directory problems: replication, logins, Kerberos, time, DNS, Group Policy, lockouts and trust errors." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Common Issues - Chris KB" />
-<meta property="twitter:description" content="AD failures typically trace back to replication, DNS, time sync, or Kerberos. This page covers the most common failure categories with diagnostic commands." />
+<meta property="twitter:description" content="Fix common Active Directory problems: replication, logins, Kerberos, time, DNS, Group Policy, lockouts and trust errors." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/troubleshooting/common-issues.png" />
 </head>
   
@@ -2666,17 +2666,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2688,10 +2677,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ad-failure-triage-flowchart" class="md-nav__link">
+  <a href="#check-these-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AD Failure Triage Flowchart
+        Check These First
       
     </span>
   </a>
@@ -2699,10 +2688,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replication-errors" class="md-nav__link">
+  <a href="#replication-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Errors
+        Replication Fails
       
     </span>
   </a>
@@ -2710,10 +2699,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#common-replication-error-codes" class="md-nav__link">
+  <a href="#computers-cant-find-the-domain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Common Replication Error Codes
+        Computers Can't Find the Domain
       
     </span>
   </a>
@@ -2721,10 +2710,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dcdiag-tests" class="md-nav__link">
+  <a href="#kerberos-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dcdiag Tests
+        Kerberos Fails
       
     </span>
   </a>
@@ -2732,10 +2721,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kerberos-failures" class="md-nav__link">
+  <a href="#the-time-is-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Kerberos Failures
+        The Time Is Wrong
       
     </span>
   </a>
@@ -2743,10 +2732,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#time-sync-issues" class="md-nav__link">
+  <a href="#an-account-keeps-locking" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Time Sync Issues
+        An Account Keeps Locking
       
     </span>
   </a>
@@ -2754,10 +2743,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#event-log-references" class="md-nav__link">
+  <a href="#the-trust-relationship-failed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Event Log References
+        The Trust Relationship Failed
       
     </span>
   </a>
@@ -2765,10 +2754,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify-resolution" class="md-nav__link">
+  <a href="#group-policy-doesnt-apply" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify resolution
+        Group Policy Doesn't Apply
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8017,156 +8017,227 @@
 
 <h1 id="active-directory-common-issues">Active Directory — Common Issues<a class="headerlink" href="#active-directory-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>AD failures typically trace back to replication, DNS, time sync, or Kerberos. This page covers the most common failure categories with diagnostic commands.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>The most common Active Directory problems, how to find the cause, and the safest fix first.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Active Directory — Common Issues" src="../../../../../assets/compute-windows-server-active-directory-troubleshooting-comm.svg" /></p>
-<p><img alt="Active Directory — Common Issues diagram: Diagnostic Flow, AD Failure Triage Flowchart, Replication Errors, Common Replication Error Codes, Dcdiag Tests" src="kroki-generated-a132e496-90f6-374d-9e59-397ddef3065f.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Active Directory — Common Issues diagram: How many people have the problem?, Check the account, Check that site&#x27;s DC and network" src="kroki-generated-d022422d-7445-3b92-9a62-f0ea1c3062f8.svg" /></p>
+<p>DC means domain controller.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft's Active Directory documentation</a>. Nothing here was run on a production domain.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> a DC administrator for most steps</li>
+<li><strong>Changes:</strong> most steps only read. Get approval, and agree on a time, before you change anything</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="ad-failure-triage-flowchart">AD Failure Triage Flowchart<a class="headerlink" href="#ad-failure-triage-flowchart" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<div class="admonition warning">
+<p class="admonition-title">Before you try a big fix</p>
+<p>Restarting, demoting or restoring a DC can make things worse. Check replication on the other DCs first, and save the event logs.</p>
 </div>
-<h2 id="replication-errors">Replication Errors<a class="headerlink" href="#replication-errors" title="Permanent link">&para;</a></h2>
-<p>AD replication failures cause inconsistent directory state across DCs. Start with <code>repadmin</code> to identify the scope.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Show replication status for all partners
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>repadmin /showrepl
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a># Show replication summary (good overview)
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>repadmin /replsummary
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a># Force replication from a specific source DC
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>repadmin /replicate dc02.corp.example.com dc01.corp.example.com "DC=corp,DC=example,DC=com"
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a># Force full sync from all partners
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>repadmin /syncall /Ade
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a># Show replication errors only
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>repadmin /showrepl * /csv &gt; C:\repl-errors.csv
+<h2 id="check-these-first">Check These First<a class="headerlink" href="#check-these-first" title="Permanent link">&para;</a></h2>
+<p>Most AD problems come from <strong>DNS</strong>, <strong>time</strong> or the <strong>network</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dcdiag /s:&lt;dc&gt; /q
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>repadmin /replsummary
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nslookup -type=SRV _ldap._tcp.dc._msdcs.&lt;domain&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>w32tm /monitor
 </code></pre></div>
-<h2 id="common-replication-error-codes">Common Replication Error Codes<a class="headerlink" href="#common-replication-error-codes" title="Permanent link">&para;</a></h2>
+<h2 id="replication-fails">Replication Fails<a class="headerlink" href="#replication-fails" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>repadmin /showrepl * /errorsonly
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Error Code</th>
+<th>Error</th>
 <th>Meaning</th>
-<th>Common Fix</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>8453</td>
-<td>Replication access denied</td>
-<td>Check AD permissions on NC head</td>
-</tr>
-<tr>
 <td>1722</td>
-<td>RPC server unavailable</td>
-<td>Check firewall, DNS, DC connectivity</td>
+<td>The other DC can't be reached</td>
+<td>Firewall, network, or the DC is off</td>
 </tr>
 <tr>
-<td>8606</td>
-<td>Insufficient attributes</td>
-<td>Usually lingering objects — confirm before removing anything</td>
+<td>8524</td>
+<td>DNS can't find the other DC</td>
+<td><a href="#computers-cant-find-the-domain">DNS</a></td>
 </tr>
 <tr>
-<td>8614</td>
-<td>Replication quarantine</td>
-<td>DC offline too long — check tombstone lifetime</td>
+<td>5 or 8453</td>
+<td>Access denied</td>
+<td>Time, the DC's own password, and permissions</td>
 </tr>
 <tr>
 <td>-2146893022</td>
-<td>Target principal name incorrect</td>
-<td>Time skew or SPN issue</td>
+<td>The Kerberos name or password is wrong</td>
+<td>The section below</td>
+</tr>
+<tr>
+<td>8606</td>
+<td>A deleted object came back from a DC</td>
+<td><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-8606">Microsoft's steps</a>. Don't guess</td>
+</tr>
+<tr>
+<td>8614</td>
+<td>No replication for too long</td>
+<td>The section below</td>
 </tr>
 </tbody>
 </table>
-<h2 id="dcdiag-tests">Dcdiag Tests<a class="headerlink" href="#dcdiag-tests" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># Full dcdiag run
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>dcdiag /c /v /f:C:\dcdiag-output.txt
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a># DNS-specific test
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>dcdiag /test:dns /v
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a># Connectivity test only
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>dcdiag /test:connectivity
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a># Run against a remote DC
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>dcdiag /s:dc02.corp.example.com /test:replications
+<p>After a fix, test it with <code>repadmin /syncall &lt;dc&gt; /AdeP</code>.</p>
+<p><strong>For -2146893022</strong>, first check that DNS gives the right IP address for both DCs. If it does, a DC may have an old password. On the DC with the problem:</p>
+<ol>
+<li>Stop the <strong>Kerberos Key Distribution Center</strong> service, and set it to <strong>Manual</strong></li>
+<li>
+<p>Reset its password. For the server, use the DC with the PDC emulator role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>netdom resetpwd /server:&lt;pdc&gt; /userd:&lt;DOMAIN&gt;\&lt;admin&gt; /passwordd:*
 </code></pre></div>
-<h2 id="kerberos-failures">Kerberos Failures<a class="headerlink" href="#kerberos-failures" title="Permanent link">&para;</a></h2>
-<p>Most Kerberos errors stem from time skew (&gt;5 min), DNS, or SPN issues.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Check Kerberos tickets on a client
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>klist
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a># Purge Kerberos ticket cache
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>klist purge
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a># Check time difference between client and DC
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>w32tm /stripchart /computer:dc01.corp.example.com /samples:5
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a># List SPNs for a service account
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>setspn -L svc-webapp
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a># Find duplicate SPNs (common cause of Kerberos failures)
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>setspn -X -F
+</li>
+<li>
+<p>Restart the DC, set the service back to <strong>Automatic</strong>, and start it</p>
+</li>
+</ol>
+<p>See <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-2146893022">Microsoft's article</a> if that doesn't help.</p>
+<p><strong>For 8614</strong>, the DC was away for longer than the tombstone lifetime. The safest fix is usually to <a href="../../operations/procedures/#remove-a-dc-that-is-gone">remove it</a> and build a new one. Changes made only on that DC are lost. Don't force it to replicate with a registry key before you've followed <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-8614">Microsoft's steps</a>.</p>
+<h2 id="computers-cant-find-the-domain">Computers Can't Find the Domain<a class="headerlink" href="#computers-cant-find-the-domain" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that the computer uses <strong>only your DCs</strong> for DNS: <code>ipconfig /all</code></li>
+<li>
+<p>Ask for the DC records:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nslookup -type=SRV _ldap._tcp.dc._msdcs.&lt;domain&gt;
 </code></pre></div>
-<h2 id="time-sync-issues">Time Sync Issues<a class="headerlink" href="#time-sync-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># Check current sync status
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>w32tm /query /status
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a># Force resync
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>w32tm /resync /force
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a># Check time source hierarchy
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>w32tm /query /peers
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a># Configure a workstation to use the domain hierarchy
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>w32tm /config /syncfromflags:domhier /update
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>net stop w32time &amp;&amp; net start w32time
+</li>
+<li>
+<p>If a DC is missing, make it register again. On that DC:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ipconfig /registerdns
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nltest /dsregdns
 </code></pre></div>
-<h2 id="event-log-references">Event Log References<a class="headerlink" href="#event-log-references" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Check Directory Service log for replication errors</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Directory Service"</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Level</span> <span class="o">-le</span> <span class="n">3</span><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># Check System log for Netlogon errors</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">System</span> <span class="n">-ProviderName</span> <span class="n">Netlogon</span> <span class="p">|</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c"># Check for Kerberos errors in Security log</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">Security</span> <span class="p">|</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="n">-in</span> <span class="p">@(</span><span class="n">4768</span><span class="p">,</span><span class="n">4769</span><span class="p">,</span><span class="n">4771</span><span class="p">)}</span> <span class="p">|</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</li>
+<li>
+<p>If an old DC is listed, <a href="../../operations/procedures/#remove-a-dc-that-is-gone">clean it up</a></p>
+</li>
+</ol>
+<h2 id="kerberos-fails">Kerberos Fails<a class="headerlink" href="#kerberos-fails" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KRB_AP_ERR_SKEW</code></td>
+<td>The clocks are more than 5 minutes apart</td>
+</tr>
+<tr>
+<td><code>KRB_AP_ERR_MODIFIED</code></td>
+<td>The SPN is on the wrong account, or the service has an old password</td>
+</tr>
+<tr>
+<td><code>KDC_ERR_S_PRINCIPAL_UNKNOWN</code></td>
+<td>The SPN is missing, or there are two</td>
+</tr>
+<tr>
+<td><code>encryption type requested is not supported</code></td>
+<td>The account still needs <a href="../../security/encryption/#kerberos-and-rc4">RC4</a></td>
+</tr>
+</tbody>
+</table>
+<p>Check the SPNs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>setspn -X
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>setspn -Q &lt;service&gt;/&lt;server&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>setspn -L &lt;DOMAIN&gt;\&lt;account&gt;
 </code></pre></div>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<p><code>-X</code> finds duplicates. To add a missing one, use <code>setspn -S</code>, because it checks for duplicates first. Then clear old tickets with <code>klist purge</code>, and try again.</p>
+<h2 id="the-time-is-wrong">The Time Is Wrong<a class="headerlink" href="#the-time-is-wrong" title="Permanent link">&para;</a></h2>
+<ol>
+<li>See where each DC gets its time: <code>w32tm /monitor</code></li>
+<li>Check the source on the DC with the PDC emulator role: <code>w32tm /query /source</code></li>
+<li>If it says <code>Local CMOS Clock</code> or <code>Free-running System Clock</code>, <a href="../../operations/procedures/#set-the-time-source">set its time source</a></li>
+<li>
+<p>On other computers, go back to the normal order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>w32tm /config /syncfromflags:domhier /update
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>w32tm /resync
+</code></pre></div>
+</li>
+<li>
+<p>For virtual machines, check that the host doesn't change the time</p>
+</li>
+</ol>
+<p><strong>Don't make a large time jump on a DC.</strong> It can stop replication. Ask for help first.</p>
+<h2 id="an-account-keeps-locking">An Account Keeps Locking<a class="headerlink" href="#an-account-keeps-locking" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find the computer that sends the wrong password. Use the <a href="../../operations/scripts/#where-an-account-gets-locked">lockout script</a></li>
+<li>On that computer, look for:<ul>
+<li>services and scheduled tasks with that account</li>
+<li>saved passwords in <strong>Credential Manager</strong></li>
+<li>old Remote Desktop sessions and mapped drives</li>
 </ul>
-<hr />
+</li>
+<li>If the name is empty or is a mail or VPN server, check the person's phone</li>
+<li>Fix the old password, then unlock: <code>Unlock-ADAccount &lt;user&gt;</code></li>
+</ol>
+<p>If many accounts lock at once, it may be an <strong>attack</strong>. Tell your security team.</p>
+<h2 id="the-trust-relationship-failed">The Trust Relationship Failed<a class="headerlink" href="#the-trust-relationship-failed" title="Permanent link">&para;</a></h2>
+<p>The computer's own password no longer matches the one in AD, often after an old snapshot was restored.</p>
+<ol>
+<li>Log in with a <strong>local</strong> administrator account</li>
+<li>
+<p>Test, then repair:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Test-ComputerSecureChannel</span> <span class="n">-Verbose</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Test-ComputerSecureChannel</span> <span class="n">-Repair</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
+</code></pre></div>
+</li>
+<li>
+<p>If it says <code>True</code> but logins still fail, check DNS and time</p>
+</li>
+</ol>
+<p><strong>Don't use this on a DC.</strong> Its result is wrong there. Use the steps for error -2146893022 instead.</p>
+<h2 id="group-policy-doesnt-apply">Group Policy Doesn't Apply<a class="headerlink" href="#group-policy-doesnt-apply" title="Permanent link">&para;</a></h2>
+<ol>
+<li>On the computer, run <code>gpresult /h &lt;file&gt;.html</code>. It shows what was skipped, and why</li>
+<li>Check that <code>\\&lt;domain&gt;\SYSVOL</code> opens</li>
+<li>Check the links, the filters, and that <code>Authenticated Users</code> or <code>Domain Computers</code> can <strong>read</strong> the policy</li>
+<li>If only one DC has old files, look at its <strong>DFS Replication</strong> log</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2213</td>
+<td>Paused after a hard shutdown. The event itself tells you the command to continue</td>
+</tr>
+<tr>
+<td>4012</td>
+<td>Stopped for too long. This DC needs a fresh copy</td>
+</tr>
+<tr>
+<td>4614 without 4604</td>
+<td>Still waiting for its first copy</td>
+</tr>
+</tbody>
+</table>
+<p>To give <strong>one</strong> DC a fresh copy, follow the <strong>non-authoritative</strong> steps in <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/force-authoritative-non-authoritative-synchronization">Microsoft's article</a>. Back up <code>SYSVOL</code> first. The authoritative steps change <strong>every</strong> DC, so use them only if all of them are broken.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>repadmin /replsummary</code> shows no failures, and <code>dcdiag /e /q</code> is quiet</li>
+<li>The person who reported the problem can work again</li>
+<li>You wrote down the cause, not only the fix</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../operations/health-checks/">Active Directory — Health checks</a></li>
 <li><a href="../diagnostics/">Active Directory — Diagnostics</a></li>
-<li><a href="../escalation/">Active Directory — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Active Directory — Health Checks</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/common-active-directory-replication-errors">Replication errors (microsoft.com)</a></li>
 </ul>
 
 
@@ -8190,7 +8261,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:24:43 UTC"><span class="timeago" datetime="2026-12-29T07:24:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:24:43 UTC">2026-12-29</span>
   </span>
 
     
