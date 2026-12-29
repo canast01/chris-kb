@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Dell gateway, CloudIQ, Unity and PowerMax pages corrected
+
+- **Unconfirmed gateway commands removed:** we couldn't find the old Secure Connect Gateway commands, scripts or API addresses in Dell's guides. The new pages use the gateway's web page, which is on **port 5700**. See [Gateway operations](storage/products/dell/secure-connect-gateway/operations/index.md).
+- **Firewall rules to check:** the gateway needs ports 443 **and 8443** out to Dell, and 9443 in from your systems. See [CloudIQ ports](storage/products/dell/cloudiq/architecture/ports.md).
+- **Unity replication ports added:** the old page left out 5085, and 5086, which is needed from OE 5.5.0. See [Unity ports](storage/products/dell/unity/architecture/ports.md#replication).
+- **Unity first setup corrected:** a new system has no fixed address to browse to. See [Unity deployment](storage/products/dell/unity/deploy/index.md).
+- **Lost VMware storage:** the old advice to remove and re-add the storage adapter was wrong. See [Storage troubleshooting](storage/troubleshooting/index.md).
+- **New tested script:** it checks when the [gateway's certificate](storage/products/dell/secure-connect-gateway/scripts/index.md) ends.
+- The facts were checked against copies and excerpts of Dell's guides. Nothing was run on a real Dell system.
+
 ### 2026-12-28 — RecoverPoint: twenty pages rewritten or corrected
 
 - **Wrong firewall ports removed:** three pages had different port lists, and none matched the vendor's guides. If you built firewall rules from them, check those rules against the new [Ports page](storage/products/dell/recoverpoint/architecture/ports.md).

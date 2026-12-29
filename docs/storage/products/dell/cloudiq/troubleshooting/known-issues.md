@@ -4,57 +4,61 @@ tags:
   - cloudiq
   - dell
   - known-issues
-description: "Catalog of known CloudIQ bugs, error codes, and workarounds. CloudIQ is a SaaS platform — most issues are phone-home connectivity from on-premises arrays..."
+description: "CloudIQ (Dell AIOps) behavior that looks like a bug but usually is not, and where to check for real outages and known issues."
 ---
 # Dell CloudIQ — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known CloudIQ bugs, error codes, and workarounds. CloudIQ is a SaaS platform — most issues are phone-home connectivity from on-premises arrays or SaaS portal access.
+CloudIQ behavior that looks like a bug but usually isn't, and where to check for real outages.
 
-*Applies to: Dell CloudIQ SaaS*
+*Applies to: CloudIQ (Dell AIOps)*
 </div>
-![Dell CloudIQ — Known Issues and Error Codes](../../../../../assets/storage-dell-cloudiq-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-array_connectivity: "Array Connectivity" {shape: rectangle}
-portal: "Portal" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> array_connectivity: investigate
-symptom -> portal: investigate
-array_connectivity -> resolution
-portal -> resolution
+q1: "Does the web page open?" {shape: diamond}
+st: "Check Dell's status page and your network"
+q2: "Is one system wrong, or all of them?" {shape: diamond}
+one: "Check that system directly"
+all: "Check the gateway"
+new: "New system? Allow up to 24 hours"
+q1 -> st: "No"
+q1 -> q2: "Yes"
+q2 -> one: "One"
+q2 -> all: "All"
+one -> new
 ```
 
 ## Before you begin
 
-- CloudIQ phone-home uses outbound TCP 443 from array management IPs to `cloudiq.dell.com` and `esrs.dell.com`.
-- Array connectivity issues show as `Array offline` in CloudIQ portal.
-- Portal issues: check `status.dell.com` for CloudIQ outage status.
+- **CloudIQ is run by Dell.** There's no version for you to update, so a real bug is Dell's to fix
+- **This isn't a list of Dell's bugs.** Check Dell's status page and support articles for those
+- **No data isn't good news.** Check the storage system directly
 
-## Array Connectivity
+## Systems
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Array shows `Offline` in CloudIQ | Any | TCP 443 blocked from array management IP to cloudiq.dell.com | Open firewall; verify: `curl -s https://cloudiq.dell.com` from array management network | N/A |
-| Data stale in CloudIQ despite array healthy | Any | ESRS gateway connectivity intermittent | Check ESRS gateway (on-premises connector) status; restart ESRS gateway service | N/A |
-| Array registered but no metrics visible | Any | Initial data collection takes up to 24 hours | Wait 24 hours post-registration before raising issue | N/A |
+| What you see | Usual cause | What to do |
+|---|---|---|
+| A system shows as offline, but it works | Its data isn't reaching Dell | Follow [Diagnostics](diagnostics.md) |
+| Data is old for every system behind one gateway | The gateway, or its way out to Dell | See [Gateway operations](../../secure-connect-gateway/operations/index.md#a-system-stopped-reporting) |
+| A new system has no charts yet | The first data can take up to 24 hours | Wait, then check that cloud monitoring is on |
+| An alert is still there after the fix | Alerts are cleared on the storage system | Clear it there |
 
-## Portal
+## Web Page and Emails
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Login failed` to cloudiq.dell.com | N/A | SSO provider (Dell SSO) unavailable | Check `status.dell.com`; try alternate browser; clear cookies | N/A |
-| Alert emails not arriving | N/A | Not subscribed, digest mode, per-day email limit or spam filter | Check your subscriptions in **Admin > Settings > Notifications**; check the spam folder | N/A |
+| What you see | Usual cause | What to do |
+|---|---|---|
+| You can't sign in | Your account, your browser or a Dell outage | Try a private window, then Dell's status page |
+| You can sign in, but systems are missing | Your account or your filters don't include them | Clear the filters, then ask your CloudIQ admin |
+| Emails don't arrive | Your own settings, a daily limit or a spam filter | Check **Admin > Settings > Notifications** |
+
+## Verify
+
+- The system's Last Contact Time is recent
+- A test alert from the storage system arrived
 
 ## See also
 
-- [Dell CloudIQ — Common Issues](../common-issues/)
-- [Dell PowerStore — Known Issues](../../powerstore/troubleshooting/known-issues.md)
+- [Common Issues](common-issues.md)
+- [Diagnostics](diagnostics.md)
+- [Escalation](escalation.md)

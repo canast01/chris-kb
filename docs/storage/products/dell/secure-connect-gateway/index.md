@@ -1,107 +1,56 @@
 ---
 tags:
   - dell
-description: "Dell Secure Connect Gateway navigation for Operations, CLI Reference, Scripts."
+description: "What Dell Secure Connect Gateway does, how systems connect through it, and where to find checks, ports and answers."
 ---
 # Dell Secure Connect Gateway
 
 <div class="kb-summary">
-Dell Secure Connect Gateway navigation for Operations, CLI Reference, Scripts.
+What the gateway does, how systems connect through it, and where to go next.
 
-*Applies to: Secure Connect Gateway*
+*Applies to: Secure Connect Gateway 5.x (virtual edition)*
 </div>
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="operations/"><strong>Operations</strong><span>Daily checks, health monitoring, maintenance tasks, and runbooks.</span></a>
-<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Command reference by category with syntax and examples.</span></a>
-<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Automation scripts for daily checks, health, incident triage, and validation.</span></a>
+<a class="kb-card" href="operations/"><strong>Operations</strong><span>Daily checks, updates, and what to do when a system stops reporting.</span></a>
+<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Safe checks from an admin computer, and why the old commands were removed.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>A small, tested script that checks the gateway's certificate.</span></a>
 </div>
 
 ## Overview
 
-Dell Secure Connect Gateway (SCG) is the outbound-only connectivity appliance that tunnels telemetry, support data, and remote access sessions from Dell storage and server infrastructure to Dell's support back-end. It replaces the legacy ESRS (EMC Secure Remote Services) gateway. SCG is deployed as a virtual appliance (OVA/QCOW2) or as a software package on a Linux host. It brokers all support-related communication including CloudIQ telemetry, SupportAssist diagnostics, and remote access for Dell support engineers.
+The gateway is a virtual machine that sits between your Dell systems and Dell. Your systems send it alerts and health data, and it passes them on. Dell Support can also use it to reach a system remotely, **if you allow it**. It replaced Secure Remote Services (ESRS) and SupportAssist Enterprise.
 
-## Where It Fits
-
-| Use Case |
-|---|
-| Required for CloudIQ telemetry collection from PowerMax, PowerStore, PowerScale, Unity, VPLEX, and other Dell platforms |
-| Required for SupportAssist automated case creation and proactive alerting |
-| Enables Dell remote support sessions without opening inbound firewall rules — all connections are outbound on port 443 |
-| Central connectivity point for APEX STaaS and FOD metering telemetry |
-| Replaces legacy ESRS in environments still running older EMC/Dell infrastructure |
-
-## Daily Checks
-
-| Check | Command | Notes |
-|---|---|---|
-| Confirm SCG appliance is running and reachable from the management net |  |  |
-| Check SCG appliance GUI (HTTPS port 9443) for connectivity status |  |  |
-| Review the SCG event log for any failed telemetry uploads or device re |  |  |
-| Confirm outbound HTTPS (port 443) to Dell endpoints (`esrs.emc.com`, ` | `esrs.emc.com` |  |
-| Check that all registered devices are actively sending telemetry |  | a device showing as offline in CloudIQ is usually an SCG connectivity issue |
-
-## Health Commands
-
-```bash
-CA=/path/to/esrs-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Test outbound connectivity from the SCG appliance to Dell support endpoints
-curl -sv --max-time 10 https://esrs.emc.com/esrs/v2/device/heartbeat 2>&1 | grep -E "(connected|SSL|error|timeout)"
-
-curl -sv --max-time 10 https://cloudiq.dell.com 2>&1 | grep -E "(connected|SSL|error|timeout)"
-
-# Check SCG service status on Linux-based SCG
-systemctl status dell-scg 2>/dev/null || service dell-scg status 2>/dev/null
-
-# Check SCG version via REST API (local)
-curl -s --cacert "$CA" https://localhost:9443/scg/api/v1/system/version | python3 -m json.tool
-
-# List registered devices via SCG REST API
-curl -s --cacert "$CA" -u admin \
-  https://localhost:9443/scg/api/v1/devices | python3 -m json.tool
-
-# Check SCG log for recent errors
-journalctl -u dell-scg --since "24 hours ago" | grep -i "error\|fail\|disconnect" | tail -30
-
-# From a registered array — test SCG reachability (PowerMax example via Solutions Enabler)
-symcfg -sid <SID> -esrs list
+```d2
+direction: right
+sys: "Your Dell systems"
+gw: "Secure Connect Gateway"
+pm: "Policy Manager (optional)"
+dell: "Dell"
+adm: "Admin's browser"
+sys -> gw: "9443: alerts, health"
+gw -> dell: "443 and 8443 out"
+gw -> pm: "8443 or 8888"
+adm -> gw: "5700: web page"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+## Good to know
 
-## Common Issues
-
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| CloudIQ shows array as offline | SCG cannot reach Dell CloudIQ endpoint, or device telemetry stopped | Check SCG connectivity to `cloudiq.dell.com`; verify SCG service is running; check firewall rules for port 443 outbound |
-| SCG device shows as disconnected in SCG GUI | Array lost connectivity to SCG (network change, IP change, certificate issue) | Re-register the device from the array management interface; verify SCG IP/hostname is reachable from the array |
-| SupportAssist cases not being auto-created | SCG cannot reach Dell ESRS endpoint, or SupportAssist not configured on the array | Test connectivity to `esrs.emc.com`; check SupportAssist configuration on the platform; review SCG event log |
-| SCG appliance certificate expired | SCG TLS certificate has lapsed | Renew the SCG appliance certificate via the SCG GUI → Settings → Security |
-| SCG upgrade fails or hangs | Upgrade package corrupted or insufficient disk space on appliance | Check appliance disk space; download a fresh upgrade package; retry via SCG GUI → Software Update |
-| Duplicate SCG registrations | Array registered to multiple SCG appliances | Remove stale registrations from both the SCG and the array side; confirm only one active SCG registration per device |
-
-## Operational Tasks
-
-| Task | Command |
+| Fact | Why it matters |
 |---|---|
-| Deploy a new SCG virtual appliance: download OVA from Dell Support, deploy to vS |  |
-| Register a new array to SCG: from the array management interface (e.g., Unispher |  |
-| Upgrade SCG: download the update bundle from Dell Support and apply via SCG GUI |  |
-| Add a second SCG for redundancy and configure failover registration on each arra |  |
-| Review and export SCG event logs for audit or troubleshooting via SCG GUI → Logs |  |
-| Decommission an SCG: remove all device registrations before shutting down to avo |  |
+| **The web page is on port 5700** | Port 9443 is for systems, not for people |
+| **The gateway starts the connections to Dell** | You don't need to open a port from the internet |
+| **You need Dell's core and global servers, on 443 and 8443** | See [Ports](../cloudiq/architecture/ports.md) for the list |
+| **A web filter must not decrypt this traffic** | The gateway then can't trust the connection to Dell |
+| **One gateway is a single point of failure** | Dell prefers two or more for high availability |
+| **Policy Manager controls remote access** | It can ask you to approve each session, and it keeps an audit log |
 
-## Best Practices
+!!! note "Where these facts come from"
+    Dell's *Secure Connect Gateway 5.x* guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.
 
-| Recommendation | Detail |
-|---|---|
-| Deploy two SCG appliances in active/passive for redundancy | a single SCG failure silently stops all telemetry and support connectivity |
-| Place SCG appliances in a dedicated management network segment with direct outbound HTTPS access | avoid proxies where possible as they often break SCG certificate pinning |
-| Keep SCG software current | Dell releases SCG updates regularly to address TLS certificate chain changes at the Dell back-end |
-| Register devices to both SCG appliances (primary and | Register devices to both SCG appliances (primary and secondary) so failover is automatic |
-| Audit SCG device registrations quarterly to remove | Audit SCG device registrations quarterly to remove decommissioned systems that are still registered |
-| Monitor the SCG appliance's own health (CPU, memory, disk) | the SCG is a VM and can be neglected during storage health reviews |
+## See also
+
+- [Operations](operations/index.md)
+- [FAQ](operations/faq.md)
+- [Ports](../cloudiq/architecture/ports.md)
+- [Deploy the gateway](../cloudiq/deploy/index.md)

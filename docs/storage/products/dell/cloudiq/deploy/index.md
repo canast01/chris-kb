@@ -4,204 +4,111 @@ tags:
   - deployment
 search:
   boost: 1.5
-description: "Step-by-step guide to connecting Dell storage systems to CloudIQ via the Secure Connect Gateway, verifying telemetry, and configuring alerts and..."
+description: "Set up CloudIQ (Dell AIOps): deploy Secure Connect Gateway, connect storage systems, turn on cloud monitoring and check the data."
 ---
 # CloudIQ — Initial Setup
 
 <div class="kb-summary">
-Step-by-step guide to connecting Dell storage systems to CloudIQ via the Secure Connect Gateway, verifying telemetry, and configuring alerts and notifications.
+Deploy the gateway, connect your systems, turn on cloud monitoring on each one, and check that the data arrives.
 
-*Applies to: CloudIQ*
+*Applies to: CloudIQ (Dell AIOps), Secure Connect Gateway 5.x*
 </div>
 
+!!! note "The name has changed"
+    CloudIQ is now called **Dell AIOps**. For a while it was also called APEX AIOps Infrastructure Observability. Older screens and guides use the old names.
+
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-prerequisites: "Prerequisites" {shape: rectangle}
-install_secure_connect_gateway_scg: "Install Secure Connect Gateway (SCG)" {shape: rectangle}
-register_storage_systems_with_scg: "Register Storage Systems with SCG" {shape: rectangle}
-verify_telemetry_in_cloudiq_portal: "Verify Telemetry in CloudIQ Portal" {shape: rectangle}
-configure_alert_notifications: "Configure Alert Notifications" {shape: rectangle}
-add_additional_storage_systems: "Add Additional Storage Systems" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites
-prerequisites -> install_secure_connect_gateway_scg
-install_secure_connect_gateway_scg -> register_storage_systems_with_scg
-register_storage_systems_with_scg -> verify_telemetry_in_cloudiq_portal
-verify_telemetry_in_cloudiq_portal -> configure_alert_notifications
-configure_alert_notifications -> add_additional_storage_systems
-add_additional_storage_systems -> validate
+direction: down
+plan: "Plan: systems, contracts, approval"
+gw: "Deploy the gateway"
+reg: "Register it with Dell"
+con: "Connect each storage system"
+on: "Turn on cloud monitoring on the system"
+chk: "Check the data arrives"
+ale: "Set up alerts for each person"
+plan -> gw -> reg -> con -> on -> chk -> ale
 ```
 
 ## Before you begin
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+- **Security approval:** data about your systems leaves your site. Get approval, and decide whether Dell may connect remotely
+- **Contracts:** each system needs a valid Dell support contract
+- **Dell account:** a business account linked to your company's site
+- **Firewall:** the rules on the [Ports](../architecture/ports.md) page are in place
+- **List:** an approved list of the systems to connect
 
----
+## Size the Gateway
 
-## Prerequisites
+From the version 5.x support matrix. Check the one for your version.
 
-Before starting CloudIQ setup, confirm the following are available.
+| Systems | Processor cores | Memory | Disk |
+|---|---|---|---|
+| 1 to 50 | 4 | 16 GB | 140 GB |
+| 51 to 4,250 | 8 | 16 GB | 140 GB |
 
-**Internet access:**
+It runs on VMware ESXi or Microsoft Hyper-V. Dell prefers **two or more gateways** for high availability.
 
-- The Secure Connect Gateway (SCG) appliance requires outbound HTTPS (443/TCP) to `cloudiq.dell.com`
-- Proxy is supported — note proxy hostname, port, and credentials if required
-- Outbound port 8443/TCP is also required for SCG-to-cloud telemetry
+## Deploy the Gateway
 
-**Dell array access:**
+1. Download the virtual edition from Dell's support site, and check the file's checksum
+2. Create an **access key** and PIN on the support site. The key lasts **7 days**
+3. Deploy the file on your hypervisor. Set the address, DNS, time server and root password
+4. Start it, and wait for it to finish
+5. Go to `https://<gateway>:5700`. **Use port 5700**, not 9443
+6. Create the admin account. There's no default password to look for
+7. Set up the proxy if you use one, then register with the access key and PIN
+8. Add your contacts and email server
+9. If you need to approve remote sessions, set up Policy Manager on a **separate server**, and change its default password
 
-- Administrative credentials for each storage array to be registered
-- Arrays must have a valid support contract — CloudIQ requires active SupportAssist entitlement
-- Array management IP reachable from the SCG VM
+## Connect Each System
 
-**Supported arrays (at deployment time):**
+**How you do it depends on the type:**
 
-- Dell PowerStore, PowerMax, PowerFlex, PowerScale (Isilon), Unity XT
-- VxRail, PowerEdge servers, and networking (optional)
+| Set up on the storage system itself | Added in the gateway |
+|---|---|
+| PowerStore, PowerScale, Unity | PowerMax 2000 and 8000, VMAX3 |
+| PowerMax 2500 and 8500, PowerFlex, VxRail | RecoverPoint, vCenter |
 
-**VM for SCG:**
+1. Check the type in Dell's User's Guide
+2. **Set up on the system:** open its support settings, choose to connect through a gateway, and enter the gateway's address
+3. **Added in the gateway:** open **Devices** and add it. Use an account with only the rights Dell's guide asks for
+4. Check that it's on the gateway's **Devices** page
 
-- 4 vCPU, 8 GB RAM, 100 GB disk
-- RHEL/CentOS 7+ or OVA-based deployment
-- Static IP, DNS resolution, NTP sync
+## Turn On Cloud Monitoring
 
----
+**Connecting to the gateway may not be enough.** Each system must also be allowed to send data to the cloud service.
 
-## Install Secure Connect Gateway (SCG)
+- **PowerStore:** the support settings have a checkbox to connect to the cloud service
+- **Unity:** it depends on the software version. See the Unity guide for yours
+- **Others:** look for CloudIQ, APEX AIOps or Dell AIOps in the support settings
 
-The SCG is the on-premises component that collects telemetry from storage systems and forwards it to the CloudIQ cloud portal.
+**VMware, Connectrix and PowerSwitch** use a separate virtual machine called the **Collector**. It needs a **read-only** vCenter account, and sends its data through a gateway.
 
-**OVA deployment (recommended):**
+## Check the Data
 
-1. Download the SCG OVA from the Dell Support site (`dell.com/support`) under **Drivers & Downloads → Secure Connect Gateway**.
-2. Deploy the OVA to vCenter using **Deploy OVF Template**.
-3. On **Customize template**, set the static IP address, subnet, gateway, DNS, and NTP.
-4. Power on the SCG VM and wait for first-boot configuration to complete (5–10 minutes).
+1. Sign in to the CloudIQ web page
+2. Go to **Monitor > Infrastructure**
+3. Compare the systems with **your own list**. Something missing won't raise an alarm
+4. Check each system's **Last Contact Time**. Data from a Collector can take up to 24 hours
+5. If one is missing, use [Diagnostics](../troubleshooting/diagnostics.md)
 
-**Initial SCG configuration:**
+## Set Up Alerts
 
-1. Open a browser to `https://<scg-ip>:9443` and log in with default credentials (`admin` / `admin`) — change immediately on first login.
-2. Navigate to **Settings → Network** and confirm IP, DNS, and NTP settings are correct.
-3. Navigate to **Settings → Connectivity** and enter proxy settings if required.
-4. Click **Test Connection** to verify outbound connectivity to `cloudiq.dell.com` — the test must return **Success** before proceeding.
-5. Navigate to **Settings → Registration** and sign in with your Dell Technologies (MyDell) account credentials to register the SCG instance with the CloudIQ portal.
+Each person chooses their own emails in **Admin > Settings > Notifications**. There's no shared list. For a team tool such as ServiceNow, use a webhook. See [Integrations](../architecture/integrations.md).
 
----
+## Verify
 
-## Register Storage Systems with SCG
+- Every system on your list is in CloudIQ, with a recent Last Contact Time
+- A test alert from a storage system reached Dell **and** your team
+- Everyone who needs emails has chosen them
+- You still have a way to watch the systems if the gateway fails
 
-1. In the SCG UI, navigate to **Devices → Add Device**.
-2. Select the device type (e.g. PowerStore, Unity XT, PowerScale).
-3. Enter the management IP or FQDN of the array and the array admin credentials.
-4. Click **Test Connection** — the SCG must successfully authenticate to the array before saving.
-5. Click **Save**.
-6. The device appears in the **Devices** list with status **Registered**.
-7. Repeat for each array.
-
-**PowerScale (Isilon) specific:**
-
-- Use the cluster management IP (SmartConnect zone or primary node)
-- Credentials must be an account with the `ISI_PRIV_LOGIN_PAPI` privilege
-
-**PowerMax specific:**
-
-- Use the Unisphere management IP
-- Ensure the Solutions Enabler or Unisphere API service is reachable from the SCG
-
----
-
-## Verify Telemetry in CloudIQ Portal
-
-1. Open a browser to `https://cloudiq.dell.com` and sign in with your Dell Technologies account.
-2. Navigate to **Infrastructure → Storage**.
-3. Newly registered arrays appear within 15–30 minutes of SCG registration.
-4. Click on an array to open its detail view and confirm the following fields are populating:
-   - **Capacity** — used, available, and total capacity with trend
-   - **Performance** — IOPS, throughput, and latency charts
-   - **Health score** — appears as a numeric score (0–100) with contributing issues listed
-5. If an array does not appear after 30 minutes, check the SCG device list for errors and verify outbound connectivity from the SCG.
-
----
-
-## Configure Alert Notifications
-
-Email notifications are set **per user**: each person subscribes to the events they want. There are no shared
-notification rules with distribution lists (Dell white paper H15691).
-
-1. In the CloudIQ portal, go to **Admin > Settings > Notifications**.
-2. Subscribe to the event types you need: health change, job status change, cybersecurity risk and ransomware
-   incident notifications.
-3. Choose a daily or weekly email digest, and set a limit on emails per day if needed.
-4. Set the health issue impact you want to hear about. By default you are notified about issues that lower system
-   health by 30 points or more.
-5. Limit which systems you get notifications for in **Admin > Settings > Sites and Systems** (by system, site or
-   product). This filter also applies to the UI, the mobile app and webhooks.
-
-To send events to a team tool (ServiceNow, Slack and others), use a webhook on the **Integrations** page instead. See
-[Integrations](../architecture/integrations.md).
-
----
-
-## Add Additional Storage Systems
-
-To add more arrays after initial setup:
-
-1. In the SCG UI, navigate to **Devices → Add Device** and repeat the registration process for each new array.
-2. Verify each new array appears in the CloudIQ portal within 30 minutes.
-3. If adding a new array type not previously registered, confirm the SCG software version supports that array model — update SCG from **Settings → Software Update** if required.
-
-**SCG update process:**
-
-```bash
-# SSH to SCG appliance
-ssh admin@<scg-ip>
-
-# Check current version
-sudo /opt/dell/scg/bin/scg-version.sh
-
-# Apply available update from the SCG UI:
-# Settings → Software Update → Check for Updates → Install
-```
-
----
-
-## Validate Data Collection
-
-Run through the following checks to confirm the deployment is functioning correctly.
-
-**SCG health:**
-
-- SCG UI **Dashboard** — all registered devices show **Connected**
-- SCG UI **Settings → Connectivity** — cloud connection shows **Active**
-- No error entries in **SCG UI → Logs → System Logs**
-
-**CloudIQ portal:**
-
-- All arrays appear under **Infrastructure → Storage**
-- Health scores are populated for all arrays (may take up to 2 hours for initial score)
-- Performance graphs show recent data points (within the last collection interval — typically 5 minutes)
-- Capacity data shows correct values matching array management UI
-
-**Alerts:**
-
-- Everyone who needs alerts has subscribed in **Admin > Settings > Notifications**, and each webhook has passed **Test Webhook**
-- Review the alerts list under **Monitor** to confirm open issues are visible and match what is expected for the environment
-
-**Ongoing:**
-
-- Review **Recommendations** tab weekly — CloudIQ AI surfaces configuration, capacity, and performance improvement recommendations
-- Check **Health → Wellness** monthly for proactive hardware replacement recommendations
-
----
+!!! note "Where these facts come from"
+    Dell's *Secure Connect Gateway 5.x* guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.
 
 ## See also
 
-- [Cloudiq — Procedures](../operations/procedures/)
-- [Cloudiq — Common Issues](../troubleshooting/common-issues/)
-- [Cloudiq — How It Works](../architecture/how-it-works/)
+- [Procedures](../operations/procedures.md)
+- [Ports](../architecture/ports.md)
+- [How It Works](../architecture/how-it-works.md)
+- [Gateway operations](../../secure-connect-gateway/operations/index.md)

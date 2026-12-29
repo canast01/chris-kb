@@ -17,20 +17,19 @@ CloudIQ operational procedures: maintenance windows, connecting systems, reviewi
 ---
 
 ```d2
-direction: right
-
-maintenance_window: "Maintenance Window" {shape: rectangle}
-connect_a_storage_system_to_cloudiq: "Connect a Storage System to CloudIQ" {shape: rectangle}
-review_an_alert: "Review an Alert" {shape: rectangle}
-create_a_custom_capacity_report: "Create a Custom Capacity Report" {shape: rectangle}
-capacity_and_health_notifications: "Capacity and Health Notifications" {shape: rectangle}
-review_performance_anomaly: "Review Performance Anomaly" {shape: rectangle}
-
-maintenance_window -> connect_a_storage_system_to_cloudiq
-connect_a_storage_system_to_cloudiq -> review_an_alert
-review_an_alert -> create_a_custom_capacity_report
-create_a_custom_capacity_report -> capacity_and_health_notifications
-capacity_and_health_notifications -> review_performance_anomaly
+direction: down
+q: "What do you need to do?"
+con: "Connect a system"
+mnt: "Plan a maintenance window"
+rev: "Review an alert or health issue"
+rep: "Make a report or export"
+sys: "Change it on the storage system"
+ciq: "Do it in CloudIQ"
+q -> con -> sys
+q -> mnt -> sys
+q -> rev
+rev -> sys: "to clear or fix it"
+q -> rep -> ciq
 ```
 
 ## Before you begin
@@ -58,11 +57,12 @@ capacity_and_health_notifications -> review_performance_anomaly
 
 ## Connect a Storage System to CloudIQ
 
-1. Install the CloudIQ SupportAssist agent (SCG — Secure Connect Gateway) on a VM or physical host in the same management network as the storage system
-2. In the SCG management UI, add the storage system: enter the management IP, admin username, and password
-3. SCG begins collecting telemetry and forwarding it to the Dell CloudIQ cloud endpoint over HTTPS (port 443 outbound)
-4. Log in to the CloudIQ portal (cloudiq.dell.com) and confirm the system appears under **Monitor > Infrastructure** (Storage)
-5. Allow up to 15 minutes for the first telemetry collection to complete; verify health score and capacity data are populating correctly
+1. Check that the system has a valid support contract, and that you have approval to send its data to Dell
+2. Find out how this type connects. PowerStore, PowerScale and Unity are set up **on the system itself**. Some others are added on the gateway's **Devices** page. See [Deploy](../deploy/index.md#connect-each-system)
+3. In the system's support settings, choose your gateway. Port 9443 must be open from the system to the gateway
+4. Turn on the **cloud monitoring** option on the system, if it has one
+5. In CloudIQ, go to **Monitor > Infrastructure** and check that it's there, with a recent Last Contact Time
+6. Send a **test alert** from the system, and add the system to your own list
 
 ## Review an Alert
 
@@ -121,6 +121,6 @@ CloudIQ has no threshold rules to create. Each user subscribes to health change 
 
 ## See also
 
-- [Cloudiq — Health Checks](../health-checks/)
-- [Cloudiq — CLI Reference](../cli-reference/)
-- [Cloudiq — Common Issues](../../troubleshooting/common-issues/)
+- [Cloudiq — Health Checks](health-checks.md)
+- [Cloudiq — CLI Reference](cli-reference.md)
+- [Cloudiq — Common Issues](../troubleshooting/common-issues.md)

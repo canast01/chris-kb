@@ -114,10 +114,10 @@ CloudIQ is a SaaS product — there is no on-premises compute to size for CloudI
 
 | SCG Parameter | Guideline |
 |---|---|
-| SCG VM (virtual appliance) | 4 vCPU, 8 GB RAM, 100 GB disk (standard deployment) |
-| Max devices per SCG | ~500 registered devices (check current SCG documentation) |
-| SCG redundancy | Deploy two SCG appliances; register each device to both for failover |
-| Network requirement | Outbound HTTPS (443) to `cloudiq.dell.com` and `esrs.emc.com`; no inbound ports required |
+| SCG VM (virtual appliance) | 4 cores for up to 50 systems, 8 for more. Both need 16 GB of memory and 140 GB of disk (version 5.x support matrix) |
+| Max devices per SCG | 4,250 in the version 5.x support matrix. Check the one for your version |
+| SCG redundancy | Two or more gateways. Check in each product's guide how it uses a second one |
+| Network requirement | Ports 443 and 8443 out to Dell, and 9443 in from your systems. See [Ports](ports.md) |
 
 CloudIQ licensing is per-platform/system. Confirm that all monitored systems are included in the CloudIQ licence entitlement.
 
@@ -225,6 +225,6 @@ CRITICAL health score alerts and High AIOps recommendations that require infrast
 
 ## See also
 
-- [Cloudiq — How It Works](../how-it-works/)
-- [Cloudiq — Integrations](../integrations/)
-- [Cloudiq — Deploy](../../deploy/)
+- [Cloudiq — How It Works](how-it-works.md)
+- [Cloudiq — Integrations](integrations.md)
+- [Cloudiq — Deploy](../deploy/index.md)

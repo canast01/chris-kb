@@ -24,7 +24,7 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 ## Run This Routine
 
 !!! danger "Missing or old data isn't a pass"
-    Compare the systems with **your own list**. Dell says that systems with expired contracts are removed from the other standard views. A gray score with a number means there's a connection problem. If anything is missing, out of date, gray or unclear, **check the storage system itself**. See [why the scripts were removed](../scripts/).
+    Compare the systems with **your own list**. Dell says that systems with expired contracts are removed from the other standard views. A gray score with a number means there's a connection problem. If anything is missing, out of date, gray or unclear, **check the storage system itself**. See [why the scripts were removed](scripts.md).
 
 1. **Overall health score:** CloudIQ dashboard → Health Score — note current score and trend
 2. **Active alerts:** read **every** open alert and health issue, not just the critical ones
@@ -65,11 +65,11 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 | Symptom | Likely Cause | Action |
 |---|---|---|
 | Health score dropped suddenly | Performance anomaly or hardware fault | Check Timeline tab, pull performance metrics, review active alerts |
-| System shows "Not Reporting" | SCG connectivity failure | SSH to SCG, run `dsagw status` and `dsagw list-devices`, check proxy/firewall |
+| System shows "Not Reporting" | A problem at the gateway, on the network or on the system | **Check the storage system directly first.** Then follow [Diagnostics](../troubleshooting/diagnostics.md) |
 | CRITICAL alert: drive fault | Disk hardware failure | Confirm in array management UI, open Dell support case from CloudIQ alert |
 | CRITICAL alert: capacity threshold | Array nearing full | Review capacity forecast, initiate capacity expansion or data reduction review |
-| Alert notifications not received | Notification routing misconfigured | Verify notification settings under Settings > Alerts in CloudIQ |
-| API returning 401 Unauthorized | Expired or revoked API token | Regenerate token in CloudIQ Settings > API Tokens |
+| Alert notifications not received | That person's settings, or the webhook | Check **Admin > Settings > Notifications**, and the webhook's delivery list on the **Integrations** page |
+| API returning 401 Unauthorized | The token or the key has expired | Get a new token. If that fails, make a new key on the **Integrations** page |
 
 ## Post-Change Validation
 
@@ -87,7 +87,7 @@ Health Checks reference covering Daily Checks, Health Check Commands, Change Rea
 
 | Issue | Likely Cause | Fix |
 |---|---|---|
-| System shows grey in CloudIQ | Phone-home disconnected | Verify SRS/ESRS gateway, check firewall |
+| System shows gray in CloudIQ | It has lost its connection, so the score is old | Check the storage system directly, then follow [Diagnostics](../troubleshooting/diagnostics.md) |
 | Health score drops unexpectedly | New hardware alert generated | Check Alerts tab, drill into component detail |
 | Component status stale | Delayed telemetry | Check the Last Contact Time and Dell's update times, then check the storage system itself |
 | Drive predictive failure alert | Vendor analysis from telemetry | Open support case — proactive replacement |
@@ -157,6 +157,6 @@ This output came from an offline test with made-up names. If you see `UNKNOWN` o
 
 ## See also
 
-- [Cloudiq — Procedures](../procedures/)
-- [Cloudiq — CLI Reference](../cli-reference/)
-- [Cloudiq — Common Issues](../../troubleshooting/common-issues/)
+- [Cloudiq — Procedures](procedures.md)
+- [Cloudiq — CLI Reference](cli-reference.md)
+- [Cloudiq — Common Issues](../troubleshooting/common-issues.md)

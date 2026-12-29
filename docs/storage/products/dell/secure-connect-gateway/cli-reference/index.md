@@ -1,355 +1,94 @@
 ---
 tags:
   - dell
-description: "SCG CLI reference: dcicli command usage for connectivity verification, supportassist log collection, device inventory queries, and remote support tunnel..."
+description: "Safe checks for Dell Secure Connect Gateway from an admin computer: web page, certificate, DNS and ports out to Dell."
 ---
 # Secure Connect Gateway (SCG) — CLI Reference
 
 <div class="kb-summary">
-SCG CLI reference: `dcicli` command usage for connectivity verification, `supportassist` log collection, device inventory queries, and remote support tunnel management.
+Safe checks you can run from an admin computer, and what to use instead of the old gateway commands.
 
-*Applies to: Secure Connect Gateway*
+*Applies to: Secure Connect Gateway 5.x (virtual edition)*
 </div>
 
----
-
-Secure Connect Gateway (SCG) is Dell's remote support and telemetry gateway appliance, replacing the older SupportAssist Enterprise and ESRS (EMC Secure Remote Services) agents. It collects telemetry from registered Dell devices and forwards it to Dell's backend over an outbound HTTPS connection.
-
-SCG is managed via:
-- **SSH** to the SCG appliance → SCG management shell
-- **SCG REST API** (port 9443) for programmatic management
-- **Unisphere / iDRAC / product-specific UIs** which register themselves with SCG automatically
-
-> **SSH access**: `ssh admin@<SCG_IP>` (default port 22)  
-> **REST API base URL**: `https://<SCG_IP>:9443/scg/rest/v1`  
-> **Web UI**: `https://<SCG_IP>` (port 443)
-
----
+!!! danger "Don't use the gateway commands from old versions of this page"
+    We couldn't find those commands, log folders or API addresses in Dell's guides, so they were removed. **Use the gateway's web page instead**, and ask Dell Support before you change anything from a command line.
 
 ```d2
 direction: down
-
-quickreference_command_table: "Quick-Reference Command Table" {shape: rectangle}
-scg_management_shell: "SCG Management Shell" {shape: rectangle}
-device_registration: "Device Registration" {shape: rectangle}
-connectivity_check: "Connectivity Check" {shape: rectangle}
-log_collection: "Log Collection" {shape: rectangle}
-rest_api_curl: "REST API (curl)" {shape: rectangle}
-
-quickreference_command_table -> scg_management_shell: uses
-scg_management_shell -> device_registration: uses
-device_registration -> connectivity_check: uses
-connectivity_check -> log_collection: uses
-log_collection -> rest_api_curl: uses
+web: "1. Does the web page answer?"
+crt: "2. Is its certificate right and in date?"
+dns: "3. Can you look up Dell's servers?"
+out: "4. Are 443 and 8443 open to Dell?"
+in: "5. Is 9443 open from each system?"
+web -> crt -> dns -> out -> in
 ```
 
-## Quick-Reference Command Table
+## Quick Reference
 
-| Command | Purpose |
+| You want to | Use |
 |---|---|
-| `ssh admin@<SCG_IP>` | Open SCG management shell |
-| `dsagw status` | DSA Gateway service status |
-| `dsagw list-devices` | All registered devices and connectivity status |
-| `dsagw restart` | Restart the SCG gateway service |
-| `device-register --host <ip> --type <type>` | Register a new device with SCG |
-| `device-list` | List all registered devices |
-| `device-status --id <device_id>` | Connectivity and telemetry status for a device |
-| `supportassist collect --id <device_id>` | Trigger diagnostic collection from a device |
-| `log show --component gateway --lines 100` | View SCG gateway logs |
-| `GET /devices` (REST) | List all devices via REST API |
-| `GET /connectivity` (REST) | Check SCG backend connectivity status |
+| See systems and their status | Web page: **Devices** |
+| See details and the heartbeat | Web page: select the system |
+| Collect data from a system | Web page: start a collection from **Devices** |
+| Set up Policy Manager | Web page: **Settings > Environment configuration > Connectivity details** |
+| Use an API | Dell has a REST API. **Take the addresses from Dell's guide**, not from old copies of this page |
+| Check the web page, certificate and ports | The commands below |
 
----
+## Check the Web Page and Certificate
 
-## SCG Management Shell
-
-After SSHing to the SCG appliance, you land in the SCG CLI shell. Commands below run from within this shell unless otherwise noted.
+These commands only read. Run them on an admin computer.
 
 ```bash
-# --- Connect to SCG ---
-ssh admin@<SCG_IP>
-# Default credentials: admin / <set during deployment>
-# You will land at the SCG> prompt or admin shell
+nc -vz <gateway> 5700
 
-# --- SCG gateway service status ---
-dsagw status
-
-# Show detailed status including version, uptime, last telemetry upload
-dsagw status --verbose
-
-# --- List all registered devices ---
-dsagw list-devices
-
-# Show device list with connectivity state and last contact time
-dsagw list-devices --format table
-
-# --- Restart the SCG gateway service ---
-# Use when: telemetry uploads are stalled, after network changes, after SCG upgrade
-dsagw restart
-
-# --- Stop / start the SCG service ---
-dsagw stop
-dsagw start
-
-# --- Show SCG version and build information ---
-dsagw version
-
-# --- Show SCG appliance network configuration ---
-dsagw network show
-
-# Configure a proxy (if SCG reaches Dell backend through a proxy)
-dsagw network set-proxy \
-  --host proxy.corp.example.com \
-  --port 8080 \
-  --username proxyuser \
-  --password '<proxypass>'
-
-# Disable proxy
-dsagw network clear-proxy
-
-# Show current proxy setting
-dsagw network show-proxy
-
-# --- Test connectivity to Dell backend ---
-dsagw connectivity-check
-
-# Verbose connectivity test (shows each endpoint tested)
-dsagw connectivity-check --verbose
-# Expected: all endpoints report PASS
-# Endpoints tested:
-#   esrs.emc.com (legacy)
-#   esrs3.emc.com
-#   downloads.dell.com
-#   api.dell.com
-
-# --- Show SCG TLS certificate details ---
-dsagw certificate show
-
-# Regenerate self-signed certificate
-dsagw certificate regenerate
+# Who issued the certificate, and when does it end?
+openssl s_client -connect <gateway>:5700 -servername <gateway> </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
 ```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## Device Registration
+If the browser or a tool says the certificate isn't trusted, **don't skip the check**. Find out why with the gateway's owner.
 
-SCG can auto-discover and register Dell devices, or you can register them manually.
+## Check the Way Out to Dell
+
+Run these from a computer on the **same network as the gateway**, with the same firewall rules. If you use a proxy, they don't test it.
 
 ```bash
-# --- List registered devices (from SCG shell) ---
-device-list
-
-# Show device list with ID, IP, type, status
-device-list --format long
-
-# --- Register a device manually ---
-# Supported types: POWERMAX, UNITY, VMAX, DATADOMAIN, POWERSTORE,
-#                  ISILON, IDRAC, NETWORKER, AVAMAR
-device-register \
-  --host 10.10.10.50 \
-  --type POWERMAX \
-  --username <username> \
-  --password '<password>'
-
-# Register a Data Domain appliance
-device-register \
-  --host 10.10.10.60 \
-  --type DATADOMAIN \
-  --username sysadmin \
-  --password '<password>'
-
-# Register an iDRAC for a server
-device-register \
-  --host 10.10.10.70 \
-  --type IDRAC \
-  --username root \
-  --password '<password>'
-
-# --- Check device registration and connectivity status ---
-DEVICE_ID="<device_id>"    # From device-list output
-
-device-status --id "${DEVICE_ID}"
-
-# Key status fields:
-#   Connection Status    – CONNECTED / DISCONNECTED / UNKNOWN
-#   Last Contact         – Timestamp of last successful telemetry
-#   Collection Status    – ACTIVE / IDLE / ERROR
-#   Telemetry Enabled    – true/false
-
-# --- Remove a registered device ---
-device-deregister --id "${DEVICE_ID}"
-
-# --- Trigger an immediate telemetry collection from a device ---
-device-collect --id "${DEVICE_ID}"
-
-# Verify collection completed
-device-status --id "${DEVICE_ID}"
+for h in esrs3-core.emc.com esrs3-coredr.emc.com; do
+  nslookup "$h"
+  nc -vz "$h" 443
+  nc -vz "$h" 8443
+done
 ```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## Connectivity Check
+An open port proves only that the firewall lets you through. It **doesn't prove** that alerts reach Dell. Send a test alert from a storage system for that.
+
+## Check the Way In
+
+From the storage network, port 9443 on the gateway must be open:
 
 ```bash
-# --- Test SCG → Dell backend connectivity ---
-dsagw connectivity-check
-
-# Sample output (all should show PASS):
-# Checking esrs.emc.com:443           ... PASS
-# Checking esrs3.emc.com:443          ... PASS
-# Checking downloads.dell.com:443     ... PASS
-# Checking api.dell.com:443           ... PASS
-
-# --- Test from the SCG OS shell (requires dropping to bash) ---
-# Type 'bash' or 'shell' at the SCG> prompt if permitted:
-curl -sv --max-time 10 https://esrs3.emc.com/ 2>&1 | grep -E "Connected|SSL|HTTP"
-
-# Test proxy connectivity
-curl -sv --max-time 10 \
-  --proxy http://proxy.corp.example.com:8080 \
-  https://esrs3.emc.com/ 2>&1 | grep -E "Connected|SSL|HTTP"
-
-# --- DNS resolution check ---
-nslookup esrs3.emc.com
-nslookup api.dell.com
-
-# --- Check firewall requirements (outbound from SCG) ---
-# Required outbound HTTPS (port 443) destinations:
-#   esrs.emc.com
-#   esrs3.emc.com
-#   downloads.dell.com
-#   api.dell.com
-#   *.api.dell.com
-
-# Test TCP connectivity to each
-nc -zv esrs3.emc.com 443
-nc -zv api.dell.com 443
-nc -zv downloads.dell.com 443
+nc -vz <gateway> 9443
 ```
 
----
-
-## Log Collection
-
-```bash
-# --- View SCG gateway logs (from SCG shell) ---
-log show --component gateway
-
-# Show last N lines
-log show --component gateway --lines 200
-
-# View logs with a time filter
-log show --component gateway --since "2026-01-01 00:00:00"
-
-# --- View device-specific collection logs ---
-log show --component collector --device-id "${DEVICE_ID}"
-
-# --- Available log components ---
-# gateway     – Core SCG gateway process (connectivity, auth, telemetry upload)
-# collector   – Per-device telemetry collection
-# api         – REST API access log
-# system      – OS-level SCG appliance log
-
-# --- View logs from OS shell (if bash access is permitted) ---
-tail -f /opt/dell/scg/logs/gateway.log
-tail -f /opt/dell/scg/logs/collector.log
-
-# --- Trigger a SupportAssist log bundle from a registered device ---
-# This pushes diagnostic data to Dell proactively (e.g. before calling support)
-supportassist collect --id "${DEVICE_ID}"
-
-# Collect for a specific case number
-supportassist collect --id "${DEVICE_ID}" --case-number 12345678
-
-# Check collection job status
-supportassist status --id "${DEVICE_ID}"
-
-# --- SCG appliance system logs (OS level) ---
-journalctl -u scg-gateway --since "1 hour ago"
-journalctl -u scg-gateway -f
-
-# --- Download SCG appliance support bundle ---
-# From SCG shell:
-supportbundle create
-# Bundle will be at /var/support/scg_bundle_<date>.tar.gz
-# Copy off with SCP:
-# scp admin@<SCG_IP>:/var/support/scg_bundle_<date>.tar.gz /local/path/
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
----
+See [Ports](../../cloudiq/architecture/ports.md) for the full list.
 
-## REST API (curl)
-
-The SCG REST API runs on port 9443. Authenticate with Basic auth or an API token.
-
-```bash
-CA=/path/to/scg-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-SCG="https://<SCG_IP>:9443/scg/rest/v1"
-CREDS="admin:<password>"
-
-# --- Get SCG gateway status ---
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/gateway/status" | python3 -m json.tool
-
-# --- List all registered devices ---
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/devices" | python3 -m json.tool
-
-# Key device fields:
-#   id               – SCG device identifier
-#   hostname         – Device IP or hostname
-#   type             – POWERMAX / UNITY / DATADOMAIN / etc.
-#   connectionStatus – CONNECTED / DISCONNECTED
-#   lastContactTime  – ISO8601 timestamp of last telemetry
-
-# --- Get details for a specific device ---
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/devices/${DEVICE_ID}" | python3 -m json.tool
-
-# --- Get SCG backend connectivity status ---
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/connectivity" | python3 -m json.tool
-
-# --- Get alerts from registered devices ---
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/alerts" | python3 -m json.tool
-
-# Filter alerts by severity
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/alerts?severity=CRITICAL" | python3 -m json.tool
-
-# Filter alerts by device
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/alerts?deviceId=${DEVICE_ID}" | python3 -m json.tool
-
-# --- Trigger telemetry collection via REST ---
-curl -s --cacert "$CA" -X POST \
-  -u "${CREDS}" \
-  -H "Content-Type: application/json" \
-  "${SCG}/devices/${DEVICE_ID}/collect" | python3 -m json.tool
-
-# --- Get SCG version and configuration ---
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/system/info" | python3 -m json.tool
-
-# --- Get network/proxy configuration ---
-curl -s --cacert "$CA" -u "${CREDS}" \
-  "${SCG}/network/proxy" | python3 -m json.tool
-
-# --- Update proxy configuration via REST ---
-curl -s --cacert "$CA" -X PUT \
-  -u "${CREDS}" \
-  -H "Content-Type: application/json" \
-  "${SCG}/network/proxy" \
-  -d '{
-    "enabled": true,
-    "host": "proxy.corp.example.com",
-    "port": 8080,
-    "username": "proxyuser",
-    "password": "<proxypass>"
-  }' | python3 -m json.tool
-```
+!!! note "Where these facts come from"
+    Dell's *Secure Connect Gateway 5.x* guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.
 
 ## See also
 
-- [Secure Connect Gateway — Overview](../../)
+- [Scripts](../scripts/index.md)
+- [Operations](../operations/index.md)
+- [Overview](../index.md)

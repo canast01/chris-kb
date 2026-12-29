@@ -3,12 +3,14 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Storage troubleshooting — APD/PDL conditions, multipath failures, replication lag, snapshot failures, host I/O errors, and array health alerts."
+description: "Where to start with a storage problem: how many hosts are affected, safe checks on Linux, VMware and the array, and when to stop."
 ---
 # Storage — Troubleshooting
 
 <div class="kb-summary">
-Storage troubleshooting — APD/PDL conditions, multipath failures, replication lag, snapshot failures, host I/O errors, and array health alerts.
+Where to start with a storage problem, which checks are safe, and when to stop and get help.
+
+*Applies to: Linux, VMware ESXi, Pure, Dell PowerMax, NetApp ONTAP*
 </div>
 
 <div class="kb-grid kb-grid-2">
@@ -16,102 +18,123 @@ Storage troubleshooting — APD/PDL conditions, multipath failures, replication 
 <a class="kb-card" href="storage-latency/"><strong>Storage Latency</strong><span>Storage latency troubleshooting — array queue depth, fabric congestion, and host-side I/O analysis.</span></a>
 </div>
 
+!!! danger "Check first, change later"
+    Don't restart arrays, remove LUNs, repair a file system, or fail over or resume replication just to see if it helps. **You could lose data.**
+
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-symptom_index: "Symptom Index" {shape: rectangle}
-linux_host_io_diagnostics: "Linux Host I/O Diagnostics" {shape: rectangle}
-vmware_apd_recovery: "VMware APD Recovery" {shape: rectangle}
-replication_lag_diagnosis: "Replication Lag Diagnosis" {shape: rectangle}
-array_health_check_commands: "Array Health Check Commands" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> symptom_index: investigate
-symptom -> linux_host_io_diagnostics: investigate
-symptom -> vmware_apd_recovery: investigate
-symptom -> replication_lag_diagnosis: investigate
-symptom -> array_health_check_commands: investigate
-symptom_index -> resolution
-linux_host_io_diagnostics -> resolution
-vmware_apd_recovery -> resolution
-replication_lag_diagnosis -> resolution
-array_health_check_commands -> resolution
+q1: "How many hosts have the problem?" {shape: diamond}
+host: "One: check that host, its cable and HBA"
+q2: "Do they use the same array?" {shape: diamond}
+arr: "Check the array and its alerts"
+net: "Check the switches they share"
+chg: "What changed just before it started?"
+q1 -> host: "One"
+q1 -> q2: "Many"
+q2 -> arr: "Yes"
+q2 -> net: "No"
+host -> chg
+arr -> chg
+net -> chg
 ```
 
-## Symptom Index
+## Start Here
 
-| Symptom | Likely Cause | First Command |
+| What you see | Often caused by | Check first |
 |---|---|---|
-| All Paths Down (APD) in vCenter | Fabric or array outage | `esxcli storage core path list` |
-| Permanent Device Loss (PDL) | LUN removed or array offline | Check array health; check zoning |
-| Multipath path degraded | HBA or switch port issue | `multipath -ll` (Linux) |
-| I/O latency spike | Overloaded storage pool; dedup/compression | Check array I/O stats |
-| Snapshot job failing | Snapshot policy conflict; quota exceeded | Check array event log |
-| Replication lag growing | WAN bandwidth; source I/O rate high | Check replication stats on array |
-| Filesystem read-only | Underlying LUN error; I/O timeout | `dmesg | grep -i 'error\|read-only\|EXT4-fs'` |
+| VMware: **All Paths Down** (APD) | A switch, cable or array fault. The host expects the storage to come back | The array and switches |
+| VMware: **Permanent Device Loss** (PDL) | The LUN was removed, its ID changed, or the hardware failed | Ask the storage team what changed |
+| Linux: some paths failed | A cable, port, zoning or switch | `sudo multipath -ll` |
+| Slow storage | A busy array, a failed path or a busy host | [Storage Latency](storage-latency/index.md) |
+| Replication is falling behind | More writes than the link can carry | [Replication Failures](replication-failures/index.md) |
+| A file system became read-only | The kernel saw write errors | The kernel log. **Don't run a repair yet** |
+| Snapshots fail | No space, a limit or a schedule clash | The array's alerts |
 
-## Linux Host I/O Diagnostics
+## Linux Checks
+
+These only read:
 
 ```bash
-# Check for multipath failures
-multipath -ll
-dmesg | grep -i 'scsi\|sd[a-z]\|mpath\|failed'
-
-# I/O error log
-journalctl -k | grep -i 'error\|i/o error\|EXT4\|XFS' | tail -50
-
-# Check disk queue depth and wait
-iostat -xz 1 5
-# await > 20ms on SSD is abnormal
-
-# Check LUN presence
-lsblk; ls -la /dev/mapper/
+sudo multipath -ll                 # are all paths active and ready?
+lsblk                              # are the disks there?
+sudo journalctl -k --since "1 hour ago" | grep -iE "i/o error|failed path|read-only|reset"
+iostat -xz 1 5                     # how long each request takes
 ```
 
-**Expected output:** `multipath -ll` shows all paths in `active ready` state. `dmesg` grep returns no output. `iostat` shows `await` < 5 ms for SSD, < 20 ms for HDD under normal load.
-
-## VMware APD Recovery
-
-```bash
-# Rescan datastores after fabric restoration
-esxcli storage core adapter rescan --all
-esxcli storage core path list | grep -E 'State:|Device:|Adapter:'
-
-# If APD persists after fabric is restored:
-# 1. Put host in maintenance mode
-# 2. Remove and re-add storage adapter in vCenter
-# 3. Rescan
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
-**Expected output:** `esxcli storage core path list` shows `State: active` for all paths. APD condition resolves in vCenter (datastore no longer shows "All Paths Down").
+Compare the times with **what's normal for that server**. There isn't one limit that suits every system.
 
-## Replication Lag Diagnosis
+If a file system is read-only, fix the storage path first. Then get the data owner's approval, and have a good backup, before any repair.
+
+## VMware: Lost Storage
+
+| | All Paths Down (APD) | Permanent Device Loss (PDL) |
+|---|---|---|
+| **What the host knows** | It can't reach the storage, and doesn't know why | The array said the device is gone |
+| **What the host does** | Keeps trying. After 140 seconds by default, it stops all except virtual machine requests | Stops using the device |
+| **Where to fix it** | **On the array or the network**, not on the host | With the storage team |
+
+These only read:
 
 ```bash
-# Pure FlashArray — check active replication
-purepod list
-purepod show replication --pod <pod_name>
-
-# Dell PowerMax SRDF — check link state
-symrdf -g <dg_name> query
-
-# Generic: check WAN utilisation
-iperf3 -c <target-site-ip> -t 10   # bandwidth test between sites
+esxcli storage core path list | grep -E "Runtime Name:|State:"
+grep -iE "APD|PDL|permanently inaccessible" /var/log/vmkernel.log | tail -20
 ```
 
-## Array Health Check Commands
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-```bash
+**After an APD:** fix the array or network first. Then rescan the storage, and check each virtual machine. Broadcom says there's no clean way to recover a host from this, and that affected hosts **may need a restart**.
+
+**After a PDL:** if the LUN was removed by mistake, **stop and ask the storage team** whether it can be brought back. If it's gone for good, Broadcom's steps are to power off and unregister the virtual machines, unmount the datastore, and rescan every host.
+
+See [Datastore Inaccessible](../../virtualization/vmware/operations/troubleshooting/datastore-inaccessible.md).
+
+## Array Checks
+
+These only read. Use an account that can't make changes.
+
+```text
 # Pure FlashArray
-purearray monitor             # latency, IOPS, bandwidth
-purevolume monitor <volume>   # per-volume stats
+purealert list
+purearray list --controller
+purepod list
 
 # Dell PowerMax
-symcfg show -sid <sid>        # array health summary
-symdev list -sid <sid>        # device list
+symcfg list -dir all -sid <SymmID>
+symevent list -sid <SymmID> -start <hh:mm> -end <hh:mm> -v
 
 # NetApp ONTAP
-storage aggregate show -state !online   # degraded aggregates
+system health alert show
+storage aggregate show -state !online
 volume show -state !online
+snapmirror show -healthy false
 ```
+
+An empty answer can mean "no problems", or that the command failed. **Check for an error message.**
+
+## Before You Call the Vendor
+
+- When it started, with the time zone
+- Which hosts, LUNs and applications are affected
+- What changed in the last day
+- The array's serial number and software version
+- The output of the checks above. **Check it for secrets before you share it**
+
+## Verify
+
+- Every host has all its paths, not just one
+- The array has no open alerts about the problem
+- Replication has caught up, and the last backup worked
+- The application owner agrees that it's working
+
+## See also
+
+- [Storage — Known Issues](known-issues.md)
+- [PowerMax — Common Issues](../products/dell/powermax/troubleshooting/common-issues.md)
+- [ONTAP — Common Issues](../products/netapp/ontap/troubleshooting/common-issues.md)
+- [FlashArray — Common Issues](../products/pure/flasharray/troubleshooting/common-issues.md)

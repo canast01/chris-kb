@@ -6,64 +6,108 @@ tags:
   - firewall
   - ports
   - monitoring
-description: "Firewall port reference for Dell CloudIQ. CloudIQ is Dell's SaaS analytics and health monitoring platform. All Dell storage arrays that participate in..."
+description: "Firewall ports for CloudIQ (Dell AIOps) and Dell Secure Connect Gateway 5.x: into the gateway, out to Dell, and for remote support."
 ---
 # Dell CloudIQ — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Dell CloudIQ. CloudIQ is Dell's SaaS analytics and health monitoring platform. All Dell storage arrays that participate in CloudIQ must reach the CloudIQ cloud service via outbound HTTPS.
+The firewall ports you need to send data to CloudIQ, mostly through Dell Secure Connect Gateway.
 
-*Applies to: CloudIQ (SaaS)*
+*Applies to: CloudIQ (Dell AIOps), Secure Connect Gateway 5.x*
 </div>
-![Dell CloudIQ — Ports and Network Requirements](../../../../../assets/storage-dell-cloudiq-architecture-ports.svg)
 
-## How It Works
+!!! note "The name has changed"
+    CloudIQ is now called **Dell AIOps**. For a while it was also called APEX AIOps Infrastructure Observability. Older screens and guides use the old names.
 
-CloudIQ is a SaaS service — no on-premise CloudIQ server exists. Storage arrays send telemetry outbound to `cloudiq.dell.com`. Admin access is via browser to `cloudiq.dell.com` directly.
+```d2
+direction: right
+sys: "Storage systems"
+adm: "Admin's browser"
+gw: "Secure Connect Gateway"
+dell: "Dell's servers"
+web: "CloudIQ web page"
+sys -> gw: "9443"
+adm -> gw: "5700"
+gw -> dell: "443 and 8443"
+adm -> web: "443"
+```
 
-## Outbound — Array to CloudIQ (Required for Participation)
+!!! warning "Old versions of this page only listed port 443"
+    That isn't enough if you use a gateway. If you built firewall rules from the old page, check them against these tables **and** Dell's guide for your version.
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Storage array management IP | cloudiq.dell.com, *.dell.com | Telemetry upload, capacity and health data |
+## Out from the Gateway to Dell
 
-This applies to all CloudIQ-participating arrays:
-- Dell PowerStore
-- Dell PowerScale
-- Dell PowerMax / VMAX
-- Dell Unity XT
-- Dell Data Domain / PowerProtect DD
-- Dell ECS
+| Port | To | Used for |
+|---|---|---|
+| **443** TCP | Dell's core and global servers (below) | Registration, alerts, uploads and remote support |
+| **8443** TCP | The same servers | Remote support and keeping lists in step |
+| 990 TCP | Dell | Optional: a backup way to send alerts if 443 fails |
 
-## Admin Access (SaaS — No On-Prem Rules Needed)
+**Core servers:** `esrs3-core.emc.com` and `esrs3-coredr.emc.com`.
+**Global access servers:** a numbered list that starts with `esr3gduprd01.emc.com`. Get the full list from the support matrix for your version, because the gateway needs them all.
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 443 | TCP | cloudiq.dell.com | Admin browser access to CloudIQ dashboards |
+**Don't decrypt this traffic** in a proxy or firewall. The gateway then can't trust the connection.
 
-## Firewall Summary
+## Into the Gateway
 
-| From | To | Ports | Notes |
-|---|---|---|---|
-| All managed arrays (mgmt IPs) | cloudiq.dell.com | 443 | Required for CloudIQ participation — outbound only |
-| Admin browsers | cloudiq.dell.com | 443 | SaaS access — no on-prem rules needed |
+| Port | From | Used for |
+|---|---|---|
+| **5700** TCP | Admin computers only | The gateway's web page |
+| **9443** TCP | Storage systems | Registration, alerts and heartbeats |
+| 5701 to 5704 TCP | Systems the gateway collects from | Collected data |
+| 162 UDP | Systems that send SNMP alerts | Alerts, mostly from servers and switches |
+
+## From the Gateway to Your Network
+
+| Port | To | Used for |
+|---|---|---|
+| 22 TCP | Storage systems | Remote support by command line |
+| 443 TCP, and 80 on some systems | Storage systems | Remote support by web page. Some types use other ports |
+| 25 TCP | Your email server | Emails from the gateway |
+| 8443 TCP, or 8888 without encryption | Policy Manager | Remote access rules. **Use 8443** |
+
+## Without a Gateway
+
+Some systems can connect straight to Dell. They then need the way out to Dell themselves. The servers and ports depend on the product, so use **that product's** guide.
+
+## Your Browser
+
+| Port | To |
+|---|---|
+| 443 TCP | `cloudiq.dell.com`, and any new address Dell redirects you to |
 
 ## Verify
 
+Run this from the gateway's network. It only opens and closes connections.
+
 ```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From array management network — test CloudIQ connectivity
-curl -s -o /dev/null -w "%{http_code}" https://cloudiq.dell.com/
-# Expected: 200 or 302
+nc -vz esrs3-core.emc.com 443
+nc -vz esrs3-core.emc.com 8443
+nc -vz esrs3-coredr.emc.com 443
+nc -vz esrs3-coredr.emc.com 8443
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Then, from the storage network:
+
+```bash
+nc -vz <gateway> 9443
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+An open port doesn't prove that data arrives. Check the system's **Last Contact Time** in CloudIQ too.
+
+!!! note "Where these facts come from"
+    Dell's *Secure Connect Gateway 5.x* guides (excerpts and a copy of the support matrix) and Dell's CloudIQ white paper (H15691). Screens change between versions, so check Dell's guide for yours. Nothing here was run on a real gateway.
 
 ## See also
 
-- [Dell CloudIQ — Architecture](../how-it-works/)
-- [Dell PowerStore — Ports](../../powerstore/architecture/ports.md)
-- [Dell PowerScale — Ports](../../powerscale/architecture/ports.md)
+- [Deploy](../deploy/index.md)
+- [Diagnostics](../troubleshooting/diagnostics.md)
+- [Secure Connect Gateway](../../secure-connect-gateway/index.md)

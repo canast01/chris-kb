@@ -2,109 +2,116 @@
 tags:
   - architecture
   - dell
-description: "Integrations reference covering Integration Map, VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory and 1 more sections."
+description: "How Dell Unity XT works with VMware, backup tools, CloudIQ, Active Directory and scripts, with the VASA address and REST API rules."
 ---
 # Unity — Integrations
 
 <div class="kb-summary">
-Integrations reference covering Integration Map, VMware Integration, Backup Integration, CloudIQ Monitoring, Active Directory and 1 more sections.
+How Unity works with VMware, backup tools, CloudIQ, Active Directory and scripts.
 
-*Applies to: Unity XT*
+*Applies to: Unity XT, OE 5.x*
 </div>
 
-!!! warning "Only the Unity commands on this page were checked"
-    The `uemcli` commands were checked against Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19,
-    September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
-    hasn't been checked yet. Check those details in Dell's documentation for your version.
+!!! note "What was checked"
+    The `uemcli` commands come from Dell's *Unity Unisphere CLI User Guide* (version 5.5.5). Other facts come from Dell's guides and articles, some read as copies or excerpts. Nothing here was run on a real array.
 
-![Unity — Integrations](../../../../../assets/storage-dell-unity-architecture-integrations.svg)
+```d2
+direction: down
+vm: "VMware vCenter"
+bak: "Backup tool"
+ad: "Active Directory"
+scr: "Your scripts"
+uni: "Unity XT"
+gw: "Secure Connect Gateway"
+ciq: "CloudIQ"
+vm -> uni: "VASA, VAAI, datastores"
+bak -> uni: "snapshots or NDMP"
+uni -> ad: "sign-in and SMB shares"
+scr -> uni: "REST API"
+uni -> gw -> ciq
+```
 
-## Integration Map
+## VMware
 
-![Integration Map](../../../../../assets/storage-dell-unity-architecture-integrations-mermaid-svg.svg)
-
-## VMware Integration
-
-Unity XT integrates with VMware vSphere via multiple paths:
-
-**VASA Provider (vVols)**
-
-Unity includes an embedded VASA provider that enables VMware Virtual Volumes (vVols). Register the VASA provider in vCenter under **Storage > Storage Providers**. Use the Unity management IP and credentials. With vVols, each VMDK gets its own Unity LUN, enabling per-VM snapshot and replication policies.
-
-**NFS and VMFS Datastores**
-
-- NFS datastores: create a Unity filesystem and NFS export, then add the NFS datastore in vCenter. Use NFS v3 or v4.1.
-- VMFS datastores: provision a Unity LUN over FC or iSCSI and add it as a VMFS datastore in vCenter.
-- Enable VAAI (VMware APIs for Array Integration) — Unity supports VAAI for hardware offload of VMFS clone, zero, and lock operations.
-
-**Unity Plugin for vCenter**
-
-Install the Dell Unity vCenter plugin to provision Unity storage directly from the vCenter UI without switching to Unisphere.
-
-## Backup Integration
-
-| Backup Tool | Integration Method | Notes |
+| Feature | What it does | Notes |
 |---|---|---|
-| Veeam Backup & Replication | Unity storage snapshot integration (Veeam Storage Snapshots) | Veeam triggers Unity snapshots at backup time; requires Veeam Enterprise or higher |
-| CommVault | Unity snapshot API integration via IntelliSnap | Configure Unity array in CommVault as an IntelliSnap-capable array |
-| Veritas NetBackup | NetBackup Snapshot Manager with Unity snapshot support | Configure Unity as a snapshot array in NetBackup Snapshot Manager |
-| Generic NDMP | Unity NAS servers support NDMP for file-level backup | Use any NDMP-compatible backup tool; configure NDMP on the NAS server via `uemcli /net/nas/ndmp` |
+| **VMFS datastores** | LUNs over Fibre Channel or iSCSI | Give access to every host in the cluster |
+| **NFS datastores** | Unity file systems shared to ESXi | Use a NAS server on a redundant network |
+| **VAAI** | Lets the array do heavy work, such as copying | Check support for your versions |
+| **VASA** | Tells vCenter what the storage can do. vVols need it | Address below |
+| **VAI** | Shows ESXi hosts and VMs inside Unisphere | **Access > VMware** in Unisphere |
 
-## CloudIQ Monitoring
+To add Unity as a storage provider in vCenter, Dell gives this address:
 
-Unity XT registers with Dell CloudIQ automatically when a Secure Connect Gateway (SCG) is deployed and connected. CloudIQ provides health scores, capacity forecasting, and proactive alerts for Unity.
+```text
+https://<management-address>:8443/vasa/version.xml
+```
 
-Configuration steps:
+Use an account with the **Administrator** or **VMware Administrator** role. The second has fewer rights, so prefer it.
 
-1. Deploy the SCG virtual appliance and configure it with your Dell account.
-2. In the SCG web UI, add the Unity array using its management IP and credentials.
-3. The Unity array appears in CloudIQ within 15–30 minutes after SCG registration.
-4. SupportAssist must be enabled on Unity (Unisphere > **Settings > SupportAssist**) for CloudIQ telemetry collection.
+**Before you design with vVols,** check VMware's plans for them in your vSphere version.
+
+## Backup
+
+| Way | How it works | Check |
+|---|---|---|
+| **Array snapshots** | The backup tool asks Unity for a snapshot, then copies from it | That your tool's version supports your Unity OE version |
+| **3-way NDMP** | File backups go over the network | Works on every OE version in Dell's article |
+| **2-way NDMP** | File backups go over Fibre Channel to tape or virtual tape | Needs OE **4.4 or later**, and a **switch**. Direct cables aren't supported |
+
+You turn NDMP on in the NAS server's properties, on the **Protection & Events** tab.
+
+**A snapshot on the same array isn't a backup.** Keep a copy somewhere else, and test a restore.
+
+## CloudIQ
+
+CloudIQ is now called Dell AIOps. Unity sends its data through Secure Connect Gateway, or straight to Dell. **You set this up on the Unity system**, in its support settings. SupportAssist needs OE **5.3 or later**, and isn't for UnityVSA.
+
+See [CloudIQ — Deploy](../../cloudiq/deploy/index.md).
 
 ## Active Directory
 
-Unity supports LDAP/AD integration for two distinct purposes:
+There are **two separate** uses, and you set up each one on its own:
 
-| Integration | Purpose | Configuration |
-|---|---|---|
-| Unisphere AD authentication | Admin users log in to Unisphere with AD credentials | Unisphere: **Settings > Access > Directory Services** |
-| NAS server AD domain join | CIFS/SMB shares use AD for share permissions and Kerberos auth | Per NAS server: `/net/nas/cifs create ... -domain <domain> -username <user> -passwdSecure` (a change; plan it with the AD team) |
+| Use | Where |
+|---|---|
+| Admins sign in to Unisphere with their directory account | Directory services in the Unisphere settings. See [Authentication](../security/authentication.md) |
+| Users open SMB shares | Each NAS server joins the domain itself |
 
-For CIFS/SMB, each NAS server must be independently joined to the AD domain with a machine account in the appropriate OU. Ensure the NAS server's DNS is configured to resolve the domain controllers.
+For SMB, the NAS server needs working DNS, and its clock must match the domain controllers. A difference of more than 5 minutes stops Kerberos sign-in.
 
 ## REST API
 
-Unisphere for Unity exposes a REST API for all management operations. Use it for automation and integration with ITSM and monitoring tools.
+Two rules catch most people out:
+
+- Every request needs the header `X-EMC-REST-CLIENT: true`
+- A request that **changes or deletes** something also needs the `EMC-CSRF-TOKEN` header. You get the token from an earlier read
+
+This example only reads. `curl` asks for the password, so it isn't saved in your command history.
 
 ```bash
-CA=/path/to/sp-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Base URL
-https://<sp-ip>/api/types/
-
-# Authenticate (session-based — returns a cookie for subsequent requests)
-curl -c cookie.txt -b cookie.txt --cacert "$CA" -u admin \
-  -X GET "https://<sp-ip>/api/instances/system/0"
-
-# List all storage pools
-curl -c cookie.txt -b cookie.txt --cacert "$CA" \
-  -X GET "https://<sp-ip>/api/types/pool/instances?fields=name,sizeTotal,sizeUsed,health"
-
-# List all LUNs
-curl -c cookie.txt -b cookie.txt --cacert "$CA" \
-  -X GET "https://<sp-ip>/api/types/lun/instances?fields=name,sizeTotal,pool,health"
+CA=/path/to/ca.pem   # the CA that signed the array's certificate
+curl --cacert "$CA" -u '<read-only-user>' \
+  -H 'X-EMC-REST-CLIENT: true' -H 'Accept: application/json' \
+  'https://<management-address>/api/types/pool/instances?compact=true&fields=id,name'
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-The API supports basic auth and session (cookie) auth. Use session auth for scripts that make multiple API calls to avoid authenticating on each request. The full API reference is available in Unisphere under **Help > REST API Reference**.
+If the certificate isn't trusted, **don't turn the check off**. Fix the certificate or the CA file.
 
----
+## Verify
+
+- vCenter shows the storage provider as online
+- A test restore worked, from each backup way you use
+- Unity is in CloudIQ, with a recent Last Contact Time
+- API scripts use a read-only account unless they need more
 
 ## See also
 
-- [Unity — How It Works](../how-it-works/)
-- [Unity — Design Standards](../design-standards/)
+- [Ports](ports.md)
+- [How It Works](how-it-works.md)
+- [Authentication](../security/authentication.md)
+- [Backup & Restore](../operations/backup-restore.md)

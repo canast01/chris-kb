@@ -2,147 +2,82 @@
 tags:
   - dell
   - operations
-description: "SCG operations: device registration, connectivity health checks, firmware advisory review, SupportAssist case creation, and daily telemetry verification..."
+description: "Daily gateway checks, how to fix a system that stopped reporting, and how to update the gateway safely."
 ---
 # Secure Connect Gateway — Operations
 
 <div class="kb-summary">
-SCG operations: device registration, connectivity health checks, firmware advisory review, SupportAssist case creation, and daily telemetry verification.
+Daily gateway checks, how to fix a system that stopped reporting, and how to update the gateway safely.
 
-*Applies to: Secure Connect Gateway*
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+*Applies to: Secure Connect Gateway 5.x (virtual edition)*
 </div>
 
----
+!!! danger "Don't use the gateway commands from old versions of this page"
+    We couldn't find those commands, log folders or API addresses in Dell's guides, so they were removed. **Use the gateway's web page instead**, and ask Dell Support before you change anything from a command line.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** your own admin account on the gateway's web page, `https://<gateway>:5700`
+- **List:** an approved list of every system that should report through this gateway
+- **Approval:** get change approval before an update, a restart or a settings change
+- **Watching without it:** know how you'll spot faults while the gateway is down
 
 ## Daily Checks
 
-| Check | Command | Notes |
+| Check | Where | Good result |
 |---|---|---|
-| [ ] Confirm SCG appliance service is running (`dsagw status` | `dsagw status` | expect `active (running)`) |
-| [ ] Confirm all expected devices are listed and show a CONNECTED state | `dsagw list-devices` |  |
-| [ ] Confirm no connectivity failures in the last 24 hours (review SCG |  |  |
-| [ ] Confirm proactive alert forwarding is active |  | at least one SupportAssist test event should have forwarded successfully this week |
+| Every system is there | **Devices** page | It matches **your own list**. A missing system won't raise an alarm |
+| Each one was checked successfully | **Devices** page, inventory validation status | **Success**. Read the reason for any warning |
+| Each one is connected | Select the system to open its overview | **Connected**, with a recent heartbeat. Some types show **Remote access not supported** |
+| Data reaches Dell | Dell AIOps (CloudIQ), **Last Contact Time** | It's recent for every system |
+| The virtual machine is healthy | Your hypervisor | Enough disk, memory and CPU |
 
-## Health Check
+**A green gateway doesn't mean your storage is healthy.** Check the storage itself too.
 
-```bash
-# SSH to the SCG appliance
-ssh admin@<scg_appliance_ip>
+## A System Stopped Reporting
 
-# Check SCG gateway service status
-dsagw status
-
-# List all registered devices and their connectivity state
-dsagw list-devices
-
-# Show SCG version and build information
-dsagw version
-
-# Check recent SCG event log for errors or connectivity failures
-dsagw log show --last 100
-
-# Test connectivity to Dell backend (SupportAssist cloud)
-dsagw connectivity-check
-
-# Check TLS certificate validity (confirm cert is not near expiry)
-dsagw certificate show
-
-# Check proxy configuration (if SCG uses an outbound proxy)
-dsagw proxy show
+```d2
+direction: down
+q1: "Do all systems have the problem?" {shape: diamond}
+gw: "Check the gateway, then its way out to Dell"
+q2: "Can the system reach the gateway?" {shape: diamond}
+net: "Fix the network, port 9443 or DNS"
+set: "Check the support settings on the system"
+ok: "Check the Last Contact Time again"
+q1 -> gw: "Yes"
+q1 -> q2: "No, just one"
+q2 -> net: "No"
+q2 -> set: "Yes"
+gw -> ok
+net -> ok
+set -> ok
 ```
 
-## Change Readiness
+1. **Check the storage system directly first.** It may have a real fault, and Dell may not have been told
+2. Find out what changed: firewall, proxy, DNS, address, certificate or password
+3. **All systems affected:** check the virtual machine, then the ports out to Dell. See [Ports](../../cloudiq/architecture/ports.md)
+4. **One system affected:** check that it can reach the gateway on port 9443. Then check its own support settings
+5. Don't delete the system and add it again as a first step. Ask Dell Support what you'd lose
+6. When it's fixed, send a test alert **from the storage system** and check that it arrives
 
-- [ ] Confirm all connected devices are currently sending telemetry (`dsagw list-devices` — all CONNECTED)
-- [ ] Note which devices rely on SCG for SupportAssist auto-case creation (a restart will briefly interrupt forwarding for these)
-- [ ] Confirm no active support cases are in a state where SCG telemetry is actively being collected
-- [ ] Download and verify the SCG patch/upgrade file checksum before applying
-- [ ] Confirm rollback procedure in case the SCG upgrade fails (snapshot the SCG VM before patching)
+## Update the Gateway
 
-| Item | Status | Notes |
-|---|---|---|
-| All devices CONNECTED before window | | |
-| Devices relying on SCG auto-case creation identified | | |
-| No active support cases requiring live telemetry | | |
-| Upgrade file checksum verified | | |
-| SCG VM snapshot taken | | |
-
-## Incident Triage
-
-**On alert or issue:**
-1. SSH to the SCG appliance and run `dsagw status` to confirm the service is running
-2. Run `dsagw connectivity-check` to test connectivity to the Dell backend
-3. Run `dsagw list-devices` to identify which devices are in a DISCONNECTED or ERROR state
-4. Check recent logs with `dsagw log show --last 200` for error messages related to proxy, certificate, or network failures
-5. If the SCG VM itself is unreachable, check the hypervisor layer (vSphere/ESXi) and VM power state
-6. If a SupportAssist alert was not forwarded, check the alert forwarding log in CloudIQ Settings
-
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| Device stopped reporting to CloudIQ | SCG connectivity failure | Run `dsagw connectivity-check`, check proxy settings, check firewall rules for outbound HTTPS (443) to `*.dell.com` |
-| SCG appliance unreachable via SSH | VM down or network issue | Check VM power state in vSphere, check management network, restart VM if powered off |
-| `dsagw status` shows service stopped | SCG service crashed | Run `dsagw start`, check `dsagw log show --last 50` for crash reason |
-| Certificate error in SCG logs | TLS cert expired or untrusted | Run `dsagw certificate show`, renew cert or update trust store |
-| SupportAssist alert not forwarded | Alert forwarding misconfigured or backend unreachable | Run `dsagw connectivity-check`, verify alert routing in CloudIQ Settings > SupportAssist |
-| Proxy authentication failure in logs | Proxy credentials changed | Update proxy credentials with `dsagw proxy set --user <user> --password <password>` |
-
-## Maintenance Window
-
-1. Take a VM snapshot of the SCG appliance before beginning
-2. Notify stakeholders that SupportAssist auto-case creation will be briefly interrupted
-3. Stop the SCG service gracefully if required by the patch:
-   ```bash
-   dsagw stop
-   ```
-4. Apply the SCG patch/upgrade using the offline or online update method:
-   ```bash
-   # Online update (if SCG has internet access)
-   dsagw update
-
-   # Offline update (upload update bundle first)
-   dsagw update --bundle /path/to/scg_update_bundle.bin
-   ```
-5. Start the SCG service after the update:
-   ```bash
-   dsagw start
-   dsagw status
-   ```
-6. Re-validate device connectivity:
-   ```bash
-   dsagw list-devices
-   dsagw connectivity-check
-   ```
-7. Delete the VM snapshot once validation is complete
-
-## Post-Change Validation
-
-- [ ] `dsagw status` confirms service is `active (running)`
-- [ ] `dsagw list-devices` shows all previously CONNECTED devices are CONNECTED again
-- [ ] `dsagw connectivity-check` confirms successful connectivity to Dell backend
-- [ ] CloudIQ shows all systems reporting (no "Not Reporting" or "No Data" states)
-- [ ] SupportAssist test event forwarded successfully after restart
-- [ ] VM snapshot deleted after successful validation
-
----
+1. Read the release notes for the new version. Check that your systems are still supported
+2. Tell the people who rely on Dell's automatic cases. **Alerts may not reach Dell during the update**
+3. Make a backup the way Dell's guide says. If you use a snapshot, check that Dell supports it, and delete it afterwards
+4. Update one gateway at a time, if you have two
+5. Follow the steps in Dell's guide for your version
+6. Do the daily checks again, and compare with your list
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Every system on your list is there, with a recent heartbeat
+- A test alert reached Dell and the right person in your team
+- Any snapshot or paused alert from the change has been cleaned up
+- The change record says what was done
 
 ## See also
 
-- [Cli Reference](../cli-reference/)
-- [Scripts](../scripts/)
-- [Secure Connect Gateway — Overview](../)
+- [FAQ](faq.md)
+- [Ports](../../cloudiq/architecture/ports.md)
+- [CloudIQ — Diagnostics](../../cloudiq/troubleshooting/diagnostics.md)

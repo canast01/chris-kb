@@ -4,69 +4,84 @@ tags:
   - unity
   - dell
   - known-issues
-description: "Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere for Unity, NAS, SAN, and replication."
+description: "Where to find real Dell Unity known issues, and problems that look like bugs but usually are not, with safe checks for each."
 ---
 # Dell Unity — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known Unity XT bugs, error codes, and workarounds covering Unisphere for Unity, NAS, SAN, and replication.
+Where to find Dell's known issues for your version, and problems that look like bugs but usually aren't.
 
-*Applies to: Unity XT / UnityVSA, OE 5.x*
+*Applies to: Unity XT, UnityVSA, OE 5.x*
 </div>
 
-!!! warning "Only the Unity commands on this page were checked"
-    The `uemcli` commands were checked against Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19,
-    September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
-    hasn't been checked yet. Check those details in Dell's documentation for your version.
-
-![Dell Unity — Known Issues and Error Codes](../../../../../assets/storage-dell-unity-troubleshooting-known-issues.svg)
-
+!!! note "What was checked"
+    The `uemcli` commands come from Dell's *Unity Unisphere CLI User Guide* (version 5.5.5). Other facts come from Dell's guides and articles, some read as copies or excerpts. Nothing here was run on a real array.
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-host_connectivity: "Host Connectivity" {shape: rectangle}
-replication: "Replication" {shape: rectangle}
-unisphere_for_unity: "Unisphere for Unity" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> host_connectivity: investigate
-symptom -> replication: investigate
-symptom -> unisphere_for_unity: investigate
-host_connectivity -> resolution
-replication -> resolution
-unisphere_for_unity -> resolution
+err: "You see an error"
+ver: "Find your exact OE version"
+rn: "In Dell's release notes for it?" {shape: diamond}
+fix: "Follow Dell's fix or workaround"
+tab: "Check the tables below"
+case: "Open a Dell case"
+err -> ver -> rn
+rn -> fix: "Yes"
+rn -> tab: "No"
+tab -> case: "not solved"
 ```
 
 ## Before you begin
 
-- Unity alerts appear in Unisphere for Unity → Alerts.
-- Health and alerts: `uemcli <switches> /sys/general show -detail` and `uemcli <switches> /event/alert/hist show`. Service information is collected only when Dell Support asks, with service user credentials.
-- ESRS / SRS must be active for proactive Dell support.
+- **This isn't a list of Dell's bugs.** For those, read the **release notes** for your OE version, and Dell's support articles
+- **Access:** the **Operator** role is enough for the checks
+- **Changes:** don't restart an SP, or change replication, to clear an error
 
-## Host Connectivity
+In each command, `<switches>` means your approved connection options, **including `-d <array>`**. See [CLI Reference](../operations/cli-reference.md#connect-safely).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| iSCSI host not seeing LUN after mapping | Unity OE 5.x | Host object not created or initiator not registered | Register iSCSI IQN in Unisphere → Hosts; map storage resource to host | N/A |
-| NFS export `Permission denied` on mapped host | Unity OE 5.x | Host access mode not set to `read/write` | Edit NFS share access → set host access to RW | N/A |
+## Find Your Version and Alerts
+
+```text
+uemcli <switches> /sys/general show -detail
+uemcli <switches> /event/alert/hist show
+```
+
+## Host Access
+
+| What you see | Usual cause | What to do |
+|---|---|---|
+| The host can't see a LUN | The initiator isn't registered, or the host has no access | Check the host under **Access > Hosts**, then zoning or iSCSI sign-in |
+| NFS says `Permission denied` | The share doesn't give that client access | Check the share's default access and host list |
+| SMB sign-in fails for everyone | DNS, the clock or the domain connection | Compare the NAS server's time with the domain controllers |
 
 ## Replication
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Async replication session in `ERROR` state | Unity OE 5.x | Replication port 443 or 8888 blocked between sites | Verify TCP 443 and 8888 between both Unity management IPs | N/A |
-| Replication failover leaves source in read-only mode | Unity OE 5.x | Expected behavior — source is read-only post-failover until reprotect | Run reprotect after confirming production is running on destination | N/A |
+| What you see | Usual cause | What to do |
+|---|---|---|
+| A session isn't healthy | The systems can't reach each other | Check the [replication ports](../architecture/ports.md#replication) |
+| It broke after an update to OE 5.5 | Port **5086** is closed. Dell needs it from OE 5.5.0 | Open it between the replication addresses |
+| You can't write to the old source after a failover | **This is normal** | Don't "fix" it. Follow the plan in [Common Issues](common-issues.md#replication) |
 
-## Unisphere for Unity
+!!! danger "Don't fail over, fail back or resume to clear an error"
+    You could overwrite the newest data. Find out **which side has it** first, and get Dell's help if you aren't sure.
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Unisphere UI blank after OE upgrade | Unity OE 5.x | Browser cache incompatible with new UI | Clear browser cache and cookies; use private/incognito window | N/A |
-| `uemcli login failed` after password change | Unity OE 5.x | Saved credentials in the local lockbox are out of date | Remove them with `uemcli -d <array> -removeUser`, then save the new ones with `-saveUser` | N/A |
+## Unisphere and CLI
+
+| What you see | Usual cause | What to do |
+|---|---|---|
+| The page is blank after an update | The browser kept old files | Try a private window, then clear the cache |
+| `uemcli` sign-in fails after a password change | The saved password is old | Remove it with `uemcli -d <array> -removeUser`, then save the new one with `-saveUser` |
+| A certificate warning | The certificate changed, or was never trusted | Check it with the array's owner **before** you accept it |
+
+## Verify
+
+- The error is gone, and `Health state` is `OK (5)`
+- No new alerts have appeared
+- The cause is in your records, with Dell's article number if there is one
 
 ## See also
 
-- [Dell Unity — Common Issues](../common-issues/)
-- [Dell CloudIQ — Known Issues](../../cloudiq/troubleshooting/known-issues.md)
+- [Common Issues](common-issues.md)
+- [Diagnostics](diagnostics.md)
+- [Escalation](escalation.md)
+- [Install & Upgrade](../operations/install-upgrade.md)
