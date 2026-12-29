@@ -2,187 +2,114 @@
 tags:
   - architecture
   - security
-description: "Venafi Trust Protection Platform (TPP) is the enterprise certificate lifecycle management system. It enforces certificate policy, integrates with multiple..."
+description: "How Venafi manages certificates: servers, database, policy folders, CA templates, the way of a certificate, and what happens if a server fails."
 ---
 # Venafi — How It Works
 
 <div class="kb-summary">
-Venafi Trust Protection Platform (TPP) is the enterprise certificate lifecycle management system. It enforces certificate policy, integrates with multiple CA backends, automates renewal, and provides visibility across all managed certificates.
+How Venafi gets, installs and watches certificates.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
- The SaaS equivalent is Venafi as a Service (VaaS / TLS Protect Cloud).
+```d2
+direction: down
+u: "People, vcert, API"
+l: "Load balancer"
+v: "Venafi servers"
+d: "SQL Server\nwith all data"
+c: "CA"
+t: "Servers and\nload balancers"
+u -> l: "HTTPS"
+l -> v
+v -> d
+v -> c: "gets certificates"
+v -> t: "installs them"
+```
 
----
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+You only need to know what a certificate is: a file that proves the name of a server, for a limited time. If it ends, connections fail. With hundreds of them, nobody can watch this by hand.
 
----
+## The Parts
 
-## Component Overview
+| Part | What it does |
+|---|---|
+| **Main service** (*vPlatform*) | Does the work: asks CAs, installs, checks, renews |
+| **Website** (IIS) | The web pages and the API |
+| **Logging** | Writes events, and sends emails and syslog |
+| **SQL Server** | Keeps everything: settings, certificates and encrypted private keys |
+| **Encryption key** | Protects the secrets in the database. It's **not** in the database |
+| Server Agent | Optional program on other servers |
 
-| Component | Role | Deployment |
-|---|---|---|
-| Policy Server | Lifecycle management, CA integration, policy enforcement | On-prem VM (primary + secondary) |
-| Edge Proxy | Certificate discovery across segmented networks | Lightweight on-prem agent |
-| Log Server | Audit event aggregation and SIEM forwarding | On-prem VM or syslog target |
-| VaaS / TLS Protect Cloud | SaaS alternative to TPP | Hosted by Venafi |
-| CA Connectors | Integration adapters for ADCS, DigiCert, Entrust | Configured on Policy Server |
-| Venafi SDK / REST API | Automation and integration interface | Consumed by CI/CD and scripts |
+All Venafi servers are the same kind, and share one database. There's no main server and no spare server. You can decide which server does which work.
 
----
+## Policy Folders
 
-## Trust Protection Platform Topology
+Certificates are in folders, like files. The start is `\VED\Policy`.
 
-```d2
-direction: down
+- A folder sets rules: CA, key size, contact, approver, renewal
+- Rules and rights go down to the folders below
+- A **locked** rule can't be changed further down
 
-a: "Security administrator" {shape: rectangle}
-t: "Venafi Trust\nProtection Platform" {shape: rectangle}
-ds: "Discovery\nfinds existing certificates" {shape: rectangle}
-ca: "Certificate authorities\nAD CS, DigiCert, Entrust" {shape: rectangle}
-i: "Servers and load balancers" {shape: rectangle}
-s: "SIEM and monitoring" {shape: rectangle}
+More: [Access control](../../security/access-control/index.md#rules-on-folders).
 
-a -> t: "web console"
-ds -> t: "found certificates"
-t -> ca: "requests certificates"
-t -> i: "installs and renews"
-t -> s: "events"
-```
-
----
-
-## Policy Tree Structure
-
-The Venafi policy tree (`\VED\Policy\`) organises certificates into folders that apply inheritance-based policy. Certificates inherit policy settings from parent folders unless explicitly overridden.
-
-![Venafi — How It Works — Diagram](../../../../../assets/security-venafi-architecture-how-it-works-diagram.svg)
-
-Policy folder settings:
-
-- CA template / connector to use for issuance
-- Validity period and renewal window
-- Key algorithm and minimum key size
-- Required SANs and prohibited wildcard usage
-- Approval workflow (auto-issue vs. manual approval)
-- Notification contacts for expiry alerts
-
----
-
-## CA Connectors
-
-| CA Type | Connector | Notes |
-|---|---|---|
-| Microsoft ADCS | ADCS connector (built-in) | Requires CES/CEP or direct RPC access to CA |
-| DigiCert | DigiCert connector | Requires DigiCert API key; supports OV/EV/DV |
-| Entrust | Entrust connector | Requires Entrust API key and client credentials |
-| Let's Encrypt | ACME connector | HTTP-01 or DNS-01 challenge; requires accessible validation endpoint |
-| Internal standalone CA | Generic PKCS#10 / SCEP | For CAs without a native connector |
-
-```d2
-direction: right
-
-t: "Venafi Trust\nProtection Platform" {shape: rectangle}
-a: "Microsoft AD CS\ninternal" {shape: rectangle}
-dg: "DigiCert\npublic" {shape: rectangle}
-e: "Entrust\npublic" {shape: rectangle}
-l: "ACME CA\nfor example Let's Encrypt" {shape: rectangle}
-v: "HashiCorp Vault PKI\nshort-lived" {shape: rectangle}
-
-t -> a: "DCOM"
-t -> dg: "REST API"
-t -> e: "API"
-t -> l: "ACME"
-t -> v: "REST API"
-```
-
----
-
-## Certificate Lifecycle Flow
+## The Way of a Certificate
 
 ```d2
 direction: down
-
-r: "Certificate request" {shape: rectangle}
-p: "Does it meet\nthe policy?" {shape: diamond}
-x: "Rejected, with the reason" {shape: rectangle}
-a: "Is approval\nneeded?" {shape: diamond}
-ap: "Approved?" {shape: diamond}
-c: "CA issues the certificate" {shape: rectangle}
-s: "Venafi stores it and\nwatches the expiry date" {shape: rectangle}
-n: "Renewal is due" {shape: rectangle}
-v: "Revoke it at the CA\nand request a new one" {shape: rectangle}
-
+r: "Request"
+p: "Does it follow\nthe rules?" {shape: diamond}
+x: "Refused"
+a: "Approval,\nif needed"
+c: "CA makes the\ncertificate"
+i: "Install it"
+w: "Check it\neach day"
+n: "Renew before\nthe end"
 r -> p
-p -> x: "No"
-p -> a: "Yes"
-a -> c: "No"
-a -> ap: "Yes"
-ap -> c: "Yes"
-ap -> x: "No"
-c -> s
-s -> n: "close to expiry"
-n -> c: "new request"
-s -> v: "key compromised"
+p -> x: "no"
+p -> a: "yes"
+a -> c -> i -> w -> n
+n -> a
 ```
 
----
+1. Someone asks for a certificate, or Venafi finds an old one in the network.
+2. Venafi checks the rules of the folder.
+3. A **CA template** tells it how to reach the CA.
+4. It gets the certificate, and stores it.
+5. With the type *Provisioning*, it installs it too. See [the types](../../operations/procedures/index.md#choose-the-management-type).
+6. Once a day, it checks if the real server shows the right certificate.
+7. By default, it renews 30 days before the end. **A renewed certificate is a new one**, and must be installed again.
 
-## High Availability
+Each step has a [number](../../troubleshooting/known-issues.md#stages) that you see if there's an error.
 
-Venafi TPP is deployed as a primary + secondary pair sharing a common Microsoft SQL Server backend.
+## What Happens If Something Fails?
 
-```d2
-direction: right
+| What fails | What happens |
+|---|---|
+| All of Venafi | Your certificates still work **until they end**. Nothing is renewed |
+| One of two servers | The other one goes on, if it can reach the same CAs and networks |
+| The database | Venafi stops completely |
+| The CA | New requests wait or fail |
+| The encryption key is lost | **The private keys and passwords in the database are lost** |
 
-client: "API Consumers\n(CI-CD / scripts / UI" {shape: rectangle}
-lb: "Load Balancer / VIP\n(venafi.corp.example.com" {shape: rectangle}
-tppPrimary: "TPP Primary Node\n(active" {shape: rectangle}
-tppSecondary: "TPP Secondary Node\n(active" {shape: rectangle}
-sqlAG: "SQL Server\n(Always On AG preferred" {shape: rectangle}
-edgeProxy: "Edge Proxy\n(segmented network" {shape: rectangle}
-admin: "Security Admin\n(portal" {shape: rectangle}
+## Several Networks
 
-client -> lb
-lb -> tppPrimary
-lb -> tppSecondary
-tppPrimary -> sqlAG
-tppSecondary -> sqlAG
-edgeProxy -> lb
-admin -> lb
-```
+Give each closed network its own Venafi server, and set that this server does the work there. It needs a way to the database. Then the other servers don't need access. Keep the way to the database fast: with a slow one, everything is slow.
 
-Both nodes are active; the load balancer distributes requests. SQL Server is the single source of truth — both nodes are stateless with respect to certificate data. If one node fails, the load balancer routes all traffic to the remaining node.
+## The Cloud Service
 
-```powershell
-Get-Service -Name "Venafi*" | Select-Object Name, Status
-Test-NetConnection -ComputerName sql01.corp.example.com -Port 1433
-```
+There's also *Certificate Manager, SaaS*. The vendor runs it, and you install a small helper in your network. It works differently, so these pages don't fit it.
 
----
+## See also
 
-## Network Requirements
-
-| Source | Destination | Port | Purpose |
-|---|---|---|---|
-| TPP Policy Server | ADCS (CES endpoint) | TCP 443 | Certificate enrolment |
-| TPP Policy Server | DigiCert / Entrust APIs | TCP 443 | External CA issuance |
-| TPP Policy Server | SQL Server | TCP 1433 | Database backend |
-| Edge Proxy | TPP Policy Server | TCP 443 | Proxy registration and data sync |
-| Admin / CI-CD | TPP Policy Server | TCP 443 | REST API and web UI |
-| TPP Log Server | Splunk / SIEM | TCP 514 / 6514 | Syslog event forwarding |
-
----
-
-## REST API Access
-
-Venafi TPP exposes a REST API at `https://<tpp-fqdn>/vedsdk/`.
-
-Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
+- [Ports](../ports.md)
+- [Integrations](../integrations/index.md)
+- [Vendor: policies](https://docs.venafi.com/Docs/current/TopNav/Content/Policies/c_policies_tpp.php)
+- [Vendor: stages](https://docs.venafi.com/Docs/current/TopNav/Content/Certificates/r-cert-lifecycle-stages.php)
+- [Vendor: network needs](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-network-connectivity-requirements.php)

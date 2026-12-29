@@ -4,211 +4,127 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Venafi TLS Protect diagnostic commands: check Windows service status, test SQL Server connectivity, inspect TPP and VdcLogFile logs, diagnose CA connector..."
+description: "Find the cause of a Venafi problem: check services, database, ports, events and the CA, turn on debug logging, and collect details for support."
 ---
 # Venafi — Diagnostics
 
 <div class="kb-summary">
-Venafi TLS Protect diagnostic commands: check Windows service status, test SQL Server connectivity, inspect TPP and VdcLogFile logs, diagnose CA connector failures, test certificate issuance via REST API, and collect the diagnostic bundle for Venafi support cases.
+Find out where the problem is: the server, the database, the CA or the target.
 
-*Applies to: Venafi TLS Protect (TPP) on Windows Server*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_venafi_windows_services: "Step 1 — Check Venafi Windows services" {shape: rectangle}
-step_2_test_sql_server_connectivity: "Step 2 — Test SQL Server connectivity" {shape: rectangle}
-step_3_check_the_certificate_object_: "Step 3 — Check the certificate object for errors" {shape: rectangle}
-step_4_check_ca_connector_status: "Step 4 — Check CA connector status" {shape: rectangle}
-step_5_inspect_tpp_log_files: "Step 5 — Inspect TPP log files" {shape: rectangle}
-step_6_test_certificate_issuance_via: "Step 6 — Test certificate issuance via REST API" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_venafi_windows_services: investigate
-symptom -> step_2_test_sql_server_connectivity: investigate
-symptom -> step_3_check_the_certificate_object_: investigate
-symptom -> step_4_check_ca_connector_status: investigate
-symptom -> step_5_inspect_tpp_log_files: investigate
-symptom -> step_6_test_certificate_issuance_via: investigate
-step_1_check_venafi_windows_services -> resolution
-step_2_test_sql_server_connectivity -> resolution
-step_3_check_the_certificate_object_ -> resolution
-step_4_check_ca_connector_status -> resolution
-step_5_inspect_tpp_log_files -> resolution
-step_6_test_certificate_issuance_via -> resolution
+direction: right
+a: "Status of\nthe servers"
+b: "Database"
+c: "Events of the\ncertificate"
+d: "CA or target"
+e: "Debug log"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Venafi TPP admin role; Windows admin on the TPP server; SQL Server read access to the VenafiDB
-- **Gather first:** the certificate DN (Distinguished Name in the object tree), the exact error message from the certificate object or log, and whether the issue affects one certificate or all issuance through a specific CA
-- **Scope:** confirm whether the issue is a single certificate, all certificates issued by one CA connector, or all Venafi functionality
-- **CA connector dependency:** most issuance failures trace to the CA connector — always test the connector before deep log diving
+- **Access:** administrator on the Venafi servers, and *Read* on the certificate
+- **Changes:** steps 1 to 4 only read. Debug logging writes a lot into the database
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Step 1: Are the Servers Up?
 
-## Step 1 — Check Venafi Windows services
-
-```powershell
-# On the Venafi TPP server
-Get-Service -Name "Venafi*" | Select-Object Name, Status, StartType
-# Expected services:
-#   VedWebSDK:      Running (REST API and web UI backend)
-#   VenafiEngine:   Running (certificate lifecycle policy engine)
-#   VenafiLog:      Running (audit and event logging)
-
-# Start any stopped service
-Start-Service -Name "VenafiEngine"
-Start-Service -Name "VedWebSDK"
-
-# Windows Application Event Log for Venafi errors
-Get-EventLog -LogName Application -Source "Venafi*" -Newest 50 |
-  Format-Table TimeGenerated, EntryType, Message -Wrap
-
-# IIS application pool for Venafi
-Import-Module WebAdministration
-Get-WebConfiguration "system.applicationHost/applicationPools/add" |
-  Where-Object { $_.name -match "Venafi" } | Select-Object name, state
-# Expected: state = Started; managedRuntimeVersion = v4.0
-```
-
----
-
-## Step 2 — Test SQL Server connectivity
-
-Venafi TPP stores all certificate metadata and the object tree in SQL Server. Loss of SQL connectivity stops all TPP functions.
+Open the **System Status** dashboard. Then, on a server that has a problem:
 
 ```powershell
-# Quick connectivity test to the Venafi SQL database
-$sql = New-Object System.Data.SqlClient.SqlConnection
-$sql.ConnectionString = "Server=<sql-server-fqdn>;Database=VenafiDB;Integrated Security=True;Connect Timeout=10"
-try {
-  $sql.Open()
-  Write-Host "SQL connection: $($sql.State)"
-  $sql.Close()
-} catch {
-  Write-Host "SQL connection FAILED: $($_.Exception.Message)"
-}
+# Old versions say "Venafi", new versions can say "Palo Alto Networks"
+Get-Service | Where-Object DisplayName -match 'Venafi|Palo Alto Networks|Trust Protection' |
+  Format-Table Name, DisplayName, Status
 
-# Test TCP port to SQL Server (default port 1433)
-Test-NetConnection -ComputerName <sql-server-fqdn> -Port 1433
-# Expected: TcpTestSucceeded: True
+Get-Service W3SVC
 
-# Check SQL Server Agent jobs on the VenafiDB (from SQL Server)
-# SSMS → SQL Server Agent → Jobs → look for Venafi maintenance jobs
-# Failed SQL Agent jobs can cause log table bloat leading to performance issues
+# Errors of the last day
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1,2; StartTime = (Get-Date).AddDays(-1) } |
+  Where-Object ProviderName -match 'Venafi|Trust Protection|MSSQL|\.NET|ASP' |
+  Select-Object -First 30 TimeCreated, ProviderName, Message | Format-List
 ```
 
----
+Start and stop the services in the **Configuration Console > Product**. If a service stops again, find out why first.
 
-## Step 3 — Check the certificate object for errors
-
-Find the certificate in the web interface, then check its status and error messages.
-
-Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
-
-
----
-
-## Step 4 — Check CA connector status
-
-Test the CA connection in the web interface. Don't turn off certificate checks to make a test pass: that can hide the real problem.
-
-Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
-
-
----
-
-## Step 5 — Inspect TPP log files
+## Step 2: Does the Database Answer?
 
 ```powershell
-# Primary Venafi engine log
-$logDir = "C:\ProgramData\Venafi\log"
-Get-ChildItem $logDir -Filter "VdcLogFile*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 3
-
-# Read the most recent log file and filter for errors
-$latestLog = Get-ChildItem $logDir -Filter "VdcLogFile*.log" |
-  Sort-Object LastWriteTime -Descending | Select-Object -First 1
-Get-Content $latestLog.FullName -Tail 500 |
-  Select-String -Pattern "Error|Exception|Failed|WARNING|CA.*reject" -CaseSensitive:$false
-
-# IIS log for REST API calls (access.log equivalent)
-$iisLog = "C:\inetpub\logs\LogFiles\"
-Get-ChildItem $iisLog -Recurse -Filter "*.log" |
-  Sort-Object LastWriteTime -Descending | Select-Object -First 3
-# Look for: 500 errors, 401 auth failures
-
-# Search VdcLogFile for a specific certificate
-$certCommonName = "app.corp.example.com"
-Select-String -Path "$logDir\VdcLogFile*.log" -Pattern $certCommonName |
-  Select-Object -Last 50
+Test-NetConnection "<sql_server>" -Port 1433
 ```
 
----
+`TcpTestSucceeded` must be `True`. This only tests the network. For more, ask the database team: is the disk full, are there locks, does *Always On* sync?
 
-## Step 6 — Test certificate issuance via REST API
+## Step 3: What Happened to This Certificate?
 
-Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
+1. Open the certificate, and read the red banner and the [stage number](../known-issues.md#stages).
+2. Read its log. **The first error is mostly the real one.**
+3. Which server did the work? It isn't always the one that you're signed in to.
+4. In the Configuration Console, the **Event Viewer** shows the events of the last 7 days.
 
+## Step 4: Can It Reach the CA and the Target?
 
----
-
-## Step 7 — Collect diagnostic bundle for Venafi support
+Run this on the server that did the work:
 
 ```powershell
-# Create diagnostic directory
-$diagDir = "C:\Temp\Venafi-Diag-$(Get-Date -Format yyyyMMdd-HHmm)"
-New-Item -ItemType Directory $diagDir
+# Microsoft CA
+Test-NetConnection "<ca_server>" -Port 135
+certutil -ping -config "<ca_server>\<ca_name>"
 
-# Copy all Venafi log files
-Copy-Item "C:\ProgramData\Venafi\log\*" $diagDir -Force
+# Another CA, or a load balancer
+Test-NetConnection "<host>" -Port 443
 
-# Windows event log export
-Get-EventLog -LogName Application -Source "Venafi*" -Newest 200 |
-  Export-Csv "$diagDir\venafi-applog.csv"
-Get-EventLog -LogName System -Newest 100 |
-  Export-Csv "$diagDir\system-eventlog.csv"
+# Linux
+Test-NetConnection "<host>" -Port 22
 
-# IIS config and logs
-Copy-Item "C:\Windows\System32\inetsrv\config\applicationHost.config" $diagDir
-
-# Venafi version
-Get-ItemProperty -Path "HKLM:\SOFTWARE\Venafi\Platform" | Export-Csv "$diagDir\version.csv"
-
-# Compress
-Compress-Archive -Path $diagDir -DestinationPath "$diagDir.zip"
-Write-Host "Diagnostic bundle: $diagDir.zip"
-# Upload to Venafi support portal at my.venafi.com
+# Windows, with WinRM and TLS
+Test-NetConnection "<host>" -Port 5986
 ```
 
----
+From a Linux computer, look at what a server really shows:
 
-## Log locations
+```bash
+openssl s_client -connect <server>:443 -servername <server> -showcerts </dev/null
+```
 
-| Component | Path | What to look for |
-|---|---|---|
-| Engine / CA activity | `C:\ProgramData\Venafi\log\VdcLogFile*.log` | CA errors, policy failures, renewal events |
-| IIS web access | `C:\inetpub\logs\LogFiles\` | 500 errors, 401 auth failures |
-| Windows Event Log | `Get-EventLog Application -Source Venafi*` | Service crashes, startup errors |
-| SQL Server | SQL Server error log and VenafiDB | Database connectivity and query errors |
+## Step 5: Turn On Debug Logging
 
----
+!!! warning "Only for a short time"
+    It writes a lot into the database. Turn it off as soon as you have the error.
+
+1. In the **Policy Tree**, change to the **Platforms** tree, and open the server.
+2. Tick **Log Debug**, and save.
+3. Do what fails again, and note the exact time.
+4. **Clear *Log Debug* again.**
+
+## Collect Details for Support
+
+- The exact error, the stage number, the time and time zone
+- The version from the *System Status*
+- What changed before it started
+- The events of this certificate, as CSV. In the **Logging** tree, open the *Default SQL Channel*, and use *Export*
+- Files in `C:\Program Files\Venafi\Logs` from the time of the error
+
+Support may ask for the *Venafi Support Console*. It's a tool that comes with the installer and records errors inside a program.
+
+**[Check everything for secrets](../escalation/index.md#check-for-secrets-first) before you send it.**
+
+## Verify
+
+- *Log Debug* is off again on all servers
+- What failed now works, two times in a row
 
 ## See also
 
-- [Venafi — Common Issues](../common-issues/)
-- [Venafi — Escalation](../escalation/)
-- [Venafi — Procedures](../../operations/procedures/)
-
-## Verify resolution
-
-- `Get-Service -Name "Venafi*"` shows all Venafi services in `Running` state
-- SQL connectivity test succeeds from each TPP server
-- CA connector Test Connection in TPP UI returns "Connection Successful"
-- A test certificate request via REST API (`/vedsdk/certificates/request`) completes with `Status = Enrolled`
-- The original failing certificate object in TPP shows `Status = Active` and the Error field is empty
+- [Common issues](../common-issues/index.md)
+- [Escalation](../escalation/index.md)
+- [Vendor article: debug logging](https://community.cyberark.com/s/article/How-to--Enable-Debug-logging-on-Venafi-Trust-Protection-Platform)
+- [Vendor: events in the console](https://docs.venafi.com/Docs/current/TopNav/Content/Configuration/r-vcc-event-viewer-node.php)
+- [Vendor: support tool](https://docs.venafi.com/Docs/current/TopNav/Content/Install/c-support-center-install.php)

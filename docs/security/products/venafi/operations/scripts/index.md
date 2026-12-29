@@ -2,29 +2,36 @@
 tags:
   - operations
   - security
-description: "Automation scripts for Venafi cover certificate expiry reporting, automated renewal via VCert, discovery scan triggering, policy compliance reporting, and..."
+description: "A tested read-only Python script that lists Venafi certificates that have ended or will end soon, and how to run it from monitoring."
 ---
 # Venafi — Scripts
 
 <div class="kb-summary">
-Automation scripts for Venafi cover certificate expiry reporting, automated renewal via VCert, discovery scan triggering, policy compliance reporting, and ADCS template alignment checking.
+A script that lists the certificates that end soon.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
- Scripts are maintained in PowerShell (Windows environments) and Python (cross-platform / Linux runners).
+```d2
+direction: right
+v: "Password vault"
+s: "Script"
+f: "Venafi API"
+m: "Monitoring"
+v -> s: "token"
+s -> f: "reads the list"
+s -> m: "0, 2 or 3"
+```
 
-All scripts authenticate via API token (not username/password) and should store credentials in a secrets manager or environment variable — never hardcoded.
+## Before you begin
 
-| Script | Language | Purpose |
-|---|---|---|
-| `venafi-expiry-report.py` | Python | List certificates that have expired or will expire within N days |
-| `venafi-auto-renew.py` | Python | Trigger renewal for certificates past 80% validity via VCert |
-| `venafi-discovery-trigger.ps1` | PowerShell | Initiate an Edge Proxy discovery scan via REST API |
-| `venafi-policy-compliance.ps1` | PowerShell | Report certificates violating key algorithm or validity standards |
-| `venafi-adcs-template-check.ps1` | PowerShell | Verify ADCS template assignments align with Venafi policy folder settings |
+- **Access:** a service account with *View* and *Read* on the folders to check, and a token with the scope `certificate`
+- **Changes:** nothing. The script only reads
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
-**Example: expiry report (Python)**
+## Expiry Report
+
+It was tested with made-up answers, and not with a real Venafi. Test it on your version first.
 
 ```python
 #!/usr/bin/env python3
@@ -112,36 +119,41 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
+## Run It
 
-```d2
-direction: down
+```bash
+export VENAFI_HOST='<venafi_server>'
+export VENAFI_CA='<path_to_your_ca.pem>'
+export WARN_DAYS=30
+read -rs VENAFI_TOKEN && export VENAFI_TOKEN
 
-verify: "Verify" {shape: rectangle}
-
+python3 venafi-expiry-report.py > expiring.csv
+echo "Exit code: $?"
 ```
 
-## Before you begin
+| Exit code | Meaning | Alert? |
+|---|---|---|
+| 0 | Nothing ends soon | No |
+| 2 | At least one certificate has ended or ends soon | **Yes** |
+| 3 | The check didn't work, so you don't know | **Yes** |
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- The script only sees what the token may see. **Look at the number of checked certificates**, and compare it with the web page
+- `expiring.csv` shows your server names. Keep it private
+- In a scheduled job, read the token from a password vault. Don't write it in the script
+- An access token ends after 90 days by default. The script then gives 3
 
----
+## Other Jobs
 
----
+We removed four scripts from the old list, because they never existed. Venafi does these jobs itself:
 
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+| Job | Use this |
+|---|---|
+| Renew automatically | [Renewal on the folder](../procedures/index.md#renew-a-certificate), or `vcert renew` |
+| Start a network scan | [A job with a schedule](../procedures/index.md#find-certificates-on-the-network) |
+| Find weak keys | The risk filter in the inventory |
 
 ## See also
 
-- [Venafi — Procedures](../procedures/)
-- [Venafi — Health Checks](../health-checks/)
-- [Venafi — CLI Reference](../cli-reference/)
-- [Venafi — Backup and Restore](../backup-restore/)
-- [Venafi — Install and Upgrade](../install-upgrade/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [vcert commands](../cli-reference/index.md)
+- [Tokens](../../security/authentication/index.md#tokens)
+- [Health checks](../health-checks/index.md)

@@ -2,140 +2,152 @@
 tags:
   - operations
   - security
-description: "Venafi is managed via the vcert CLI (Trust Protection Platform and Venafi as a Service), the TPP REST API, and PowerShell cmdlets. The vcert CLI is the..."
+description: "vcert commands for Venafi: sign in with a token, request, pick up, renew and revoke a certificate, plus the API check and server tools."
 ---
 # Venafi CLI Reference
 
 <div class="kb-summary">
-Venafi is managed via the `vcert` CLI (Trust Protection Platform and Venafi as a Service), the TPP REST API, and PowerShell cmdlets. The `vcert` CLI is the primary tool for certificate request, renewal, and retrieval automation.
+The commands for Venafi: vcert for certificates, and the tools on the server.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
+
+```d2
+direction: right
+l: "Get a token"
+e: "Request"
+p: "Pick up"
+r: "Renew"
+x: "End the token"
+l -> e -> p -> r -> x
+```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a user or service account with rights on **one folder**: *View*, *Read*, *Write*, *Create*, and if needed *Revoke* and *Private Key Read*
+- **Changes:** `enroll`, `renew` and `revoke` change real certificates. Test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Prepare vcert
 
-## vcert CLI Workflow
+`vcert` is the vendor's free tool for Windows, Linux and macOS. Get it from [GitHub](https://github.com/Venafi/vcert/releases).
 
-```d2
-direction: down
-
-a: "vcert getcred\nget an access token" {shape: rectangle}
-q: "What do you need?" {shape: diamond}
-e: "vcert enroll" {shape: rectangle}
-r: "vcert renew" {shape: rectangle}
-p: "vcert pickup" {shape: rectangle}
-f: "Certificate, chain and key\nProtect the key file" {shape: rectangle}
-i: "Install it on the service\nand test TLS" {shape: rectangle}
-
-a -> q
-q -> e: "a new certificate"
-q -> r: "a renewal"
-q -> p: "one already requested"
-e -> f
-r -> f
-p -> f
-f -> i
-```
-
----
-
-## vcert CLI — Authentication
-
-Get a token with only the access it needs, and store it in a password vault. Don't type passwords or tokens in commands: other users may be able to see them. `vcert` can read them from these settings instead:
+An administrator must first allow the application `vcert-cli` for you. See [Authentication](../../security/authentication/index.md#allow-a-program).
 
 ```bash
-# Example: your password vault sets VCERT_TOKEN for this job only
-export VCERT_URL="https://<server>"
-export VCERT_TRUST_BUNDLE="<ca-file>"   # only needed for a private CA
-: "${VCERT_TOKEN:?get a token from your password vault}"
-
-vcert enroll -h
+export VCERT_URL='https://<venafi_server>'
+export VCERT_ZONE='<folder>\<subfolder>'
+export VCERT_TRUST_BUNDLE='<path_to_your_ca.pem>'
 ```
 
-```text title="Expected output"
-Output varies. See: https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md
-```
+- The zone starts **below** the `Policy` folder. Don't write `\VED\Policy\` in front
+- Use **single quotes**. Otherwise a Linux shell removes the backslashes
 
-`--tpp-user` and `--tpp-password` are **deprecated**. Revoke a token as soon as it's no longer needed. See the [vcert guide](https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md).
-
----
-
-## Certificate Requests
+## Get a Token
 
 ```bash
-# Request a certificate (TPP)
-vcert enroll --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --zone "\VED\Policy\Certificates\<policy_folder>"   --cn <common_name>   --san-dns <san1> --san-dns <san2>   --key-type rsa --key-size 2048   --cert-file cert.pem --key-file key.pem --chain-file chain.pem
+# Asks for the password, so it isn't saved in your history
+vcert getcred -u "$VCERT_URL" --username '<user>'
 
-# Request a certificate (VaaS)
-vcert enroll --platform vaas --apiKey <key>   --zone "<application>\<issuing_template>"   --cn <common_name>   --cert-file cert.pem --key-file key.pem
+# Paste the access token here. It isn't shown
+read -rs VCERT_TOKEN && export VCERT_TOKEN
 ```
 
----
-
-## Certificate Renewal
+**Don't put a token or password in the command itself.** Other users of the computer can see it there. For scripts, read it from a password vault.
 
 ```bash
-# Renew a certificate by thumbprint
-vcert renew --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --thumbprint <sha1_thumbprint>   --cert-file renewed.pem --key-file renewed-key.pem
+# Is the token still good?
+vcert checkcred -u "$VCERT_URL"
 
-# Renew by certificate DN (TPP path)
-vcert renew --platform tpp --url https://<tpp_fqdn>/vedsdk   -t <token>   --id "\VED\Policy\Certificates\<policy_folder>\<cn>"   --cert-file renewed.pem
+# End it when you're done
+vcert voidcred -u "$VCERT_URL"
 ```
 
----
-
-## Certificate Retrieval
-
-Use `vcert pickup` to get a certificate, and run `vcert pickup -h` to see the options. If it includes a private key, let `vcert` ask for the password, or read it from a protected file. Protect the file until you can delete it safely. See the [vcert guide](https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md).
-
----
-
-## TPP REST API
-
-The TPP REST API base URL is `https://<tpp_fqdn>/vedsdk`.
-
-Use the API guide for your exact version. `vcert` sends the token as `Authorization: Bearer <token>`. Don't put passwords in commands, and **keep certificate checks on**. For a tested read-only example, see [Scripts](../../operations/scripts/).
-
----
-
-## Certificate Inspection (openssl)
+## Request a Certificate
 
 ```bash
-# Verify a retrieved certificate
-openssl x509 -in cert.pem -noout -text | grep -E "Subject:|Issuer:|Not After"
-
-# Check certificate matches the private key
-A=$(openssl x509 -in cert.pem -noout -pubkey) && B=$(openssl pkey -in key.pem -pubout) \
-  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
-  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
-
-# Verify certificate chain
-openssl verify -CAfile chain.pem cert.pem
-
-# Test TLS with the certificate
-openssl s_client -connect <host>:443 -servername <host>
+umask 077
+vcert enroll --cn '<name>' --san-dns '<name>' --san-dns '<other_name>' \
+  --key-type rsa --key-size 3072 \
+  --cert-file server.crt --chain-file chain.crt --key-file server.key \
+  --pickup-id-file pickup.txt
 ```
 
----
+It asks for a password for the private key. With `--no-prompt`, the key is saved **without** a password, so only do that if the service needs it.
 
-## Verify
+| Option | What it does |
+|---|---|
+| `--csr local` | Makes the key on your computer (default). Venafi doesn't get it |
+| `--csr service` | Venafi makes the key and keeps it |
+| `--csr file:<path>` | Uses a CSR that you already have |
+| `--key-type ecdsa --key-curve p256` | Makes an ECDSA key |
+| `--format pkcs12 --file server.p12` | One file for Windows or Java |
+| `--timeout 300` | Waits longer. The default is 120 seconds |
+| `--no-pickup` | Doesn't wait. Good if someone must approve it |
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+## Pick It Up Later
+
+```bash
+vcert pickup --pickup-id-file pickup.txt --cert-file server.crt --chain-file chain.crt
+```
+
+## Renew
+
+```bash
+vcert renew --id file:pickup.txt \
+  --cert-file new.crt --chain-file new-chain.crt --key-file new.key
+```
+
+Use new file names. Then you can go back if the new certificate doesn't work.
+
+## Revoke
+
+!!! danger "You can't undo this"
+    First install the new certificate everywhere. See [the steps](../procedures/index.md#revoke-a-certificate).
+
+```bash
+vcert revoke --id file:pickup.txt --reason superseded --no-retire
+```
+
+With `--no-retire` you can use the same entry for a new certificate. Without it, the entry is turned off.
+
+## Check the Servers with the API
+
+This only reads. The token needs a user with *View* and *Read* on the Platforms tree.
+
+```bash
+curl -sS --fail --cacert "$VCERT_TRUST_BUNDLE" \
+  -H @<(printf 'Authorization: Bearer %s' "$VCERT_TOKEN") \
+  "$VCERT_URL/vedsdk/SystemStatus/" | python3 -m json.tool
+```
+
+The last `/` is needed. Without it, the answer is HTTP 307.
+
+| Answer | What it means |
+|---|---|
+| 401 | The token has ended, was turned off, or is wrong |
+| 403 | The token doesn't have the right scope |
+| 307 | The `/` at the end is missing |
+
+## Tools on the Server
+
+Run these on the Venafi server, in a command prompt **as administrator**, in `C:\Program Files\Venafi\Platform`.
+
+| Command | What it does |
+|---|---|
+| `TppConfiguration.exe -keyexport:<file>` | Saves the software key. **Keep this file safe** |
+| `TppConfiguration.exe -keyimport:<file>` | Loads the key on another server |
+| `TppConfiguration.exe -hsmpin -username:<admin>` | Saves a new HSM PIN. Read [the steps](../../security/encryption/index.md#change-the-hsm-pin) first |
 
 ## See also
 
-- [Venafi — Procedures](../procedures/)
-- [Venafi — Health Checks](../health-checks/)
-- [Venafi — Scripts](../scripts/)
-- [Venafi — Backup and Restore](../backup-restore/)
-- [Venafi — Install and Upgrade](../install-upgrade/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Procedures](../procedures/index.md)
+- [Vendor: vcert commands](https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md)
+- [Vendor: SystemStatus](https://docs.venafi.com/Docs/current/TopNav/Content/SDK/WebSDK/r-SDK-GET-SystemStatus.php)
+- [Vendor: command line switches](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-command-line-switches.php)

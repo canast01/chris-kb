@@ -1,69 +1,90 @@
 ---
 tags:
   - security
-description: "All certificate lifecycle events are captured in the Venafi audit log and should be forwarded to a SIEM via the Log Server. Admin and service accounts..."
+description: "A checklist to protect Venafi servers: IIS host names, a real certificate, TLS, few administrators, network rules, logs and separate accounts."
 ---
 # Venafi — Hardening
 
 <div class="kb-summary">
-All certificate lifecycle events are captured in the Venafi audit log and should be forwarded to a SIEM via the Log Server. Admin and service accounts should be reviewed quarterly.
+How to protect the servers that hold your certificates and keys.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
 ```d2
-direction: down
-
-hardening_controls: "Hardening Controls" {shape: rectangle}
-hardening_checklist: "Hardening Checklist" {shape: rectangle}
-
-hardening_controls -> hardening_checklist: hardens
+direction: right
+n: "Few networks\nmay connect"
+s: "Clean server"
+p: "Few admins"
+l: "Logs to\nthe SIEM"
+n -> s -> p -> l
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** local administrator on the servers, and the local master administrator
+- **Changes:** test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+!!! danger "Protect it like a CA"
+    Someone who controls Venafi can get certificates for your names, and can log in to the servers where it installs them.
 
-## Hardening Controls
+## Checklist
 
-| Control | Detail |
-|---|---|
-| Audit log | All lifecycle events logged; forward to SIEM via Log Server |
-| Certificate pinning | Policy enforcement for pinned certificate use cases |
-| Admin account review | Quarterly review of Venafi admin and service accounts |
-| Admin account separation | Dedicated named admin accounts only; no shared `admin` credential; break-glass account stored in CyberArk with dual-approval workflow |
-| MFA for console access | SAML 2.0 SSO with MFA enforced for all Venafi Trust Protection Platform (TPP) web console logins; local fallback accounts disabled except break-glass |
-| Service account least privilege | Venafi SDK / REST API service accounts granted only the policy folder permissions required for their function; no global admin role for automation accounts |
-| API access controls | API keys scoped per application; key expiry set to 90 days maximum in TPP `Access Management`; unused API keys revoked on detection |
-| TLS version enforcement | TLS 1.2 minimum on all TPP web endpoints; configured in IIS bindings and confirmed via `appsettings.json`; SSLv3 / TLS 1.0 / TLS 1.1 explicitly disabled |
-| Network ACLs | TPP web console (443) accessible only from approved admin VLANs and automation subnets; direct database port (1433) blocked from all external hosts |
-| Log forwarding | TPP Log Server configured to forward to SIEM (Splunk/QRadar) via syslog-TLS; alert on failed login bursts and policy override events |
-| Patch management | TPP hotfixes applied within 30 days of release; OS patches applied monthly; patching performed in non-prod first with a 7-day soak period |
-| Outbound CA connectivity | TPP connections to upstream CAs (DigiCert, Entrust, internal EJBCA) restricted by egress firewall rule to approved IP ranges on port 443 only |
+- [ ] Only Venafi runs on these servers. No other software, no web browsing
+- [ ] Only a few people are administrators, and they use separate admin accounts with MFA
+- [ ] Only the networks that need it can reach [the ports](../../architecture/ports.md)
+- [ ] The *Default Web Site* is removed from IIS
+- [ ] IIS [only accepts your host names](#only-accept-your-host-names)
+- [ ] The [self-signed certificate](#replace-the-self-signed-certificate) is replaced
+- [ ] [Only TLS 1.2 and 1.3](../encryption/index.md#tls-versions) are on
+- [ ] The *Verification Mode* is [Strict](../encryption/index.md#check-other-servers)
+- [ ] The daily database account isn't the **owner** of the database
+- [ ] Each program has its own account and token, for one folder
+- [ ] Logs go to another system, and someone gets alerts
+- [ ] You use a [supported version](../../operations/install-upgrade/index.md#supported-versions)
 
-## Hardening Checklist
+## Only Accept Your Host Names
 
-| Item | Status Indicator | Notes |
-|---|---|---|
-| SSO + MFA enforced for web console | Verify via TPP `Configuration > Certificates > Permissions` and IDP configuration | No local password logins for standard admins |
-| Break-glass account in CyberArk | Confirm account in CyberArk PAM with dual-approval access policy | Rotate password after each use |
-| API key expiry ≤ 90 days | Review in `Access Management > Application Integrations` | Alert on keys nearing expiry |
-| TLS 1.0/1.1 disabled | Run `nmap --script ssl-enum-ciphers` against TPP hostname | Must show TLS 1.2+ only |
-| SIEM log forwarding active | Confirm log events appearing in SIEM within 5 minutes of a test certificate request | Check Log Server service status if delayed |
-| Network ACL — admin VLAN only | Verify firewall rule restricting port 443 to approved source ranges | Quarterly review with network team |
-| Service account permission audit | Export TPP permission report; cross-reference with CMDB service account register | Revoke excess permissions on finding |
-| Database port blocked externally | Confirm SQL port 1433 not reachable from DMZ or internet via firewall rule review | TPP app server should be the only permitted SQL client |
-| Quarterly account review completed | Evidence in change ticket; stale accounts deactivated | Accounts inactive > 90 days should be disabled |
-| HSM partition PIN changed on personnel change | Confirm with security team; document in HSM runbook | Required after any HSM admin departure |
+This stops attacks that send a false host name.
+
+1. In **IIS Manager**, open **Sites**, and select the Venafi site.
+2. Click **Bindings**, select the HTTPS binding, and click **Edit**.
+3. Enter the name in *Host name*, for example `venafi.example.com`.
+4. Do this for each name that people and programs use. **Don't forget the name on the load balancer** and its health check.
+5. Do it on each server, and test the web page, the API and your scripts.
+
+## Replace the Self-Signed Certificate
+
+Each new server has a self-signed *Venafi Operational Certificate*. People then learn to click away warnings, so replace it:
+
+1. In the **Policy Tree**, open the folder *Venafi Operational Certificate*, and select the certificate of the server.
+2. Clear *Processing Disabled*, and set the type to *Enrollment*.
+3. Choose a CA template. Add the server name **and the name on the load balancer** as DNS names.
+4. In the **Platforms** tree, check that the server uses this certificate.
+5. Click **Renew Now**, and wait until it's ready.
+6. Reset IIS on this server, and check the certificate in a browser.
+
+Read the vendor's [exact steps](https://docs.venafi.com/Docs/current/TopNav/Content/Install/t_install_replace_VOC_tpp.php) for your version first.
+
+## Send Logs to Another System
+
+Use a [syslog channel with TLS](../../architecture/integrations/index.md#syslog-with-tls). Set alerts for these:
+
+- Someone becomes *Master Admin*, or rights on a high folder change
+- A private key is downloaded
+- Many failed sign-ins
+- A policy or CA template changes
+- **No events at all** for some time
 
 ## See also
 
-- [Venafi — Access Control](../access-control/)
-- [Venafi — Authentication](../authentication/)
-- [Venafi — Encryption](../encryption/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [Access control](../access-control/index.md)
+- [Vendor: hardening](https://docs.venafi.com/Docs/current/TopNav/Content/Security/co-security-hardening-best-practices.php)
+- [Vendor: host names in IIS](https://docs.venafi.com/Docs/current/TopNav/Content/Security/t-security-iis-hardening.php)
+- [Vendor: logs with syslog](https://docs.venafi.com/Docs/current/TopNav/Content/Logging/c-logging-sysLogChannelConfig-tpp.php)

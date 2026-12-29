@@ -2,225 +2,142 @@
 tags:
   - operations
   - security
-description: "Venafi TPP manages the full certificate lifecycle — discovery, policy enforcement, issuance, renewal automation, and expiry alerting. This page covers..."
+description: "Install and upgrade Venafi Trust Protection Foundation: supported versions, upgrade paths, requirements, upgrade steps and changes in 26.2."
 ---
 # Venafi Lifecycle
 
 <div class="kb-summary">
-Venafi TPP manages the full certificate lifecycle — discovery, policy enforcement, issuance, renewal automation, and expiry alerting. This page covers operational lifecycle procedures including upgrades and migration to TLS Protect Cloud (VaaS).
+Which versions are supported, and how to install and upgrade.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
-
----
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-machine_identity_discovery_topology: "Machine Identity Discovery Topology" {shape: rectangle}
-certificate_discovery: "Certificate Discovery" {shape: rectangle}
-policy_enforcement: "Policy Enforcement" {shape: rectangle}
-automated_renewal_sequence: "Automated Renewal Sequence" {shape: rectangle}
-renewal_automation: "Renewal Automation" {shape: rectangle}
-expiry_alerting: "Expiry Alerting" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> machine_identity_discovery_topology
-machine_identity_discovery_topology -> certificate_discovery
-certificate_discovery -> policy_enforcement
-policy_enforcement -> automated_renewal_sequence
-automated_renewal_sequence -> renewal_automation
-renewal_automation -> expiry_alerting
-expiry_alerting -> validate
+c: "Check: tool,\npath, changes"
+t: "Test it"
+b: "Back up the key\nand database"
+u: "Upgrade server\nby server"
+v: "Renew a test\ncertificate"
+c -> t -> b -> u -> v
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** local administrator on the servers, the local master administrator of Venafi, and the **owner account** of the database
+- **Changes:** test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Supported Versions
 
-## Machine Identity Discovery Topology
+A version gets fixes for **2 years**. After that, there are 2 more years of help, but **without fixes**.
 
----
+| Version | Released | Fixes until | Help until |
+|---|---|---|---|
+| 26.1 | 28 May 2026 | 28 May 2028 | 28 May 2030 |
+| 25.3 | 16 Nov 2025 | 16 Nov 2027 | 16 Nov 2029 |
+| 25.1 | 17 Apr 2025 | **16 Apr 2027** | 16 Apr 2029 |
+| 24.3 | 23 Sep 2024 | **Ended 22 Sep 2026** | 22 Sep 2028 |
+| 24.1 | 22 Apr 2024 | **Ended 21 Apr 2026** | 21 Apr 2028 |
 
-## Certificate Discovery
+Version **26.2** came out in December 2026, and wasn't in the [vendor's list](https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&id=kA1hj00000014UjCAI) yet.
 
-Venafi Discovery scans the network for certificates on well-known TLS endpoints, Windows certificate stores, and F5/network devices. Discovery is the first step in bringing unmanaged certificates under Venafi control.
+## Can I Go There Directly?
 
-### Network Discovery
-
-1. In Venafi TPP, go to **Discovery > Network Discovery**.
-2. Create a scan job targeting an IP range or CIDR block.
-3. Set target ports: 443, 8443, 636, 3389, and any other TLS ports in use.
-4. Schedule scans to run nightly.
-5. After scan, review discovered certificates in **Certificates > Certificate Discovery**.
-6. Move discovered certificates to the appropriate policy folder to bring them under management.
-
-### Windows Certificate Store Discovery
-
-1. Deploy the Venafi Agent (or use agentless WMI scan) on target Windows hosts.
-2. Agent reports all certificates from `LocalMachine\My`, `LocalMachine\WebHosting`, and `LocalMachine\CA` stores.
-3. Discovered certificates appear in the Venafi inventory and can be associated with a policy folder.
-
----
-
-## Policy Enforcement
-
-Policy enforcement ensures all certificates in a folder meet the defined standards before issuance.
-
-Key policy controls (configured per policy folder):
-
-| Control | Typical Value |
+| You have | Way to 26.2 |
 |---|---|
-| Allowed CA | Internal ADCS or DigiCert (not both) |
-| Key algorithm | RSA-4096 or ECDSA P-256 minimum |
-| Hash algorithm | SHA-256 minimum |
-| Minimum validity | 30 days |
-| Maximum validity | 2 years (internal), 1 year (external) |
-| SANs required | Yes — CN alone rejected |
-| Wildcard allowed | Internal: yes with approval; External: no |
-| Auto-issuance | Internal Production: yes; External: manual approval |
+| 24.3, 25.1, 25.3 or 26.1 | Directly |
+| 24.1 or older | **First 25.1 on all servers**, then 26.2 |
 
-Policy violations are surfaced in the Venafi UI and via API. Non-compliant certificates generate alerts and block automated renewal until the violation is resolved.
+## What a Server Needs
 
----
+- Windows Server 2016, 2019, 2022 or 2025, **with a desktop**, installed from English media
+- At least 4 cores, 16 GB memory and 5 GB free disk
+- IIS, .NET 4.8, URL Rewrite 2.1 and Visual C++ (32 and 64 bit). From 25.3 also the *WebView2 Evergreen Runtime*
+- No *Default Web Site* in IIS
+- SQL Server 2014 to 2022, English, on **another** server
+- Two database accounts: an **owner**, only for install and upgrade, and one with few rights for each day
+- At least two servers behind a load balancer
 
-## Automated Renewal Sequence
+## Install
 
-```mermaid
-sequenceDiagram
-    participant monitor as Venafi Monitor
-    participant tpp as TPP Policy Server
-    participant ca as CA Connector
-    participant caServer as CA Backend
-    participant target as Target System
+1. Prepare Windows and IIS, and create an empty database.
+2. Run `UpgradeReadiness.exe`, as described below. It works for new servers too.
+3. Run the installer, and follow the Configuration Console.
+4. Choose the encryption: a software key, an HSM or both. **[Export the software key](../backup-restore/index.md#export-the-software-key) right away.**
+5. Save the local master administrator in a password vault.
+6. Add the second server, **with the same key**.
+7. Replace the [self-signed certificate](../../security/hardening/index.md#replace-the-self-signed-certificate).
 
-    monitor->>tpp: Detect cert within renewal window (30 days)
-    tpp->>tpp: Generate new CSR using stored key policy
-    tpp->>ca: Submit CSR to configured CA connector
-    ca->>caServer: Forward CSR (ADCS / DigiCert / Entrust)
-    caServer-->>ca: Issue new certificate
-    ca-->>tpp: Return issued certificate
-    tpp->>tpp: Store new certificate in inventory
-    tpp->>target: Push certificate to target (if driver configured)
-    tpp-->>monitor: Notify certificate owner (email / SNMP)
-```
+## Changes That Can Break Things
 
----
+Read the vendor's [full list](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php) first. The most important ones:
 
-## Renewal Automation
+| From version | What changes | Do this first |
+|---|---|---|
+| 26.2 | Log server with TLS: the certificate must have exactly the name or IP address in the field *Host* | Check the certificate, or **no more logs arrive** |
+| 26.2 | PKCS#12 files use new encryption. Windows Server 2016 and older can't read them | For these servers, set `PBE-SHA1-3DES` on the application |
+| 26.2 | ACME version 1 is gone | Move clients to version 2 |
+| 26.2 | VikingCloud and QuoVadis are gone as CAs | Move the certificates to another CA |
+| 26.2 | Sign-in with SAML or OIDC: some addresses change, and settings only move if SAML is on | Test the sign-in, and have a local administrator ready |
+| 26.2 | The API checks requests more strictly | Test your scripts |
+| 26.1 | Entrust isn't its own CA any more. It moved to Sectigo | Move the CA templates |
+| 26.1 | Reports can't be sent by FTP | Use SFTP or a Windows share |
+| 25.1 | If a folder has a **locked** old key type, such as RSA 1024, the upgrade never finishes. Nothing shows an error, only the event *Migration - Run Error* | Change the folder's rule first |
+| 25.1 | Windows Server 2012 isn't supported | New servers |
+| 21.3 | API keys are gone | Use [tokens](../../security/authentication/index.md#tokens) |
 
-Venafi TPP monitors certificate validity and triggers renewal at the configured renewal window (typically 30 days before expiry). Renewal can be fully automated or require approval.
+## Before the Upgrade
 
-### Automated Renewal Flow
+1. Test it with a **recent copy** of the database, in a closed network. **Never connect a test server to the live database:** the upgrade changes it.
+2. At most 7 days before, run this on **every** server, in PowerShell as administrator:
 
-1. Venafi detects a certificate within the renewal window.
-2. Venafi generates a new CSR using the stored key algorithm settings.
-3. CSR submitted to the configured CA connector.
-4. CA issues the new certificate.
-5. Venafi stores the new certificate and (if an agent/driver is configured) pushes the certificate to the target system automatically.
-6. If automatic installation is not configured, a notification is sent to the certificate owner.
+    ```powershell
+    .\UpgradeReadiness.exe
+    ```
 
-Renew one certificate in the web interface, or with `vcert renew` (run `vcert renew -h` first). Find out where it's used, and how the new certificate will be installed. **After renewing it, check that each service is using the new one.** See the [vcert guide](https://github.com/Venafi/vcert/blob/master/README-CLI-PLATFORM.md).
+    It only checks, and writes a report. Solve everything that says **FAIL**. The tool is in the release file, next to the installer.
 
+3. [Export the software key](../backup-restore/index.md#export-the-software-key).
+4. Have the password of the database owner ready.
 
----
+## Upgrade One Server After Another
 
-## Expiry Alerting
+This works without an outage if you have two or more servers behind a load balancer.
 
-Venafi sends email notifications to certificate contacts at configurable thresholds.
+1. Take the first server out of the load balancer.
+2. Wait until nobody is connected: `netstat -an | findstr ESTABLISHED`
+3. In the **Configuration Console > Product**, stop all services, IIS too. If Windows restarts a service by itself, turn that off first.
+4. Close the console, and sign out other users.
+5. **Back up the database.**
+6. In a command prompt as administrator, run `PaloAltoNetworksTrustProtectionFoundationInstall-26.2.x.msi`.
+7. Enter the local master administrator and the database owner.
+8. Start the services. Open `https://localhost/Aperture` on the server, and sign in.
+9. Put the server back in the load balancer.
+10. Do the same with the next server.
 
-Default alert schedule (configured in Administration > Notification Rules):
-- 30 days before expiry: notification to certificate owner
-- 14 days before expiry: escalation to team DL
-- 7 days before expiry: escalation to manager + security team
-- Day of expiry: critical alert
+**Other ways:** you can replace each server with a new one, for example for a new Windows. Or you stop all servers and upgrade them together, which means an outage.
 
-Use `venafi-expiry-report.py` on the [Scripts](../scripts/) page. It reads every page, and reports UNKNOWN if anything is missing. Also check the certificate that each service is **using**, because it can be different from the one in Venafi.
+## If It Goes Wrong
 
-
----
-
-## TPP Upgrade Procedure
-
-Venafi upgrades must be tested in a non-production environment first. Check the Venafi compatibility matrix for supported SQL Server, Windows Server, and CA integration versions before upgrading.
-
-### Pre-Upgrade Checklist
-
-- [ ] Review Venafi release notes and compatibility matrix
-- [ ] Take full SQL Server database backup
-- [ ] Take VM snapshot of both TPP nodes
-- [ ] Verify CA connector compatibility with new TPP version
-- [ ] Notify certificate owners of maintenance window
-
-### Upgrade Steps
-
-```powershell
-# 1. Stop Venafi services on the secondary node first
-Stop-Service -Name "Venafi*" -Force  # run on secondary TPP node
-
-# 2. Run the installer on the primary node
-# (Download from Venafi support portal; run as Administrator)
-
-# 3. Validate primary node after upgrade
-# - Log in to TPP UI
-# - Check CA connector health
-# - Issue a test certificate
-
-# 4. Upgrade the secondary node
-# Run installer on secondary node
-
-# 5. Verify load balancer routes to both nodes
-# Test-NetConnection -ComputerName venafi-vip.corp.example.com -Port 443
-```
-
-Post-upgrade validation:
-- Validate all CA connectors (Administration > CA Templates)
-- Trigger a manual renewal on a test certificate
-- Verify Edge Proxy re-registers after upgrade
-- Check syslog/SIEM event forwarding is intact
-
----
-
-## TPP to VaaS Migration
-
-Migration from on-premises TPP to Venafi as a Service (TLS Protect Cloud) is a significant project. High-level steps:
-
-1. Export policy tree configuration from TPP.
-2. Re-create policy folders and CA integrations in VaaS.
-3. Re-onboard managed certificates to VaaS (via discovery or bulk import).
-4. Update automation integrations (REST API base URL changes from TPP to VaaS endpoint).
-5. Decommission TPP after all certificates are confirmed managed in VaaS.
-
-Refer to Venafi Professional Services for migration tooling and assistance.
-
----
-
-## EOL Tracking
-
-Review the Venafi support lifecycle page quarterly:
-`https://support.venafi.com/hc/en-us/articles/360024784232`
-
-Plan upgrades at least 6 months before the current version reaches End of Standard Support. Versions on Extended Support receive security fixes only.
-
----
+The first server changes the database. So **you can't just go back to the old version**: you need the database backup **and** the old program on all servers. Contact [support](../../troubleshooting/escalation/index.md) before you do this.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- All servers show the same new version in the *System Status*
+- **Renew a test certificate**, from the request to the installation
+- Logs still arrive in the log system
+- Sign-in, notifications and your scripts work
 
 ## See also
 
-- [Venafi — Procedures](../procedures/)
-- [Venafi — Health Checks](../health-checks/)
-- [Venafi — CLI Reference](../cli-reference/)
-- [Venafi — Scripts](../scripts/)
-- [Venafi — Backup and Restore](../backup-restore/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [Known issues in 26.2](../../troubleshooting/known-issues.md)
+- [Vendor: upgrade paths](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-supported-upgrade-paths-tpp.php)
+- [Vendor: upgrade one server after another](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-rolling-upgrade-in-place.php)
+- [Vendor: check tool](https://docs.venafi.com/Docs/current/TopNav/Content/Install/t-upgrade-readiness.php)
+- [Vendor: server requirements](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-deploy-windows-server.php)

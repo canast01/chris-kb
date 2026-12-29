@@ -2,19 +2,15 @@
 tags:
   - architecture
   - security
-description: "Enterprise certificate lifecycle management — TPP enforces policy, integrates with ADCS and commercial CAs, automates renewal via CA connectors, and..."
+description: "How Venafi is built: equal servers behind a load balancer, one SQL Server database, certificate authorities, and the servers that get certificates."
 ---
 # Venafi — Architecture
 
 <div class="kb-summary">
-Enterprise certificate lifecycle management — TPP enforces policy, integrates with ADCS and commercial CAs, automates renewal via CA connectors, and provides visibility across all managed certificates; SQL Server-backed HA pair behind a load balancer.
+How Venafi is built, what it connects to, and a simple standard for certificates.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform)*
 </div>
-
-![Venafi — Architecture — Diagram](../../../../assets/security-venafi-architecture-diagram.svg)
-
-![Venafi Architecture](../../../../assets/venafi-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 
@@ -35,18 +31,19 @@ Enterprise certificate lifecycle management — TPP enforces policy, integrates 
 
 </div>
 
-## Component Overview
+## Main Parts
 
-| Component | Role | Deployment |
-|---|---|---|
-| Policy Server | Lifecycle management, CA integration, policy enforcement | On-prem VM (primary + secondary) |
-| Edge Proxy | Certificate discovery across segmented networks | Lightweight on-prem agent |
-| Log Server | Audit event aggregation and SIEM forwarding | On-prem VM or syslog target |
-| VaaS / TLS Protect Cloud | SaaS alternative to TPP | Hosted by Venafi |
-| CA Connectors | Integration adapters for ADCS, DigiCert, Entrust | Configured on Policy Server |
-| Venafi SDK / REST API | Automation and integration interface | Consumed by CI/CD and scripts |
+| Part | What it does |
+|---|---|
+| Venafi servers | Ask CAs for certificates, install and renew them. All are equal |
+| Website and API | For people and programs |
+| Logging | Events, emails and syslog |
+| SQL Server | Keeps all data |
+| Encryption key | Protects the private keys in the database |
 
-## Trust Protection Platform Topology
+More: [How it works](how-it-works/index.md).
+
+## Overview
 
 ```d2
 direction: down
@@ -54,7 +51,7 @@ direction: down
 a: "Security administrator" {shape: rectangle}
 t: "Venafi Trust\nProtection Platform" {shape: rectangle}
 ds: "Discovery\nfinds existing certificates" {shape: rectangle}
-ca: "Certificate authorities\nAD CS, DigiCert, Entrust" {shape: rectangle}
+ca: "Certificate authorities\nAD CS, DigiCert, Sectigo" {shape: rectangle}
 i: "Servers and load balancers" {shape: rectangle}
 s: "SIEM and monitoring" {shape: rectangle}
 

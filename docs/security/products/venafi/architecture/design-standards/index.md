@@ -2,228 +2,127 @@
 tags:
   - architecture
   - security
-description: "Certificate policy standards enforced through the Venafi policy tree. All certificates issued through Venafi must comply with these standards..."
+description: "A simple standard for Venafi: folders, names, key types, how long certificates last, when to renew, wildcards, private keys and approvals."
 ---
 # Venafi — Standards
 
 <div class="kb-summary">
-Certificate policy standards enforced through the Venafi policy tree. All certificates issued through Venafi must comply with these standards. Non-compliant requests are rejected at the policy folder level.
+A simple standard for certificates. Change it to fit your company.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
-
----
 
 ```d2
 direction: down
-
-policy_tree_naming_conventions: "Policy Tree Naming Conventions" {shape: rectangle}
-key_algorithm_standards: "Key Algorithm Standards" {shape: rectangle}
-validity_period_standards: "Validity Period Standards" {shape: rectangle}
-subject_and_san_requirements: "Subject and SAN Requirements" {shape: rectangle}
-wildcard_certificate_policy: "Wildcard Certificate Policy" {shape: rectangle}
-certificate_request_workflow: "Certificate Request Workflow" {shape: rectangle}
-
-policy_tree_naming_conventions -> key_algorithm_standards: hardens
-key_algorithm_standards -> validity_period_standards: hardens
-validity_period_standards -> subject_and_san_requirements: hardens
-subject_and_san_requirements -> wildcard_certificate_policy: hardens
-wildcard_certificate_policy -> certificate_request_workflow: hardens
+p: "Policy"
+i: "Internal"
+e: "Public"
+u: "Unassigned"
+a: "Team A"
+b: "Team B"
+p -> i
+p -> e
+p -> u: "from scans"
+i -> a
+i -> b
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
+
+**What is a rule, and what is only our suggestion?** The limits for public certificates are rules of the CA/Browser Forum. The rest is our suggestion.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Agree on the standard with the security team and the teams that use certificates
+- Try new rules on a test folder. A new **locked** rule can stop renewals that worked before
 
----
+## Folders
 
-## Policy Tree Naming Conventions
+- First by **who may trust it** (internal or public), then by **team**
+- Test and production in different folders
+- One extra folder for certificates that scans find. Empty it each week
+- Give rights and rules on folders, and not on single certificates
 
-Policy folders use lowercase-hyphenated names. Certificate objects (leaf nodes) use the FQDN as the object name.
+## Names
 
-![Venafi — Standards — Diagram](../../../../../assets/security-venafi-architecture-design-standards-diagram.svg)
+- Name the entry like the main DNS name, for example `app01.example.com`
+- For a wildcard, use `wildcard.example.com`
+- The name can't contain `\` or `<`
+- Each certificate has a **group** as owner, and not one person
 
-Certificate object naming within a folder: `<fqdn>` (e.g., `app01.corp.example.com`). For wildcard certificates: `wildcard.<domain>` (e.g., `wildcard.corp.example.com`). No spaces or special characters in object names.
+## Keys
 
----
-
-## Key Algorithm Standards
-
-| Usage | Algorithm | Minimum Key Size |
-|---|---|---|
-| Server / service certificates | RSA | 4096 bits |
-| Server / service certificates | ECDSA | P-256 (NIST secp256r1) |
-| Code signing | RSA | 4096 bits |
-| User / client certificates | RSA | 2048 bits minimum; 4096 preferred |
-| CA certificates (Issuing CA) | RSA | 4096 bits |
-| CA certificates (Root CA) | RSA | 4096 bits |
-
-RSA-2048 is accepted for user/client certificates only. RSA-2048 server certificates are rejected by Venafi policy for internal production and all external certificates.
-
-SHA-256 is the minimum hash algorithm. SHA-1 certificates are blocked at the policy level.
-
----
-
-## Validity Period Standards
-
-| Certificate Type | Maximum Validity | Renewal Window |
-|---|---|---|
-| Internal — Production | 2 years | 30 days before expiry |
-| Internal — Non-production | 3 years | 30 days before expiry |
-| External / Public-facing | 200 days max (CA/B limit; 100 days from 2027-03-15) | 30 days before expiry |
-| Internal CA (Issuing) | 10 years | Renew 12 months before expiry |
-| Root CA | 20 years | Renew 24 months before expiry |
-| Code signing | 1 year | 30 days before expiry |
-
-Note: the CA/Browser Forum Baseline Requirements (ballot SC081) cap publicly trusted TLS certificates at 200 days for certificates issued on or after 15 March 2026, then 100 days from 15 March 2027 and 47 days from 15 March 2029. The old 398-day limit, and any 1-year policy for public certificates, no longer applies: set the external policy maximum at or below the current CA/B limit and rely on automated renewal.
-
----
-
-## Subject and SAN Requirements
-
-| Field | Requirement |
+| Use | Suggestion |
 |---|---|
-| Common Name (CN) | Must be the primary FQDN or service name |
-| Subject Alternative Name | Mandatory on all certificates |
-| CN must appear in SAN | Yes — CN alone is not accepted by modern browsers/clients |
-| IP SANs | Permitted for infrastructure; must be in addition to DNS SAN |
-| Email SANs | Only for S/MIME or user certificates |
-| Organisation (O) | Required for OV and EV certificates |
-| Country (C) | Required for OV and EV certificates |
+| Servers | ECDSA P-256, or RSA with 2048 bits or more |
+| Old devices that don't know ECDSA | RSA 2048 |
+| Code signing | RSA 3072 or more, in an HSM |
+| Your own CA | RSA 4096 or ECDSA P-384, in an HSM |
 
-Venafi policy rejects CSRs where:
-- No SAN extension is present
-- The CN is not also listed as a DNS SAN
-- The SAN contains an internal hostname (`*.local`, `*.internal`) in an external policy folder
+Use SHA-256 or better. Don't allow SHA-1 or RSA 1024.
 
----
+## How Long Certificates Last
 
-## Wildcard Certificate Policy
+Public TLS certificates have a **limit**, and it gets shorter:
 
-| Scope | Policy |
+| Issued from | Longest time |
 |---|---|
-| Internal production | Permitted with documented justification |
-| Internal non-production | Permitted |
-| External / public-facing | Restricted — explicit approval required |
-| External wildcard for `*.com` TLD | Prohibited |
+| 15 March 2026 | 200 days |
+| **15 March 2027** | **100 days** |
+| 15 March 2029 | 47 days |
 
-Wildcard approval process (external):
-1. Requestor submits a certificate request with business justification.
-2. Security team reviews and approves or rejects within 5 business days.
-3. Approved wildcards are subject to annual review.
-4. Approved wildcards must be onboarded to CyberArk for private key protection.
+For internal servers, you decide. One year or less is a good goal. If you renew automatically, choose a shorter time.
 
----
+**By hand doesn't work any more.** With 47 days, 100 certificates mean about 800 or more renewals each year.
 
-## Certificate Request Workflow
+## When to Renew
 
-### Certificate Request Decision Flow
+The default is 30 days before the end. A simple rule: **renew when one third of the time is left.**
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
-### Internal Production (Auto-Issue)
-
-```text
-Requestor submits CSR via Venafi UI or API
-         |
-         v
-Venafi validates against folder policy
-  (key size, hash, SAN, validity)
-         |
-    Pass: auto-submit to ADCS
-    Fail: reject with policy violation message
-         |
-         v
-ADCS issues certificate
-         |
-         v
-Venafi stores certificate, notifies requestor
-```
-
-### External Public (Manual Approval)
-
-```text
-Requestor submits CSR via Venafi UI or API
-         |
-         v
-Venafi validates against folder policy
-         |
-         v
-Certificate request enters Approval Queue
-         |
-         v
-Security team reviews and approves/rejects
-         |
-    Approved: Venafi submits to DigiCert connector
-    Rejected: requestor notified with reason
-         |
-         v
-DigiCert performs DV/OV validation and issues
-         |
-         v
-Venafi stores certificate, notifies requestor
-```
-
----
-
-## Private Key Handling
-
-| Scenario | Standard |
+| Certificate lasts | Renew before the end |
 |---|---|
-| Key generated by requestor | Private key stays on origin host; only CSR sent to Venafi |
-| Key generated by Venafi | Venafi generates key, stores encrypted copy; key exported once to requestor |
-| Key export from Venafi | Requires `Safe` permission level in Venafi RBAC; logged as audit event |
-| Production server keys | Never exported or stored outside of the origin host and CyberArk (if applicable) |
+| 200 days | 60 days |
+| 100 days | 30 days |
+| 47 days | 15 days |
 
-Keys for high-value services (CA certificates, wildcard certificates, code signing) must be stored in an HSM or managed within CyberArk with controlled retrieval.
+So before March 2029, change the setting on folders with public certificates.
 
----
+## DNS Names
 
-## Policy Configuration
+- Put every name in the *Subject Alternative Name*. Browsers don't read the common name
+- Public certificates can't have internal names, such as `.local`, or private IP addresses
+- All public certificates are in **public logs**. Don't use names that tell a secret
 
-## Purpose
+## Wildcards
 
-Use this page for practical Venafi Policy notes, checks, troubleshooting, commands, change notes, and field references.
+If someone steals the key of a wildcard, all names below are at risk. So:
 
-## Common checks
+- Use one only if single certificates really don't work
+- Someone must approve it
+- Don't copy one key to many servers. Each server can have its own certificate for the same wildcard
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+## Private Keys
 
-## Incident notes
+1. Best: the key is made **on the server**, and never leaves it.
+2. If Venafi installs the certificate, Venafi may make the key.
+3. Never send a key by email or chat.
+4. Make a new key at each renewal.
 
-Capture:
+## Approvals
 
-- Symptom
-- Start time
-- Impact
-- System or service name
-- Error message
-- What changed
-- What was checked
-- Next action
+| Request | Approval? |
+|---|---|
+| Internal, follows all rules | No. This keeps it fast |
+| Public | The first time, by the certificate team |
+| Wildcard | Yes, each time |
+| Revoking | Yes, by a second person |
 
-## Change notes
+## See also
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
-
-## Useful commands
-
-Add tested commands here.
-
-## Known issues
-
-Add known issues here as they come up.
+- [Access control](../../security/access-control/index.md)
+- [Procedures](../../operations/procedures/index.md)
+- [CA/Browser Forum: the limits](https://cabforum.org/working-groups/server/baseline-requirements/requirements/)
+- [Vendor: settings on a folder](https://docs.venafi.com/Docs/current/TopNav/Content/Policies/r-certificate-policy-configuring-Aperture-tpp.php)

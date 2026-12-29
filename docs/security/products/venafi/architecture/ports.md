@@ -7,159 +7,116 @@ tags:
   - firewall
   - ports
   - security
-description: "Firewall port reference for Venafi Trust Protection Platform (TPP). Covers the TPP server, satellite (remote engine), outbound CA integrations, and..."
+description: "Firewall ports for Venafi: from users, to the database, to Microsoft and public CAs, to servers and load balancers, and for logs and email."
 ---
 # Venafi — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for Venafi Trust Protection Platform (TPP). Covers the TPP server, satellite (remote engine), outbound CA integrations, and certificate deployment to managed endpoints.
+Which ports Venafi needs, and in which direction.
 
-*Applies to: Venafi Trust Protection Platform 22.x+*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
-![Venafi — Ports and Network Requirements](../../../../assets/security-venafi-architecture-ports.svg)
+
+```d2
+direction: right
+u: "Users, API"
+v: "Venafi servers"
+d: "SQL Server"
+c: "CA"
+t: "Servers"
+l: "Logs, email"
+u -> v: "443"
+v -> d: "1433"
+v -> c: "443, or 135\nand high ports"
+v -> t: "22, 443, 5986"
+v -> l: "514, 25, 587"
+```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- TPP runs as a Windows service; the primary UI and API endpoint is HTTPS/443 (Aperture web console and REST API)
-- Satellite (remote engine) reduces the number of outbound firewall holes needed from TPP to remote endpoints — deploy Satellites in remote sites so only Satellite-to-TPP (443 outbound) is needed from the remote site
-- CA integration uses either HTTPS (for REST-based CAs and external CAs) or DCOM/RPC (for Microsoft ADCS — hard to firewall through a perimeter)
-- Certificate deployment to endpoints is outbound from TPP or Satellite — the endpoint does not connect to TPP
+- **Venafi starts almost all connections.** The servers don't need a way back to it
+- Only open what you use. Without a Microsoft CA, for example, you don't need port 135
+- You can choose which Venafi server does which work. Then only this server needs the port
 
----
+## To Venafi
 
-## Inbound — Client to TPP
+| Port | From | What for |
+|---|---|---|
+| **443** TCP | Users, programs, Server Agents | Web pages and API |
+| 80 TCP | Devices with SCEP, time stamps | **Only if you use these.** Otherwise keep it closed |
+| 50443 TCP | Devices with EST | Only if you use EST |
 
-| Port | Protocol | Source | Purpose |
-|---|---|---|---|
-| 443 | TCP | Admin browsers | Aperture web console — certificate lifecycle management UI |
-| 443 | TCP | API clients, automation, DevOps pipelines | Venafi REST API (tokens, certificate requests, renewals) |
-| 443 | TCP | Venafi agents on endpoints | Adaptable agents report certificate status back to TPP |
+## Between the Venafi Servers
 
----
+| Port | What for |
+|---|---|
+| 8883 TCP | *Message Bus*, encrypted. Don't use 1883, because it isn't encrypted |
 
-## TPP to Microsoft ADCS (Active Directory Certificate Services)
+Port 689 is only used inside each server. **Don't open it.**
 
-Microsoft CA integration requires DCOM/RPC for the default plugin; REST/HTTPS if using ADCS Web Enrollment.
+## From Venafi to the Basic Services
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | TPP | ADCS CA host | ADCS Web Enrollment (if REST enrollment is configured) |
-| 135 | TCP | TPP | ADCS CA host | DCOM/RPC endpoint mapper |
-| 49152–65535 | TCP | TPP | ADCS CA host | Dynamic RPC (ADCS DCOM channel for certificate issuance) |
+| Port | To | What for |
+|---|---|---|
+| **1433** TCP | SQL Server | Database. All Venafi servers need it |
+| 636 TCP | Domain controllers | Sign-in and groups, encrypted |
+| 53 TCP and UDP | DNS server | Names |
+| 123 UDP | Time server | The right time |
+| 25 or 587 TCP | Email server | Warnings |
+| 514 UDP, or your TLS port | Log system | Events |
+| 161 UDP | SNMP system | Only if you use it |
+| 445 TCP | File server | Reports, only if you use it |
+| Port of the HSM | HSM | All Venafi servers, if you use one |
 
----
+For the traps that it sends, an SNMP system often listens on UDP 162. Check the port in your channel.
 
-## TPP to External / Public CAs
+## From Venafi to a CA
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 443 | TCP | DigiCert, Entrust, Sectigo, GlobalSign APIs | Public CA REST API — request, download, renew certificates |
-| 443 | TCP | OCSP endpoints (*.ocsp.digicert.com, etc.) | OCSP revocation status check |
-| 80 | TCP | CRL distribution points | CRL download (HTTP CRL URLs in certificate CDP extensions) |
+| CA | Port |
+|---|---|
+| Microsoft CA | **135** TCP and **49152–65535** TCP |
+| DigiCert, Sectigo, GlobalSign and others | 443 TCP |
+| CRLs, to see if a certificate is revoked | Mostly 80 TCP |
 
----
+You can make the high ports fewer on the CA. See [Microsoft's guide](https://learn.microsoft.com/troubleshoot/windows-server/networking/configure-rpc-dynamic-port-allocation-with-firewalls).
 
-## TPP to Active Directory / LDAP
+## From Venafi to Servers
 
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 389 | TCP | Active Directory DCs | LDAP — admin user authentication and permission sync |
-| 636 | TCP | Active Directory DCs | LDAPS (recommended) |
-| 88 | TCP/UDP | Active Directory DCs | Kerberos |
-| 3268 | TCP | Active Directory DCs | Global Catalog |
-
----
-
-## TPP / Satellite to Certificate Endpoints (Deployment)
-
-TPP or Satellite pushes renewed certificates to managed endpoints. Open the relevant port from TPP/Satellite IP to each endpoint type.
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | TPP / Satellite | F5 BIG-IP, Citrix ADC, A10, NSX | Load balancer REST API — certificate push |
-| 443 | TCP | TPP / Satellite | VMware, PAN-OS, Cisco ASA via REST | Network device certificate push |
-| 22 | TCP | TPP / Satellite | Linux web servers | SSH — certificate and key file copy (nginx, Apache) |
-| 5985/5986 | TCP | TPP / Satellite | Windows web servers | WinRM — certificate import to Windows certificate store |
-| 3389 | TCP | TPP / Satellite | Windows servers | RDP (legacy IIS deployments — replaced by WinRM in modern TPP) |
-
----
-
-## Satellite (Remote Engine) to TPP
-
-Satellites initiate outbound connections to TPP — no inbound to Satellite required from TPP.
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Satellite | TPP primary server | Registration, job polling, result reporting |
-
----
-
-## TPP Database
-
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 1433 | TCP | TPP server | SQL Server (TPP database) | TPP configuration and certificate metadata DB |
-
----
-
-## Outbound — TPP to External Services
-
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 443 | TCP | *.venafi.com | License check, platform updates |
-| 25 | TCP | SMTP relay | Email notifications for expiry alerts, approvals |
-| 514 | UDP/TCP | Syslog server | Audit and event log forwarding |
-
----
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin browsers / API clients | TPP server | 443 | Aperture UI and REST API |
-| TPP | ADCS CA | 135, 49152-65535 | DCOM for MS CA — restrict range where possible |
-| TPP | Public CA APIs | 443 | DigiCert, Entrust, etc. |
-| TPP / Satellite | Linux endpoints | 22 | Certificate deployment via SSH |
-| TPP / Satellite | Windows endpoints | 5985/5986 | WinRM — preferred for Windows |
-| TPP / Satellite | Load balancers | 443 | REST API certificate push |
-| Satellite | TPP | 443 | Outbound only — Satellite initiates |
-| TPP | SQL Server | 1433 | TPP database |
-| TPP | Active Directory | 389/636, 88 | Admin auth |
-
----
+| Port | To |
+|---|---|
+| 22 TCP | Linux and Unix, over SSH |
+| 443 TCP | F5, NetScaler and other devices with an API |
+| 5986 TCP | Windows, with WinRM and TLS |
+| 135 and 49152–65535 TCP | IIS, the older way with DCOM |
+| The port of the service, for example 443 | Checks and network scans |
+| 21 TCP | IBM DataPower. **FTP isn't encrypted** |
 
 ## Verify
 
-```bash
-# From admin workstation — test TPP Aperture UI
-curl -sS -o /dev/null -w "%{http_code}" https://<tpp-server>/aperture/
+On a Venafi server:
 
-# From TPP server — test AD connectivity
-nc -zv <dc-ip> 636
-
-# From TPP / Satellite — test ADCS CA connectivity
-Test-NetConnection -ComputerName <adcs-ca-hostname> -Port 443
-
-# From TPP / Satellite — test Linux endpoint SSH
-nc -zv <linux-web-server> 22
-
-# From Satellite — test TPP connectivity (443)
-curl -sS -o /dev/null -w "%{http_code}" https://<tpp-server>/vedauth/authorize/
-
-# From TPP server — test SQL DB
-Test-NetConnection -ComputerName <sql-server> -Port 1433
+```powershell
+Test-NetConnection "<sql_server>" -Port 1433
+Test-NetConnection "<ca_server>" -Port 135
+Test-NetConnection "<windows_server>" -Port 5986
+Test-NetConnection "<linux_server>" -Port 22
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+From a user's computer:
 
----
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://<venafi_server>/aperture/
+```
+
+If curl doesn't trust the certificate, **don't turn the check off**. Give it your CA file with `--cacert`.
 
 ## See also
 
-- [Venafi — Architecture](../how-it-works/)
-- [Venafi — Operations](../../operations/)
-- [Certificates — Architecture](../../../../certificates/architecture/)
+- [How it works](how-it-works/index.md)
+- [Vendor: network needs](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-network-connectivity-requirements.php)
 - [Active Directory — Ports](../../../../compute/windows-server/active-directory/architecture/ports.md)

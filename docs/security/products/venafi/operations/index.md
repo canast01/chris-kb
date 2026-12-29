@@ -16,7 +16,7 @@ Venafi day-to-day operations — certificate discovery, policy enforcement, issu
 
 <a class="kb-card" href="cli-reference/">
   <strong>CLI Reference</strong>
-  <span>vcert CLI, TPP REST API, and certificate command reference.</span>
+  <span>Commands for vcert, the API check, and the server tools.</span>
 </a>
 
 <a class="kb-card" href="health-checks/">
@@ -31,17 +31,17 @@ Venafi day-to-day operations — certificate discovery, policy enforcement, issu
 
 <a class="kb-card" href="install-upgrade/">
   <strong>Install &amp; Upgrade</strong>
-  <span>TPP upgrade procedure, compatibility matrix, and VaaS migration.</span>
+  <span>Supported versions, installation, and upgrade steps.</span>
 </a>
 
 <a class="kb-card" href="backup-restore/">
   <strong>Backup &amp; Restore</strong>
-  <span>TPP database backup procedures and restore workflows.</span>
+  <span>Back up and restore the database and the encryption key.</span>
 </a>
 
 <a class="kb-card" href="scripts/">
   <strong>Scripts</strong>
-  <span>Automation scripts for expiry reporting, renewal, and compliance.</span>
+  <span>A tested report of certificates that end soon.</span>
 </a>
 
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>

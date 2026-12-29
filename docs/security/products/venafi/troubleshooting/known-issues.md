@@ -4,68 +4,99 @@ tags:
   - venafi
   - certificates
   - known-issues
-description: "Catalog of known Venafi TPP bugs, error codes, and workarounds covering certificate discovery, ADCS integration, and policy engine issues."
+description: "What the Venafi stage numbers and validation results mean, and the known issues in version 26.2 from the vendor's release notes."
 ---
 # Venafi Trust Protection Platform — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known Venafi TPP bugs, error codes, and workarounds covering certificate discovery, ADCS integration, and policy engine issues.
+What the stage numbers and results mean, and the known issues in 26.2.
 
-*Applies to: Venafi TPP 22.x / 23.x*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
-![Venafi Trust Protection Platform — Known Issues and Error Codes](../../../../assets/security-venafi-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-certificate_issuance: "Certificate Issuance" {shape: rectangle}
-discovery: "Discovery" {shape: rectangle}
-satellite_and_agents: "Satellite and Agents" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> certificate_issuance: investigate
-symptom -> discovery: investigate
-symptom -> satellite_and_agents: investigate
-certificate_issuance -> resolution
-discovery -> resolution
-satellite_and_agents -> resolution
+direction: right
+a: "0 to 450\nkey and request"
+b: "500 to 750\nat the CA"
+c: "800 to 1100\ninstallation"
+d: "1200\ncheck"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- Venafi errors appear in TPP UI → Monitor → Log.
-- Venafi support logs: collected via `VenafiLog.ps1` or TPP Diagnostic → Log Collection.
-- DCOM issues (port 135 + dynamic) are the most common ADCS CA integration problem.
+- Note the exact error, the stage number, the time and your version
+- **Don't revoke a certificate to solve an error**
 
-## Certificate Issuance
+## Stages
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Certificate request fails: `CA unavailable` | TPP 22.x | TPP cannot reach ADCS CA on port 135 | Verify TCP 135 + dynamic RPC (49152-65535) from TPP to CA server | N/A |
-| `Policy violation — key length too short` | TPP 22.x | Certificate template requesting 1024-bit RSA vs policy minimum | Update certificate request to use 2048/4096 RSA or P-256 ECC | N/A |
-| `Certificate already exists in CA` | TPP 22.x | Duplicate CN in CA; TPP trying to re-issue without revoke | Don't revoke the existing certificate to fix this. If a service is using it, revoking it can cause an outage. Find out who owns it and where it's used. Then renew it, or get and install a replacement, and check the service **before** you decide whether to revoke the old one. | N/A |
+| Stage | What Venafi does | If it stops here |
+|---|---|---|
+| 0 | Starts | Look at the settings |
+| 100, 200 | Prepares the store on the server | Login on the server, path, rights |
+| 300 | Makes the private key | Key type and size |
+| 400 | Makes the CSR | Names, and the rules on the folder |
+| 500 | Sends it to the CA | The CA, its login and the template |
+| 600 | Waits for the approval at the CA | Someone must approve it |
+| 700 | Gets the certificate | Is it ready at the CA? |
+| 800–899 | Installs it | Login, path and rights on the server |
+| 1100 | Restarts the program | Rights to restart |
+| 1200 | Checks the result | See below |
+| 1400 | Revokes | Click **Retry**. It doesn't try again by itself |
+| 1500, 1600 | Changes trusted CAs | Rights on the server |
 
-## Discovery
+From 500 to 750, the server that's set on the **CA template** does the work. Before that, it's the one for the certificate. So look at the log of the right server.
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Network discovery not finding certificates on hosts | TPP 22.x | Discovery engine cannot connect to target on 443 | Ensure discovery engine has network access to target hosts on 443 | N/A |
-| `SSH key scan failed` for Linux hosts | TPP 22.x | TPP discovery account lacks SSH access | Verify TPP discovery account has SSH key configured; test SSH from TPP server | N/A |
+## Validation Results
 
-## Satellite and Agents
+| Result | It means |
+|---|---|
+| Hostname not resolved | DNS doesn't know the name |
+| Connection failure | Server off, firewall or wrong port |
+| Host did not present a certificate | Something answers, but not with TLS |
+| Old version found | **The new certificate isn't installed yet** |
+| Unexpected certificate found | Another certificate that Venafi knows |
+| Unmanaged certificate found | A certificate that Venafi doesn't know. Who put it there? |
+| Incomplete chain | The server doesn't send all certificates between it and the root |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Venafi Satellite `Offline` in TPP | TPP 22.x | TCP 443 from Satellite to TPP Management UI blocked | Verify TCP 443 from Satellite host to TPP server | N/A |
-| `Venafi agent not responding` on Windows host | TPP 22.x | VenafiAgent Windows service stopped | Restart: `Get-Service VenafiAgent | Start-Service` | N/A |
+## Known Issues in 26.2
+
+The number is the vendor's. Look in the [release notes](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/Readme.php) for your exact version, because fixes come later.
+
+| Number | Problem |
+|---|---|
+| 79849 | An error message on **Workflow > Requests > Pending** |
+| **75433** | Through the API, someone who isn't an approver can approve |
+| 64316 | Database error with *Always On*, while it syncs or when the service broker is off |
+| 91418 | Error when you change the database account to a gMSA |
+| 88704 | Microsoft CA: a request with the *external communicator* attribute fails |
+| 64668 | NetScaler pair: fails while the second one is offline |
+| 86617 | Java keystore on Windows: fails at stage 200 when the key is made on the server |
+| 91130 | A certificate credential can't use a PKCS#12 file with encryption that Venafi doesn't support |
+| 89654 | HydrantID: a renewal makes a completely new certificate |
+| 67644 | A scan finds a certificate again with other DNS names, but Venafi renews it with the **old** names |
+| 68813 | A renewal with your own CSR fails if you change the details first |
+| 66367 | Revoking through the API fails if the comment is longer than 250 characters |
+
+## Changes in 26.2 That Look Like Errors
+
+| You see | Why |
+|---|---|
+| Logs stop after the upgrade | [Stricter check of the log server's certificate](../architecture/integrations/index.md#syslog-with-tls) |
+| Old Windows servers can't read a PKCS#12 file | New encryption. Set `PBE-SHA1-3DES` for them |
+| Scripts get errors from the API | Requests are checked more strictly |
+| ACME clients stop | Version 1 is gone |
+
+More: [all changes](../operations/install-upgrade/index.md#changes-that-can-break-things).
 
 ## See also
 
-- [Venafi TPP — Common Issues](../common-issues/)
-- [Certificates — Known Issues](../../../certificates/troubleshooting/known-issues.md)
-- [Active Directory — Known Issues](../../../../compute/windows-server/active-directory/troubleshooting/known-issues.md)
+- [Common issues](common-issues/index.md)
+- [Vendor: stages](https://docs.venafi.com/Docs/current/TopNav/Content/Certificates/r-cert-lifecycle-stages.php)
+- [Vendor: validation results](https://docs.venafi.com/Docs/current/TopNav/Content/Validation/r-validation-results-tpp.php)
+- [Certificates — Known issues](../../../certificates/troubleshooting/known-issues.md)

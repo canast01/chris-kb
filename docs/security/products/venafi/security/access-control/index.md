@@ -1,98 +1,116 @@
 ---
 tags:
   - security
-description: "Venafi access control: least-privilege role assignment in Trust Protection Platform, API token scoping, certificate team RBAC configuration, and audit log..."
+description: "Who may do what in Venafi: system roles, permissions on folders, locked policies, approvals, service accounts and a regular access review."
 ---
 # Venafi — Access Control
 
 <div class="kb-summary">
-Venafi access control: least-privilege role assignment in Trust Protection Platform, API token scoping, certificate team RBAC configuration, and audit log review.
+Who may do what in Venafi: roles for the system, and permissions on folders.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
-> Part of the [Venafi](../../index.md) reference.
+```d2
+direction: down
+p: "Policy folder"
+a: "Team A folder"
+b: "Team B folder"
+ca: "Certificates of A"
+cb: "Certificates of B"
+p -> a: "rights go down"
+p -> b: "rights go down"
+a -> ca
+b -> cb
+```
 
-Least-privilege role assignment must be enforced, with service account permissions scoped to specific policy folders only. Separation of duties separates CA trust anchor management from day-to-day certificate operations.
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
 
----
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** *Admin* rights on the folder, or *Master Admin*
+- **Changes:** new rights on a high folder count for everything below it
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## System Roles
 
-## RBAC Roles
-
-| Role | Capabilities | Typical Assignees |
-|---|---|---|
-| **Master Admin** | **Full access to everything**, including certificates, private keys, credentials and permissions. The vendor says to assign it with extreme caution. See "Understanding system roles" in the [Administration Guide](https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Administration_Guide.pdf) | As few people as possible, plus emergency access |
-| **Certificate Manager** | Request, renew, revoke, and retire certificates within assigned policy folders; manage CSRs; trigger manual validation; push certificates to target systems | PKI operations, platform engineers managing certificate lifecycle |
-| **Certificate Approver** | Review and approve or reject pending certificate requests; cannot request or revoke directly | Security team, compliance officers |
-| **Viewer** | Read-only access to certificate inventory, expiry status, and policy configuration; cannot request, approve, or modify anything | Audit staff, monitoring tool service accounts, helpdesk |
-
-## Policy Folder Permission Model
-
-Venafi TPP permissions are scoped to **policy folders** — the organizational unit that defines certificate issuance rules for a given domain or team.
-
-| Concept | Detail |
+| Role | What it can do |
 |---|---|
-| **Inheritance** | Permissions granted at a parent folder automatically propagate to all sub-folders unless explicitly overridden at the child level. |
-| **Scoping** | Assign Certificate Manager or Approver roles at the lowest folder that covers the team's scope — never grant permissions at the root policy folder unless required. |
-| **Isolation** | Separate policy folders per environment (production, non-production) and per business unit. Cross-folder access requires explicit justification and approval from the policy owner. |
-| **CA binding** | Each policy folder binds to one or more CA templates. A Certificate Manager cannot request from a CA template outside their assigned folder's binding. |
+| **Master Admin** | **Everything**, and it can read all private keys. Give it to as few people as possible |
+| Access Management Admin | Manages users and access |
+| Auditor | Only reads. **All other rights of this user are ignored** |
+| Code Sign Manager Administrator | Manages code signing |
+| Recycle Bin Administrator | Manages deleted objects |
+| Schema Administrator | Changes the types of objects |
 
-**Recommended folder structure:**
+For the daily work there are **no** ready-made roles. You give *permissions* on folders.
 
-![Venafi — Access Control — Diagram](../../../../../assets/security-venafi-security-access-control-diagram.svg)
+## Permissions on Folders
 
-## Service Account Configuration
+| Permission | What it allows |
+|---|---|
+| View | See that it exists |
+| Read | Read the details |
+| Write | Change it. For a certificate also *Renew Now*, *Restart*, *Retry* and *Reset* |
+| Create | Make new objects in the folder |
+| Associate | Connect a certificate with a server |
+| Revoke | Revoke a certificate, together with *Write* |
+| Private Key Read | **Download private keys** |
+| Private Key Write | Upload private keys |
+| Manage Policy | Change the rules of the folder |
+| Rename, Delete | Rename, move or delete |
+| Admin | Give rights to others |
 
-Minimum TPP permissions required for each integration type:
+Rights go down to all folders below.
 
-| Integration | Required Role | Folder Scope | Notes |
-|---|---|---|---|
-| **CertBot** | Certificate Manager | Target policy folders only | Needs request, renew, revoke. Grant no access to CA configuration folders. |
-| **Venafi PKI Secrets Engine (Vault)** | Certificate Manager | Folders bound to Vault-issued certificates | The Vault plugin authenticates via a dedicated service account token. Rotate the token every 90 days. |
-| **REST API apps (custom integrations)** | Viewer or Certificate Manager | Narrowest folder covering the app's certificates | Grant Viewer if the app only reads certificate metadata. Grant Certificate Manager only if the app must trigger renewals. |
-| **Monitoring / SIEM** | Viewer | Root (read-only audit use) | Monitoring tools need read access to expiry data only. Restrict to Viewer to prevent accidental changes. |
+## Who Needs What?
 
-Service accounts must:
+This is our suggestion:
 
-- Be named to identify the owning system (e.g., `svc-vault-pki`, `svc-certbot-prod`)
-- Never share credentials with human user accounts
-- Use API key authentication rather than password-based authentication where supported
-
-## API Key Permission Scopes
-
-| Capability | API Key Can Do | API Key Cannot Do |
+| Who | Permissions | Where |
 |---|---|---|
-| Certificate lifecycle | Request, renew, revoke within authorized policy folders | Modify policy folder permissions or CA trust configuration |
-| Certificate retrieval | Download issued certificate and private key (if key generation is server-side) | Access certificates outside the key's authorized folder scope |
-| Reporting | Query certificate inventory and expiry data | Export CA private keys or trust anchor material |
-| Approvals | Submit requests for approval | Self-approve requests (Approver role required separately) |
+| Team that requests certificates | View, Read, Write, Create | Its own folder |
+| Same team, if it installs by hand | Also Private Key Read | Its own folder |
+| Certificate team | All but Admin | The folders that it manages |
+| Program, for example with `vcert` | View, Read, Write, Create, and if needed Revoke and Private Key Read | **One** folder |
+| Monitoring | View, Read | What it must check |
 
-API keys are scoped to the permissions of the TPP user account that generated them — a Viewer account's API key cannot perform Certificate Manager actions regardless of how the key is configured.
+- Give rights to **groups** from Active Directory, and not to single people
+- Someone who asks for a certificate shouldn't approve it
 
-## Quarterly Access Review Procedure
+## Rules on Folders
 
-1. Export the full user and service account list from TPP: **Configuration** → **Users and Groups** → export to CSV.
-2. Compare against the HR leavers report and contractor roster for the quarter.
-3. For each account, confirm:
-   - The account is still associated with an active staff member or running system.
-   - The assigned role matches the current job function or integration requirement.
-   - Policy folder scope is no broader than needed.
-4. Revoke or disable accounts with no activity in the past 90 days.
-5. Escalate any account with Master Admin access that is not documented in the PKI RACI.
-6. Record findings and sign-off in the quarterly PKI access review document in the CMDB.
+A folder can set a value, for example the CA or the key size:
+
+- **Locked:** nobody below can change it. If two folders lock it, the higher one wins
+- **Not locked:** it's only the default
+
+Lock the CA, the smallest key size and the allowed domains. Before you lock something, check which certificates don't follow it. Their next renewal could fail.
+
+## Approvals
+
+With a *workflow*, a certificate waits until someone approves it. Use it for public certificates, wildcards and revoking.
+
+- Have at least two approvers, or nothing works during a holiday
+- If nobody is set, the *master administrator* must approve
+
+!!! warning "Known issue in 26.2"
+    Through the API, someone who **isn't** an approver can approve a request (number 75433). So give *Write* to few people, and check in the log who approved what.
+
+## Review Every Three Months
+
+1. Who has the role *Master Admin*, and does each person still need it?
+2. Who has *Private Key Read* or *Admin* on a high folder?
+3. Which accounts belong to people who left?
+4. Which tokens exist, and which program uses each one?
+5. Write down what you removed, and who approved the rest.
 
 ## See also
 
-- [Venafi — Authentication](../authentication/)
-- [Venafi — Encryption](../encryption/)
-- [Venafi — Security Hardening](../hardening/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [Authentication](../authentication/index.md)
+- [Design standards](../../architecture/design-standards/index.md)
+- [Vendor: roles](https://docs.venafi.com/Docs/current/TopNav/Content/Identity/c-identities-Roles-about.php)
+- [Vendor: permissions](https://docs.venafi.com/Docs/current/TopNav/Content/Permissions/r_permissions-and-abilities.php)

@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Venafi pages rewritten
+
+- **19 pages rewritten** for Venafi, which is now called *Trust Protection Foundation*, from Palo Alto Networks.
+- **Upgrade to 26.2:** see [which way you can go, and what can break](security/products/venafi/operations/install-upgrade/index.md). Logs can stop, and old Windows servers can't read new PKCS#12 files.
+- **Old versions:** 24.3 and older get no more fixes.
+- **Support has moved.** Cases go only through the [new portal](security/products/venafi/troubleshooting/escalation/index.md).
+- **Certificate checks:** by default, Venafi doesn't check the certificate of other servers. See [how to turn it on](security/products/venafi/security/encryption/index.md#check-other-servers).
+- **Removed:** servers, roles, scripts and log files that never existed.
+- Nothing was run on a real Venafi server.
+
 ### 2026-12-29 — CyberArk pages rewritten
 
 - **16 pages rewritten** for CyberArk PAM Self-Hosted, which is now called *Idira*: setup, daily work, security and fixes.

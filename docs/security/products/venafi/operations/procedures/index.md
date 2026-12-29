@@ -2,264 +2,157 @@
 tags:
   - operations
   - security
-description: "Operational procedures for certificate renewal, automation, and reporting."
+description: "Daily Venafi tasks step by step: request, renew, download, install and revoke a certificate, fix an error, find certificates and add a CA."
 ---
 # Venafi — Procedures
 
 <div class="kb-summary">
-Operational procedures for certificate renewal, automation, and reporting.
+The most common tasks in Venafi, step by step.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
+
+```d2
+direction: right
+r: "Request"
+a: "Approve\nif needed"
+i: "Install"
+v: "Check the\nreal server"
+n: "Renew in time"
+r -> a -> i -> v -> n
+```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** rights on the folder that you work in: *View*, *Read*, *Write* and *Create*. To revoke, also *Revoke*. To download a private key, also *Private Key Read*
+- **Changes:** a new certificate on a live server can cause an outage if it's wrong. Try it with a test certificate first
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Request a Certificate
 
-## Renewal and Reporting Workflow
+1. In the Certificate Manager menu, open **Inventory > Certificates**, and click **Create a New Certificate**.
+2. Choose the folder. **The folder decides the rules:** which CA, which key size and who must approve.
+3. Choose the [management type](#choose-the-management-type).
+4. Enter the name, and add **every** DNS name that people use as a *Subject Alternative Name*. Browsers only look there.
+5. Choose the CA, and click **Create Certificate**.
 
-```d2
-direction: down
+If someone must approve it, the certificate waits until they do.
 
-a: "Expiry alert" {shape: rectangle}
-q: "Is renewal\nautomated?" {shape: diamond}
-y: "Venafi renews and\ninstalls it" {shape: rectangle}
-o: "Owner makes a new request" {shape: rectangle}
-c: "CA issues it" {shape: rectangle}
-i: "Owner installs it" {shape: rectangle}
-t: "Does the service show\nthe new certificate?" {shape: diamond}
-z: "Close the alert" {shape: rectangle}
-x: "Investigate\nLeave the alert open" {shape: rectangle}
+## Choose the Management Type
 
-a -> q
-q -> y: "Yes"
-q -> o: "No"
-o -> c
-c -> i
-y -> t
-i -> t
-t -> z: "Yes"
-t -> x: "No"
-```
+| Type | Venafi warns you | Venafi gets the new certificate | Venafi installs it |
+|---|---|---|---|
+| Unassigned | **No** | No | No |
+| Monitoring | Yes | No | No |
+| Enrollment | Yes | Yes | No. You do it |
+| Provisioning | Yes | Yes | Yes |
 
----
+!!! warning "Unassigned certificates can expire without a warning"
+    Use *Unassigned* only for a short time, for example right after a network scan. Then give each certificate an owner and another type.
 
-## Renewal
+## Renew a Certificate
 
-Use this section for certificate renewal procedures and field references.
+1. Find it in **Inventory > Certificates**.
+2. Click **Renew Now**.
+3. Wait until the status is good. If there's a red banner, see [Fix an error](#fix-an-error).
+4. For *Enrollment*: download it, and install it yourself. **A renewed certificate does nothing until it's on the server.**
+5. [Check the real server](#check-the-real-server).
 
-### Common Checks
+By default, Venafi renews automatically, **30 days** before the end. You can change both on the folder.
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+## Download a Certificate
 
-### Change Notes
+1. Find the certificate, and choose **Download**.
+2. Choose the format. For Windows and Java, that's mostly PKCS#12. For Linux, it's mostly PEM.
+3. Set a strong password for the file. Send the password another way than the file.
+4. Delete the file when it's installed.
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
+**PKCS#12 isn't in the list?** You don't have *Private Key Read*, or Venafi doesn't have the key. That's normal if someone made the CSR elsewhere, or if a network scan found the certificate.
 
----
+## Let Venafi Install It
 
-## Automation
+1. Set the type to **Provisioning**.
+2. On the certificate, click **Add Installation**.
+3. Choose or create the device, and choose what runs there.
+4. Try *Track and validate* first. It only looks. Choose *automate installation* when this works.
+5. Venafi needs a login on the device. Give this account only the rights that it needs.
 
-Use this section for Venafi automation procedures and field references.
+## Fix an Error
 
-### Common Checks
+Open the certificate, and read the red banner. **Solve the cause first.** Then choose:
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+| Button | What it does |
+|---|---|
+| **Retry** | Does the last step again. Mostly the right one |
+| **Restart** | Forgets the error, and starts from the beginning |
+| **Reset** | Forgets the error, and **stops**. The certificate isn't renewed |
 
-### Change Notes
+What each number means: [Known issues](../../troubleshooting/known-issues.md#stages).
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
+## Revoke a Certificate
 
----
+!!! danger "You can't undo this"
+    Programs that check for it stop trusting the certificate. If a server still uses it, that can cause an **outage**.
 
-## Reporting
+1. Is the private key stolen? Tell your security team first.
+2. Get a **new certificate with a new key**, install it everywhere, and check it.
+3. Then open the old one in the **History** tab, and revoke it there.
+4. Choose the right reason. If you use the API, keep the comment under 250 characters. Longer ones fail in 26.2.
+5. Look again later. **If a revocation fails, Venafi doesn't try again by itself.** Click **Retry**.
 
-Use this section for Venafi reporting procedures and field references.
+For DigiCert CertCentral and GlobalSign MSSL, you can't revoke from the *History* tab. Do it at the CA.
 
-### Common Checks
+## Find Certificates on the Network
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+1. Open **Configuration > Jobs**, and click **+ Create New Job > Network Discovery**.
+2. Enter the targets: IP address, range, CIDR, host name, or `<ip>:<port>`. IPv6 doesn't work here.
+3. Add **placement rules**. The first rule that fits decides the folder.
+4. Choose a default folder for the rest. Its type should be *Unassigned*.
+5. **Tell the network and security teams first.** A scan can look like an attack.
+6. Click **Create & Run**, or set a schedule. You can set times when it must not run.
 
-### Change Notes
+## Add a Microsoft CA
 
-- Confirm change approval
-- Confirm maintenance window
-- Confirm rollback plan
-- Capture current state
-- Make one change at a time
-- Validate after the change
+1. Use an account only for this. On the CA it needs *Read*, *Issue and Manage Certificates* and *Request Certificates*. On each template it needs *Read* and *Enroll*.
+2. In the certificate template, the subject must be **supplied in the request**.
 
----
+    !!! danger "Protect this template"
+        Anyone who can enroll with it can ask for **any name**, even an administrator's. Allow only the Venafi account, and don't allow *Client Authentication* unless you need it.
 
-## Request a Certificate via Venafi
+3. In the **Policy Tree**, add a user name credential, and then a **CA Template > Microsoft**.
+4. Enter the host name and the service name, which is the CA's own common name. Click **Retrieve**, and choose the template.
+5. Request a test certificate before other people use it.
 
-Use the Venafi console to request a new certificate for a workload or service. The request is validated against the policy folder before being submitted to the configured CA.
-
-1. Log in to the **Venafi Console** (TPP: `https://tpp.corp.example.com/vedadmin` or TLS Protect Cloud).
-2. Navigate to **Certificates → Request**.
-3. Select the correct **policy folder** for the target environment (e.g., `\VED\Policy\Production\Web`).
-4. Fill in the certificate details:
-   - **Common Name (CN)**: primary FQDN (e.g., `api.corp.example.com`).
-   - **Subject Alternative Names (SANs)**: add all additional FQDNs or IP addresses.
-   - **Key Algorithm / Size**: RSA 2048 or ECC P-256 as per policy.
-5. Select the **Certificate Authority** from the drop-down (must be approved for the policy folder).
-6. Click **Submit**.
-7. Monitor the request status — once the CA issues the certificate, status changes to **Issued**.
-8. Click **Download** → choose format (PEM, PFX, or JKS depending on target platform).
+## Check the Real Server
 
 ```bash
-# Request via vcert CLI (alternative to UI)
-vcert enroll --url https://tpp.corp.example.com \
-    --token $VENAFI_TOKEN \
-    --zone "Production\\Web" \
-    --cn "api.corp.example.com" \
-    --san-dns "api.corp.example.com" \
-    --san-dns "api-internal.corp.example.com" \
-    --format pem \
-    --file api-cert.pem
+openssl s_client -connect <server>:443 -servername <server> </dev/null 2>/dev/null |
+  openssl x509 -noout -subject -issuer -dates -fingerprint -sha256
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: failed to authenticate: invalid token` | Verify the `$VENAFI_TOKEN` environment variable is set and has not expired with `vcert checkcred -h` (don't print the token). |
-    | `Error: certificate already exists for api.corp.example.com` | Don't revoke the existing certificate to fix this. If a service is using it, revoking it can cause an outage. Find out who owns it and where it's used. Then renew it, or get and install a replacement, and check the service **before** you decide whether to revoke the old one. |
-
----
-
-## Renew an Expiring Certificate
-
-Renew a certificate that is approaching its expiry date. Venafi can automate this for managed applications; use the manual process when automation is not configured.
-
-### Manual Renewal via Console
-
-1. Log in to the **Venafi Console** → **Certificates**.
-2. Apply a filter: **Expiration** → less than 30 days.
-3. Select one or more certificates requiring renewal.
-4. Click **Renew** (or right-click → Renew).
-5. Confirm the CN, SANs, and CA are correct → **Approve**.
-6. Venafi re-requests the certificate from the CA using the existing key or a new key pair (depending on policy).
-7. Once issued, Venafi pushes the new certificate to all configured application bindings.
-8. Verify the new expiry date in the certificate details pane.
+Do the certificate and key files belong together? Both lines must be the same:
 
 ```bash
-# Trigger renewal via vcert CLI
-vcert renew --url https://tpp.corp.example.com \
-    --token $VENAFI_TOKEN \
-    --thumbprint <certificate-thumbprint>
+openssl x509 -in server.crt -noout -pubkey | openssl sha256
+openssl pkey -in server.key -pubout | openssl sha256
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: connection refused to https://tpp.corp.example.com` | Confirm the TPP server is reachable and the URL is correct; test connectivity with `curl --cacert "$CA" https://tpp.corp.example.com/vedsdk/` from your host. |
-
-Confirm the application is serving the renewed certificate using `openssl s_client -connect <host>:443` and checking the `Not After` date.
-
----
-
-## Configure a Discovery Job (Agentless)
-
-Network Discovery scans IP ranges for TLS certificates on open ports without requiring an agent on the target hosts, enabling inventory of unmanaged certificates.
-
-1. Log in to the **Venafi Console** → **Certificates → Discovery**.
-2. Click **New Network Scan** → give the job a descriptive name (e.g., `Prod-DMZ-Scan`).
-3. Configure the scan settings:
-   - **IP Ranges**: enter CIDR ranges or individual IPs to scan (e.g., `10.0.10.0/24`).
-   - **Ports**: add all relevant TLS ports — `443, 8443, 636, 993, 995, 3389, 5671`.
-   - **Scan Frequency**: set a schedule (weekly or monthly for most environments).
-4. Click **Save** → **Run Now** to trigger an immediate scan.
-5. Monitor job progress under **Discovery → Active Jobs**.
-6. Once complete, review **Discovered Certificates** — certificates not currently managed by Venafi appear here.
-7. For each discovered certificate, choose **Onboard to Policy** → assign to the correct policy folder and CA.
-
-Newly onboarded certificates will be included in Venafi's lifecycle management and expiry alerting from that point forward.
-
----
-
-## Set Up Certificate Push to IIS / Apache
-
-Configure Venafi to automatically provision (push) issued certificates to an application server, removing the manual install step.
-
-1. Log in to the **Venafi Console** → **Applications**.
-2. Click **Add** → select the target platform:
-   - **Microsoft IIS** for Windows web servers.
-   - **Apache** for Linux-based Apache HTTPD.
-   - **F5 BIG-IP** for load balancers.
-3. Enter the application details:
-   - **Hostname / IP**: address of the target server.
-   - **Credentials**: service account with permission to manage certificates on the target (e.g., IIS admin, SSH key for Apache).
-   - **Install Location**: for IIS, specify the site binding; for Apache, specify the certificate and key file paths.
-4. Click **Test Connection** — Venafi will attempt to reach the target using the provided credentials.
-5. Navigate to the relevant certificate → **Edit** → **Applications** tab → associate the certificate with the new application.
-6. Click **Provision** to push the current certificate to the application immediately.
-7. Verify the application is serving the new certificate.
-
-Future renewals will automatically push the new certificate to all associated applications without manual intervention.
-
----
-
-## Audit Certificate Policy Compliance
-
-Use Venafi's compliance reporting to identify certificates that violate organisational policy (weak keys, wrong CA, self-signed) and generate audit evidence.
-
-1. Log in to the **Venafi Console** → **Reporting → Compliance**.
-2. Select the **Policy** to audit (e.g., `\VED\Policy\Production`).
-3. Review the compliance summary — violations are grouped by rule:
-   - **Weak Key Size**: RSA < 2048 or ECC < P-256.
-   - **Self-Signed**: certificates not issued by an approved CA.
-   - **Wrong CA**: issued by a CA not listed in the policy folder's allowed CA list.
-   - **Expired**: certificates past their `Not After` date still in service.
-   - **Short Validity**: certificates issued with a validity period exceeding policy maximum.
-4. Click into each violation category to see the list of non-compliant certificates with Subject, Expiry, and Owner fields.
-5. Assign remediation tasks to certificate owners directly from the report.
-6. Click **Generate PDF** to export the full compliance report for audit evidence submission.
-
-Schedule automated compliance reports via **Reporting → Scheduled Reports** to receive a weekly or monthly email with the compliance summary for each policy folder.
-
----
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The real server shows the **new** end date, and not only Venafi
+- Every server behind a load balancer has it
+- **Validate Now** in Venafi shows success
+- The certificate has an owner
 
 ## See also
 
-- [Venafi — Health Checks](../health-checks/)
-- [Venafi — CLI Reference](../cli-reference/)
-- [Venafi — Scripts](../scripts/)
-- [Venafi — Backup and Restore](../backup-restore/)
-- [Venafi — Install and Upgrade](../install-upgrade/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [Common issues](../../troubleshooting/common-issues/index.md)
+- [Commands with vcert](../cli-reference/index.md)
+- [Vendor: create a certificate](https://docs.venafi.com/Docs/current/TopNav/Content/Aperture/t-get-new-cert-aperture-tpp.php)
+- [Vendor: about revoking](https://docs.venafi.com/Docs/current/TopNav/Content/Certificates/c-cert-revoking-manually-about.php)
+- [Vendor: Microsoft CA settings](https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/r-MSCertServerCATempObjSettings-tpp.php)

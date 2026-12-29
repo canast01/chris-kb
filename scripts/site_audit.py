@@ -989,6 +989,8 @@ for _md in all_md():
     for _block in _SEE_ALSO_BLOCK.finditer(_txt):
         for _lm in _MD_LINK_PAT.finditer(_block.group(0)):
             _href = _lm.group(2)
+            if _href.startswith(('https://', 'http://')):
+                continue  # another website, not a page that MkDocs converts
             _tgt = os.path.normpath(os.path.join(_src_dir, _href[:-3]))
             _exists = (os.path.exists(_tgt + '.md')
                        or os.path.exists(os.path.join(_tgt, 'index.md')))

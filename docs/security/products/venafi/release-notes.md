@@ -1,44 +1,51 @@
 ---
 tags:
   - security
-description: "Version history and release notes for Venafi."
+description: "Venafi Trust Protection Foundation versions 24.1 to 26.2: release dates, end of fixes, and the most important change in each version."
 ---
 # Venafi — Release Notes
 
-*Applies to: Venafi Trust Protection Platform*
-
 <div class="kb-summary">
-Version history and release notes for Venafi.
+Which versions exist, and what changed in them.
+
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
-![Release Notes](../../../assets/venafi-release-notes.svg)
+```d2
+direction: right
+o: "24.1 or older"
+m: "25.1"
+d: "24.3, 25.1,\n25.3, 26.1"
+n: "26.2"
+o -> m -> n
+d -> n: "directly"
+```
 
 ## Before you begin
 
-No special prerequisites — review the version table and cross-reference your deployed version before applying any update.
+Read the vendor's list of changes for **every** version between yours and the new one.
 
 ## Version History
 
-The old version list was removed because it hadn't been checked against the vendor's documentation. Venafi Trust Protection Platform is now called **Trust Protection Foundation**. These are the guides we used, and **there may be a newer version**. Check which versions are supported before you upgrade.
-
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 26.1 | Not listed | Guides used to check the recovery steps | [Administration](https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Administration_Guide.pdf), [Installation](https://docs.paloaltonetworks.com/trust-protection-foundation/Docs/26.1PDF/Installation_Guide.pdf) |
+| 26.2 | December 2026 | New name: Trust Protection Foundation. Stricter check of the log server's certificate. New encryption for PKCS#12 files. ACME version 1 is gone | [Changes](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), [known issues](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/Readme.php) |
+| 26.1 | 28 May 2026 | Entrust as its own CA and reports by FTP are gone | Fixes until 28 May 2028. [Source](https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&id=kA1hj00000014UjCAI) |
+| 25.3 | 16 Nov 2025 | Needs the WebView2 runtime | Fixes until 16 Nov 2027. [Source](https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&id=kA1hj00000014UjCAI) |
+| 25.1 | 17 Apr 2025 | Windows Server 2012 isn't supported | Fixes until 16 Apr 2027. [Source](https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&id=kA1hj00000014UjCAI) |
+| 24.3 | 23 Sep 2024 | SQL Server 2012 isn't supported | **No more fixes** since 22 Sep 2026. [Source](https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&id=kA1hj00000014UjCAI) |
+| 24.1 | 22 Apr 2024 | | **No more fixes** since 21 Apr 2026. [Source](https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&id=kA1hj00000014UjCAI) |
 
-## Key Terminology
-
-**Major Version**
-: A release containing significant new features or architectural changes; may require additional planning and testing.
-
-**Patch Release**
-: A targeted fix release that addresses bugs or security issues within a major/minor version.
-
-**EOL (End of Life)**
-: Date after which the vendor no longer provides updates, security patches, or technical support.
-
-**Upgrade Path**
-: The supported sequence of versions a system must traverse to reach a target version (some versions cannot be skipped).
+Version 26.2 fixes 11 security problems, and 2 of them are *high*. The vendor doesn't give details.
 
 ## Upgrade Path
 
-Review the vendor's official upgrade documentation and compatibility matrix before beginning any version change. Validate that all dependent components (OS, drivers, integration plugins) support the target version. Perform upgrades in a staged approach: dev/test environment first, then production. Capture a snapshot or backup immediately prior to the upgrade window. After the upgrade, run post-validation health checks and confirm all services are operating normally.
+- From 24.3 or newer, you can go directly to 26.2
+- From 24.1 or older, go to 25.1 first, on all servers
+
+See [the steps and what can break](operations/install-upgrade/index.md).
+
+## See also
+
+- [Known issues](troubleshooting/known-issues.md)
+- [Vendor: upgrade paths](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-supported-upgrade-paths-tpp.php)

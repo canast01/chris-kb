@@ -1,72 +1,111 @@
 ---
 tags:
   - security
-description: "HSM integration protects the CA private keys and Venafi service credentials. Keys for high-value services (CA certificates, wildcard certificates, code..."
+description: "How Venafi protects keys and passwords: the software key, the HSM, changing the HSM PIN, private keys, TLS versions and checking other servers."
 ---
 # Venafi — Encryption
 
 <div class="kb-summary">
-HSM integration protects the CA private keys and Venafi service credentials. Keys for high-value services (CA certificates, wildcard certificates, code signing) must be stored in an HSM or managed within CyberArk with controlled retrieval.
+How Venafi protects private keys and passwords, and what you must do yourself.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
 ```d2
-direction: down
-
-encryption_controls: "Encryption Controls" {shape: rectangle}
-hsm_configuration_reference: "HSM Configuration Reference" {shape: rectangle}
-key_rotation_and_lifecycle: "Key Rotation and Lifecycle" {shape: rectangle}
-
-encryption_controls -> hsm_configuration_reference: hardens
-hsm_configuration_reference -> key_rotation_and_lifecycle: hardens
+direction: right
+p: "Private keys\nand passwords"
+k: "Software key\nor HSM key"
+d: "SQL database"
+p -> k: "encrypted with"
+k -> d: "stored in"
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the local master administrator, and administrator on the servers
+- **Changes:** a wrong key or PIN can stop **all** Venafi servers. Test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## The Key for the Database
 
-## Encryption Controls
+Private keys, passwords and other secrets are encrypted before they go into the database. You choose where the key for this is:
 
-| Control | Detail |
-|---|---|
-| HSM integration | Private key protection for CA trust anchors and Venafi credentials; PKCS#11 interface to on-premises HSM or cloud KMS (e.g., AWS CloudHSM, Thales Luna) |
-| Certificate pinning | Policy enforcement for pinned certificate use cases; Venafi policy folders enforce Subject and SAN constraints to prevent mis-issuance |
-| TLS enforcement | All Venafi Trust Protection Platform (TPP) web interfaces enforce TLS 1.2 minimum; TLS 1.0/1.1 disabled in IIS bindings and TPP `appsettings.json` |
-| Key protection tiers | CA signing keys: HSM-resident only; issued end-entity private keys: encrypted at rest in SQL using AES-256 column encryption; never stored in clear text |
-| Certificate lifecycle encryption | Private keys generated for managed certificates are transmitted only over mTLS to the requesting system or injected via encrypted payload in the provisioning workflow |
-| Credential storage for service accounts | Venafi service account credentials (SDK API keys, IIS app pool identity) stored in CyberArk PAM; rotated on 90-day schedule via CPM |
-| Database encryption | TPP SQL database configured with Transparent Data Encryption (TDE); backup files encrypted with a separate key managed outside the database server |
-
-## HSM Configuration Reference
-
-| Parameter | Value |
-|---|---|
-| Interface | PKCS#11 (Luna Network HSM) or CNG provider (Thales) |
-| Key type for CA root | RSA-4096 or ECDSA P-384; generated and non-exportable |
-| Key type for issuing CA | RSA-2048 minimum; P-256 preferred for new deployments |
-| HSM slot assignment | Dedicated slot per environment (prod / non-prod); separate partition credentials |
-| Failover | Active-passive HSM cluster with synchronised key material |
-| Audit | HSM audit logs forwarded to SIEM alongside TPP event logs |
-
-## Key Rotation and Lifecycle
-
-| Item | Rotation Cadence | Responsibility |
+| | Software key | HSM |
 |---|---|---|
-| Venafi API keys (user / application) | 90 days | Venafi admin via Access Management UI |
-| IIS application pool identity password | 90 days (CPM-managed) | CyberArk CPM + Venafi admin |
-| TPP encryption key for SQL | Annual; or on suspected compromise | DBA + Venafi admin; requires TPP service restart |
-| HSM partition PIN | On personnel change or annual | Security team |
-| Issuing CA certificate | Per CA validity period (typically 5 years) | PKI team; requires re-enrollment of all issued certificates |
+| What it is | An AES-256 key in the Windows registry of each server | The key stays in a special device |
+| Who could steal it | An administrator of any Venafi server | Much harder |
+| Backup | **You must [export it](../../operations/backup-restore/index.md#export-the-software-key)** | With the steps of the HSM vendor |
+| Same on all servers? | Yes, it must be | Yes, the same HSM keys |
+
+You can use both. Without the key, the database backup is **useless**.
+
+## Protect the Software Key
+
+- Every administrator of a Venafi server can take the key. So treat these servers like a CA
+- Backups and snapshots of the **server** contain the key too. Encrypt them
+- Keep the exported file away from the database backup. **With both, someone can read everything**
+
+## Change the HSM PIN
+
+!!! danger "Wrong PINs can lock the HSM"
+    Each wrong PIN counts. Check the PIN before you start, and before you try again.
+
+1. Change the PIN **on the HSM** first.
+2. On a Venafi server, open a command prompt as administrator in `C:\Program Files\Venafi\Platform`.
+3. Run this. It asks for the PIN and the password, so they don't stay in the history:
+
+    ```text
+    TppConfiguration.exe -hsmpin -username:<local_master_administrator>
+    ```
+
+4. It must end with code **0**. With **403**, the HSM refused the PIN and nothing was changed. With **404**, only this server was changed: read the message, solve it, and run it again.
+5. Restart the services and IIS.
+6. Do the same on **every** server.
+
+This is for 26.2. In older versions, use the guide for your version.
+
+## Private Keys
+
+- Best: **make the key on the server that uses it**, and only send the CSR. Then Venafi never has the key
+- If Venafi makes the key, people with *Private Key Read* can download it. Give this to very few people
+- Turn off *Reuse Private Key* on the folder. Then each renewal gets a new key
+- *Master Admins* can read all private keys
+
+## TLS Versions
+
+This is for connections **from** Venafi to other servers. It's in the **Platforms** tree, on the *Platforms* object:
+
+| Version | Setting |
+|---|---|
+| SSL 3.0, TLS 1.0, TLS 1.1 | Off |
+| TLS 1.2 | On (the only one that's on by default) |
+| TLS 1.3 | On |
+
+After a change, reset IIS and restart the log service. For connections **to** Venafi, the TLS settings of Windows count.
+
+## Check Other Servers
+
+!!! warning "The default is no check"
+    *Certificate Verification* is **None** by default. Venafi then talks to a server even if its certificate is wrong, and only writes a warning.
+
+1. Look for the event *Certificate Verification Warning*, and solve each one.
+2. Set the *Verification Mode* to **Strict**.
+3. Leave *Check CRL* on *When Possible*, or use *Always* if your CRLs are always reachable.
+4. Restart the log service, and check that logs still arrive.
+
+## The Database Connection
+
+Encrypt the connection to SQL Server too, and encrypt the database backups. Certificate names and settings aren't secret in the database, but they show an attacker where to look.
 
 ## See also
 
-- [Venafi — Access Control](../access-control/)
-- [Venafi — Authentication](../authentication/)
-- [Venafi — Security Hardening](../hardening/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [Hardening](../hardening/index.md)
+- [Backup and restore](../../operations/backup-restore/index.md)
+- [Vendor: encryption choices](https://docs.venafi.com/Docs/current/TopNav/Content/Install/r-vcc-encryption-files.php)
+- [Vendor: HSM connection and PIN](https://docs.venafi.com/Docs/current/TopNav/Content/TPP-DisasterRecovery/r-tpp-DisasterRecovery-HSMRecovery.php)
+- [Vendor: server settings](https://docs.venafi.com/Docs/current/TopNav/Content/Configuration/r-objects-tppServer-config.php)

@@ -2,101 +2,94 @@
 tags:
   - operations
   - security
-description: "Daily operations centre on the Venafi Policy Server dashboard: review certificates expiring within 30, 60, and 90-day buckets, check for failed renewal..."
+description: "A daily and weekly check for Venafi: servers, certificates with errors, certificates that end soon, backups, tokens and unassigned certificates."
 ---
 # Venafi — Health Checks
 
 <div class="kb-summary">
-Daily operations centre on the Venafi Policy Server dashboard: review certificates expiring within 30, 60, and 90-day buckets, check for failed renewal jobs, review discovery scan results for newly found unmanaged certificates, confirm no policy violations exist, and verify CA co
+What to check in Venafi each day, week and month.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-daily_health_check_flow: "Daily Health Check Flow" {shape: rectangle}
-daily_checklist: "Daily Checklist" {shape: rectangle}
-weekly_checklist: "Weekly Checklist" {shape: rectangle}
-certificate_inventory: "Certificate Inventory" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> daily_health_check_flow
-daily_health_check_flow -> daily_checklist
-daily_checklist -> weekly_checklist
-weekly_checklist -> certificate_inventory
-certificate_inventory -> verify
-verify -> generate_report
+s: "Servers run"
+e: "No errors"
+x: "Nothing ends\nsoon"
+b: "Backup worked"
+s -> e -> x -> b
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** a user with *View* and *Read*. For the system status, also on the root of the Platforms tree
+- **Changes:** these checks only read
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
 ## Run This Routine
 
-1. **Venafi Trust Protection Platform service** — On the Venafi server run `Get-Service VenafiTrustProtectionPlatform | Select-Object Name, Status`; the service must show `Running`; if stopped, check the Windows Event Log under Application for startup errors before attempting a restart.
-2. **Venafi web console accessibility** — Run `Invoke-WebRequest -Uri https://<venafi-server>/vedadmin -UseBasicParsing | Select-Object StatusCode`; expect `200`; a non-200 response or connection failure indicates the web tier is down or a TLS certificate issue on the server itself.
-3. **Discovery job status** — In the Venafi console, navigate to **Discovery** and review the last completed discovery job; confirm it finished without errors and the discovery timestamp is within the expected schedule; failed discovery means newly issued unmanaged certificates will not be visible.
-4. **Certificate expiry alerts** — Navigate to **Venafi → Dashboard** and review the certificates expiring within 30 days panel; for each certificate listed, confirm a renewal ticket exists or auto-renewal is configured; escalate any without an assigned owner.
-5. **Policy compliance** — Navigate to **Venafi → Policy** and check for any active policy violations; violations indicate certificates in managed folders that do not meet the defined key length, algorithm, or CA requirements — each must be reviewed and either remediated or approved via exception.
-6. **Database size** — Connect to the SQL Server instance hosting the Venafi database and run `SELECT name, size * 8 / 1024 AS size_mb FROM sys.databases WHERE name = 'VenafiTPP'`; alert if the database is consuming more than 80% of its allocated file growth limit.
-7. **Certificate renewal failures** — In the Venafi console, navigate to **Reports → Renewal Activity** and filter by status `Failed` for the last 7 days; for each failure, review the error detail — common causes include CA connector credential expiry, template permission changes, or network connectivity to the issuing CA.
+Do it every morning, in this order:
 
-nnectivity health for each integrated CA. Certificate counts by state (active, expiring, expired, revoked) should be trended over time.
+1. Open the **System Status** dashboard. Every server must be up. It's updated every 5 minutes, and shows a server as down after 6 minutes.
+2. In **Inventory > Certificates**, set the filter *Status* to **In Error**. The list should be empty.
+3. Look at the certificates that end in the next 30 days. **Each one needs an owner and a plan.**
+4. Look for requests that wait for an approval.
+5. Check that last night's database backup worked.
 
-## Daily Health Check Flow
+On a Venafi server, in PowerShell:
 
-Weekly tasks include reviewing orphaned or unmanaged certificates surfaced by Edge Proxy discovery scans and assigning them to appropriate policy folders or scheduling revocation.
+```powershell
+# Old versions say "Venafi", new versions can say "Palo Alto Networks"
+Get-Service | Where-Object DisplayName -match 'Venafi|Palo Alto Networks|Trust Protection' |
+  Format-Table Name, DisplayName, Status, StartType
 
-## Daily Checklist
+# IIS must run too
+Get-Service W3SVC
 
-- [ ] Review expiring certificates (30 / 60 / 90-day buckets)
-- [ ] Check failed renewal jobs — investigate and re-trigger as needed
-- [ ] Review discovery scan results for new unmanaged certificates
-- [ ] Confirm no active policy violations
-- [ ] Verify CA connectivity health (ADCS, DigiCert, Entrust)
+# Can this server reach the database?
+Test-NetConnection "<sql_server>" -Port 1433
 
-## Weekly Checklist
+# Disk space
+Get-PSDrive C | Select-Object Used, Free
+```
 
-- [ ] Review orphaned and unmanaged certificate report
-- [ ] Assign discovered certificates to policy folders or schedule revocation
+With monitoring, use the [API check](../cli-reference/index.md#check-the-servers-with-the-api) and the [expiry report](../scripts/index.md#expiry-report). **Send an alert if a check can't run**, and not only if it finds something.
 
-## Certificate Inventory
+## What the Results Mean
 
-Use this section for practical certificate inventory notes, checks, and field references.
+| You see | It means | Do this |
+|---|---|---|
+| A server is down | No contact for 6 minutes | Check the server, its services and the database |
+| IIS shows *Unknown* | The main service on that server is down, so nobody checks IIS | Start the main service first |
+| A server that you removed is still there | Its entry still exists | Delete it in the Platforms tree |
+| Failed validation | The real server has another certificate | See [the results](../../troubleshooting/known-issues.md#validation-results) |
+| No new events | The log service may be down | At least one server must run *Logging* |
 
-### Common Checks
+## Every Week
 
-- Confirm current health
-- Review active alerts
-- Check recent changes
-- Confirm dependencies
-- Check logs, events, and monitoring
-- Capture current state before changes
+- Certificates without an owner: filter by the risk **No Owner Assigned**
+- Certificates that should be installed automatically, but have nowhere to go: **No Provisioning Targets**
+- Weak keys, and certificates from a CA that you don't allow
+- Certificates of type *Unassigned*. **They give no warning before they end**
+- Did all discovery jobs finish?
+- The database team rebuilds the indexes. The vendor asks for this once a week
 
----
+## Every Month
 
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Test a [restore](../backup-restore/index.md#test-the-restore) of the database **with its key**, in a closed network
+- When do tokens of important programs end? By default, an access token works for 90 days, and its grant for one year
+- When does the certificate of the Venafi servers themselves end?
+- Who is *Master Admin*? See [Access control](../../security/access-control/index.md)
+- Is your version [still supported](../install-upgrade/index.md#supported-versions)?
 
 ## See also
 
-- [Venafi — Procedures](../procedures/)
-- [Venafi — CLI Reference](../cli-reference/)
-- [Venafi — Scripts](../scripts/)
-- [Venafi — Backup and Restore](../backup-restore/)
-- [Venafi — Install and Upgrade](../install-upgrade/)
-- [Venafi — Common Issues](../../troubleshooting/common-issues/)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)
+- [Vendor: system status](https://docs.venafi.com/Docs/current/TopNav/Content/Dashboard/c-dashboard-systemstatus-widget.php)
+- [Vendor: status and risks](https://docs.venafi.com/Docs/current/TopNav/Content/Certificates/r-cert-statuses-explained.php)

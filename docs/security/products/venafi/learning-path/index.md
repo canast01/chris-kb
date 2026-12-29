@@ -42,9 +42,9 @@ S4 -> S5
 
 **Read in this order**:
 
-- [How It Works](../architecture/how-it-works/) — Venafi Trust Protection Platform (TPP) or TLS Protect Cloud architecture: certificate discovery engine, policy tree structure, CA connector model, certificate lifecycle automation (request, approve, issue, install, renew, revoke)
-- [Design Standards](../architecture/design-standards/) — Policy tree design (by environment, team, certificate type), CA connector assignment per policy folder, certificate validity and key algorithm enforcement, discovery scope design for network scanners and Kubernetes clusters
-- [Integrations](../architecture/integrations/) — CA integrations (Microsoft ADCS, DigiCert, Entrust, Let's Encrypt via ACME), HashiCorp Vault PKI connector, Kubernetes cert-manager integration, Terraform provider, ITSM ticketing for approval workflows, syslog for audit events
+- [How It Works](../architecture/how-it-works/) — The servers, the database, policy folders, and the way of a certificate from request to renewal
+- [Design Standards](../architecture/design-standards/) — A simple standard: folders, names, key types, how long certificates last, and when to renew
+- [Integrations](../architecture/integrations/) — Certificate authorities, Kubernetes, HashiCorp Vault, Terraform, ServiceNow and syslog
 
 **Why first**: Venafi's policy tree determines which CA issues which certificate type and who can approve requests — understanding this model before deployment prevents certificate issuance policy gaps.
 
@@ -56,8 +56,7 @@ S4 -> S5
 
 **Read**:
 
-- [Deploy](../operations/install-upgrade/) — TPP server installation, SQL database configuration, CA connector setup, policy tree creation, network discovery configuration, Aperture management console setup
-- [Install & Upgrade](../operations/install-upgrade/) — TPP version upgrade procedure, database backup before upgrade, CA connector re-validation after upgrade, Venafi Agent update to endpoints
+- [Install & Upgrade](../operations/install-upgrade/) — Supported versions, what a server needs, how to install and upgrade, and what can break
 
 ---
 
@@ -67,11 +66,11 @@ S4 -> S5
 
 **Read in this order**:
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check certificates expiring within 30/60/90 days, review policy violations, validate CA connector health, check discovery job completion
-- [CLI Reference](../operations/cli-reference/) — Venafi REST API (WebSDK): certificate request, renew, revoke, policy read/write; `vcert` CLI tool for certificate operations from the command line
-- [Procedures](../operations/procedures/) — Request a new certificate through Venafi policy, approve a certificate request in the workflow, renew an expiring certificate, revoke a compromised certificate, configure auto-renewal for a certificate
-- [Backup & Restore](../operations/backup-restore/) — TPP database backup, policy tree export, CA connector configuration backup, restore after TPP server failure
-- [Scripts](../operations/scripts/) — Automated renewal trigger scripts via REST API, expiry report generation, policy violation remediation scripts, Kubernetes cert-manager secret sync
+- [Health Checks](../operations/health-checks/) — What to check each day, week and month
+- [CLI Reference](../operations/cli-reference/) — Request, renew and revoke certificates with `vcert`, and check the servers with the API
+- [Procedures](../operations/procedures/) — Request, renew, install and revoke a certificate, scan the network, and add a CA
+- [Backup & Restore](../operations/backup-restore/) — Back up the database **and the encryption key**, and restore them
+- [Scripts](../operations/scripts/) — A read-only report of certificates that end soon
 
 ---
 
@@ -81,10 +80,10 @@ S4 -> S5
 
 **Read**:
 
-- [Access Control](../security/access-control/) — Venafi RBAC: Master Admin vs Policy Owner vs Certificate Owner vs Read-Only; policy folder permission inheritance; approval workflow roles
-- [Authentication](../security/authentication/) — AD/LDAP integration for TPP login, service account management for CA connector credentials, API key management for automation access
-- [Encryption](../security/encryption/) — HTTPS enforcement for TPP portal and REST API, encrypted CA connector credentials in TPP database, TLS for CA communication
-- [Hardening](../security/hardening/) — Restrict TPP server network access to management and CA subnets, audit log export to SIEM, enforce policy violation alerts to security team, rate-limit API key usage
+- [Access Control](../security/access-control/) — System roles, permissions on folders, approvals and reviews
+- [Authentication](../security/authentication/) — Sign-in with MFA, tokens for programs, and the emergency account
+- [Encryption](../security/encryption/) — The software key and the HSM, private keys, and TLS versions
+- [Hardening](../security/hardening/) — A checklist to protect the servers
 
 ---
 
@@ -94,8 +93,8 @@ S4 -> S5
 
 **Read**:
 
-- [Common Issues](../troubleshooting/common-issues/) — Certificate request stuck in pending approval, CA connector returning error (credential expired, CA unreachable), auto-renewal not triggering, discovery not finding certificates on known hosts
-- [Diagnostics](../troubleshooting/diagnostics/) — TPP application logs (`C:\Program Files\Venafi\logs`), CA connector test from Aperture, `vcert` CLI request test, network connectivity check from TPP to CA server
-- [Escalation](../troubleshooting/escalation/) — Venafi support case process, log bundle export from TPP, CA vendor support for connector-side failures
+- [Common Issues](../troubleshooting/common-issues/) — A certificate is not renewed or installed, errors from the CA, no logs
+- [Diagnostics](../troubleshooting/diagnostics/) — Check the servers, the database, the events and the CA, step by step
+- [Escalation](../troubleshooting/escalation/) — Open a case in the new portal, and what to send
 
 **Why last**: Venafi troubleshooting maps errors back to policy tree configuration and CA connector state — context established in the Architecture and Operations stages.

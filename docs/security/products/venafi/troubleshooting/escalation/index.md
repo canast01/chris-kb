@@ -4,38 +4,69 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Procedures for raising support cases with Venafi, collecting diagnostic data, and escalating critical incidents."
+description: "Open a support case for Venafi: the new Palo Alto Networks portal, which product to choose, what to send, and what to do while you wait."
 ---
 # Venafi Vendor Support
 
 <div class="kb-summary">
-Procedures for raising support cases with Venafi, collecting diagnostic data, and escalating critical incidents.
+How to open a case with the vendor, and what to send.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform). Not the cloud service*
 </div>
 
----
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Escalation\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Support Portal
-SYS --> ENG: Output
-ENG -> SYS: Severity Levels and SLA
-SYS --> ENG: Output
-ENG -> SYS: Pre-Collection Checklist
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
+```d2
+direction: right
+e: "Problem"
+w: "Certificates that\nend soon: do them\nby hand"
+c: "Collect details"
+s: "Check for secrets"
+p: "Open a case"
+e -> w
+e -> c -> s -> p
 ```
+
+!!! note "What was checked"
+    The facts come from the [vendor's documentation for version 26.2](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php), read in December 2026. **Nothing was run on a real Venafi server.** Menus can differ in your version.
+
+    Venafi Trust Protection Platform is now called **Trust Protection Foundation**, from Palo Alto Networks. The part for certificates is called **Certificate Manager, Self-Hosted**.
+
+## Before you begin
+
+- **Access:** an account in the support portal of Palo Alto Networks. **Make it now**, and not during an outage
+- **Changes:** none
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## First: Which Certificates End Soon?
+
+If Venafi is down, your certificates still work **until they end**. So you mostly have time.
+
+1. Take the newest [expiry report](../../operations/scripts/index.md#expiry-report). Keep a copy outside of Venafi for this reason.
+2. Renew the most urgent ones by hand at the CA.
+3. Write down what you did, so Venafi can learn about them later.
+
+## Open a Case
+
+!!! warning "The portal has changed"
+    Since 16 November 2026, you open cases only in the [Palo Alto Networks support portal](https://support.paloaltonetworks.com). You can't open one by email any more. The old Venafi and CyberArk portals aren't used for this.
+
+1. Sign in, and click **Create a Case > Technical Case**.
+2. Choose **Cloud Delivered Security Services**.
+3. Choose **Machine Identity Security (Formerly Venafi CM-Self-Hosted)**.
+4. Say how many systems and people have the problem, and which certificates end when.
+5. Is production down? Choose the highest severity, and call too. The phone number is in the portal.
+
+How fast they must answer depends on **your contract**.
+
+## What to Send
+
+- Version, number of servers, Windows and SQL Server version
+- The exact error, the stage number, the time and time zone
+- Which CA or which type of server
+- What changed before it started
+- What you tried, and what happened
+- The [logs from Diagnostics](../diagnostics/index.md#collect-details-for-support)
+
+## Check for Secrets First
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
@@ -48,131 +79,24 @@ SUP --> ENG: Case / resolution path
 
     **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
-## Before you begin
+**Never send** the exported software key, the database, a private key or a token.
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+## Who Else Can Help?
 
----
-
-## Support Portal
-
-| Item | Detail |
+| Problem | Ask |
 |---|---|
-| Support portal | https://support.venafi.com |
-| Knowledge base | https://support.venafi.com/hc/en-us |
-| Version compatibility matrix | https://support.venafi.com/hc/en-us/articles/360024789251 |
-| EOL / Support lifecycle | https://support.venafi.com/hc/en-us/articles/360024784232 |
-| Community forum | https://community.venafi.com |
+| The CA refuses the request | The CA team, or the support of the CA |
+| Database slow or down | The database team |
+| The device refuses the login | The team that owns the device |
+| Someone may have stolen a key | **Your security team, at once** |
 
-Log in with your Venafi support account credentials. Support entitlement (Premier, Premier Plus) determines available SLA tiers and access to named technical account managers.
+## Verify
 
----
-
-## Severity Levels and SLA
-
-| Severity | Description | Initial Response (Premier) |
-|---|---|---|
-| Sev 1 — Critical | Production TPP down; no certificates can be issued or renewed | 1 hour (phone + portal) |
-| Sev 2 — High | Major feature degraded; workaround available | 4 hours |
-| Sev 3 — Medium | Non-critical feature impaired | 1 business day |
-| Sev 4 — Low | General questions, feature requests, documentation | 2 business days |
-
-For Sev 1: open the portal ticket AND call the Venafi support hotline simultaneously. Phone number is listed in the support portal after authentication.
-
----
-
-## Pre-Collection Checklist
-
-Collect the following before opening any support case to reduce round-trips:
-
-### TPP Version and Environment
-
-```powershell
-# TPP version (run on TPP Policy Server)
-Get-ItemProperty "HKLM:\Software\Venafi\Platform" | Select-Object ProductVersion
-
-# Installed hotfixes
-Get-WmiObject Win32_QuickFixEngineering | Sort-Object InstalledOn -Descending | Select-Object -First 10
-
-# OS and hardware details
-Get-ComputerInfo | Select-Object WindowsProductName, OsVersion, CsProcessors, CsTotalPhysicalMemory
-```
-
-### Log Collection
-
-```powershell
-# TPP application logs (primary location)
-$logPath = "$env:ProgramData\Venafi\log\"
-Get-ChildItem $logPath -Filter "VdcLogFile*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 5
-
-# Collect last 24 hours of logs
-$cutoff = (Get-Date).AddHours(-24)
-Get-ChildItem $logPath -Filter "VdcLogFile*.log" |
-  Where-Object { $_.LastWriteTime -gt $cutoff } |
-  ForEach-Object { Copy-Item $_.FullName "C:\Temp\VenafiLogs\" }
-
-# Windows Event Log — Application source (Venafi)
-Get-WinEvent -FilterHashtable @{ LogName = "Application"; ProviderName = "Venafi*" } -MaxEvents 500 |
-  Select-Object TimeCreated, LevelDisplayName, Message |
-  Export-Csv "C:\Temp\Venafi_EventLog.csv" -NoTypeInformation
-```
-
-### CA Connector Diagnostics
-
-```powershell
-# Test CA connector connectivity from TPP server
-# For ADCS (CES endpoint):
-Invoke-WebRequest -Uri "https://adcs.corp.example.com/ADPolicyProvider_CEP_UsernamePassword/service.svc/CEP" `
-  -UseDefaultCredentials
-
-# For external CA (DigiCert, Entrust):
-Test-NetConnection -ComputerName "www.digicert.com" -Port 443
-```
-
----
-
-## Required Information for SR
-
-Include all of the following in the initial SR submission:
-
-- TPP version (e.g., `23.4.1.xxx`)
-- Windows Server OS version on TPP nodes
-- SQL Server version and edition
-- CA type and version (e.g., ADCS on Server 2022, DigiCert connector version)
-- Approximate total managed certificate count
-- Error message with exact timestamp
-- Steps to reproduce (if applicable)
-- Business impact and affected certificates/services
-- Log files from the pre-collection checklist (attach to ticket)
-
----
-
-## Escalation Path
-
-1. Open portal ticket at support.venafi.com with full pre-collection data.
-2. For Sev 1: call support hotline (number in portal after authentication).
-3. If no response within SLA: request escalation to Senior Support Engineer via portal.
-4. If business-critical escalation needed beyond support: contact your Venafi Technical Account Manager (TAM) or Customer Success Manager (CSM).
-
-## Escalation Decision Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
-
-## Verify resolution
-
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- You have a case number, and the case has the right product and severity
+- Someone looks at the certificates that end soon while you wait
 
 ## See also
 
-- [Venafi — Common Issues](../common-issues/)
-- [Venafi — Diagnostics](../diagnostics/)
-- [Venafi — Procedures](../../operations/procedures/)
+- [Diagnostics](../diagnostics/index.md)
+- [Vendor: the move to the new portal](https://live.paloaltonetworks.com/t5/idira-success-blogs/former-venafi-customers-the-idira-to-palo-alto-networks/ba-p/1430443)
+- [Vendor: support dates of each version](https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?lang=en_US&id=kA1hj00000014UjCAI)

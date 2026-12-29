@@ -44,7 +44,7 @@ The maker's name changed too: first Venafi, then CyberArk, and now the guides sa
 |---|---|---|
 | Microsoft AD CS | [CA template](https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/cco-CATemplates-managing.php) | For internal certificates. Enterprise and standalone CAs work |
 | DigiCert CertCentral | [CA template](https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/r-DigiCert-CATempObjSettings-tpp.php) | For public certificates |
-| Entrust | CA template for [Entrust CA Gateway](https://docs.venafi.com/Docs/25.1/TopNav/Content/Drivers/r-drivers-Entrust-CAGateway-ConfiguringCATemplateObject.php) | Set up the Entrust service account first |
+| Entrust | Moved to Sectigo | Since 26.1, *Entrust Certificate Services* isn't its own CA any more. See [the changes](https://docs.venafi.com/Docs/current/TopNav/Content/Release-Documents/important_considerations.php) |
 | Kubernetes | [cert-manager issuer](https://cert-manager.io/docs/configuration/venafi) | Needs an access token with `certificate:manage` |
 | HashiCorp Vault | [Venafi plugin for Vault](https://github.com/Venafi/vault-pki-backend-venafi) | Vault passes the request to Venafi, so your rules still count |
 | Terraform | [`Venafi/venafi` provider](https://registry.terraform.io/providers/Venafi/venafi/latest/docs) | Use an access token. User name and password are outdated |
@@ -63,7 +63,14 @@ Check your exact version in the [list of supported products](https://docs.venafi
 
 ## Syslog with TLS
 
-If the log server uses TLS, its certificate must contain **the IP address** of the log server as a Subject Alternative Name. This is needed [even if you typed a host name](https://docs.venafi.com/Docs/currentSDK/TopNav/Content/Logging/c-logging-sysLogChannelConfig-tpp.php).
+Look at the field **Host** in the syslog channel. The certificate of the log server needs a *Subject Alternative Name* that fits:
+
+| Version | What the certificate must have |
+|---|---|
+| 26.2 and newer | **Exactly what is in *Host*:** the DNS name if you typed a name, or the IP address if you typed an address |
+| Before 26.2 | The **IP address**, even if you typed a name |
+
+A certificate with **both** works in all versions. So change it **before** you upgrade, or the logs stop. See the [vendor's page](https://docs.venafi.com/Docs/current/TopNav/Content/Logging/c-logging-sysLogChannelConfig-tpp.php).
 
 ## It doesn't work
 
@@ -72,6 +79,6 @@ If the log server uses TLS, its certificate must contain **the IP address** of t
 | Requests fail for one CA | The CA service account, its password, and whether the CA is up |
 | Kubernetes certificates stay "not ready" | The token, and the `zone` in the issuer |
 | Terraform gets "unauthorized" | The token has ended, or lacks `certificate:manage` |
-| No events in the log system | The notification rule: it must point to the syslog channel |
+| No events in the log system | After an upgrade to 26.2: [the certificate](#syslog-with-tls). Otherwise the notification rule: it must point to the syslog channel |
 
 More help: [Common Issues](../../troubleshooting/common-issues/index.md) and [Authentication](../../security/authentication/index.md).

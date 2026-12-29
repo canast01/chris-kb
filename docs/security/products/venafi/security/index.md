@@ -15,7 +15,7 @@ Venafi hardening — CA connector security, policy enforcement, RBAC, and certif
 
 <a class="kb-card" href="authentication/">
   <strong>Authentication</strong>
-  <span>RBAC roles, API key management, and LDAP/AD integration.</span>
+  <span>Sign-in with MFA, tokens for programs, and the emergency account.</span>
 </a>
 
 <a class="kb-card" href="access-control/">
@@ -30,7 +30,7 @@ Venafi hardening — CA connector security, policy enforcement, RBAC, and certif
 
 <a class="kb-card" href="hardening/">
   <strong>Hardening</strong>
-  <span>Audit log forwarding, certificate pinning, and account review.</span>
+  <span>A checklist to protect the servers, and logs to another system.</span>
 </a>
 
 </div>
