@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Check and change VLANs, trunks, routes, OSPF and BGP on Cisco switches, and test the network from Linux and Windows.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Networking — Switching &amp; Routing", "url": "https://chrisanastasiadis.com/networking/switching-routing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Networking — Switching &amp; Routing", "url": "https://chrisanastasiadis.com/networking/switching-routing/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check and change VLANs, trunks, routes, OSPF and BGP on Cisco switches, and test the network from Linux and Windows.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Networking — Switching &amp; Routing - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Check and change VLANs, trunks, routes, OSPF and BGP on Cisco switches, and test the network from Linux and Windows." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/switching-routing/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/switching-routing/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Networking — Switching &amp; Routing - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Check and change VLANs, trunks, routes, OSPF and BGP on Cisco switches, and test the network from Linux and Windows." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/switching-routing/index.png" />
 </head>
   
@@ -6648,225 +6648,210 @@
 
 
 <h1 id="networking-switching-routing">Networking — Switching &amp; Routing<a class="headerlink" href="#networking-switching-routing" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>show<span class="w"> </span>vlan<span class="w"> </span>brief
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>show<span class="w"> </span>vlan<span class="w"> </span>id<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>show<span class="w"> </span>interfaces<span class="w"> </span>trunk
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>show<span class="w"> </span>interface<span class="w"> </span>&lt;int&gt;<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>interface<span class="w"> </span>&lt;int&gt;
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>switchport<span class="w"> </span>mode<span class="w"> </span>trunk
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vlan<span class="w"> </span>&lt;id1&gt;,&lt;id2&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>native<span class="w"> </span>vlan<span class="w"> </span>&lt;native_id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vlan<span class="w"> </span>add<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vlan<span class="w"> </span>remove<span class="w"> </span>&lt;id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Confirm VLAN exists</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>show<span class="w"> </span>vlan<span class="w"> </span>brief<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Confirm port is in correct VLAN</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>show<span class="w"> </span>interface<span class="w"> </span>&lt;int&gt;<span class="w"> </span>status
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Confirm VLAN crosses trunk</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>show<span class="w"> </span>interfaces<span class="w"> </span>trunk<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># End-to-end test</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ping<span class="w"> </span>&lt;ip_on_same_vlan&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>configure<span class="w"> </span>terminal
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vlan<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>name<span class="w"> </span>&lt;vlan_name&gt;
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">exit</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>interface<span class="w"> </span>&lt;int&gt;
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>switchport<span class="w"> </span>mode<span class="w"> </span>access
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>switchport<span class="w"> </span>access<span class="w"> </span>vlan<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>description<span class="w"> </span>&lt;description&gt;
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>no<span class="w"> </span>shutdown
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nb">exit</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>interface<span class="w"> </span>&lt;int&gt;
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>switchport<span class="w"> </span>mode<span class="w"> </span>trunk
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>encapsulation<span class="w"> </span>dot1q<span class="w">    </span><span class="c1"># if required by platform</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>native<span class="w"> </span>vlan<span class="w"> </span>&lt;native_id&gt;
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vlan<span class="w"> </span>&lt;id1&gt;,&lt;id2&gt;,&lt;id3&gt;
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>no<span class="w"> </span>shutdown
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nb">exit</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>interface<span class="w"> </span>&lt;int&gt;
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vlan<span class="w"> </span>add<span class="w"> </span>&lt;id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>interface<span class="w"> </span>&lt;int&gt;
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>switchport<span class="w"> </span>trunk<span class="w"> </span>allowed<span class="w"> </span>vlan<span class="w"> </span>remove<span class="w"> </span>&lt;id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>copy<span class="w"> </span>running-config<span class="w"> </span>startup-config
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># or (NX-OS)</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>copy<span class="w"> </span>running-config<span class="w"> </span>startup-config<span class="w"> </span>vdc-all
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Confirm VLAN exists</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>show<span class="w"> </span>vlan<span class="w"> </span>brief<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Confirm port VLAN assignment</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>show<span class="w"> </span>interface<span class="w"> </span>&lt;int&gt;<span class="w"> </span>status
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Confirm trunk carries VLAN</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>show<span class="w"> </span>interfaces<span class="w"> </span>trunk<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>&lt;id&gt;
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Confirm VLAN on both sides of a trunk</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># (Run on both switches)</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span>&lt;destination_ip&gt;<span class="w">    </span><span class="c1"># show which route would be used</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>route print
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>show<span class="w"> </span>ip<span class="w"> </span>route
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>show<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>&lt;destination&gt;
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>show<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>summary
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Linux — confirm default route</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>ip<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>default
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Windows</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>route<span class="w"> </span>print<span class="w"> </span><span class="m">0</span>.0.0.0
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Check OSPF neighbor state</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>show<span class="w"> </span>ip<span class="w"> </span>ospf<span class="w"> </span>neighbor
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Verify OSPF routes</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>show<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ospf
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># OSPF interface status</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>show<span class="w"> </span>ip<span class="w"> </span>ospf<span class="w"> </span>interface<span class="w"> </span>brief
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># BGP summary (neighbor states)</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>show<span class="w"> </span>bgp<span class="w"> </span>summary
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>show<span class="w"> </span>bgp<span class="w"> </span>neighbors<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># BGP routes</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>show<span class="w"> </span>bgp
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>show<span class="w"> </span>bgp<span class="w"> </span>routes
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Linux — add a static route</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>ip<span class="w"> </span>route<span class="w"> </span>add<span class="w"> </span>&lt;network&gt;/&lt;prefix&gt;<span class="w"> </span>via<span class="w"> </span>&lt;gateway&gt;
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Persist (add to /etc/network/interfaces or nmcli)</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>nmcli<span class="w"> </span>connection<span class="w"> </span>modify<span class="w"> </span>&lt;conn&gt;<span class="w"> </span>+ipv4.routes<span class="w"> </span><span class="s2">"&lt;network&gt;/&lt;prefix&gt; &lt;gateway&gt;"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>traceroute<span class="w"> </span>&lt;destination&gt;<span class="w">    </span><span class="c1"># Linux</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>tracert<span class="w"> </span>&lt;destination&gt;<span class="w">       </span><span class="c1"># Windows</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Capture current route table</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ip<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>&gt;<span class="w"> </span>/tmp/routes-before.txt
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Capture traceroute to critical destinations</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>traceroute<span class="w"> </span>&lt;production_host&gt;<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/routes-before.txt
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>traceroute<span class="w"> </span>&lt;storage_vip&gt;<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/routes-before.txt
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>traceroute<span class="w"> </span>&lt;replication_peer&gt;<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/routes-before.txt
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Compare route tables</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>ip<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>&gt;<span class="w"> </span>/tmp/routes-after.txt
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>diff<span class="w"> </span>/tmp/routes-before.txt<span class="w"> </span>/tmp/routes-after.txt
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># Confirm specific routes still present</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span>&lt;destination&gt;
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="c1"># Trace paths to critical systems</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>traceroute<span class="w"> </span>&lt;production_host&gt;
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>traceroute<span class="w"> </span>&lt;storage_vip&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ip<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>default
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>ping<span class="w"> </span>&lt;gateway_ip&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>show<span class="w"> </span>ip<span class="w"> </span>ospf<span class="w"> </span>neighbor<span class="w">            </span><span class="c1"># all neighbors in FULL state</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>show<span class="w"> </span>ip<span class="w"> </span>ospf<span class="w"> </span>neighbor<span class="w"> </span>&lt;id&gt;<span class="w">       </span><span class="c1"># specific neighbor detail</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>show<span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>ospf<span class="w">               </span><span class="c1"># routes learned via OSPF</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>show<span class="w"> </span>bgp<span class="w"> </span>summary<span class="w">                  </span><span class="c1"># peer state: Established</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>show<span class="w"> </span>bgp<span class="w"> </span>neighbors<span class="w"> </span>&lt;ip&gt;<span class="w"> </span>routes<span class="w">    </span><span class="c1"># routes received from peer</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/app-vip-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c1"># Confirm key services reachable after routing change</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;storage_vip&gt;<span class="w"> </span><span class="m">443</span><span class="w">    </span><span class="c1"># storage management</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;vcenter_fqdn&gt;<span class="w"> </span><span class="m">443</span><span class="w">   </span><span class="c1"># vCenter</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://&lt;app_vip&gt;/<span class="w">  </span><span class="c1"># application VIP</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<div class="kb-summary">
+<p>Which command shows a VLAN, a trunk or a route, and how do you change it safely?</p>
+<p><em>Applies to: Cisco IOS XE and NX-OS, Linux, Windows</em></p>
+</div>
+<p><img alt="Networking — Switching &amp; Routing diagram: Two devices can&#x27;t reach each other, Same network?, Check the VLAN: port, then trunk" src="kroki-generated-f650436a-dd4f-3bdd-a07c-b73019dfaa26.svg" /></p>
+<p>In the commands, replace the text between <code>&lt; &gt;</code>.</p>
+<h2 id="look-at-vlans-and-ports">Look at VLANs and ports<a class="headerlink" href="#look-at-vlans-and-ports" title="Permanent link">&para;</a></h2>
+<p>These only read:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You want to see</th>
+<th>IOS XE</th>
+<th>NX-OS</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>All VLANs</td>
+<td><code>show vlan brief</code></td>
+<td><code>show vlan brief</code></td>
+</tr>
+<tr>
+<td>State and VLAN of the ports</td>
+<td><code>show interfaces status</code></td>
+<td><code>show interface status</code></td>
+</tr>
+<tr>
+<td>Trunks and their VLANs</td>
+<td><code>show interfaces trunk</code></td>
+<td><code>show interface trunk</code></td>
+</tr>
+<tr>
+<td>Where a MAC address is</td>
+<td><code>show mac address-table address &lt;mac&gt;</code></td>
+<td>the same</td>
 </tr>
 </tbody>
 </table>
+<p><strong>A VLAN must exist on every switch on the path, and every trunk must allow it.</strong> Check both ends of each trunk.</p>
+<h2 id="change-a-vlan">Change a VLAN<a class="headerlink" href="#change-a-vlan" title="Permanent link">&para;</a></h2>
+<p>Save the old settings first: <code>show running-config interface &lt;int&gt;</code>. Make changes in an agreed time window.</p>
+<p><strong>Create a VLAN and put a port in it:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>configure terminal
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vlan &lt;id&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> name &lt;name&gt;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>exit
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>interface &lt;int&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a> description &lt;what is connected&gt;
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a> switchport mode access
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a> switchport access vlan &lt;id&gt;
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a> no shutdown
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>end
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">On a trunk, always type <code>add</code> or <code>remove</code></p>
+<p><code>switchport trunk allowed vlan 40</code> <strong>replaces the whole list</strong>. All other VLANs on that trunk stop at once. With <code>add</code>, the <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-16/command_reference/b_1716_9300_cr/vlan_commands.html">other VLANs stay</a>.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Linux — ipcalc</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>ipcalc<span class="w"> </span><span class="m">10</span>.10.10.0/24
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># Python one-liner</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import ipaddress; n = ipaddress.ip_network('10.10.10.0/24'); print(n.network_address, n.broadcast_address, n.num_addresses)"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>configure terminal
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>interface &lt;int&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> switchport trunk allowed vlan add &lt;id&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>end
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>show running-config interface &lt;int&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>ipcalc<span class="w"> </span><span class="m">10</span>.10.10.45/24
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="c1"># Returns: network, broadcast, first/last usable host</span>
+<p><strong>New trunk.</strong> Only here do you type the full list. The native VLAN must be <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/vlan/vlan-configuration-guide/configure-vlan.html">the same on both ends</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>interface &lt;int&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a> switchport mode trunk
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a> switchport trunk native vlan &lt;native-id&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a> switchport trunk allowed vlan &lt;id1&gt;,&lt;id2&gt;,&lt;id3&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="s2">import ipaddress</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="s2">a = ipaddress.ip_address('10.10.10.45')</span>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="s2">b = ipaddress.ip_address('10.10.10.200')</span>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="s2">net = ipaddress.ip_network('10.10.10.0/24')</span>
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="s2">print(a in net, b in net)</span>
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="s2">"</span>
+<p>Some old switches first need <code>switchport trunk encapsulation dot1q</code>. If your switch doesn't know that command, you don't need it.</p>
+<p><strong>Save it when it works:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>copy running-config startup-config
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Linux — show all routes</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Check for overlap manually or with ipcalc</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>ipcalc<span class="w"> </span>&lt;new_network&gt;/&lt;prefix&gt;
+<p>Don't save before you have tested. A restart then brings back the old settings. On a Nexus 7000 with several virtual switches (VDCs), <code>copy running-config startup-config vdc-all</code> <a href="https://www.cisco.com/en/US/docs/switches/datacenter/sw/5_x/nx-os/virtual_device_context/command/reference/vdc_commands.html">saves all of them</a>. It only works in the default VDC.</p>
+<h2 id="look-at-routes">Look at routes<a class="headerlink" href="#look-at-routes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You want to see</th>
+<th>Linux</th>
+<th>Windows</th>
+<th>Cisco</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All routes</td>
+<td><code>ip route show</code></td>
+<td><code>route print</code></td>
+<td><code>show ip route</code></td>
+</tr>
+<tr>
+<td>The route to one address</td>
+<td><code>ip route get &lt;ip&gt;</code></td>
+<td><code>Find-NetRoute -RemoteIPAddress &lt;ip&gt;</code></td>
+<td><code>show ip route &lt;ip&gt;</code></td>
+</tr>
+<tr>
+<td>The default gateway</td>
+<td><code>ip route show default</code></td>
+<td><code>route print 0.0.0.0</code></td>
+<td><code>show ip route 0.0.0.0</code></td>
+</tr>
+<tr>
+<td>The path</td>
+<td><code>traceroute &lt;ip&gt;</code></td>
+<td><code>tracert &lt;ip&gt;</code></td>
+<td><code>traceroute &lt;ip&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Add a route on Linux.</strong> The first command is gone after a restart. Use it to test:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ip<span class="w"> </span>route<span class="w"> </span>add<span class="w"> </span>&lt;network&gt;/&lt;prefix&gt;<span class="w"> </span>via<span class="w"> </span>&lt;gateway&gt;
 </code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>ip<span class="w"> </span>addr<span class="w"> </span>show
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>ip<span class="w"> </span>addr<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>ip<span class="w"> </span>addr<span class="w"> </span>add<span class="w"> </span>&lt;ip&gt;/&lt;prefix&gt;<span class="w"> </span>dev<span class="w"> </span>&lt;interface&gt;
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>ip<span class="w"> </span>route<span class="w"> </span>add<span class="w"> </span>default<span class="w"> </span>via<span class="w"> </span>&lt;gateway&gt;
+<p>To keep it (NetworkManager):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>nmcli<span class="w"> </span>connection<span class="w"> </span>modify<span class="w"> </span>&lt;connection&gt;<span class="w"> </span>+ipv4.routes<span class="w"> </span><span class="s2">"&lt;network&gt;/&lt;prefix&gt; &lt;gateway&gt;"</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>nmcli<span class="w"> </span>connection<span class="w"> </span>up<span class="w"> </span>&lt;connection&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="nb">Get-NetIPAddress</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="nb">Get-NetIPConfiguration</span>
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="n">ipconfig</span> <span class="p">/</span><span class="n">all</span>
+<p><code>connection up</code> can break your session for a moment. Have console access ready.</p>
+<h2 id="ospf-and-bgp">OSPF and BGP<a class="headerlink" href="#ospf-and-bgp" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>show ip ospf neighbor
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>show ip ospf interface brief
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>show ip route ospf
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>show ip bgp summary
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>show ip bgp neighbors &lt;ip&gt;
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>show ip route bgp
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Test TCP port reachability</span>
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>telnet<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a><span class="c1"># PowerShell</span>
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>Test-NetConnection<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-Port<span class="w"> </span>&lt;port&gt;
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Linux</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>ss<span class="w"> </span>-tnp<span class="w">         </span><span class="c1"># TCP connections with process info</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>ss<span class="w"> </span>-tnlp<span class="w">        </span><span class="c1"># listening ports</span>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>netstat<span class="w"> </span>-tnp<span class="w">    </span><span class="c1"># legacy equivalent</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="c1"># Windows</span>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>netstat<span class="w"> </span>-ano
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>Get-NetTCPConnection
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OSPF <code>FULL</code></td>
+<td>Good</td>
+</tr>
+<tr>
+<td>OSPF <code>2WAY/DROTHER</code></td>
+<td><a href="https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html">Also good</a> on a shared network. Routers are only <code>FULL</code> with the two leaders (DR and BDR)</td>
+</tr>
+<tr>
+<td>OSPF stuck in another state</td>
+<td>Compare the MTU, area, timers and password on both sides</td>
+</tr>
+<tr>
+<td>BGP: a <strong>number</strong> in the last column</td>
+<td>The session is up. It's the number of routes received</td>
+</tr>
+<tr>
+<td>BGP: a <strong>word</strong>, for example <code>Idle</code> or <code>Active</code></td>
+<td>The session is <strong>down</strong>. <code>Active</code> doesn't mean that it works</td>
+</tr>
+</tbody>
+</table>
+<h2 id="before-and-after-a-change">Before and after a change<a class="headerlink" href="#before-and-after-a-change" title="Permanent link">&para;</a></h2>
+<p>Save the state before, and compare it after:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="o">{</span><span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>show<span class="p">;</span><span class="w"> </span>traceroute<span class="w"> </span>-n<span class="w"> </span>&lt;important-server&gt;<span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span>~/routes-before.txt
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># ... the change ...</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="o">{</span><span class="w"> </span>ip<span class="w"> </span>route<span class="w"> </span>show<span class="p">;</span><span class="w"> </span>traceroute<span class="w"> </span>-n<span class="w"> </span>&lt;important-server&gt;<span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span>~/routes-after.txt
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>diff<span class="w"> </span>~/routes-before.txt<span class="w"> </span>~/routes-after.txt
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># Check interface MTU</span>
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>ip<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="c1"># Test path MTU (don't-fragment bit)</span>
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;destination&gt;<span class="w">    </span><span class="c1"># 1500 MTU test</span>
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;destination&gt;<span class="w">    </span><span class="c1"># 9000 MTU test</span>
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a><span class="c1"># Windows</span>
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>ping<span class="w"> </span>/f<span class="w"> </span>/l<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;destination&gt;
+<p>The times in <code>traceroute</code> always differ. Look at the addresses. Do this also for storage, vCenter and replication.</p>
+<h2 id="test-a-connection">Test a connection<a class="headerlink" href="#test-a-connection" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Is the port open? (Linux)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;port&gt;
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Is the website OK? CA is the certificate of the CA that signed it. Never use -k</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nv">CA</span><span class="o">=</span>/path/to/ca.pem
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>https://&lt;app-address&gt;/
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Who is connected, and which ports are open on this server?</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>ss<span class="w"> </span>-tnp
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>ss<span class="w"> </span>-tnlp
 </code></pre></div>
-<p><img alt="Networking — Switching &amp; Routing diagram: Component A, Component B, Component C" src="kroki-generated-b810749f-9017-390f-aea5-731ce3cf6e98.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="p">&lt;</span><span class="n">port</span><span class="p">&gt;</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Get-NetTCPConnection</span> <span class="n">-State</span> <span class="n">Listen</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nb">Get-NetIPConfiguration</span>
+</code></pre></div>
+<p><strong>Large packets (MTU).</strong> The number is the MTU minus 28 bytes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ip<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>-c<span class="w"> </span><span class="m">4</span><span class="w"> </span>&lt;host&gt;<span class="w">    </span><span class="c1"># for MTU 1500</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>-c<span class="w"> </span><span class="m">4</span><span class="w"> </span>&lt;host&gt;<span class="w">    </span><span class="c1"># for MTU 9000</span>
+</code></pre></div>
+<p>On Windows: <code>ping -f -l 1472 &lt;host&gt;</code>. If the small ping works and the large one doesn't, a device on the path has a lower MTU.</p>
+<h2 id="calculate-a-network">Calculate a network<a class="headerlink" href="#calculate-a-network" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># First address, last address and size of a network</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import ipaddress; n = ipaddress.ip_network('10.10.10.0/24'); print(n[0], n[-1], n.num_addresses)"</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Do two networks overlap?</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import ipaddress as i; print(i.ip_network('10.10.0.0/16').overlaps(i.ip_network('10.10.10.0/24')))"</span>
+</code></pre></div>
+<p>Check for overlap <strong>before</strong> you hand out a new network.</p>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../troubleshooting/">Network troubleshooting</a></li>
+<li><a href="../network-design/">Network design</a></li>
+</ul>
 
 
 
@@ -6889,7 +6874,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 00:18:32 UTC"><span class="timeago" datetime="2026-12-29T00:18:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 00:18:32 UTC">2026-12-29</span>
   </span>
 
     

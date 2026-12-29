@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Veeam integration with VMware vSphere, Nutanix, Azure, object storage repositories, and monitoring platforms.">
+        <meta name="description" content="What Veeam Backup & Replication connects to: hypervisors, storage snapshots, object storage and monitoring.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Integrations", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Veeam integration with VMware vSphere, Nutanix, Azure, object storage repositories, and monitoring platforms.", "dateModified": "2026-11-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Veeam — Integrations", "url": "https://chrisanastasiadis.com/backup/products/veeam/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What Veeam Backup & Replication connects to: hypervisors, storage snapshots, object storage and monitoring.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Veeam — Integrations - Chris KB" />
-<meta property="og:description" content="Veeam integration with VMware vSphere, Nutanix, Azure, object storage repositories, and monitoring platforms." />
+<meta property="og:description" content="What Veeam Backup & Replication connects to: hypervisors, storage snapshots, object storage and monitoring." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/products/veeam/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Veeam — Integrations - Chris KB" />
-<meta property="twitter:description" content="Veeam integration with VMware vSphere, Nutanix, Azure, object storage repositories, and monitoring platforms." />
+<meta property="twitter:description" content="What Veeam Backup & Replication connects to: hypervisors, storage snapshots, object storage and monitoring." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/products/veeam/architecture/integrations/index.png" />
 </head>
   
@@ -7625,76 +7625,119 @@
 
 <h1 id="veeam-integrations">Veeam — Integrations<a class="headerlink" href="#veeam-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Veeam integration with VMware vSphere, Nutanix, Azure, object storage repositories, and monitoring platforms.</p>
+<p>What can Veeam connect to, and what do you need to know first?</p>
 <p><em>Applies to: Veeam Backup &amp; Replication v13 (13.1.2) · VBR 12.3 (legacy)</em></p>
 </div>
-<p>Veeam integrates with virtualisation, storage, cloud, and monitoring platforms through native plugins and APIs. VMware vSphere is the primary integration: Veeam connects to vCenter (or individual ESXi hosts for standalone), uses VADP for snapshot-based backups, and leverages Changed Block Tracking (CBT) for incremental efficiency. Storage integrations use vendor-specific plugins for hardware snapshot-based backups, reducing backup windows and eliminating I/O impact on production.</p>
+<p><img alt="Veeam — Integrations diagram: vSphere, Hyper-V, file servers, Storage system: snapshot, Veeam server and proxies, Backup repository, Object storage: locked copy" src="kroki-generated-d5bd7815-82e6-3f53-bc4b-4223aea7187e.svg" /></p>
+<h2 id="what-it-connects-to">What it connects to<a class="headerlink" href="#what-it-connects-to" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Integration</th>
-<th>Method</th>
-<th>Notes</th>
+<th>Connects to</th>
+<th>How</th>
+<th>Good to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VMware vSphere</td>
-<td>VADP, vCenter API</td>
-<td>vCenter credentials; CBT for incrementals</td>
+<td>vCenter account</td>
+<td>Reads only changed blocks (CBT) after the first backup</td>
 </tr>
 <tr>
 <td>Microsoft Hyper-V</td>
-<td>Hyper-V VSS / RCT</td>
-<td>Direct Hyper-V integration</td>
+<td>Hyper-V host, cluster or SCVMM</td>
+<td>Uses Hyper-V's own change tracking (RCT)</td>
 </tr>
 <tr>
-<td>Pure FlashArray</td>
-<td>Veeam Plugin for Pure</td>
-<td>NFS/iSCSI repository or snapshot integration</td>
+<td>Storage systems</td>
+<td>Built in, or <a href="https://helpcenter.veeam.com/docs/vbr/userguide/storage_setup.html">with a plug-in</a></td>
+<td>See the next table</td>
 </tr>
 <tr>
-<td>Dell PowerMax</td>
-<td>Veeam Plugin for Dell EMC</td>
-<td>Hardware snapshot-based backup</td>
-</tr>
-<tr>
-<td>AWS S3</td>
-<td>Cloud repository / capacity tier</td>
-<td>Object Lock for immutable backups</td>
-</tr>
-<tr>
-<td>Azure Blob</td>
-<td>Cloud repository / capacity tier</td>
-<td>Azure AD service principal auth</td>
-</tr>
-<tr>
-<td>GCP Cloud Storage</td>
-<td>Cloud repository</td>
-<td>Service account key auth</td>
-</tr>
-<tr>
-<td>Active Directory</td>
-<td>Windows auth for VBR console</td>
-<td>AD groups mapped to Veeam roles</td>
+<td>Object storage</td>
+<td><a href="https://helpcenter.veeam.com/docs/vbr/userguide/object_storage_repository.html">Object storage repository</a></td>
+<td>Amazon S3, Azure Blob, Google Cloud, S3 compatible and others</td>
 </tr>
 <tr>
 <td>Veeam ONE</td>
-<td>VBR API</td>
-<td>Monitoring, alerting, and reporting</td>
+<td>Reads from the Veeam server</td>
+<td>Alerts and reports</td>
 </tr>
 <tr>
-<td>ServiceNow</td>
-<td>Custom PowerShell integration</td>
-<td>Incident creation on job failure</td>
+<td>ServiceNow and others</td>
+<td>Your own script, or the REST API</td>
+<td>For example: open an incident when a job fails</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<p><img alt="Veeam — Integrations diagram: Component A, Component B, Component C" src="kroki-generated-b810749f-9017-390f-aea5-731ce3cf6e98.svg" /></p>
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="storage-snapshots">Storage snapshots<a class="headerlink" href="#storage-snapshots" title="Permanent link">&para;</a></h2>
+<p>Veeam can read the data from a snapshot on the storage system. The VM's own snapshot is then open for a shorter time.</p>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dell Unity, HPE Alletra, HPE Primera</td>
+<td><a href="https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_storage_systems.html?ver=13">Built in</a></td>
+</tr>
+<tr>
+<td>Dell PowerMax, Dell PowerStore, Hitachi VSP, IBM FlashSystem</td>
+<td><a href="https://helpcenter.veeam.com/docs/vbr/userguide/storage_prerequisites.html">Install the plug-in</a> from the storage maker</td>
+</tr>
+</tbody>
+</table>
+<p>For another system, check those two lists. They also show the supported versions.</p>
+<p><strong>A snapshot on the storage system isn't a backup.</strong> If the system fails, the snapshot is gone too.</p>
+<h2 id="object-storage">Object storage<a class="headerlink" href="#object-storage" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th>Account</th>
+<th>To lock the backups</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amazon S3</td>
+<td>Access key</td>
+<td>Object Lock <strong>and</strong> versioning on the bucket</td>
+</tr>
+<tr>
+<td>Azure Blob</td>
+<td>Storage account</td>
+<td>See below</td>
+</tr>
+<tr>
+<td>Google Cloud</td>
+<td><a href="https://helpcenter.veeam.com/docs/vbr/userguide/cloud_credentials_google.html">HMAC key</a>, <strong>not</strong> a JSON key file</td>
+<td>Object Lock and versioning</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Azure is easy to get wrong.</strong> Veeam wants <a href="https://helpcenter.veeam.com/docs/vbr/userguide/os_azure_limitations.html?ver=13">these settings</a>:</p>
 <ul>
-<li><a href="../design-standards/">Veeam — Design Standards</a></li>
+<li>Storage account: turn <strong>on</strong> versioning for blobs</li>
+<li>Storage account: leave version-level immutability <strong>off</strong></li>
+<li>Container: turn <strong>on</strong> version-level immutability</li>
+<li>Container: set <strong>no</strong> default retention</li>
+</ul>
+<p>You can lock backups for <a href="https://helpcenter.veeam.com/docs/vbr/userguide/os_immutability_limitations.html">1 to 999 days</a>. <strong>Nobody can delete them earlier</strong>, so start with a short time and check the cost.</p>
+<h2 id="before-you-connect-something">Before you connect something<a class="headerlink" href="#before-you-connect-something" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Make a separate account for Veeam. Don't use a personal account or a domain admin</li>
+<li>Give it only the rights in Veeam's guide</li>
+<li>Keep the account for object storage away from the normal admins. An attacker with that account can do a lot of damage</li>
+<li>Run a test backup <strong>and a test restore</strong></li>
+</ol>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../design-standards/">Design Standards</a></li>
 </ul>
 
 
@@ -7718,7 +7761,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 00:18:32 UTC"><span class="timeago" datetime="2026-12-29T00:18:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 00:18:32 UTC">2026-12-29</span>
   </span>
 
     

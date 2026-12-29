@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Check whether disks, network traffic and SQL Server databases are encrypted, and keep the keys safe.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Protection — Data Encryption", "url": "https://chrisanastasiadis.com/security/data-protection/data-encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Protection — Data Encryption", "url": "https://chrisanastasiadis.com/security/data-protection/data-encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check whether disks, network traffic and SQL Server databases are encrypted, and keep the keys safe.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Data Protection — Data Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Check whether disks, network traffic and SQL Server databases are encrypted, and keep the keys safe." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/data-protection/data-encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/data-protection/data-encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Data Protection — Data Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Check whether disks, network traffic and SQL Server databases are encrypted, and keep the keys safe." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/data-protection/data-encryption/index.png" />
 </head>
   
@@ -6985,51 +6985,101 @@
 
 
 <h1 id="data-protection-data-encryption">Data Protection — Data Encryption<a class="headerlink" href="#data-protection-data-encryption" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check if encrypted</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cryptsetup<span class="w"> </span>isLuks<span class="w"> </span>/dev/sdb<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"LUKS"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Not encrypted"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List open encrypted volumes</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dmsetup<span class="w"> </span>ls<span class="w"> </span>--target<span class="w"> </span>crypt
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Dump LUKS header info</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>cryptsetup<span class="w"> </span>luksDump<span class="w"> </span>/dev/sdb
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">ssl_protocols</span><span class="w"> </span><span class="s">TLSv1.2</span><span class="w"> </span><span class="s">TLSv1.3</span><span class="p">;</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">ssl_prefer_server_ciphers</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">ssl_ciphers</span><span class="w"> </span><span class="s">'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384'</span><span class="p">;</span>
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Database encryption commands removed</p>
-<p>The old block turned on encryption <strong>without first backing up the certificate and private key</strong>. If the certificate isn't available, or you move or restore the database on another server, <a href="https://learn.microsoft.com/sql/relational-databases/security/encryption/transparent-data-encryption">Microsoft's TDE guide</a> says you need backups of <strong>both the certificate and its private key</strong>. <strong>Without them, you can't open the database.</strong> Microsoft also says never to drop the certificate that protects the encryption key, and to keep it even after turning encryption off. An expired certificate still works for this type of encryption. <strong>If encryption may be on, contact the database and backup teams straight away, even if the database works.</strong> Check that the exact certificate and private key are backed up in approved secure storage, <strong>away from the server and database backups</strong>. Keep the password for the private key file separate and secure. <strong>Don't delete, replace or rename a certificate or key, turn encryption off, or restart, stop, detach or move the database to fix this.</strong> If the certificate may be missing, contact Microsoft support immediately. Don't overwrite any copies. If the database won't open or data may be lost, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.</p>
+<div class="kb-summary">
+<p>Is the data encrypted, and can you still open it if a server is lost?</p>
+<p><em>Applies to: Linux LUKS, TLS on nginx, SQL Server TDE</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- View only: check when the certificate's private key was last backed up</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pvt_key_last_backup_date</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">       </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">dek</span><span class="p">.</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">encrypted_database</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">       </span><span class="k">c</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">certificate_name</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">certificates</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">INNER</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_database_encryption_keys</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">dek</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">thumbprint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dek</span><span class="p">.</span><span class="n">encryptor_thumbprint</span><span class="p">;</span>
-</code></pre></div>
-<p><strong><code>NULL</code> means the private key hasn't been backed up from this server. Get help straight away.</strong> A blank result doesn't prove that encryption is off. An old date may not match the copies you have. <strong>A date doesn't prove that the files work or that you can restore the database.</strong></p>
-<p><strong>Before turning on encryption:</strong></p>
-<ol>
-<li>Check the exact database, SQL Server version and edition, backups, free space, availability groups and recovery plan with its owner. Get approval.</li>
-<li>Have the database team create the master key and certificate. Use unique passwords from approved secure storage, <strong>never from this page</strong>. <strong>If a master key or certificate already exists, don't replace it.</strong> Find out what uses it.</li>
-<li>Back up the certificate <strong>and its private key</strong>. Use a separate password for the private key file. Keep copies and that password in approved secure storage, away from the server and database backups.</li>
-<li><strong>Stop.</strong> Check that both backup commands finished and both files are there. Use copies of the files and a database backup to test a restore on a separate test server.</li>
-<li>Get separate approval to turn on encryption. Check its progress until it finishes, then make and test a new database backup.</li>
-<li>Keep the right certificate, private key and password for as long as <strong>any backup</strong> may need them.</li>
-</ol>
-<p><img alt="Data Protection — Data Encryption diagram: Component A, Component B, Component C" src="kroki-generated-b810749f-9017-390f-aea5-731ce3cf6e98.svg" /></p>
+<p><img alt="Data Protection — Data Encryption diagram: Data, At rest: disk or database, In transit: TLS, Key or certificate, Backup of the key, kept somewhere else" src="kroki-generated-8ce94624-22bb-3a49-aa39-373babd4f053.svg" /></p>
+<p><strong>The main rule:</strong> encrypted data is only as safe as its key. If you lose the key, you lose the data. A backup of the data doesn't help without the key.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>You need root on Linux, or a database admin account on SQL Server</li>
+<li>The checks here only read. Backing up a header or a key makes a <strong>secret file</strong>, so decide first where to keep it</li>
+<li>Turning on encryption is a change. Plan it, get approval, and test it on a test system</li>
 </ul>
-<hr />
+<h2 id="linux-disks-luks">Linux disks (LUKS)<a class="headerlink" href="#linux-disks-luks" title="Permanent link">&para;</a></h2>
+<p>These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Is this disk encrypted?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cryptsetup<span class="w"> </span>isLuks<span class="w"> </span>/dev/sdb<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"LUKS"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Not LUKS, or no permission: run as root"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Which encrypted disks are open now?</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dmsetup<span class="w"> </span>ls<span class="w"> </span>--target<span class="w"> </span>crypt
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show the header: version, cipher and key slots</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>cryptsetup<span class="w"> </span>luksDump<span class="w"> </span>/dev/sdb
+</code></pre></div>
+<p><strong>Back up the header.</strong> If the header is damaged, <a href="https://gitlab.com/cryptsetup/cryptsetup/-/blob/main/man/cryptsetup.8.adoc">all data is lost for good unless you have a header backup</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Writes a copy of the header to a file. It doesn't change the disk</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cryptsetup<span class="w"> </span>luksHeaderBackup<span class="w"> </span>/dev/sdb<span class="w"> </span>--header-backup-file<span class="w"> </span>/secure/sdb-luks-header.img
+</code></pre></div>
+<ul>
+<li>Keep the file somewhere safe, <strong>not on the same server</strong></li>
+<li>Treat it as a secret. It opens the disk with any passphrase that was valid when you made the copy, <a href="https://gitlab.com/cryptsetup/cryptsetup/-/blob/main/man/cryptsetup-luksHeaderBackup.8.adoc">even if you removed that passphrase later</a></li>
+<li>Make a new copy after you change a passphrase, and destroy the old copy</li>
+</ul>
+<h2 id="network-traffic-tls">Network traffic (TLS)<a class="headerlink" href="#network-traffic-tls" title="Permanent link">&para;</a></h2>
+<p>Allow only TLS 1.2 and 1.3. In nginx:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">ssl_protocols</span><span class="w"> </span><span class="s">TLSv1.2</span><span class="w"> </span><span class="s">TLSv1.3</span><span class="p">;</span>
+</code></pre></div>
+<p>For the list of ciphers, use the <a href="https://ssl-config.mozilla.org/">Mozilla generator</a> instead of an old list from a web page. Test the file before you reload:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nginx<span class="w"> </span>-t
+</code></pre></div>
+<p>Check from another computer. The first command must fail, and the second must work:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>app.example.com:443<span class="w"> </span>-servername<span class="w"> </span>app.example.com<span class="w"> </span>-tls1_1<span class="w"> </span>&lt;/dev/null
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>app.example.com:443<span class="w"> </span>-servername<span class="w"> </span>app.example.com<span class="w"> </span>-tls1_2<span class="w"> </span>&lt;/dev/null
+</code></pre></div>
+<p>The first test can also fail because your own <code>openssl</code> no longer supports TLS 1.1. The <a href="../../../networking/protocols/tls/">TLS page</a> explains more.</p>
+<h2 id="sql-server-databases-tde">SQL Server databases (TDE)<a class="headerlink" href="#sql-server-databases-tde" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Back up the certificate AND its private key first</p>
+<p>TDE encrypts the database files. To open the database on another server, you need <a href="https://learn.microsoft.com/sql/relational-databases/security/encryption/transparent-data-encryption">both the certificate and its private key</a>. <strong>Without them, you can't open the database or restore its backup.</strong></p>
+</div>
+<p>This only reads. It shows when the private key was last backed up:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pvt_key_last_backup_date</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">       </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">dek</span><span class="p">.</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">encrypted_database</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">       </span><span class="k">c</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">certificate_name</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">certificates</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">INNER</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_database_encryption_keys</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">dek</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">thumbprint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dek</span><span class="p">.</span><span class="n">encryptor_thumbprint</span><span class="p">;</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NULL</code></td>
+<td>The key was <strong>never backed up from this server</strong>. Call the database team now, even if the database works</td>
+</tr>
+<tr>
+<td>A date</td>
+<td>A backup was made. It doesn't prove that you still have the files, or that they work</td>
+</tr>
+<tr>
+<td>No rows</td>
+<td>This doesn't prove that encryption is off. Ask the database team</td>
+</tr>
+</tbody>
+</table>
+<p><strong>If the certificate may be missing:</strong> don't delete, replace or rename a certificate or key. Don't turn encryption off. Don't restart, stop, detach or move the database. Call Microsoft support.</p>
+<p><strong>Before you turn on TDE:</strong></p>
+<ol>
+<li>Check the SQL Server version and edition, the backups, the free space and any availability group with the owner. Get approval.</li>
+<li>Let the database team create the master key and the certificate. If one already exists, <strong>don't replace it</strong>. Find out what uses it.</li>
+<li>Back up the certificate and its private key. Use a separate password for the key file.</li>
+<li><strong>Stop here and test.</strong> Restore a database backup on a test server with copies of those files.</li>
+<li>Now turn on encryption. Wait until it finishes. Then make a new backup and test it.</li>
+<li>Keep the certificate, the key and the password for as long as <strong>any backup</strong> may need them, even after you turn encryption off. An expired certificate still works for TDE.</li>
+</ol>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../key-management/">Key Management</a>: who holds the keys, and how to change them</li>
+<li><a href="../data-classification/">Data Classification</a>: which data must be encrypted</li>
+</ul>
 
 
 
@@ -7052,7 +7102,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 23:16:58 UTC"><span class="timeago" datetime="2026-12-01T23:16:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 23:16:58 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 00:18:32 UTC"><span class="timeago" datetime="2026-12-29T00:18:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 00:18:32 UTC">2026-12-29</span>
   </span>
 
     
