@@ -1,641 +1,202 @@
 ---
 tags:
-  - operations
   - windows
-description: "Windows Server operational procedures: disk management, role and feature install, IIS/MSMQ configuration, performance counter review, and patching runbook."
+  - operations
+description: "Step-by-step Windows Server tasks: safe restarts, disks, services, scheduled tasks, shared folders, roles, IP addresses, certificates and firewall rules."
 ---
 # Windows Server — Procedures
 
 <div class="kb-summary">
-Windows Server operational procedures: disk management, role and feature install, IIS/MSMQ configuration, performance counter review, and patching runbook.
+Everyday Windows Server tasks, step by step, with a way to check each one.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
-
-## Before you begin
-
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Key Infrastructure Service Dependencies
 
 ```d2
 direction: right
-
-bfe: "BFE\nBase Filtering Engine" {shape: rectangle}
-mpssvc: "mpssvc\nWindows Firewall" {shape: rectangle}
-netlogon: "Netlogon\nAD secure channel" {shape: rectangle}
-ntds: "NTDS\nAD Database (DC only" {shape: rectangle}
-dns: "DNS Server\n(DC only" {shape: rectangle}
-w32time: "W32Time\nNTP sync" {shape: rectangle}
-winrm: "WinRM\nPS Remoting" {shape: rectangle}
-
-bfe -> mpssvc
-netlogon -> ntds
-ntds -> dns
-w32time -> netlogon
-bfe -> winrm
+a: "Check the server"
+b: "Make one change"
+c: "Verify"
+d: "Write it down"
+a -> b -> c -> d
 ```
 
----
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
 
-## Service Management
+## Before you begin
+
+- **Access:** local Administrator
+- **Changes:** get approval, agree on a time, and check that you have a recent backup
+- **Names:** replace anything in `<angle brackets>` with your own value
+
+## Restart a Server Safely
+
+1. See who is logged in, and tell them:
+
+    ```cmd
+    quser
+    ```
+
+2. In a cluster, move its roles to another node first.
+3. Restart with a reason, so the next person can see why:
+
+    ```cmd
+    shutdown /r /t 60 /d p:4:1 /c "<change-number>"
+    ```
+
+4. After it starts, check the services and the application.
+
+To stop the restart during the 60 seconds, run `shutdown /a`.
+
+## See If a Restart Is Waiting
 
 ```powershell
-# Check service status
-Get-Service -Name <ServiceName>
-Get-Service -Name <ServiceName> | Select-Object *
-
-# Start / stop / restart
-Start-Service -Name <ServiceName>
-Stop-Service -Name <ServiceName>
-Restart-Service -Name <ServiceName> -Force
-
-# Set startup type
-Set-Service -Name <ServiceName> -StartupType Automatic
-Set-Service -Name <ServiceName> -StartupType Disabled
-Set-Service -Name <ServiceName> -StartupType Manual
-```
-
-### Listing Services
-
-```powershell
-# All running services
-Get-Service | Where-Object { $_.Status -eq "Running" }
-
-# Automatic-start services that are stopped
-Get-Service | Where-Object { $_.StartType -eq "Automatic" -and $_.Status -ne "Running" } |
-    Select-Object Name, DisplayName, Status
-
-# All services with start type
-Get-Service | Select-Object Name, DisplayName, Status, StartType | Sort-Object StartType, Name
-```
-
-### Service Account and Dependencies
-
-```powershell
-# View service account via WMI
-Get-CimInstance Win32_Service -Filter "Name='wuauserv'" |
-    Select-Object Name, StartName, State, StartMode
-
-# All services not running as LocalSystem or NetworkService
-Get-CimInstance Win32_Service |
-    Where-Object { $_.StartName -notin @("LocalSystem","NT AUTHORITY\NetworkService","NT AUTHORITY\LocalService") } |
-    Select-Object Name, StartName, State
-
-# Service dependencies
-(Get-Service -Name <ServiceName>).DependentServices
-(Get-Service -Name <ServiceName>).ServicesDependedOn
-```
-
-### Key Infrastructure Services
-
-| Service Name | Display Name | Role |
-|---|---|---|
-| W32Time | Windows Time | Time sync with AD / NTP |
-| Netlogon | Netlogon | AD domain authentication |
-| NTDS | Active Directory Domain Services | DC — AD database |
-| DNS | DNS Server | DNS resolution |
-| WinRM | Windows Remote Management | PowerShell remoting |
-| EventLog | Windows Event Log | Event logging |
-| wuauserv | Windows Update | Patch management |
-| CryptSvc | Cryptographic Services | Certificate store |
-| BFE | Base Filtering Engine | Windows Firewall core |
-| mpssvc | Windows Defender Firewall | Host firewall |
-| WinDefend | Windows Defender Antivirus | AV (if not replaced) |
-
-### Remote Service Management
-
-```powershell
-# Check service on a remote server
-Get-Service -Name <ServiceName> -ComputerName <servername>
-
-# Restart service on remote server
-Invoke-Command -ComputerName <servername> -ScriptBlock { Restart-Service -Name <ServiceName> -Force }
-
-# Check multiple servers at once
-$servers = @("srv01","srv02","srv03")
-$servers | ForEach-Object {
-    $svc = Get-Service -Name <ServiceName> -ComputerName $_ -ErrorAction SilentlyContinue
-    [PSCustomObject]@{ Server = $_; Status = $svc.Status; StartType = $svc.StartType }
-}
-```
-
-### Service Logs via Event Viewer
-
-```powershell
-# Service start/stop events (Event ID 7036)
-Get-WinEvent -FilterHashtable @{ LogName='System'; Id=7036 } -MaxEvents 20 |
-    Select-Object TimeCreated, Message | Format-List
-
-# Unexpected service termination (Event ID 7034)
-Get-WinEvent -FilterHashtable @{ LogName='System'; Id=7034 } -MaxEvents 10 |
-    Select-Object TimeCreated, Message | Format-List
-```
-
-## Patching
-
-Patch management for Windows Server using Windows Update, WSUS, and SCCM/Intune.
-
-### Patch Management Flow
-
-```d2
-direction: down
-
-a: "Approve updates in WSUS\nfor a test group" {shape: rectangle}
-t: "Did the test\ngroup go well?" {shape: diamond}
-h: "Hold the update\nand investigate" {shape: rectangle}
-b: "Approve for production" {shape: rectangle}
-i: "Servers download and install\nsettings come from Group Policy" {shape: rectangle}
-r: "Reboot in the\nmaintenance window" {shape: rectangle}
-c: "Check the compliance report" {shape: rectangle}
-
-a -> t
-t -> h: "No"
-t -> b: "Yes"
-b -> i
-i -> r
-r -> c
-```
-
-### Pre-Patch Checklist
-
-```powershell
-# 1. Confirm system health
-Get-Service | Where-Object { $_.StartType -eq "Automatic" -and $_.Status -ne "Running" }
-Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Used/($_.Used+$_.Free) -gt 0.85 }
-
-# 2. Capture current installed updates (rollback reference)
-Get-HotFix | Sort-Object InstalledOn -Descending |
-    Select-Object HotFixID, Description, InstalledOn |
-    Export-Csv C:\Logs\pre-patch-hotfixes-$(Get-Date -Format yyyyMMdd).csv -NoTypeInformation
-
-# 3. Capture OS version and build
-[System.Environment]::OSVersion.Version
-(Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentBuild
-
-# 4. List pending updates without installing
-$Session = New-Object -ComObject Microsoft.Update.Session
-$Searcher = $Session.CreateUpdateSearcher()
-$Results = $Searcher.Search("IsInstalled=0")
-$Results.Updates | Select-Object Title, MsrcSeverity | Format-Table -AutoSize
-```
-
-### Windows Update via PowerShell (PSWindowsUpdate)
-
-```powershell
-# Install PSWindowsUpdate module (if not present)
-Install-Module -Name PSWindowsUpdate -Force -Scope AllUsers
-
-# List available updates
-Get-WindowsUpdate
-
-# Install all updates
-Install-WindowsUpdate -AcceptAll -AutoReboot
-
-# Install security updates only
-Install-WindowsUpdate -Category "Security Updates" -AcceptAll -AutoReboot
-
-# Install specific KB
-Install-WindowsUpdate -KBArticleID <KBxxxxxxx> -AcceptAll
-```
-
-### WSUS — Force Client Update Cycle
-
-```cmd
-:: Detect and download from WSUS
-wuauclt /detectnow
-wuauclt /updatenow
-
-:: Or via UsoClient (Windows 10/2019+)
-UsoClient StartScan
-UsoClient StartDownload
-UsoClient StartInstall
-```
-
-### Pending Reboot Detection
-
-```powershell
-function Test-PendingReboot {
-    $pending = @()
-    if (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired" -EA SilentlyContinue) {
-        $pending += "WindowsUpdate"
-    }
-    if (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager" -Name PendingFileRenameOperations -EA SilentlyContinue) {
-        $pending += "PendingFileRename"
-    }
-    if (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending" -EA SilentlyContinue) {
-        $pending += "CBS"
-    }
-    if ($pending) { "Reboot pending: $($pending -join ', ')" } else { "No reboot pending" }
-}
-Test-PendingReboot
-```
-
-### Post-Patch Validation
-
-```powershell
-# Confirm OS is on expected build after update
-(Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentBuild
-
-# Confirm critical services are running
-Get-Service -Name W32Time, WinRM, EventLog, Netlogon, NTDS -ErrorAction SilentlyContinue |
-    Select-Object Name, Status
-
-# Check for any new failed services
-Get-Service | Where-Object { $_.StartType -eq "Automatic" -and $_.Status -ne "Running" }
-
-# Check system log for errors post-reboot
-Get-WinEvent -FilterHashtable @{
-    LogName   = 'System'
-    Level     = 2
-    StartTime = (Get-Date).AddHours(-2)
-} | Select-Object -First 10 TimeCreated, Id, Message
-```
-
-### Patch Schedule Standards
-
-| Server Tier | Patch Frequency | Reboot Window |
-|---|---|---|
-| Non-production | Weekly (automated) | Immediately |
-| Production non-critical | Monthly (Patch Tuesday + 7 days) | Saturday 02:00–06:00 |
-| Production critical | Monthly + emergency for CVE ≥ 9.0 | Agreed maintenance window |
-| Domain Controllers | Monthly — stagger DCs | Off-hours; verify replication after each |
-
----
-
-## Install a Windows Server Role
-
-Install a role or feature using PowerShell or Server Manager and perform any required post-install configuration.
-
-```powershell
-# List all available roles and features
-Get-WindowsFeature | Where-Object Installed -eq $false | Select-Object Name, DisplayName | Format-Table -AutoSize
-
-# Install a role — example: IIS Web Server
-Install-WindowsFeature -Name Web-Server -IncludeManagementTools
-
-# Install multiple features at once
-Install-WindowsFeature -Name Web-Server, Web-Asp-Net45, Web-Http-Logging -IncludeManagementTools
-
-# Install with all sub-features
-Install-WindowsFeature -Name AD-Domain-Services -IncludeAllSubFeature -IncludeManagementTools
-
-# Check if a reboot is required after install
-(Install-WindowsFeature -Name <FeatureName>).RestartNeeded
-```
-
-```powershell
-# Server Manager GUI alternative — launch from PowerShell
-ServerManager.exe
-
-# Verify the feature is installed
-Get-WindowsFeature -Name Web-Server | Select-Object Name, Installed, InstallState
-
-# Remove a feature
-Uninstall-WindowsFeature -Name <FeatureName> -Remove
-```
-
-Post-install steps vary by role — for example, AD DS requires `Install-ADDSForest` or `Install-ADDSDomainController` after the binaries are installed.
-
----
-
-## Configure NTP
-
-Configure Windows Time service to synchronise with a specified NTP server. Required on member servers and especially critical on Domain Controllers.
-
-```cmd
-:: Stop the time service before reconfiguring
-net stop w32time
-
-:: Configure manual NTP peers (use multiple servers separated by spaces)
-w32tm /config /manualpeerlist:"ntp1.example.local,0x8 ntp2.example.local,0x8" /syncfromflags:manual /reliable:yes /update
-
-:: Start the time service
-net start w32time
-
-:: Force an immediate sync
-w32tm /resync /force
-
-:: Verify sync status
-w32tm /query /status
-w32tm /query /peers
-```
-
-```powershell
-# PowerShell equivalents
-Set-Service -Name w32tm -StartupType Automatic
-Start-Service w32tm
-
-# Check current source and offset
-w32tm /query /status | Select-String "Source|Offset|Stratum"
-
-# Sync health check — should show "Source: ntp1.example.local" and Stratum < 5
-w32tm /query /status
-```
-
-On domain-joined servers, NTP is typically managed by the DC hierarchy (PDC Emulator syncs to external NTP). Only configure manual peers on the PDC Emulator and isolated servers.
-
----
-
-## Add a Disk and Format
-
-Bring a new disk online, initialise it, partition it, format it, and assign a drive letter.
-
-```powershell
-# List all disks and their status
-Get-Disk | Select-Object Number, FriendlyName, OperationalStatus, PartitionStyle,
-    @{N="SizeGB"; E={[math]::Round($_.Size/1GB, 1)}}
-
-# WARNING: confirm the number, size and serial number first. The wrong disk can mean data loss.
-# Do not bring a cluster or shared SAN disk online unless you are sure this server should use it.
-# Bring the disk online (if Offline)
-Set-Disk -Number <DiskNumber> -IsOffline $false
-
-# Initialise as GPT (recommended for disks > 2 TB and all new deployments)
-Initialize-Disk -Number <DiskNumber> -PartitionStyle GPT
-
-# Create a new partition using all available space
-New-Partition -DiskNumber <DiskNumber> -UseMaximumSize -AssignDriveLetter
-
-# Format as NTFS with a label
-Format-Volume -DriveLetter <Letter> -FileSystem NTFS -NewFileSystemLabel "DataDisk" -Confirm:$false
-```
-
-```cmd
-:: diskpart alternative for scripted use
-diskpart
-list disk
-select disk <n>
-detail disk
-online disk
-attributes disk clear readonly
-convert gpt
-create partition primary
-format fs=ntfs label="DataDisk" quick
-assign letter=D
-exit
-```
-
-```powershell
-# Verify the new volume
-Get-PSDrive -PSProvider FileSystem | Where-Object Name -eq <Letter>
-Get-Volume -DriveLetter <Letter>
-```
-
----
-
-## Configure Windows Firewall Rule
-
-Create an inbound or outbound firewall rule using PowerShell. Rules can target specific ports, protocols, programs, or services.
-
-```powershell
-# Allow inbound TCP on a specific port — example: HTTPS (443)
-New-NetFirewallRule `
-    -DisplayName "Allow HTTPS Inbound" `
-    -Direction Inbound `
-    -Protocol TCP `
-    -LocalPort 443 `
-    -Action Allow `
-    -Profile Domain,Private
-
-# Block outbound TCP to a remote port
-New-NetFirewallRule `
-    -DisplayName "Block Telnet Outbound" `
-    -Direction Outbound `
-    -Protocol TCP `
-    -RemotePort 23 `
-    -Action Block `
-    -Profile Any
-
-# Allow a specific program
-New-NetFirewallRule `
-    -DisplayName "Allow MyApp" `
-    -Direction Inbound `
-    -Program "C:\Program Files\MyApp\myapp.exe" `
-    -Action Allow `
-    -Profile Domain
-```
-
-```powershell
-# List all custom firewall rules
-Get-NetFirewallRule | Where-Object { $_.Owner -eq $null } |
-    Select-Object DisplayName, Direction, Action, Enabled, Profile | Format-Table -AutoSize
-
-# Disable a rule by name
-Disable-NetFirewallRule -DisplayName "Allow HTTPS Inbound"
-
-# Remove a rule
-Remove-NetFirewallRule -DisplayName "Allow HTTPS Inbound"
-
-# Check rules affecting a specific port
-Get-NetFirewallRule | Get-NetFirewallPortFilter | Where-Object LocalPort -eq 443
-```
-
-Profile selection: `Domain` = domain-joined network, `Private` = home/trusted network, `Public` = untrusted network. Use `Any` only when necessary.
-
----
-
-## Configure Windows Event Log Forwarding
-
-Set up Event Log forwarding so source computers push events to a central collector using Windows Event Forwarding (WEF).
-
-On the **collector** server:
-
-```cmd
-:: Enable WinRM on the collector
-winrm quickconfig -q
-
-:: Configure the Windows Event Collector service
-wecutil qc /q
-```
-
-On the **source** computers (via GPO or locally):
-
-```cmd
-:: Enable WinRM on source machines
-winrm quickconfig -q
-
-:: Add the collector computer account to the local Event Log Readers group
-net localgroup "Event Log Readers" "<DOMAIN>\<CollectorServer>$" /add
-```
-
-Create a subscription on the **collector**:
-
-```powershell
-# Create a subscription XML file, then import it
-wecutil cs C:\WEF\subscription.xml
-
-# List existing subscriptions
-wecutil es
-
-# Check subscription status
-wecutil gr <SubscriptionName>
-
-# Retry a subscription that is not receiving events
-wecutil rs <SubscriptionName>
-```
-
-```powershell
-# Verify events are arriving on the collector
-Get-WinEvent -LogName "ForwardedEvents" -MaxEvents 20 |
-    Select-Object TimeCreated, MachineName, Id, Message | Format-List
-```
-
-Events appear in the `ForwardedEvents` log on the collector. Use source-initiated subscriptions (pull model via GPO) for large deployments.
-
----
-
-## Join a Domain
-
-Join a Windows Server to an Active Directory domain, with optional Organisational Unit (OU) placement.
-
-```powershell
-# Join a domain — will prompt for domain admin credentials
-Add-Computer -DomainName "corp.example.local" -Restart
-
-# Join and place the computer account in a specific OU
-Add-Computer `
-    -DomainName "corp.example.local" `
-    -OUPath "OU=Servers,OU=IT,DC=corp,DC=example,DC=local" `
-    -Credential (Get-Credential) `
-    -Restart
-
-# Join without immediately rebooting (reboot manually)
-Add-Computer `
-    -DomainName "corp.example.local" `
-    -Credential (Get-Credential) `
-    -Force
-```
-
-```powershell
-# Verify domain membership after reboot
-(Get-WmiObject Win32_ComputerSystem).Domain
-[System.DirectoryServices.ActiveDirectory.Domain]::GetCurrentDomain()
-
-# Check Netlogon service is running (required for domain auth)
-Get-Service -Name Netlogon | Select-Object Name, Status
-
-# Confirm the computer account exists in AD (run from a DC or AD tools machine)
-Get-ADComputer -Identity <ComputerName> | Select-Object Name, DistinguishedName, Enabled
-```
-
-Pre-requisites: DNS must resolve the domain name, time must be within 5 minutes of the DC (Kerberos requirement), and the joining account must have permissions to create computer objects in the target OU.
-
----
-
-## Apply Windows Updates
-
-Install Windows Updates using the PSWindowsUpdate PowerShell module or WSUS, and verify the system state after patching.
-
-```powershell
-# Install PSWindowsUpdate module if not present
-Install-Module -Name PSWindowsUpdate -Force -Scope AllUsers -Confirm:$false
-
-# List available updates without installing
-Get-WindowsUpdate
-
-# Install all available updates and auto-reboot if required
-Install-WindowsUpdate -AcceptAll -AutoReboot
-
-# Install security updates only
-Install-WindowsUpdate -Category "Security Updates" -AcceptAll -AutoReboot
-
-# Install a specific KB
-Install-WindowsUpdate -KBArticleID <KBxxxxxxx> -AcceptAll
-
-# Check pending reboot state
+Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
 Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'
+(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager').PendingFileRenameOperations
 ```
+
+A restart is waiting if either of the first two says `True`. The third lists files that will be replaced at the next start. Some programs add files there all the time, so it isn't proof on its own.
+
+## Add a Data Disk
+
+!!! danger "Check the disk number twice"
+    `Initialize-Disk` and `Format-Volume` on the wrong disk destroy its data. Compare the size and serial number with the disk you added.
+
+1. Find the new disk. Its partition style should be `RAW`:
+
+    ```powershell
+    Get-Disk | Select-Object Number, FriendlyName, SerialNumber, Size, PartitionStyle, IsOffline
+    ```
+
+2. Prepare that one disk:
+
+    ```powershell
+    Set-Disk -Number <number> -IsOffline $false
+    Initialize-Disk -Number <number> -PartitionStyle GPT
+    New-Partition -DiskNumber <number> -UseMaximumSize -DriveLetter <letter>
+    Format-Volume -DriveLetter <letter> -FileSystem NTFS -NewFileSystemLabel "<label>"
+    ```
+
+`RAW` can also mean a disk whose partition table is damaged. If you didn't just add it, stop.
+
+## Grow a Drive
+
+Make the disk bigger in the storage or VM settings first. Then:
 
 ```powershell
-# WSUS / built-in Windows Update — force a scan and install cycle
-UsoClient StartScan
-UsoClient StartDownload
-UsoClient StartInstall
-
-# List recently installed hotfixes
-Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID, Description, InstalledOn
-
-# Verify OS build after patching
-(Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentBuild
-(Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").UBR
+Update-HostStorageCache
+$max = (Get-PartitionSupportedSize -DriveLetter <letter>).SizeMax
+Resize-Partition -DriveLetter <letter> -Size $max
 ```
+
+This only works if the free space comes right after the partition. A recovery partition in between blocks it.
+
+## Change a Service
 
 ```powershell
-# Post-patch: confirm critical services are still running
-Get-Service -Name W32Time, WinRM, EventLog, Netlogon -ErrorAction SilentlyContinue |
-    Select-Object Name, Status
-
-# Check for new failed auto-start services
-Get-Service | Where-Object { $_.StartType -eq "Automatic" -and $_.Status -ne "Running" }
+Get-Service <name> | Select-Object Status, StartType, DependentServices, ServicesDependedOn
+Restart-Service <name>
 ```
 
----
+If other services depend on it, `Restart-Service` stops and asks for `-Force`. That restarts them too, so check the list first.
 
-## Configure Remote Desktop (RDP)
+Run services with a [managed service account](../../security/authentication/index.md#service-accounts) when you can.
 
-Enable Remote Desktop Protocol on a Windows Server, configure the firewall, and enforce Network Level Authentication (NLA).
+## Create a Scheduled Task
 
 ```powershell
-# Enable RDP by clearing the deny flag in the registry
-Set-ItemProperty `
-    -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' `
-    -Name "fDenyTSConnections" `
-    -Value 0
-
-# Enforce Network Level Authentication (NLA) — required for security
-Set-ItemProperty `
-    -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' `
-    -Name "UserAuthentication" `
-    -Value 1
-
-# Allow RDP through Windows Firewall
-Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
-# Or create the rule explicitly:
-New-NetFirewallRule `
-    -DisplayName "Allow RDP Inbound" `
-    -Direction Inbound `
-    -Protocol TCP `
-    -LocalPort 3389 `
-    -Action Allow `
-    -Profile Domain,Private
+$do   = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -File "C:\Scripts\<script>.ps1"'
+$when = New-ScheduledTaskTrigger -Daily -At 3am
+Register-ScheduledTask -TaskName '<task-name>' -Action $do -Trigger $when -User 'NT AUTHORITY\SYSTEM' -RunLevel Highest
 ```
+
+- Only administrators should be able to change the script file. Anyone who can edit it can run commands as SYSTEM
+- `Get-ScheduledTaskInfo '<task-name>'` shows the last result. `0` means it worked
+
+## Share a Folder
+
+1. Create the share for one group, not for everyone:
+
+    ```powershell
+    New-Item -ItemType Directory -Path <drive>:\<folder>
+    New-SmbShare -Name <share> -Path <drive>:\<folder> -ChangeAccess "<domain>\<group>" -FolderEnumerationMode AccessBased
+    ```
+
+2. Give the same group access to the files:
+
+    ```cmd
+    icacls <drive>:\<folder> /grant "<domain>\<group>:(OI)(CI)M"
+    ```
+
+Users get the **stricter** of the two permissions. Don't deny access to Everyone. A deny always wins, so nobody could use the share.
+
+## Add a Role or Feature
 
 ```powershell
-# Verify RDP is enabled
-(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server').fDenyTSConnections
-# 0 = RDP enabled, 1 = RDP disabled
-
-# Check NLA setting
-(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp').UserAuthentication
-# 1 = NLA required (correct), 0 = NLA not required (insecure)
-
-# Restart the Remote Desktop Services service to apply changes
-Restart-Service -Name TermService -Force
-
-# Confirm the service is listening on port 3389
-Get-NetTCPConnection -LocalPort 3389 | Select-Object LocalAddress, LocalPort, State
+Get-WindowsFeature *<word>*
+Install-WindowsFeature <name> -IncludeManagementTools -WhatIf
+Install-WindowsFeature <name> -IncludeManagementTools
 ```
 
-Restrict RDP access to specific IP ranges using a firewall rule `-RemoteAddress` parameter. Disable RDP on servers that do not require it. Consider using Windows Admin Center or SSH as alternatives for server management.
+The second line shows what would be installed, and if a restart is needed.
 
----
+## Change the IP Address
+
+Do this from the server's console, not over Remote Desktop. You lose the connection.
+
+```powershell
+Get-NetIPConfiguration
+New-NetIPAddress -InterfaceAlias "<adapter>" -IPAddress <new-ip> -PrefixLength <length>
+Remove-NetIPAddress -InterfaceAlias "<adapter>" -IPAddress <old-ip>
+Register-DnsClient
+```
+
+If the gateway changes too, replace the default route as well. Then update firewall rules, monitoring and anything else that uses the old address.
+
+## Install a Certificate
+
+1. Import it so that the private key can't be exported again. You are asked for the password:
+
+    ```powershell
+    Import-PfxCertificate -FilePath <file>.pfx -CertStoreLocation Cert:\LocalMachine\My -Password (Read-Host -AsSecureString 'PFX password')
+    ```
+
+2. Check the name and the end date:
+
+    ```powershell
+    Get-ChildItem Cert:\LocalMachine\My | Select-Object Subject, Thumbprint, NotAfter, HasPrivateKey
+    ```
+
+3. Choose the new certificate in the application, such as IIS.
+4. Delete the `.pfx` file. It holds the private key.
+
+## Open a Firewall Port
+
+```powershell
+New-NetFirewallRule -DisplayName "<app> from <where>" -Direction Inbound -Protocol TCP -LocalPort <port> -RemoteAddress <allowed-subnet> -Profile Domain -Action Allow
+```
+
+Always set `-RemoteAddress`. Without it, the port is open to everyone who can reach the server.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+1. Check the thing you changed:
 
----
+    ```powershell
+    Get-Volume
+    Get-Service <name>
+    Get-SmbShareAccess <share>
+    Test-NetConnection <server> -Port <port>
+    ```
+
+2. Run the last command from another computer.
+3. Look for new errors in the System and Application logs.
+4. Ask a user to try it.
 
 ## See also
 
-- [Windows Server — Health Checks](../health-checks/)
-- [Windows Server — CLI Reference](../cli-reference/)
-- [Windows Server — Common Issues](../../troubleshooting/common-issues/)
+- [Windows Server — CLI Reference](../cli-reference/index.md)
+- [Windows Server — Install & Upgrade](../install-upgrade/index.md)
+- [Windows Server — Access Control](../../security/access-control/index.md)

@@ -1,307 +1,166 @@
 ---
 tags:
-  - security
   - windows
-description: "BitLocker with AD key escrow, Network Unlock, TLS hardening, EFS, and SMB signing."
+  - security
+description: "Encrypt Windows Server disks with BitLocker, file shares with SMB encryption, and connections with TLS, and keep the recovery passwords safe."
 ---
 # Windows Server — Encryption
 
 <div class="kb-summary">
-BitLocker with AD key escrow, Network Unlock, TLS hardening, EFS, and SMB signing.
+Encrypt disks, file shares and connections, without locking yourself out.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
 ```d2
-direction: down
-
-bitlocker_drive_encryption: "BitLocker — Drive Encryption" {shape: rectangle}
-bitlocker_network_unlock: "BitLocker Network Unlock" {shape: rectangle}
-tls_hardening: "TLS Hardening" {shape: rectangle}
-smb_signing_and_encryption: "SMB Signing and Encryption" {shape: rectangle}
-encrypting_file_system_efs: "Encrypting File System (EFS)" {shape: rectangle}
-certificate_management: "Certificate Management" {shape: rectangle}
-
-bitlocker_drive_encryption -> bitlocker_network_unlock: hardens
-bitlocker_network_unlock -> tls_hardening: hardens
-tls_hardening -> smb_signing_and_encryption: hardens
-smb_signing_and_encryption -> encrypting_file_system_efs: hardens
-encrypting_file_system_efs -> certificate_management: hardens
+direction: right
+a: "Data on disk"
+b: "File shares"
+c: "Web and app traffic"
+x: "BitLocker"
+y: "SMB encryption"
+z: "TLS"
+a -> x
+b -> y
+c -> z
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** local Administrator
+- **Changes:** get approval and a recent backup first. Some steps restart the server or can stop old clients
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Encrypt Disks with BitLocker
 
-## BitLocker — Drive Encryption
+BitLocker protects the data if someone steals a disk or a server. It doesn't protect against someone who is logged in.
 
-BitLocker provides full-volume encryption for OS and data drives. On servers, it is typically combined with Active Directory key escrow so recovery keys are centrally stored.
+1. Install it, and restart:
 
-### BitLocker Unlock Flow
+    ```powershell
+    Install-WindowsFeature BitLocker -IncludeManagementTools -Restart
+    ```
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+2. Check that the server has a working TPM. A virtual machine needs a virtual one:
 
-### Enable BitLocker on Data Drives
+    ```powershell
+    Get-Tpm | Select-Object TpmPresent, TpmReady
+    ```
+
+3. Add a recovery password **first**, and save it away from the server:
+
+    ```powershell
+    Add-BitLockerKeyProtector -MountPoint C: -RecoveryPasswordProtector
+    (Get-BitLockerVolume C:).KeyProtector | Format-List KeyProtectorId, KeyProtectorType, RecoveryPassword
+    ```
+
+4. In a domain, also save it in Active Directory. Your domain must be set up for this:
+
+    ```powershell
+    Backup-BitLockerKeyProtector -MountPoint C: -KeyProtectorId '<key-protector-id>'
+    ```
+
+5. Turn it on:
+
+    ```powershell
+    Enable-BitLocker -MountPoint C: -TpmProtector
+    ```
+
+6. Restart if it asks, then watch the progress:
+
+    ```powershell
+    Get-BitLockerVolume | Select-Object MountPoint, VolumeStatus, EncryptionPercentage, ProtectionStatus
+    ```
+
+!!! danger "No recovery password, no data"
+    If the TPM or the firmware changes, Windows asks for the 48-digit recovery password. Without it, the data is gone. Check that you can find it before you turn BitLocker on.
+
+### Before a Firmware Update
+
+Pause BitLocker for one restart, so that it doesn't ask for the recovery password:
 
 ```powershell
-# Automatically unlock data drives when OS drive is unlocked
-Enable-BitLocker -MountPoint "D:" -EncryptionMethod XtsAes256 -RecoveryPasswordProtector
-Enable-BitLockerAutoUnlock -MountPoint "D:"
-
-# Verify auto-unlock is configured
-Get-BitLockerVolume -MountPoint "D:" | Select-Object VolumeStatus, AutoUnlockEnabled
+Suspend-BitLocker -MountPoint C: -RebootCount 1
 ```
 
-### Active Directory Key Escrow
+### Servers That Need a PIN
 
-GPO path: Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption
+With a start-up PIN, someone must type it after every restart. **Network Unlock** can do that on your own wired network. It needs a separate server with Windows Deployment Services, a certificate and Group Policy. Follow [Microsoft's guide](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/network-unlock).
 
-| GPO Setting | Value |
-|---|---|
-| Store BitLocker recovery information in AD DS | Enabled |
-| Require BitLocker backup to AD DS | Enabled (do not enable until AD preparation is complete) |
-| Recovery information to store | Recovery passwords and key packages |
+## Encrypt File Shares
+
+SMB encryption protects files while they cross the network. Turn it on for one share:
 
 ```powershell
-# Manually back up an existing recovery key to AD
-# First get the key ID
-(Get-BitLockerVolume -MountPoint "C:").KeyProtector |
-  Where-Object { $_.KeyProtectorType -eq "RecoveryPassword" }
-
-# Back up to AD (run on the server)
-Backup-BitLockerKeyProtector -MountPoint "C:" -KeyProtectorId "{GUID-from-above}"
-
-# View BitLocker recovery keys stored in AD (run from AD management host)
-Get-ADObject -Filter {objectClass -eq "msFVE-RecoveryInformation"} `
-  -Properties msFVE-RecoveryPassword |
-  Select-Object Name, msFVE-RecoveryPassword | Format-List
-```
-
-### Retrieve Recovery Key from AD
-
-```powershell
-# Find a computer's BitLocker recovery key in AD
-$computer = Get-ADComputer "SERVER01"
-Get-ADObject -SearchBase $computer.DistinguishedName `
-  -Filter {objectClass -eq "msFVE-RecoveryInformation"} `
-  -Properties msFVE-RecoveryPassword |
-  Select-Object Name, msFVE-RecoveryPassword
-```
-
-## BitLocker Network Unlock
-
-Network Unlock allows domain-joined servers to automatically unlock at boot when connected to the corporate network (via WDS/DHCP). Eliminates need for a PIN on headless servers.
-
-### Requirements
-
-- Windows Deployment Services (WDS) server on the network
-- Certificate with "Network Unlock" EKU deployed to the WDS server
-- Group Policy configured
-
-```powershell
-# On the WDS server — install the Network Unlock feature
-Install-WindowsFeature BitLocker-NetworkUnlock
-
-# GPO: Computer Configuration > Administrative Templates > Windows Components >
-#       BitLocker Drive Encryption > OS Drive
-# Setting: Allow Network Unlock at startup — Enabled
-
-# On the client server — add the Network Unlock protector
-Add-BitLockerKeyProtector -MountPoint "C:" -TpmNetworkKeyProtector
-```
-
-## TLS Hardening
-
-Windows Server uses SChannel for TLS. Weak protocols and cipher suites should be disabled via registry or GPO.
-
-### Disable TLS 1.0 and 1.1
-
-```powershell
-# Create registry structure for TLS 1.0 — disable for server and client
-$tls10 = "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0"
-New-Item -Path "$tls10\Server" -Force
-New-Item -Path "$tls10\Client" -Force
-Set-ItemProperty -Path "$tls10\Server" -Name "Enabled" -Value 0 -Type DWord
-Set-ItemProperty -Path "$tls10\Server" -Name "DisabledByDefault" -Value 1 -Type DWord
-Set-ItemProperty -Path "$tls10\Client" -Name "Enabled" -Value 0 -Type DWord
-Set-ItemProperty -Path "$tls10\Client" -Name "DisabledByDefault" -Value 1 -Type DWord
-
-# TLS 1.1 — same pattern
-$tls11 = "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.1"
-New-Item -Path "$tls11\Server" -Force
-New-Item -Path "$tls11\Client" -Force
-Set-ItemProperty -Path "$tls11\Server" -Name "Enabled" -Value 0 -Type DWord
-Set-ItemProperty -Path "$tls11\Client" -Name "Enabled" -Value 0 -Type DWord
-```
-
-### Enable TLS 1.3 (Windows Server 2022+)
-
-```powershell
-$tls13 = "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.3"
-New-Item -Path "$tls13\Server" -Force
-New-Item -Path "$tls13\Client" -Force
-Set-ItemProperty -Path "$tls13\Server" -Name "Enabled" -Value 1 -Type DWord
-Set-ItemProperty -Path "$tls13\Client" -Name "Enabled" -Value 1 -Type DWord
-```
-
-### Disable Weak Cipher Suites
-
-```powershell
-# Some key names contain "/". Use reg.exe: PowerShell registry paths can treat "/" as a separator.
-# Test with your applications first, then restart the server.
-$base = "HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers"
-$weak = "RC4 128/128","RC4 64/128","RC4 56/128","RC4 40/128","DES 56/56","Triple DES 168"
-foreach ($name in $weak) {
-    reg.exe add "$base\$name" /v Enabled /t REG_DWORD /d 0 /f
-    if ($LASTEXITCODE -ne 0) { throw "Could not disable $name" }
-}
-
-# Check every key: Enabled must be 0x0
-foreach ($name in $weak) { reg.exe query "$base\$name" /v Enabled }
-
-# Set preferred cipher suite order (adjust for your requirements)
-$cipherOrder = @(
-    "TLS_AES_256_GCM_SHA384",
-    "TLS_AES_128_GCM_SHA256",
-    "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
-    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
-) -join ","
-
-Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Cryptography\Configuration\SSL\00010002" `
-  -Name "Functions" -Value $cipherOrder
-```
-
-```powershell
-# Verify TLS configuration (requires restart to take effect)
-# Tool: IIS Crypto (GUI) or nmap/openssl from another machine
-# nmap --script ssl-enum-ciphers -p 443 <server-ip>
-```
-
-## SMB Signing and Encryption
-
-SMB signing prevents relay attacks. SMB encryption provides confidentiality for data in transit.
-
-### SMB Signing
-
-```powershell
-# Check current SMB signing configuration
-Get-SmbServerConfiguration | Select-Object RequireSecuritySignature, EnableSecuritySignature
-
-# Require SMB signing on this server
-Set-SmbServerConfiguration -RequireSecuritySignature $true -Confirm:$false
-
-# Require SMB signing from this client to all servers
-Set-SmbClientConfiguration -RequireSecuritySignature $true -Confirm:$false
-```
-
-GPO: Computer Configuration > Windows Settings > Security Settings > Local Policies > Security Options
-
-| Setting | Value |
-|---|---|
-| Microsoft network server: Digitally sign communications (always) | Enabled |
-| Microsoft network client: Digitally sign communications (always) | Enabled |
-
-### SMB Encryption
-
-```powershell
-# Enable SMB encryption on the server (encrypts all SMB traffic to/from this server)
-Set-SmbServerConfiguration -EncryptData $true -Confirm:$false
-
-# Enable encryption on a specific share only
-Set-SmbShare -Name "Sensitive" -EncryptData $true
-
-# Verify
-Get-SmbServerConfiguration | Select-Object EncryptData
+Set-SmbShare -Name <share> -EncryptData $true
 Get-SmbShare | Select-Object Name, EncryptData
 ```
 
-## Encrypting File System (EFS)
-
-EFS provides per-file transparent encryption tied to a user certificate. Less commonly used on servers; prefer BitLocker for volume-level encryption.
+Clients that can't use SMB 3 can no longer open that share. See what your clients use first:
 
 ```powershell
-# Encrypt a folder (and all files in it)
-cipher /e /s:"C:\Sensitive"
-
-# Decrypt
-cipher /d /s:"C:\Sensitive"
-
-# View encryption status
-cipher /u /n   # List all encrypted files on accessible drives
-
-# Back up the EFS certificate and key (critical — without this, encrypted files are lost)
-certmgr.msc > Personal > Certificates > right-click EFS cert > Export
-# Or:
-certutil -exportPFX -p "password" my EFSCert.pfx
+Get-SmbSession | Select-Object ClientComputerName, ClientUserName, Dialect
 ```
 
-## Certificate Management
+SMB **signing** is different. It proves that nobody changed the data, but doesn't hide it. See [Require SMB signing](../hardening/index.md#require-smb-signing).
+
+## Use Only Modern TLS
+
+| Version | Windows Server 2019 | 2022 | 2025 |
+|---|---|---|---|
+| TLS 1.0 and 1.1 | On | On | **Off** |
+| TLS 1.2 | On | On | On |
+| TLS 1.3 | Not available | On | On |
+
+These are the defaults. They apply to programs that use the TLS built in to Windows, such as IIS and Remote Desktop. Java, OpenSSL and some other programs have their own settings.
+
+To turn off TLS 1.0 and 1.1 on 2019 and 2022:
+
+1. Find out what still uses them. Ask the vendors, and test.
+2. Save the current settings:
+
+    ```cmd
+    reg export "HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL" C:\Temp\schannel.reg
+    ```
+
+3. Turn them off, and restart:
+
+    ```powershell
+    $base = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols'
+    foreach ($v in 'TLS 1.0', 'TLS 1.1') {
+        foreach ($side in 'Server', 'Client') {
+            New-Item "$base\$v\$side" -Force | Out-Null
+            New-ItemProperty "$base\$v\$side" -Name Enabled -PropertyType DWord -Value 0 -Force | Out-Null
+        }
+    }
+    ```
+
+4. Test every application. To go back, set `Enabled` to `1` and restart.
+
+An empty `Protocols` key is normal. It means that Windows uses the defaults.
+
+## Certificates
+
+- Get them from your own or a public certificate authority. Don't use self-signed ones for real services
+- Import them so that the private key can't be exported. See [Install a certificate](../../operations/procedures/index.md#install-a-certificate)
+- Find the ones that end soon with this [script](../../operations/scripts/index.md#certificates-that-expire-soon)
+- The **Secure Boot** certificates are separate. The old ones [expired in 2026](../../operations/common-issues/index.md#secure-boot-certificates-have-expired)
+
+## Verify
 
 ```powershell
-# List certificates in the machine store
-Get-ChildItem Cert:\LocalMachine\My | Select-Object Subject, NotAfter, Thumbprint, Issuer
-
-# Find certificates expiring within 60 days
-$cutoff = (Get-Date).AddDays(60)
-Get-ChildItem Cert:\LocalMachine\My |
-  Where-Object { $_.NotAfter -lt $cutoff -and $_.NotAfter -gt (Get-Date) } |
-  Select-Object Subject, NotAfter, Thumbprint
-
-# Request a certificate from the enterprise CA
-certreq -enroll -machine "WebServer"
-
-# Check certificate trust chain
-certutil -verify C:\path\to\cert.cer
+Get-BitLockerVolume | Select-Object MountPoint, VolumeStatus, ProtectionStatus
+Get-SmbShare | Select-Object Name, EncryptData
 ```
 
-## Encryption Audit
-
-```powershell
-# Check BitLocker status on all volumes
-Get-BitLockerVolume | Select-Object MountPoint, VolumeStatus, EncryptionMethod, ProtectionStatus
-
-# Confirm SMB signing is required
-Get-SmbServerConfiguration | Select-Object RequireSecuritySignature, EncryptData
-
-# Verify TLS 1.0/1.1 are disabled
-$protocols = @("TLS 1.0","TLS 1.1","SSL 2.0","SSL 3.0")
-foreach ($p in $protocols) {
-    $path = "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\$p\Server"
-    $enabled = (Get-ItemProperty -Path $path -Name "Enabled" -ErrorAction SilentlyContinue).Enabled
-    Write-Host "$p Server Enabled: $enabled"
-}
-
-# Check certificates near expiry
-Get-ChildItem Cert:\LocalMachine\My |
-  Where-Object { $_.NotAfter -lt (Get-Date).AddDays(90) } |
-  Select-Object Subject, NotAfter
-```
-
-## Quick Reference
-
-| Topic | Command / Location |
-|---|---|
-| BitLocker status | `Get-BitLockerVolume` |
-| Enable BitLocker | `Enable-BitLocker -MountPoint "C:"` |
-| Backup key to AD | `Backup-BitLockerKeyProtector` |
-| Retrieve key from AD | `Get-ADObject -Filter {objectClass -eq "msFVE-RecoveryInformation"}` |
-| SMB signing | `Set-SmbServerConfiguration -RequireSecuritySignature $true` |
-| SMB encryption | `Set-SmbServerConfiguration -EncryptData $true` |
-| Disable TLS 1.0 | Registry: `SCHANNEL\Protocols\TLS 1.0\Server\Enabled = 0` |
-| Cipher suite order | `HKLM:\SOFTWARE\Policies\Microsoft\Cryptography\Configuration\SSL\00010002` |
-| Certificate store | `Get-ChildItem Cert:\LocalMachine\My` |
-| EFS encrypt folder | `cipher /e /s:"C:\path"` |
-
----
+`ProtectionStatus` should be `On`. If it's `Off` on an encrypted drive, BitLocker is paused, so the data isn't protected.
 
 ## See also
 
-- [Windows Server — Hardening](../hardening/)
-- [Windows Server — Authentication](../authentication/)
-- [Windows Server — Access Control](../access-control/)
+- [Windows Server — Hardening](../hardening/index.md)
+- [Windows Server — Backup and Restore](../../operations/backup-restore/index.md)
+- [TLS registry settings (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings)
+- [BitLocker on servers (microsoft.com)](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/install-server)

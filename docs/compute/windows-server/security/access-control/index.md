@@ -1,221 +1,181 @@
 ---
 tags:
-  - security
   - windows
+  - security
+description: "Control who can do what on Windows Server: local administrators, Windows LAPS, folder permissions, limited admin sessions with JEA, and access reviews."
 ---
 # Windows Server — Access Control
 
-```powershell
-# Create a Global group for a role
-New-ADGroup -Name "GG-ServerAdmins" -GroupScope Global -GroupCategory Security `
-  -Path "OU=Groups,DC=corp,DC=local" -Description "Server Administrators"
+<div class="kb-summary">
+Give people only the access they need, and check it often.
 
-# Create a Domain Local group for the resource
-New-ADGroup -Name "DL-FileShare-FinanceData-RW" -GroupScope DomainLocal -GroupCategory Security `
-  -Path "OU=Groups,DC=corp,DC=local"
-
-# Add the Global group to the Domain Local group
-Add-ADGroupMember -Identity "DL-FileShare-FinanceData-RW" -Members "GG-ServerAdmins"
-
-# Add a user to the Global group
-Add-ADGroupMember -Identity "GG-ServerAdmins" -Members "jsmith"
-
-# View group members
-Get-ADGroupMember -Identity "GG-ServerAdmins" | Select-Object Name, SamAccountName, objectClass
-```
-
-```powershell
-# Generate the role capability template
-New-PSRoleCapabilityFile -Path "C:\JEA\RoleCapabilities\WebAdmins.psrc"
-```
-```powershell
-# C:\JEA\RoleCapabilities\WebAdmins.psrc
-@{
-    GUID                    = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
-    Author                  = 'Corp IT'
-    Description             = 'Web server administration role'
-    ModulesToImport         = @('WebAdministration')
-
-    VisibleCmdlets          = @(
-        'Get-Service',
-        @{Name='Restart-Service'; Parameters=@{Name='Name'; ValidateSet='IIS','W3SVC'}}
-    )
-    VisibleFunctions        = @()
-    VisibleExternalCommands = @()
-    VisibleProviders        = @()
-}
-```
-```powershell
-New-PSSessionConfigurationFile -Path "C:\JEA\WebAdmins.pssc" `
-  -SessionType RestrictedRemoteServer `
-  -RunAsVirtualAccount `
-  -TranscriptDirectory "C:\JEA\Transcripts\" `
-  -RoleDefinitions @{
-    'CORP\WebAdmins' = @{ RoleCapabilityFiles = 'C:\JEA\RoleCapabilities\WebAdmins.psrc' }
-  }
-
-# Register the session configuration
-Register-PSSessionConfiguration -Name "WebAdmins" -Path "C:\JEA\WebAdmins.pssc" -Force
-Restart-Service WinRM
-
-# Verify
-Get-PSSessionConfiguration -Name "WebAdmins"
-```
-```powershell
-# User connects to the JEA endpoint — only sees permitted commands
-Enter-PSSession -ComputerName webserver01 -ConfigurationName WebAdmins
-
-# Test what a user can do in the session
-Test-PSSessionConfigurationFile -Path "C:\JEA\WebAdmins.pssc"
-```
-```powershell
-# Audit Domain Admins
-Get-ADGroupMember "Domain Admins" -Recursive | Select-Object Name, SamAccountName, objectClass
-
-# Audit Administrators (local built-in)
-Get-ADGroupMember "Administrators" | Select-Object Name
-
-# Audit Schema Admins (should be empty when not in use)
-Get-ADGroupMember "Schema Admins" | Select-Object Name, SamAccountName
-
-# Audit Enterprise Admins
-Get-ADGroupMember "Enterprise Admins" | Select-Object Name, SamAccountName
-
-# Audit Server Operators (can manage services and files)
-Get-ADGroupMember "Server Operators" | Select-Object Name, SamAccountName
-
-# Audit Backup Operators (can bypass ACLs)
-Get-ADGroupMember "Backup Operators" | Select-Object Name, SamAccountName
-```
-```powershell
-# Comprehensive privileged group report
-$privilegedGroups = @("Domain Admins","Enterprise Admins","Schema Admins",
-  "Administrators","Account Operators","Backup Operators","Server Operators","Print Operators")
-
-foreach ($group in $privilegedGroups) {
-    $members = Get-ADGroupMember -Identity $group -Recursive -ErrorAction SilentlyContinue
-    if ($members) {
-        Write-Host "`n=== $group ===" -ForegroundColor Yellow
-        $members | Select-Object Name, SamAccountName, objectClass | Format-Table
-    }
-}
-```
-```powershell
-# View NTFS permissions on a folder
-(Get-Acl "C:\Data\Finance").Access | Format-Table IdentityReference, FileSystemRights, AccessControlType, IsInherited
-
-# Grant a group read access
-$acl = Get-Acl "C:\Data\Finance"
-$rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
-    "CORP\FinanceReaders", "Read", "ContainerInherit,ObjectInherit", "None", "Allow")
-$acl.AddAccessRule($rule)
-Set-Acl "C:\Data\Finance" $acl
-
-# Remove all inherited permissions and set explicit (break inheritance)
-$acl = Get-Acl "C:\Data\Sensitive"
-$acl.SetAccessRuleProtection($true, $false)   # isProtected=true, preserveInheritance=false
-Set-Acl "C:\Data\Sensitive" $acl
-```
-```powershell
-# Create a share with restricted access
-New-SmbShare -Name "Finance" -Path "C:\Data\Finance" `
-  -FullAccess "CORP\FinanceAdmins" `
-  -ReadAccess "CORP\FinanceReaders" `
-  -NoAccess "Everyone"
-
-# View current share permissions
-Get-SmbShareAccess -Name "Finance"
-
-# Revoke Everyone from a share
-Revoke-SmbShareAccess -Name "Finance" -AccountName "Everyone" -Force
-
-# Best practice: Share = Full Control to Authenticated Users, restrict at NTFS level
-```
-```powershell
-# Disable the built-in Administrator account (use LAPS-managed account instead)
-Disable-LocalUser -Name "Administrator"
-
-# Rename the built-in Administrator (via GPO or locally)
-Rename-LocalUser -Name "Administrator" -NewName "CorpAdmin"
-
-# Rename the Guest account and disable it
-Rename-LocalUser -Name "Guest" -NewName "CorpGuest"
-Disable-LocalUser -Name "CorpGuest"
-
-# View local group members (Administrators)
-Get-LocalGroupMember -Group "Administrators"
-
-# Remove domain user from local Administrators (clean up)
-Remove-LocalGroupMember -Group "Administrators" -Member "CORP\jsmith"
-```
-```powershell
-# Grant a helpdesk group permission to reset passwords in an OU
-# Use the Delegation of Control Wizard in ADUC, or via dsacls:
-dsacls "OU=Users,DC=corp,DC=local" /G "CORP\Helpdesk:CA;Reset Password;user"
-dsacls "OU=Users,DC=corp,DC=local" /G "CORP\Helpdesk:CA;Change Password;user"
-
-# View current delegation on an OU
-dsacls "OU=Users,DC=corp,DC=local"
-
-# View ACL via PowerShell
-(Get-Acl "AD:\OU=Users,DC=corp,DC=local").Access |
-  Where-Object {$_.IdentityReference -like "*Helpdesk*"} |
-  Select-Object IdentityReference, ActiveDirectoryRights
-```
-```powershell
-# Find all accounts with AdminCount=1 (ever been in a protected group)
-Get-ADUser -Filter {AdminCount -eq 1} -Properties AdminCount |
-  Select-Object Name, SamAccountName, Enabled | Sort-Object Enabled
-
-# Find stale admin accounts (no logon in 90 days)
-$cutoff = (Get-Date).AddDays(-90)
-Get-ADUser -Filter {AdminCount -eq 1 -and LastLogonDate -lt $cutoff} `
-  -Properties LastLogonDate, AdminCount |
-  Select-Object Name, SamAccountName, LastLogonDate, Enabled
-
-# Find service accounts with Domain Admin membership
-Get-ADGroupMember "Domain Admins" -Recursive |
-  Where-Object {$_.SamAccountName -like "svc-*" -or $_.SamAccountName -like "sa_*"}
-
-# Accounts with password set to never expire (flag service accounts only)
-Get-ADUser -Filter {PasswordNeverExpires -eq $true -and Enabled -eq $true} `
-  -Properties PasswordNeverExpires, Description |
-  Select-Object Name, SamAccountName, Description
-```
+*Applies to: Windows Server 2019, 2022 and 2025*
+</div>
 
 ```d2
 direction: down
-
-auth: "Windows Server\nAuthentication" {shape: rectangle}
-administrator: "Administrator" {shape: rectangle}
-operator: "Operator" {shape: rectangle}
-auditor: "Auditor" {shape: rectangle}
-readonly: "Read-Only" {shape: rectangle}
-resources: Protected Resources {shape: cylinder}
-
-auth -> administrator: grants
-administrator -> resources: access
-auth -> operator: grants
-operator -> resources: access
-auth -> auditor: grants
-auditor -> resources: access
-auth -> readonly: grants
-readonly -> resources: access
+p: "Person"
+g: "Domain group"
+a: "Local Administrators"
+j: "JEA: a few commands"
+f: "Folder permissions"
+p -> g: "is a member"
+g -> a: "server admins only"
+g -> j: "helpers"
+g -> f: "users"
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** local Administrator, and rights to change the Group Policy for these servers
+- **Changes:** keep one working administrator session open while you change access, so you can undo a mistake
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Main Rules
 
----
+- Give access to **groups**, never to single people
+- Use a separate account for admin work
+- Don't log in to servers with Domain Admin accounts. Someone who controls the server can steal them
+- Remove access when a job changes, not only when someone leaves
+
+## Local Administrators
+
+See who is in the group:
+
+```powershell
+Get-LocalGroupMember -Group Administrators
+```
+
+Control it with Group Policy, so every server has the same list: **Computer Configuration > Preferences > Control Panel Settings > Local Users and Groups**.
+
+!!! warning "Restricted Groups replaces the whole list"
+    The older **Restricted Groups** policy, used with its **Members** list, removes everyone who isn't on that list. Test it on one server first.
+
+## Local Administrator Passwords
+
+If every server has the same local password, one stolen password opens them all. **Windows LAPS** gives each server a different one, changes it by itself and stores it in Active Directory or Microsoft Entra ID.
+
+It's built in to Windows Server 2025, and to 2019 and 2022 with the April 2023 update or later. For Active Directory:
+
+1. Add the LAPS fields to the schema. You do this once for the whole forest, as a Schema Admin:
+
+    ```powershell
+    Update-LapsADSchema
+    ```
+
+2. Let the servers save their own passwords:
+
+    ```powershell
+    Set-LapsADComputerSelfPermission -Identity "<servers-ou>"
+    ```
+
+3. Choose who may read them:
+
+    ```powershell
+    Set-LapsADReadPasswordPermission -Identity "<servers-ou>" -AllowedPrincipals "<domain>\<group>"
+    ```
+
+4. Turn it on in Group Policy, under **Administrative Templates > System > LAPS**.
+5. On one server, apply it now, then read the password:
+
+    ```powershell
+    Invoke-LapsPolicyProcessing
+    Get-LapsADPassword -Identity <server> -AsPlainText
+    ```
+
+Event 10018 in the LAPS log means that the password was saved in Active Directory.
+
+The old separate product, Microsoft LAPS, is deprecated. Don't install it on new servers.
+
+## Folder Permissions
+
+Look before you change anything, and save a copy:
+
+```cmd
+icacls <drive>:\<folder>
+icacls <drive>:\<folder> /save C:\Temp\acl.txt /t /c
+```
+
+Give a group access to a folder and everything in it:
+
+```cmd
+icacls <drive>:\<folder> /grant "<domain>\<group>:(OI)(CI)M"
+```
+
+`M` means modify, and `RX` means read and run. Full control (`F`) also lets people change the permissions, so users rarely need it.
+
+If a folder must stop taking permissions from its parent, use `/inheritance:d`. It copies the current ones first. `/inheritance:r` removes them, and can lock everyone out.
+
+## Give Limited Admin Rights with JEA
+
+Just Enough Administration (JEA) lets someone run a few admin commands without being an administrator. This example lets helpers restart only the print service.
+
+1. Make a module folder for the role:
+
+    ```powershell
+    $m = 'C:\Program Files\WindowsPowerShell\Modules\PrintHelp'
+    New-Item -ItemType Directory "$m\RoleCapabilities"
+    New-ModuleManifest "$m\PrintHelp.psd1"
+    ```
+
+2. List what the role may do:
+
+    ```powershell
+    $commands = @(
+        @{ Name = 'Restart-Service'; Parameters = @{ Name = 'Name'; ValidateSet = 'Spooler' } }
+        @{ Name = 'Get-Service';     Parameters = @{ Name = 'Name'; ValidateSet = 'Spooler' } }
+    )
+    New-PSRoleCapabilityFile "$m\RoleCapabilities\PrintHelp.psrc" -VisibleCmdlets $commands
+    ```
+
+3. Say who gets the role:
+
+    ```powershell
+    New-Item -ItemType Directory 'C:\JEA\Transcripts'
+    New-PSSessionConfigurationFile 'C:\JEA\PrintHelp.pssc' -SessionType RestrictedRemoteServer -RunAsVirtualAccount -TranscriptDirectory 'C:\JEA\Transcripts' -RoleDefinitions @{ '<domain>\<group>' = @{ RoleCapabilities = 'PrintHelp' } }
+    Test-PSSessionConfigurationFile 'C:\JEA\PrintHelp.pssc'
+    ```
+
+4. Turn it on. This restarts WinRM and ends every remote PowerShell session:
+
+    ```powershell
+    Register-PSSessionConfiguration -Name PrintHelp -Path 'C:\JEA\PrintHelp.pssc' -Force
+    ```
+
+5. See exactly what one person can do:
+
+    ```powershell
+    Get-PSSessionCapability -ConfigurationName PrintHelp -Username '<domain>\<user>'
+    ```
+
+Never allow `Start-Process`, `New-Service`, `Add-LocalGroupMember`, `net.exe` or anything with a wildcard. Each can give full control. Only administrators should be able to change the module folder.
+
+## Who Can Log In
+
+These settings are in Group Policy, under **Windows Settings > Security Settings > Local Policies > User Rights Assignment**:
+
+| Setting | Use it to |
+|---|---|
+| Allow log on through Remote Desktop Services | List the groups that may use Remote Desktop |
+| Deny log on through Remote Desktop Services | Keep service accounts out |
+| Deny log on locally | Keep Domain Admins off member servers |
+
+A deny always wins. Check that you aren't in a denied group.
+
+## Review Access
+
+Every few months:
+
+1. List the administrators of every server with the [script](../../operations/scripts/index.md#who-is-a-local-administrator).
+2. Ask the owner of each group who still needs it.
+3. Remove the rest, and note who agreed.
 
 ## See also
 
-- [Windows Server — Authentication](../authentication/)
-- [Windows Server — Hardening](../hardening/)
-- [Windows Server — Encryption](../encryption/)
+- [Windows Server — Authentication](../authentication/index.md)
+- [Windows Server — Hardening](../hardening/index.md)
+- [Active Directory — Access Control](../../active-directory/security/access-control.md)
+- [JEA overview (microsoft.com)](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/jea/overview)

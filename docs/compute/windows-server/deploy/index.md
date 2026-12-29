@@ -1,350 +1,170 @@
 ---
 tags:
-  - deployment
   - windows
+  - deployment
 search:
   boost: 1.5
-description: "Windows Server initial deployment: OS install, network configuration, NTP, Windows Update, domain join, firewall baseline, WinRM, and security baseline..."
+description: "Set up a new Windows Server: plan, install, set the name and network, update, join the domain, allow remote management, secure it and hand it over."
 ---
 # Windows Server — Initial Deployment
 
 <div class="kb-summary">
-Windows Server initial deployment: OS install, network configuration, NTP, Windows Update, domain join, firewall baseline, WinRM, and security baseline application.
+Take a new server from empty to ready, in an order that keeps it safe.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
-This guide covers deploying a new Windows Server from OS install through network configuration, NTP, Windows Update, domain join, firewall, WinRM, and security baseline application.
-
----
-
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-install_the_os: "Install the OS" {shape: rectangle}
-configure_network: "Configure Network" {shape: rectangle}
-configure_ntp: "Configure NTP" {shape: rectangle}
-configure_windows_update_wsus_or_dir: "Configure Windows Update (WSUS or Direct)" {shape: rectangle}
-join_the_domain: "Join the Domain" {shape: rectangle}
-configure_windows_firewall: "Configure Windows Firewall" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> install_the_os
-install_the_os -> configure_network
-configure_network -> configure_ntp
-configure_ntp -> configure_windows_update_wsus_or_dir
-configure_windows_update_wsus_or_dir -> join_the_domain
-join_the_domain -> configure_windows_firewall
-configure_windows_firewall -> validate
+direction: down
+a: "Plan"
+b: "Install"
+c: "Name and network"
+d: "Install updates"
+e: "Join the domain"
+f: "Secure it"
+g: "Verify and hand over"
+a -> b -> c -> d -> e -> f -> g
 ```
 
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
+
 ## Before you begin
+
+- **Access:** local Administrator, and an account that may join computers to the domain
+- **Changes:** a new server changes little. Ask before you use an IP address or a name
+- **Names:** replace anything in `<angle brackets>` with your own value
 
 <!-- video-link -->
 !!! tip "Video Walkthrough"
     [:fontawesome-brands-youtube: Learn Windows Server 2022 in Just 30 Mins](https://www.youtube.com/watch?v=QxsqVuwWrZs){ .md-button }
 <!-- /video-link -->
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+## Plan
 
----
+| Decide | Tip |
+|---|---|
+| Version | Windows Server 2025, if the application supports it |
+| Server Core or Desktop Experience | Core has less to attack and update. You can't switch later without installing again |
+| Name | Up to 15 characters |
+| Network | IP address, prefix length, gateway and two DNS servers |
+| Disks | Keep data on a separate drive from Windows |
+| Owner | Who to call, and who approves restarts |
 
-## Install the OS
+If you build many servers, make a template or use your deployment tool, so that they all come out the same.
 
-Boot from the Windows Server 2022 ISO. At the installation type selection screen, choose:
+## Install Windows
 
-- **Server Core** — recommended for most server roles (smaller attack surface, lower memory footprint)
-- **Desktop Experience** — use only where a GUI is explicitly required (e.g., some legacy applications)
+1. Start from the official installation media. For a virtual machine, turn on UEFI and Secure Boot first.
+2. Choose the edition. The ones without **Desktop Experience** in the name are Server Core.
+3. Choose a new installation, and the right disk. **Everything on that disk is erased.**
+4. Set a long Administrator password.
+5. On a virtual machine, install the guest tools. On a physical one, install the vendor's drivers.
 
-**During installation:**
+On Server Core, the `SConfig` menu does most of the next steps.
 
-1. Select the target disk and configure partitions. For OS-only disks, a single partition is acceptable; for data disks, add a separate volume.
-2. Set the local Administrator password — use a strong, unique password stored in your PAM solution.
-3. Activate with a KMS key during setup or via `slmgr.vbs` post-install.
-
-**Post-install from Server Core (SConfig):**
-
-Run `SConfig` to set the computer name and enable remote management before proceeding.
-
-```cmd
-SConfig
-```
-
-Use option 2 (Computer Name) and option 4 (Configure Remote Management) from the SConfig menu.
-
----
-
-## Configure Network
-
-Set a static IP, default gateway, and DNS servers. Run from an elevated PowerShell session.
+## Set the Name and Network
 
 ```powershell
-# Set static IP
-New-NetIPAddress `
-    -InterfaceAlias Ethernet `
-    -IPAddress <IP> `
-    -PrefixLength <prefix> `
-    -DefaultGateway <GW>
-
-# Set DNS servers
-Set-DnsClientServerAddress `
-    -InterfaceAlias Ethernet `
-    -ServerAddresses <DNS1>, <DNS2>
+Get-NetAdapter
+New-NetIPAddress -InterfaceAlias "<adapter>" -IPAddress <ip> -PrefixLength <length> -DefaultGateway <gateway>
+Set-DnsClientServerAddress -InterfaceAlias "<adapter>" -ServerAddresses <dns-1>,<dns-2>
+Set-TimeZone -Id "<time-zone>"
+Rename-Computer -NewName <name> -Restart
 ```
 
-Verify connectivity:
+A server in a domain must use the **domain's** DNS servers only. A public one, even as the second choice, causes login problems.
 
-```powershell
-Get-NetIPAddress -InterfaceAlias Ethernet
-Test-NetConnection -ComputerName <GW>
-Resolve-DnsName corp.local
-```
+## Install Updates
 
-Rename the network adapter to something descriptive if there are multiple NICs:
+Install every update **before** the server does real work:
 
-```powershell
-Rename-NetAdapter -Name "Ethernet" -NewName "LAN"
-```
+- **With a desktop:** Settings > Windows Update
+- **Server Core:** `SConfig`, option 6
 
----
-
-## Configure NTP
-
-Standalone servers (before domain join) should sync directly with an NTP source. After domain join, the domain hierarchy handles NTP automatically.
-
-```powershell
-w32tm /config /manualpeerlist:"<NTP-server>" /syncfromflags:manual /reliable:yes /update
-Restart-Service w32tm
-w32tm /resync /force
-```
-
-Verify synchronisation:
-
-```powershell
-w32tm /query /status
-```
-
-Confirm `Source` shows your NTP server and `Last Successful Sync Time` is recent. After domain join, run `w32tm /query /source` to verify the DC is the time source.
-
----
-
-## Configure Windows Update (WSUS or Direct)
-
-Apply all available updates before domain join to reduce the time between domain join and security baseline application.
-
-**Enable and start Windows Update service:**
-
-```powershell
-Set-Service -Name wuauserv -StartupType Automatic
-Start-Service wuauserv
-```
-
-**If using direct Microsoft Update (lab or internet-connected):**
-
-```powershell
-# Install PSWindowsUpdate module if not present
-Install-Module PSWindowsUpdate -Force
-Install-WindowsUpdate -AcceptAll -AutoReboot
-```
-
-**If using WSUS (enterprise environments):**
-
-Configure the WSUS server and target group via GPO:
-
-```text
-Computer Configuration → Administrative Templates → Windows Components → Windows Update
-→ Specify intranet Microsoft update service location: http://<wsus-server>:8530
-```
-
-Or set directly in the registry:
-
-```powershell
-$wsus = "http://<wsus-server>:8530"
-Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" `
-    -Name WUServer -Value $wsus
-Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" `
-    -Name WUStatusServer -Value $wsus
-```
-
-Check update status:
-
-```powershell
-Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10
-```
-
----
+Restart, and check again until nothing is left. Then add the server to your normal [update plan](../operations/install-upgrade/index.md#install-monthly-updates).
 
 ## Join the Domain
 
-Join the server to Active Directory and place it in the correct OU.
+1. Check that the server can find a domain controller:
 
-```powershell
-Add-Computer `
-    -DomainName corp.local `
-    -OUPath "OU=Member Servers,OU=Servers,DC=corp,DC=local" `
-    -Credential (Get-Credential) `
-    -Restart
+    ```powershell
+    Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.<domain>
+    ```
+
+2. Join it, straight into the right OU, so that it gets the right policies:
+
+    ```powershell
+    Add-Computer -DomainName <domain> -OUPath "<servers-ou>" -Credential (Get-Credential) -Restart
+    ```
+
+A domain member takes its time from the domain, so don't set a time server on it. For a server outside a domain:
+
+```cmd
+w32tm /config /syncfromflags:manual /manualpeerlist:"<ntp-1> <ntp-2>" /update
+w32tm /resync
 ```
 
-After reboot, log in as `CORP\Administrator` or a domain admin account.
+## Allow Remote Management
 
-Verify domain membership:
-
-```powershell
-(Get-WmiObject Win32_ComputerSystem).Domain
-nltest /sc_verify:corp.local
-```
-
-`nltest` should return `Flags: ... WRITABLE ... DNS_DC ... CLOSE_SITE ... FULL_SECRET ... DS ...` and `The command completed successfully`.
-
----
-
-## Configure Windows Firewall
-
-Enable Windows Firewall on all profiles and add only the rules required for this server's role.
+PowerShell remoting is already on in Windows Server. Limit who can reach it:
 
 ```powershell
-# Enable firewall on all profiles
-Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True
-
-# Allow RDP (adjust source IP range in production)
-New-NetFirewallRule `
-    -DisplayName "Allow RDP" `
-    -Direction Inbound `
-    -Protocol TCP `
-    -LocalPort 3389 `
-    -Action Allow
-
-# Allow WinRM (HTTPS) from management subnet
-New-NetFirewallRule `
-    -DisplayName "Allow WinRM HTTPS" `
-    -Direction Inbound `
-    -Protocol TCP `
-    -LocalPort 5986 `
-    -RemoteAddress <mgmt-subnet> `
-    -Action Allow
+Test-WSMan
+Set-NetFirewallRule -DisplayGroup "Windows Remote Management" -RemoteAddress <admin-subnet>
 ```
 
-Verify active rules:
+In a domain, Kerberos protects the login, and the traffic is encrypted. Outside a domain, use HTTPS. The server first needs a certificate from a trusted authority, with its own name on it:
+
+```cmd
+winrm quickconfig -transport:https
+winrm enumerate winrm/config/listener
+```
+
+Then allow TCP port 5986 from your admin network.
+
+If you need Remote Desktop, allow it for that network only:
 
 ```powershell
-Get-NetFirewallRule | Where-Object { $_.Enabled -eq "True" -and $_.Direction -eq "Inbound" } |
-    Select-Object DisplayName, LocalPort, Action
+Set-NetFirewallRule -DisplayGroup "Remote Desktop" -RemoteAddress <admin-subnet>
+Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0
 ```
 
----
+## Secure It
 
-## Configure WinRM for Remote Management
+1. Apply the [Microsoft baseline](../security/hardening/index.md#use-the-microsoft-baseline).
+2. Set up [Windows LAPS](../security/access-control/index.md#local-administrator-passwords).
+3. Check the antivirus and the firewall.
+4. Install your monitoring and backup agents.
 
-Enable PowerShell remoting and set WinRM to start automatically.
+## Add the Role
 
-```powershell
-Enable-PSRemoting -Force
-Set-Service WinRM -StartupType Automatic
-```
-
-For HTTPS-only remoting (recommended for production), create a WinRM listener on port 5986 using a certificate from your internal CA:
-
-```powershell
-$cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Subject -like "*$env:COMPUTERNAME*" }
-New-WSManInstance -ResourceURI winrm/config/Listener `
-    -SelectorSet @{Address="*"; Transport="HTTPS"} `
-    -ValueSet @{Hostname=$env:COMPUTERNAME; CertificateThumbprint=$cert.Thumbprint}
-```
-
-Test remoting from an admin workstation:
-
-```powershell
-Test-WSMan -ComputerName <server> -UseSSL
-Enter-PSSession -ComputerName <server> -UseSSL
-```
-
----
-
-## Enable Windows Defender and Security Baseline
-
-Ensure Windows Defender is active and real-time protection is enabled.
-
-```powershell
-# Enable real-time monitoring
-Set-MpPreference -DisableRealtimeMonitoring $false
-
-# Verify Defender status
-Get-MpComputerStatus | Select-Object AMRunningMode, RealTimeProtectionEnabled, AntivirusEnabled
-```
-
-**Apply Microsoft Security Compliance Toolkit baseline via GPO:**
-
-1. Download the Microsoft Security Compliance Toolkit for Windows Server 2022.
-2. Import the GPO backup to the domain:
-
-```powershell
-Import-GPO `
-    -BackupGpoName "MSFT Windows Server 2022 - Member Server" `
-    -Path "C:\SCT\GPOs" `
-    -TargetName "Server Baseline - Member Servers" `
-    -CreateIfNeeded
-
-New-GPLink `
-    -Name "Server Baseline - Member Servers" `
-    -Target "OU=Member Servers,OU=Servers,DC=corp,DC=local"
-```
-
-Force policy application and verify:
-
-```powershell
-gpupdate /force
-gpresult /r /scope computer
-```
-
-Confirm the baseline GPO appears under `Applied Group Policy Objects`.
-
----
-
-## Validate the Deployment
-
-```powershell
-# Check for recent errors in the System log
-Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2 } -MaxEvents 10
-
-# Confirm domain membership
-(Get-WmiObject Win32_ComputerSystem).Domain
-
-# Confirm NTP is syncing from the domain
-w32tm /query /source
-
-# Confirm Windows Defender is running
-Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled
-
-# Confirm Windows Firewall is active on all profiles
-Get-NetFirewallProfile | Select-Object Name, Enabled
-
-# Test RDP from admin workstation (run from remote machine)
-Test-NetConnection -ComputerName <server> -Port 3389
-
-# Test PowerShell remoting (run from remote machine)
-Test-WSMan -ComputerName <server>
-```
-
-All checks should return the expected values with no errors. Resolve any event log errors before handing the server off for role configuration.
-
----
+Now [add the disks](../operations/procedures/index.md#add-a-data-disk) and [the role](../operations/procedures/index.md#add-a-role-or-feature), or install the application.
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
+```powershell
+Get-ComputerInfo -Property WindowsProductName, OsBuildNumber, CsName, CsDomain
+Test-ComputerSecureChannel
+Get-NetFirewallProfile | Select-Object Name, Enabled
+Get-CimInstance Win32_Service -Filter "StartMode='Auto' AND State<>'Running'" | Select-Object Name, State
+cscript //nologo C:\Windows\System32\slmgr.vbs /xpr
+```
 
----
+- `Test-ComputerSecureChannel` should say `True` on a domain member
+- The firewall should be on for all three profiles
+- The last command says if Windows is activated
+
+Before you hand it over:
+
+1. Restart it once, and check that everything comes back.
+2. Take a first backup, and [restore a file from it](../operations/backup-restore/index.md#restore-files).
+3. Save the [health check](../operations/health-checks/index.md) results as your "normal day".
+4. Write down the name, address, owner and purpose.
 
 ## See also
 
-- [Windows Server — Procedures](../operations/procedures/)
-- [Windows Server — Common Issues](../troubleshooting/common-issues/)
-- [Windows Server — How It Works](../architecture/how-it-works/)
+- [Windows Server — Hardening](../security/hardening/index.md)
+- [Windows Server — Procedures](../operations/procedures/index.md)
+- [SConfig (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig)

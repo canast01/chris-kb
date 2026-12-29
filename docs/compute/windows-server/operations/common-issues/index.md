@@ -1,188 +1,99 @@
 ---
 tags:
-  - operations
   - windows
-description: "Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues."
+  - operations
+description: "Known changes and dated issues for Windows Server 2019, 2022 and 2025: Secure Boot certificates, end of support, removed features and new defaults."
 ---
 # Windows Server — Known Issues
 
 <div class="kb-summary">
-Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues.
+Dated changes in Windows Server that can break something, and what to do about each one.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
-Quick reference for common problems and resolutions.
-
-Structured approach to diagnosing common Windows Server issues.
-
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-triage_order: "Triage Order" {shape: rectangle}
-high_memory: "High Memory" {shape: rectangle}
-disk_full_or_high_latency: "Disk Full or High Latency" {shape: rectangle}
-network_connectivity_issues: "Network Connectivity Issues" {shape: rectangle}
-service_not_starting: "Service Not Starting" {shape: rectangle}
-rdp_remote_access_issues: "RDP / Remote Access Issues" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> triage_order: investigate
-symptom -> high_memory: investigate
-symptom -> disk_full_or_high_latency: investigate
-symptom -> network_connectivity_issues: investigate
-symptom -> service_not_starting: investigate
-symptom -> rdp_remote_access_issues: investigate
-triage_order -> resolution
-high_memory -> resolution
-disk_full_or_high_latency -> resolution
-network_connectivity_issues -> resolution
-service_not_starting -> resolution
-rdp_remote_access_issues -> resolution
+direction: right
+a: "Read the list"
+b: "Find the servers it affects"
+c: "Test the fix"
+d: "Plan the change"
+a -> b -> c -> d
 ```
+
+This page is about **known changes**. If a server has a problem right now, start with [Common issues](../../troubleshooting/common-issues/index.md).
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
+
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** administrator on the servers you check
+- **Changes:** the checks here only read
+- **Dates:** checked on 29 December 2026. Look at [Windows release health](https://learn.microsoft.com/en-us/windows/release-health/) for newer problems
 
----
+## Secure Boot Certificates Have Expired
 
-## Triage Order
+The Secure Boot certificates from 2011 expired during 2026. A server with the old ones **still starts and still gets normal updates**. But it can't get new protection for the earliest part of startup.
 
-1. **Is the host reachable?** — ping, RDP, WinRM, iDRAC/iLO console
-2. **Has the server rebooted unexpectedly?** — Event ID 6008, 41 in System log
-3. **What changed recently?** — Windows Update history, software installs, GPO changes
-4. **What is the resource state?** — CPU, memory, disk, network
-5. **Which service or application is affected?** — Event logs, Get-Service
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-## High Memory
+Servers don't all get the new 2023 certificates by themselves, so check each one that uses Secure Boot:
 
 ```powershell
-# Memory summary
-$os = Get-CimInstance Win32_OperatingSystem
-"Free: $([math]::Round($os.FreePhysicalMemory/1MB,1)) GB of $([math]::Round($os.TotalVisibleMemorySize/1MB,1)) GB"
-
-# Top memory consumers
-Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10 Name, Id,
-    @{N="WS_MB"; E={ [math]::Round($_.WorkingSet/1MB,1) }},
-    @{N="Priv_MB"; E={ [math]::Round($_.PrivateMemorySize64/1MB,1) }}
-
-# Memory pressure — paging activity
-Get-Counter '\Memory\Pages/sec', '\Memory\Available MBytes' -SampleInterval 5 -MaxSamples 5
-
-# Non-paged pool exhaustion event
-Get-WinEvent -FilterHashtable @{ LogName='System'; Id=2019 } -MaxEvents 3 -ErrorAction SilentlyContinue
+Confirm-SecureBootUEFI
+$k = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot'
+Get-ItemProperty $k, "$k\Servicing" -ErrorAction SilentlyContinue | Format-List UEFICA2023Status, UEFICA2023Error
 ```
 
-## Disk Full or High Latency
+- `Updated` means it's done
+- Any other value, or no value in either place, means there is still work to do
+- A value in `UEFICA2023Error` means that an attempt failed
 
-```powershell
-# Which volume is full?
-Get-PSDrive -PSProvider FileSystem | Select-Object Name,
-    @{N="FreeGB";  E={ [math]::Round($_.Free/1GB,1) }},
-    @{N="TotalGB"; E={ [math]::Round(($_.Used+$_.Free)/1GB,1) }},
-    @{N="UsedPct"; E={ [math]::Round($_.Used/($_.Used+$_.Free)*100,1) }}
+The System log says more:
 
-# Largest directories on C:\
-Get-ChildItem C:\ -Directory | ForEach-Object {
-    [PSCustomObject]@{
-        Name    = $_.Name
-        SizeGB  = [math]::Round((Get-ChildItem $_.FullName -Recurse -ErrorAction SilentlyContinue |
-            Measure-Object Length -Sum).Sum / 1GB, 2)
-    }
-} | Sort-Object SizeGB -Descending
+| Event | Meaning | What to do |
+|---|---|---|
+| 1808 | Success | Nothing |
+| 1800 | A restart is needed | Restart in a change window |
+| 1801 | Not finished | Restart, then check again |
+| 1803 | A key is missing | Ask the hardware maker for a firmware update |
+| 1795 | Firmware error | Update the firmware |
 
-# Disk latency — Avg sec/Transfer > 20ms = problem
-Get-Counter '\PhysicalDisk(*)\Avg. Disk sec/Transfer' -SampleInterval 2 -MaxSamples 5
+!!! warning "Have the BitLocker recovery password ready"
+    A change to Secure Boot or the firmware can make BitLocker ask for it at the next start.
 
-# Large files — Windows Update cache
-Get-ChildItem "C:\Windows\SoftwareDistribution\Download" -Recurse -ErrorAction SilentlyContinue |
-    Measure-Object Length -Sum | Select-Object @{N="SizeGB"; E={ [math]::Round($_.Sum/1GB,2) }}
-# Clean: Stop-Service wuauserv; Remove-Item ... ; Start-Service wuauserv
-```
+## Support End Dates
 
-## Network Connectivity Issues
+| Version | Normal support | Security updates end |
+|---|---|---|
+| Windows Server 2016 | Ended | **12 January 2027** |
+| Windows Server 2019 | Ended | 9 January 2029 |
+| Windows Server 2022 | Ended 13 October 2026 | 14 October 2031 |
+| Windows Server 2025 | Until 13 November 2029 | 14 November 2034 |
 
-```powershell
-# Is the adapter up?
-Get-NetAdapter | Select-Object Name, Status, LinkSpeed
+See [Install & Upgrade](../install-upgrade/index.md) to move off an old version.
 
-# IP and routing
-Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixLength
-Get-NetRoute -AddressFamily IPv4 | Sort-Object RouteMetric | Select-Object -First 10
+## Changed in Windows Server 2025
 
-# Test DNS
-Resolve-DnsName corp.local
-Test-NetConnection -ComputerName 10.0.0.1 -Port 443
+| Change | What can break |
+|---|---|
+| TLS 1.0 and 1.1 are off by default | Old programs and devices |
+| NTLMv1 is removed | Old devices and programs that log in with it |
+| SMB signing is required for connections **from** the server | Storage and devices that can't sign, and guest access |
+| PowerShell 2.0 is removed | Scripts that ask for `-Version 2` |
+| The SMTP server feature is removed | Programs that send mail through the local server |
+| WMIC is now an optional feature | Scripts that call `wmic` |
+| Credential Guard is on by default on servers that support it | Unconstrained delegation, and Hyper-V live migration that uses CredSSP |
 
-# Firewall — check if port is blocked
-Get-NetFirewallRule -Direction Inbound -Enabled True -Action Block |
-    Select-Object DisplayName, Profile, LocalPort | Format-Table -AutoSize
+## On Its Way Out
 
-# Check Windows Firewall profile state
-Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction
-```
-
-## Service Not Starting
-
-```powershell
-# Get the error
-Get-Service -Name <ServiceName> | Select-Object *
-Get-WinEvent -FilterHashtable @{ LogName='System'; Id=7000,7001,7009,7011,7034 } -MaxEvents 20 |
-    Where-Object { $_.Message -match "<ServiceName>" } |
-    Select-Object TimeCreated, Id, Message | Format-List
-
-# Check service account permissions
-Get-CimInstance Win32_Service -Filter "Name='<ServiceName>'" | Select-Object Name, StartName, State
-
-# Check if binary exists
-$svc = Get-CimInstance Win32_Service -Filter "Name='<ServiceName>'"
-Test-Path ($svc.PathName -split '"')[1]
-```
-
-## RDP / Remote Access Issues
-
-```powershell
-# Is RDP listening?
-Get-NetTCPConnection -LocalPort 3389 | Select-Object State, OwningProcess
-
-# Is firewall allowing RDP?
-Get-NetFirewallRule -DisplayName "*Remote Desktop*" | Select-Object DisplayName, Enabled, Direction, Action
-
-# Is TermService running?
-Get-Service TermService | Select-Object Status, StartType
-
-# Check RDP login failures
-Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 20 |
-    Select-Object TimeCreated, Message | Format-List
-
-# Check NLA and certificate
-Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" |
-    Select-Object SecurityLayer, UserAuthentication, fDenyTSConnections
-# fDenyTSConnections=0 means RDP enabled
-```
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- **WSUS** gets no new features. It still works, and is supported, for the life of Windows Server 2025. The Windows Server 2028 preview removes it, so plan a replacement
+- **NTLM** and **VBScript** are deprecated. Don't build anything new on them
+- **SMBv1** is off by default, and the Windows Server 2028 preview removes it
 
 ## See also
 
-- [Windows Server — Procedures](../procedures/)
-- [Windows Server — Health Checks](../health-checks/)
-- [Windows Server — CLI Reference](../cli-reference/)
-- [Windows Server — Scripts](../scripts/)
-- [Windows Server — Backup and Restore](../backup-restore/)
-- [Windows Server — Install and Upgrade](../install-upgrade/)
-- [Windows Server — Common Issues](../../troubleshooting/common-issues/)
+- [Windows Server — Common issues](../../troubleshooting/common-issues/index.md)
+- [Windows Server — Hardening](../../security/hardening/index.md)
+- [Removed and deprecated features (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server)
+- [Secure Boot certificate problems (microsoft.com)](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/troubleshoot-windows-server-secure-boot-certificate-update-issues)

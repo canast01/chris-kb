@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Windows Server pages rewritten
+
+- **14 pages rewritten** for Windows Server 2019, 2022 and 2025: operations, security, deployment and common issues.
+- **Secure Boot:** the 2011 certificates expired this year. See [how to check your servers](compute/windows-server/operations/common-issues/index.md#secure-boot-certificates-have-expired).
+- **Waiting restarts:** the old check could never see one kind of waiting restart. The [new steps](compute/windows-server/operations/procedures/index.md#see-if-a-restart-is-waiting) can.
+- **Shared folders:** the old example blocked everyone, including the people it was for. See [Share a folder](compute/windows-server/operations/procedures/index.md#share-a-folder).
+- **SMBv1:** the old firewall rule stopped all file sharing. Now you [remove only SMBv1](compute/windows-server/security/hardening/index.md#remove-smbv1).
+- **Upgrades:** a new [table](compute/windows-server/operations/install-upgrade/index.md#which-upgrades-are-supported) shows which versions you can upgrade from.
+- Nothing was run on a production server.
+
 ### 2026-12-29 — Active Directory pages rewritten
 
 - **13 pages rewritten** for Windows Server 2019, 2022 and 2025: operations, security, deployment and common issues.

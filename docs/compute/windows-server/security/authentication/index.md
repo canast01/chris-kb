@@ -1,228 +1,136 @@
 ---
 tags:
-  - security
   - windows
+  - security
+description: "How logins work on Windows Server: Kerberos and NTLM, Remote Desktop, service accounts, Credential Guard, LSA protection and the login events to watch."
 ---
 # Windows Server — Authentication
 
-```mermaid
-sequenceDiagram
-    participant client as Client\n(workstation)
-    participant kdc as KDC (Domain Controller)\nAS + TGS
-    participant server as Target Server\n(e.g. file server)
+<div class="kb-summary">
+How people and services prove who they are, and how to protect their passwords.
 
-    client->>kdc: AS-REQ — pre-auth (encrypted timestamp)
-    kdc-->>client: AS-REP — TGT + session key (encrypted with user secret)
-    client->>kdc: TGS-REQ — TGT + requested service SPN
-    kdc-->>client: TGS-REP — Service Ticket (encrypted with server secret)
-    client->>server: AP-REQ — Service Ticket + authenticator
-    server-->>client: AP-REP — mutual auth confirmation
-    client->>server: Application request (authorised session)
+*Applies to: Windows Server 2019, 2022 and 2025*
+</div>
+
+```d2
+direction: down
+u: "User or service"
+q: "Is a domain name used?" {shape: diamond}
+k: "Kerberos"
+n: "NTLM: older and weaker"
+s: "Server"
+u -> q
+q -> k: "Yes, usually"
+q -> n: "No, or an IP address"
+k -> s
+n -> s
 ```
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "User / Service" as USR
-participant "Windows Server" as SVC
-participant "Identity Provider\n(LDAP / OIDC / AD)" as IDP
-participant "Token / Session Store" as TOKEN
-
-USR -> SVC: Authentication request
-SVC -> IDP: Validate credentials
-IDP --> SVC: Identity confirmed
-SVC -> TOKEN: Issue session token
-TOKEN --> SVC: Token granted
-SVC --> USR: Access allowed
-
-note over SVC
-  Kerberos
-  Test Kerberos authentication to a specific DC
-  Check KDC connectivity
-end note
-
-@enduml
-```
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** local Administrator, and rights to change the Group Policy for these servers
+- **Changes:** test every change here on one server first. A mistake can stop logins
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Kerberos and NTLM
 
-## Kerberos
+- **Kerberos** is the normal choice in a domain. Connect by server name, and keep the clocks within five minutes
+- **NTLM** is the fallback. It's used with IP addresses and local accounts, for example. It's deprecated, and NTLMv1 is gone in Windows Server 2025
 
-Kerberos is the default domain authentication protocol (port 88 TCP/UDP). The Key Distribution Center (KDC) runs on each domain controller.
+See which one your sessions use. Look for NTLM in the package name:
 
-### Verify Kerberos Tickets
-
-```cmd
-REM View current Kerberos tickets
-klist
-
-REM Purge ticket cache and re-authenticate
-klist purge
-klist -li 0x3e7   # SYSTEM account tickets
-```
 ```powershell
-## Test Kerberos authentication to a specific DC
-nltest /sc_verify:CORP.LOCAL
-
-## Check KDC connectivity
-Test-NetConnection -ComputerName dc01.example.local -Port 88
-
-## View Kerberos event log errors (Event ID 4769, 4771)
-Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4771} -MaxEvents 20 |
-  Select-Object TimeCreated, Message
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} -MaxEvents 200 | Where-Object { $_.Message -match 'Package Name \(NTLM only\):\s+NTLM' } | Select-Object -First 10 TimeCreated, Message
 ```
+
+Find and fix what uses NTLM before you block it. The settings are named **Network security: Restrict NTLM**, and they have audit modes.
+
+## Remote Desktop
+
+- Keep **Network Level Authentication** on. People then log in before they get a session
+- Allow it only from your admin network. See [Limit Remote Desktop](../hardening/index.md#limit-remote-desktop)
+- For access from outside, use a VPN or a Remote Desktop Gateway with a second factor
+
+Check Network Level Authentication. `1` means it's on:
+
 ```powershell
-## Find accounts with unconstrained delegation (high risk — should be DCs only)
-Get-ADComputer -Filter {TrustedForDelegation -eq $true} -Properties TrustedForDelegation |
-  Select-Object Name, TrustedForDelegation
-
-Get-ADUser -Filter {TrustedForDelegation -eq $true} -Properties TrustedForDelegation |
-  Select-Object Name
-
-## Find accounts with constrained delegation
-Get-ADComputer -Filter {msDS-AllowedToDelegateTo -ne "$null"} -Properties msDS-AllowedToDelegateTo |
-  Select-Object Name, msDS-AllowedToDelegateTo
+(Get-CimInstance -Namespace root\cimv2\TerminalServices -ClassName Win32_TSGeneralSetting -Filter "TerminalName='RDP-Tcp'").UserAuthenticationRequired
 ```
+
+## Service Accounts
+
+Use the first one in this list that your application supports:
+
+1. **Built-in accounts**, such as `NT SERVICE\<service>` or Network Service. There's no password to manage.
+2. **Group managed service account (gMSA).** Active Directory changes its password by itself.
+3. **A normal account.** Give it a long password and few rights, block it from logging in to the desktop, and plan its password changes.
+
+After [the gMSA is created](../../active-directory/security/authentication.md), set it up on the server:
+
 ```powershell
-## Enable NTLM auditing via GPO or directly in registry
-## HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
-## AuditReceivingNTLMTraffic = 2 (audit all)
-## AuditNTLMInDomain = 7 (audit all)
-
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0" `
-  -Name "AuditReceivingNTLMTraffic" -Value 2 -Type DWord
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0" `
-  -Name "AuditNTLMInDomain" -Value 7 -Type DWord
-
-## Events appear in Applications and Services Logs > Microsoft > Windows > NTLM
-Get-WinEvent -LogName "Microsoft-Windows-NTLM/Operational" -MaxEvents 50 |
-  Select-Object TimeCreated, Message
+Install-ADServiceAccount <gmsa-name>
+Test-ADServiceAccount <gmsa-name>
 ```
+
+The test should say `True`. In the service's settings, type the name as `<domain>\<gmsa-name>$` and leave the password empty.
+
+## Credential Guard
+
+Credential Guard keeps password hashes and Kerberos tickets where even an administrator can't read them. It's **on by default in Windows Server 2025**, on domain-joined servers that support it and aren't domain controllers.
+
 ```powershell
-## Set LM authentication level to NTLMv2 only via registry
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" `
-  -Name "LmCompatibilityLevel" -Value 5 -Type DWord
+(Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\Windows\DeviceGuard).SecurityServicesRunning
 ```
+
+A `1` in the answer means that it's running.
+
+It can break:
+
+- Unconstrained Kerberos delegation
+- Single sign-on with NTLMv1 or MS-CHAP, used by some Wi-Fi and VPN setups
+- Hyper-V live migration that uses CredSSP. Use Kerberos constrained delegation instead
+
+On older versions, turn it on with Group Policy, under **System > Device Guard > Turn On Virtualization Based Security**. Choose **without lock** at first, so you can still turn it off.
+
+## LSA Protection
+
+LSASS is the process that checks passwords. This setting stops other programs from reading its memory.
+
+1. Test first. Some smart card drivers and password filters aren't signed the right way, and stop loading. In audit mode, they show up as events 3065 and 3066 in the CodeIntegrity log. See [Microsoft's steps](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection).
+2. Turn it on, and restart:
+
+    ```powershell
+    Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' -Name RunAsPPL -Type DWord -Value 1
+    ```
+
+3. Look for event 12 from Wininit in the System log: `LSASS.exe was started as a protected process with level: 4`.
+
+!!! warning "It can be hard to turn off"
+    With Secure Boot on, the value `1` is also stored in the firmware. Deleting the registry value isn't enough then. You need a separate Microsoft tool.
+
+## Login Events to Watch
+
+They are all in the Security log:
+
+| Event | Meaning |
+|---|---|
+| 4624 | Someone logged in |
+| 4625 | A login failed. The status code says why |
+| 4648 | Someone used another account's password |
+| 4672 | An account with admin rights logged in |
+| 4740 | An account was locked. This one is on the domain controller |
+
 ```powershell
-## On the management workstation — install LAPS tools
-## Uses Windows LAPS, which is built into updated Windows Server 2019 and later.
-## Legacy Microsoft LAPS is deprecated.
-
-## Extend the AD schema (run once as Schema Admin)
-Update-LapsADSchema
-
-## Grant computers permission to update their own password attribute
-Set-LapsADComputerSelfPermission -Identity "OU=Servers,DC=corp,DC=local"
-
-## Grant helpdesk group read access to LAPS passwords
-Set-LapsADReadPasswordPermission -Identity "OU=Servers,DC=corp,DC=local" `
-  -AllowedPrincipals "CORP\Helpdesk"
-
-## Enable LAPS via GPO (Computer Configuration > Administrative Templates > LAPS)
-## Or deploy via Windows LAPS settings
-```
-```powershell
-## Retrieve the current local admin password for a computer
-Get-LapsADPassword -Identity "SERVER01" -AsPlainText
-
-## Expire the password now; SERVER01 changes it when it next processes its LAPS policy
-Set-LapsADPasswordExpirationTime -Identity "SERVER01"
-
-## Or change it immediately by running this on SERVER01 itself:
-## Reset-LapsPassword
-
-## View password expiry
-Get-LapsADPassword -Identity "SERVER01" | Select-Object ComputerName, ExpirationTimestamp
-```
-```powershell
-## Require smart card for sensitive accounts (sets flag on AD object)
-Set-ADUser -Identity jsmith -SmartcardLogonRequired $true
-
-## Verify the flag
-(Get-ADUser jsmith -Properties SmartcardLogonRequired).SmartcardLogonRequired
-
-## List all users requiring smart card
-Get-ADUser -Filter {SmartcardLogonRequired -eq $true} -Properties SmartcardLogonRequired |
-  Select-Object Name, SamAccountName
-```
-```powershell
-## Request a certificate from the enterprise CA
-certreq -enroll -machine "ServerAuthentication"
-
-## View installed machine certificates
-Get-ChildItem Cert:\LocalMachine\My | Select-Object Subject, NotAfter, Thumbprint
-
-## Check if smart card middleware is loaded
-certutil -scinfo
-```
-```powershell
-## Enable via registry (persistent, requires reboot)
-## LsaCfgFlags: 1 = Credential Guard with UEFI lock, 2 = Credential Guard without lock
-$path = "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard"
-New-Item -Path $path -Force
-Set-ItemProperty -Path $path -Name "EnableVirtualizationBasedSecurity" -Value 1 -Type DWord
-Set-ItemProperty -Path $path -Name "RequirePlatformSecurityFeatures" -Value 3 -Type DWord
-
-$lsaPath = "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa"
-Set-ItemProperty -Path $lsaPath -Name "LsaCfgFlags" -Value 1 -Type DWord
-
-## Or via GPO:
-## Computer Configuration > Administrative Templates > System > Device Guard
-## Setting: Turn On Virtualization Based Security > Credential Guard: Enabled with UEFI lock
-```
-```powershell
-## Verify Credential Guard is running
-Get-ComputerInfo | Select-Object -Property DeviceGuard*
-
-## Alternative check
-msinfo32  # System Summary > look for "Virtualization-based security Services Running"
-```
-```powershell
-## Create a Group Managed Service Account (gMSA) — preferred over regular service accounts
-## gMSA passwords are managed automatically by AD
-
-## Create the gMSA (run on DC)
-New-ADServiceAccount -Name "svc-webapp" `
-  -DNSHostName "svc-webapp.example.local" `
-  -PrincipalsAllowedToRetrieveManagedPassword "WebServers"   # AD computer group
-
-## Install gMSA on the target server
-Install-ADServiceAccount -Identity "svc-webapp"
-
-## Verify installation
-Test-ADServiceAccount -Identity "svc-webapp"
-
-## Configure the service to use the gMSA
-## In Services: account = corp\svc-webapp$  (note the $ suffix, no password needed)
-```
-```powershell
-## Recent failed logons
-Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 30 |
-  Select-Object TimeCreated,
-    @{N='User';E={$_.Properties[5].Value}},
-    @{N='Workstation';E={$_.Properties[13].Value}},
-    @{N='IP';E={$_.Properties[19].Value}}
-
-## Account lockouts in the last 24 hours
-Get-WinEvent -FilterHashtable @{
-  LogName='Security'; Id=4740
-  StartTime=(Get-Date).AddHours(-24)
-} | Select-Object TimeCreated, Message
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddHours(-1)} | Group-Object { $_.Properties[5].Value } | Sort-Object Count -Descending | Select-Object Count, Name
 ```
 
----
+This counts failed logins by account name.
 
 ## See also
 
-- [Windows Server — Access Control](../access-control/)
-- [Windows Server — Hardening](../hardening/)
-- [Windows Server — Encryption](../encryption/)
+- [Windows Server — Access Control](../access-control/index.md)
+- [Active Directory — Authentication](../../active-directory/security/authentication.md)
+- [Credential Guard (microsoft.com)](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/)

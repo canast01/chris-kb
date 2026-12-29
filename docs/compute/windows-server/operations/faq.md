@@ -1,60 +1,77 @@
 ---
 tags:
-  - windows-server
+  - windows
   - faq
   - operations
-description: "Common questions about Windows Server operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Windows Server: editions, versions, Server Core, updates, restarts, Remote Desktop, passwords and backups."
 ---
 # Windows Server — Frequently Asked Questions
 
-*Applies to: Windows Server 2019 / 2022*
-
 <div class="kb-summary">
-Common questions about Windows Server operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers about versions, updates, restarts, Remote Desktop and backups.
+
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
-![Windows Server — Frequently Asked Questions](../../../assets/compute-windows-server-operations-faq.svg)
+
+```d2
+direction: right
+a: "Supported version"
+b: "Monthly updates"
+c: "Tested backups"
+a -> b -> c
+```
 
 ## General
 
-**Q: How do I check the Windows Server version and edition?**
-A: Run `winver` for GUI, or `(Get-ComputerInfo).WindowsProductName` in PowerShell. For patch level: `(Get-HotFix | Sort InstalledOn)[-1]` shows the most recent update.
+**Q: Which version should I install?**
+A: Windows Server 2025, if your applications support it. It gets security updates until 14 November 2034. See the [support end dates](common-issues/index.md#support-end-dates).
 
-**Q: How do I check the current Windows Server version?**
-A: `(Get-ComputerInfo).WindowsProductName`
+**Q: Standard or Datacenter?**
+A: Both have the same main features. Datacenter is for hosts with many Windows virtual machines, and adds features such as Storage Spaces Direct. Ask your license partner which one costs less for you.
+
+**Q: Should I use Server Core?**
+A: Yes, if the application supports it. It has no desktop, so there is less to attack and update. You manage it from another computer. You can't switch between Server Core and the desktop version later without installing again.
+
+**Q: How do I see the version?**
+A: Run `Get-ComputerInfo -Property WindowsProductName, OsBuildNumber`.
 
 ## Configuration
 
-**Q: What is the default Windows Update configuration and when should it change?**
-A: Default allows automatic updates. For servers, configure WSUS or SCCM/Intune to control update timing. Set maintenance windows to prevent unplanned reboots. Disable automatic restarts for servers in production.
+**Q: Can I use Remote Desktop for daily work?**
+A: You can, but keep it for tasks that need it. Windows Admin Center, Server Manager and PowerShell remoting work without logging in to the server. Never open Remote Desktop to the internet.
 
-**Q: How do I enable Windows Defender Credential Guard?**
-A: Enable via GPO: Computer Configuration → Administrative Templates → System → Device Guard → Turn On Virtualization Based Security. Requires UEFI, Secure Boot, and Hyper-V. Check with `msinfo32` → Virtualization-based security.
+**Q: What should I do with the local Administrator password?**
+A: Let [Windows LAPS](../security/access-control/index.md#local-administrator-passwords) give every server a different one, and change it by itself.
+
+**Q: Can I turn off Windows Firewall?**
+A: No. Leave it on, and [open only the ports you need](procedures/index.md#open-a-firewall-port).
 
 ## Operations
 
-**Q: How do I apply patches across a Windows Server fleet without downtime?**
-A: Use SCCM/WSUS deployment rings. Patch dev → test → prod with 1-week gaps. For clustered workloads, use Cluster-Aware Updating (CAU). Always test patches in a lower environment first.
+**Q: How often should I install updates?**
+A: Microsoft releases security updates every month. Install them on test servers first, then on the rest as soon as your team allows. See [Install monthly updates](install-upgrade/index.md#install-monthly-updates).
 
-**Q: What is the correct procedure to add a new data disk to Windows Server?**
-A: Attach disk, then in Disk Management: right-click → Online → Initialize → New Simple Volume. For scripting, find the disk with `Get-Disk`, confirm its number, size and serial number, then set up only that disk by number. Never pipe every RAW disk into `Initialize-Disk`: the list can include shared or SAN disks. See [Procedures](procedures/index.md).
+**Q: Does every update need a restart?**
+A: Most monthly updates do. Windows Server 2025 can skip some of them with [hotpatch](install-upgrade/index.md#install-monthly-updates).
+
+**Q: Is a VM snapshot a backup?**
+A: No. It usually sits on the same storage as the VM, so both can be lost together. Use a [real backup](backup-restore/index.md).
+
+**Q: Can I go back after an upgrade?**
+A: Plan to restore your backup. Test that restore before you start.
 
 ## Troubleshooting
 
-**Q: System log shows Event ID 4226 'TCP/IP reached the security limit'. What does it mean?**
-A: Half-open TCP connection limit reached (historical limit on older Windows). On modern Windows Server 2016+, this limit is removed. On older systems, check for port exhaustion or SYN flood conditions.
+**Q: Why did the server restart last night?**
+A: Look for event 1074 in the System log. It names the program or person that asked for it. See [The server restarted by itself](../troubleshooting/common-issues/index.md#the-server-restarted-by-itself).
 
-**Q: Windows Server performance degraded — where do I start?**
-A: Open Resource Monitor (`resmon`) or Performance Monitor (`perfmon`). Check CPU, memory, disk, and network. Use `Get-Process | Sort CPU -Descending | Select -First 10` for top CPU consumers. Review event logs for errors.
+**Q: Why can't I log in with Remote Desktop?**
+A: Check the network, the listener, the firewall and your permissions, in that order. See [Remote Desktop doesn't connect](../troubleshooting/common-issues/index.md#remote-desktop-doesnt-connect).
 
-## Backup and Recovery
+**Q: Can I delete files in `C:\Windows\WinSxS` to free space?**
+A: No, that can break Windows. See [A drive is full](../troubleshooting/common-issues/index.md#a-drive-is-full).
 
-**Q: How often should I back up Windows Server?**
-A: Daily via Windows Server Backup, Veeam, or Commvault. Include System State for DCs. Test restore monthly. For application servers, follow the application's own backup requirements in addition to OS-level backup.
+## See also
 
-**Q: Can I restore a single registry key without a full server restore?**
-A: Yes — export the registry key before changes: `reg export HKLM\SOFTWARE\MyApp backup.reg`. Restore with `reg import backup.reg`. For full registry restore, boot to WinRE and use System Restore or restore from backup.
-
-## See Also
-
-- [Windows Server Operations](index.md)
-- [Windows Server Troubleshooting](../troubleshooting/index.md)
+- [Windows Server — Procedures](procedures/index.md)
+- [Windows Server — Health checks](health-checks/index.md)

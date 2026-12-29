@@ -1,206 +1,192 @@
 ---
 tags:
-  - security
   - windows
+  - security
+description: "Make Windows Server harder to attack: apply the Microsoft security baseline, remove SMBv1, require SMB signing, limit Remote Desktop, and keep useful logs."
 ---
 # Windows Server — Hardening
 
-```powershell
-# Import Microsoft Security Baseline GPO backup
-# 1. Download SCT from Microsoft Download Center
-# 2. Extract baseline GPO backups
-# 3. Import via GPMC
-Import-GPO -BackupGpoName "MSFT Windows Server 2022 - Domain Security" `
-  -TargetName "CORP Baseline - Domain Security" `
-  -Path "C:\SCT\Windows Server 2022 Security Baseline\GPOs" `
-  -CreateIfNeeded
+<div class="kb-summary">
+Start from the Microsoft baseline, then close the gaps that attackers use most.
 
-# Run Policy Analyzer (GUI tool) — compare live settings vs. baseline
-# PolicyAnalyzer.exe from SCT
-```
-
-```powershell
-# Set Security log maximum size to 512 MB and retain via circular wrapping
-wevtutil sl Security /ms:524288000 /rt:false /ab:false
-# Equivalent in GPO: Computer Configuration > Windows Settings > Security Settings >
-#                   Event Log > Maximum security log size = 524288 KB
-```
-```powershell
-# Verify Windows Defender is running and definitions are current
-Get-MpComputerStatus | Select-Object AMRunningMode, AMProductVersion,
-  AntivirusSignatureLastUpdated, RealTimeProtectionEnabled
-
-# Force a signature update
-Update-MpSignature
-
-# Run a quick scan
-Start-MpScan -ScanType QuickScan
-
-# Run a full scan
-Start-MpScan -ScanType FullScan
-
-# View recent threat detections
-Get-MpThreatDetection | Select-Object InitialDetectionTime, DomainUser, ProcessName,
-  Resources, ActionSuccess | Sort-Object InitialDetectionTime -Descending | Select-Object -First 20
-
-# Configure exclusions (add only when operationally necessary)
-Add-MpPreference -ExclusionPath "C:\App\Databases"
-Add-MpPreference -ExclusionExtension ".mdf", ".ldf"
-
-# Verify exclusions (review periodically)
-(Get-MpPreference).ExclusionPath
-(Get-MpPreference).ExclusionProcess
-```
-```powershell
-# Enable ASR rules in block mode (audit mode = 2, block mode = 1)
-# Block Office applications from creating child processes
-Add-MpPreference -AttackSurfaceReductionRules_Ids D4F940AB-401B-4EFC-AADC-AD5F3C50688A `
-  -AttackSurfaceReductionRules_Actions Enabled
-
-# Block credential stealing from LSASS
-Add-MpPreference -AttackSurfaceReductionRules_Ids 9E6C4E1F-7D60-472F-BA1A-A39EF669E4B0 `
-  -AttackSurfaceReductionRules_Actions Enabled
-
-# Block execution of potentially obfuscated scripts
-Add-MpPreference -AttackSurfaceReductionRules_Ids 5BEB7EFE-FD9A-4556-801D-275E5FFC04CC `
-  -AttackSurfaceReductionRules_Actions Enabled
-
-# View current ASR rule states
-(Get-MpPreference).AttackSurfaceReductionRules_Ids |
-  ForEach-Object { "$_ : $((Get-MpPreference).AttackSurfaceReductionRules_Actions)" }
-```
-
-!!! danger "Windows firewall commands removed"
-    The old block changed the default to block incoming connections **before adding the remote desktop rule**. Its warning to check remote access first was right, but the commands didn't follow it. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the Windows and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.
-
-```powershell
-# View only
-Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction
-Get-NetConnectionProfile | Format-Table Name, NetworkCategory
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-**To change a firewall safely:**
-
-1. List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 **and** IPv6.
-2. Check which zone or profile each network connection uses, and find every existing rule. Save the settings.
-3. Keep a session open, and test approved console access and the plan for undoing the change.
-4. Get approval. On a test server, add the exact access rules **before** you block anything. Check that the rules are active, and test them from a **new** session.
-5. Make the block rule a separate, approved change. Test access that should work **and** access that should be blocked. **Don't open SSH or remote desktop to every network.**
-6. If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.
-
-**Before you block incoming connections:** check RDP, WinRM, management agents, file sharing, backups and cluster traffic. Check Group Policy too, because it can change or replace these rules.
-
-```powershell
-# Set PowerShell execution policy — RemoteSigned minimum
-Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force
-
-# Enable PowerShell script block logging (logs all executed script content)
-$logPath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging"
-New-Item -Path $logPath -Force
-Set-ItemProperty -Path $logPath -Name "EnableScriptBlockLogging" -Value 1
-
-# Enable PowerShell transcription (logs sessions to a central share)
-$transcriptPath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription"
-New-Item -Path $transcriptPath -Force
-Set-ItemProperty -Path $transcriptPath -Name "EnableTranscripting" -Value 1
-Set-ItemProperty -Path $transcriptPath -Name "OutputDirectory" -Value "\\logserver\pstranscripts\"
-Set-ItemProperty -Path $transcriptPath -Name "EnableInvocationHeader" -Value 1
-
-# Constrained Language Mode — restrict PowerShell to safer command set
-# Set via GPO or WDAC policy (not registry alone)
-# Verify current mode
-$ExecutionContext.SessionState.LanguageMode
-```
-```powershell
-# Require NLA (Network Level Authentication) for RDP
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" `
-  -Name "UserAuthentication" -Value 1
-
-# Set RDP encryption level to High
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" `
-  -Name "MinEncryptionLevel" -Value 3
-
-# Restrict RDP to specific users
-# Add users to "Remote Desktop Users" group only — do not grant Domain Admins direct RDP
-
-# WARNING: this turns RDP off and can lock you out. Run it separately, and only if RDP is
-# not needed and you have tested console or other remote access.
-# Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" `
-#   -Name "fDenyTSConnections" -Value 1
-```
-
-!!! danger "Commands that changed accounts and security settings removed"
-    The old block said to test one account first, but added two to `Protected Users`. It also changed two Windows security settings. If anyone used it, ask the server and security teams to check `NoLMHash` and `RunAsPPL`. **Don't change them back until they've checked.** Microsoft says **never to add all highly privileged accounts until you've thoroughly tested the impact**. If you do, **every one of them could be locked out**. The restrictions can't be worked around, and they also apply to administrators. **Never add service or computer accounts.**
-
-    1. Keep a tested emergency administrator account **out** of the group. Make sure it can sign in.
-    2. Check that each account can use Kerberos with AES. An account may need a password change first, so plan that with the Active Directory team.
-    3. Test apps, remote access and admin tools with **one approved test account** that isn't highly privileged. Keep another administrator signed in, and have a tested way to recover.
-    4. Get approval before you add each highly privileged account. Add **one at a time**, and check that it can sign in before you add the next.
-
-    If someone used the old command or checklist, have the Active Directory and security teams check who is in the group. They should also make sure administrators can sign in. **Don't remove anyone until they've checked.** **Source:** Microsoft's *Protected Users security group* and *Guidance about how to configure protected accounts*. The advice on approval, emergency accounts and recovery is general safety guidance.
-
-```powershell
-# Show two security settings (this only shows information)
-# An error can mean that a setting is missing or the check failed
-Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "NoLMHash" -ErrorAction Stop
-Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "RunAsPPL" -ErrorAction Stop
-```
-
-```powershell
-# Quick hardening verification script
-$checks = @{
-    "Guest account disabled"              = { (Get-LocalUser Guest).Enabled -eq $false }
-    "SMB signing required"                = { (Get-SmbServerConfiguration).RequireSecuritySignature }
-    "Firewall enabled (Domain)"           = { (Get-NetFirewallProfile -Name Domain).Enabled }
-    "Defender Real-Time enabled"          = { (Get-MpComputerStatus).RealTimeProtectionEnabled }
-    "NLA required for RDP"                = {
-        (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp").UserAuthentication -eq 1
-    }
-    "LM hash storage disabled"            = {
-        (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa").NoLMHash -eq 1
-    }
-    "Script block logging enabled"        = {
-        (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging" -ErrorAction SilentlyContinue).EnableScriptBlockLogging -eq 1
-    }
-}
-
-foreach ($check in $checks.GetEnumerator()) {
-    $result = try { & $check.Value } catch { $false }
-    $status = if ($result) { "PASS" } else { "FAIL" }
-    Write-Host "$status : $($check.Key)" -ForegroundColor $(if ($result) { "Green" } else { "Red" })
-}
-```
+*Applies to: Windows Server 2019, 2022 and 2025*
+</div>
 
 ```d2
 direction: down
-
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+a: "Remove what you don't use"
+b: "Apply the Microsoft baseline"
+c: "Limit remote access"
+d: "Turn on protection and logs"
+e: "Check it often"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** local Administrator, and rights to change the Group Policy for these servers
+- **Changes:** test on one server of each kind first, and keep a console session open. These settings can block old programs and remote access
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Use the Microsoft Baseline
 
----
+Microsoft publishes a tested set of security settings. Start there, not from a list on the internet.
+
+=== "Windows Server 2025"
+
+    1. Install the module:
+
+        ```powershell
+        Install-Module -Name Microsoft.OSConfig -Scope AllUsers -Repository PSGallery
+        ```
+
+    2. Apply the baseline for a domain member, and restart:
+
+        ```powershell
+        Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default
+        ```
+
+    3. Check the result:
+
+        ```powershell
+        Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer | Format-Table Name, @{n='Status';e={$_.Compliance.Status}}, @{n='Reason';e={$_.Compliance.Reason}} -AutoSize -Wrap
+        ```
+
+    For other servers, use `WorkgroupMember` or `DomainController` instead of `MemberServer`.
+
+=== "Windows Server 2019 and 2022"
+
+    1. Download the [Security Compliance Toolkit](https://www.microsoft.com/en-us/download/details.aspx?id=55319), and the baseline for your version.
+    2. Import its Group Policy objects.
+    3. Link them to a test group of servers first.
+
+Know this before you apply it:
+
+- Local administrator passwords need at least 14 characters, and must be changed
+- TLS 1.2 and SMB 3.0 become the lowest versions allowed
+- You can't copy and paste files through Remote Desktop
+- Don't set the same things in Group Policy as well. The two will fight
+- Removing the baseline may not bring back your old settings, so take a backup
+
+## Remove What You Don't Use
+
+```powershell
+Get-WindowsFeature | Where-Object Installed
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalPort, OwningProcess
+```
+
+Remove roles nobody uses. If a server doesn't print, turn off the print service:
+
+```powershell
+Stop-Service Spooler
+Set-Service Spooler -StartupType Disabled
+```
+
+## Remove SMBv1
+
+SMBv1 is old and unsafe. New servers don't have it, but upgraded ones may.
+
+1. See if anything still uses it:
+
+    ```powershell
+    Get-WindowsFeature FS-SMB1
+    Set-SmbServerConfiguration -AuditSmb1Access $true
+    Get-WinEvent -LogName Microsoft-Windows-SMBServer/Audit -MaxEvents 50
+    ```
+
+2. Leave the audit on for a few weeks. Replace or update the devices that show up.
+3. Remove it, and restart:
+
+    ```powershell
+    Uninstall-WindowsFeature FS-SMB1
+    ```
+
+## Require SMB Signing
+
+Signing stops an attacker from changing or relaying file traffic. Windows Server 2025 requires it for connections **from** the server, but not for connections **to** a file server. Require it there too:
+
+```powershell
+Set-SmbServerConfiguration -RequireSecuritySignature $true
+Get-SmbServerConfiguration | Select-Object RequireSecuritySignature, EnableSMB1Protocol
+```
+
+Old devices that can't sign lose access. So does anyone who connects as a guest.
+
+## Limit Remote Desktop
+
+1. Allow it only from your admin network:
+
+    ```powershell
+    Set-NetFirewallRule -DisplayGroup "Remote Desktop" -RemoteAddress <admin-subnet>
+    ```
+
+2. Keep [Network Level Authentication](../authentication/index.md#remote-desktop) on.
+3. Do the same for PowerShell remoting, on ports 5985 and 5986.
+
+Changing the port number doesn't protect you. Scanners find it anyway.
+
+!!! warning "Check your own address first"
+    If your computer isn't in `<admin-subnet>`, you lock yourself out. Have the console ready.
+
+## Antivirus
+
+Microsoft Defender Antivirus is included. If you use another product, follow its vendor.
+
+```powershell
+Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled, IsTamperProtected, AntivirusSignatureLastUpdated
+Get-MpPreference | Select-Object ExclusionPath, ExclusionProcess
+```
+
+Check the exclusions. Defender already adds the right ones for many Windows roles. Each extra one is a place for malware to hide.
+
+## Attack Surface Reduction Rules
+
+These Defender rules block common tricks. Start in **audit** mode, which only writes to the log. This one covers a way for malware to stay on a server through WMI:
+
+```powershell
+Add-MpPreference -AttackSurfaceReductionRules_Ids e6db77e5-3df2-4cf1-b95a-636979351e5b -AttackSurfaceReductionRules_Actions AuditMode
+Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1122} -MaxEvents 20
+```
+
+If nothing you need shows up after a few weeks, run the first command again with `Enabled` to block it. Configuration Manager uses WMI a lot, so test for longer there. See [all the rules](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference).
+
+## Keep Useful Logs
+
+```cmd
+auditpol /get /category:*
+wevtutil gl Security
+```
+
+- Set the audit policy through the baseline, so that every server logs the same things
+- Make the Security log big enough to hold at least a few days
+- Copy the logs to a central system. An attacker can clear the ones on the server
+
+Event 1102 means that someone cleared the Security log. Always ask why.
+
+## Protect Passwords
+
+- [Windows LAPS](../access-control/index.md#local-administrator-passwords) for local administrators
+- [Credential Guard](../authentication/index.md#credential-guard) and [LSA protection](../authentication/index.md#lsa-protection)
+- [Managed service accounts](../authentication/index.md#service-accounts)
+
+## Checklist
+
+| Check | Good answer |
+|---|---|
+| Version | Still gets security updates |
+| Baseline | Applied, and checked after each change |
+| SMBv1 | Not installed |
+| Remote Desktop | Only from the admin network |
+| Firewall | On for all three profiles |
+| Local passwords | Managed by Windows LAPS |
+| Logs | Sent to a central system |
+| Secure Boot | [New certificates installed](../../operations/common-issues/index.md#secure-boot-certificates-have-expired) |
 
 ## See also
 
-- [Windows Server — Authentication](../authentication/)
-- [Windows Server — Access Control](../access-control/)
-- [Windows Server — Encryption](../encryption/)
+- [Windows Server — Access Control](../access-control/index.md)
+- [Windows Server — Encryption](../encryption/index.md)
+- [Security baselines with OSConfig (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines)

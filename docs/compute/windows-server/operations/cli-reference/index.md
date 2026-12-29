@@ -1,196 +1,193 @@
 ---
 tags:
-  - operations
   - windows
-description: "Commands, syntax, and quick reference. All commands are PowerShell unless noted as cmd."
+  - operations
+description: "Everyday Windows Server commands: system, services, disks, network, firewall, events, updates, users and remote sessions, with the ones that change something marked."
 ---
 # Windows Server — CLI Reference
 
 <div class="kb-summary">
-Commands, syntax, and quick reference. All commands are PowerShell unless noted as `cmd`.
+The everyday Windows Server commands, and which ones change something.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
-Commands, syntax, and quick reference.
+```d2
+direction: right
+a: "Look first"
+b: "Agree on the change"
+c: "Change one thing"
+d: "Check again"
+a -> b -> c -> d
+```
 
-All commands are PowerShell unless noted as `cmd`.
+!!! note "What was checked"
+    The facts come from [Microsoft's Windows Server documentation](https://learn.microsoft.com/en-us/windows-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a normal account for most reads. Administrator for changes and for the Security log
+- **Changes:** most steps only read. Get approval, and agree on a time, before you change anything
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+Commands under **Look** only read. Commands under **Change** do what they say, right away.
 
-## PowerShell Command Categories
+## System
 
-![PowerShell Command Categories](../../../../assets/compute-windows-server-operations-cli-reference-mermaid-svg.svg)
-
-## Disk and Storage
+**Look:**
 
 ```powershell
-# Physical disks
-Get-Disk | Select-Object Number, FriendlyName, Size, PartitionStyle, OperationalStatus
-
-# Partitions
-Get-Partition | Select-Object DiskNumber, PartitionNumber, DriveLetter, Size, Type
-
-# Volumes
-Get-Volume | Select-Object DriveLetter, FileSystemLabel, FileSystem, Size, SizeRemaining, HealthStatus
-
-# Drive space (quick)
-Get-PSDrive -PSProvider FileSystem
-
-# Initialise and format a new disk
-Initialize-Disk -Number <n> -PartitionStyle GPT
-New-Partition -DiskNumber <n> -UseMaximumSize -DriveLetter D
-Format-Volume -DriveLetter D -FileSystem NTFS -NewFileSystemLabel "Data" -Confirm:$false
-
-# Extend a volume
-Resize-Partition -DriveLetter D -Size (Get-PartitionSupportedSize -DriveLetter D).SizeMax
+Get-ComputerInfo -Property WindowsProductName, OsVersion, OsBuildNumber, OsLastBootUpTime
+Get-WindowsFeature | Where-Object Installed
+Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10
 ```
 
-## Networking
+**Change:**
 
 ```powershell
-# IP configuration
-Get-NetIPAddress | Select-Object InterfaceAlias, AddressFamily, IPAddress, PrefixLength
-ipconfig /all                # cmd
+Rename-Computer -NewName <new-name>
+Restart-Computer
+Install-WindowsFeature <feature> -IncludeManagementTools
+```
 
-# Network adapters
-Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, LinkSpeed, MacAddress
+## Processes and Services
 
-# Routes
-Get-NetRoute | Where-Object DestinationPrefix -eq '0.0.0.0/0'
-route print                  # cmd
+**Look:**
 
-# DNS configuration
-Get-DnsClientServerAddress
-nslookup <hostname>          # cmd
-Resolve-DnsName <hostname>
+```powershell
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name, Id, CPU, WorkingSet
+Get-Service <name> | Select-Object Status, StartType, DependentServices
+Get-CimInstance Win32_Service -Filter "StartMode='Auto' AND State<>'Running'" | Select-Object Name, State, ExitCode
+```
 
-# Test connectivity
-Test-NetConnection -ComputerName <target>
-Test-NetConnection -ComputerName <target> -Port 443
-Test-NetConnection -ComputerName <target> -TraceRoute
+`CPU` is the total processor time since the process started, not what it uses now. Some automatic services stop by themselves when they have nothing to do, so a stopped one isn't always a problem.
 
-# Active connections
-netstat -ano                 # cmd
-Get-NetTCPConnection | Where-Object State -eq Established
+**Change:**
 
-# Flush DNS cache
+```powershell
+Restart-Service <name>
+Set-Service <name> -StartupType Automatic
+```
+
+## Disks
+
+**Look:**
+
+```powershell
+Get-Volume | Select-Object DriveLetter, FileSystemLabel, HealthStatus, SizeRemaining, Size
+Get-Disk | Select-Object Number, FriendlyName, OperationalStatus, HealthStatus, PartitionStyle
+Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus, OperationalStatus
+```
+
+**Change:** see [Add a data disk](../procedures/index.md#add-a-data-disk) and [Grow a drive](../procedures/index.md#grow-a-drive).
+
+## Network
+
+**Look:**
+
+```powershell
+Get-NetIPConfiguration
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, OwningProcess
+Test-NetConnection <server> -Port <port>
+Resolve-DnsName <name>
+```
+
+**Change:**
+
+```powershell
+Set-DnsClientServerAddress -InterfaceAlias "<adapter>" -ServerAddresses <dns-1>,<dns-2>
 Clear-DnsClientCache
-ipconfig /flushdns           # cmd
 ```
 
-## Active Directory and Domain
+## Firewall
+
+**Look:**
 
 ```powershell
-# Check domain join status
-dsregcmd /status             # cmd (shows AAD/AD join state)
-
-# Computer account info
-Get-ADComputer -Identity <hostname> -Properties *
-
-# Current user info
-whoami /all                  # cmd
-[System.Security.Principal.WindowsIdentity]::GetCurrent()
-
-# Group Policy results
-gpresult /r                  # cmd (text output)
-gpresult /h C:\Temp\gp.html  # cmd (HTML report)
-gpupdate /force              # cmd (force GP refresh)
-
-# Kerberos tickets
-klist                        # cmd
-klist purge                  # cmd (clear ticket cache)
+Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction
+Get-NetFirewallRule -DisplayGroup "Remote Desktop" | Select-Object DisplayName, Enabled, Profile
 ```
 
-## Process Management
+**Change:**
 
 ```powershell
-# List processes
-Get-Process | Sort-Object CPU -Descending | Select-Object -First 20
-Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 20 Name, Id, WorkingSet, CPU
-
-# Kill a process
-Stop-Process -Name <name> -Force
-Stop-Process -Id <pid> -Force
-
-# Find process by port
-Get-NetTCPConnection -LocalPort 80 | Select-Object -ExpandProperty OwningProcess | Get-Process
+New-NetFirewallRule -DisplayName "<rule-name>" -Direction Inbound -Protocol TCP -LocalPort <port> -RemoteAddress <allowed-subnet> -Action Allow
 ```
 
-## Performance Counters
+!!! warning "Don't block port 445 to stop SMBv1"
+    Every version of Windows file sharing uses port 445, so that rule stops all of it. [Remove SMBv1](../../security/hardening/index.md#remove-smbv1) instead.
+
+## Event Logs
+
+**Look:**
 
 ```powershell
-# Snapshot CPU
-Get-Counter '\Processor(_Total)\% Processor Time'
-
-# Snapshot memory
-Get-Counter '\Memory\Available MBytes'
-
-# Disk I/O
-Get-Counter '\PhysicalDisk(_Total)\Disk Reads/sec'
-Get-Counter '\PhysicalDisk(_Total)\Disk Writes/sec'
-
-# Multi-counter snapshot
-Get-Counter @(
-  '\Processor(_Total)\% Processor Time',
-  '\Memory\Available MBytes',
-  '\PhysicalDisk(_Total)\% Disk Time'
-) -SampleInterval 5 -MaxSamples 6
+Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-1)}
+Get-WinEvent -ListLog System, Application, Security | Select-Object LogName, MaximumSizeInBytes, RecordCount
 ```
 
-## User and Security
+Level 1 is critical and level 2 is error. If nothing matches, the first command says that no events were found.
+
+**Export a log** before you clear or resize it:
+
+```cmd
+wevtutil epl System C:\Temp\System.evtx
+```
+
+## Time
+
+**Look:**
+
+```cmd
+w32tm /query /status
+w32tm /query /source
+```
+
+The service is called `W32Time`, not `w32tm`.
+
+## Users and Groups
+
+**Look:**
 
 ```powershell
-# Local users
-Get-LocalUser
+Get-LocalUser | Select-Object Name, Enabled, LastLogon, PasswordLastSet
 Get-LocalGroupMember -Group Administrators
-
-# Active sessions
-query session                # cmd
-logoff <sessionid>           # cmd (disconnect RDP session)
-
-# Audit policy
-auditpol /get /category:*   # cmd
-
-# Firewall
-Get-NetFirewallRule | Where-Object Enabled -eq True | Select-Object DisplayName, Direction, Action, Profile
-New-NetFirewallRule -DisplayName "Block SMBv1" -Direction Inbound -Protocol TCP -LocalPort 445 -Action Block
 ```
 
-## Hotfix and Updates
+**Change:**
 
 ```powershell
-# Installed hotfixes
-Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 20 HotFixID, InstalledOn, Description
-
-# Windows Update service
-Get-Service wuauserv
-Start-Service wuauserv
-
-# Force update check (cmd)
-wuauclt /detectnow           # cmd
-UsoClient StartScan          # cmd (Windows 10/Server 2016+)
+Add-LocalGroupMember -Group "<group>" -Member "<domain>\<user-or-group>"
+Remove-LocalGroupMember -Group "<group>" -Member "<domain>\<user-or-group>"
 ```
 
----
+## Remote Desktop Sessions
 
-## Verify
+| Command | What it does |
+|---|---|
+| `quser` | Lists who is logged in, with the session ID |
+| `tsdiscon <id>` | Disconnects the session. Its programs keep running |
+| `logoff <id>` | Ends the session. **Unsaved work is lost** |
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+## Work on Another Server
 
----
+```powershell
+Test-WSMan <server>
+Enter-PSSession <server>
+Invoke-Command -ComputerName <server-1>,<server-2> -ScriptBlock { Get-Service W32Time }
+```
+
+## Repair System Files
+
+```cmd
+DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow
+```
+
+Run them in this order. See [An update fails](../../troubleshooting/common-issues/index.md#an-update-fails).
 
 ## See also
 
-- [Windows Server — Procedures](../procedures/)
-- [Windows Server — Scripts](../scripts/)
-- [Windows Server — Health Checks](../health-checks/)
+- [Windows Server — Procedures](../procedures/index.md)
+- [Windows Server — Scripts](../scripts/index.md)
+- [Windows commands (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)
