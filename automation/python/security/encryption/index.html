@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Encryption reference covering Secrets and Encryption Architecture, Encrypting Local Files with cryptography, Encryption Reference.">
+        <meta name="description" content="Use encryption correctly in Python: check certificates with your company CA, encrypt files with Fernet, and store passwords and keys safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Encryption", "url": "https://chrisanastasiadis.com/automation/python/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference covering Secrets and Encryption Architecture, Encrypting Local Files with cryptography, Encryption Reference.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Encryption", "url": "https://chrisanastasiadis.com/automation/python/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Use encryption correctly in Python: check certificates with your company CA, encrypt files with Fernet, and store passwords and keys safely.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — Encryption - Chris KB" />
-<meta property="og:description" content="Encryption reference covering Secrets and Encryption Architecture, Encrypting Local Files with cryptography, Encryption Reference." />
+<meta property="og:description" content="Use encryption correctly in Python: check certificates with your company CA, encrypt files with Fernet, and store passwords and keys safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — Encryption - Chris KB" />
-<meta property="twitter:description" content="Encryption reference covering Secrets and Encryption Architecture, Encrypting Local Files with cryptography, Encryption Reference." />
+<meta property="twitter:description" content="Use encryption correctly in Python: check certificates with your company CA, encrypt files with Fernet, and store passwords and keys safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/security/encryption/index.png" />
 </head>
   
@@ -7396,80 +7396,88 @@
 
 <h1 id="python-automation-encryption">Python Automation — Encryption<a class="headerlink" href="#python-automation-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Encryption reference covering Secrets and Encryption Architecture, Encrypting Local Files with cryptography, Encryption Reference.</p>
-<p><em>Applies to: Python 3.x</em></p>
+<p>Protect data on the network and on disk, without inventing your own encryption.</p>
+<p><em>Applies to: Python 3.11 to 3.15</em></p>
 </div>
-<p><img alt="Python Automation — Encryption diagram: Secrets and Encryption Architecture, Encrypting Local Files with cryptography, Encryption Reference" src="kroki-generated-4bd5824d-f8da-33e3-a56c-16931ac09b76.svg" /></p>
+<p><img alt="Python Automation — Encryption diagram: What do you protect?, Data on the network: TLS with checks on, A file: Fernet, A user&#x27;s password: hash it" src="kroki-generated-dcbea878-31f1-3d29-a4fb-81cf29436d1c.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.python.org/3/">Python</a>, <a href="https://pip.pypa.io/en/stable/">pip</a> and <a href="https://requests.readthedocs.io/en/latest/">requests</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> an account that can change the script. Adding a CA to the system needs an administrator</li>
+<li><strong>Changes:</strong> if you lose the key, you lose the data. Store the key before you encrypt anything</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. The examples use the folder <code>/opt/automation/&lt;project&gt;</code> and the account <code>automation</code></li>
 </ul>
-<hr />
-<h2 id="secrets-and-encryption-architecture">Secrets and Encryption Architecture<a class="headerlink" href="#secrets-and-encryption-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Secrets and Encryption Architecture diagram: Python Script, Environment Variables (os.environ), AWS Secrets Manager (boto3 client)" src="kroki-generated-946bcc33-58f2-3874-a255-010efc6a2647.svg" /></p>
-<h2 id="encrypting-local-files-with-cryptography">Encrypting Local Files with cryptography<a class="headerlink" href="#encrypting-local-files-with-cryptography" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>cryptography
+<h2 id="check-certificates">Check Certificates<a class="headerlink" href="#check-certificates" title="Permanent link">&para;</a></h2>
+<p>By default, <code>requests</code> checks the server's certificate. Leave it that way. With <code>verify=False</code>, anyone in between can read your password.</p>
+<p><code>requests</code> brings its <strong>own</strong> list of trusted CAs. So your company's CA fails even when the browser and <code>curl</code> accept it.</p>
+<p><strong>For one script:</strong> point it to your company's CA:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">session</span><span class="o">.</span><span class="n">verify</span> <span class="o">=</span> <span class="s2">"/etc/automation/company-ca.pem"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"https://vcenter.example.com/"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.fernet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fernet</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Generate and store a key (store in a secrets manager, not in source code)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">key</span> <span class="o">=</span> <span class="n">Fernet</span><span class="o">.</span><span class="n">generate_key</span><span class="p">()</span>   <span class="c1"># returns bytes — keep this secret</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Encrypt a file</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">fernet</span> <span class="o">=</span> <span class="n">Fernet</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">plaintext</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"sensitive configuration data"</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">ciphertext</span> <span class="o">=</span> <span class="n">fernet</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">plaintext</span><span class="p">)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"config.enc"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">ciphertext</span><span class="p">)</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Decrypt</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"config.enc"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">ciphertext</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">plaintext</span> <span class="o">=</span> <span class="n">fernet</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ciphertext</span><span class="p">)</span>
+<p>The script then trusts <strong>only</strong> the CAs in this file, and no public ones.</p>
+<p><strong>For a whole service:</strong> add your CA to the system, then tell <code>requests</code> to use the system's list.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cp<span class="w"> </span>company-ca.pem<span class="w"> </span>/etc/pki/ca-trust/source/anchors/<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>update-ca-trust<span class="w">          </span><span class="c1"># RHEL, Rocky</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cp<span class="w"> </span>company-ca.pem<span class="w"> </span>/usr/local/share/ca-certificates/company-ca.crt<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>update-ca-certificates<span class="w">   </span><span class="c1"># Ubuntu</span>
 </code></pre></div>
-<h2 id="encryption-reference">Encryption Reference<a class="headerlink" href="#encryption-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Approach</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>API credentials at rest</td>
-<td>Environment variables or secrets manager</td>
-</tr>
-<tr>
-<td>Credentials in CI/CD</td>
-<td>CI/CD platform secrets (GitHub Actions secrets, GitLab CI variables)</td>
-</tr>
-<tr>
-<td>File encryption</td>
-<td><code>cryptography</code> library with Fernet or AES-GCM</td>
-</tr>
-<tr>
-<td>TLS in transit</td>
-<td>Always <code>verify=True</code>; use custom CA bundle for internal PKI</td>
-</tr>
-<tr>
-<td>SSH keys</td>
-<td>Generate with <code>ssh-keygen -t ed25519</code>; restrict permissions with <code>chmod 600</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[Service]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="na">Environment</span><span class="o">=</span><span class="s">REQUESTS_CA_BUNDLE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem</span>
+</code></pre></div>
+<p>On Ubuntu, the file is <code>/etc/ssl/certs/ca-certificates.crt</code>.</p>
+<p>Which CA do you need? See who signed the certificate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;server&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^ *[0-9]* ?[si]:"</span>
+</code></pre></div>
+<p>Get the CA file from your PKI team, and not from this connection. Otherwise you trust whoever answers.</p>
+<h2 id="encrypt-a-file">Encrypt a File<a class="headerlink" href="#encrypt-a-file" title="Permanent link">&para;</a></h2>
+<p>Use <code>Fernet</code> from the <a href="https://cryptography.io/en/latest/fernet/"><code>cryptography</code></a> package. It also notices if someone changed the file.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.fernet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fernet</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">encrypt</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">target</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">Fernet</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()))</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">decrypt</span><span class="p">(</span><span class="n">source</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="k">return</span> <span class="n">Fernet</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+</code></pre></div>
+<p>Make the key <strong>once</strong>, and put it into your secrets manager:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"</span>
+</code></pre></div>
+<ul>
+<li>A key next to the file protects nothing</li>
+<li><code>InvalidToken</code> means a wrong key or a changed file</li>
+<li>The whole file goes into memory. For large files, use a tool such as <a href="https://github.com/FiloSottile/age">age</a>, or encrypt the disk</li>
+<li>To change the key, use <code>MultiFernet</code>: it reads with the old key, and writes with the new one</li>
+</ul>
+<h2 id="store-passwords-of-users">Store Passwords of Users<a class="headerlink" href="#store-passwords-of-users" title="Permanent link">&para;</a></h2>
+<p>Never encrypt them, and never use plain SHA-256. Use a slow hash that's made for this, such as Argon2 from <a href="https://argon2-cffi.readthedocs.io/"><code>argon2-cffi</code></a>. Better still, let people log in through your company's login service.</p>
+<p>For your script's <strong>own</strong> password to another system, use a secrets manager. See <a href="../authentication/">Authentication</a>.</p>
+<h2 id="random-values">Random Values<a class="headerlink" href="#random-values" title="Permanent link">&para;</a></h2>
+<p>For tokens and passwords, use <code>secrets</code>. The values from <code>random</code> can be guessed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">secrets</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">secrets</span><span class="o">.</span><span class="n">token_urlsafe</span><span class="p">(</span><span class="mi">32</span><span class="p">))</span>
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>grep<span class="w"> </span>-rnE<span class="w"> </span>--include<span class="o">=</span><span class="s1">'*.py'</span><span class="w"> </span>--exclude-dir<span class="o">=</span>.venv<span class="w"> </span><span class="s2">"verify *= *False|CERT_NONE|_create_unverified_context|disable_warnings"</span><span class="w"> </span>.
+</code></pre></div>
+<ul>
+<li>It finds nothing</li>
+<li>You decrypted a test file with the key <strong>from the secrets manager</strong></li>
+<li>The script refuses a server with a wrong certificate. Test it with <code>https://self-signed.badssl.com/</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Python — Hardening</a></li>
-<li><a href="../authentication/">Python — Authentication</a></li>
-<li><a href="../access-control/">Python — Access Control</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/scripts/#check-certificates">Check certificates</a></li>
 </ul>
 
 
@@ -7493,7 +7501,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:08:13 UTC"><span class="timeago" datetime="2026-12-29T09:08:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:08:13 UTC">2026-12-29</span>
   </span>
 
     

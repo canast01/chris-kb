@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known Python scripting bugs, error codes, and workarounds covering virtual environments, dependency management, SSL, and REST API integrations.">
+        <meta name="description" content="Changes in Python 3.12 to 3.15 and in common packages that break automation scripts, with the error you see and what to do.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python (Automation Scripts) — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/automation/python/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Python scripting bugs, error codes, and workarounds covering virtual environments, dependency management, SSL, and REST API integrations.", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python (Automation Scripts) — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/automation/python/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Changes in Python 3.12 to 3.15 and in common packages that break automation scripts, with the error you see and what to do.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python (Automation Scripts) — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known Python scripting bugs, error codes, and workarounds covering virtual environments, dependency management, SSL, and REST API integrations." />
+<meta property="og:description" content="Changes in Python 3.12 to 3.15 and in common packages that break automation scripts, with the error you see and what to do." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python (Automation Scripts) — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known Python scripting bugs, error codes, and workarounds covering virtual environments, dependency management, SSL, and REST API integrations." />
+<meta property="twitter:description" content="Changes in Python 3.12 to 3.15 and in common packages that break automation scripts, with the error you see and what to do." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/troubleshooting/known-issues.png" />
 </head>
   
@@ -4850,10 +4850,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssl-and-certificates" class="md-nav__link">
+  <a href="#removed-from-python" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSL and Certificates
+        Removed from Python
       
     </span>
   </a>
@@ -4861,10 +4861,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#virtual-environments" class="md-nav__link">
+  <a href="#changed-behavior" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Virtual Environments
+        Changed Behavior
       
     </span>
   </a>
@@ -4872,10 +4872,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rest-api-integration" class="md-nav__link">
+  <a href="#pip-and-packages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        REST API Integration
+        pip and Packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#old-advice-thats-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Old Advice That's Wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7448,113 +7470,139 @@
 
 <h1 id="python-automation-scripts-known-issues-and-error-codes">Python (Automation Scripts) — Known Issues and Error Codes<a class="headerlink" href="#python-automation-scripts-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known Python scripting bugs, error codes, and workarounds covering virtual environments, dependency management, SSL, and REST API integrations.</p>
-<p><em>Applies to: supported Python releases (3.11 – 3.15 as of 2026-11-26) for infrastructure automation scripts</em></p>
+<p>Changes in Python that break older scripts, and what to do.</p>
+<p><em>Applies to: Python 3.11 to 3.15</em></p>
 </div>
-<p><img alt="Python (Automation Scripts) — Known Issues and Error Codes" src="../../../../assets/automation-python-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Python (Automation Scripts) — Known Issues and Error Codes diagram: SSL and Certificates, Virtual Environments, REST API Integration" src="kroki-generated-66fbda5e-21f9-351d-9bd4-24d23150963c.svg" /></p>
+<p><img alt="Python (Automation Scripts) — Known Issues and Error Codes diagram: Read the error, Find it here, Fix the code, Test on the new version" src="kroki-generated-e4b38645-9f0a-3c4d-bab0-0e2853697ac2.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.python.org/3/">Python</a>, <a href="https://pip.pypa.io/en/stable/">pip</a> and <a href="https://requests.readthedocs.io/en/latest/">requests</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Always use virtual environments (<code>venv</code>) for isolation — avoid system Python for scripts.</li>
-<li><code>pip list --outdated</code> to identify stale dependencies causing compatibility issues.</li>
-<li>SSL verification errors are common in internal environments with self-signed certs.</li>
+<li><strong>Access:</strong> the script's Git repository</li>
+<li><strong>Changes:</strong> test on a test server first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. The examples use the folder <code>/opt/automation/&lt;project&gt;</code> and the account <code>automation</code></li>
 </ul>
-<h2 id="ssl-and-certificates">SSL and Certificates<a class="headerlink" href="#ssl-and-certificates" title="Permanent link">&para;</a></h2>
+<h2 id="removed-from-python">Removed from Python<a class="headerlink" href="#removed-from-python" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>You see</th>
+<th>Since</th>
+<th>Use instead</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SSLCertVerificationError: certificate verify failed</code></td>
-<td>All</td>
-<td>Target using self-signed or private CA cert not in system trust</td>
-<td>Add CA cert to system bundle; or pass <code>verify=/path/to/ca.crt</code> in requests</td>
-<td>N/A</td>
+<td><code>No module named 'distutils'</code></td>
+<td>3.12</td>
+<td><code>setuptools</code>, <code>shutil</code>, or a newer version of the package</td>
 </tr>
 <tr>
-<td><code>requests.exceptions.SSLError</code> on internal API call</td>
-<td>All</td>
-<td>Python <code>requests</code> using OS trust store; internal CA not trusted</td>
-<td>Export CA cert; add to OS trust: <code>update-ca-trust</code> (RHEL) / <code>update-ca-certificates</code> (Ubuntu)</td>
-<td>N/A</td>
+<td><code>No module named 'imp'</code></td>
+<td>3.12</td>
+<td><code>importlib</code></td>
+</tr>
+<tr>
+<td><code>No module named 'pkg_resources'</code></td>
+<td>3.12 environments don't include <code>setuptools</code></td>
+<td><code>importlib.metadata</code>, or a newer version of the package</td>
+</tr>
+<tr>
+<td><code>No module named 'telnetlib'</code></td>
+<td>3.13</td>
+<td>SSH. Telnet sends passwords in clear text</td>
+</tr>
+<tr>
+<td><code>No module named 'cgi'</code>, <code>'crypt'</code> or <code>'pipes'</code></td>
+<td>3.13</td>
+<td>See <a href="https://docs.python.org/3/whatsnew/3.13.html">what was removed</a></td>
+</tr>
+<tr>
+<td><code>2to3: command not found</code></td>
+<td>3.13</td>
+<td>Write old Python 2 code again</td>
 </tr>
 </tbody>
 </table>
-<h2 id="virtual-environments">Virtual Environments<a class="headerlink" href="#virtual-environments" title="Permanent link">&para;</a></h2>
+<p>If the error comes from a package and not from your code, update that package.</p>
+<h2 id="changed-behavior">Changed Behavior<a class="headerlink" href="#changed-behavior" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>You see</th>
+<th>Since</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ModuleNotFoundError</code> after package install</td>
-<td>All</td>
-<td>Package installed to system Python, not active venv</td>
-<td>Activate venv: <code>source venv/bin/activate</code>; reinstall package</td>
-<td>N/A</td>
+<td>A certificate that worked is refused, such as <code>Missing Authority Key Identifier</code></td>
+<td>3.13 checks more strictly</td>
+<td>Get a correct certificate from your CA. Ask your PKI team</td>
 </tr>
 <tr>
-<td><code>pip: command not found</code> inside venv</td>
-<td>All</td>
-<td>venv created without pip (<code>--without-pip</code>) or pip removed</td>
-<td>Recreate venv: <code>python -m venv --clear venv</code></td>
-<td>N/A</td>
+<td><code>datetime.utcnow() is deprecated</code></td>
+<td>3.12</td>
+<td><code>datetime.now(timezone.utc)</code></td>
+</tr>
+<tr>
+<td><code>invalid escape sequence</code></td>
+<td>3.12 warns more clearly</td>
+<td>Write <code>r"\d"</code> for patterns</td>
+</tr>
+<tr>
+<td><code>can't pickle</code> with <code>multiprocessing</code> on Linux</td>
+<td>3.14 starts processes in another way</td>
+<td>Put the start of the program under <code>if __name__ == "__main__":</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="rest-api-integration">REST API Integration<a class="headerlink" href="#rest-api-integration" title="Permanent link">&para;</a></h2>
+<h2 id="pip-and-packages">pip and Packages<a class="headerlink" href="#pip-and-packages" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>You see</th>
+<th>Why</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ConnectionRefusedError: [Errno 111] Connection refused</code></td>
-<td>All</td>
-<td>Target service not listening or port blocked</td>
-<td>Verify service is running; check port with <code>nc -zv &lt;host&gt; &lt;port&gt;</code></td>
-<td>N/A</td>
+<td><code>externally-managed-environment</code></td>
+<td>Newer Linux versions protect the system's Python</td>
+<td>Use a <a href="../../deploy/#create-a-virtual-environment">virtual environment</a></td>
 </tr>
 <tr>
-<td><code>requests.exceptions.Timeout</code> on large API responses</td>
-<td>All</td>
-<td>The <code>timeout=</code> value set on the call is shorter than the server needs (requests has no default timeout — without <code>timeout=</code> it waits indefinitely; see <a href="https://requests.readthedocs.io/en/latest/user/advanced/#timeouts">requests timeouts</a>)</td>
-<td>Raise the read timeout, e.g. <code>requests.get(url, timeout=(5, 120))</code> (connect, read)</td>
-<td>N/A</td>
+<td><code>bad interpreter: No such file or directory</code></td>
+<td>The environment was moved, or its Python was removed</td>
+<td>Create it again</td>
 </tr>
 <tr>
-<td><code>json.decoder.JSONDecodeError</code> parsing API response</td>
-<td>All</td>
-<td>API returning HTML error page instead of JSON (e.g., 503)</td>
-<td>Check <code>response.status_code</code> before parsing; log <code>response.text</code> for debugging</td>
-<td>N/A</td>
+<td>pip accepts your company's CA, but <code>requests</code> doesn't</td>
+<td>pip also uses the system's list. <code>requests</code> has its own</td>
+<td><a href="../../security/encryption/#check-certificates">Tell <code>requests</code> which list to use</a></td>
 </tr>
 </tbody>
 </table>
+<h2 id="old-advice-thats-wrong">Old Advice That's Wrong<a class="headerlink" href="#old-advice-thats-wrong" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>"Add the CA to the system, and <code>requests</code> works."</strong> Not by itself, because <code>requests</code> has its own list</li>
+<li><strong>"Use <code>--trusted-host</code> behind a proxy."</strong> It turns off the check that protects you from changed packages</li>
+<li><strong>"Use <code>--break-system-packages</code>."</strong> It can break the tools of your Linux</li>
+<li><strong>"Run it with more rights."</strong> Find out which right is missing</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-W<span class="w"> </span>error::DeprecationWarning<span class="w"> </span>-m<span class="w"> </span>pytest
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
+</code></pre></div>
+<p>Both end without errors on the new version.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Python — Common Issues</a></li>
-<li><a href="../../../ansible/troubleshooting/known-issues/">Ansible — Known Issues</a></li>
-<li><a href="../../../terraform/troubleshooting/known-issues/">Terraform — Known Issues</a></li>
+<li><a href="../common-issues/">Common issues</a></li>
+<li><a href="../../operations/install-upgrade/">Install and upgrade</a></li>
+<li><a href="https://docs.python.org/3/whatsnew/">What's new in Python</a></li>
 </ul>
 
 
@@ -7578,7 +7626,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:08:13 UTC"><span class="timeago" datetime="2026-12-29T09:08:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:08:13 UTC">2026-12-29</span>
   </span>
 
     

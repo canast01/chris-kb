@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Least Privilege Access Model, AWS IAM Least Privilege, Access Policies Reference.">
+        <meta name="description" content="Give each Python job its own account with only the rights it needs, on the server and in the systems it talks to, and check it twice a year.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Access Control", "url": "https://chrisanastasiadis.com/automation/python/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Least Privilege Access Model, AWS IAM Least Privilege, Access Policies Reference.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Access Control", "url": "https://chrisanastasiadis.com/automation/python/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Give each Python job its own account with only the rights it needs, on the server and in the systems it talks to, and check it twice a year.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Least Privilege Access Model, AWS IAM Least Privilege, Access Policies Reference." />
+<meta property="og:description" content="Give each Python job its own account with only the rights it needs, on the server and in the systems it talks to, and check it twice a year." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Least Privilege Access Model, AWS IAM Least Privilege, Access Policies Reference." />
+<meta property="twitter:description" content="Give each Python job its own account with only the rights it needs, on the server and in the systems it talks to, and check it twice a year." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/security/access-control/index.png" />
 </head>
   
@@ -7396,65 +7396,78 @@
 
 <h1 id="python-automation-access-control">Python Automation — Access Control<a class="headerlink" href="#python-automation-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Access Control reference covering Least Privilege Access Model, AWS IAM Least Privilege, Access Policies Reference.</p>
-<p><em>Applies to: Python 3.x</em></p>
+<p>Give each job its own account, with only the rights that it needs.</p>
+<p><em>Applies to: Python 3.11 to 3.15</em></p>
+</div>
+<p><img alt="Python Automation — Access Control diagram: One job, Its own account on the server, Its own account in the target, Read only, May change these items, Reports" src="kroki-generated-906a277c-7198-38ba-a547-6c89d39bba3e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.python.org/3/">Python</a>, <a href="https://pip.pypa.io/en/stable/">pip</a> and <a href="https://requests.readthedocs.io/en/latest/">requests</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> an administrator of the server and of the target system</li>
+<li><strong>Changes:</strong> test the job after you remove a right. Keep a note of the old rights</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. The examples use the folder <code>/opt/automation/&lt;project&gt;</code> and the account <code>automation</code></li>
 </ul>
-<hr />
-<h2 id="least-privilege-access-model">Least Privilege Access Model<a class="headerlink" href="#least-privilege-access-model" title="Permanent link">&para;</a></h2>
-<p><img alt="Least Privilege Access Model diagram: Python Script (automation job), Dedicated Service Account (linux: automation user), IAM Role / API Token (scoped to task)" src="kroki-generated-4e0f2a94-0552-32c8-b5cf-232fa0e6659d.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify effective permissions for an IAM role</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--policy-source-arn<span class="w"> </span>arn:aws:iam::123456789012:role/automation-role<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--action-names<span class="w"> </span>s3:GetObject<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--resource-arns<span class="w"> </span>arn:aws:s3:::my-bucket/*
+<h2 id="the-rules">The Rules<a class="headerlink" href="#the-rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>One account for each job.</strong> Then you can see in the logs who did what, and turn off one job without breaking the others.</li>
+<li><strong>Never a person's account.</strong> The job stops when that person leaves, and has all their rights.</li>
+<li><strong>Reports only read.</strong> If a job makes a report and changes things, split it into two.</li>
+<li><strong>Limit it to some items</strong> where the system can do that, such as one folder or one project.</li>
+<li><strong>Give each account an owner and an end date.</strong></li>
+</ol>
+<h2 id="on-the-server">On the Server<a class="headerlink" href="#on-the-server" title="Permanent link">&para;</a></h2>
+<p>The script runs as an account without a login, and can't change its own code. See <a href="../../operations/procedures/#put-a-script-on-a-server">Put a script on a server</a>.</p>
+<p>Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>systemctl<span class="w"> </span>show<span class="w"> </span>&lt;job&gt;.service<span class="w"> </span>-p<span class="w"> </span>User
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>runuser<span class="w"> </span>-u<span class="w"> </span>automation<span class="w"> </span>--<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-w<span class="w"> </span>/opt/automation/&lt;project&gt;<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"can change its own code"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>automation
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>systemd-analyze<span class="w"> </span>security<span class="w"> </span>&lt;job&gt;.service
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output depends on the account and policies (JSON with `UserId`/`Account`/`Arn`, then `EvaluationResults`); see https://awscli.amazonaws.com/v2/documentation/api/latest/reference/sts/get-caller-identity.html and https://awscli.amazonaws.com/v2/documentation/api/latest/reference/iam/simulate-principal-policy.html
+<ul>
+<li><code>User=</code> must not be empty. Empty means root</li>
+<li>The second command should print nothing</li>
+<li><code>sudo</code> rights should be none, or a few exact commands. A command with <code>*</code> in it often gives more than you think</li>
+</ul>
+<p>If the job needs one thing as root, put only that part in its own small service. Don't run the whole script as root.</p>
+<h2 id="in-the-target-system">In the Target System<a class="headerlink" href="#in-the-target-system" title="Permanent link">&para;</a></h2>
+<p>Find out what the job really needs. Read the code, and list each call. Then make a role with only these rights.</p>
+<p>For AWS, test it without changing anything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>aws<span class="w"> </span>iam<span class="w"> </span>simulate-principal-policy<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--policy-source-arn<span class="w"> </span>&lt;role_arn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--action-names<span class="w"> </span>s3:GetObject<span class="w"> </span>s3:DeleteObject<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--resource-arns<span class="w"> </span>&lt;bucket_arn&gt;/*
 </code></pre></div>
-<h2 id="access-policies-reference">Access Policies Reference<a class="headerlink" href="#access-policies-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Principle</th>
-<th>Practice</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Least privilege</td>
-<td>Grant only the permissions the script actually needs</td>
-</tr>
-<tr>
-<td>Separation of duties</td>
-<td>Read-only scripts use read-only tokens; write scripts use write tokens</td>
-</tr>
-<tr>
-<td>Token scoping</td>
-<td>Scope API tokens to specific resources, not entire platforms</td>
-</tr>
-<tr>
-<td>Account isolation</td>
-<td>Use a dedicated service account — never a personal account</td>
-</tr>
-<tr>
-<td>Regular review</td>
-<td>Audit script credentials and permissions quarterly</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>Look for <code>allowed</code> where you want it, and <code>implicitDeny</code> where you don't. The simulation doesn't know every rule, so test the real job too.</p>
+<h2 id="who-can-change-the-code">Who Can Change the Code?<a class="headerlink" href="#who-can-change-the-code" title="Permanent link">&para;</a></h2>
+<p>Whoever can change the script has all of its rights. So protect the repository too:</p>
+<ul>
+<li>Each change needs a review by a second person</li>
+<li>Only a few people can change the main branch and the tags</li>
+<li>Only a few people can log in to the automation server</li>
+</ul>
+<h2 id="check-it-twice-a-year">Check It Twice a Year<a class="headerlink" href="#check-it-twice-a-year" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Does each job still run, and does someone still need it?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Does each account have an owner who still works here?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Does it have rights that it never uses?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Did someone log in with it by hand?</li>
+</ul>
+<p>Remove what nobody needs. First turn it off for a few weeks, then delete it.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The job works with the smaller role</li>
+<li>Something that it must not do is refused. Try it</li>
+<li>The target's log shows the job's own account</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Python — Authentication</a></li>
-<li><a href="../hardening/">Python — Hardening</a></li>
-<li><a href="../encryption/">Python — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/procedures/">Procedures</a></li>
 </ul>
 
 
@@ -7478,7 +7491,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:08:13 UTC"><span class="timeago" datetime="2026-12-29T09:08:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:08:13 UTC">2026-12-29</span>
   </span>
 
     

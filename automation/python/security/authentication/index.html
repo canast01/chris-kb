@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Credential Flow — API Authentication, .env Files with python-dotenv, OAuth 2.0 (Client Credentials), Credential...">
+        <meta name="description" content="Give Python scripts passwords and tokens safely: systemd credentials, Vault, AWS roles, OAuth 2.0 and SSH keys, and what to do after a leak.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Authentication", "url": "https://chrisanastasiadis.com/automation/python/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Credential Flow — API Authentication, .env Files with python-dotenv, OAuth 2.0 (Client Credentials), Credential...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Authentication", "url": "https://chrisanastasiadis.com/automation/python/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Give Python scripts passwords and tokens safely: systemd credentials, Vault, AWS roles, OAuth 2.0 and SSH keys, and what to do after a leak.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Credential Flow — API Authentication, .env Files with python-dotenv, OAuth 2.0 (Client Credentials), Credential..." />
+<meta property="og:description" content="Give Python scripts passwords and tokens safely: systemd credentials, Vault, AWS roles, OAuth 2.0 and SSH keys, and what to do after a leak." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Credential Flow — API Authentication, .env Files with python-dotenv, OAuth 2.0 (Client Credentials), Credential..." />
+<meta property="twitter:description" content="Give Python scripts passwords and tokens safely: systemd credentials, Vault, AWS roles, OAuth 2.0 and SSH keys, and what to do after a leak." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/security/authentication/index.png" />
 </head>
   
@@ -7396,105 +7396,131 @@
 
 <h1 id="python-automation-authentication">Python Automation — Authentication<a class="headerlink" href="#python-automation-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Authentication reference covering Credential Flow — API Authentication, .env Files with python-dotenv, OAuth 2.0 (Client Credentials), Credential Management Reference.</p>
-<p><em>Applies to: Python 3.x</em></p>
+<p>Give your scripts passwords and tokens without writing them in the code.</p>
+<p><em>Applies to: Python 3.11 to 3.15</em></p>
 </div>
-<p><img alt="Python Automation — Authentication diagram: User / Service, Python, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-64663657-b541-3334-8e05-b8da9d318dbe.svg" /></p>
+<p><img alt="Python Automation — Authentication diagram: Where does the script run?, In a cloud: use a role, no password, On a server: secrets manager or systemd" src="kroki-generated-3caaba59-99ff-3beb-99ab-6f5af814b04a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.python.org/3/">Python</a>, <a href="https://pip.pypa.io/en/stable/">pip</a> and <a href="https://requests.readthedocs.io/en/latest/">requests</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> an administrator of the server and of the target system</li>
+<li><strong>Changes:</strong> a new password or token stops every script that still uses the old one. Find them all first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. The examples use the folder <code>/opt/automation/&lt;project&gt;</code> and the account <code>automation</code></li>
 </ul>
-<hr />
-<h2 id="credential-flow-api-authentication">Credential Flow — API Authentication<a class="headerlink" href="#credential-flow-api-authentication" title="Permanent link">&para;</a></h2>
-<p><img alt="Credential Flow — API Authentication diagram: Python Script, Environment Variable (os.environ), .env File (python-dotenv)" src="kroki-generated-4f4bacc4-f8b3-3a0b-bead-10a5412b23c1.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">load_dotenv</span><span class="p">()</span>   <span class="c1"># finds .env by searching upward from this script's directory</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">api_key</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"API_KEY"</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">api_url</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"API_URL"</span><span class="p">,</span> <span class="s2">"https://api.example.com"</span><span class="p">)</span>
+<h2 id="choose-the-best-way">Choose the Best Way<a class="headerlink" href="#choose-the-best-way" title="Permanent link">&para;</a></h2>
+<p>From best to worst:</p>
+<ol>
+<li><strong>No secret at all.</strong> In AWS, Azure and Google Cloud, give the server or container a role. The cloud library finds it by itself.</li>
+<li><strong>A short-lived token</strong> from a secrets manager or OAuth.</li>
+<li><strong>A secret that systemd gives to one job.</strong></li>
+<li><strong>A <code>.env</code> file,</strong> only on your own computer.</li>
+</ol>
+<p>Never put a secret in the code, in Git, or on the command line. Other users of the server can see command lines with <code>ps</code>.</p>
+<p>Environment variables are better, but not perfect: every program that the script starts gets them too.</p>
+<h2 id="with-systemd">With systemd<a class="headerlink" href="#with-systemd" title="Permanent link">&para;</a></h2>
+<p>This needs systemd 247 or newer, so not RHEL 8.</p>
+<ol>
+<li>
+<p>Store the secret so that only root can read it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>install<span class="w"> </span>-d<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>/etc/automation
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>install<span class="w"> </span>-m<span class="w"> </span><span class="m">600</span><span class="w"> </span>/dev/null<span class="w"> </span>/etc/automation/api_token
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># .env file contents — add .env to .gitignore</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">API_KEY</span><span class="o">=</span><span class="s">mykey</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">API_URL</span><span class="o">=</span><span class="s">https://api.example.com</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="na">DB_PASSWORD</span><span class="o">=</span><span class="s">s3cr3t</span>
+<p>Then write it into the file with an editor.</p>
+</li>
+<li>
+<p>Add it to the <code>[Service]</code> part of the job:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="na">LoadCredential</span><span class="o">=</span><span class="s">api_token:/etc/automation/api_token</span>
 </code></pre></div>
-<p>If <code>.env</code> was already committed, <code>git rm --cached .env</code> stops tracking it, but the secret stays in history — rotate it.</p>
-<h2 id="oauth-20-client-credentials">OAuth 2.0 (Client Credentials)<a class="headerlink" href="#oauth-20-client-credentials" title="Permanent link">&para;</a></h2>
-<p>Used for machine-to-machine authentication where no user interaction is needed.</p>
+</li>
+<li>
+<p>Read it in the script:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_access_token</span><span class="p">(</span><span class="n">token_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">client_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">client_secret</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="n">token_url</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">data</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>            <span class="s2">"grant_type"</span><span class="p">:</span> <span class="s2">"client_credentials"</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>            <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">client_id</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>            <span class="s2">"client_secret"</span><span class="p">:</span> <span class="n">client_secret</span><span class="p">,</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>            <span class="s2">"scope"</span><span class="p">:</span> <span class="n">scope</span><span class="p">,</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="p">},</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="p">)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">return</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"access_token"</span><span class="p">]</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">token</span> <span class="o">=</span> <span class="n">get_access_token</span><span class="p">(</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">token_url</span><span class="o">=</span><span class="s2">"https://auth.example.com/oauth/token"</span><span class="p">,</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">client_id</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"CLIENT_ID"</span><span class="p">],</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">client_secret</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"CLIENT_SECRET"</span><span class="p">],</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">scope</span><span class="o">=</span><span class="s2">"read:servers write:servers"</span><span class="p">,</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="p">)</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">secret</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"CREDENTIALS_DIRECTORY"</span><span class="p">])</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
 </code></pre></div>
-<h2 id="credential-management-reference">Credential Management Reference<a class="headerlink" href="#credential-management-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Use case</th>
-<th>Store secret in</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Environment variable</td>
-<td>Any script</td>
-<td>Shell, CI/CD secrets, systemd unit</td>
-</tr>
-<tr>
-<td><code>.env</code> file</td>
-<td>Local development</td>
-<td>Not in version control</td>
-</tr>
-<tr>
-<td>AWS Secrets Manager</td>
-<td>AWS-hosted scripts</td>
-<td>IAM role, not hardcoded</td>
-</tr>
-<tr>
-<td>HashiCorp Vault</td>
-<td>Multi-cloud / on-prem</td>
-<td>Vault token via env var</td>
-</tr>
-<tr>
-<td>Python keyring</td>
-<td>Interactive desktop tools</td>
-<td>OS keychain</td>
-</tr>
-</tbody>
-</table>
-<hr />
+</li>
+</ol>
+<p>Only this service can read it, and only while it runs.</p>
+<h2 id="with-hashicorp-vault">With HashiCorp Vault<a class="headerlink" href="#with-hashicorp-vault" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hvac</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">client</span> <span class="o">=</span> <span class="n">hvac</span><span class="o">.</span><span class="n">Client</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"VAULT_ADDR"</span><span class="p">])</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">client</span><span class="o">.</span><span class="n">auth</span><span class="o">.</span><span class="n">approle</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="n">role_id</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"ROLE_ID"</span><span class="p">],</span> <span class="n">secret_id</span><span class="o">=</span><span class="n">secret</span><span class="p">(</span><span class="s2">"vault_secret_id"</span><span class="p">))</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">secrets</span><span class="o">.</span><span class="n">kv</span><span class="o">.</span><span class="n">v2</span><span class="o">.</span><span class="n">read_secret_version</span><span class="p">(</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">path</span><span class="o">=</span><span class="s2">"automation/&lt;project&gt;"</span><span class="p">,</span> <span class="n">mount_point</span><span class="o">=</span><span class="s2">"secret"</span><span class="p">,</span> <span class="n">raise_on_deleted_version</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">token</span> <span class="o">=</span> <span class="n">answer</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"api_token"</span><span class="p">]</span>
+</code></pre></div>
+<p><code>secret()</code> is the function from above. Give this role only the right to read this one path.</p>
+<h2 id="with-aws">With AWS<a class="headerlink" href="#with-aws" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">boto3</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">client</span> <span class="o">=</span> <span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="s2">"secretsmanager"</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">token</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_secret_value</span><span class="p">(</span><span class="n">SecretId</span><span class="o">=</span><span class="s2">"&lt;name&gt;"</span><span class="p">)[</span><span class="s2">"SecretString"</span><span class="p">]</span>
+</code></pre></div>
+<p>There's no password in this code. On AWS, the role of the server or container is used.</p>
+<h2 id="oauth-20-for-programs">OAuth 2.0 for Programs<a class="headerlink" href="#oauth-20-for-programs" title="Permanent link">&para;</a></h2>
+<p>Many web APIs give you a token for a short time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_token</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">client_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">client_secret</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">answer</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="n">url</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"grant_type"</span><span class="p">:</span> <span class="s2">"client_credentials"</span><span class="p">,</span> <span class="s2">"scope"</span><span class="p">:</span> <span class="n">scope</span><span class="p">},</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">auth</span><span class="o">=</span><span class="p">(</span><span class="n">client_id</span><span class="p">,</span> <span class="n">client_secret</span><span class="p">),</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="n">timeout</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="p">)</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">answer</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="k">return</span> <span class="n">answer</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"access_token"</span><span class="p">]</span>
+</code></pre></div>
+<ul>
+<li>Some servers want the ID and the secret in <code>data</code> instead of <code>auth</code>. Read the API's guide</li>
+<li>The token ends after a while, often one hour. In a long job, get a new one when you see error 401</li>
+<li>Ask for the smallest scope that works</li>
+</ul>
+<h2 id="ssh-with-paramiko">SSH with Paramiko<a class="headerlink" href="#ssh-with-paramiko" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">paramiko</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">client</span> <span class="o">=</span> <span class="n">paramiko</span><span class="o">.</span><span class="n">SSHClient</span><span class="p">()</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">client</span><span class="o">.</span><span class="n">load_system_host_keys</span><span class="p">()</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">client</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"server1.example.com"</span><span class="p">,</span> <span class="n">username</span><span class="o">=</span><span class="s2">"automation"</span><span class="p">,</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>               <span class="n">key_filename</span><span class="o">=</span><span class="s2">"/etc/automation/id_ed25519"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">stderr</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">exec_command</span><span class="p">(</span><span class="s2">"uptime"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="n">stdout</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">recv_exit_status</span><span class="p">())</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div>
+<p>Many examples add <code>AutoAddPolicy</code>. <strong>Don't.</strong> It trusts any new server, so an attacker in between can read everything. Add the server's key to <code>known_hosts</code> first, after you compared it.</p>
+<h2 id="after-a-leak">After a Leak<a class="headerlink" href="#after-a-leak" title="Permanent link">&para;</a></h2>
+<p>If a secret was in Git, in a log or in a ticket, treat it as stolen. Deleting the line doesn't help, because the history still has it.</p>
+<ol>
+<li>Make a new secret, and give it to the job.</li>
+<li>Check that the job works.</li>
+<li>Turn off the old secret. If someone is already using it, do this <strong>first</strong>.</li>
+<li>Look in the target's log for logins that aren't yours, since the day it leaked.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>git<span class="w"> </span>grep<span class="w"> </span>-nIiE<span class="w"> </span><span class="s2">"(password|secret|token|api_key) *[:=] *['\"]"</span><span class="w"> </span>--<span class="w"> </span><span class="s1">'*.py'</span><span class="w"> </span><span class="s1">'*.yaml'</span><span class="w"> </span><span class="s1">'*.toml'</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ps<span class="w"> </span>-eo<span class="w"> </span>args<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"[p]assword"</span>
+</code></pre></div>
+<ul>
+<li>The first command finds no real secrets. For the whole history, use a tool such as <a href="https://github.com/gitleaks/gitleaks">gitleaks</a></li>
+<li>The second shows nothing</li>
+<li>The old secret no longer works. Test it</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Python — Access Control</a></li>
-<li><a href="../hardening/">Python — Hardening</a></li>
-<li><a href="../encryption/">Python — Encryption</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="../encryption/">Encryption</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
 </ul>
 
 
@@ -7518,7 +7544,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:08:13 UTC"><span class="timeago" datetime="2026-12-29T09:08:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:08:13 UTC">2026-12-29</span>
   </span>
 
     

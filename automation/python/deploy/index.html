@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up Python for automation: install it, create a virtual environment, pin the packages, keep secrets out of the code, and test every change.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Environment Setup", "url": "https://chrisanastasiadis.com/automation/python/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Environment Setup", "url": "https://chrisanastasiadis.com/automation/python/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up Python for automation: install it, create a virtual environment, pin the packages, keep secrets out of the code, and test every change.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — Environment Setup - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Set up Python for automation: install it, create a virtual environment, pin the packages, keep secrets out of the code, and test every change." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — Environment Setup - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Set up Python for automation: install it, create a virtual environment, pin the packages, keep secrets out of the code, and test every change." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/deploy/index.png" />
 </head>
   
@@ -7118,251 +7118,132 @@
 
 
 <h1 id="python-automation-environment-setup">Python Automation — Environment Setup<a class="headerlink" href="#python-automation-environment-setup" title="Permanent link">&para;</a></h1>
-<p>This guide covers installing Python, isolating dependencies with a virtual environment,
-managing packages, loading secrets safely, integrating with VS Code, and wiring a CI
-pipeline before running your first automation scripts.</p>
-<hr />
-<p><img alt="Python Automation — Environment Setup diagram: Plan, Install Python, Create a Project Virtual Environment, Install Project Dependencies" src="kroki-generated-72eaa440-ffb1-3b31-803e-b57338dcedd5.svg" /></p>
+<div class="kb-summary">
+<p>Set up a clean place for your Python scripts, on your computer and on a server.</p>
+<p><em>Applies to: Python 3.11 to 3.15</em></p>
+</div>
+<p><img alt="Python Automation — Environment Setup diagram: Install Python, Create a virtual environment, Install pinned packages, Add secrets, Test" src="kroki-generated-ef19670e-9453-3471-a6a3-e08de611fde3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.python.org/3/">Python</a>, <a href="https://pip.pypa.io/en/stable/">pip</a> and <a href="https://requests.readthedocs.io/en/latest/">requests</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> an administrator account to install Python. The rest works with your own account</li>
+<li><strong>Changes:</strong> test on a test server first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. The examples use the folder <code>/opt/automation/&lt;project&gt;</code> and the account <code>automation</code></li>
 </ul>
-<hr />
 <h2 id="install-python">Install Python<a class="headerlink" href="#install-python" title="Permanent link">&para;</a></h2>
-<p><strong>Linux (RHEL/Fedora/Rocky)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>python3<span class="w"> </span>python3-pip
+<p>Use a version that still gets fixes. In December 2026, these are 3.11 to 3.15. See the <a href="https://devguide.python.org/versions/">list of versions</a>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">RHEL and Rocky</label><label for="__tabbed_1_2">Ubuntu and Debian</label><label for="__tabbed_1_3">macOS</label><label for="__tabbed_1_4">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>python3
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
-</code></pre></div>
-<p><strong>Linux (Debian/Ubuntu)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>python3<span class="w"> </span>python3-pip
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
-</code></pre></div>
-<p><strong>macOS</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>brew<span class="w"> </span>install<span class="w"> </span>python
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output depends on the current Homebrew formula version; see https://docs.brew.sh/Homebrew-and-Python
-</code></pre></div>
-<p><strong>Windows</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">winget</span> <span class="n">install</span> <span class="n">Python</span><span class="p">.</span><span class="n">Python</span><span class="p">.</span><span class="n">3</span><span class="p">.</span><span class="n">14</span>   <span class="c"># winget IDs are per minor version: Python.Python.3.&lt;minor&gt;</span>
-</code></pre></div>
-<p><strong>Verify</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python3<span class="w"> </span>--version
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>pip3<span class="w"> </span>--version
-</code></pre></div>
-<p>On Linux/macOS always use <code>python3</code>/<code>pip3</code> to avoid invoking a system Python 2
-interpreter.</p>
-<hr />
-<h2 id="create-a-project-virtual-environment">Create a Project Virtual Environment<a class="headerlink" href="#create-a-project-virtual-environment" title="Permanent link">&para;</a></h2>
-<p>A virtual environment isolates project dependencies from the system Python and from
-other projects. Always create one before installing packages.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
-</code></pre></div>
-<p><strong>Activate</strong> — Linux/macOS: <code>source .venv/bin/activate</code> —
-Windows PowerShell: <code>.venv\Scripts\Activate.ps1</code></p>
-<p>Upgrade pip after activation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output depends on the installed and latest pip versions; see https://pip.pypa.io/en/stable/cli/pip_install/
-</code></pre></div>
-<p>Add <code>.venv/</code> to <code>.gitignore</code> so the directory is not committed to version control.</p>
-<hr />
-<h2 id="install-project-dependencies">Install Project Dependencies<a class="headerlink" href="#install-project-dependencies" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># From a requirements file</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Or individually</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>pip<span class="w"> </span>install<span class="w"> </span>requests<span class="w"> </span>boto3<span class="w"> </span>azure-identity<span class="w"> </span>paramiko<span class="w"> </span>pyyaml
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>requests</code></td>
-<td>HTTP client for REST API calls</td>
-</tr>
-<tr>
-<td><code>boto3</code></td>
-<td>AWS SDK</td>
-</tr>
-<tr>
-<td><code>azure-identity</code></td>
-<td>Azure authentication</td>
-</tr>
-<tr>
-<td><code>paramiko</code></td>
-<td>SSH client for remote execution</td>
-</tr>
-<tr>
-<td><code>pyyaml</code></td>
-<td>YAML parsing</td>
-</tr>
-<tr>
-<td><code>python-dotenv</code></td>
-<td>Load <code>.env</code> into environment variables</td>
-</tr>
-</tbody>
-</table>
-<p>Freeze dependencies after installing:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>pip<span class="w"> </span>freeze<span class="w"> </span>&gt;<span class="w"> </span>requirements.txt
-</code></pre></div>
-<hr />
-<h2 id="configure-environment-variables">Configure Environment Variables<a class="headerlink" href="#configure-environment-variables" title="Permanent link">&para;</a></h2>
-<p>Store credentials in a <code>.env</code> file and load them at runtime — never hard-code them
-in source files.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># .env  (file contents — create it with an editor; restrict it with chmod 600 .env)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="na">VCENTER_HOST</span><span class="o">=</span><span class="s">vcenter.corp.local</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="na">VCENTER_USER</span><span class="o">=</span><span class="s">automation@corp.local</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="na">VCENTER_PASS</span><span class="o">=</span><span class="s">changeme</span>
-</code></pre></div>
-<p>Install and use <code>python-dotenv</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>pip<span class="w"> </span>install<span class="w"> </span>python-dotenv
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">load_dotenv</span><span class="p">()</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="n">vcenter_host</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"VCENTER_HOST"</span><span class="p">)</span>
-</code></pre></div>
-<p>Add <code>.env</code> to <code>.gitignore</code> immediately:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">".env"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.gitignore
-</code></pre></div>
-<p>In production, inject secrets from a secrets manager (HashiCorp Vault, AWS Secrets
-Manager, GitHub Actions secrets) rather than shipping a <code>.env</code> file.</p>
-<hr />
-<h2 id="set-up-ide-integration-vs-code">Set Up IDE Integration (VS Code)<a class="headerlink" href="#set-up-ide-integration-vs-code" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Install the <strong>Python</strong> extension (<code>ms-python.python</code>).</li>
-<li>Open the Command Palette (<code>Ctrl+Shift+P</code>) → <strong>Python: Select Interpreter</strong> →
-   choose the <code>.venv</code> interpreter.</li>
-<li>Install the <strong>Black Formatter</strong> (<code>ms-python.black-formatter</code>) and <strong>Ruff</strong>
-   (<code>charliermarsh.ruff</code>) extensions — the Python extension no longer supports the
-   old <code>python.formatting.*</code> / <code>python.linting.*</code> settings
-   (<a href="https://code.visualstudio.com/docs/python/linting">VS Code: Python linting</a>,
-   <a href="https://code.visualstudio.com/docs/python/formatting">formatting</a>).</li>
-</ol>
-<p>Install the tools in the venv too (for CI and the command line), then set the default formatter in <code>.vscode/settings.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>pip<span class="w"> </span>install<span class="w"> </span>black<span class="w"> </span>ruff
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="p">{</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">    </span><span class="nt">"[python]"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">        </span><span class="nt">"editor.defaultFormatter"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ms-python.black-formatter"</span><span class="p">,</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="w">        </span><span class="nt">"editor.formatOnSave"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="p">}</span>
-</code></pre></div>
-<hr />
-<h2 id="configure-a-ci-pipeline-for-python-scripts">Configure a CI Pipeline for Python Scripts<a class="headerlink" href="#configure-a-ci-pipeline-for-python-scripts" title="Permanent link">&para;</a></h2>
-<p>Create <code>.github/workflows/python.yml</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Python CI</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="w">  </span><span class="nt">test</span><span class="p">:</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-python@v5</span>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="w">          </span><span class="nt">python-version</span><span class="p">:</span><span class="w"> </span><span class="s">"3.12"</span>
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pip install --upgrade pip &amp;&amp; pip install -r requirements.txt</span>
-<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff check .</span>
-<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python -m pytest</span>
-</code></pre></div>
-<p>Add the <code>test</code> job as a required status check under <strong>Settings → Branches → Branch
-protection rules</strong> to block merges when tests fail.</p>
-<p>Pass secrets via GitHub Actions secrets: <code>env: VCENTER_HOST: ${{ secrets.VCENTER_HOST }}</code>.</p>
-<hr />
-<h2 id="validate-the-environment">Validate the Environment<a class="headerlink" href="#validate-the-environment" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Python version</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>python3<span class="w"> </span>--version
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Installed packages</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>pip<span class="w"> </span>list
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="c1"># Import check</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import requests; print(requests.__version__)"</span>
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="c1"># Env variable load</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from dotenv import load_dotenv; import os; load_dotenv(); print(os.getenv('VCENTER_HOST'))"</span>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="c1"># Run first script</span>
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>python3<span class="w"> </span>scripts/hello.py
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>None</code> printed instead of the VCENTER_HOST value</td>
-<td><code>os.getenv()</code> returns <code>None</code> for a missing variable. Ensure <code>.env</code> contains <code>VCENTER_HOST</code> and is in the current directory (for <code>python3 -c</code>) or in the script's directory or a parent (for scripts).</td>
-</tr>
-</tbody>
-</table>
 </div>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>python3 --version</code></td>
-<td>A supported release — 3.11 or later as of 2026-11-26 (<a href="https://devguide.python.org/versions/">status</a>)</td>
-</tr>
-<tr>
-<td><code>pip list</code></td>
-<td>All packages from <code>requirements.txt</code> listed</td>
-</tr>
-<tr>
-<td><code>import requests</code></td>
-<td>Prints version without <code>ModuleNotFoundError</code></td>
-</tr>
-<tr>
-<td><code>load_dotenv()</code> check</td>
-<td>Prints value from <code>.env</code>, not <code>None</code></td>
-</tr>
-<tr>
-<td>First script</td>
-<td>Runs without import or missing-variable errors</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>apt<span class="w"> </span>install<span class="w"> </span>python3<span class="w"> </span>python3-venv
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>brew<span class="w"> </span>install<span class="w"> </span>python
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>Get the Python install manager from <a href="https://www.python.org/downloads/">python.org</a> or the Microsoft Store. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">py</span> <span class="n">install</span> <span class="n">3</span><span class="p">.</span><span class="n">14</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">py</span> <span class="n">list</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Your Linux version may come with an older Python, such as 3.9 on RHEL 9. Red Hat keeps fixing that one, but new packages may not support it. See <a href="../operations/install-upgrade/">Install and upgrade</a> to add a newer one.</p>
+<div class="admonition warning">
+<p class="admonition-title">Leave the system's Python alone</p>
+<p>Linux tools such as <code>dnf</code> need it. Don't replace it, don't change where <code>/usr/bin/python3</code> points, and don't use <code>sudo pip install</code>.</p>
+</div>
+<h2 id="create-a-virtual-environment">Create a Virtual Environment<a class="headerlink" href="#create-a-virtual-environment" title="Permanent link">&para;</a></h2>
+<p>This is a folder with its own packages. Make one for each project, so that projects can't break each other:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+</code></pre></div>
+<p>On Windows, use <code>py -m venv .venv</code> and <code>.venv\Scripts\Activate.ps1</code>.</p>
+<p>You can't move or copy this folder. If you need it somewhere else, create it again there.</p>
+<h2 id="install-the-packages">Install the Packages<a class="headerlink" href="#install-the-packages" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Write the packages that you use in <code>requirements.in</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>requests
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>paramiko
+</code></pre></div>
+</li>
+<li>
+<p>Turn that into a full list with exact versions and checksums:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>pip-tools
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>pip-compile<span class="w"> </span>--generate-hashes<span class="w"> </span>requirements.in
+</code></pre></div>
+</li>
+<li>
+<p>Install from the list:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--require-hashes<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</code></pre></div>
+</li>
+</ol>
+<p>Now every server gets the same versions, and pip refuses a file that was changed. Run <code>pip-compile</code> with the same Python version and system that the server has.</p>
+<p><a href="https://docs.astral.sh/uv/">uv</a> does the same with one tool, and is much faster. Choose one way for the whole team.</p>
+<h2 id="keep-secrets-out-of-the-code">Keep Secrets Out of the Code<a class="headerlink" href="#keep-secrets-out-of-the-code" title="Permanent link">&para;</a></h2>
+<p>For your own computer, a <code>.env</code> file is fine. Tell Git to ignore it <strong>before</strong> you create it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'.venv/'</span><span class="w"> </span><span class="s1">'.env'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.gitignore
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>install<span class="w"> </span>-m<span class="w"> </span><span class="m">600</span><span class="w"> </span>/dev/null<span class="w"> </span>.env
+</code></pre></div>
+<p>Then add your values, such as <code>API_TOKEN=...</code>, with an editor.</p>
+<p>On a server, use a secrets manager or systemd. See <a href="../security/authentication/">Authentication</a>.</p>
+<h2 id="put-it-in-git">Put It in Git<a class="headerlink" href="#put-it-in-git" title="Permanent link">&para;</a></h2>
+<p>Commit the code, <code>requirements.in</code>, <code>requirements.txt</code> and <code>.gitignore</code>. Never commit <code>.venv</code> or <code>.env</code>.</p>
+<h2 id="test-every-change">Test Every Change<a class="headerlink" href="#test-every-change" title="Permanent link">&para;</a></h2>
+<p>This runs on GitHub for each change. Save it as <code>.github/workflows/python.yml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Python</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">permissions</span><span class="p">:</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nt">jobs</span><span class="p">:</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-python@v7</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">          </span><span class="nt">python-version</span><span class="p">:</span><span class="w"> </span><span class="s">"3.14"</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python -m pip install --require-hashes -r requirements.txt</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python -m pip install pytest ruff</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff check .</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python -m pytest</span>
+</code></pre></div>
+<p>Then require this check in the repository's branch rules. Without that, people can still merge a change that failed.</p>
+<h2 id="set-up-vs-code">Set Up VS Code<a class="headerlink" href="#set-up-vs-code" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install the <strong>Python</strong> and <strong>Ruff</strong> extensions.</li>
+<li>Press <code>Ctrl+Shift+P</code>, or <code>Cmd+Shift+P</code> on a Mac, and choose <strong>Python: Select Interpreter</strong>.</li>
+<li>Choose the one in <code>.venv</code>.</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys; print(sys.version); print(sys.prefix)"</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import requests; print(requests.__version__)"</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>git<span class="w"> </span>status<span class="w"> </span>--short
+</code></pre></div>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li>The version is the one you want, and <code>sys.prefix</code> ends in <code>.venv</code></li>
+<li><code>pip check</code> says <code>No broken requirements found.</code></li>
+<li>Git doesn't show <code>.env</code> or <code>.venv</code></li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Python — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Python — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Python — How It Works</a></li>
+<li><a href="../operations/procedures/">Procedures</a>: put it on a server and run it on a schedule</li>
+<li><a href="../operations/scripts/">Script template</a></li>
+<li><a href="../troubleshooting/common-issues/">Common issues</a></li>
 </ul>
 
 
@@ -7386,7 +7267,7 @@ protection rules</strong> to block merges when tests fail.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:08:13 UTC"><span class="timeago" datetime="2026-12-29T09:08:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:08:13 UTC">2026-12-29</span>
   </span>
 
     

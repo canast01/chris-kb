@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Issues reference covering Python Error Triage Flow, API and Network Timeouts, Common Errors Reference.">
+        <meta name="description" content="Fix common Python automation errors: missing modules, scripts that fail only on a schedule, certificates, timeouts, bad API answers and pip.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Common Issues", "url": "https://chrisanastasiadis.com/automation/python/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Python Error Triage Flow, API and Network Timeouts, Common Errors Reference.", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — Common Issues", "url": "https://chrisanastasiadis.com/automation/python/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Python automation errors: missing modules, scripts that fail only on a schedule, certificates, timeouts, bad API answers and pip.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Issues reference covering Python Error Triage Flow, API and Network Timeouts, Common Errors Reference." />
+<meta property="og:description" content="Fix common Python automation errors: missing modules, scripts that fail only on a schedule, certificates, timeouts, bad API answers and pip." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Issues reference covering Python Error Triage Flow, API and Network Timeouts, Common Errors Reference." />
+<meta property="twitter:description" content="Fix common Python automation errors: missing modules, scripts that fail only on a schedule, certificates, timeouts, bad API answers and pip." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -7364,107 +7364,256 @@
 
 <h1 id="python-automation-common-issues">Python Automation — Common Issues<a class="headerlink" href="#python-automation-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Common Issues reference covering Python Error Triage Flow, API and Network Timeouts, Common Errors Reference.</p>
-<p><em>Applies to: Python 3.x</em></p>
+<p>Find out why your script fails, and fix the cause.</p>
+<p><em>Applies to: Python 3.11 to 3.15</em></p>
 </div>
-<p><img alt="Python Automation — Common Issues diagram: Diagnostic Flow, Python Error Triage Flow, API and Network Timeouts, Common Errors Reference, Verify resolution" src="kroki-generated-43801f55-8c06-397a-a4f2-c48b9f22aa14.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Python Automation — Common Issues diagram: What do you see?, ModuleNotFoundError, Works by hand, fails on a schedule, Certificate error, Timeout or bad answer" src="kroki-generated-bcf1c954-7a98-3be5-8cc5-a1c2c78002af.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.python.org/3/">Python</a>, <a href="https://pip.pypa.io/en/stable/">pip</a> and <a href="https://requests.readthedocs.io/en/latest/">requests</a> documentation, read in December 2026. Nothing here was run on a production server.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> the account that runs the script, and its log</li>
+<li><strong>Changes:</strong> most steps only read. Get approval, and agree on a time, before you change anything</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. The examples use the folder <code>/opt/automation/&lt;project&gt;</code> and the account <code>automation</code></li>
 </ul>
-<hr />
-<h2 id="python-error-triage-flow">Python Error Triage Flow<a class="headerlink" href="#python-error-triage-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="api-and-network-timeouts">API and Network Timeouts<a class="headerlink" href="#api-and-network-timeouts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Always set a timeout — default is None (hangs forever)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'https://api.example.com/data'</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                        <span class="n">timeout</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>  <span class="c1"># (connect, read) seconds</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">ConnectTimeout</span><span class="p">:</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Connection timed out — check host and port"</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">ReadTimeout</span><span class="p">:</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Server accepted connection but response took too long"</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">ConnectionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Network error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<h2 id="read-the-error">Read the Error<a class="headerlink" href="#read-the-error" title="Permanent link">&para;</a></h2>
+<p>Python prints a list of calls. <strong>Start at the bottom.</strong> The last line says what went wrong. Then go up, to the last line that's in <strong>your</strong> code.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;job&gt;.service<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>-C<span class="w"> </span>/opt/automation/&lt;project&gt;<span class="w"> </span>log<span class="w"> </span>-3<span class="w"> </span>--format<span class="o">=</span><span class="s1">'%h %ad %s'</span>
 </code></pre></div>
-<h2 id="common-errors-reference">Common Errors Reference<a class="headerlink" href="#common-errors-reference" title="Permanent link">&para;</a></h2>
+<p>Did it work yesterday? Then look for what changed: the code, a package, a password, a certificate, or the target system.</p>
+<p>Before you run it again: is it safe to run twice?</p>
+<h2 id="modulenotfounderror"><code>ModuleNotFoundError</code><a class="headerlink" href="#modulenotfounderror" title="Permanent link">&para;</a></h2>
+<p>The package isn't in <strong>this</strong> Python's environment.</p>
+<ol>
+<li>
+<p>Which Python runs?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>systemctl<span class="w"> </span>cat<span class="w"> </span>&lt;job&gt;.service<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ExecStart
+</code></pre></div>
+</li>
+<li>
+<p>Is the package there? Use the Python from step 1:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/opt/automation/&lt;project&gt;/.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>show<span class="w"> </span>&lt;package&gt;
+</code></pre></div>
+</li>
+<li>
+<p>If it isn't in <code>requirements.in</code>, add it there, and install the list again.</p>
+</li>
+</ol>
+<p>Also check:</p>
+<ul>
+<li><strong>Your own file has the same name</strong> as a package, such as <code>requests.py</code>. Rename it</li>
+<li><strong>The package has another name:</strong> <code>import yaml</code> comes from <code>PyYAML</code></li>
+<li><strong>The environment was moved</strong> or Python was upgraded. Create it again</li>
+</ul>
+<h2 id="it-works-by-hand-but-not-on-a-schedule">It Works by Hand, but Not on a Schedule<a class="headerlink" href="#it-works-by-hand-but-not-on-a-schedule" title="Permanent link">&para;</a></h2>
+<p>The job has another account, folder and settings. Compare them:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Cause</th>
+<th>Different</th>
 <th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>ModuleNotFoundError</code></td>
-<td>Package not installed or wrong venv active</td>
-<td><code>pip install &lt;pkg&gt;</code> in correct venv</td>
+<td>The Python version</td>
+<td>Write the full path to <code>.venv/bin/python</code></td>
 </tr>
 <tr>
-<td><code>PermissionError</code></td>
-<td>Script lacks write access to a path</td>
-<td>Use a writable path or run with elevated privileges</td>
+<td>The folder</td>
+<td>Set <code>WorkingDirectory</code>, or use <code>Path(__file__).parent</code> in the code</td>
 </tr>
 <tr>
-<td><code>JSONDecodeError</code></td>
-<td>API returned non-JSON (e.g. HTML error page)</td>
-<td>Check <code>resp.text</code> before calling <code>resp.json()</code></td>
+<td>Environment variables</td>
+<td>Set them for the service. Your <code>.bashrc</code> isn't read</td>
 </tr>
 <tr>
-<td><code>KeyError</code></td>
-<td>Dict key doesn't exist</td>
-<td>Use <code>.get()</code> with a default; check API response schema</td>
+<td>The rights</td>
+<td>Give the account what it needs. <strong>Don't</strong> switch to root</td>
 </tr>
 <tr>
-<td><code>AttributeError: NoneType</code></td>
-<td>Function returned None unexpectedly</td>
-<td>Add None check; review return values</td>
-</tr>
-<tr>
-<td><code>SSL: CERTIFICATE_VERIFY_FAILED</code></td>
-<td>Untrusted cert or missing CA bundle</td>
-<td>Pass <code>verify='/path/to/ca-bundle.crt'</code> or update certifi</td>
+<td>The proxy</td>
+<td>Set <code>HTTPS_PROXY</code> for the service</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check what an API actually returned before parsing</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">resp</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Content-Type'</span><span class="p">))</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">resp</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">500</span><span class="p">])</span>   <span class="c1"># first 500 chars</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">data</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+<p>Test it the same way as the schedule does:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>systemctl<span class="w"> </span>start<span class="w"> </span>&lt;job&gt;.service<span class="p">;</span><span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;job&gt;.service<span class="w"> </span>--no-pager
 </code></pre></div>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<h2 id="certificate_verify_failed"><code>CERTIFICATE_VERIFY_FAILED</code><a class="headerlink" href="#certificate_verify_failed" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>The message says</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unable to get local issuer certificate</code></td>
+<td><a href="../../security/encryption/#check-certificates">Add your company's CA</a>. Or the server doesn't send the middle certificate: fix the server</td>
+</tr>
+<tr>
+<td><code>self-signed certificate</code></td>
+<td>Put a certificate from your CA on the server</td>
+</tr>
+<tr>
+<td><code>certificate has expired</code></td>
+<td>Renew it. Check the clock of both computers too</td>
+</tr>
+<tr>
+<td><code>Hostname mismatch</code></td>
+<td>Use the name that's in the certificate, and not the IP address</td>
+</tr>
+</tbody>
+</table>
+<p>Don't use <code>verify=False</code>. It hides the error, and lets others read your passwords.</p>
+<h2 id="the-script-hangs-or-times-out">The Script Hangs or Times Out<a class="headerlink" href="#the-script-hangs-or-times-out" title="Permanent link">&para;</a></h2>
+<p><code>requests</code> has no time limit unless you set one. So a script can hang forever:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+</code></pre></div>
+<p>The first number is for the connection. The second is the longest wait <strong>between</strong> two pieces of the answer.</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Means</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ConnectTimeout</code></td>
+<td>Nobody answers</td>
+<td>Firewall, address, or the server is off</td>
+</tr>
+<tr>
+<td><code>Connection refused</code></td>
+<td>The server is there, but the service isn't</td>
+<td>Is the service running? Is the port right?</td>
+</tr>
+<tr>
+<td><code>ReadTimeout</code></td>
+<td>Connected, but too slow</td>
+<td>The target's load. Ask for less data at once</td>
+</tr>
+<tr>
+<td><code>Name or service not known</code></td>
+<td>DNS</td>
+<td>The name, and <code>getent hosts &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><code>ProxyError</code></td>
+<td>The proxy</td>
+<td><code>HTTPS_PROXY</code> and <code>NO_PROXY</code></td>
+</tr>
+</tbody>
+</table>
+<p>What does a script that hangs do right now? This doesn't stop it, but may need root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>py-spy<span class="w"> </span>dump<span class="w"> </span>--pid<span class="w"> </span>&lt;process_id&gt;
+</code></pre></div>
+<p><code>py-spy</code> is an extra package.</p>
+<h2 id="the-api-gives-a-strange-answer">The API Gives a Strange Answer<a class="headerlink" href="#the-api-gives-a-strange-answer" title="Permanent link">&para;</a></h2>
+<p>Look at it before you read the JSON:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">answer</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"Content-Type"</span><span class="p">))</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">300</span><span class="p">])</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">answer</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">data</span> <span class="o">=</span> <span class="n">answer</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+</code></pre></div>
+<p>Don't leave this in the code: the answer can hold private data.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Means</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401</td>
+<td>Not logged in</td>
+<td>The token ended or is wrong</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Logged in, but not allowed</td>
+<td>Check the account's rights</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Not there</td>
+<td>Address, API version or ID. Some APIs also say this when you have no rights</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Too many calls</td>
+<td>Wait as long as <code>Retry-After</code> says</td>
+</tr>
+<tr>
+<td>500 to 504</td>
+<td>The server has a problem</td>
+<td>Look at the server. Try again later</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><strong><code>JSONDecodeError</code>:</strong> you often got a web page, such as a login or proxy page</li>
+<li><strong><code>KeyError</code>:</strong> the answer looks different from what you expect. Did the API change? Don't just use <code>.get()</code>: that can hide the problem</li>
+<li><strong>Only some of the data:</strong> the API sends pages. Read all of them</li>
 </ul>
-<hr />
+<h2 id="pip-doesnt-work">pip Doesn't Work<a class="headerlink" href="#pip-doesnt-work" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>externally-managed-environment</code></td>
+<td>The system's Python is protected, and that's good. <a href="../../deploy/#create-a-virtual-environment">Create a virtual environment</a></td>
+</tr>
+<tr>
+<td><code>Could not find a version that satisfies the requirement</code></td>
+<td>Wrong name, no internet, or the package doesn't support your Python version</td>
+</tr>
+<tr>
+<td><code>THESE PACKAGES DO NOT MATCH THE HASHES</code></td>
+<td><strong>Stop.</strong> The file is different from the one in your list. Find out why before you go on</td>
+</tr>
+<tr>
+<td><code>Failed building wheel</code></td>
+<td>There's no ready package for your system. Try a newer pip, or another Python version</td>
+</tr>
+<tr>
+<td>A certificate error</td>
+<td>Give pip your company's CA: <code>python -m pip config set global.cert &lt;file&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="permissionerror"><code>PermissionError</code><a class="headerlink" href="#permissionerror" title="Permanent link">&para;</a></h2>
+<p>See which account it is, and which folder stops it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>systemctl<span class="w"> </span>show<span class="w"> </span>&lt;job&gt;.service<span class="w"> </span>-p<span class="w"> </span>User
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>namei<span class="w"> </span>-l<span class="w"> </span>&lt;file&gt;
+</code></pre></div>
+<p>If the rights look right, the service may be limited by <code>ProtectSystem</code>, or by SELinux: <code>ausearch -m avc -ts recent</code>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The job ran on its own schedule, and not only by hand</li>
+<li>Its result is right, and not only its exit code</li>
+<li>The fix is in Git, with a test if possible</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Python — Diagnostics</a></li>
-<li><a href="../escalation/">Python — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Python — Health Checks</a></li>
+<li><a href="../known-issues/">Known issues</a></li>
+<li><a href="../../operations/health-checks/">Health checks</a></li>
+<li><a href="../../operations/cli-reference/#find-a-mistake">CLI reference</a></li>
 </ul>
 
 
@@ -7488,7 +7637,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:08:13 UTC"><span class="timeago" datetime="2026-12-29T09:08:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:08:13 UTC">2026-12-29</span>
   </span>
 
     
