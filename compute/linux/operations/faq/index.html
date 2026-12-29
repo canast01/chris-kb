@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Linux operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about Linux versions, updates, restarts, disks, SSH, SELinux, load and backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/linux/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Linux operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-22", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/linux/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about Linux versions, updates, restarts, disks, SSH, SELinux, load and backups.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Linux operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about Linux versions, updates, restarts, disks, SSH, SELinux, load and backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Linux operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about Linux versions, updates, restarts, disks, SSH, SELinux, load and backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/faq.png" />
 </head>
   
@@ -2471,7 +2471,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7971,40 +7971,55 @@
 
 
 <h1 id="linux-frequently-asked-questions">Linux — Frequently Asked Questions<a class="headerlink" href="#linux-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Linux (RHEL / Ubuntu / Debian)</em></p>
 <div class="kb-summary">
-<p>Common questions about Linux operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers to common questions about running Linux servers.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p><img alt="Linux — Frequently Asked Questions" src="../../../../assets/compute-linux-operations-faq.svg" /></p>
+<p><img alt="Linux — Frequently Asked Questions diagram: Supported version, Regular updates, Tested backups" src="kroki-generated-d9f872c9-47d9-337e-b2b7-14b874c5b453.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I check the Linux distribution and kernel version?</strong>
-A: Run <code>cat /etc/os-release</code> for distro info and <code>uname -r</code> for kernel version. For RHEL/CentOS: <code>cat /etc/redhat-release</code>. For Ubuntu: <code>lsb_release -a</code>.</p>
-<p><strong>Q: How do I check the current Linux version?</strong>
-A: <code>uname -r &amp;&amp; cat /etc/os-release</code></p>
+<p><strong>Q: Which version does this server run?</strong>
+A: <code>cat /etc/os-release</code> shows the system, and <code>uname -r</code> shows the kernel.</p>
+<p><strong>Q: How long is my version supported?</strong>
+A: RHEL 9 gets fixes until May 2032, and Ubuntu 24.04 until May 2029. The full list is in <a href="../common-issues/#support-dates">Known issues</a>.</p>
+<p><strong>Q: Is CentOS still safe to use?</strong>
+A: CentOS Linux gets no more updates. Move to RHEL, Rocky or AlmaLinux. CentOS Stream still exists, but it gets changes <strong>before</strong> RHEL does.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default SSH timeout and when should it be changed?</strong>
-A: <code>ClientAliveInterval 0</code> (no timeout) is the default in most distros. Set <code>ClientAliveInterval 300</code> and <code>ClientAliveCountMax 3</code> in <code>/etc/ssh/sshd_config</code> to disconnect idle sessions after 15 minutes.</p>
-<p><strong>Q: How do I enable SELinux enforcing mode on RHEL/CentOS?</strong>
-A: Check current mode: <code>getenforce</code>. To enable: edit <code>/etc/selinux/config</code>, set <code>SELINUX=enforcing</code>, and reboot. First boot with <code>permissive</code> to collect AVC denials before switching to <code>enforcing</code>.</p>
+<p><strong>Q: Why is my SSH setting ignored?</strong>
+A: SSH uses the first value it finds, and another file probably comes first. Run <code>sshd -T</code> to see what it uses. See <a href="../common-issues/#an-ssh-setting-is-ignored">Known issues</a>.</p>
+<p><strong>Q: Can I turn SELinux off if an application doesn't work?</strong>
+A: No. Find what it blocks, and allow only that. See <a href="../../security/access-control/#fix-an-selinux-denial">Access control</a>.</p>
+<p><strong>Q: Should I drop the disk cache to free memory?</strong>
+A: No. Linux gives that memory back when a program needs it. Dropping it only makes the server slower for a while.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I apply kernel updates across a fleet without downtime?</strong>
-A: Use live patching (RHEL: <code>kpatch</code>, Ubuntu: <code>livepatch</code>) for security patches without reboot. For full kernel upgrades, use rolling reboots — update and reboot one host at a time, verify before proceeding.</p>
-<p><strong>Q: What is the correct procedure to add a new disk to a running Linux system?</strong>
-A: Attach the disk, then <code>lsblk</code> to identify it. Partition with <code>fdisk</code> or <code>parted</code>. Create filesystem: <code>mkfs.xfs /dev/sdb1</code>. Add to <code>/etc/fstab</code> with UUID (<code>blkid</code>). Mount: <code>mount -a</code>.</p>
+<p><strong>Q: Do I have to restart after every update?</strong>
+A: Only after some, such as the kernel or glibc. Check with <code>dnf needs-restarting -r</code>, or look for <code>/run/reboot-required</code> on Ubuntu.</p>
+<p><strong>Q: Can I fix the kernel without a restart?</strong>
+A: Partly. RHEL has <code>kpatch</code>, and Ubuntu has Livepatch. They fix some serious problems until your next planned restart, but don't replace it.</p>
+<p><strong>Q: Can I undo an update?</strong>
+A: Not safely for system packages. Take a snapshot or a backup first. See <a href="../install-upgrade/#go-back">Go back</a>.</p>
+<p><strong>Q: How do I make a disk larger?</strong>
+A: Use <code>lvextend -r</code>, while it stays in use. See <a href="../procedures/#grow-a-file-system">Grow a file system</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: System logs show 'kernel: EXT4-fs error'. What does it mean?</strong>
-A: Filesystem corruption detected. Run <code>fsck /dev/sdX</code> from single-user mode or a rescue environment (unmount first). Check <code>dmesg</code> and <code>smartctl -a /dev/sdX</code> for underlying disk errors.</p>
-<p><strong>Q: System load is high — where do I start?</strong>
-A: Run <code>top</code> or <code>htop</code> to identify the culprit process. Check I/O wait with <code>iostat -x 1</code>. Review memory with <code>free -h</code> and <code>vmstat</code>. Check for zombie processes. Review <code>/proc/&lt;pid&gt;/status</code> for a specific process.</p>
+<p><strong>Q: The load is high, but the processor is quiet. Why?</strong>
+A: Linux also counts programs that wait for a disk. Look for slow storage or a network share that's gone. See <a href="../../troubleshooting/high-cpu/">High CPU</a>.</p>
+<p><strong>Q: The disk is full, but I can't find the files. Why?</strong>
+A: A program may still hold a deleted file open. See <a href="../runbooks/disk-space-cleanup/#find-deleted-files-that-still-use-space">Disk space cleanup</a>.</p>
+<p><strong>Q: The log shows file system errors. What now?</strong>
+A: Check that the backup is good, then plan downtime. <strong>Never repair a file system while it's in use.</strong> For XFS, use <code>xfs_repair -n</code> to look first. For ext4, use <code>e2fsck -n</code>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up Linux system configuration?</strong>
-A: Critical config in <code>/etc</code> should be in version control (etckeeper or Ansible). Full system backups weekly via Veeam Agent, Commvault, or similar. Log rotation configured in <code>/etc/logrotate.d/</code>.</p>
-<p><strong>Q: Can I restore a single configuration file without a full system restore?</strong>
-A: Yes — from Veeam Agent file-level recovery, or from your version-controlled <code>/etc</code> repo (<code>git checkout HEAD -- /etc/nginx/nginx.conf</code>). Always test changes in a non-production environment first.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><strong>Q: What should I back up?</strong>
+A: The data, <code>/etc</code>, and the list of packages. Back up databases with their own tools. See <a href="../backup-restore/">Backup and restore</a>.</p>
+<p><strong>Q: Is a snapshot a backup?</strong>
+A: No. It usually sits on the same storage, so one failure can take both. Use it for a day or two around a change.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Linux Operations</a></li>
-<li><a href="../../troubleshooting/">Linux Troubleshooting</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
 </ul>
 
 
@@ -8028,7 +8043,7 @@ A: Yes — from Veeam Agent file-level recovery, or from your version-controlled
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 18:38:48 UTC"><span class="timeago" datetime="2026-11-22T18:38:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 18:38:48 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

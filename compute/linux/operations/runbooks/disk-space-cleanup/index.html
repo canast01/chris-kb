@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to find what is filling a Linux disk and free space without deleting files that are still needed.">
+        <meta name="description" content="Find what fills a Linux disk, free space safely, and stop it from filling again, without deleting files that are still needed.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Disk Space Cleanup Runbook", "url": "https://chrisanastasiadis.com/compute/linux/operations/runbooks/disk-space-cleanup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to find what is filling a Linux disk and free space without deleting files that are still needed.", "dateModified": "2026-12-28", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Disk Space Cleanup Runbook", "url": "https://chrisanastasiadis.com/compute/linux/operations/runbooks/disk-space-cleanup/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find what fills a Linux disk, free space safely, and stop it from filling again, without deleting files that are still needed.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Disk Space Cleanup Runbook - Chris KB" />
-<meta property="og:description" content="How to find what is filling a Linux disk and free space without deleting files that are still needed." />
+<meta property="og:description" content="Find what fills a Linux disk, free space safely, and stop it from filling again, without deleting files that are still needed." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/runbooks/disk-space-cleanup.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/operations/runbooks/disk-space-cleanup/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Disk Space Cleanup Runbook - Chris KB" />
-<meta property="twitter:description" content="How to find what is filling a Linux disk and free space without deleting files that are still needed." />
+<meta property="twitter:description" content="Find what fills a Linux disk, free space safely, and stop it from filling again, without deleting files that are still needed." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/runbooks/disk-space-cleanup.png" />
 </head>
   
@@ -2889,10 +2889,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#process-flow" class="md-nav__link">
+  <a href="#1-find-the-full-file-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Process Flow
+        1. Find the Full File System
       
     </span>
   </a>
@@ -2900,76 +2900,77 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-package-cache" class="md-nav__link">
+  <a href="#2-find-what-uses-the-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Package Cache
+        2. Find What Uses the Space
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Find What Uses the Space">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#find-deleted-files-that-still-use-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find deleted files that still use space
       
     </span>
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#step-4-old-kernels-linux" class="md-nav__link">
+  <a href="#3-free-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Old Kernels (Linux)
+        3. Free Space
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Free Space">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-log-file-that-keeps-growing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A log file that keeps growing
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#step-5-temp-files-and-core-dumps" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#leave-these-alone" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Temp Files and Core Dumps
+        Leave these alone
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#windows-disk-cleanup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Windows Disk Cleanup
-      
-    </span>
-  </a>
+        
+      </ul>
+    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-validate" class="md-nav__link">
+  <a href="#4-still-not-enough" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6 — Validate
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#safety-rules" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Safety Rules
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Checklist
+        4. Still Not Enough?
       
     </span>
   </a>
@@ -8141,153 +8142,94 @@
 
 <h1 id="disk-space-cleanup-runbook">Disk Space Cleanup Runbook<a class="headerlink" href="#disk-space-cleanup-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to find what is filling a Linux disk and free space without deleting files that are still needed.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Find what fills the disk, and free space without deleting something you need.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p><img alt="Disk Space Cleanup Runbook" src="../../../../../assets/compute-linux-operations-runbooks-disk-space-cleanup.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Risk</td>
-<td>Low–Medium</td>
-</tr>
-<tr>
-<td>Approval</td>
-<td>Standard change; confirm with app owner before deleting unfamiliar files</td>
-</tr>
-<tr>
-<td>Estimated time</td>
-<td>20–45 minutes</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>No downtime expected; log deletion may affect audit trails</td>
-</tr>
-</tbody>
-</table>
-<p><img alt="Disk Space Cleanup Runbook diagram: Responder, Linux System, Dependent System" src="kroki-generated-a705bdbb-5824-3183-9a0c-87bd0e3d30eb.svg" /></p>
+<p><img alt="Disk Space Cleanup Runbook diagram: Which file system is full?, What is using the space?, Safe to remove?, Clean it up, Ask the owner, or grow the disk, Yes" src="kroki-generated-5538a479-d13a-3922-8717-74352bbcc860.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> cleaning up deletes data for good. Ask the owner about anything you don't recognize</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="process-flow">Process Flow<a class="headerlink" href="#process-flow" title="Permanent link">&para;</a></h2>
-<h2 id="step-3-package-cache">Step 3 — Package Cache<a class="headerlink" href="#step-3-package-cache" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># RHEL / CentOS / Rocky</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dnf<span class="w"> </span>clean<span class="w"> </span>all
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Ubuntu / Debian</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>apt-get<span class="w"> </span>clean
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>apt-get<span class="w"> </span>autoremove<span class="w"> </span>--purge
+<h2 id="1-find-the-full-file-system">1. Find the Full File System<a class="headerlink" href="#1-find-the-full-file-system" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>df<span class="w"> </span>-hT
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-i
 </code></pre></div>
-<h2 id="step-4-old-kernels-linux">Step 4 — Old Kernels (Linux)<a class="headerlink" href="#step-4-old-kernels-linux" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List installed kernels — always keep current + one previous</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>rpm<span class="w"> </span>-q<span class="w"> </span>kernel<span class="w">                          </span><span class="c1"># RHEL</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>dpkg<span class="w"> </span>--list<span class="w"> </span><span class="s1">'linux-image*'</span><span class="w">             </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Remove old kernels (keep 2)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>dnf<span class="w"> </span>remove<span class="w"> </span>--oldinstallonly<span class="w"> </span>--setopt<span class="w"> </span><span class="nv">installonly_limit</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>kernel<span class="w">    </span><span class="c1"># RHEL</span>
+<p>If <code>df -i</code> shows 100%, there's space left but no room for more <strong>files</strong>. Look for a folder with a huge number of small files.</p>
+<h2 id="2-find-what-uses-the-space">2. Find What Uses the Space<a class="headerlink" href="#2-find-what-uses-the-space" title="Permanent link">&para;</a></h2>
+<p><code>-x</code> stays on one file system:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>du<span class="w"> </span>-xh<span class="w"> </span>--max-depth<span class="o">=</span><span class="m">1</span><span class="w"> </span>&lt;folder&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>find<span class="w"> </span>&lt;folder&gt;<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-size<span class="w"> </span>+500M<span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+
 </code></pre></div>
-<h2 id="step-5-temp-files-and-core-dumps">Step 5 — Temp Files and Core Dumps<a class="headerlink" href="#step-5-temp-files-and-core-dumps" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Preview before deleting</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>find<span class="w"> </span>/tmp<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-ls
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>find<span class="w"> </span>/var/tmp<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-mtime<span class="w"> </span>+30<span class="w"> </span>-ls
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>find<span class="w"> </span>/var/crash<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-ls
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>find<span class="w"> </span>/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"core"</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-ls<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Delete</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>find<span class="w"> </span>/tmp<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-delete
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>find<span class="w"> </span>/var/crash<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-delete
+<p>Go deeper into the largest folder each time.</p>
+<h3 id="find-deleted-files-that-still-use-space">Find deleted files that still use space<a class="headerlink" href="#find-deleted-files-that-still-use-space" title="Permanent link">&para;</a></h3>
+<p>If <code>df</code> shows much more than <code>du</code>, a program may hold a deleted file open:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lsof<span class="w"> </span>+L1
 </code></pre></div>
-<h2 id="windows-disk-cleanup">Windows Disk Cleanup<a class="headerlink" href="#windows-disk-cleanup" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Show disk usage by volume</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-Volume</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">DriveLetter</span><span class="p">,</span> <span class="n">FileSystemLabel</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"SizeGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Size</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeGB"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeRemaining</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)}},</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreePct"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">SizeRemaining</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">Size</span><span class="p">*</span><span class="n">100</span><span class="p">,</span><span class="n">1</span><span class="p">)}}</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Windows Update cache</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Stop-Service</span> <span class="n">wuauserv</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Remove-Item</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">SoftwareDistribution</span><span class="p">\</span><span class="n">Download</span><span class="p">\*</span> <span class="n">-Recurse</span> <span class="n">-Force</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Start-Service</span> <span class="n">wuauserv</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># User temp files</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">Remove-Item</span> <span class="nv">$env:TEMP</span><span class="p">\*</span> <span class="n">-Recurse</span> <span class="n">-Force</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">Remove-Item</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">Temp</span><span class="p">\*</span> <span class="n">-Recurse</span> <span class="n">-Force</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c"># IIS logs older than 30 days</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="nb">Get-ChildItem</span> <span class="n">C</span><span class="p">:\</span><span class="n">inetpub</span><span class="p">\</span><span class="n">logs</span> <span class="n">-Recurse</span> <span class="n">-Include</span> <span class="p">*.</span><span class="n">log</span> <span class="p">|</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LastWriteTime</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">30</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="nb">Remove-Item</span> <span class="n">-Force</span>
-</code></pre></div>
-<h2 id="step-6-validate">Step 6 — Validate<a class="headerlink" href="#step-6-validate" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>df<span class="w"> </span>-h<span class="w">                              </span><span class="c1"># confirm free space improved</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ls<span class="w"> </span>-lt<span class="w"> </span>/var/log/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">        </span><span class="c1"># confirm logs still present and current</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>systemctl<span class="w"> </span>--failed<span class="w">                 </span><span class="c1"># confirm no services broken by cleanup</span>
-</code></pre></div>
-<h2 id="safety-rules">Safety Rules<a class="headerlink" href="#safety-rules" title="Permanent link">&para;</a></h2>
+<p>The space comes back when that program restarts. See <a href="../service-restart/">Service restart</a>.</p>
+<h2 id="3-free-space">3. Free Space<a class="headerlink" href="#3-free-space" title="Permanent link">&para;</a></h2>
+<p>Start at the top. These are the safest first:</p>
 <table>
 <thead>
 <tr>
-<th>Rule</th>
-<th>Reason</th>
+<th>What</th>
+<th>RHEL and Rocky</th>
+<th>Ubuntu</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Never delete files in <code>/proc</code>, <code>/sys</code>, <code>/dev</code></td>
-<td>Virtual filesystems — not real disk consumers</td>
+<td>Downloaded packages</td>
+<td><code>dnf clean packages</code></td>
+<td><code>apt clean</code></td>
 </tr>
 <tr>
-<td>Never delete active DB data files</td>
-<td>Corruption risk</td>
+<td>Old kernels</td>
+<td><code>dnf remove --oldinstallonly</code></td>
+<td><code>apt autoremove --purge</code></td>
 </tr>
 <tr>
-<td>Never <code>rm</code> a file held open by a running process</td>
-<td>Use <code>truncate -s 0</code> instead</td>
-</tr>
-<tr>
-<td>Document everything removed</td>
-<td>Audit trail and rollback reference</td>
+<td>Old system logs</td>
+<td><code>journalctl --vacuum-size=500M</code></td>
+<td>The same</td>
 </tr>
 </tbody>
 </table>
-<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Filesystem usage confirmed high (&gt; 85%)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Top consumers identified</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> App owner consulted if app data directories involved</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Files to remove listed and reviewed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cleanup performed by category</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>df -h</code> confirms space recovered</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application still running and logging correctly</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Ticket updated with what was removed and recovered space</li>
-</ul>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Read the list before you say yes. The kernel in use must stay, and keep one older kernel as a way back. On Ubuntu, check that <code>apt autoremove</code> doesn't remove something you need.</p>
+<p>Old system logs are gone for good. If you need them for an audit or an open problem, copy them first.</p>
+<h3 id="a-log-file-that-keeps-growing">A log file that keeps growing<a class="headerlink" href="#a-log-file-that-keeps-growing" title="Permanent link">&para;</a></h3>
+<p>Don't delete it: the program keeps writing to the deleted file. Copy it if you need it, then empty it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cp<span class="w"> </span>-p<span class="w"> </span>&lt;log_file&gt;<span class="w"> </span>&lt;other_disk&gt;/
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>truncate<span class="w"> </span>-s<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;log_file&gt;
+</code></pre></div>
+<p>Then find out why it grows, and set up <code>logrotate</code> for it.</p>
+<h3 id="leave-these-alone">Leave these alone<a class="headerlink" href="#leave-these-alone" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>Database files</strong>, such as those in <code>/var/lib/mysql</code> and <code>/var/lib/pgsql</code>. That includes their logs: deleting them can destroy the database</li>
+<li><strong><code>/var/crash</code></strong>, if there's an open support case</li>
+<li><strong><code>/tmp</code></strong> by hand. Linux cleans it by itself, usually after 10 days, and running programs may use files there</li>
+</ul>
+<h2 id="4-still-not-enough">4. Still Not Enough?<a class="headerlink" href="#4-still-not-enough" title="Permanent link">&para;</a></h2>
+<p><a href="../../procedures/#grow-a-file-system">Grow the file system</a>. It can stay in use.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>df<span class="w"> </span>-hT<span class="w"> </span>&lt;folder&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>systemctl<span class="w"> </span>--failed
+</code></pre></div>
+<ul>
+<li>The file system is under 80%</li>
+<li>The application still works. Some need a restart after a full disk</li>
+<li>You know why it filled up, and wrote it down</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../server-reboot/">Server Reboot Runbook</a></li>
-<li><a href="../service-restart/">Service Restart Runbook</a></li>
-<li><a href="../">Linux — Operational Runbooks</a></li>
-<li><a href="../../../architecture/">Linux — Architecture</a></li>
-<li><a href="../../../deploy/">Linux Server — Initial Deployment</a></li>
-<li><a href="../../../security/">Linux — Security</a></li>
-<li><a href="../../../troubleshooting/">Linux — Troubleshooting</a></li>
+<li><a href="../../scripts/#check-disk-space">Scripts</a> warn you earlier</li>
+<li><a href="../server-reboot/">Server reboot</a></li>
+<li><a href="../../../troubleshooting/common-issues/">Common issues</a></li>
 </ul>
 
 
@@ -8311,7 +8253,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:00:10 UTC"><span class="timeago" datetime="2026-12-28T03:00:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:00:10 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

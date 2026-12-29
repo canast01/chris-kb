@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Back up Linux files and settings with rsync, tar or Veeam Agent, restore them safely, and test that the backups work.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/compute/linux/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/compute/linux/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up Linux files and settings with rsync, tar or Veeam Agent, restore them safely, and test that the backups work.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Back up Linux files and settings with rsync, tar or Veeam Agent, restore them safely, and test that the backups work." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Back up Linux files and settings with rsync, tar or Veeam Agent, restore them safely, and test that the backups work." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/backup-restore/index.png" />
 </head>
   
@@ -7883,157 +7883,153 @@
 
 
 <h1 id="linux-backup-restore">Linux — Backup &amp; Restore<a class="headerlink" href="#linux-backup-restore" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add the Veeam repository and install the agent by following:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># https://helpcenter.veeam.com/docs/agentforlinux/userguide/installation_process.html</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify installation</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>veeam<span class="w"> </span>--version
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>veeamconfig<span class="w"> </span>ui<span class="w">   </span><span class="c1"># Opens text-based configuration UI</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://helpcenter.veeam.com/docs/agentforlinux/userguide/installation_process.html
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Start a backup job immediately</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>veeamconfig<span class="w"> </span>job<span class="w"> </span>start<span class="w"> </span>--name<span class="w"> </span><span class="s2">"SERVER01-Daily"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Monitor job progress</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>list
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>info<span class="w"> </span>--id<span class="w"> </span>&lt;session-id&gt;
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># View logs for the last session</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>log<span class="w"> </span>--id<span class="w"> </span>&lt;session-id&gt;
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Wait for job completion (useful in scripts)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">while</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="k">$(</span>veeamconfig<span class="w"> </span>session<span class="w"> </span>info<span class="w"> </span>--id<span class="w"> </span>&lt;session-id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"State:"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="k">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"Running"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span>sleep<span class="w"> </span><span class="m">30</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">done</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Backup complete"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List recent backup sessions</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>list
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Show restore points available for a job</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>veeamconfig<span class="w"> </span>restorepoint<span class="w"> </span>list<span class="w"> </span>--jobName<span class="w"> </span><span class="s2">"SERVER01-Daily"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Show session result (Success / Warning / Failed)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>info<span class="w"> </span>--id<span class="w"> </span>&lt;session-id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Result:"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List available restore points</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>veeamconfig<span class="w"> </span>restorepoint<span class="w"> </span>list<span class="w"> </span>--jobName<span class="w"> </span><span class="s2">"SERVER01-Daily"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Mount a restore point (creates a read-only mount under /tmp/veeam/)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>veeamconfig<span class="w"> </span>recoverypoints<span class="w"> </span>mount<span class="w"> </span>--restorePointId<span class="w"> </span>&lt;restore-point-id&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># The mounted files will be available at a path like:</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>ls<span class="w"> </span>/tmp/veeam/&lt;uuid&gt;/
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Copy the needed files from the mount</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>cp<span class="w"> </span>-a<span class="w"> </span>/tmp/veeam/&lt;uuid&gt;/var/www/html/config.php<span class="w"> </span>/var/www/html/config.php.restored
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Unmount when done</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>veeamconfig<span class="w"> </span>recoverypoints<span class="w"> </span>umount<span class="w"> </span>--restorePointId<span class="w"> </span>&lt;restore-point-id&gt;
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">This erases the whole target disk</p>
-<p>Choosing the wrong disk can <strong>wipe the computer</strong>. Check disk names, sizes and serial
-numbers before and after you plug in the USB drive. Make sure it's the right drive, not
-mounted, and has no data you need. Have a second person check it. <strong>If you're not sure,
-stop.</strong> Never guess what to put in place of <code>/dev/sdX</code>. Device names can change, so check
-again just before you run the command.</p>
+<div class="kb-summary">
+<p>Back up files and settings, get them back, and prove that the backup works.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Create Veeam Recovery Media (run on a working system)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Requires veeam-nosnap package</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>veeam<span class="w"> </span>--create-recovery-media<span class="w"> </span>--output<span class="w"> </span>/tmp/veeam-recovery.iso
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># WARNING: dd overwrites the whole target. Confirm the USB device with lsblk first.</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/tmp/veeam-recovery.iso<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Bare metal restore process (from Recovery Media boot):</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># 1. Boot from Veeam Recovery Media</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># 2. Select Restore Volumes or Restore Entire Machine</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># 3. Browse to repository (NFS/SMB/Veeam repository)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># 4. Select restore point</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># 5. Map to target disk(s)</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># 6. Restore and reboot</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Mount the restore point and export to an image</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>veeamconfig<span class="w"> </span>recoverypoints<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--restorePointId<span class="w"> </span>&lt;restore-point-id&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--targetDir<span class="w"> </span>/mnt/restore-output
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Incremental backup to a remote host using rsync</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>rsync<span class="w"> </span>-avz<span class="w"> </span>--delete<span class="w"> </span>--link-dest<span class="o">=</span>/backup/last<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>/data/<span class="w"> </span>backupserver:/backup/<span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span>/
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Rotate: create a symlink to the latest backup</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ssh<span class="w"> </span>backupserver<span class="w"> </span><span class="s2">"ln -snf /backup/</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2"> /backup/last"</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Exclude specific paths</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>rsync<span class="w"> </span>-avz<span class="w"> </span>--delete<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span>--exclude<span class="o">=</span><span class="s2">"/data/tmp/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span>--exclude<span class="o">=</span><span class="s2">"/data/cache/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span>/data/<span class="w"> </span>backupserver:/backup/data/
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Dry run first (shows what would be transferred)</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>rsync<span class="w"> </span>-avzn<span class="w"> </span>/data/<span class="w"> </span>backupserver:/backup/data/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Veeam — verify a restore point (checksum validation)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>veeamconfig<span class="w"> </span>recoverypoints<span class="w"> </span>verify<span class="w"> </span>--id<span class="w"> </span>&lt;restore-point-id&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Manually verify an rsync backup by comparing checksums</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># On source:</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>find<span class="w"> </span>/data<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>md5sum<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/tmp/source-checksums.txt
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># On backup target:</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>find<span class="w"> </span>/backup/data<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>md5sum<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/tmp/backup-checksums.txt
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Compare</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>diff<span class="w"> </span>/tmp/source-checksums.txt<span class="w"> </span>/tmp/backup-checksums.txt
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Mount the restore point and compare a sample of files</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>veeamconfig<span class="w"> </span>recoverypoints<span class="w"> </span>mount<span class="w"> </span>--restorePointId<span class="w"> </span>&lt;restore-point-id&gt;
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Verify key application files are intact</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>diff<span class="w"> </span>/var/www/html/index.php<span class="w"> </span>/tmp/veeam/&lt;uuid&gt;/var/www/html/index.php<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Match OK"</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Check database dump restorability</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>mysql<span class="w"> </span>-u<span class="w"> </span>testuser<span class="w"> </span>-p<span class="w"> </span>testdb<span class="w"> </span>&lt;<span class="w"> </span>/tmp/veeam/&lt;uuid&gt;/var/backups/mysql-latest.sql
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"DB restore test: </span><span class="nv">$?</span><span class="s2">"</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Unmount</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>veeamconfig<span class="w"> </span>recoverypoints<span class="w"> </span>umount<span class="w"> </span>--restorePointId<span class="w"> </span>&lt;restore-point-id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Check Veeam Agent service status</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>veeamservice<span class="w"> </span>veeamsnap
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># View Veeam Agent logs</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>veeamservice<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/veeam/Veeam.Backup.AgentManager.log
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Alert on failed backup sessions (add to monitoring/cron)</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="nv">FAILED</span><span class="o">=</span><span class="k">$(</span>veeamconfig<span class="w"> </span>session<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Failed<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l<span class="k">)</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$FAILED</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"WARNING: </span><span class="nv">$FAILED</span><span class="s2"> Veeam backup session(s) failed"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>mail<span class="w"> </span>-s<span class="w"> </span><span class="s2">"Backup Alert"</span><span class="w"> </span>alerts@corp.local
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="k">fi</span>
-</code></pre></div>
-<p><img alt="Linux — Backup &amp; Restore diagram: Source (Linux), Backup Engine, Target / Vault" src="kroki-generated-0c3c4514-1a6e-3083-8952-1e540347de36.svg" /></p>
+<p><img alt="Linux — Backup &amp; Restore diagram: What do you need back?, Copy the files back, Use the database&#x27;s own restore, Boot the recovery media, Files or settings" src="kroki-generated-f1f31a62-774e-3831-9607-9c0ad3e2d5af.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> a restore can replace newer data. Restore to a new folder first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<hr />
+<h2 id="which-tool">Which tool?<a class="headerlink" href="#which-tool" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You want to protect</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files and settings</td>
+<td><code>rsync</code> or <code>tar</code>, or your backup product</td>
+</tr>
+<tr>
+<td>A database</td>
+<td>Its own backup tool. A plain copy of a running database usually can't be restored. See <a href="../../postgresql/operations/backup-restore/">PostgreSQL</a> and <a href="../../mysql/operations/backup-restore/">MySQL</a></td>
+</tr>
+<tr>
+<td>The whole server</td>
+<td>A backup product that can rebuild the machine, such as Veeam Agent, or your hypervisor's backup</td>
+</tr>
+</tbody>
+</table>
+<p>A virtual machine snapshot isn't a backup. It usually sits on the same storage as the server.</p>
+<h2 id="copy-files-with-rsync">Copy Files with rsync<a class="headerlink" href="#copy-files-with-rsync" title="Permanent link">&para;</a></h2>
+<p>Try it first. <code>-n</code> only shows what would be copied:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>rsync<span class="w"> </span>-aHAXn<span class="w"> </span>--itemize-changes<span class="w"> </span>&lt;source_folder&gt;/<span class="w"> </span>&lt;backup_server&gt;:&lt;backup_folder&gt;/
+</code></pre></div>
+<p>If the list is right, run it without <code>-n</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rsync<span class="w"> </span>-aHAX<span class="w"> </span>&lt;source_folder&gt;/<span class="w"> </span>&lt;backup_server&gt;:&lt;backup_folder&gt;/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</code></pre></div>
+<p>The last line should be <code>0</code>. <code>-A</code> and <code>-X</code> keep access lists and SELinux labels.</p>
+<div class="admonition danger">
+<p class="admonition-title">A mirror isn't a backup</p>
+<p>With <code>--delete</code>, rsync also removes files from the copy when they're gone from the server. A file deleted by mistake is then lost in both places. Keep dated copies as well.</p>
+</div>
+<h3 id="keep-dated-copies">Keep dated copies<a class="headerlink" href="#keep-dated-copies" title="Permanent link">&para;</a></h3>
+<p><code>--link-dest</code> makes a new folder each day. Files that didn't change share space with the last copy. Run this <strong>on the backup server</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">today</span><span class="o">=</span>&lt;backup_folder&gt;/<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>rsync<span class="w"> </span>-aHAX<span class="w"> </span>--link-dest<span class="o">=</span>&lt;backup_folder&gt;/latest<span class="w"> </span>&lt;server&gt;:&lt;source_folder&gt;/<span class="w"> </span><span class="s2">"</span><span class="nv">$today</span><span class="s2">"</span>/<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>ln<span class="w"> </span>-sfn<span class="w"> </span><span class="s2">"</span><span class="nv">$today</span><span class="s2">"</span><span class="w"> </span>&lt;backup_folder&gt;/latest
+</code></pre></div>
+<p><code>latest</code> only moves if the copy worked.</p>
+<h2 id="save-the-settings">Save the Settings<a class="headerlink" href="#save-the-settings" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>tar<span class="w"> </span>--acls<span class="w"> </span>--xattrs<span class="w"> </span>--selinux<span class="w"> </span>-czf<span class="w"> </span>&lt;backup_folder&gt;/etc-<span class="k">$(</span>hostname<span class="w"> </span>-s<span class="k">)</span>-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.tar.gz<span class="w"> </span>/etc
+</code></pre></div>
+<p>This file holds password hashes and private keys. Encrypt it, and limit who can read it.</p>
+<p>Save the list of packages too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rpm<span class="w"> </span>-qa<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>&lt;backup_folder&gt;/packages.txt<span class="w">          </span><span class="c1"># RHEL and Rocky</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>dpkg<span class="w"> </span>--get-selections<span class="w"> </span>&gt;<span class="w"> </span>&lt;backup_folder&gt;/packages.txt<span class="w">   </span><span class="c1"># Ubuntu</span>
+</code></pre></div>
+<h2 id="restore-files">Restore Files<a class="headerlink" href="#restore-files" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Unpack to a <strong>new</strong> folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>mkdir<span class="w"> </span>&lt;restore_folder&gt;
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>tar<span class="w"> </span>--acls<span class="w"> </span>--xattrs<span class="w"> </span>--selinux<span class="w"> </span>-xzf<span class="w"> </span>&lt;backup_file&gt;<span class="w"> </span>-C<span class="w"> </span>&lt;restore_folder&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Compare the restored file with the live one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>diff<span class="w"> </span>&lt;restore_folder&gt;/etc/&lt;file&gt;<span class="w"> </span>/etc/&lt;file&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Keep a copy of the live file, then put the restored file in its place.</p>
+</li>
+<li>
+<p>On RHEL and Rocky, set the SELinux label:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>restorecon<span class="w"> </span>-v<span class="w"> </span>/etc/&lt;file&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Check the settings and restart the service.</p>
+</li>
+</ol>
+<h2 id="veeam-agent-for-linux">Veeam Agent for Linux<a class="headerlink" href="#veeam-agent-for-linux" title="Permanent link">&para;</a></h2>
+<p>These commands are for a standalone agent. If a Veeam server manages the agent, use the Veeam console.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>veeamconfig<span class="w"> </span>job<span class="w"> </span>list
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>veeamconfig<span class="w"> </span>job<span class="w"> </span>start<span class="w"> </span>--name<span class="w"> </span>&lt;job_name&gt;
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>list
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>info<span class="w"> </span>--id<span class="w"> </span>&lt;session_id&gt;
+</code></pre></div>
+<p><code>State</code> should end as <code>Success</code>. If it doesn't, read the log:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>log<span class="w"> </span>--id<span class="w"> </span>&lt;session_id&gt;
+</code></pre></div>
+<h3 id="get-files-back">Get files back<a class="headerlink" href="#get-files-back" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>Find the backup:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>veeamconfig<span class="w"> </span>backup<span class="w"> </span>list<span class="w"> </span>--all
+</code></pre></div>
+</li>
+<li>
+<p>Mount it in an empty folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/backup
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>veeamconfig<span class="w"> </span>backup<span class="w"> </span>mount<span class="w"> </span>--id<span class="w"> </span>&lt;backup_id&gt;<span class="w"> </span>--mountdir<span class="w"> </span>/mnt/backup
+</code></pre></div>
+</li>
+<li>
+<p>Copy the files you need to a new folder.</p>
+</li>
+<li>
+<p>Unmount it. Use the session ID that the mount command showed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>veeamconfig<span class="w"> </span>session<span class="w"> </span>stop<span class="w"> </span>--id<span class="w"> </span>&lt;session_id&gt;
+</code></pre></div>
+</li>
+</ol>
+<p>To go back to an older day, <a href="https://helpcenter.veeam.com/docs/agentforlinux/userguide/files_restore_cmd_point.html">mount a restore point</a> instead.</p>
+<h3 id="rebuild-a-whole-server">Rebuild a whole server<a class="headerlink" href="#rebuild-a-whole-server" title="Permanent link">&para;</a></h3>
+<p>You need the Veeam recovery media, so make it <strong>before</strong> you need it. If the server has special drivers, <a href="https://helpcenter.veeam.com/docs/agentforlinux/userguide/recovery_media_create_cmd.html">make your own</a>.</p>
+<p>An older version of this page used commands that Veeam doesn't document, such as <code>recoverypoints</code>. Don't use old copies.</p>
+<h2 id="test-the-backup">Test the Backup<a class="headerlink" href="#test-the-backup" title="Permanent link">&para;</a></h2>
+<p>A backup that was never restored is only a hope. At least every three months:</p>
+<ol>
+<li>Restore to a test server that can't reach production.</li>
+<li>Start the application, and ask its owner to check it.</li>
+<li>Write down how long it took.</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The last backup finished without errors, and its date is right</li>
+<li>There's a copy in another place that the server can't change or delete</li>
+<li>The last restore test worked</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Linux — Procedures</a></li>
-<li><a href="../health-checks/">Linux — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Linux — Common Issues</a></li>
+<li><a href="../install-upgrade/">Install and upgrade</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../../security/encryption/">Encryption</a></li>
 </ul>
 
 
@@ -8057,7 +8053,7 @@ again just before you run the command.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

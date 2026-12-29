@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to reboot a Linux server in a controlled way, with checks before and after.">
+        <meta name="description" content="Restart a Linux server safely: checks before, the restart itself, checks after, and what to do if the server does not come back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Server Reboot Runbook", "url": "https://chrisanastasiadis.com/compute/linux/operations/runbooks/server-reboot/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to reboot a Linux server in a controlled way, with checks before and after.", "dateModified": "2026-12-28", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Server Reboot Runbook", "url": "https://chrisanastasiadis.com/compute/linux/operations/runbooks/server-reboot/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Restart a Linux server safely: checks before, the restart itself, checks after, and what to do if the server does not come back.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Server Reboot Runbook - Chris KB" />
-<meta property="og:description" content="How to reboot a Linux server in a controlled way, with checks before and after." />
+<meta property="og:description" content="Restart a Linux server safely: checks before, the restart itself, checks after, and what to do if the server does not come back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/runbooks/server-reboot.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/operations/runbooks/server-reboot/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Server Reboot Runbook - Chris KB" />
-<meta property="twitter:description" content="How to reboot a Linux server in a controlled way, with checks before and after." />
+<meta property="twitter:description" content="Restart a Linux server safely: checks before, the restart itself, checks after, and what to do if the server does not come back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/runbooks/server-reboot.png" />
 </head>
   
@@ -2917,10 +2917,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#process-flow" class="md-nav__link">
+  <a href="#1-check-before" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Process Flow
+        1. Check Before
       
     </span>
   </a>
@@ -2928,10 +2928,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-reboot" class="md-nav__link">
+  <a href="#2-restart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Reboot
+        2. Restart
       
     </span>
   </a>
@@ -2939,10 +2939,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-post-reboot-validation" class="md-nav__link">
+  <a href="#3-check-after" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Post-Reboot Validation
+        3. Check After
       
     </span>
   </a>
@@ -2950,32 +2950,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-application-health-confirmation" class="md-nav__link">
+  <a href="#if-it-doesnt-come-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Application Health Confirmation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rollback" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rollback
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Checklist
+        If It Doesn't Come Back
       
     </span>
   </a>
@@ -8119,145 +8097,91 @@
 
 <h1 id="server-reboot-runbook">Server Reboot Runbook<a class="headerlink" href="#server-reboot-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to reboot a Linux server in a controlled way, with checks before and after.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Restart a Linux server safely, with checks before and after.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p><img alt="Server Reboot Runbook" src="../../../../../assets/compute-linux-operations-runbooks-server-reboot.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Risk</td>
-<td>Medium</td>
-</tr>
-<tr>
-<td>Approval</td>
-<td>Change ticket required; maintenance window recommended for production</td>
-</tr>
-<tr>
-<td>Estimated time</td>
-<td>15–30 minutes (excludes application validation)</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>Server and hosted services unavailable during reboot</td>
-</tr>
-</tbody>
-</table>
-<p><img alt="Server Reboot Runbook diagram: Responder, Linux System, Dependent System" src="kroki-generated-fb1c76cc-0209-3c15-804d-138482d382cb.svg" /></p>
+<p><img alt="Server Reboot Runbook diagram: Check before, Restart, Is it back?, Check after, Use the console, Yes, No, after 10 minutes" src="kroki-generated-ab7b1ec5-ddf8-388d-a98b-8550b282b044.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code>, and <strong>working console access</strong>. Test it before you start</li>
+<li><strong>Changes:</strong> get approval, agree on a time, and tell the users</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="process-flow">Process Flow<a class="headerlink" href="#process-flow" title="Permanent link">&para;</a></h2>
-<p><strong>Windows:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Stop-Service</span> <span class="p">&lt;</span><span class="n">service</span><span class="p">&gt;</span> <span class="n">-Force</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Service</span> <span class="p">&lt;</span><span class="n">service</span><span class="p">&gt;</span>    <span class="c"># confirm Stopped</span>
-</code></pre></div></p>
-<h2 id="step-3-reboot">Step 3 — Reboot<a class="headerlink" href="#step-3-reboot" title="Permanent link">&para;</a></h2>
-<p><strong>Linux:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>shutdown<span class="w"> </span>-r<span class="w"> </span>+1<span class="w"> </span><span class="s2">"Rebooting for maintenance — &lt;reason&gt;"</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># or immediate:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>reboot
-</code></pre></div></p>
-<p><strong>Windows:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Restart-Computer</span> <span class="n">-Force</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c"># With delay:</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">shutdown</span> <span class="p">/</span><span class="nb">r </span><span class="p">/</span><span class="n">t</span> <span class="n">60</span> <span class="p">/</span><span class="n">c</span> <span class="s2">"Rebooting for maintenance"</span>
-</code></pre></div></p>
-<p><strong>VMware VM via PowerCLI:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Restart-VMGuest</span> <span class="n">-VM</span> <span class="p">&lt;</span><span class="n">vmname</span><span class="p">&gt;</span>
-</code></pre></div></p>
-<h2 id="step-4-post-reboot-validation">Step 4 — Post-Reboot Validation<a class="headerlink" href="#step-4-post-reboot-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Confirm online</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">4</span><span class="w"> </span>&lt;server_ip&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Boot time and uptime</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>uptime
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>who<span class="w"> </span>-b
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Failed services</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Critical service status</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service1&gt;<span class="w"> </span>&lt;service2&gt;
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Review boot errors</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-p<span class="w"> </span>err
+<h2 id="1-check-before">1. Check Before<a class="headerlink" href="#1-check-before" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>who
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uptime
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>findmnt<span class="w"> </span>--verify
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>df<span class="w"> </span>-h<span class="w"> </span>/boot
 </code></pre></div>
-<p><strong>Windows:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Services set to Automatic but not running</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-ne</span> <span class="s1">'Running'</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StartType</span> <span class="o">-eq</span> <span class="s1">'Automatic'</span> <span class="p">}</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Recent system errors since boot</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Get-EventLog</span> <span class="n">-LogName</span> <span class="n">System</span> <span class="n">-EntryType</span> <span class="n">Error</span> <span class="n">-Newest</span> <span class="n">20</span>
-</code></pre></div></p>
-<h2 id="step-5-application-health-confirmation">Step 5 — Application Health Confirmation<a class="headerlink" href="#step-5-application-health-confirmation" title="Permanent link">&para;</a></h2>
-<p>Confirm with the application owner or run the service's own health check before closing the ticket.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>curl<span class="w"> </span>-sf<span class="w"> </span>https://&lt;app-host&gt;/health<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span>OK
+<ul>
+<li><strong><code>findmnt --verify</code></strong> finds mistakes in <code>/etc/fstab</code>. A wrong line there can stop the server from starting</li>
+<li>If a service has already failed, write it down. Otherwise it looks as if the restart broke it</li>
+<li>Is it part of a <strong>cluster</strong>? Move the work to another node first, and restart one node at a time</li>
+<li>Is there a recent backup?</li>
+</ul>
+<p>Save what's running, so that you can compare later:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>running<span class="w"> </span>--no-legend<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/root/before.txt
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="2-restart">2. Restart<a class="headerlink" href="#2-restart" title="Permanent link">&para;</a></h2>
+<p>Stop the application first, if its owner says so. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>shutdown<span class="w"> </span>-r<span class="w"> </span>+5<span class="w"> </span><span class="s2">"Restart for maintenance. Please save your work"</span>
+</code></pre></div>
+<p>Changed your mind? <code>shutdown -c</code> cancels it.</p>
+<p>Don't use <code>reboot -f</code> or the power button unless the server is stuck. They don't let programs save their data.</p>
+<h2 id="3-check-after">3. Check After<a class="headerlink" href="#3-check-after" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uptime
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>uname<span class="w"> </span>-r
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>running<span class="w"> </span>--no-legend<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>diff<span class="w"> </span>/root/before.txt<span class="w"> </span>-
+</code></pre></div>
+<p>The last command shows services that ran before but not now (<code>&lt;</code>), and the other way round (<code>&gt;</code>). A service that ran before but not now may only have been started by hand. Turn it on for every start with <code>systemctl enable --now &lt;service&gt;</code>.</p>
+<h2 id="if-it-doesnt-come-back">If It Doesn't Come Back<a class="headerlink" href="#if-it-doesnt-come-back" title="Permanent link">&para;</a></h2>
+<p>Physical servers can take 10 minutes or more to start. After that, open the console:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You see</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>"You are in emergency mode"</td>
+<td>Often a bad line in <code>/etc/fstab</code>. Log in as root, put <code>#</code> in front of the line, and restart</td>
+</tr>
+<tr>
+<td>A kernel panic</td>
+<td>Restart, and choose the older kernel in the boot menu</td>
+</tr>
+<tr>
+<td>A login prompt, but no network</td>
+<td>Check <code>ip -br address</code>, and the network settings</td>
+</tr>
+<tr>
+<td>Nothing at all</td>
+<td>Check the power and the hardware, or the virtual machine's host</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<p>A reboot is inherently non-reversible. If a service fails to start post-reboot:</p>
-<ol>
-<li>Check <code>journalctl -u &lt;service&gt; -n 100</code> or Windows Event Viewer</li>
-<li>Restore from last known-good config backup if a config change caused the failure</li>
-<li>Escalate to application owner if service cannot be recovered within SLA</li>
-</ol>
-<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change approved and maintenance window confirmed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Active users notified and logged off</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Active jobs confirmed clear</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application services stopped gracefully</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Reboot initiated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Server responds to ping</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All services running</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Application health confirmed by owner</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring alert cleared</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change ticket closed</li>
-</ul>
-<hr />
+<p>If you can't fix it in the agreed time, restore the snapshot or the backup.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The server runs the kernel you expected</li>
+<li>No new failed services</li>
+<li>The application's owner has tested it</li>
+<li>Monitoring is green, and the users know it's done</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../disk-space-cleanup/">Disk Space Cleanup Runbook</a></li>
-<li><a href="../service-restart/">Service Restart Runbook</a></li>
-<li><a href="../">Linux — Operational Runbooks</a></li>
-<li><a href="../../../architecture/">Linux — Architecture</a></li>
-<li><a href="../../../deploy/">Linux Server — Initial Deployment</a></li>
-<li><a href="../../../security/">Linux — Security</a></li>
-<li><a href="../../../troubleshooting/">Linux — Troubleshooting</a></li>
+<li><a href="../../install-upgrade/">Install and upgrade</a></li>
+<li><a href="../service-restart/">Service restart</a></li>
+<li><a href="../../../troubleshooting/escalation/">Escalation</a></li>
 </ul>
 
 
@@ -8281,7 +8205,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:00:10 UTC"><span class="timeago" datetime="2026-12-28T03:00:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:00:10 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

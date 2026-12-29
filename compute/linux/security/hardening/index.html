@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CIS benchmark controls, kernel hardening via sysctl, auditd configuration, login.defs, and PAM password policy.">
+        <meta name="description" content="Harden a Linux server: measure it against the CIS benchmark, remove unused services, set the firewall and kernel options, and watch for changes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Hardening", "url": "https://chrisanastasiadis.com/compute/linux/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CIS benchmark controls, kernel hardening via sysctl, auditd configuration, login.defs, and PAM password policy.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Hardening", "url": "https://chrisanastasiadis.com/compute/linux/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Harden a Linux server: measure it against the CIS benchmark, remove unused services, set the firewall and kernel options, and watch for changes.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Hardening - Chris KB" />
-<meta property="og:description" content="CIS benchmark controls, kernel hardening via sysctl, auditd configuration, login.defs, and PAM password policy." />
+<meta property="og:description" content="Harden a Linux server: measure it against the CIS benchmark, remove unused services, set the firewall and kernel options, and watch for changes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Hardening - Chris KB" />
-<meta property="twitter:description" content="CIS benchmark controls, kernel hardening via sysctl, auditd configuration, login.defs, and PAM password policy." />
+<meta property="twitter:description" content="Harden a Linux server: measure it against the CIS benchmark, remove unused services, set the firewall and kernel options, and watch for changes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/security/hardening/index.png" />
 </head>
   
@@ -7610,259 +7610,120 @@
 
 <h1 id="linux-hardening">Linux — Hardening<a class="headerlink" href="#linux-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CIS benchmark controls, kernel hardening via sysctl, auditd configuration, login.defs, and PAM password policy.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Measure first, then close the gaps that matter most.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p><img alt="Linux — Hardening diagram: Linux Hardening Layers, Kernel Hardening — sysctl, auditd — System Call and File Auditing, Login Policy — /etc/login.defs" src="kroki-generated-7940558b-a90e-380a-a142-bd04b8cd732a.svg" /></p>
+<p><img alt="Linux — Hardening diagram: Remove what you don&#x27;t use, Install updates, Limit remote access, Compare with a benchmark, Watch for changes" src="kroki-generated-2cdb2e13-bfa2-3893-a569-d0f364d994d2.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code>, and console access</li>
+<li><strong>Changes:</strong> try every change on a test server with your application. Some settings break things</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="linux-hardening-layers">Linux Hardening Layers<a class="headerlink" href="#linux-hardening-layers" title="Permanent link">&para;</a></h2>
-<p><img alt="Linux Hardening Layers" src="../../../../assets/compute-linux-security-hardening-mermaid-svg.svg" /></p>
-<h2 id="kernel-hardening-sysctl">Kernel Hardening — sysctl<a class="headerlink" href="#kernel-hardening-sysctl" title="Permanent link">&para;</a></h2>
-<p>Apply via <code>/etc/sysctl.d/99-hardening.conf</code>. Load with <code>sysctl --system</code>.</p>
-<p><img alt="Linux — Hardening — Diagram" src="../../../../assets/compute-linux-security-hardening-diagram.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Apply without rebooting</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sysctl<span class="w"> </span>--system
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify a specific parameter</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sysctl<span class="w"> </span>net.ipv4.ip_forward
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>sysctl<span class="w"> </span>kernel.randomize_va_space
-</code></pre></div>
-<h2 id="auditd-system-call-and-file-auditing">auditd — System Call and File Auditing<a class="headerlink" href="#auditd-system-call-and-file-auditing" title="Permanent link">&para;</a></h2>
-<p>auditd records privileged operations, file access, and authentication events. Logs go to <code>/var/log/audit/audit.log</code>.</p>
-<h3 id="install-and-enable">Install and Enable<a class="headerlink" href="#install-and-enable" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>audit<span class="w"> </span>auditd
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>auditd
-</code></pre></div>
-<h3 id="audit-rules-etcauditrulesd">Audit Rules — /etc/audit/rules.d/<a class="headerlink" href="#audit-rules-etcauditrulesd" title="Permanent link">&para;</a></h3>
-<p>Place rules in <code>/etc/audit/rules.d/99-hardening.rules</code>. Loaded by <code>augenrules --load</code>.</p>
-<p><img alt="Linux — Hardening — Diagram" src="../../../../assets/compute-linux-security-hardening-d2.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Load rules</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>augenrules<span class="w"> </span>--load
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify loaded rules</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>auditctl<span class="w"> </span>-l
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Check auditd status</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>systemctl<span class="w"> </span>status<span class="w"> </span>auditd
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>auditctl<span class="w"> </span>-s
-</code></pre></div>
-<h3 id="querying-audit-logs">Querying Audit Logs<a class="headerlink" href="#querying-audit-logs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Authentication failures today</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>USER_AUTH<span class="w"> </span>--success<span class="w"> </span>no<span class="w"> </span>--start<span class="w"> </span>today
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Changes to /etc/sudoers</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ausearch<span class="w"> </span>-f<span class="w"> </span>/etc/sudoers<span class="w"> </span>--start<span class="w"> </span>today
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Commands run as root</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>EXECVE<span class="w"> </span>-ua<span class="w"> </span><span class="m">0</span><span class="w"> </span>--start<span class="w"> </span>today
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Events by key name</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ausearch<span class="w"> </span>-k<span class="w"> </span>identity<span class="w"> </span>--start<span class="w"> </span>today
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Human-readable report</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>aureport<span class="w"> </span>--summary
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>aureport<span class="w"> </span>--login<span class="w"> </span>--failed<span class="w"> </span>--start<span class="w"> </span>today
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>aureport<span class="w"> </span>--auth<span class="w"> </span>--start<span class="w"> </span>today
-</code></pre></div>
-<h2 id="login-policy-etclogindefs">Login Policy — /etc/login.defs<a class="headerlink" href="#login-policy-etclogindefs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># /etc/login.defs — password aging and account policy</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>PASS_MAX_DAYS<span class="w">   </span><span class="m">90</span><span class="w">        </span><span class="c1"># Maximum days before password must be changed</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>PASS_MIN_DAYS<span class="w">   </span><span class="m">1</span><span class="w">         </span><span class="c1"># Minimum days between password changes</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>PASS_WARN_AGE<span class="w">   </span><span class="m">14</span><span class="w">        </span><span class="c1"># Days to warn before expiry</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>PASS_MIN_LEN<span class="w">    </span><span class="m">14</span><span class="w">        </span><span class="c1"># Minimum password length (if not using pam_pwquality)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>LOGIN_RETRIES<span class="w">   </span><span class="m">5</span><span class="w">         </span><span class="c1"># Failed login attempts before lockout</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>LOGIN_TIMEOUT<span class="w">   </span><span class="m">60</span><span class="w">        </span><span class="c1"># Seconds before login times out</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>UMASK<span class="w">           </span><span class="m">027</span><span class="w">       </span><span class="c1"># Default umask — files created as 640, dirs as 750</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>USERGROUPS_ENAB<span class="w"> </span>yes<span class="w">       </span><span class="c1"># Remove private group when user is deleted</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>CREATE_HOME<span class="w">     </span>yes
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Encrypt passwords with yescrypt (RHEL 9 default) or SHA-512</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>ENCRYPT_METHOD<span class="w">  </span>SHA512
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>SHA_CRYPT_MIN_ROUNDS<span class="w"> </span><span class="m">5000</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>SHA_CRYPT_MAX_ROUNDS<span class="w"> </span><span class="m">100000</span>
-</code></pre></div>
-<h2 id="pam-password-policy">PAM Password Policy<a class="headerlink" href="#pam-password-policy" title="Permanent link">&para;</a></h2>
-<p><img alt="Linux — Hardening — Diagram" src="../../../../assets/compute-linux-security-hardening-d3.svg" /></p>
-<h2 id="file-system-hardening">File System Hardening<a class="headerlink" href="#file-system-hardening" title="Permanent link">&para;</a></h2>
-<h3 id="etcfstab-mount-options">/etc/fstab Mount Options<a class="headerlink" href="#etcfstab-mount-options" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># /etc/fstab — secure mount options for sensitive filesystems</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/dev/mapper/data<span class="w">  </span>/var/tmp<span class="w">   </span>xfs<span class="w">  </span>defaults,nodev,nosuid,noexec<span class="w">  </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>/dev/mapper/data<span class="w">  </span>/tmp<span class="w">       </span>xfs<span class="w">  </span>defaults,nodev,nosuid,noexec<span class="w">  </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>/dev/mapper/home<span class="w">  </span>/home<span class="w">      </span>xfs<span class="w">  </span>defaults,nodev,nosuid<span class="w">         </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>tmpfs<span class="w">             </span>/dev/shm<span class="w">   </span>tmpfs<span class="w"> </span>defaults,nodev,nosuid,noexec<span class="w">  </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify mount options</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"/tmp|/home|/var/tmp|/dev/shm"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Remount with new options without rebooting</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>mount<span class="w"> </span>-o<span class="w"> </span>remount,noexec,nosuid,nodev<span class="w"> </span>/tmp
-</code></pre></div>
-<h3 id="disable-unused-filesystems">Disable Unused Filesystems<a class="headerlink" href="#disable-unused-filesystems" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># /etc/modprobe.d/hardening.conf — prevent loading unused filesystem modules</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>install<span class="w"> </span>cramfs<span class="w"> </span>/bin/true
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>install<span class="w"> </span>freevxfs<span class="w"> </span>/bin/true
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>install<span class="w"> </span>jffs2<span class="w"> </span>/bin/true
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>install<span class="w"> </span>hfs<span class="w"> </span>/bin/true
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>install<span class="w"> </span>hfsplus<span class="w"> </span>/bin/true
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>install<span class="w"> </span>squashfs<span class="w"> </span>/bin/true
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>install<span class="w"> </span>udf<span class="w"> </span>/bin/true
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>install<span class="w"> </span>usb-storage<span class="w"> </span>/bin/true<span class="w">    </span><span class="c1"># If USB storage is not required</span>
-</code></pre></div>
-<h2 id="secure-boot-and-kernel">Secure Boot and Kernel<a class="headerlink" href="#secure-boot-and-kernel" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Verify GRUB password is set (RHEL)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>grep<span class="w"> </span><span class="s2">"^password"</span><span class="w"> </span>/etc/grub.d/40_custom<span class="w"> </span>/boot/grub2/grub.cfg<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Set GRUB2 superuser password</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>grub2-setpassword
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Check if Secure Boot is enabled</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>mokutil<span class="w"> </span>--sb-state
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># or</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"secure boot"</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Verify no unsigned kernel modules</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>modinfo<span class="w"> </span>&lt;module-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>signer
-</code></pre></div>
-<h2 id="cron-and-scheduled-tasks">Cron and Scheduled Tasks<a class="headerlink" href="#cron-and-scheduled-tasks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Restrict cron access to root and wheel</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">echo</span><span class="w"> </span>root<span class="w"> </span>&gt;<span class="w"> </span>/etc/cron.allow
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/etc/cron.allow
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Restrict at access</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nb">echo</span><span class="w"> </span>root<span class="w"> </span>&gt;<span class="w"> </span>/etc/at.allow
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/etc/at.allow
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Secure cron directories — owner root, no world access</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/etc/cron.d<span class="w"> </span>/etc/cron.daily<span class="w"> </span>/etc/cron.weekly<span class="w"> </span>/etc/cron.monthly
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/etc/crontab
-</code></pre></div>
-<h2 id="cis-control-reference">CIS Control Reference<a class="headerlink" href="#cis-control-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>CIS Control</th>
-<th>Configuration</th>
-<th>Command to Verify</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1.1.x — tmp filesystem</td>
-<td>noexec,nosuid,nodev</td>
-<td><code>mount | grep /tmp</code></td>
-</tr>
-<tr>
-<td>1.4.1 — GRUB password</td>
-<td>Set superuser</td>
-<td><code>grep password /boot/grub2/grub.cfg</code></td>
-</tr>
-<tr>
-<td>1.6.1 — SELinux enabled</td>
-<td>SELINUX=enforcing</td>
-<td><code>getenforce</code></td>
-</tr>
-<tr>
-<td>3.1.1 — IP forwarding off</td>
-<td><code>net.ipv4.ip_forward=0</code></td>
-<td><code>sysctl net.ipv4.ip_forward</code></td>
-</tr>
-<tr>
-<td>3.2.1 — Source routing off</td>
-<td><code>accept_source_route=0</code></td>
-<td><code>sysctl net.ipv4.conf.all.accept_source_route</code></td>
-</tr>
-<tr>
-<td>3.2.2 — ICMP redirects off</td>
-<td><code>accept_redirects=0</code></td>
-<td><code>sysctl net.ipv4.conf.all.accept_redirects</code></td>
-</tr>
-<tr>
-<td>3.3.1 — TCP SYN cookies</td>
-<td><code>tcp_syncookies=1</code></td>
-<td><code>sysctl net.ipv4.tcp_syncookies</code></td>
-</tr>
-<tr>
-<td>4.1.x — auditd enabled</td>
-<td><code>systemctl enable auditd</code></td>
-<td><code>systemctl is-active auditd</code></td>
-</tr>
-<tr>
-<td>5.2.x — SSH hardening</td>
-<td>PermitRootLogin no</td>
-<td><code>sshd -T | grep permitrootlogin</code></td>
-</tr>
-<tr>
-<td>5.3.x — PAM faillock</td>
-<td>deny=5, unlock_time=900</td>
-<td><code>faillock --user root</code></td>
-</tr>
-<tr>
-<td>5.4.1 — Password aging</td>
-<td>PASS_MAX_DAYS 90</td>
-<td><code>chage -l root</code></td>
-</tr>
-<tr>
-<td>5.6 — sudo logging</td>
-<td><code>Defaults logfile=</code></td>
-<td><code>grep logfile /etc/sudoers</code></td>
-</tr>
-<tr>
-<td>6.1.2 — shadow perms</td>
-<td>000 root:root</td>
-<td><code>stat /etc/shadow</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-baseline">Firewall Baseline<a class="headerlink" href="#firewall-baseline" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that could lock people out removed</p>
-<p>The old block had commands for two types of Linux. It changed the firewall's default to <code>drop</code> <strong>before adding SSH access</strong>, which could block new sign-ins. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the server and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># View or check only. Some commands only work on certain Linux versions</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-t
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-T
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--get-active-zones
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--list-all
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>sudo<span class="w"> </span>ufw<span class="w"> </span>status<span class="w"> </span>verbose
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>To change a firewall safely:</strong></p>
+<h2 id="the-most-important-steps">The Most Important Steps<a class="headerlink" href="#the-most-important-steps" title="Permanent link">&para;</a></h2>
 <ol>
-<li>List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 <strong>and</strong> IPv6.</li>
-<li>Check which zone or profile each network connection uses, and find every existing rule. Save the settings.</li>
-<li>Keep a session open, and test approved console access and the plan for undoing the change.</li>
-<li>Get approval. On a test server, add the exact access rules <strong>before</strong> you block anything. Check that the rules are active, and test them from a <strong>new</strong> session.</li>
-<li>Make the block rule a separate, approved change. Test access that should work <strong>and</strong> access that should be blocked. <strong>Don't open SSH or remote desktop to every network.</strong></li>
-<li>If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.</li>
+<li>Run a version that <a href="../../operations/common-issues/#support-dates">still gets fixes</a>, and <a href="../../operations/install-upgrade/">install them</a>.</li>
+<li>Allow <a href="../authentication/#turn-off-password-logins">SSH with keys only</a>.</li>
+<li>Turn on the firewall, and open only what's needed.</li>
+<li>Remove services you don't use.</li>
+<li>Leave <a href="../access-control/">SELinux or AppArmor</a> on.</li>
+<li>Send the <a href="../../operations/procedures/#send-logs-to-a-central-server">logs to another server</a>, where an attacker can't delete them.</li>
 </ol>
-<h2 id="post-hardening-verification">Post-Hardening Verification<a class="headerlink" href="#post-hardening-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Run lynis after hardening to compare baseline</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>lynis<span class="w"> </span>audit<span class="w"> </span>system<span class="w"> </span>--quick<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Quick CIS checks</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>sysctl<span class="w"> </span>net.ipv4.ip_forward<span class="w"> </span>net.ipv4.tcp_syncookies<span class="w"> </span>kernel.randomize_va_space
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>getenforce
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>systemctl<span class="w"> </span>is-active<span class="w"> </span>auditd<span class="w"> </span>firewalld
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"permitrootlogin|passwordauthentication|x11forwarding"</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>stat<span class="w"> </span>/etc/shadow<span class="w"> </span>/etc/gshadow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Access:"</span>
+<h2 id="remove-what-you-dont-use">Remove What You Don't Use<a class="headerlink" href="#remove-what-you-dont-use" title="Permanent link">&para;</a></h2>
+<p>What listens on the network?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ss<span class="w"> </span>-tulpn
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>list-unit-files<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>enabled
 </code></pre></div>
-<hr />
+<p>For each one, find its owner. If nobody needs it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>&lt;service&gt;
+</code></pre></div>
+<h2 id="turn-on-the-firewall">Turn On the Firewall<a class="headerlink" href="#turn-on-the-firewall" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Allow SSH before you turn it on</p>
+<p>Otherwise you lock yourself out. If SSH uses another port, allow that port.</p>
+</div>
+<p>RHEL and Rocky:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>firewalld
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-service<span class="o">=</span>&lt;service&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>firewall-cmd<span class="w"> </span>--reload
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>firewall-cmd<span class="w"> </span>--list-all
+</code></pre></div>
+<p>The default zone already allows SSH. Remove what you don't need, such as <code>cockpit</code>, with <code>--remove-service</code>.</p>
+<p>Ubuntu:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ufw<span class="w"> </span>allow<span class="w"> </span>&lt;port&gt;/tcp
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ufw<span class="w"> </span>allow<span class="w"> </span>OpenSSH<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ufw<span class="w"> </span><span class="nb">enable</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ufw<span class="w"> </span>status<span class="w"> </span>verbose
+</code></pre></div>
+<p>Now log in from a <strong>new</strong> window. Containers can open ports past these rules, so check from another computer too.</p>
+<h2 id="compare-with-a-benchmark">Compare with a Benchmark<a class="headerlink" href="#compare-with-a-benchmark" title="Permanent link">&para;</a></h2>
+<p>The CIS benchmarks are lists of safe settings. Level 1 is a good start. These commands only <strong>measure</strong>.</p>
+<p>RHEL (here version 9):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>openscap-scanner<span class="w"> </span>scap-security-guide
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oscap<span class="w"> </span>xccdf<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--profile<span class="w"> </span>xccdf_org.ssgproject.content_profile_cis_server_l1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--report<span class="w"> </span>/root/cis-report.html<span class="w"> </span>/usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
+</code></pre></div>
+<p>It ends with code <code>2</code> if some rules fail. That's normal, and not an error.</p>
+<p>Ubuntu, with Ubuntu Pro:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pro<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>usg
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>apt<span class="w"> </span>install<span class="w"> </span>usg
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>usg<span class="w"> </span>audit<span class="w"> </span>cis_level1_server
+</code></pre></div>
+<p>Fix the results in small steps. Both tools can fix everything at once, but that can break your application, and there's <strong>no undo</strong>. Do that only on a new server that you're building.</p>
+<h2 id="kernel-settings">Kernel Settings<a class="headerlink" href="#kernel-settings" title="Permanent link">&para;</a></h2>
+<p>RHEL and Ubuntu already have safe values for many of these. Make <code>/etc/sysctl.d/90-local.conf</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>net.ipv4.conf.all.accept_redirects = 0
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>net.ipv4.conf.default.accept_redirects = 0
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>net.ipv6.conf.all.accept_redirects = 0
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>net.ipv4.conf.all.send_redirects = 0
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>net.ipv4.conf.all.accept_source_route = 0
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>net.ipv4.tcp_syncookies = 1
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>kernel.dmesg_restrict = 1
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sysctl<span class="w"> </span>--system
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sysctl<span class="w"> </span>net.ipv4.conf.all.accept_redirects
+</code></pre></div>
+<p>Don't copy <code>net.ipv4.ip_forward = 0</code> from a benchmark to a server that runs containers, a VPN or routing. Its network stops working.</p>
+<h2 id="mount-options">Mount Options<a class="headerlink" href="#mount-options" title="Permanent link">&para;</a></h2>
+<p><code>nodev</code>, <code>nosuid</code> and <code>noexec</code> on <code>/tmp</code> and <code>/dev/shm</code> make some attacks harder. <code>noexec</code> also breaks some installers, so test it.</p>
+<p>Some lists also say to block <code>squashfs</code>. Don't do that on Ubuntu: snap packages need it.</p>
+<h2 id="watch-for-changes">Watch for Changes<a class="headerlink" href="#watch-for-changes" title="Permanent link">&para;</a></h2>
+<p><strong>Audit log.</strong> RHEL and Rocky have it on. To record changes to accounts and rights, make <code>/etc/audit/rules.d/50-local.rules</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>-w /etc/passwd -p wa -k accounts
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>-w /etc/shadow -p wa -k accounts
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>-w /etc/sudoers -p wa -k admin
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>-w /etc/sudoers.d/ -p wa -k admin
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>-w /etc/ssh/sshd_config.d/ -p wa -k ssh
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>augenrules<span class="w"> </span>--load
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>auditctl<span class="w"> </span>-l
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ausearch<span class="w"> </span>-k<span class="w"> </span>accounts<span class="w"> </span>-ts<span class="w"> </span>today<span class="w"> </span>-i
+</code></pre></div>
+<p><strong>File check.</strong> AIDE tells you which system files changed. On RHEL and Rocky:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>aide
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>aide<span class="w"> </span>--init
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>mv<span class="w"> </span>/var/lib/aide/aide.db.new.gz<span class="w"> </span>/var/lib/aide/aide.db.gz
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>aide<span class="w"> </span>--check
+</code></pre></div>
+<p>Start on a clean server, and keep a copy of the database somewhere else. After each update, check the changes and make a new database.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>getenforce<span class="w">                 </span><span class="c1"># Ubuntu: aa-status</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(permitrootlogin|passwordauthentication)'</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>sysctl<span class="w"> </span>--system
+</code></pre></div>
+<ul>
+<li>From another computer, only the ports you expect are open</li>
+<li>The application works, also after a restart</li>
+<li>The benchmark result is saved with its date, with a reason for each rule you skipped</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Linux — Authentication</a></li>
-<li><a href="../access-control/">Linux — Access Control</a></li>
-<li><a href="../encryption/">Linux — Encryption</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../encryption/">Encryption</a></li>
 </ul>
 
 
@@ -7886,7 +7747,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

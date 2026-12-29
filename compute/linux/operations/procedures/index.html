@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Step-by-step Linux tasks: add a user, give sudo rights, set the network, add a disk, grow a volume, set time servers, send logs and add a service.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux Operations — Procedures", "url": "https://chrisanastasiadis.com/compute/linux/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux Operations — Procedures", "url": "https://chrisanastasiadis.com/compute/linux/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step Linux tasks: add a user, give sudo rights, set the network, add a disk, grow a volume, set time servers, send logs and add a service.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux Operations — Procedures - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Step-by-step Linux tasks: add a user, give sudo rights, set the network, add a disk, grow a volume, set time servers, send logs and add a service." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux Operations — Procedures - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Step-by-step Linux tasks: add a user, give sudo rights, set the network, add a disk, grow a volume, set time servers, send logs and add a service." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/procedures/index.png" />
 </head>
   
@@ -7883,626 +7883,263 @@
 
 
 <h1 id="linux-operations-procedures">Linux Operations — Procedures<a class="headerlink" href="#linux-operations-procedures" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Confirm system is healthy before making changes</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uptime
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'$5+0 &gt; 85'</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Capture current state for comparison</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>rpm<span class="w"> </span>-qa<span class="w"> </span>--qf<span class="w"> </span><span class="s2">"%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pre-change-packages.txt<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR&gt;5'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/pre-change-packages.txt<span class="w">   </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Capture running kernel</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>uname<span class="w"> </span>-r
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Detailed memory breakdown</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cat<span class="w"> </span>/proc/meminfo
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Check OOM (Out of Memory) killer events</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>journalctl<span class="w"> </span>-k<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"oom\|killed process"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"oom\|killed process"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Check which process the OOM killer targeted</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"out of memory"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Drop caches if available memory is low (safe on production — does not affect file data)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">echo</span><span class="w"> </span><span class="m">3</span><span class="w"> </span>&gt;<span class="w"> </span>/proc/sys/vm/drop_caches
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check interface state and IP addresses</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ip<span class="w"> </span>addr<span class="w"> </span>show
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ip<span class="w"> </span>link<span class="w"> </span>show
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Check routing table</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span>&lt;destination-ip&gt;<span class="w">  </span><span class="c1"># shows which interface and gateway would be used</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Check listening ports and connections</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ss<span class="w"> </span>-tlnp<span class="w">   </span><span class="c1"># TCP listeners</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>ss<span class="w"> </span>-unlp<span class="w">   </span><span class="c1"># UDP listeners</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>ss<span class="w"> </span>-tnp<span class="w">    </span><span class="c1"># established TCP connections with PID</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Test connectivity</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">4</span><span class="w"> </span>&lt;host&gt;
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>traceroute<span class="w"> </span>&lt;host&gt;
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>curl<span class="w"> </span>-v<span class="w"> </span>--max-time<span class="w"> </span><span class="m">5</span><span class="w"> </span>http://&lt;host&gt;<span class="w">  </span><span class="c1"># test HTTP reachability</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Check DNS resolution</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>dig<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>dig<span class="w"> </span>@&lt;dns-server-ip&gt;<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>nslookup<span class="w"> </span>&lt;hostname&gt;<span class="w"> </span>&lt;dns-server-ip&gt;
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="c1"># Check firewalld rules (RHEL)</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>firewall-cmd<span class="w"> </span>--list-all
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>firewall-cmd<span class="w"> </span>--list-services
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="c1"># Check iptables directly</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>iptables<span class="w"> </span>-L<span class="w"> </span>-n<span class="w"> </span>-v
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Search journal for a specific service over a time range</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>sshd<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2024-01-15 08:00"</span><span class="w"> </span>--until<span class="w"> </span><span class="s2">"2024-01-15 09:00"</span><span class="w"> </span>--no-pager
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Follow logs in real time</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>journalctl<span class="w"> </span>-f
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>journalctl<span class="w"> </span>-f<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Check authentication log (failed/successful logins)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>sshd<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Failed|Accepted"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>cat<span class="w"> </span>/var/log/secure<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>cat<span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="c1"># Ubuntu/Debian</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Kernel messages (hardware errors, OOM, filesystem errors)</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>dmesg<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>dmesg<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|warning\|fail"</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># List logged-in users</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>who
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>w
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Recent login history</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>last<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>lastb<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">   </span><span class="c1"># failed logins</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Check sudo access for a user</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Lock / unlock a user account</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>passwd<span class="w"> </span>-l<span class="w"> </span>&lt;username&gt;<span class="w">   </span><span class="c1"># lock</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>passwd<span class="w"> </span>-u<span class="w"> </span>&lt;username&gt;<span class="w">   </span><span class="c1"># unlock</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Check account expiry</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>chage<span class="w"> </span>-l<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Check /etc/sudoers and sudoers.d</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>visudo<span class="w"> </span>-c<span class="w">   </span><span class="c1"># validate sudoers file</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>ls<span class="w"> </span>-la<span class="w"> </span>/etc/sudoers.d/
-</code></pre></div>
-<img alt="Linux Operations — Procedures diagram: hardware.target device enumeration, sysinit.target fsck · mount · sysctl, basic.target timers · sockets · paths" src="kroki-generated-1b689b90-7be6-3232-bf88-71c9d3a28951.svg" />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List all running services</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>running
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Start / stop / restart a service</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>systemctl<span class="w"> </span>start<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>systemctl<span class="w"> </span>stop<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Enable service to start at boot</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Check service status with recent log tail</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c1"># View full service logs</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Failed to get unit file state for &lt;service&gt;.service: No such file or directory</code></td>
-<td>Ensure the service name is spelled correctly and the unit is installed; list available units with <code>systemctl list-unit-files --type=service</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>Everyday Linux tasks, step by step, with a way to check each one.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># All active services</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>active
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Failed services</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># All services (active + inactive)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--all
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Services that are enabled but not running</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>inactive<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>enabled
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># What does a service depend on?</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>systemctl<span class="w"> </span>list-dependencies<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># What depends on this service?</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>systemctl<span class="w"> </span>list-dependencies<span class="w"> </span>--reverse<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Show service unit file</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>systemctl<span class="w"> </span>cat<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Show all properties</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>systemctl<span class="w"> </span>show<span class="w"> </span>&lt;service&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># /etc/systemd/system/myapp.service</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">[Unit]</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="na">Description</span><span class="o">=</span><span class="s">My Application</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="na">After</span><span class="o">=</span><span class="s">network.target</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="k">[Service]</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="na">Type</span><span class="o">=</span><span class="s">simple</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="na">User</span><span class="o">=</span><span class="s">myapp</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="na">WorkingDirectory</span><span class="o">=</span><span class="s">/opt/myapp</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">/opt/myapp/bin/myapp --config /etc/myapp/config.yaml</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="na">Restart</span><span class="o">=</span><span class="s">on-failure</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="na">RestartSec</span><span class="o">=</span><span class="s">5</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="na">StandardOutput</span><span class="o">=</span><span class="s">journal</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="na">StandardError</span><span class="o">=</span><span class="s">journal</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="na">SyslogIdentifier</span><span class="o">=</span><span class="s">myapp</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="k">[Install]</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="na">WantedBy</span><span class="o">=</span><span class="s">multi-user.target</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Load and start the new unit</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>systemctl<span class="w"> </span>daemon-reload
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>myapp
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Check current limits on a running service</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>systemctl<span class="w"> </span>show<span class="w"> </span>&lt;service&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"LimitNOFILE|LimitNPROC|MemoryMax|CPUQuota"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Set memory limit via drop-in</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/systemd/system/&lt;service&gt;.service.d/
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/systemd/system/&lt;service&gt;.service.d/limits.conf<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="s">[Service]</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="s">MemoryMax=2G</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="s">LimitNOFILE=65536</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="s">EOF</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>systemctl<span class="w"> </span>daemon-reload
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>&lt;service&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Mask a service (prevents any start, even manual)</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>systemctl<span class="w"> </span>mask<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Unmask</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>systemctl<span class="w"> </span>unmask<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Services to disable on production servers (no UI needed)</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>bluetooth<span class="w"> </span>cups<span class="w"> </span>avahi-daemon
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># 1. Check status for the error message</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-l
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># 2. Check journal for the unit</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>--no-pager
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># 3. Check dependencies</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>systemctl<span class="w"> </span>list-dependencies<span class="w"> </span>&lt;service&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>failed
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># 4. Validate unit file syntax</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>systemd-analyze<span class="w"> </span>verify<span class="w"> </span>/etc/systemd/system/&lt;service&gt;.service
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># 5. Test ExecStart command manually as the service user</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>sudo<span class="w"> </span>-u<span class="w"> </span>&lt;service-user&gt;<span class="w"> </span>/path/to/binary<span class="w"> </span>--args
-</code></pre></div>
-<img alt="Linux Operations — Procedures diagram: Check the server first failed services, disk space, backup, Record packages and running kernel" src="kroki-generated-1b161b8d-dd28-3674-8fb5-35713a6d4330.svg" />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># 1. Confirm system is healthy before patching</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>uptime
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'$5+0 &gt; 85'</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># 2. Capture current package versions (rollback reference)</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>rpm<span class="w"> </span>-qa<span class="w"> </span>--qf<span class="w"> </span><span class="s2">"%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pre-patch-packages.txt<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR&gt;5'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/pre-patch-packages.txt<span class="w">   </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># 3. Capture running kernel</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>uname<span class="w"> </span>-r
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="c1"># 4. Check available updates without applying</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>dnf<span class="w"> </span>check-update<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>apt<span class="w"> </span>list<span class="w"> </span>--upgradable<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w">   </span><span class="c1"># Ubuntu</span>
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># List available updates</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>dnf<span class="w"> </span>check-update
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Apply all updates (security + bug fix + enhancement)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>dnf<span class="w"> </span>update<span class="w"> </span>-y
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Apply security updates only</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>dnf<span class="w"> </span>update<span class="w"> </span>--security<span class="w"> </span>-y
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Apply a specific advisory</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>dnf<span class="w"> </span>update<span class="w"> </span>--advisory<span class="o">=</span>RHSA-2026:1234<span class="w"> </span>-y
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Apply updates excluding the kernel (maintenance without reboot risk)</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>dnf<span class="w"> </span>update<span class="w"> </span>--exclude<span class="o">=</span>kernel*<span class="w"> </span>-y
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># List installed security advisories</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>dnf<span class="w"> </span>updateinfo<span class="w"> </span>list<span class="w"> </span>security<span class="w"> </span>installed<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># List recent transactions</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>yum<span class="w"> </span><span class="nb">history</span><span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># View what a transaction did</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>yum<span class="w"> </span><span class="nb">history</span><span class="w"> </span>info<span class="w"> </span>&lt;transaction-id&gt;
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Undo a specific transaction (rollback)</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>yum<span class="w"> </span><span class="nb">history</span><span class="w"> </span>undo<span class="w"> </span>&lt;transaction-id&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Refresh package index</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>apt<span class="w"> </span>update
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># List upgradable packages</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>apt<span class="w"> </span>list<span class="w"> </span>--upgradable<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Apply all upgrades</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>apt<span class="w"> </span>upgrade<span class="w"> </span>-y
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Full upgrade (handles dependency changes)</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>apt<span class="w"> </span>full-upgrade<span class="w"> </span>-y
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># Remove unused packages after upgrade</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>apt<span class="w"> </span>autoremove<span class="w"> </span>-y
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Check if a reboot is required (RHEL)</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>needs-restarting<span class="w"> </span>-r
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># Exit code 1 = reboot required</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Check if a reboot is required (Ubuntu)</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>ls<span class="w"> </span>/var/run/reboot-required<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Reboot required"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"No reboot needed"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Confirm updated kernel is running (after reboot)</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>uname<span class="w"> </span>-r
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Confirm critical services are up</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>systemctl<span class="w"> </span>is-active<span class="w"> </span>sshd<span class="w"> </span>chronyd<span class="w"> </span>auditd
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Check for new failed services</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Compare package list to pre-patch snapshot</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>rpm<span class="w"> </span>-qa<span class="w"> </span>--qf<span class="w"> </span><span class="s2">"%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/tmp/post-patch-packages.txt
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>diff<span class="w"> </span>/tmp/pre-patch-packages.txt<span class="w"> </span>/tmp/post-patch-packages.txt
-</code></pre></div>
-<hr />
+<p><img alt="Linux Operations — Procedures diagram: Check the server, Make one change, Verify, Write it down" src="kroki-generated-46342ee9-f7f7-3c25-b70a-9023f0ae4b0b.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> get approval, agree on a time, and check that you have a recent backup</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="add-a-user-account">Add a User Account<a class="headerlink" href="#add-a-user-account" title="Permanent link">&para;</a></h2>
-<p>Create a new local user account, set a password, assign group membership, and ensure a home directory is created.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Create user with home directory</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="c1"># Set password</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>passwd<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># Add user to supplementary groups (e.g., wheel for sudo, docker, adm)</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>usermod<span class="w"> </span>-aG<span class="w"> </span>wheel,adm<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="c1"># Verify account and home directory</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>id<span class="w"> </span>&lt;username&gt;
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>ls<span class="w"> </span>-la<span class="w"> </span>/home/&lt;username&gt;
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a><span class="c1"># Confirm group membership</span>
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>groups<span class="w"> </span>&lt;username&gt;
+<h2 id="add-a-user">Add a User<a class="headerlink" href="#add-a-user" title="Permanent link">&para;</a></h2>
+<p>If the server uses Active Directory or LDAP, add the person <strong>there</strong>, not here. See <a href="../../directory-integration/">Directory integration</a>.</p>
+<ol>
+<li>
+<p>Check that the name is free:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>getent<span class="w"> </span>passwd<span class="w"> </span>&lt;user&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>useradd: user 'testuser' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-</tbody>
-</table>
+<p>No output means it's free.</p>
+</li>
+<li>
+<p>Make the account and set a first password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>useradd<span class="w"> </span>-m<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"&lt;full_name&gt;"</span><span class="w"> </span>&lt;user&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>passwd<span class="w"> </span>&lt;user&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Make the person choose a new password at the first login:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>chage<span class="w"> </span>-d<span class="w"> </span><span class="m">0</span><span class="w"> </span>&lt;user&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>id<span class="w"> </span>&lt;user&gt;
+</code></pre></div>
+</li>
+</ol>
+<h3 id="when-someone-leaves">When someone leaves<a class="headerlink" href="#when-someone-leaves" title="Permanent link">&para;</a></h3>
+<p>Lock the account <strong>and</strong> expire it. Locking only stops the password, so an SSH key would still work:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>usermod<span class="w"> </span>-L<span class="w"> </span>-e<span class="w"> </span><span class="m">1</span><span class="w"> </span>&lt;user&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>pgrep<span class="w"> </span>-u<span class="w"> </span>&lt;user&gt;<span class="w"> </span>-a
+</code></pre></div>
+<p>The second command shows what still runs as that person. Keep their files until the owner agrees to delete them.</p>
+<h2 id="give-administrator-rights">Give Administrator Rights<a class="headerlink" href="#give-administrator-rights" title="Permanent link">&para;</a></h2>
+<p>Members of <code>wheel</code> (RHEL and Rocky) or <code>sudo</code> (Ubuntu) can do everything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>usermod<span class="w"> </span>-aG<span class="w"> </span>wheel<span class="w"> </span>&lt;user&gt;<span class="w">    </span><span class="c1"># RHEL and Rocky</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>usermod<span class="w"> </span>-aG<span class="w"> </span>sudo<span class="w"> </span>&lt;user&gt;<span class="w">     </span><span class="c1"># Ubuntu</span>
+</code></pre></div>
+<p>Don't forget <code>-a</code>. Without it, the person is <strong>removed from all their other groups</strong>.</p>
+<p>To allow only a few commands:</p>
+<ol>
+<li>
+<p>Open a new file with <code>visudo</code>, which checks it for mistakes. Don't use a dot in the name, or sudo skips the file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>visudo<span class="w"> </span>-f<span class="w"> </span>/etc/sudoers.d/&lt;name&gt;
+</code></pre></div>
+</li>
+<li>
+<p>List exactly what's allowed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>&lt;user&gt; ALL=(root) /usr/bin/systemctl restart &lt;service&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>visudo<span class="w"> </span>-c
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>&lt;user&gt;
+</code></pre></div>
+</li>
+</ol>
+<p>Some commands give full root rights in a hidden way: editors, <code>less</code>, <code>tar</code>, <code>rsync</code> and package managers. See <a href="../../security/access-control/">Access control</a>.</p>
+<h2 id="set-a-fixed-ip-address">Set a Fixed IP Address<a class="headerlink" href="#set-a-fixed-ip-address" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">You can cut yourself off</p>
+<p>Use the console, not SSH, if you can.</p>
 </div>
-<p>Home directory is created automatically with <code>-m</code>; skeleton files from <code>/etc/skel</code> are copied in. On RHEL, <code>wheel</code> group members get sudo access by default.</p>
-<hr />
-<h2 id="configure-sudo-access">Configure Sudo Access<a class="headerlink" href="#configure-sudo-access" title="Permanent link">&para;</a></h2>
-<p>Grant a user or group elevated privileges using the <code>/etc/sudoers.d/</code> drop-in approach (preferred over editing <code>/etc/sudoers</code> directly).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Create a drop-in file for the user (preferred — avoids editing /etc/sudoers directly)</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>visudo<span class="w"> </span>-f<span class="w"> </span>/etc/sudoers.d/&lt;username&gt;
+<h3 id="rhel-and-rocky">RHEL and Rocky<a class="headerlink" href="#rhel-and-rocky" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>nmcli<span class="w"> </span>connection<span class="w"> </span>show
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>nmcli<span class="w"> </span>connection<span class="w"> </span>modify<span class="w"> </span>&lt;connection&gt;<span class="w"> </span>ipv4.method<span class="w"> </span>manual<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>ipv4.addresses<span class="w"> </span>&lt;address&gt;/&lt;prefix&gt;<span class="w"> </span>ipv4.gateway<span class="w"> </span>&lt;gateway&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span>ipv4.dns<span class="w"> </span><span class="s2">"&lt;dns1&gt; &lt;dns2&gt;"</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>nmcli<span class="w"> </span>connection<span class="w"> </span>up<span class="w"> </span>&lt;connection&gt;
 </code></pre></div>
-<p>Drop-in file contents:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Validate sudoers syntax before saving</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>visudo<span class="w"> </span>-c
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Validate a specific drop-in file</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>visudo<span class="w"> </span>-c<span class="w"> </span>-f<span class="w"> </span>/etc/sudoers.d/&lt;username&gt;
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="c1"># List what a user can sudo</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>&lt;username&gt;
-</code></pre></div></p>
-<p>Drop-in files in <code>/etc/sudoers.d/</code> are included automatically. File names must not contain <code>.</code> or <code>~</code>. Set permissions to <code>0440</code>.</p>
-<hr />
-<h2 id="configure-network-interface-nmcli">Configure Network Interface (nmcli)<a class="headerlink" href="#configure-network-interface-nmcli" title="Permanent link">&para;</a></h2>
-<p>Configure a static IP address, DNS, and gateway on a NetworkManager-managed interface.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># List all connections</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>nmcli<span class="w"> </span>con<span class="w"> </span>show
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Show current connection details</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>nmcli<span class="w"> </span>con<span class="w"> </span>show<span class="w"> </span><span class="s2">"&lt;connection-name&gt;"</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Set static IP address (replace DHCP)</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>nmcli<span class="w"> </span>con<span class="w"> </span>mod<span class="w"> </span><span class="s2">"&lt;connection-name&gt;"</span><span class="w"> </span>ipv4.method<span class="w"> </span>manual<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="w">    </span>ipv4.addresses<span class="w"> </span><span class="s2">"192.168.1.100/24"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="w">    </span>ipv4.gateway<span class="w"> </span><span class="s2">"192.168.1.1"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="w">    </span>ipv4.dns<span class="w"> </span><span class="s2">"192.168.1.10,8.8.8.8"</span>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="c1"># Disable IPv6 if not required</span>
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>nmcli<span class="w"> </span>con<span class="w"> </span>mod<span class="w"> </span><span class="s2">"&lt;connection-name&gt;"</span><span class="w"> </span>ipv6.method<span class="w"> </span>ignore
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="c1"># Apply changes by restarting the connection</span>
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>nmcli<span class="w"> </span>con<span class="w"> </span>down<span class="w"> </span><span class="s2">"&lt;connection-name&gt;"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>nmcli<span class="w"> </span>con<span class="w"> </span>up<span class="w"> </span><span class="s2">"&lt;connection-name&gt;"</span>
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a><span class="c1"># Verify the new configuration</span>
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>ip<span class="w"> </span>addr<span class="w"> </span>show
-<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a>cat<span class="w"> </span>/etc/resolv.conf
+<p>Don't run <code>nmcli connection down</code> over SSH: you lose the session before <code>up</code> can run.</p>
+<h3 id="ubuntu">Ubuntu<a class="headerlink" href="#ubuntu" title="Permanent link">&para;</a></h3>
+<p>Edit the file in <code>/etc/netplan/</code>, then try it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>netplan<span class="w"> </span>try
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Add a secondary DNS search domain</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>nmcli<span class="w"> </span>con<span class="w"> </span>mod<span class="w"> </span><span class="s2">"&lt;connection-name&gt;"</span><span class="w"> </span>ipv4.dns-search<span class="w"> </span><span class="s2">"example.local,corp.local"</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># Verify NetworkManager applied the settings</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>nmcli<span class="w"> </span>-p<span class="w"> </span>con<span class="w"> </span>show<span class="w"> </span><span class="s2">"&lt;connection-name&gt;"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ipv4|ipv6"</span>
+<p>If you don't confirm within two minutes, Ubuntu goes back to the old settings.</p>
+<h3 id="check-it">Check it<a class="headerlink" href="#check-it" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ip<span class="w"> </span>-br<span class="w"> </span>address
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ip<span class="w"> </span>route
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>getent<span class="w"> </span>hosts<span class="w"> </span>&lt;server_name&gt;
 </code></pre></div>
-<hr />
-<h2 id="mount-a-filesystem-permanently">Mount a Filesystem Permanently<a class="headerlink" href="#mount-a-filesystem-permanently" title="Permanent link">&para;</a></h2>
-<p>Add a persistent mount entry to <code>/etc/fstab</code> so a filesystem mounts automatically at boot.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Identify the device UUID (preferred over /dev/sdX — stable across reboots)</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>blkid<span class="w"> </span>/dev/sdb1
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Create the mount point directory</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/data
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Test the fstab entry without rebooting</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>mount<span class="w"> </span>-a
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Verify the mount</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>df<span class="w"> </span>-h<span class="w"> </span>/mnt/data
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>/mnt/data
+<h2 id="add-a-disk">Add a Disk<a class="headerlink" href="#add-a-disk" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Find the new disk. Compare the size and serial number with your request:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,TYPE,FSTYPE,SERIAL,MOUNTPOINTS
 </code></pre></div>
-<p>Add entry to <code>/etc/fstab</code>:
-Common NFS mount options in <code>/etc/fstab</code>:
-The <code>_netdev</code> option tells systemd to wait for the network before mounting. Use <code>pass</code> value <code>0</code> for network filesystems and non-root local disks; use <code>2</code> for additional local disks; <code>1</code> is reserved for <code>/</code>.</p>
-<hr />
-<h2 id="configure-ntp-chrony">Configure NTP (chrony)<a class="headerlink" href="#configure-ntp-chrony" title="Permanent link">&para;</a></h2>
-<p>Configure chrony as the NTP client on RHEL/CentOS/AlmaLinux or configure systemd-timesyncd on Debian/Ubuntu.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># RHEL / AlmaLinux — edit chrony configuration</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>vi<span class="w"> </span>/etc/chrony.conf
+<p>On RHEL 8, use <code>MOUNTPOINT</code>.</p>
+</li>
+<li>
+<p>Make sure it's empty. <strong>Any output means there's something on it, so stop:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>wipefs<span class="w"> </span>-n<span class="w"> </span>/dev/&lt;new_disk&gt;
 </code></pre></div>
-<p>Key directives in <code>/etc/chrony.conf</code>:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Restart and enable chrony</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>chronyd
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Verify time sources and synchronisation</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="c1"># Check offset — should be &lt; 1 second in normal operation</span>
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>chronyc<span class="w"> </span>tracking<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"System time"</span>
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="c1"># Force immediate sync</span>
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>chronyc<span class="w"> </span>makestep
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a><span class="c1"># Confirm system clock is synchronised</span>
-<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>timedatectl<span class="w"> </span>status
-</code></pre></div></p>
-<p>Ubuntu/Debian — systemd-timesyncd alternative:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># /etc/systemd/timesyncd.conf</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="k">[Time]</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="na">NTP</span><span class="o">=</span><span class="s">ntp1.example.local ntp2.example.local</span>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="na">FallbackNTP</span><span class="o">=</span><span class="s">pool.ntp.org</span>
+</li>
+<li>
+<p>Make a volume and a file system:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>pvcreate<span class="w"> </span>/dev/&lt;new_disk&gt;
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>vgcreate<span class="w"> </span>&lt;group&gt;<span class="w"> </span>/dev/&lt;new_disk&gt;
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>lvcreate<span class="w"> </span>-n<span class="w"> </span>&lt;volume&gt;<span class="w"> </span>-l<span class="w"> </span><span class="m">100</span>%FREE<span class="w"> </span>&lt;group&gt;
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>mkfs.xfs<span class="w"> </span>/dev/&lt;group&gt;/&lt;volume&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>systemd-timesyncd
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>timedatectl<span class="w"> </span>show-timesync<span class="w"> </span>--no-pager
+<p>If a command warns that it found an old signature or file system, answer <strong>no</strong> and check the disk again.</p>
+</li>
+<li>
+<p>Add it to <code>/etc/fstab</code>. With <code>nofail</code>, the server still starts if the disk is missing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>/dev/&lt;group&gt;/&lt;volume&gt;  &lt;folder&gt;  xfs  defaults,nofail  0 0
 </code></pre></div>
-<hr />
-<h2 id="extend-an-lvm-volume">Extend an LVM Volume<a class="headerlink" href="#extend-an-lvm-volume" title="Permanent link">&para;</a></h2>
-<p>Grow a logical volume online and resize the filesystem to use the additional space.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># 1. Confirm new disk or partition is visible</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>lsblk
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>fdisk<span class="w"> </span>-l<span class="w"> </span>/dev/sdb
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="c1"># 2. Initialise the disk as a Physical Volume</span>
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>pvcreate<span class="w"> </span>/dev/sdb
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="c1"># 3. Extend the Volume Group with the new PV</span>
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>vgextend<span class="w"> </span>&lt;vg-name&gt;<span class="w"> </span>/dev/sdb
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a><span class="c1"># 4. Confirm free extents are available</span>
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>vgdisplay<span class="w"> </span>&lt;vg-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"Free  PE"</span>
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a><span class="c1"># 5. Extend the Logical Volume (use all available space with -l +100%FREE)</span>
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>lvextend<span class="w"> </span>-l<span class="w"> </span>+100%FREE<span class="w"> </span>/dev/&lt;vg-name&gt;/&lt;lv-name&gt;
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a><span class="c1"># Or extend by a specific size:</span>
-<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a>lvextend<span class="w"> </span>-L<span class="w"> </span>+20G<span class="w"> </span>/dev/&lt;vg-name&gt;/&lt;lv-name&gt;
-<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a>
-<a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a><span class="c1"># 6. Resize the filesystem (online — no unmount required)</span>
-<a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a><span class="c1"># For XFS:</span>
-<a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a>xfs_growfs<span class="w"> </span>/mount/point
-<a id="__codelineno-29-22" name="__codelineno-29-22" href="#__codelineno-29-22"></a>
-<a id="__codelineno-29-23" name="__codelineno-29-23" href="#__codelineno-29-23"></a><span class="c1"># For ext4:</span>
-<a id="__codelineno-29-24" name="__codelineno-29-24" href="#__codelineno-29-24"></a>resize2fs<span class="w"> </span>/dev/&lt;vg-name&gt;/&lt;lv-name&gt;
-<a id="__codelineno-29-25" name="__codelineno-29-25" href="#__codelineno-29-25"></a>
-<a id="__codelineno-29-26" name="__codelineno-29-26" href="#__codelineno-29-26"></a><span class="c1"># 7. Verify</span>
-<a id="__codelineno-29-27" name="__codelineno-29-27" href="#__codelineno-29-27"></a>df<span class="w"> </span>-h<span class="w"> </span>/mount/point
-<a id="__codelineno-29-28" name="__codelineno-29-28" href="#__codelineno-29-28"></a>lvdisplay<span class="w"> </span>/dev/&lt;vg-name&gt;/&lt;lv-name&gt;
+</li>
+<li>
+<p>Check the file <strong>before</strong> the next restart, then mount it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>&lt;folder&gt;
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>findmnt<span class="w"> </span>--verify
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>systemctl<span class="w"> </span>daemon-reload
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>mount<span class="w"> </span>&lt;folder&gt;
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>findmnt<span class="w"> </span>&lt;folder&gt;
 </code></pre></div>
+</li>
+</ol>
+<p>For a network share, also add <code>_netdev</code>. For a plain disk without LVM, use its <code>UUID=</code> from <code>lsblk -f</code>, because names like <code>/dev/sdb</code> can change.</p>
+<h2 id="grow-a-file-system">Grow a File System<a class="headerlink" href="#grow-a-file-system" title="Permanent link">&para;</a></h2>
+<p>It can stay in use.</p>
+<ol>
+<li>
+<p>Is there free space in the volume group? Look at <code>VFree</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>vgs
+</code></pre></div>
+</li>
+<li>
+<p>If not, add a disk. Check that it's empty first, as above:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>pvcreate<span class="w"> </span>/dev/&lt;new_disk&gt;
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>vgextend<span class="w"> </span>&lt;group&gt;<span class="w"> </span>/dev/&lt;new_disk&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Grow the volume and the file system together:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>lvextend<span class="w"> </span>-r<span class="w"> </span>-L<span class="w"> </span>+&lt;size&gt;G<span class="w"> </span>/dev/&lt;group&gt;/&lt;volume&gt;
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>df<span class="w"> </span>-hT<span class="w"> </span>&lt;folder&gt;
+</code></pre></div>
+</li>
+</ol>
+<p>Without <code>-r</code>, only the volume grows and <code>df</code> shows the old size. XFS can't be made smaller again, so grow it in steps.</p>
+<p>If you made an existing virtual disk larger, Linux must see the new size first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nb">echo</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>&gt;<span class="w"> </span>/sys/class/block/&lt;disk&gt;/device/rescan
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>pvresize<span class="w"> </span>/dev/&lt;disk&gt;
+</code></pre></div>
+<p>If LVM is on a partition, make the partition larger before <code>pvresize</code>. <code>growpart</code> does that.</p>
+<h2 id="set-the-time-servers">Set the Time Servers<a class="headerlink" href="#set-the-time-servers" title="Permanent link">&para;</a></h2>
+<p>RHEL, Rocky and many Ubuntu servers use chrony. Ubuntu 24.04 and older use <code>systemd-timesyncd</code> by default. Check which one runs, and never run both:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>systemctl<span class="w"> </span>is-active<span class="w"> </span>chronyd<span class="w"> </span>chrony<span class="w"> </span>systemd-timesyncd
+</code></pre></div>
+<p>For chrony, edit <code>/etc/chrony.conf</code> (Ubuntu: <code>/etc/chrony/chrony.conf</code>). Use at least three servers:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>server &lt;time_server_1&gt; iburst
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>server &lt;time_server_2&gt; iburst
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>server &lt;time_server_3&gt; iburst
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>chronyd<span class="w">    </span><span class="c1"># Ubuntu: chrony</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>chronyc<span class="w"> </span>sources
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>chronyc<span class="w"> </span>tracking
+</code></pre></div>
+<p>The server in use has a <code>*</code> in front. A server in an Active Directory domain should use the domain's time.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Physical volume "/dev/sdb" already exists with uuid &lt;uuid&gt;</code></td>
-<td><strong>Stop.</strong> The disk is already set up for LVM and could hold live data. Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Don't run <code>pvcreate</code> or <code>pvremove</code> until you know it's the right disk and its data can be lost.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Don't make the clock jump on a database or cluster server</p>
+<p><code>chronyc makestep</code> fixes the time at once. Stop the application first, and ask its owner.</p>
 </div>
-<p>XFS filesystems can only grow, not shrink. <code>resize2fs</code> works online for ext4 on kernels 3.8+.</p>
-<hr />
-<h2 id="configure-syslog-rsyslog-forwarding">Configure syslog / rsyslog Forwarding<a class="headerlink" href="#configure-syslog-rsyslog-forwarding" title="Permanent link">&para;</a></h2>
-<p>Forward all local syslog events to a central syslog server using rsyslog.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># Create a drop-in forwarding config</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>vi<span class="w"> </span>/etc/rsyslog.d/90-remote.conf
+<h2 id="send-logs-to-a-central-server">Send Logs to a Central Server<a class="headerlink" href="#send-logs-to-a-central-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Make <code>/etc/rsyslog.d/90-central.conf</code>. The queue keeps logs while the central server is away:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>*.* action(type="omfwd" target="&lt;log_server&gt;" port="514" protocol="tcp"
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>           action.resumeRetryCount="-1" queue.type="LinkedList"
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>           queue.filename="central" queue.maxDiskSpace="1g" queue.saveOnShutdown="on")
 </code></pre></div>
-<p>Contents of <code>/etc/rsyslog.d/90-remote.conf</code>:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1"># Validate rsyslog configuration syntax</span>
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>rsyslogd<span class="w"> </span>-N1
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># Apply the new configuration</span>
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a><span class="c1"># Verify the TCP connection to the syslog server</span>
-<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a>ss<span class="w"> </span>-tnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>:514
-<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a>
-<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a><span class="c1"># Send a test message and confirm it appears on the remote server</span>
-<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a>logger<span class="w"> </span>-t<span class="w"> </span>TEST<span class="w"> </span><span class="s2">"rsyslog forwarding test from </span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span>
-</code></pre></div></p>
-<p>Use TLS encryption (<code>omfwd</code> with <code>StreamDriver="gtls"</code>) for forwarding across untrusted networks.</p>
-<hr />
-<h2 id="manage-systemd-services">Manage systemd Services<a class="headerlink" href="#manage-systemd-services" title="Permanent link">&para;</a></h2>
-<p>Enable, disable, start, stop, and monitor systemd services and their logs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Enable a service to start at boot (and start it immediately)</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="c1"># Disable a service (and stop it immediately)</span>
-<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>
-<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="c1"># Start / stop / restart</span>
-<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>systemctl<span class="w"> </span>start<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>systemctl<span class="w"> </span>stop<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a>
-<a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a><span class="c1"># Reload configuration without full restart (if the service supports it)</span>
-<a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a>systemctl<span class="w"> </span>reload<span class="w"> </span>&lt;service&gt;
-<a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a>
-<a id="__codelineno-32-15" name="__codelineno-32-15" href="#__codelineno-32-15"></a><span class="c1"># Check status — shows recent log lines</span>
-<a id="__codelineno-32-16" name="__codelineno-32-16" href="#__codelineno-32-16"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;
+</li>
+<li>
+<p>Check the file, restart, and send a test:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>rsyslogd<span class="w"> </span>-N1
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>logger<span class="w"> </span><span class="s2">"log test from </span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># Follow service logs in real time</span>
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-f
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="c1"># View last 100 log lines</span>
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a>
-<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a><span class="c1"># Logs since a specific time</span>
-<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
-<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>
-<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a><span class="c1"># Reload all unit files after editing a unit</span>
-<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a>systemctl<span class="w"> </span>daemon-reload
+</li>
+<li>
+<p>Look for the test message on the central server.</p>
+</li>
+</ol>
+<p>This sends logs as plain text. Outside a trusted network, use <a href="https://www.rsyslog.com/doc/tutorials/tls.html">TLS</a>.</p>
+<h2 id="add-your-own-service">Add Your Own Service<a class="headerlink" href="#add-your-own-service" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Make <code>/etc/systemd/system/&lt;service&gt;.service</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="k">[Unit]</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="na">Description</span><span class="o">=</span><span class="s">&lt;what_it_does&gt;</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="na">After</span><span class="o">=</span><span class="s">network-online.target</span>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="na">Wants</span><span class="o">=</span><span class="s">network-online.target</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="k">[Service]</span>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="na">User</span><span class="o">=</span><span class="s">&lt;service_user&gt;</span>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">&lt;full_path_to_program&gt;</span>
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a><span class="na">Restart</span><span class="o">=</span><span class="s">on-failure</span>
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="na">RestartSec</span><span class="o">=</span><span class="s">5</span>
+<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>
+<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a><span class="k">[Install]</span>
+<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="na">WantedBy</span><span class="o">=</span><span class="s">multi-user.target</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Check all failed services</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="c1"># List all services with their start type</span>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--all
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="c1"># Mask a service to prevent it from being started by any means</span>
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>systemctl<span class="w"> </span>mask<span class="w"> </span>&lt;service&gt;
+</li>
+<li>
+<p>Check and start it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>systemd-analyze<span class="w"> </span>verify<span class="w"> </span>/etc/systemd/system/&lt;service&gt;.service
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>systemctl<span class="w"> </span>daemon-reload
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>&lt;service&gt;
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;
 </code></pre></div>
-<hr />
-<h2 id="apply-security-updates">Apply Security Updates<a class="headerlink" href="#apply-security-updates" title="Permanent link">&para;</a></h2>
-<p>Patch a Linux server with security-only updates and determine whether a reboot is required.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># RHEL / AlmaLinux / Rocky — check available security updates</span>
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>dnf<span class="w"> </span>check-update<span class="w"> </span>--security
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="c1"># Apply security updates only</span>
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>dnf<span class="w"> </span>update<span class="w"> </span>--security<span class="w"> </span>-y
-<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>
-<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a><span class="c1"># Apply a specific advisory</span>
-<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>dnf<span class="w"> </span>update<span class="w"> </span>--advisory<span class="o">=</span>RHSA-2026:1234<span class="w"> </span>-y
-<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>
-<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a><span class="c1"># Check if a reboot is required after patching</span>
-<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>needs-restarting<span class="w"> </span>-r
-<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a><span class="c1"># Exit code 0 = no reboot needed; 1 = reboot required</span>
-<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>
-<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a><span class="c1"># Check which services need restarting without a full reboot</span>
-<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a>needs-restarting<span class="w"> </span>-s
+</li>
+</ol>
+<p>Don't run it as root. To change a service that came with a package, use <code>systemctl edit &lt;service&gt;</code>, so that updates don't overwrite your change.</p>
+<h2 id="set-up-ssh-keys">Set Up SSH Keys<a class="headerlink" href="#set-up-ssh-keys" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>On <strong>your own computer</strong>, make a key and protect it with a passphrase:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Ubuntu / Debian — update package index and apply security upgrades</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>apt<span class="w"> </span>update
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>apt-get<span class="w"> </span>upgrade<span class="w"> </span>-y
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="c1"># Check if reboot is required (Ubuntu)</span>
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>ls<span class="w"> </span>/var/run/reboot-required<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Reboot required"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"No reboot needed"</span>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>cat<span class="w"> </span>/var/run/reboot-required.pkgs<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+</li>
+<li>
+<p>Copy the public part to the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>ssh-copy-id<span class="w"> </span>&lt;user&gt;@&lt;server&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># Post-patch: verify critical services are still running</span>
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>systemctl<span class="w"> </span>is-active<span class="w"> </span>sshd<span class="w"> </span>chronyd<span class="w"> </span>auditd<span class="w"> </span>rsyslog
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="c1"># Confirm running kernel after reboot</span>
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>uname<span class="w"> </span>-r
-</code></pre></div>
-<hr />
-<h2 id="configure-ssh-key-authentication">Configure SSH Key Authentication<a class="headerlink" href="#configure-ssh-key-authentication" title="Permanent link">&para;</a></h2>
-<p>Generate an SSH key pair, deploy the public key to a remote host, and harden the SSH daemon configuration.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="c1"># 1. Generate an Ed25519 key pair (recommended — smaller and more secure than RSA)</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>whoami<span class="k">)</span><span class="s2">@</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="c1"># Default output: ~/.ssh/id_ed25519 (private) and ~/.ssh/id_ed25519.pub (public)</span>
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="c1"># For RSA (use when Ed25519 is not supported)</span>
-<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>rsa<span class="w"> </span>-b<span class="w"> </span><span class="m">4096</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>whoami<span class="k">)</span><span class="s2">@</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>
-<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a><span class="c1"># 2. Copy the public key to the remote host</span>
-<a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a>ssh-copy-id<span class="w"> </span>-i<span class="w"> </span>~/.ssh/id_ed25519.pub<span class="w"> </span>&lt;user&gt;@&lt;remote-host&gt;
-<a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a><span class="c1"># This appends the key to ~/.ssh/authorized_keys on the remote host</span>
-<a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a>
-<a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a><span class="c1"># 3. Verify key-based login works before disabling password auth</span>
-<a id="__codelineno-38-13" name="__codelineno-38-13" href="#__codelineno-38-13"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/id_ed25519<span class="w"> </span>&lt;user&gt;@&lt;remote-host&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># Manually add a public key (when ssh-copy-id is not available)</span>
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.ssh<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>~/.ssh
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"ssh-ed25519 AAAA... comment"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.ssh/authorized_keys
-<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>~/.ssh/authorized_keys
-</code></pre></div>
-<p>Check <code>/etc/ssh/sshd_config</code>. <strong>Only run this after testing every needed sign-in method, with a session open and approved console access checked.</strong> <code>&amp;&amp;</code> stops the next command if the settings check fails. <strong>Settings with no errors can still lock people out.</strong> Straight afterwards, test each allowed account in a <strong>new</strong> session, including automation and emergency access:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="c1"># Reload only if the settings check passes</span>
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>sshd
-</code></pre></div></p>
-<hr />
+</li>
+<li>
+<p>Test it in a <strong>new</strong> window before you change anything else.</p>
+</li>
+</ol>
+<p>To turn off passwords after that, see <a href="../../security/authentication/#turn-off-password-logins">Authentication</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The check at the end of each task gave the right answer</li>
+<li>The change still works after the next restart</li>
+<li>The application's owner is happy, and the change is written down</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Linux — Health Checks</a></li>
-<li><a href="../cli-reference/">Linux — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Linux — Common Issues</a></li>
+<li><a href="../runbooks/">Runbooks</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
+<li><a href="../cli-reference/">CLI reference</a></li>
 </ul>
 
 
@@ -8526,7 +8163,7 @@ The <code>_netdev</code> option tells systemd to wait for the network before mou
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

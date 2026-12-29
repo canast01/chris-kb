@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Encrypt Linux disks with LUKS, unlock them over the network with Tang, check TLS certificates, and set the system crypto policy.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Encryption", "url": "https://chrisanastasiadis.com/compute/linux/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Encryption", "url": "https://chrisanastasiadis.com/compute/linux/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encrypt Linux disks with LUKS, unlock them over the network with Tang, check TLS certificates, and set the system crypto policy.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Encrypt Linux disks with LUKS, unlock them over the network with Tang, check TLS certificates, and set the system crypto policy." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Encrypt Linux disks with LUKS, unlock them over the network with Tang, check TLS certificates, and set the system crypto policy." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/security/encryption/index.png" />
 </head>
   
@@ -7609,219 +7609,157 @@
 
 
 <h1 id="linux-encryption">Linux — Encryption<a class="headerlink" href="#linux-encryption" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Install cryptsetup</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>cryptsetup<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>cryptsetup<span class="w">   </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># IMPORTANT: This destroys all data on the device</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cryptsetup<span class="w"> </span>luksFormat<span class="w"> </span>--type<span class="w"> </span>luks2<span class="w"> </span>--cipher<span class="w"> </span>aes-xts-plain64<span class="w"> </span>--key-size<span class="w"> </span><span class="m">512</span><span class="w"> </span>--hash<span class="w"> </span>sha512<span class="w"> </span>/dev/sdb
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Open (map) the encrypted device</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>cryptsetup<span class="w"> </span>luksOpen<span class="w"> </span>/dev/sdb<span class="w"> </span>secure-data
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Create a filesystem on the mapped device</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>mkfs.xfs<span class="w"> </span>/dev/mapper/secure-data
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Mount it</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>mkdir<span class="w"> </span>/mnt/secure-data
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>mount<span class="w"> </span>/dev/mapper/secure-data<span class="w"> </span>/mnt/secure-data
+<div class="kb-summary">
+<p>Encrypt disks and connections, and keep the keys safe.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
+</div>
+<p><img alt="Linux — Encryption diagram: Data on disk, LUKS, Data on the network, TLS and SSH, One file to send, GPG" src="kroki-generated-a5d08d1d-0132-3738-9915-0022b5d35e81.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> encrypting a disk erases it. Check the disk name twice, and have a tested backup</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="encrypt-a-new-disk">Encrypt a New Disk<a class="headerlink" href="#encrypt-a-new-disk" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Find the disk, and check that it's empty. <strong>Any output from <code>wipefs</code> means there's something on it, so stop:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,FSTYPE,SERIAL
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>wipefs<span class="w"> </span>-n<span class="w"> </span>/dev/&lt;new_disk&gt;
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+</li>
+<li>
+<p>Encrypt it, and open it. Choose a name without a dash, because systemd changes dashes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cryptsetup<span class="w"> </span>luksFormat<span class="w"> </span>/dev/&lt;new_disk&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cryptsetup<span class="w"> </span>open<span class="w"> </span>/dev/&lt;new_disk&gt;<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mkfs.xfs<span class="w"> </span>/dev/mapper/&lt;name&gt;
+</code></pre></div>
+</li>
+<li>
+<p><strong>Save the header now.</strong> If it's damaged, nobody can read the disk, even with the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cryptsetup<span class="w"> </span>luksHeaderBackup<span class="w"> </span>/dev/&lt;new_disk&gt;<span class="w"> </span>--header-backup-file<span class="w"> </span>&lt;safe_place&gt;/&lt;server&gt;-&lt;name&gt;.luks
+</code></pre></div>
+<p>Keep this file and the password in two different safe places, and never on the same disk. An old header backup still opens with the <strong>old</strong> passwords.</p>
+</li>
+<li>
+<p>Open it at every start. Get the UUID with <code>cryptsetup luksUUID /dev/&lt;new_disk&gt;</code>, and add it to <code>/etc/crypttab</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>&lt;name&gt;  UUID=&lt;uuid&gt;  none
+</code></pre></div>
+<p>And to <code>/etc/fstab</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/dev/mapper/&lt;name&gt;  &lt;folder&gt;  xfs  defaults,nofail  0 0
+</code></pre></div>
+</li>
+<li>
+<p>Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>systemctl<span class="w"> </span>daemon-reload
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>findmnt<span class="w"> </span>--verify
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>mount<span class="w"> </span>&lt;folder&gt;
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>cryptsetup<span class="w"> </span>status<span class="w"> </span>&lt;name&gt;
+</code></pre></div>
+</li>
+</ol>
+<p>With <code>none</code>, someone must type the password on the console at every start.</p>
+<p>To encrypt a disk that already has data, follow <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/encrypting-block-devices-using-luks_security-hardening">Red Hat's steps</a>. For the system disk, it's easiest to choose encryption when you install.</p>
+<h2 id="unlock-over-the-network">Unlock Over the Network<a class="headerlink" href="#unlock-over-the-network" title="Permanent link">&para;</a></h2>
+<p>With <strong>Tang</strong> and <strong>Clevis</strong>, the server opens its disk by itself, but only while it's on your network. A stolen disk stays closed.</p>
+<ol>
+<li>
+<p>On the Tang server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>tang
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>tangd.socket
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>tang-show-keys
+</code></pre></div>
+</li>
+<li>
+<p>On the server with the disk:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>clevis<span class="w"> </span>clevis-luks<span class="w"> </span>clevis-systemd
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>clevis<span class="w"> </span>luks<span class="w"> </span><span class="nb">bind</span><span class="w"> </span>-d<span class="w"> </span>/dev/&lt;disk&gt;<span class="w"> </span>tang<span class="w"> </span><span class="s1">'{"url":"http://&lt;tang_server&gt;"}'</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>clevis<span class="w"> </span>luks<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>/dev/&lt;disk&gt;
+</code></pre></div>
+<p>Compare the key it shows with the one from <code>tang-show-keys</code> before you say yes.</p>
+</li>
+<li>
+<p>For a data disk, add <code>_netdev</code> to the options in <strong>both</strong> <code>/etc/crypttab</code> and <code>/etc/fstab</code>, and turn this on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>clevis-luks-askpass.path
+</code></pre></div>
+</li>
+<li>
+<p>For the <strong>system disk</strong>, rebuild the start files instead:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>clevis-dracut
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>dracut<span class="w"> </span>-fv<span class="w"> </span>--regenerate-all<span class="w"> </span>--hostonly-cmdline
+</code></pre></div>
+</li>
+</ol>
+<p>Keep the normal password as well. If Tang is down, it's the only way in. Use two Tang servers, and never put one on a disk that needs Tang to open.</p>
+<h2 id="check-a-certificate">Check a Certificate<a class="headerlink" href="#check-a-certificate" title="Permanent link">&para;</a></h2>
+<p>A file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>&lt;certificate_file&gt;<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
+</code></pre></div>
+<p>A running service:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;server&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;server&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate
+</code></pre></div>
+<p>To make a request for your certificate authority:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>rsa:3072<span class="w"> </span>-noenc<span class="w"> </span>-keyout<span class="w"> </span>&lt;server&gt;.key<span class="w"> </span>-out<span class="w"> </span>&lt;server&gt;.csr<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/CN=&lt;server&gt;"</span><span class="w"> </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:&lt;server&gt;"</span>
+</code></pre></div>
+<p>On OpenSSL 1.1.1 (RHEL 8), use <code>-nodes</code> instead of <code>-noenc</code>. Browsers read the name from <code>subjectAltName</code>, so don't leave it out.</p>
+<h2 id="set-the-rules-for-the-whole-server">Set the Rules for the Whole Server<a class="headerlink" href="#set-the-rules-for-the-whole-server" title="Permanent link">&para;</a></h2>
+<p>On RHEL and Rocky, one policy sets which encryption is allowed for almost everything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>update-crypto-policies<span class="w"> </span>--show
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Policy</th>
+<th>What it does on RHEL 9 and 10</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Device /dev/mapper/secure-data is busy</code></td>
-<td>Unmount the filesystem with <code>umount /mnt/secure-data</code> and close the LUKS device with <code>cryptsetup luksClose secure-data</code>; if it is still busy, find the holder with <code>lsof +D /mnt/secure-data</code>.</td>
+<td><code>DEFAULT</code></td>
+<td>TLS 1.2 and 1.3. RSA keys from 2048 bits. Right for most servers</td>
+</tr>
+<tr>
+<td><code>FUTURE</code></td>
+<td>Also TLS 1.2 and 1.3, but RSA keys from 3072 bits, and no 128-bit ciphers. Can break connections to others</td>
+</tr>
+<tr>
+<td><code>LEGACY</code></td>
+<td>For very old systems. Weaker</td>
+</tr>
+<tr>
+<td><code>FIPS</code></td>
+<td>Don't set this by hand. FIPS needs a full setup, best done during the install</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Get the UUID of the LUKS device</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>blkid<span class="w"> </span>/dev/sdb
+<p>An older version of this page said that <code>FUTURE</code> allows only TLS 1.3. That was wrong.</p>
+<p>To change it, test first, then restart the server so that every program uses it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>update-crypto-policies<span class="w"> </span>--set<span class="w"> </span>DEFAULT
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>reboot
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># /etc/crypttab — maps the encrypted device to a name at boot</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Format: name  device-or-UUID  key-file  options</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>secure-data<span class="w">  </span><span class="nv">UUID</span><span class="o">=</span>a1b2c3d4-e5f6-7890-abcd-ef1234567890<span class="w">  </span>none<span class="w">  </span>luks
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># If using a key file instead of interactive passphrase:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>secure-data<span class="w">  </span><span class="nv">UUID</span><span class="o">=</span>a1b2c3d4-e5f6-7890-abcd-ef1234567890<span class="w">  </span>/root/keyfile<span class="w">  </span>luks
+<h2 id="encrypt-one-file">Encrypt One File<a class="headerlink" href="#encrypt-one-file" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>gpg<span class="w"> </span>--symmetric<span class="w"> </span>--cipher-algo<span class="w"> </span>AES256<span class="w"> </span>&lt;file&gt;
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>gpg<span class="w"> </span>--output<span class="w"> </span>&lt;file&gt;<span class="w"> </span>--decrypt<span class="w"> </span>&lt;file&gt;.gpg
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># /etc/fstab — mount the mapped device</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/dev/mapper/secure-data<span class="w">  </span>/mnt/secure-data<span class="w">  </span>xfs<span class="w">  </span>defaults,_netdev<span class="w">  </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test without rebooting</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>systemctl<span class="w"> </span>daemon-reload
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>systemctl<span class="w"> </span>start<span class="w"> </span>systemd-cryptsetup@secure-data
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>mount<span class="w"> </span>/mnt/secure-data
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Backup header to a secure location</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cryptsetup<span class="w"> </span>luksHeaderBackup<span class="w"> </span>/dev/sdb<span class="w"> </span>--header-backup-file<span class="w"> </span>/secure-backup/sdb-luks-header.bak
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># WARNING: restoring replaces every keyslot. Only passphrases in the backup will work after.</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Check the device name and back up the current header first.</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>cryptsetup<span class="w"> </span>luksHeaderRestore<span class="w"> </span>/dev/sdb<span class="w"> </span>--header-backup-file<span class="w"> </span>/secure-backup/sdb-luks-header.bak
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Install Tang on the key escrow server</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>tang
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Enable and start the Tang socket</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>tangd.socket
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Tang keys are auto-generated in /var/db/tang/</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>ls<span class="w"> </span>/var/db/tang/
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Get the Tang server thumbprint (share with Clevis clients)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>tang-show-keys<span class="w"> </span>/var/db/tang/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Install Clevis on the server with the LUKS volume</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>clevis<span class="w"> </span>clevis-luks<span class="w"> </span>clevis-dracut
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Bind the LUKS device to a Tang server</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Replace with your Tang server IP and thumbprint</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>clevis<span class="w"> </span>luks<span class="w"> </span><span class="nb">bind</span><span class="w"> </span>-d<span class="w"> </span>/dev/sdb<span class="w"> </span>tang<span class="w"> </span><span class="s1">'{"url":"http://tang.example.local","thp":"&lt;thumbprint&gt;"}'</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Verify binding</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>clevis<span class="w"> </span>luks<span class="w"> </span>list<span class="w"> </span>-d<span class="w"> </span>/dev/sdb
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Rebuild initramfs so Clevis runs at boot</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>dracut<span class="w"> </span>-f
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Bind to two Tang servers — unlock if either is reachable (threshold: 1 of 2)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>clevis<span class="w"> </span>luks<span class="w"> </span><span class="nb">bind</span><span class="w"> </span>-d<span class="w"> </span>/dev/sdb<span class="w"> </span>sss<span class="w"> </span><span class="s1">'{"t":1,"pins":{"tang":[{"url":"http://tang1.example.local","thp":"&lt;thp1&gt;"},{"url":"http://tang2.example.local","thp":"&lt;thp2&gt;"}]}}'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Manually test that Clevis can unlock the device</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>clevis<span class="w"> </span>luks<span class="w"> </span>unlock<span class="w"> </span>-d<span class="w"> </span>/dev/sdb
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Check that Tang is reachable</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>curl<span class="w"> </span>http://tang.example.local/adv
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Generate a private key (RSA 4096 or ECDSA P-256)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>openssl<span class="w"> </span>genrsa<span class="w"> </span>-out<span class="w"> </span>/etc/pki/tls/private/server.key<span class="w"> </span><span class="m">4096</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/etc/pki/tls/private/server.key
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Generate a CSR</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-key<span class="w"> </span>/etc/pki/tls/private/server.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span>-out<span class="w"> </span>/etc/pki/tls/misc/server.csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/CN=server01.example.local/O=Corp/C=GB"</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Self-signed certificate (for testing only)</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>openssl<span class="w"> </span>req<span class="w"> </span>-x509<span class="w"> </span>-newkey<span class="w"> </span>rsa:4096<span class="w"> </span>-nodes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span>-keyout<span class="w"> </span>/etc/pki/tls/private/server.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span>-out<span class="w"> </span>/etc/pki/tls/certs/server.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">  </span>-days<span class="w"> </span><span class="m">365</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/CN=server01.example.local"</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># Verify a certificate</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>/etc/pki/tls/certs/server.crt<span class="w"> </span>-text<span class="w"> </span>-noout<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Issuer:|Not After"</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Check certificate presented by a service</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>server01.example.local:443<span class="w"> </span>-servername<span class="w"> </span>server01.example.local<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Subject:|Not After"</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Test with specific TLS version</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>server01.example.local:443<span class="w"> </span>-tls1_3
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Check expiry date</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>server01.example.local:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># /etc/nginx/conf.d/ssl.conf</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">server</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">443</span><span class="w"> </span><span class="s">ssl</span><span class="p">;</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">server01.example.local</span><span class="p">;</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span><span class="kn">ssl_certificate</span><span class="w">     </span><span class="s">/etc/pki/tls/certs/server.crt</span><span class="p">;</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">    </span><span class="kn">ssl_certificate_key</span><span class="w"> </span><span class="s">/etc/pki/tls/private/server.key</span><span class="p">;</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">    </span><span class="c1"># TLS 1.2 minimum; 1.3 preferred</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">    </span><span class="kn">ssl_protocols</span><span class="w"> </span><span class="s">TLSv1.2</span><span class="w"> </span><span class="s">TLSv1.3</span><span class="p">;</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">    </span><span class="kn">ssl_ciphers</span><span class="w"> </span><span class="s">'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305'</span><span class="p">;</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">    </span><span class="kn">ssl_prefer_server_ciphers</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">    </span><span class="c1"># HSTS — once enabled, browsers enforce HTTPS</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="w">    </span><span class="kn">add_header</span><span class="w"> </span><span class="s">Strict-Transport-Security</span><span class="w"> </span><span class="s">"max-age=63072000</span><span class="p">;</span><span class="w"> </span><span class="kn">includeSubDomains"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="w">    </span><span class="c1"># Session resumption</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="w">    </span><span class="kn">ssl_session_cache</span><span class="w"> </span><span class="s">shared:SSL:10m</span><span class="p">;</span>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="w">    </span><span class="kn">ssl_session_timeout</span><span class="w"> </span><span class="s">1d</span><span class="p">;</span>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="w">    </span><span class="kn">ssl_session_tickets</span><span class="w"> </span><span class="no">off</span><span class="p">;</span>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="w">    </span><span class="c1"># OCSP stapling</span>
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="w">    </span><span class="kn">ssl_stapling</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a><span class="w">    </span><span class="kn">ssl_stapling_verify</span><span class="w"> </span><span class="no">on</span><span class="p">;</span>
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a><span class="w">    </span><span class="kn">resolver</span><span class="w"> </span><span class="mi">8</span><span class="s">.8.8.8</span><span class="p">;</span>
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># View current policy</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>update-crypto-policies<span class="w"> </span>--show
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Set to DEFAULT (TLS 1.2+, SHA-1 deprecated)</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>update-crypto-policies<span class="w"> </span>--set<span class="w"> </span>DEFAULT
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Stricter: FUTURE policy (TLS 1.3 only, 3072-bit RSA minimum)</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>update-crypto-policies<span class="w"> </span>--set<span class="w"> </span>FUTURE
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Apply without reboot</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>update-crypto-policies<span class="w"> </span>--set<span class="w"> </span>DEFAULT<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>sshd<span class="w"> </span>nginx
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Configure encrypted swap in /etc/crypttab</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Using random key — cleared on reboot, no data persistence needed</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># /etc/crypttab:</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>swap<span class="w">  </span>/dev/sda2<span class="w">  </span>/dev/urandom<span class="w">  </span>swap,cipher<span class="o">=</span>aes-xts-plain64,size<span class="o">=</span><span class="m">512</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="c1"># /etc/fstab:</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>/dev/mapper/swap<span class="w">  </span>none<span class="w">  </span>swap<span class="w">  </span>sw<span class="w">  </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Encrypt a file for a recipient (using their public key)</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>gpg<span class="w"> </span>--encrypt<span class="w"> </span>--recipient<span class="w"> </span>jsmith@corp.local<span class="w"> </span>--armor<span class="w"> </span>/path/to/sensitive.tar.gz
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Decrypt</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>gpg<span class="w"> </span>--decrypt<span class="w"> </span>sensitive.tar.gz.asc<span class="w"> </span>&gt;<span class="w"> </span>sensitive.tar.gz
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c1"># Symmetric encryption (passphrase only)</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>gpg<span class="w"> </span>--symmetric<span class="w"> </span>--cipher-algo<span class="w"> </span>AES256<span class="w"> </span>sensitive.tar.gz
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># Sign and encrypt</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>gpg<span class="w"> </span>--sign<span class="w"> </span>--encrypt<span class="w"> </span>--recipient<span class="w"> </span>jsmith@corp.local<span class="w"> </span>document.pdf
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Find unencrypted block devices (no LUKS signature)</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,FSTYPE,MOUNTPOINT<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>crypto_LUKS
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Check all LUKS devices on the system</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>blkid<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>LUKS
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="c1"># Confirm TLS is used on sensitive ports</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">':443|:8443|:636|:9200'</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="c1"># Check SSH server for weak algorithms</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"ciphers|macs|kexalgorithms"</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># Check system crypto policy</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>update-crypto-policies<span class="w"> </span>--show
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="c1"># Find private key files readable by non-root</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>find<span class="w"> </span>/etc<span class="w"> </span>/home<span class="w"> </span>/opt<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.key"</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.pem"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>ls<span class="w"> </span>-la<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^-r.------"</span>
-</code></pre></div>
-<p><img alt="Linux — Encryption diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-8d796e6c-bf97-3661-96c2-3cb62b84f768.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Send the password another way, for example by phone.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><code>lsblk -f</code> shows <code>crypto_LUKS</code> on the disks that should be encrypted</li>
+<li>You <strong>tested</strong> the saved password: <code>cryptsetup open --test-passphrase /dev/&lt;disk&gt;</code></li>
+<li>The server starts with its disks open</li>
+<li>No certificate ends within 30 days</li>
 </ul>
-<hr />
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Linux — Hardening</a></li>
-<li><a href="../authentication/">Linux — Authentication</a></li>
-<li><a href="../access-control/">Linux — Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../../operations/backup-restore/">Backup and restore</a></li>
 </ul>
 
 
@@ -7845,7 +7783,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

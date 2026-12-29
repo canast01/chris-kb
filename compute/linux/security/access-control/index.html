@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Control who can do what on Linux: file permissions, access lists, sudo, SELinux and AppArmor, and how to fix a denial safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Access Control", "url": "https://chrisanastasiadis.com/compute/linux/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Access Control", "url": "https://chrisanastasiadis.com/compute/linux/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Control who can do what on Linux: file permissions, access lists, sudo, SELinux and AppArmor, and how to fix a denial safely.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Access Control - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Control who can do what on Linux: file permissions, access lists, sudo, SELinux and AppArmor, and how to fix a denial safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Access Control - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Control who can do what on Linux: file permissions, access lists, sudo, SELinux and AppArmor, and how to fix a denial safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/security/access-control/index.png" />
 </head>
   
@@ -7609,220 +7609,152 @@
 
 
 <h1 id="linux-access-control">Linux — Access Control<a class="headerlink" href="#linux-access-control" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># View permissions</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>/path/to/file
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Set owner and group</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>chown<span class="w"> </span>jsmith:developers<span class="w"> </span>/opt/app/config.cfg
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Set permissions — owner rw, group r, others none</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>chmod<span class="w"> </span><span class="m">640</span><span class="w"> </span>/opt/app/config.cfg
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Set permissions recursively (files and directories)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>find<span class="w"> </span>/opt/app<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>chmod<span class="w"> </span><span class="m">640</span><span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>find<span class="w"> </span>/opt/app<span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span>-exec<span class="w"> </span>chmod<span class="w"> </span><span class="m">750</span><span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Sticky bit on shared directories — only owner can delete their files</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>chmod<span class="w"> </span><span class="m">1777</span><span class="w"> </span>/tmp
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>chmod<span class="w"> </span><span class="m">1775</span><span class="w"> </span>/opt/shared
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># SGID on a directory — new files inherit group</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>chmod<span class="w"> </span><span class="m">2775</span><span class="w"> </span>/opt/projects
-</code></pre></div>
-<p><img alt="Linux — Access Control diagram: Process asks for access for example httpdt, Do the normal file permissions allow it?, Denied SELinux is not checked" src="kroki-generated-a3a6fd88-17a4-35c6-82bf-b63b80b41490.svg" />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check current mode</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>getenforce<span class="w">        </span><span class="c1"># Enforcing / Permissive / Disabled</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sestatus<span class="w">          </span><span class="c1"># Detailed status including policy type</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Temporarily set to permissive (survives until reboot)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>setenforce<span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Permanently set mode in /etc/selinux/config</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># SELINUX=enforcing   (enforcing | permissive | disabled)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Requires reboot to take effect when changing disabled &lt;-&gt; enforcing</span>
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># View file context</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ls<span class="w"> </span>-Z<span class="w"> </span>/var/www/html/
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># View process context</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ps<span class="w"> </span>-eZ<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>httpd
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># View user context</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>id<span class="w"> </span>-Z
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Change file context</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>chcon<span class="w"> </span>-t<span class="w"> </span>httpd_sys_content_t<span class="w"> </span>/opt/webapp/public/
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Restore to policy default</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>restorecon<span class="w"> </span>-Rv<span class="w"> </span>/opt/webapp/public/
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Make a context change permanent (survives restorecon)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>semanage<span class="w"> </span>fcontext<span class="w"> </span>-a<span class="w"> </span>-t<span class="w"> </span>httpd_sys_content_t<span class="w"> </span><span class="s2">"/opt/webapp/public(/.*)?"</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>restorecon<span class="w"> </span>-Rv<span class="w"> </span>/opt/webapp/public/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List all booleans</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>getsebool<span class="w"> </span>-a
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Common web server booleans</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>getsebool<span class="w"> </span>httpd_can_network_connect
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>setsebool<span class="w"> </span>-P<span class="w"> </span>httpd_can_network_connect<span class="w"> </span>on<span class="w">   </span><span class="c1"># -P = persistent</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Allow services to use NFS home directories</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>setsebool<span class="w"> </span>-P<span class="w"> </span>use_nfs_home_dirs<span class="w"> </span>on
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Allow SSSD to use LDAP</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>setsebool<span class="w"> </span>-P<span class="w"> </span>sssd_use_ldap<span class="w"> </span>on
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># View recent AVC denials</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>avc<span class="w"> </span>--start<span class="w"> </span>recent<span class="w"> </span><span class="p">|</span><span class="w"> </span>audit2why
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Generate a permissive policy module from denials (for testing)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>avc<span class="w"> </span>--start<span class="w"> </span>recent<span class="w"> </span><span class="p">|</span><span class="w"> </span>audit2allow<span class="w"> </span>-M<span class="w"> </span>mypolicy
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>semodule<span class="w"> </span>-i<span class="w"> </span>mypolicy.pp
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Check SELinux denials in journal</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>journalctl<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"SELinux is preventing"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># sealert (setroubleshoot-server package) — human-readable denial explanations</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>sealert<span class="w"> </span>-a<span class="w"> </span>/var/log/audit/audit.log
-</code></pre></div>
-<img alt="Linux — Access Control diagram: Process asks for access for example nginx, Is an AppArmor profile loaded for it?" src="kroki-generated-f35f2804-b277-3dca-a842-fbe1288724e1.svg" />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check status</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>aa-status
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List loaded profiles and their modes</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>aa-status<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"enforce|complain"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Set a profile to enforce mode</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>aa-enforce<span class="w"> </span>/etc/apparmor.d/usr.sbin.nginx
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Set a profile to complain (audit only, no blocking)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>aa-complain<span class="w"> </span>/etc/apparmor.d/usr.sbin.nginx
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Reload a profile after editing</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>apparmor_parser<span class="w"> </span>-r<span class="w"> </span>/etc/apparmor.d/usr.sbin.nginx
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># View denials</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>journalctl<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"apparmor"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"DENIED"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"apparmor=\"DENIED\""</span>
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a># /etc/apparmor.d/usr.local.bin.myapp
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/usr/local/bin/myapp {
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  # Allow read on config directory
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  /etc/myapp/** r,
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  # Allow read/write on data directory
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  /var/lib/myapp/** rw,
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  # Allow write on log file
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  /var/log/myapp.log w,
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  # Allow network (TCP)
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  network tcp,
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  # Deny everything else implicitly
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>}
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>visudo<span class="w">   </span><span class="c1"># Always use visudo — validates syntax on save</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a># WARNING: rsync and tar can run other commands, so as root they give full root access.
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a># Prefer a root-owned wrapper script that takes no user-supplied options.
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>%backupops  ALL=(root) /usr/bin/rsync, /usr/bin/tar
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a># Developers — restart application services only
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>%developers  ALL=(root) /usr/bin/systemctl restart app-*, /usr/bin/systemctl status app-*
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a># Network team — only network-related commands
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>%netops  ALL=(root) /usr/sbin/ip, /usr/sbin/ss, /usr/sbin/tcpdump
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a># Do not use "ALL, !command" to block commands: users can copy or rename the command
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a># to get around it. List only the commands that are allowed.
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>jsmith  ALL=(root) /usr/bin/systemctl restart app.service
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Audit who has sudo access</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^[^#]"</span><span class="w"> </span>/etc/sudoers<span class="w"> </span>/etc/sudoers.d/*<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^Defaults"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Check a specific user's sudo permissions</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>jsmith
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># /etc/security/access.conf format:</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># permission : users/groups : origins</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># + = allow, - = deny</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Allow root only from console and specific management host</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>+<span class="w"> </span>:<span class="w"> </span>root<span class="w"> </span>:<span class="w"> </span>LOCAL<span class="w"> </span><span class="m">10</span>.10.10.5
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>-<span class="w"> </span>:<span class="w"> </span>root<span class="w"> </span>:<span class="w"> </span>ALL
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Allow domain admin group from anywhere on the corporate network</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>+<span class="w"> </span>:<span class="w"> </span>@linuxadmins<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span>.example.local
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>+<span class="w"> </span>:<span class="w"> </span>@linuxadmins<span class="w"> </span>:<span class="w"> </span>LOCAL
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># Allow all users from internal networks</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>+<span class="w"> </span>:<span class="w"> </span>ALL<span class="w"> </span>:<span class="w"> </span><span class="m">10</span>.0.0.0/8<span class="w"> </span><span class="m">192</span>.168.0.0/16
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># Deny all others</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>-<span class="w"> </span>:<span class="w"> </span>ALL<span class="w"> </span>:<span class="w"> </span>ALL
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># /etc/pam.d/system-auth — enable pam_access</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>account<span class="w">     </span>required<span class="w">      </span>pam_access.so
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Make a file immutable</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>chattr<span class="w"> </span>+i<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Remove immutable flag</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>chattr<span class="w"> </span>-i<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Make a file append-only (useful for log files)</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>chattr<span class="w"> </span>+a<span class="w"> </span>/var/log/secure
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># View attributes</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>lsattr<span class="w"> </span>/etc/resolv.conf
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>lsattr<span class="w"> </span>/var/log/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># View capabilities on a binary</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>getcap<span class="w"> </span>/usr/bin/ping
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>getcap<span class="w"> </span>/usr/sbin/tcpdump
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Grant a capability (instead of setuid root)</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>setcap<span class="w"> </span>cap_net_raw+ep<span class="w"> </span>/usr/sbin/tcpdump
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1"># Remove all capabilities</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>setcap<span class="w"> </span>-r<span class="w"> </span>/usr/sbin/tcpdump
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="c1"># View all binaries with capabilities</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-exec<span class="w"> </span>getcap<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="c1"># View capabilities of a running process</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>cat<span class="w"> </span>/proc/&lt;pid&gt;/status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Cap
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>capsh<span class="w"> </span>--decode<span class="o">=</span>&lt;hex-value&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Find world-writable files outside /tmp (should be none)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-0002<span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"/tmp/*"</span><span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s2">"/proc/*"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Find setuid binaries</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-4000<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Find setgid binaries</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-2000<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Find files with no owner (orphaned)</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-nouser<span class="w"> </span>-o<span class="w"> </span>-nogroup<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Check /etc/passwd for accounts with UID 0 (should only be root)</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$3 == 0 { print $1 }'</span><span class="w"> </span>/etc/passwd
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Check for accounts with empty passwords</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$2 == "" { print $1 }'</span><span class="w"> </span>/etc/shadow
-</code></pre></div>
+<div class="kb-summary">
+<p>Give people and programs only the access they need, and fix a denial safely.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
+</div>
+<p><img alt="Linux — Access Control diagram: A program asks for a file, Do the file permissions allow it?, Do SELinux or AppArmor allow it?, Allowed, Denied, Yes" src="kroki-generated-edef0ed9-89e1-3c32-ac2e-0d7052d26847.svg" /></p>
+<p>Both must say yes.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> get approval, agree on a time, and check that you have a recent backup. Keep a second session open when you change <code>sudo</code></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<hr />
+<h2 id="file-permissions">File Permissions<a class="headerlink" href="#file-permissions" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ls<span class="w"> </span>-l<span class="w"> </span>&lt;file&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>namei<span class="w"> </span>-l<span class="w"> </span>&lt;full_path&gt;
+</code></pre></div>
+<p><code>namei</code> shows <strong>every folder</strong> on the way to the file. One closed folder is enough to block access.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chown<span class="w"> </span>&lt;owner&gt;:&lt;group&gt;<span class="w"> </span>&lt;file&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chmod<span class="w"> </span><span class="m">640</span><span class="w"> </span>&lt;file&gt;
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Means</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>640</code></td>
+<td>Owner writes, group reads</td>
+<td>Settings files</td>
+</tr>
+<tr>
+<td><code>600</code></td>
+<td>Only the owner</td>
+<td>Passwords and private keys</td>
+</tr>
+<tr>
+<td><code>750</code></td>
+<td>Owner writes, group opens</td>
+<td>Program folders</td>
+</tr>
+<tr>
+<td><code>2770</code></td>
+<td>A shared folder. New files get the folder's group</td>
+<td>Team folders</td>
+</tr>
+</tbody>
+</table>
+<p>Never use <code>chmod 777</code>: any account on the server could then change the file. And don't run <code>chmod -R</code> or <code>chown -R</code> on <code>/</code>, <code>/etc</code>, <code>/usr</code> or <code>/var</code>. That can break the server.</p>
+<h3 id="access-for-one-more-person">Access for one more person<a class="headerlink" href="#access-for-one-more-person" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>setfacl<span class="w"> </span>-m<span class="w"> </span>u:&lt;user&gt;:r<span class="w"> </span>&lt;file&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>getfacl<span class="w"> </span>&lt;file&gt;
+</code></pre></div>
+<p>A <code>+</code> at the end of the permissions in <code>ls -l</code> means that the file has an access list.</p>
+<h2 id="sudo">sudo<a class="headerlink" href="#sudo" title="Permanent link">&para;</a></h2>
+<p>See who can do what:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>getent<span class="w"> </span>group<span class="w"> </span>wheel<span class="w"> </span>sudo
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>grep<span class="w"> </span>-rvE<span class="w"> </span><span class="s1">'^[[:space:]]*(#|$)'</span><span class="w"> </span>/etc/sudoers.d/
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>&lt;user&gt;
+</code></pre></div>
+<p>Good rules:</p>
+<ul>
+<li>Give rights to <strong>groups</strong>, not to single people</li>
+<li>List the allowed commands with their full path. Blocking commands with <code>!</code> doesn't work, because people can get around it</li>
+<li>Don't allow programs that can start others as root: editors, <code>less</code>, <code>find</code>, <code>tar</code>, <code>rsync</code> and package managers</li>
+<li>A script in a sudo rule must belong to root, and so must its folder. Otherwise the user can change what it does</li>
+<li>Avoid <code>NOPASSWD</code>. If automation needs it, limit it to exact commands</li>
+</ul>
+<p>For the steps, see <a href="../../operations/procedures/#give-administrator-rights">Give administrator rights</a>.</p>
+<h2 id="selinux-rhel-and-rocky">SELinux (RHEL and Rocky)<a class="headerlink" href="#selinux-rhel-and-rocky" title="Permanent link">&para;</a></h2>
+<p>SELinux limits what each program can touch, even as root. Leave it on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>getenforce
+</code></pre></div>
+<p>It should say <code>Enforcing</code>.</p>
+<h3 id="fix-an-selinux-denial">Fix an SELinux denial<a class="headerlink" href="#fix-an-selinux-denial" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p>Repeat the problem, then look for the denial right away:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>AVC,USER_AVC,SELINUX_ERR,USER_SELINUX_ERR<span class="w"> </span>-ts<span class="w"> </span>recent
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>AVC<span class="w"> </span>-ts<span class="w"> </span>recent<span class="w"> </span><span class="p">|</span><span class="w"> </span>audit2why
+</code></pre></div>
+<p>No matches? Then it's probably not SELinux. Check the file permissions.</p>
+</li>
+<li>
+<p><strong>Wrong label?</strong> This is the most common cause, often after files were moved. Look first, then fix:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>restorecon<span class="w"> </span>-Rvn<span class="w"> </span>&lt;folder&gt;
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>restorecon<span class="w"> </span>-Rv<span class="w"> </span>&lt;folder&gt;
+</code></pre></div>
+</li>
+<li>
+<p><strong>Files in an unusual place?</strong> Tell SELinux what they are. This example is for a web server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>semanage<span class="w"> </span>fcontext<span class="w"> </span>-a<span class="w"> </span>-t<span class="w"> </span>httpd_sys_content_t<span class="w"> </span><span class="s2">"&lt;folder&gt;(/.*)?"</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>restorecon<span class="w"> </span>-Rv<span class="w"> </span>&lt;folder&gt;
+</code></pre></div>
+</li>
+<li>
+<p><strong>An unusual port?</strong> Allow it for that type of service:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>semanage<span class="w"> </span>port<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>http_port_t
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>semanage<span class="w"> </span>port<span class="w"> </span>-a<span class="w"> </span>-t<span class="w"> </span>http_port_t<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>&lt;port&gt;
+</code></pre></div>
+</li>
+<li>
+<p><strong>A feature that's off?</strong> <code>audit2why</code> often names the setting. For example, to let a web server connect to other servers:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>setsebool<span class="w"> </span>-P<span class="w"> </span>httpd_can_network_connect<span class="w"> </span>on
+</code></pre></div>
+</li>
+</ol>
+<p>Red Hat says <strong>not to start with <code>audit2allow</code></strong>. It allows whatever was blocked, even if an attacker caused it.</p>
+<p>Need more time to find the cause? Let only that one program through, and take it back afterwards:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>semanage<span class="w"> </span>permissive<span class="w"> </span>-a<span class="w"> </span>&lt;type&gt;
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>semanage<span class="w"> </span>permissive<span class="w"> </span>-d<span class="w"> </span>&lt;type&gt;
+</code></pre></div>
+<p>Don't turn SELinux off for the whole server.</p>
+<h2 id="apparmor-ubuntu">AppArmor (Ubuntu)<a class="headerlink" href="#apparmor-ubuntu" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>aa-status
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>journalctl<span class="w"> </span>-k<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'apparmor="DENIED"'</span>
+</code></pre></div>
+<p>If a program is blocked for no good reason, add the rule to its file in <code>/etc/apparmor.d/local/</code>, then load the profile again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>apparmor_parser<span class="w"> </span>-r<span class="w"> </span>/etc/apparmor.d/&lt;profile&gt;
+</code></pre></div>
+<p>To only log and not block for a while, use <code>aa-complain &lt;profile&gt;</code>. Go back with <code>aa-enforce &lt;profile&gt;</code>. Both are in <code>apparmor-utils</code>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Look for things that shouldn't be there:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$3 == 0 {print $1}'</span><span class="w"> </span>/etc/passwd
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>awk<span class="w"> </span>-F:<span class="w"> </span><span class="s1">'$2 == "" {print $1}'</span><span class="w"> </span>/etc/shadow
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-0002<span class="w"> </span>-ls
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>find<span class="w"> </span>/<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-perm<span class="w"> </span>-4000<span class="w"> </span>-ls
+</code></pre></div>
+<ul>
+<li>The first shows accounts with full root rights. Only <code>root</code> should be there</li>
+<li>The second shows accounts without a password, and the third shows files that anyone can change. Both should be empty</li>
+<li>The fourth shows programs that run as their owner, often root. Compare it with last time</li>
+</ul>
+<p><code>-xdev</code> stays on one file system, so repeat the last two for <code>/home</code> and <code>/var</code> if they're separate.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Linux — Authentication</a></li>
-<li><a href="../hardening/">Linux — Hardening</a></li>
-<li><a href="../encryption/">Linux — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../operations/scripts/#list-who-has-access">Access list script</a></li>
 </ul>
 
 
@@ -7846,7 +7778,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

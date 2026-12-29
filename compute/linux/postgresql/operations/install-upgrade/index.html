@@ -8180,8 +8180,6 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>postgresql-16
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
-</code></pre></div>
 <p>The restart disconnects everyone. Update the replicas first, then the primary. Some minor releases need an extra step, so read the release notes.</p>
 <h2 id="get-ready-for-a-major-upgrade">Get Ready for a Major Upgrade<a class="headerlink" href="#get-ready-for-a-major-upgrade" title="Permanent link">&para;</a></h2>
 <ol>
@@ -8191,31 +8189,25 @@
 <li>Check that the disk can hold a second copy of the data</li>
 <li>
 <p>Check whether the old server uses data checksums:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW data_checksums;"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW data_checksums;"</span>
 </code></pre></div>
 </li>
 </ol>
 <p>Both servers must match. From version 18, new servers have checksums <strong>on</strong>. If the old one says <code>off</code>, create the new one with them off:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span><span class="nv">PGSETUP_INITDB_OPTIONS</span><span class="o">=</span><span class="s2">"--no-data-checksums"</span><span class="w"> </span>/usr/pgsql-19/bin/postgresql-19-setup<span class="w"> </span>initdb
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span><span class="nv">PGSETUP_INITDB_OPTIONS</span><span class="o">=</span><span class="s2">"--no-data-checksums"</span><span class="w"> </span>/usr/pgsql-19/bin/postgresql-19-setup<span class="w"> </span>initdb
 </code></pre></div>
 <p>If it says <code>on</code>, leave that option out when you go to 18 or later. For 17 or earlier, use <code>--data-checksums</code>.</p>
 <p><strong>Don't copy the old <code>postgresql.conf</code> over the new one.</strong> Some settings no longer exist. Move your own settings across one by one, and do the same for <code>pg_hba.conf</code>.</p>
 <h2 id="run-the-check">Run the Check<a class="headerlink" href="#run-the-check" title="Permanent link">&para;</a></h2>
 <p>This changes nothing, and the old server can stay up:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>/var/lib/pgsql
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/pg_upgrade<span class="w"> </span>--check<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--old-datadir<span class="w"> </span>/var/lib/pgsql/16/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--new-datadir<span class="w"> </span>/var/lib/pgsql/19/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--old-bindir<span class="w"> </span>/usr/pgsql-16/bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--new-bindir<span class="w"> </span>/usr/pgsql-19/bin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>/var/lib/pgsql
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/pg_upgrade<span class="w"> </span>--check<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--old-datadir<span class="w"> </span>/var/lib/pgsql/16/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--new-datadir<span class="w"> </span>/var/lib/pgsql/19/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--old-bindir<span class="w"> </span>/usr/pgsql-16/bin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--new-bindir<span class="w"> </span>/usr/pgsql-19/bin
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>*Clusters are compatible*
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>*Clusters are compatible*
 </code></pre></div>
 <p>Always run the <strong>new</strong> version's <code>pg_upgrade</code>. Fix everything it reports, then check again.</p>
 <h2 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h2>
@@ -8223,9 +8215,7 @@
 <li>Stop the apps, and take a final backup</li>
 <li>
 <p>Stop both servers:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>postgresql-16<span class="w"> </span>postgresql-19
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>postgresql-16<span class="w"> </span>postgresql-19
 </code></pre></div>
 </li>
 <li>
@@ -8233,10 +8223,8 @@
 </li>
 <li>
 <p>Start the new server, and stop the old one from starting by itself:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>disable<span class="w"> </span>postgresql-16
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>postgresql-19
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>disable<span class="w"> </span>postgresql-16
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>postgresql-19
 </code></pre></div>
 </li>
 <li>
@@ -8246,10 +8234,8 @@
 <p>Replicas need their own steps. Rebuild them from the new primary, or follow PostgreSQL's guide.</p>
 <h2 id="update-the-statistics">Update the Statistics<a class="headerlink" href="#update-the-statistics" title="Permanent link">&para;</a></h2>
 <p>Queries can be very slow until you do this. For version 18 and later:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/vacuumdb<span class="w"> </span>--all<span class="w"> </span>--analyze-in-stages<span class="w"> </span>--missing-stats-only
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/vacuumdb<span class="w"> </span>--all<span class="w"> </span>--analyze-only
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/vacuumdb<span class="w"> </span>--all<span class="w"> </span>--analyze-in-stages<span class="w"> </span>--missing-stats-only
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/vacuumdb<span class="w"> </span>--all<span class="w"> </span>--analyze-only
 </code></pre></div>
 <p>For version 17 and earlier, run <code>vacuumdb --all --analyze-in-stages</code>.</p>
 <h2 id="go-back">Go Back<a class="headerlink" href="#go-back" title="Permanent link">&para;</a></h2>
@@ -8310,7 +8296,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:15:45 UTC"><span class="timeago" datetime="2026-12-29T06:15:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:15:45 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Commands, syntax, and quick reference. Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted.">
+        <meta name="description" content="Everyday Linux commands for RHEL, Rocky and Ubuntu, grouped by task, with a clear mark on commands that change something.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — CLI Reference", "url": "https://chrisanastasiadis.com/compute/linux/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Commands, syntax, and quick reference. Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted.", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — CLI Reference", "url": "https://chrisanastasiadis.com/compute/linux/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Everyday Linux commands for RHEL, Rocky and Ubuntu, grouped by task, with a clear mark on commands that change something.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — CLI Reference - Chris KB" />
-<meta property="og:description" content="Commands, syntax, and quick reference. Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted." />
+<meta property="og:description" content="Everyday Linux commands for RHEL, Rocky and Ubuntu, grouped by task, with a clear mark on commands that change something." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/cli-reference/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — CLI Reference - Chris KB" />
-<meta property="twitter:description" content="Commands, syntax, and quick reference. Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted." />
+<meta property="twitter:description" content="Everyday Linux commands for RHEL, Rocky and Ubuntu, grouped by task, with a clear mark on commands that change something." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/cli-reference/index.png" />
 </head>
   
@@ -7884,160 +7884,151 @@
 
 <h1 id="linux-cli-reference">Linux — CLI Reference<a class="headerlink" href="#linux-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Commands, syntax, and quick reference. Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>The everyday Linux commands, and which ones change something.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p>Commands, syntax, and quick reference.</p>
-<p>Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted.</p>
+<p><img alt="Linux — CLI Reference diagram: Look first, Agree on the change, Change one thing, Check again" src="kroki-generated-f1bd2a76-1f34-3422-a3fc-ac5a47d72e69.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> the first part of this page only reads. The second part changes things, so get approval first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="command-categories">Command Categories<a class="headerlink" href="#command-categories" title="Permanent link">&para;</a></h2>
-<p><img alt="Command Categories" src="../../../../assets/compute-linux-operations-cli-reference-mermaid-svg.svg" /></p>
-<h2 id="process-management">Process Management<a class="headerlink" href="#process-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ps<span class="w"> </span>aux<span class="w">                              </span><span class="c1"># All processes</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%cpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15<span class="w">      </span><span class="c1"># Top CPU consumers</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%mem<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15<span class="w">      </span><span class="c1"># Top memory consumers</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ps<span class="w"> </span>-eLf<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k4<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">  </span><span class="c1"># Per-thread CPU</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">kill</span><span class="w"> </span>-9<span class="w"> </span>&lt;PID&gt;<span class="w">                       </span><span class="c1"># Force kill</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>pkill<span class="w"> </span>-f<span class="w"> </span>&lt;process-name&gt;<span class="w">             </span><span class="c1"># Kill by name</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>nohup<span class="w"> </span>&lt;command&gt;<span class="w"> </span><span class="p">&amp;</span><span class="w">                   </span><span class="c1"># Run detached</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">jobs</span><span class="w">                                </span><span class="c1"># List background jobs</span>
+<h2 id="commands-that-only-read">Commands That Only Read<a class="headerlink" href="#commands-that-only-read" title="Permanent link">&para;</a></h2>
+<h3 id="the-system">The system<a class="headerlink" href="#the-system" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cat<span class="w"> </span>/etc/os-release
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uname<span class="w"> </span>-r
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uptime
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>hostnamectl
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>timedatectl
 </code></pre></div>
-<h2 id="disk-and-filesystem">Disk and Filesystem<a class="headerlink" href="#disk-and-filesystem" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>df<span class="w"> </span>-h<span class="w">                               </span><span class="c1"># Filesystem usage</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>df<span class="w"> </span>-i<span class="w">                               </span><span class="c1"># Inode usage</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>du<span class="w"> </span>-sh<span class="w"> </span>&lt;path&gt;<span class="w">                       </span><span class="c1"># Directory size</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>du<span class="w"> </span>-sh<span class="w"> </span>/*<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-h<span class="w">     </span><span class="c1"># Find large directories</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>fdisk<span class="w"> </span>-l<span class="w"> </span>/dev/sdb<span class="w">                   </span><span class="c1"># Partition table</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>parted<span class="w"> </span>/dev/sdb<span class="w"> </span>print
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>mount<span class="w"> </span>/dev/vg/lv<span class="w"> </span>/mnt/point
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>umount<span class="w"> </span>/mnt/point
+<h3 id="processor-and-memory">Processor and memory<a class="headerlink" href="#processor-and-memory" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nproc
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>top<span class="w"> </span>-b<span class="w"> </span>-n1<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%cpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%mem<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>free<span class="w"> </span>-h
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<h2 id="lvm">LVM<a class="headerlink" href="#lvm" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pvs<span class="w"> </span>/<span class="w"> </span>pvdisplay<span class="w">                     </span><span class="c1"># Physical volumes</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vgs<span class="w"> </span>/<span class="w"> </span>vgdisplay<span class="w">                     </span><span class="c1"># Volume groups</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>lvs<span class="w"> </span>/<span class="w"> </span>lvdisplay<span class="w">                     </span><span class="c1"># Logical volumes</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>pvcreate<span class="w"> </span>/dev/sdb
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vgcreate<span class="w"> </span>vg_name<span class="w"> </span>/dev/sdb
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>lvcreate<span class="w"> </span>-L<span class="w"> </span>50G<span class="w"> </span>-n<span class="w"> </span>lv_name<span class="w"> </span>vg_name
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>lvextend<span class="w"> </span>-L<span class="w"> </span>+20G<span class="w"> </span>/dev/vg/lv
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>xfs_growfs<span class="w"> </span>/mount/point<span class="w">             </span><span class="c1"># Grow XFS online</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>resize2fs<span class="w"> </span>/dev/vg/lv<span class="w">                </span><span class="c1"># Grow ext4 online</span>
+<p>In <code>free</code>, look at <strong>available</strong>, not <strong>free</strong>. Linux uses spare memory to speed up the disks, and gives it back when needed.</p>
+<h3 id="disks">Disks<a class="headerlink" href="#disks" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>df<span class="w"> </span>-hT
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>df<span class="w"> </span>-i
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>lsblk<span class="w"> </span>-f
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>findmnt
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>pvs<span class="p">;</span><span class="w"> </span>vgs<span class="p">;</span><span class="w"> </span>lvs
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<h2 id="networking">Networking<a class="headerlink" href="#networking" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ip<span class="w"> </span>-br<span class="w"> </span>addr<span class="w">                         </span><span class="c1"># Interface summary</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ip<span class="w"> </span>addr<span class="w"> </span>show<span class="w"> </span>&lt;iface&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span>&lt;destination&gt;
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;iface&gt;<span class="w"> </span>up/down
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ss<span class="w"> </span>-tulnp<span class="w">                           </span><span class="c1"># Listening ports</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ss<span class="w"> </span>-tnp<span class="w"> </span>state<span class="w"> </span>established<span class="w">           </span><span class="c1"># Active connections</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ss<span class="w"> </span>-s<span class="w">                               </span><span class="c1"># Connection summary</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>ethtool<span class="w"> </span>&lt;iface&gt;<span class="w">                     </span><span class="c1"># Physical link info</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>nmcli<span class="w"> </span>connection<span class="w"> </span>show
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>nmcli<span class="w"> </span>device<span class="w"> </span>status
+<p><code>iostat</code> is in the <code>sysstat</code> package.</p>
+<h3 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ip<span class="w"> </span>-br<span class="w"> </span>address
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ip<span class="w"> </span>route
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ss<span class="w"> </span>-tulpn
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>ip<span class="w"> </span>-s<span class="w"> </span>link
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>nmcli<span class="w"> </span>device<span class="w"> </span>status<span class="w">      </span><span class="c1"># RHEL and Rocky</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>netplan<span class="w"> </span>status<span class="w">           </span><span class="c1"># Ubuntu 24.04 and later</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>resolvectl<span class="w"> </span>status<span class="w">        </span><span class="c1"># Ubuntu</span>
 </code></pre></div>
-<h2 id="logging-journalctl">Logging (journalctl)<a class="headerlink" href="#logging-journalctl" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-f<span class="w">          </span><span class="c1"># Follow</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w">      </span><span class="c1"># Last 100 lines</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>journalctl<span class="w"> </span>-b<span class="w">                       </span><span class="c1"># This boot</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-1<span class="w">                    </span><span class="c1"># Previous boot</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>journalctl<span class="w"> </span>-k<span class="w">                       </span><span class="c1"># Kernel messages only</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>journalctl<span class="w"> </span>--disk-usage
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>journalctl<span class="w"> </span>--vacuum-time<span class="o">=</span>7d
+<h3 id="services-and-logs">Services and logs<a class="headerlink" href="#services-and-logs" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>systemctl<span class="w"> </span>list-unit-files<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>enabled
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service&gt;<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-1<span class="w"> </span>-p<span class="w"> </span>err
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>journalctl<span class="w"> </span>-k
 </code></pre></div>
-<h2 id="user-and-session-management">User and Session Management<a class="headerlink" href="#user-and-session-management" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed user accounts removed</p>
-<p>The old block showed users and sign-ins, but also created an account and included commands to <strong>give it administrator access</strong> and lock or unlock it. If anyone used it, check the account, its groups and the sign-in logs, and make sure another administrator can sign in. Use the guide for your Linux version, and make one approved change at a time. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Show recent and failed sign-ins (the second may need administrator access)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>last
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>lastb
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Show who is signed in</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>who
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Show one user and their groups</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>id<span class="w"> </span>&lt;user&gt;
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>getent<span class="w"> </span>passwd<span class="w"> </span>&lt;user&gt;
+<p><code>-b -1</code> shows the start before this one. It only works if the log is kept on disk.</p>
+<h3 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>RHEL and Rocky</th>
+<th>Ubuntu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See updates</td>
+<td><code>dnf check-update</code></td>
+<td><code>apt list --upgradable</code></td>
+</tr>
+<tr>
+<td>Is it installed?</td>
+<td><code>rpm -q &lt;package&gt;</code></td>
+<td><code>dpkg -l &lt;package&gt;</code></td>
+</tr>
+<tr>
+<td>Which package owns a file?</td>
+<td><code>rpm -qf &lt;file&gt;</code></td>
+<td><code>dpkg -S &lt;file&gt;</code></td>
+</tr>
+<tr>
+<td>See past changes</td>
+<td><code>dnf history</code></td>
+<td><code>/var/log/apt/history.log</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>apt list</code> uses the last list it downloaded. Run <code>apt update</code> first to refresh it.</p>
+<h3 id="users-and-access">Users and access<a class="headerlink" href="#users-and-access" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>id<span class="w"> </span>&lt;user&gt;
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>getent<span class="w"> </span>passwd<span class="w"> </span>&lt;user&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>last<span class="w"> </span>-n<span class="w"> </span><span class="m">20</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>&lt;user&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
+<h3 id="firewall">Firewall<a class="headerlink" href="#firewall" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>firewall-cmd<span class="w"> </span>--get-active-zones<span class="w">    </span><span class="c1"># RHEL and Rocky</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>firewall-cmd<span class="w"> </span>--list-all<span class="w">            </span><span class="c1"># RHEL and Rocky</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ufw<span class="w"> </span>status<span class="w"> </span>verbose<span class="w">                 </span><span class="c1"># Ubuntu</span>
 </code></pre></div>
-<h2 id="firewall">Firewall<a class="headerlink" href="#firewall" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that could lock people out removed</p>
-<p>The old block mixed checks and changes for two types of Linux. It could turn on a firewall that only allowed SSH <strong>from one network range</strong>. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the server and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># View or check only. Some commands only work on certain Linux versions</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-t
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-T
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--get-active-zones
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--list-all
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>sudo<span class="w"> </span>ufw<span class="w"> </span>status<span class="w"> </span>verbose
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>To change a firewall safely:</strong></p>
-<ol>
-<li>List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 <strong>and</strong> IPv6.</li>
-<li>Check which zone or profile each network connection uses, and find every existing rule. Save the settings.</li>
-<li>Keep a session open, and test approved console access and the plan for undoing the change.</li>
-<li>Get approval. On a test server, add the exact access rules <strong>before</strong> you block anything. Check that the rules are active, and test them from a <strong>new</strong> session.</li>
-<li>Make the block rule a separate, approved change. Test access that should work <strong>and</strong> access that should be blocked. <strong>Don't open SSH or remote desktop to every network.</strong></li>
-<li>If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.</li>
-</ol>
-<h2 id="performance-diagnostics">Performance / Diagnostics<a class="headerlink" href="#performance-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>uptime<span class="w">                              </span><span class="c1"># Load average</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>top<span class="w"> </span>-b<span class="w"> </span>-n1<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-25<span class="w">               </span><span class="c1"># CPU/memory snapshot</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>htop<span class="w">                                </span><span class="c1"># Interactive process viewer</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">                          </span><span class="c1"># VM stats (CPU, swap, I/O)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">                      </span><span class="c1"># Disk I/O per device</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>mpstat<span class="w"> </span>-P<span class="w"> </span>ALL<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">3</span><span class="w">                   </span><span class="c1"># Per-CPU usage</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>free<span class="w"> </span>-h<span class="w">                             </span><span class="c1"># Memory summary</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>iotop<span class="w"> </span>-o<span class="w"> </span>-P<span class="w">                         </span><span class="c1"># Processes doing I/O</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>strace<span class="w"> </span>-p<span class="w"> </span>&lt;PID&gt;<span class="w">                     </span><span class="c1"># Syscall trace</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>lsof<span class="w"> </span>-p<span class="w"> </span>&lt;PID&gt;<span class="w">                       </span><span class="c1"># Open files for a process</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>lsof<span class="w"> </span>&lt;file&gt;<span class="w">                         </span><span class="c1"># Which process has a file open</span>
-</code></pre></div>
-<h2 id="file-operations">File Operations<a class="headerlink" href="#file-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>find<span class="w"> </span>/path<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.log"</span><span class="w"> </span>-mtime<span class="w"> </span>+30<span class="w">         </span><span class="c1"># Files older than 30 days</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>find<span class="w"> </span>/path<span class="w"> </span>-size<span class="w"> </span>+100M<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w">  </span><span class="c1"># Files larger than 100 MB</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>find<span class="w"> </span>/etc<span class="w"> </span>-newer<span class="w"> </span>/etc/passwd<span class="w"> </span>-type<span class="w"> </span>f<span class="w">        </span><span class="c1"># Recently modified in /etc</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>tar<span class="w"> </span>-czf<span class="w"> </span>archive.tar.gz<span class="w"> </span>/path/to/dir<span class="w">        </span><span class="c1"># Create archive</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>archive.tar.gz<span class="w"> </span>-C<span class="w"> </span>/dest/<span class="w">           </span><span class="c1"># Extract archive</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>rsync<span class="w"> </span>-avz<span class="w"> </span>/src/<span class="w"> </span>user@host:/dest/<span class="w">           </span><span class="c1"># Sync files remotely</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>chmod<span class="w"> </span><span class="m">750</span><span class="w"> </span>/path
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>chown<span class="w"> </span>user:group<span class="w"> </span>/path
-</code></pre></div>
-<h2 id="ntp-time">NTP / Time<a class="headerlink" href="#ntp-time" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>timedatectl<span class="w"> </span>set-timezone<span class="w"> </span>Europe/Athens
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>chronyc<span class="w"> </span>makestep<span class="w">                    </span><span class="c1"># Force immediate sync</span>
-</code></pre></div>
-<hr />
+<h2 id="commands-that-change-something">Commands That Change Something<a class="headerlink" href="#commands-that-change-something" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>systemctl restart &lt;service&gt;</code></td>
+<td>Users may lose their connection. <code>reload</code> is gentler, if the service supports it</td>
+</tr>
+<tr>
+<td><code>kill &lt;process_id&gt;</code></td>
+<td>Asks the program to stop. Use <code>kill -9</code> only if that fails: it can't save its work</td>
+</tr>
+<tr>
+<td><code>lvextend -r -L +&lt;size&gt;G &lt;volume&gt;</code></td>
+<td>Grows the volume <strong>and</strong> the file system. XFS can't be made smaller again</td>
+</tr>
+<tr>
+<td><code>chronyc makestep</code></td>
+<td>The clock jumps. That can upset databases and clusters</td>
+</tr>
+<tr>
+<td><code>systemctl mask &lt;service&gt;</code></td>
+<td>Nothing can start the service, until you <code>unmask</code> it</td>
+</tr>
+<tr>
+<td><code>journalctl --vacuum-time=7d</code></td>
+<td>Deletes older logs for good</td>
+</tr>
+</tbody>
+</table>
+<p>To add users, change the network or grow a disk, follow the <a href="../procedures/">procedures</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
-<hr />
+<p>After any change, look again with the command you used before it. Then check the application itself.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Linux — Procedures</a></li>
-<li><a href="../scripts/">Linux — Scripts</a></li>
-<li><a href="../health-checks/">Linux — Health Checks</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
+<li><a href="../scripts/">Scripts</a></li>
 </ul>
 
 
@@ -8061,7 +8052,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

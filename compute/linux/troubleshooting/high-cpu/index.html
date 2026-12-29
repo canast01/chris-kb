@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="High CPU Troubleshooting reference covering Overview, CPU Threshold Reference, Diagnostic Flowchart, Windows CPU Diagnosis, VMware ESXi: esxtop CPU...">
+        <meta name="description" content="Find out why a Linux server has high CPU or high load: which program, which thread, or a slow disk, and calm it down safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "High CPU Troubleshooting", "url": "https://chrisanastasiadis.com/compute/linux/troubleshooting/high-cpu/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "High CPU Troubleshooting reference covering Overview, CPU Threshold Reference, Diagnostic Flowchart, Windows CPU Diagnosis, VMware ESXi: esxtop CPU...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "High CPU Troubleshooting", "url": "https://chrisanastasiadis.com/compute/linux/troubleshooting/high-cpu/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out why a Linux server has high CPU or high load: which program, which thread, or a slow disk, and calm it down safely.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="High CPU Troubleshooting - Chris KB" />
-<meta property="og:description" content="High CPU Troubleshooting reference covering Overview, CPU Threshold Reference, Diagnostic Flowchart, Windows CPU Diagnosis, VMware ESXi: esxtop CPU..." />
+<meta property="og:description" content="Find out why a Linux server has high CPU or high load: which program, which thread, or a slow disk, and calm it down safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/troubleshooting/high-cpu/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/troubleshooting/high-cpu/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="High CPU Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="High CPU Troubleshooting reference covering Overview, CPU Threshold Reference, Diagnostic Flowchart, Windows CPU Diagnosis, VMware ESXi: esxtop CPU..." />
+<meta property="twitter:description" content="Find out why a Linux server has high CPU or high load: which program, which thread, or a slow disk, and calm it down safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/troubleshooting/high-cpu/index.png" />
 </head>
   
@@ -7638,306 +7638,124 @@
 
 <h1 id="high-cpu-troubleshooting">High CPU Troubleshooting<a class="headerlink" href="#high-cpu-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>High CPU Troubleshooting reference covering Overview, CPU Threshold Reference, Diagnostic Flowchart, Windows CPU Diagnosis, VMware ESXi: esxtop CPU Analysis and 4 more sections.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Find out what keeps the processor busy, and calm it down safely.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
+</div>
+<p><img alt="High CPU Troubleshooting diagram: Run vmstat, What is high?, Find the program, Check the disks, Ask the host team, us or sy, wa or b" src="kroki-generated-f48f771e-9912-3c7e-b425-f1108ec6db6a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code></li>
+<li><strong>Changes:</strong> finding the cause only reads. Stopping a program affects users, so ask its owner first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>High CPU utilization causes application latency, request queuing, and service instability. Effective diagnosis requires platform-specific tools to distinguish user-space runaway processes, kernel-level contention, JVM thread saturation, and hypervisor-level CPU ready time — each with different remediation paths.</p>
-<hr />
-<h2 id="cpu-threshold-reference">CPU Threshold Reference<a class="headerlink" href="#cpu-threshold-reference" title="Permanent link">&para;</a></h2>
+<p>For other systems, see <a href="../../../windows-server/troubleshooting/common-issues/">Windows Server</a>, <a href="../../mysql/troubleshooting/common-issues/">MySQL</a> and <a href="../../postgresql/troubleshooting/common-issues/">PostgreSQL</a>.</p>
+<h2 id="1-is-it-really-the-processor">1. Is It Really the Processor?<a class="headerlink" href="#1-is-it-really-the-processor" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nproc
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uptime
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
+</code></pre></div>
+<p>Load counts programs that run <strong>and</strong> programs that wait for a disk. So a high load with a high <code>id</code> (idle) means slow storage, not a busy processor.</p>
 <table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>Metric</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Action</th>
+<th>Column in <code>vmstat</code></th>
+<th>High means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Linux</td>
-<td>Overall CPU % (top)</td>
-<td>&gt;70% sustained 5 min</td>
-<td>&gt;90% sustained 2 min</td>
-<td>Identify top process; check recent deploy</td>
+<td><code>us</code></td>
+<td>A program is busy</td>
 </tr>
 <tr>
-<td>Linux</td>
-<td>Load average vs vCPU count</td>
-<td>Load &gt; vCPU count</td>
-<td>Load &gt; 2x vCPU count</td>
-<td>Check for blocked I/O or CPU-bound tasks</td>
+<td><code>sy</code></td>
+<td>The kernel is busy, often with the network, disks or many small tasks</td>
 </tr>
 <tr>
-<td>Windows</td>
-<td>CPU % (Task Manager)</td>
-<td>&gt;80% sustained</td>
-<td>&gt;95% sustained</td>
-<td>perfmon; process tree analysis</td>
+<td><code>wa</code></td>
+<td>Programs wait for a disk. See <a href="../common-issues/#slow-disks">Slow disks</a></td>
 </tr>
 <tr>
-<td>VMware ESXi host</td>
-<td>Overall host CPU %</td>
-<td>&gt;70%</td>
-<td>&gt;85%</td>
-<td>Check VM density; DRS balancing</td>
-</tr>
-<tr>
-<td>VMware VM</td>
-<td>%RDY (CPU Ready)</td>
-<td>&gt;5%</td>
-<td>&gt;10%</td>
-<td>Reduce vCPU count; migrate VM; DRS</td>
-</tr>
-<tr>
-<td>VMware VM</td>
-<td>%CSTP (Co-Stop)</td>
-<td>&gt;3%</td>
-<td>&gt;5%</td>
-<td>Reduce vCPU count on SMP VMs</td>
-</tr>
-<tr>
-<td>JVM</td>
-<td>GC CPU overhead</td>
-<td>&gt;10% of CPU</td>
-<td>&gt;25% of CPU</td>
-<td>Heap analysis; GC tuning</td>
-</tr>
-<tr>
-<td>Database</td>
-<td>CPU during query</td>
-<td>Spikes &gt;80%</td>
-<td>Sustained &gt;90%</td>
-<td>Slow query log; missing indexes</td>
+<td><code>st</code></td>
+<td>The virtualization host gives this server too little time</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="diagnostic-flowchart">Diagnostic Flowchart<a class="headerlink" href="#diagnostic-flowchart" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flowchart diagram: High CPU Alert, top / htop — identify PID ps aux --sort=-%cpu, Identify process Check parent: pstree -p PID" src="kroki-generated-5494ac8e-7047-32ba-85b7-c35672db2071.svg" /></p>
-<h3 id="perf-deeper-kernel-analysis">perf — Deeper Kernel Analysis<a class="headerlink" href="#perf-deeper-kernel-analysis" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Record 30 seconds of CPU activity</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>perf<span class="w"> </span>record<span class="w"> </span>-g<span class="w"> </span>-a<span class="w"> </span>sleep<span class="w"> </span><span class="m">30</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Generate report</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>perf<span class="w"> </span>report<span class="w"> </span>--stdio<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Flame graph approach</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>perf<span class="w"> </span>script<span class="w"> </span><span class="p">|</span><span class="w"> </span>stackcollapse-perf.pl<span class="w"> </span><span class="p">|</span><span class="w"> </span>flamegraph.pl<span class="w"> </span>&gt;<span class="w"> </span>cpu_flame.svg
+<p>A busy processor isn't always a problem. If users don't notice, it may just be working hard.</p>
+<h2 id="2-which-program">2. Which Program?<a class="headerlink" href="#2-which-program" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>top<span class="w"> </span>-b<span class="w"> </span>-n1<span class="w"> </span>-o<span class="w"> </span>%CPU<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pidstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<h3 id="safe-process-termination">Safe Process Termination<a class="headerlink" href="#safe-process-termination" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Send SIGTERM first (graceful)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">kill</span><span class="w"> </span>-15<span class="w"> </span><span class="m">14321</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Wait 10 seconds; if still running:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">kill</span><span class="w"> </span>-9<span class="w"> </span><span class="m">14321</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># For a runaway cgroup (containerised service):</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>systemctl<span class="w"> </span>stop<span class="w"> </span>application-service
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Throttle CPU via cgroup without killing (temporary relief)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>systemctl<span class="w"> </span>set-property<span class="w"> </span>application.service<span class="w"> </span><span class="nv">CPUQuota</span><span class="o">=</span><span class="m">50</span>%
+<p>In <code>top</code>, 100% is <strong>one</strong> processor, so a program can show 400%.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ps<span class="w"> </span>-o<span class="w"> </span>pid,ppid,user,lstart,etime,cmd<span class="w"> </span>-p<span class="w"> </span>&lt;process_id&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;process_id&gt;
 </code></pre></div>
-<hr />
-<h2 id="windows-cpu-diagnosis">Windows CPU Diagnosis<a class="headerlink" href="#windows-cpu-diagnosis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Top CPU consumers — snapshot</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CPU</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">15</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">CPU</span><span class="p">,</span> <span class="n">WorkingSet</span><span class="p">,</span> <span class="n">Description</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Example output:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c"># Name          Id      CPU WorkingSet Description</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># java        4512  48923.4  845557760 Java Platform SE</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># sqlservr    1024  12401.2 2147483648 SQL Server Windows NT</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># Per-core CPU utilization</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">Get-WmiObject</span> <span class="n">Win32_Processor</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">LoadPercentage</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c"># perfmon — collect CPU counter</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nv">$query</span> <span class="p">=</span> <span class="s2">"select PercentProcessorTime from Win32_PerfFormattedData_PerfOS_Processor where Name='_Total'"</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">(</span><span class="nb">Get-WmiObject</span> <span class="n">-Query</span> <span class="nv">$query</span><span class="p">).</span><span class="n">PercentProcessorTime</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c"># Continuous monitoring via typeperf</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">typeperf</span> <span class="s2">"\Processor(_Total)\% Processor Time"</span> <span class="n">-si</span> <span class="n">5</span> <span class="n">-sc</span> <span class="n">12</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c"># Check CPU affinity for a process</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="nv">$proc</span> <span class="p">=</span> <span class="nb">Get-Process</span> <span class="n">-Id</span> <span class="n">4512</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="nv">$proc</span><span class="p">.</span><span class="n">ProcessorAffinity</span>
+<p>These show who started it, when, and which service it belongs to.</p>
+<p>If you don't know the program, stop and think of <strong>malware</strong>, above all if it runs from <code>/tmp</code> or <code>/dev/shm</code>. Don't kill it. Call the security team first.</p>
+<h2 id="3-what-is-it-doing">3. What Is It Doing?<a class="headerlink" href="#3-what-is-it-doing" title="Permanent link">&para;</a></h2>
+<p>Which thread?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>top<span class="w"> </span>-H<span class="w"> </span>-b<span class="w"> </span>-n1<span class="w"> </span>-p<span class="w"> </span>&lt;process_id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
 </code></pre></div>
-<hr />
-<h2 id="vmware-esxi-esxtop-cpu-analysis">VMware ESXi: esxtop CPU Analysis<a class="headerlink" href="#vmware-esxi-esxtop-cpu-analysis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Connect via SSH to ESXi host or run esxtop from vCenter</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxtop
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># In esxtop, press 'c' for CPU view</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Key columns:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># %USED — percentage of physical CPU used</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># %RDY  — CPU Ready: VM waiting for physical CPU (guest vCPUs scheduled but host busy)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># %CSTP — Co-Stop: SMP VMs waiting for all vCPUs to be scheduled simultaneously</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># %MLMTD — Hard limit reached (resource pool limit)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># %SWPWT — Swap wait: memory swapping causing CPU stall</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Export esxtop batch data for analysis</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>esxtop<span class="w"> </span>-b<span class="w"> </span>-d<span class="w"> </span><span class="m">2</span><span class="w"> </span>-n<span class="w"> </span><span class="m">30</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/esxtop_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M<span class="k">)</span>.csv
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Filter for specific VM by name (press 'f' then select GID)</span>
+<p>Which part of the program, or of the kernel?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>perf<span class="w"> </span>top<span class="w"> </span>-p<span class="w"> </span>&lt;process_id&gt;
 </code></pre></div>
-<h3 id="cpu-ready-time-interpretation">CPU Ready Time Interpretation<a class="headerlink" href="#cpu-ready-time-interpretation" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>%RDY Value</th>
-<th>Interpretation</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0–5%</td>
-<td>Healthy</td>
-<td>No action required</td>
-</tr>
-<tr>
-<td>5–10%</td>
-<td>Warning — minor contention</td>
-<td>Monitor; check host CPU utilization</td>
-</tr>
-<tr>
-<td>10–20%</td>
-<td>Significant contention</td>
-<td>Reduce vCPU count; DRS migration</td>
-</tr>
-<tr>
-<td>&gt;20%</td>
-<td>Critical</td>
-<td>Immediate VM migration; host overloaded</td>
-</tr>
-<tr>
-<td>&gt;30%</td>
-<td>Severe</td>
-<td>Emergency: evacuate VMs; add capacity</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># PowerCLI: get CPU Ready for all VMs on a host</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Stat</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">summation</span> <span class="n">-MaxSamples</span> <span class="n">5</span> <span class="n">-Realtime</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="nb">Group-Object</span> <span class="n">Entity</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VM'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">}},</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>                  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CPUReady_ms'</span><span class="p">;</span><span class="n">E</span><span class="p">={(</span><span class="nv">$_</span><span class="p">.</span><span class="nb">Group </span><span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Value</span> <span class="n">-Average</span><span class="p">).</span><span class="n">Average</span><span class="p">}}</span> <span class="p">|</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="nb">Sort-Object</span> <span class="n">CPUReady_ms</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Convert ms to %: Ready% = (Ready_ms / (20000 * vCPU_count)) * 100</span>
+<p>For <strong>Java</strong>, take three thread dumps, ten seconds apart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>jcmd<span class="w"> </span>&lt;process_id&gt;<span class="w"> </span>Thread.print<span class="w"> </span>&gt;<span class="w"> </span>/tmp/threads-1.txt
 </code></pre></div>
-<hr />
-<h2 id="javajvm-high-cpu-troubleshooting">Java/JVM High CPU Troubleshooting<a class="headerlink" href="#javajvm-high-cpu-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Identify which Java thread is consuming CPU</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Step 1: get PID</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>java
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># PID = 14321</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Step 2: get top threads within that PID (Linux)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>top<span class="w"> </span>-H<span class="w"> </span>-p<span class="w"> </span><span class="m">14321</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Note the TID of the highest CPU thread (e.g., TID 14456)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Step 3: convert TID to hex</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'%x\n'</span><span class="w"> </span><span class="m">14456</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Output: 3878</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Step 4: capture thread dump</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>jstack<span class="w"> </span><span class="m">14321</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/jstack_<span class="k">$(</span>date<span class="w"> </span>+%H%M%S<span class="k">)</span>.txt
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="c1"># Step 5: find thread 0x3878 in jstack output</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="s2">"nid=0x3878"</span><span class="w"> </span>/tmp/jstack_<span class="k">$(</span>date<span class="w"> </span>+%H%M%S<span class="k">)</span>.txt
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="c1"># Step 6: check GC overhead</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>jstat<span class="w"> </span>-gcutil<span class="w"> </span><span class="m">14321</span><span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="c1"># Output:</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="c1">#   S0     S1     E      O      M     CCS    YGC     YGCT    FGC    FGCT     GCT</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="c1">#  0.00  95.32  88.12  99.01  97.64  95.52    854  120.412   42  310.897  431.309</span>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="c1"># ^ FGC=42 Full GCs, FGCT=310s → GC overhead is very high → heap exhaustion</span>
+<p>Look for the busy thread's number after <code>nid=</code>. Older Java versions show it in hexadecimal: <code>printf '%x\n' &lt;thread_id&gt;</code> converts it. If the garbage collector's threads are the busy ones, Java probably needs more memory.</p>
+<p><code>strace</code> slows a program down a lot. Don't use it on a busy production service without asking.</p>
+<h2 id="4-what-changed">4. What Changed?<a class="headerlink" href="#4-what-changed" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>journalctl<span class="w"> </span>--since<span class="w"> </span><span class="s2">"&lt;start_time&gt;"</span><span class="w"> </span>--until<span class="w"> </span><span class="s2">"&lt;end_time&gt;"</span><span class="w"> </span>-p<span class="w"> </span>warning
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>systemctl<span class="w"> </span>list-timers<span class="w"> </span>--all
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>dnf<span class="w"> </span><span class="nb">history</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head
 </code></pre></div>
-<hr />
-<h2 id="database-cpu-spikes">Database CPU Spikes<a class="headerlink" href="#database-cpu-spikes" title="Permanent link">&para;</a></h2>
-<h3 id="mysql-mariadb">MySQL / MariaDB<a class="headerlink" href="#mysql-mariadb" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">-- Show currently running queries</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="k">FULL</span><span class="w"> </span><span class="n">PROCESSLIST</span><span class="p">;</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">-- Find long-running queries</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="k">time</span><span class="p">,</span><span class="w"> </span><span class="k">state</span><span class="p">,</span><span class="w"> </span><span class="n">info</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">processlist</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">WHERE</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1">-- Check slow query log</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1">-- my.cnf: slow_query_log=1, long_query_time=2</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'slow_query_log%'</span><span class="p">;</span>
+<p>Backups, virus scans and scheduled jobs are common causes. Is it at the same time each day?</p>
+<h2 id="5-calm-it-down">5. Calm It Down<a class="headerlink" href="#5-calm-it-down" title="Permanent link">&para;</a></h2>
+<p>From the gentlest to the hardest:</p>
+<ol>
+<li>
+<p>Give it less priority:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>renice<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>-p<span class="w"> </span>&lt;process_id&gt;
 </code></pre></div>
-<h3 id="microsoft-sql-server">Microsoft SQL Server<a class="headerlink" href="#microsoft-sql-server" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">-- Find top CPU queries</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="mi">10</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="n">qs</span><span class="p">.</span><span class="n">total_worker_time</span><span class="o">/</span><span class="n">qs</span><span class="p">.</span><span class="n">execution_count</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_cpu_us</span><span class="p">,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="n">qs</span><span class="p">.</span><span class="n">execution_count</span><span class="p">,</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="k">SUBSTRING</span><span class="p">(</span><span class="n">qt</span><span class="p">.</span><span class="nb">text</span><span class="p">,</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">statement_start_offset</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">        </span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">statement_end_offset</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">LEN</span><span class="p">(</span><span class="k">CONVERT</span><span class="p">(</span><span class="n">nvarchar</span><span class="p">(</span><span class="k">max</span><span class="p">),</span><span class="w"> </span><span class="n">qt</span><span class="p">.</span><span class="nb">text</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">         </span><span class="k">ELSE</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">statement_end_offset</span><span class="w"> </span><span class="k">END</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">statement_start_offset</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query_text</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_query_stats</span><span class="w"> </span><span class="n">qs</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="k">CROSS</span><span class="w"> </span><span class="n">APPLY</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_sql_text</span><span class="p">(</span><span class="n">qs</span><span class="p">.</span><span class="n">sql_handle</span><span class="p">)</span><span class="w"> </span><span class="n">qt</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">avg_cpu_us</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1">-- Check for blocking</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">wait_time</span><span class="p">,</span><span class="w"> </span><span class="n">cpu_time</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</li>
+<li>
+<p>Limit a service, until the next restart of the server. <code>200%</code> means two processors:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>systemctl<span class="w"> </span>set-property<span class="w"> </span>--runtime<span class="w"> </span>&lt;service&gt;<span class="w"> </span><span class="nv">CPUQuota</span><span class="o">=</span><span class="m">200</span>%
 </code></pre></div>
-<hr />
-<h2 id="recent-change-correlation">Recent Change Correlation<a class="headerlink" href="#recent-change-correlation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Check for deployments, package installs, or cron jobs at time of spike</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>grep<span class="w"> </span><span class="s2">"Install\|deploy\|update"</span><span class="w"> </span>/var/log/dpkg.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20<span class="w">   </span><span class="c1"># Debian/Ubuntu</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>grep<span class="w"> </span><span class="s2">"Install\|deploy\|update"</span><span class="w"> </span>/var/log/yum.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20<span class="w">    </span><span class="c1"># RHEL</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Check cron jobs that ran during the spike window</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>grep<span class="w"> </span><span class="s2">"CMD"</span><span class="w"> </span>/var/log/cron<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"08:00\|08:05\|08:10"</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Check systemd service start times</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--state<span class="o">=</span>active<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>systemctl<span class="w"> </span>show<span class="w"> </span><span class="o">{}</span><span class="w"> </span>--property<span class="o">=</span>ActiveEnterTimestamp
+</li>
+<li>
+<p>Restart the service. See <a href="../../operations/runbooks/service-restart/">Service restart</a>. Save the thread dumps first, because a restart removes the evidence.</p>
+</li>
+<li>
+<p>Stop one program. <code>kill</code> lets it finish its work:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">kill</span><span class="w"> </span>&lt;process_id&gt;
 </code></pre></div>
-<hr />
-<h2 id="escalation-criteria">Escalation Criteria<a class="headerlink" href="#escalation-criteria" title="Permanent link">&para;</a></h2>
-<p>Escalate to application team, platform team, or vendor when:</p>
+</li>
+</ol>
+<p>Use <code>kill -9</code> only as the last step, and <strong>never on a database</strong>.</p>
+<h2 id="when-to-escalate">When to Escalate<a class="headerlink" href="#when-to-escalate" title="Permanent link">&para;</a></h2>
 <ul>
-<li>CPU utilization sustained &gt;90% for &gt;15 minutes with no identified runaway process</li>
-<li>%RDY &gt;20% on multiple VMs across the same ESXi host simultaneously (capacity event)</li>
-<li>JVM thread dump shows deadlock or all threads BLOCKED (application bug)</li>
-<li>CPU spike correlates with a database query that cannot be killed without data risk</li>
-<li>Kernel CPU (sy%) &gt;50% indicating potential kernel bug or driver issue</li>
-<li>CPU throttling via cgroup/resource pool is masking an unresolved application fault</li>
-<li>Security scan or crypto mining suspected (unexpected processes, outbound connections)</li>
-<li>Host hardware fault suspected: check <code>esxcli hardware cpu list</code> and IPMI/iLO SEL logs</li>
+<li>You can't find the program</li>
+<li><code>sy</code> stays high with no clear cause. That can be a driver or a kernel problem</li>
+<li>The service gets busy again after each restart</li>
+<li>You think it's malware</li>
 </ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<p>Collect the data first. See <a href="../escalation/">Escalation</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><code>vmstat 1 5</code> looks like a normal day again</li>
+<li>Users say that it's fast</li>
+<li>You removed any temporary limit: <code>systemctl show &lt;service&gt; -p CPUQuotaPerSecUSec</code> says <code>infinity</code></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Linux — Common Issues</a></li>
-<li><a href="../diagnostics/">Linux — Diagnostics</a></li>
-<li><a href="../escalation/">Linux — Escalation</a></li>
-<li><a href="../../operations/procedures/">Linux — Procedures</a></li>
+<li><a href="../common-issues/">Common issues</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../../operations/health-checks/">Health checks</a></li>
 </ul>
 
 
@@ -7961,7 +7779,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

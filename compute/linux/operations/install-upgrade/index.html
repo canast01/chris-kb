@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Linux install and upgrade: kickstart/preseed PXE setup, OS patching with yum update or apt upgrade, kernel module management, and decommission steps.">
+        <meta name="description" content="Update RHEL, Rocky and Ubuntu servers, go back if an update fails, move to a new major version with Leapp or do-release-upgrade, and retire servers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/linux/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Linux install and upgrade: kickstart/preseed PXE setup, OS patching with yum update or apt upgrade, kernel module management, and decommission steps.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/linux/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Update RHEL, Rocky and Ubuntu servers, go back if an update fails, move to a new major version with Leapp or do-release-upgrade, and retire servers.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Linux install and upgrade: kickstart/preseed PXE setup, OS patching with yum update or apt upgrade, kernel module management, and decommission steps." />
+<meta property="og:description" content="Update RHEL, Rocky and Ubuntu servers, go back if an update fails, move to a new major version with Leapp or do-release-upgrade, and retire servers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Linux install and upgrade: kickstart/preseed PXE setup, OS patching with yum update or apt upgrade, kernel module management, and decommission steps." />
+<meta property="twitter:description" content="Update RHEL, Rocky and Ubuntu servers, go back if an update fails, move to a new major version with Leapp or do-release-upgrade, and retire servers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/operations/install-upgrade/index.png" />
 </head>
   
@@ -7884,229 +7884,215 @@
 
 <h1 id="linux-install-upgrade">Linux — Install &amp; Upgrade<a class="headerlink" href="#linux-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Linux install and upgrade: kickstart/preseed PXE setup, OS patching with <code>yum update</code> or <code>apt upgrade</code>, kernel module management, and decommission steps.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Install updates with a way back, move to a new version, and retire old servers.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p><img alt="Linux — Install &amp; Upgrade diagram: Plan, Linux Boot Sequence, In-Place Upgrade (RHEL 8 → 9), Server Lifecycle, Decommission Checklist, Patching, Verify" src="kroki-generated-2eb5baa6-1cd0-3a75-9118-9c9407955fc9.svg" /></p>
+<p><img alt="Linux — Install &amp; Upgrade diagram: Back up and check the server, Install the updates, Restart needed?, Restart in the agreed time" src="kroki-generated-c1db409d-3b4b-340d-b5ba-ce4768c9995c.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root, or an account that may use <code>sudo</code>, and access to the console in case the network fails</li>
+<li><strong>Changes:</strong> get approval, agree on a time, and check that you have a recent backup</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="linux-boot-sequence">Linux Boot Sequence<a class="headerlink" href="#linux-boot-sequence" title="Permanent link">&para;</a></h2>
-<h2 id="in-place-upgrade-rhel-8-9">In-Place Upgrade (RHEL 8 → 9)<a class="headerlink" href="#in-place-upgrade-rhel-8-9" title="Permanent link">&para;</a></h2>
-<p>In-place RHEL upgrades use the <code>leapp</code> tool and require a maintenance window. Not all workloads support in-place upgrade — validate application vendor support first.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Install leapp</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>leapp-upgrade
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Pre-upgrade assessment (does not make changes)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>leapp<span class="w"> </span>preupgrade
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Review inhibitors in /var/log/leapp/leapp-report.txt</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>cat<span class="w"> </span>/var/log/leapp/leapp-report.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span><span class="s2">"inhibitor"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Perform the upgrade (server will reboot multiple times)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>leapp<span class="w"> </span>upgrade
+<p>To build a new server, see <a href="../../deploy/">Initial deployment</a>.</p>
+<h2 id="before-every-update">Before Every Update<a class="headerlink" href="#before-every-update" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Check that the server is healthy now. Otherwise you can't tell what the update broke:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h<span class="w"> </span>/<span class="w"> </span>/boot<span class="w"> </span>/var
 </code></pre></div>
-<p>Take a VM snapshot or backup before starting the upgrade. A rollback after the upgrade completes requires restoring from the snapshot.</p>
-<h2 id="server-lifecycle">Server Lifecycle<a class="headerlink" href="#server-lifecycle" title="Permanent link">&para;</a></h2>
-<h2 id="decommission-checklist">Decommission Checklist<a class="headerlink" href="#decommission-checklist" title="Permanent link">&para;</a></h2>
-<p>Before removing a server:</p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm with the service owner that the server is no longer in use</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remove from load balancer pool / DNS entries</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remove from monitoring (Prometheus, Aria)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remove backup jobs from Veeam or NetBackup and delete restore points after retention</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Unjoin from Active Directory: <code>realm leave</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remove from Ansible inventory</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Update CMDB state to Retired</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If VM: remove from vCenter and delete VMDK files</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If physical: initiate hardware decommission process</li>
-</ul>
-<hr />
-<h2 id="patching">Patching<a class="headerlink" href="#patching" title="Permanent link">&para;</a></h2>
-<p>Patch management procedures for RHEL 8/9 and Ubuntu 22.04 LTS servers.</p>
-<h3 id="pre-patch-checklist">Pre-Patch Checklist<a class="headerlink" href="#pre-patch-checklist" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1. Confirm system is healthy before patching</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uptime
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'$5+0 &gt; 85'</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># 2. Capture current package versions (rollback reference)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>rpm<span class="w"> </span>-qa<span class="w"> </span>--qf<span class="w"> </span><span class="s2">"%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pre-patch-packages.txt<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR&gt;5'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/pre-patch-packages.txt<span class="w">   </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># 3. Capture running kernel</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>uname<span class="w"> </span>-r
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># 4. Check available updates without applying</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>dnf<span class="w"> </span>check-update<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>apt<span class="w"> </span>list<span class="w"> </span>--upgradable<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w">   </span><span class="c1"># Ubuntu</span>
+</li>
+<li>
+<p>Take a backup. For a virtual machine, a short-lived snapshot is a quick way back. Remove it after a day or two.</p>
+</li>
+<li>
+<p>Note the versions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uname<span class="w"> </span>-r
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>rpm<span class="w"> </span>-qa<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/root/packages-before.txt<span class="w">   </span><span class="c1"># RHEL and Rocky</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>dpkg<span class="w"> </span>-l<span class="w"> </span>&gt;<span class="w"> </span>/root/packages-before.txt<span class="w">          </span><span class="c1"># Ubuntu</span>
 </code></pre></div>
-<h3 id="rhel-dnf-patching">RHEL — dnf Patching<a class="headerlink" href="#rhel-dnf-patching" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List available updates</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dnf<span class="w"> </span>check-update
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Apply all updates (security + bug fix + enhancement)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>dnf<span class="w"> </span>update<span class="w"> </span>-y
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Apply security updates only</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>dnf<span class="w"> </span>update<span class="w"> </span>--security<span class="w"> </span>-y
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Apply a specific advisory</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>dnf<span class="w"> </span>update<span class="w"> </span>--advisory<span class="o">=</span>RHSA-2026:1234<span class="w"> </span>-y
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Apply updates excluding the kernel (maintenance without reboot risk)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>dnf<span class="w"> </span>update<span class="w"> </span>--exclude<span class="o">=</span>kernel*<span class="w"> </span>-y
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># List installed security advisories</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>dnf<span class="w"> </span>updateinfo<span class="w"> </span>list<span class="w"> </span>security<span class="w"> </span>installed<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+</li>
+<li>
+<p>Update test servers first, then production in small groups.</p>
+</li>
+</ol>
+<h2 id="update-rhel-and-rocky">Update RHEL and Rocky<a class="headerlink" href="#update-rhel-and-rocky" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>dnf<span class="w"> </span>check-update
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dnf<span class="w"> </span>upgrade
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Read the list before you answer yes. For security fixes only:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>dnf<span class="w"> </span>upgrade<span class="w"> </span>--security
+</code></pre></div>
+<p><code>--security</code> needs advisory data in the repository. RHEL has it. On other systems, first check that <code>dnf updateinfo list</code> shows something.</p>
+<p>Does it need a restart?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dnf<span class="w"> </span>needs-restarting<span class="w"> </span>-r
+</code></pre></div>
+<p>It says so in words, and ends with code <code>1</code> if a restart is needed.</p>
+<h2 id="update-ubuntu">Update Ubuntu<a class="headerlink" href="#update-ubuntu" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>apt<span class="w"> </span>update
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>apt<span class="w"> </span>list<span class="w"> </span>--upgradable
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>apt<span class="w"> </span>upgrade
+</code></pre></div>
+<p><code>apt upgrade</code> installs <strong>all</strong> updates, not just security fixes. Ubuntu installs the security ones by itself every day, with <code>unattended-upgrades</code>. See what it would do:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>unattended-upgrade<span class="w"> </span>--dry-run<span class="w"> </span>--debug
+</code></pre></div>
+<p>Does it need a restart?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cat<span class="w"> </span>/run/reboot-required<span class="w"> </span>/run/reboot-required.pkgs
+</code></pre></div>
+<p>"No such file" means no.</p>
+<h2 id="check-after-an-update">Check After an Update<a class="headerlink" href="#check-after-an-update" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uname<span class="w"> </span>-r
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>--no-pager<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+</code></pre></div>
+<p>Then ask the owner to test the application.</p>
+<h2 id="go-back">Go Back<a class="headerlink" href="#go-back" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>What went wrong</th>
+<th>Way back</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Package kernel conflicts with kernel-5.14.0-427.12.1.el9_4.x86_64</code></td>
-<td>Remove the conflicting kernel version with <code>dnf remove kernel-5.14.0-427.12.1.el9_4.x86_64</code> (never the running kernel; check with <code>uname -r</code>), then retry the install.</td>
+<td>The new kernel</td>
+<td>Start the older one, below</td>
+</tr>
+<tr>
+<td>One application package</td>
+<td><code>dnf history undo &lt;id&gt;</code>, or install the older version</td>
+</tr>
+<tr>
+<td>Many system packages</td>
+<td>Restore the snapshot or the backup</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="rhel-yum-history-rollback">RHEL — yum history (Rollback)<a class="headerlink" href="#rhel-yum-history-rollback" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List recent transactions</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>yum<span class="w"> </span><span class="nb">history</span><span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># View what a transaction did</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>yum<span class="w"> </span><span class="nb">history</span><span class="w"> </span>info<span class="w"> </span>&lt;transaction-id&gt;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Undo a specific transaction (rollback)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>yum<span class="w"> </span><span class="nb">history</span><span class="w"> </span>undo<span class="w"> </span>&lt;transaction-id&gt;
+<p>Red Hat <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/managing_software_with_the_dnf_tool/index">doesn't support</a> going back with <code>dnf history undo</code> for system packages such as the kernel, glibc and SELinux.</p>
+<h3 id="go-back-to-the-older-kernel">Go back to the older kernel<a class="headerlink" href="#go-back-to-the-older-kernel" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Restart, and choose the older kernel in the boot menu on the console.</li>
+<li>
+<p>If it works, make it the default on RHEL and Rocky:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ls<span class="w"> </span>/boot/vmlinuz-*
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>grubby<span class="w"> </span>--set-default<span class="w"> </span>/boot/vmlinuz-&lt;version&gt;
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>grubby<span class="w"> </span>--default-kernel
 </code></pre></div>
-<h3 id="ubuntu-apt-patching">Ubuntu — apt Patching<a class="headerlink" href="#ubuntu-apt-patching" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Refresh package index</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>apt<span class="w"> </span>update
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># List upgradable packages</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>apt<span class="w"> </span>list<span class="w"> </span>--upgradable<span class="w"> </span><span class="m">2</span>&gt;/dev/null
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Apply all upgrades</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>apt<span class="w"> </span>upgrade<span class="w"> </span>-y
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Apply security updates only (using unattended-upgrades filter)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>apt-get<span class="w"> </span>install<span class="w"> </span>--only-upgrade<span class="w"> </span><span class="k">$(</span>apt-get<span class="w"> </span>--just-print<span class="w"> </span>upgrade<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>grep<span class="w"> </span><span class="s2">"^Inst"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>security<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="k">)</span><span class="w"> </span>-y
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Full upgrade (handles dependency changes)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>apt<span class="w"> </span>full-upgrade<span class="w"> </span>-y
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Remove unused packages after upgrade</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>apt<span class="w"> </span>autoremove<span class="w"> </span>-y
-</code></pre></div>
-<h3 id="kernel-updates-and-reboot">Kernel Updates and Reboot<a class="headerlink" href="#kernel-updates-and-reboot" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check if a reboot is required (RHEL)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>needs-restarting<span class="w"> </span>-r
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Exit code 1 = reboot required</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Check if a reboot is required (Ubuntu)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ls<span class="w"> </span>/var/run/reboot-required<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Reboot required"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"No reboot needed"</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Verify new kernel is default after update</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>grub2-editenv<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>saved_entry<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>grep<span class="w"> </span>GRUB_DEFAULT<span class="w"> </span>/etc/default/grub<span class="w">     </span><span class="c1"># Ubuntu</span>
-</code></pre></div>
-<h3 id="ansible-patching-at-scale">Ansible Patching at Scale<a class="headerlink" href="#ansible-patching-at-scale" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># patch-rhel.yml — apply security patches to a group of RHEL servers</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rhel_servers</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">become</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">tasks</span><span class="p">:</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Apply all security updates</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">      </span><span class="nt">ansible.builtin.dnf</span><span class="p">:</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"*"</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">latest</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">        </span><span class="nt">security</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">      </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dnf_result</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check if reboot is required</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">      </span><span class="nt">ansible.builtin.command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">needs-restarting -r</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">      </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reboot_check</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">      </span><span class="nt">failed_when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">      </span><span class="nt">changed_when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Reboot if required</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">      </span><span class="nt">ansible.builtin.reboot</span><span class="p">:</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">        </span><span class="nt">reboot_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">300</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">      </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reboot_check.rc == 1</span>
-</code></pre></div>
-<h3 id="post-patch-validation">Post-Patch Validation<a class="headerlink" href="#post-patch-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Confirm updated kernel is running (after reboot)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>uname<span class="w"> </span>-r
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Confirm critical services are up</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>systemctl<span class="w"> </span>is-active<span class="w"> </span>sshd<span class="w"> </span>chronyd<span class="w"> </span>auditd
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Check for new failed services</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Compare package list to pre-patch snapshot</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>rpm<span class="w"> </span>-qa<span class="w"> </span>--qf<span class="w"> </span><span class="s2">"%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>/tmp/post-patch-packages.txt
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>diff<span class="w"> </span>/tmp/pre-patch-packages.txt<span class="w"> </span>/tmp/post-patch-packages.txt
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Verify no unexpected changes in /etc</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>find<span class="w"> </span>/etc<span class="w"> </span>-newer<span class="w"> </span>/tmp/pre-patch-packages.txt<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-</code></pre></div>
-<h3 id="patch-schedule-standards">Patch Schedule Standards<a class="headerlink" href="#patch-schedule-standards" title="Permanent link">&para;</a></h3>
+</li>
+<li>
+<p>Report the problem. The old kernel misses security fixes, so don't stay on it.</p>
+</li>
+</ol>
+<h2 id="move-to-a-new-rhel-version">Move to a New RHEL Version<a class="headerlink" href="#move-to-a-new-rhel-version" title="Permanent link">&para;</a></h2>
+<p>You go up one major version at a time, with <strong>Leapp</strong>. RHEL 8 can't go straight to 10.</p>
 <table>
 <thead>
 <tr>
-<th>Server Tier</th>
-<th>Patch Frequency</th>
-<th>Reboot Window</th>
+<th>From</th>
+<th>To</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Non-production</td>
-<td>Weekly (automated)</td>
-<td>Immediate on completion</td>
+<td>RHEL 8.10</td>
+<td>9.6, 9.8 or 9.9</td>
 </tr>
 <tr>
-<td>Production — non-critical</td>
-<td>Monthly (change-controlled)</td>
-<td>Weekend 02:00–06:00</td>
+<td>RHEL 9.6</td>
+<td>10.0</td>
 </tr>
 <tr>
-<td>Production — critical</td>
-<td>Quarterly OR emergency (CVE ≥ 9.0)</td>
-<td>Agreed maintenance window</td>
+<td>RHEL 9.8</td>
+<td>10.2</td>
 </tr>
 <tr>
-<td>Emergency (CVSS ≥ 9.0)</td>
-<td>Within 72 hours</td>
-<td>Emergency change process</td>
+<td>RHEL 9.9</td>
+<td>10.3</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>These paths were checked in December 2026. SAP systems have fewer. Check the current lists for <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/upgrading_from_rhel_8_to_rhel_9/index">RHEL 9</a> and <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/upgrade-supported_upgrade_paths">RHEL 10</a>. RHEL 10 also needs a newer processor (x86-64-v3).</p>
+<ol>
+<li>Make a full backup, and <strong>test the restore</strong>. There's no undo.</li>
+<li>Ask each application's vendor if it supports the new version.</li>
+<li>
+<p>Update the server, and restart it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>leapp-upgrade
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>dnf<span class="w"> </span>update
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>reboot
+</code></pre></div>
+</li>
+<li>
+<p>Turn off antivirus, hardware watchdogs, and tools that manage settings, such as Puppet. A restart halfway can destroy the system.</p>
+</li>
+<li>
+<p>Make the report. This step doesn't upgrade anything:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>leapp<span class="w"> </span>preupgrade
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>less<span class="w"> </span>/var/log/leapp/leapp-report.txt
+</code></pre></div>
+</li>
+<li>
+<p>Fix every <strong>inhibitor</strong>, then make the report again until there are none.</p>
+</li>
+<li>
+<p>Start the upgrade, and keep the console open:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>leapp<span class="w"> </span>upgrade
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>reboot
+</code></pre></div>
+<p>The server upgrades during this restart, and then restarts again by itself.</p>
+</li>
+<li>
+<p>Follow the "after the upgrade" steps in Red Hat's guide, and turn on what you turned off.</p>
+</li>
+</ol>
+<p>On Rocky, build a new server and move the application over.</p>
+<h2 id="move-to-a-new-ubuntu-lts">Move to a New Ubuntu LTS<a class="headerlink" href="#move-to-a-new-ubuntu-lts" title="Permanent link">&para;</a></h2>
+<p>You go from one LTS to the next. Ubuntu offers it only after the first point release, such as 26.04.1.</p>
+<ol>
+<li>Make a full backup, and test the restore.</li>
+<li>Install all updates and restart.</li>
+<li>
+<p>Check what's on offer. This changes nothing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>do-release-upgrade<span class="w"> </span>-c
+</code></pre></div>
+</li>
+<li>
+<p>Upgrade from the console, or in <code>tmux</code> if you use SSH:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>do-release-upgrade
+</code></pre></div>
+</li>
+<li>
+<p>If it asks about a settings file that you changed, keep your version. Compare the two later.</p>
+</li>
+</ol>
+<h2 id="retire-a-server">Retire a Server<a class="headerlink" href="#retire-a-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Get the owner's written approval.</li>
+<li>Check that nothing still uses it: <code>ss -tn</code> shows live connections. Look on several days, and at the end of the month.</li>
+<li>Make a last backup, and agree how long to keep it.</li>
+<li>Turn it off, but keep it for two to four weeks.</li>
+<li>Take it out of DNS, the load balancer, monitoring and backup jobs, and delete its computer account in Active Directory.</li>
+<li>Give back its licenses, and update the inventory.</li>
+<li>Wipe the disks by your company's rules.</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The server runs the new kernel (<code>uname -r</code>)</li>
+<li><code>systemctl --failed</code> shows nothing new</li>
+<li>The application's owner has tested it</li>
+<li>The snapshot is gone</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Linux — Deploy</a></li>
+<li><a href="../runbooks/server-reboot/">Server reboot</a></li>
+<li><a href="../common-issues/">Known issues</a> has the support dates</li>
+<li><a href="../backup-restore/">Backup and restore</a></li>
 </ul>
 
 
@@ -8130,7 +8116,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

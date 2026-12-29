@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Linux Server initial deployment: OS install, NTP, syslog forwarding, hardening baseline, optional domain join, and post-install validation.">
+        <meta name="description" content="Build a new Linux server: choose a version, plan the disks, install, set the network and time, register, secure it, and hand it over.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux Server — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/linux/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Linux Server initial deployment: OS install, NTP, syslog forwarding, hardening baseline, optional domain join, and post-install validation.", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux Server — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/linux/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Build a new Linux server: choose a version, plan the disks, install, set the network and time, register, secure it, and hand it over.", "dateModified": "2026-12-29", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux Server — Initial Deployment - Chris KB" />
-<meta property="og:description" content="Linux Server initial deployment: OS install, NTP, syslog forwarding, hardening baseline, optional domain join, and post-install validation." />
+<meta property="og:description" content="Build a new Linux server: choose a version, plan the disks, install, set the network and time, register, secure it, and hand it over." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux Server — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="Linux Server initial deployment: OS install, NTP, syslog forwarding, hardening baseline, optional domain join, and post-install validation." />
+<meta property="twitter:description" content="Build a new Linux server: choose a version, plan the disks, install, set the network and time, register, secure it, and hand it over." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/deploy/index.png" />
 </head>
   
@@ -7333,272 +7333,129 @@
 
 <h1 id="linux-server-initial-deployment">Linux Server — Initial Deployment<a class="headerlink" href="#linux-server-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Linux Server initial deployment: OS install, NTP, syslog forwarding, hardening baseline, optional domain join, and post-install validation.</p>
-<p><em>Applies to: RHEL 9 / Rocky Linux 9 (Ubuntu equivalents noted)</em></p>
+<p>Build a new Linux server that is up to date, secure and ready to hand over.</p>
+<p><em>Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS</em></p>
 </div>
-<p>This guide covers deploying a new Linux server from OS install through hardening, NTP, syslog forwarding, and optional domain join. Steps apply to RHEL 9 / Rocky Linux 9; Ubuntu equivalents are noted where commands differ.</p>
-<hr />
-<p><img alt="Linux Server — Initial Deployment diagram: Plan, Install the OS, Configure Network (Static IP), Configure NTP, Register with Subscription Manager (RHEL)" src="kroki-generated-327af87d-61a1-3ca1-aef0-5f360e99992e.svg" /></p>
+<p><img alt="Linux Server — Initial Deployment diagram: Plan, Install, Network and time, Register and update, Secure it, Join the directory, Verify and hand over" src="kroki-generated-580b78ed-ce52-337b-9e35-843b1deff5b1.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9">Red Hat</a> and <a href="https://documentation.ubuntu.com/server/">Ubuntu Server</a> documentation. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> the console of the server or virtual machine, and a root password or an administrator account</li>
+<li><strong>Changes:</strong> the name, IP address and DNS record agreed, and firewall rules requested</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="install-the-os">Install the OS<a class="headerlink" href="#install-the-os" title="Permanent link">&para;</a></h2>
-<p>Boot from the RHEL/Rocky/Ubuntu Server ISO. Select <strong>Minimal Install</strong> (no GUI) to reduce the attack surface.</p>
-<p><strong>Disk partitioning — recommended layout:</strong></p>
+<p>Building more than a few servers? Use a template, Kickstart (RHEL) or autoinstall (Ubuntu), so that they're all the same.</p>
+<h2 id="1-plan">1. Plan<a class="headerlink" href="#1-plan" title="Permanent link">&para;</a></h2>
+<p><strong>Version.</strong> Take the newest one that your application supports. Check the <a href="../operations/common-issues/#support-dates">support dates</a>.</p>
+<p>RHEL 10 and Rocky 10 need a newer processor (x86-64-v3). On a virtual machine, an old CPU compatibility setting can hide it.</p>
+<p><strong>Disks.</strong> Use LVM, so that you can grow volumes later:</p>
 <table>
 <thead>
 <tr>
-<th>Mount Point</th>
-<th>Minimum Size</th>
-<th>Notes</th>
+<th>Part</th>
+<th>Size to start with</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>/boot</code></td>
-<td>1 GB</td>
-<td>ext4</td>
+<td>1 GB on RHEL 9, 2 GB on RHEL 10</td>
 </tr>
 <tr>
 <td><code>/boot/efi</code></td>
-<td>600 MB</td>
-<td>EFI systems only</td>
+<td>About 600 MB</td>
 </tr>
 <tr>
 <td><code>/</code></td>
-<td>20 GB</td>
-<td>xfs (RHEL) or ext4 (Ubuntu)</td>
+<td>20 GB or more</td>
 </tr>
 <tr>
 <td><code>/var</code></td>
-<td>20 GB</td>
-<td>Logs and spool; xfs</td>
+<td>Its own volume, so that logs can't fill <code>/</code></td>
 </tr>
 <tr>
-<td><code>/var/log</code></td>
-<td>10 GB</td>
-<td>Separate to prevent log flooding from filling <code>/</code></td>
+<td>Application data</td>
+<td>Its own disk</td>
 </tr>
 <tr>
-<td><code>/home</code></td>
-<td>10 GB</td>
-<td>User data</td>
-</tr>
-<tr>
-<td><code>swap</code></td>
-<td>Equal to RAM (up to 8 GB)</td>
-<td></td>
+<td>Swap</td>
+<td>The same as memory up to 8 GB, at least 4 GB above that. Ask your database vendor</td>
 </tr>
 </tbody>
 </table>
-<p>Configure the network interface at install time if the installer supports it. Otherwise, configure it post-install as shown below.</p>
-<hr />
-<h2 id="configure-network-static-ip">Configure Network (Static IP)<a class="headerlink" href="#configure-network-static-ip" title="Permanent link">&para;</a></h2>
-<p>Use <code>nmcli</code> on RHEL/Rocky. On Ubuntu, edit <code>/etc/netplan/</code>.</p>
-<p><strong>RHEL / Rocky:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nmcli<span class="w"> </span>con<span class="w"> </span>mod<span class="w"> </span>&lt;interface&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>ipv4.addresses<span class="w"> </span>&lt;IP&gt;/&lt;prefix&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>ipv4.gateway<span class="w"> </span>&lt;GW&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>ipv4.dns<span class="w"> </span><span class="s2">"&lt;DNS1&gt; &lt;DNS2&gt;"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>ipv4.method<span class="w"> </span>manual
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>nmcli<span class="w"> </span>con<span class="w"> </span>up<span class="w"> </span>&lt;interface&gt;
+<p>Leave some space free in the volume group. XFS can grow, but not shrink.</p>
+<h2 id="2-install">2. Install<a class="headerlink" href="#2-install" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Download the image from the vendor, and check its checksum.</li>
+<li>Start from it, and choose <strong>Minimal Install</strong> (RHEL and Rocky) or <strong>Ubuntu Server</strong>.</li>
+<li>Set the disks, the time zone and the name.</li>
+<li>Make an administrator account. Leave root logins over SSH off.</li>
+<li>If you need disk encryption, choose it now. It's much harder later.</li>
+</ol>
+<h2 id="3-network-and-time">3. Network and Time<a class="headerlink" href="#3-network-and-time" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../operations/procedures/#set-a-fixed-ip-address">Set a fixed IP address</a></li>
+<li><a href="../operations/procedures/#set-the-time-servers">Set the time servers</a></li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>hostnamectl<span class="w"> </span>set-hostname<span class="w"> </span>&lt;full_server_name&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>getent<span class="w"> </span>hosts<span class="w"> </span>&lt;full_server_name&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>timedatectl
 </code></pre></div>
-<p>Verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ip<span class="w"> </span>addr<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ip<span class="w"> </span>route
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;GW&gt;
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">8</span>.8.8.8
+<h2 id="4-register-and-update">4. Register and Update<a class="headerlink" href="#4-register-and-update" title="Permanent link">&para;</a></h2>
+<p>RHEL 8.8 and later:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rhc<span class="w"> </span>connect<span class="w"> </span>--activation-key<span class="w"> </span>&lt;key_name&gt;<span class="w"> </span>--organization<span class="w"> </span>&lt;organization_id&gt;
 </code></pre></div>
-<p><strong>Ubuntu (Netplan):</strong></p>
-<p>Edit <code>/etc/netplan/00-installer-config.yaml</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">network</span><span class="p">:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">ethernets</span><span class="p">:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">ens3</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">addresses</span><span class="p">:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;IP&gt;/&lt;prefix&gt;</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">routes</span><span class="p">:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">          </span><span class="nt">via</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;GW&gt;</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="nt">nameservers</span><span class="p">:</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">        </span><span class="nt">addresses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">&lt;DNS1&gt;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">&lt;DNS2&gt;</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="nt">dhcp4</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<p>If you use Red Hat Satellite, follow its own steps. You no longer attach a subscription: Red Hat ended that in 2025, so skip <code>--auto-attach</code> in old guides. Don't put your password on the command line, because it stays in the history.</p>
+<p>RHEL and Rocky:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>dnf<span class="w"> </span>upgrade
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>reboot
 </code></pre></div>
-<p>Apply:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>netplan<span class="w"> </span>apply
+<p>Ubuntu:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>apt<span class="w"> </span>update
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>apt<span class="w"> </span>full-upgrade
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>reboot
 </code></pre></div>
-<hr />
-<h2 id="configure-ntp">Configure NTP<a class="headerlink" href="#configure-ntp" title="Permanent link">&para;</a></h2>
-<p>Accurate time is required for Kerberos (domain join), log correlation, and certificate validity.</p>
-<p><strong>RHEL / Rocky:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>chrony<span class="w"> </span>-y
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>chronyd
-</code></pre></div>
-<p>Edit <code>/etc/chrony.conf</code> — replace the default pool with your NTP server:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>server &lt;NTP-server&gt; iburst
-</code></pre></div>
-<p>Restart and verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>chronyd
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>chronyc<span class="w"> </span>sources<span class="w"> </span>-v
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>chronyc<span class="w"> </span>tracking
-</code></pre></div>
-<p><code>Reference ID</code> should show your NTP server, and <code>System time</code> offset should be under 100ms.</p>
-<p><strong>Ubuntu:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>timedatectl<span class="w"> </span>set-ntp<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>timedatectl<span class="w"> </span>show-timesync
-</code></pre></div>
-<hr />
-<h2 id="register-with-subscription-manager-rhel">Register with Subscription Manager (RHEL)<a class="headerlink" href="#register-with-subscription-manager-rhel" title="Permanent link">&para;</a></h2>
-<p>If deploying RHEL (not Rocky/AlmaLinux), register with Red Hat Subscription Manager to enable package repos.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>subscription-manager<span class="w"> </span>register<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span>--username<span class="w"> </span>&lt;redhat-user&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>--password<span class="w"> </span>&lt;redhat-password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>--auto-attach
-</code></pre></div>
-<p>Verify attached subscriptions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>subscription-manager<span class="w"> </span>status
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>subscription-manager<span class="w"> </span>list<span class="w"> </span>--consumed
-</code></pre></div>
-<p>For Rocky or AlmaLinux, repos are enabled by default — skip this step.</p>
-<hr />
-<h2 id="apply-security-baseline">Apply Security Baseline<a class="headerlink" href="#apply-security-baseline" title="Permanent link">&para;</a></h2>
-<p>Update all packages and install baseline security tooling.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Full system update</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>dnf<span class="w"> </span>update<span class="w"> </span>-y
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Core security packages</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>aide<span class="w"> </span>firewalld
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Enable firewall</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>firewalld
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Verify SELinux is enforcing</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>sestatus
-</code></pre></div>
-<p>If SELinux is in permissive mode, set it to enforcing:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>setenforce<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/^SELINUX=permissive/SELINUX=enforcing/'</span><span class="w"> </span>/etc/selinux/config
-</code></pre></div>
-<p>Initialise AIDE (file integrity baseline) — this takes several minutes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>aide<span class="w"> </span>--init
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>mv<span class="w"> </span>/var/lib/aide/aide.db.new.gz<span class="w"> </span>/var/lib/aide/aide.db.gz
-</code></pre></div>
-<p>Schedule a daily integrity check:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"0 3 * * * root /usr/sbin/aide --check"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/cron.d/aide
-</code></pre></div>
-<hr />
-<h2 id="configure-ssh-hardening">Configure SSH Hardening<a class="headerlink" href="#configure-ssh-hardening" title="Permanent link">&para;</a></h2>
-<p>Edit <code>/etc/ssh/sshd_config</code> to restrict SSH access:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Disable root login</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>PermitRootLogin<span class="w"> </span>no
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Disable password authentication (key-based only)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># First confirm key login works, run "sshd -t", and keep a session open</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>PasswordAuthentication<span class="w"> </span>no
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Restrict to specific users or groups</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>AllowGroups<span class="w"> </span>sshusers<span class="w"> </span>wheel
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># Use only strong ciphers</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>Ciphers<span class="w"> </span>aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>MACs<span class="w"> </span>hmac-sha2-512,hmac-sha2-256
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Reduce idle timeout</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>ClientAliveInterval<span class="w"> </span><span class="m">300</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>ClientAliveCountMax<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="c1"># Disable X11 forwarding</span>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>X11Forwarding<span class="w"> </span>no
-</code></pre></div>
-<p><strong>Only run this after testing every needed sign-in method, with a session open and approved console access checked.</strong> <code>&amp;&amp;</code> stops the next command if the settings check fails. <strong>Settings with no errors can still lock people out.</strong> Straight afterwards, test each allowed account in a <strong>new</strong> session, including automation and emergency access:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-t<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>sshd
-</code></pre></div>
-<p>Open the SSH port in the firewall:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-service<span class="o">=</span>ssh
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>firewall-cmd<span class="w"> </span>--reload
-</code></pre></div>
-<hr />
-<h2 id="configure-syslog-forwarding">Configure Syslog Forwarding<a class="headerlink" href="#configure-syslog-forwarding" title="Permanent link">&para;</a></h2>
-<p>Forward logs to a central syslog server (e.g., a SIEM or syslog aggregator).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>rsyslog<span class="w"> </span>-y
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>rsyslog
-</code></pre></div>
-<p>Add a remote target to <code>/etc/rsyslog.conf</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a># Forward all logs to central syslog server (TCP)
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>*.* @@&lt;syslog-server&gt;:514
-</code></pre></div>
-<p>Restart and verify forwarding:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>logger<span class="w"> </span>-p<span class="w"> </span>local0.info<span class="w"> </span><span class="s2">"Test message from </span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span>
-</code></pre></div>
-<p>Confirm the test message appears on the syslog server.</p>
-<hr />
-<h2 id="domain-join-if-required">Domain Join (if required)<a class="headerlink" href="#domain-join-if-required" title="Permanent link">&para;</a></h2>
-<p>Join the server to Active Directory using <code>realmd</code> and <code>sssd</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>sssd<span class="w"> </span>realmd<span class="w"> </span>oddjob<span class="w"> </span>oddjob-mkhomedir<span class="w"> </span>adcli<span class="w"> </span>samba-common-tools
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># Discover the domain</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>realm<span class="w"> </span>discover<span class="w"> </span>corp.local
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1"># Join the domain</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>realm<span class="w"> </span>join<span class="w"> </span>--user<span class="o">=</span>&lt;domain-admin&gt;<span class="w"> </span>corp.local
-</code></pre></div>
-<p>Verify join status:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>realm<span class="w"> </span>list
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>id<span class="w"> </span>&lt;domain-user&gt;@corp.local
-</code></pre></div>
-<p>Configure home directory creation on first login:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>authselect<span class="w"> </span><span class="k">select</span><span class="w"> </span>sssd<span class="w"> </span>with-mkhomedir<span class="w"> </span>--force
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>oddjobd
-</code></pre></div>
-<p>Restrict SSH access to specific AD groups:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>realm<span class="w"> </span>permit<span class="w"> </span>-g<span class="w"> </span><span class="s2">"Linux Admins"</span>
-</code></pre></div>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<p>Run the following checks and confirm all pass before handing off the server.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># No failed services</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Network connectivity</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;gateway&gt;
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;DNS-server&gt;
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>nslookup<span class="w"> </span>corp.local
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a><span class="c1"># NTP sync status</span>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># SELinux enforcing</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>sestatus
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a><span class="c1"># Firewall active</span>
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>firewall-cmd<span class="w"> </span>--state
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>firewall-cmd<span class="w"> </span>--list-all
-<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>
-<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a><span class="c1"># SSH hardening confirmed</span>
-<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'permitrootlogin|passwordauthentication'</span>
-</code></pre></div>
-<p>Expected results: <code>systemctl --failed</code> returns empty, <code>sestatus</code> shows <code>SELinux status: enabled</code> and <code>Current mode: enforcing</code>, and SSH hardening settings match what was configured.</p>
-<hr />
+<p>If you have Ubuntu Pro, connect it with <code>pro attach</code>.</p>
+<h2 id="5-secure-it">5. Secure It<a class="headerlink" href="#5-secure-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="../operations/procedures/#set-up-ssh-keys">Set up SSH keys</a>, and then <a href="../security/authentication/#turn-off-password-logins">turn off password logins</a>.</li>
+<li><a href="../security/hardening/#turn-on-the-firewall">Turn on the firewall</a>.</li>
+<li>Check that SELinux says <code>Enforcing</code>, or that AppArmor is loaded.</li>
+<li><a href="../operations/procedures/#send-logs-to-a-central-server">Send the logs</a> to the central server.</li>
+<li><a href="../security/hardening/#compare-with-a-benchmark">Measure it</a> against the benchmark.</li>
+</ol>
+<h2 id="6-join-the-directory">6. Join the Directory<a class="headerlink" href="#6-join-the-directory" title="Permanent link">&para;</a></h2>
+<p>If people log in with company accounts, see <a href="../directory-integration/">Directory integration</a>. Limit who can log in right after the join.</p>
+<h2 id="7-hand-it-over">7. Hand It Over<a class="headerlink" href="#7-hand-it-over" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Install the backup and monitoring agents</li>
+<li>Make a backup, and <strong>restore a file from it</strong></li>
+<li>Write down the owner, the purpose, and when it can be restarted</li>
+<li>Add it to the inventory and to the update schedule</li>
+</ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service-name&gt;<span class="w">   </span><span class="c1"># Active: running</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service-name&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">20</span><span class="w"> </span>--no-pager<span class="w">  </span><span class="c1"># no ERROR lines</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;port&gt;<span class="w">            </span><span class="c1"># service listening on expected port</span>
+<p>Restart once more, then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>systemctl<span class="w"> </span>--failed
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>findmnt<span class="w"> </span>--verify
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>df<span class="w"> </span>-hT
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>timedatectl
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ss<span class="w"> </span>-tulpn
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>--no-pager
 </code></pre></div>
-<hr />
+<ul>
+<li>No failed services, and the clock is in sync</li>
+<li>Only the ports you expect are open</li>
+<li>You can log in with a key, but not with a password or as root</li>
+<li>Monitoring sees the server</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Linux — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Linux — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Linux — How It Works</a></li>
+<li><a href="../operations/health-checks/">Health checks</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
+<li><a href="../operations/install-upgrade/">Install and upgrade</a></li>
 </ul>
 
 
@@ -7622,7 +7479,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

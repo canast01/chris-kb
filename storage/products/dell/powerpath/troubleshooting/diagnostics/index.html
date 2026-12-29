@@ -8980,34 +8980,32 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>powermt<span class="w"> </span>display<span class="w"> </span>ports
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
-</code></pre></div>
 <p>For each bad path, write down the disk ID, the adapter number (<code>###</code>) and the array port (<code>Interf.</code>). See <a href="../../operations/cli-reference/#read-the-output">how to read the output</a>.</p>
 <p>If <code>powermt</code> itself fails, <strong>don't restart PowerPath or load its driver</strong>. Save the message and contact Dell Support.</p>
 <h2 id="2-server">2. Server<a class="headerlink" href="#2-server" title="Permanent link">&para;</a></h2>
 <p><strong>Linux with Fibre Channel:</strong> is the port online, and are the errors going up?</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_host/host*/port_name<span class="w"> </span>/sys/class/fc_host/host*/port_state
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_host/host*/statistics/link_failure_count
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_host/host*/statistics/invalid_crc_count
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_host/host*/port_name<span class="w"> </span>/sys/class/fc_host/host*/port_state
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_host/host*/statistics/link_failure_count
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>grep<span class="w"> </span>.<span class="w"> </span>/sys/class/fc_host/host*/statistics/invalid_crc_count
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/sys/class/fc_host/host0/port_state:Online
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/sys/class/fc_host/host0/port_state:Online
 </code></pre></div>
 <p><strong>Linux with iSCSI:</strong> are all the sessions there?</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>iscsiadm<span class="w"> </span>-m<span class="w"> </span>session
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>One line for each session. Compare them with your design.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>One line for each session. Compare them with your design.
 </code></pre></div>
 <p><strong>Linux messages:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2 hours ago"</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>emcp
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>uname<span class="w"> </span>-r
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>journalctl<span class="w"> </span>-k<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2 hours ago"</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>lsmod<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>emcp
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>uname<span class="w"> </span>-r
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Look for disk and link errors at the time of the problem. `lsmod` shows if the PowerPath modules are loaded.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Look for disk and link errors at the time of the problem. `lsmod` shows if the PowerPath modules are loaded.
 </code></pre></div>
 <p><strong>Windows:</strong> run the same <code>powermt display</code> commands as Administrator. Then look at the disks and adapter ports:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Get-Disk</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-InitiatorPort</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">System</span> <span class="n">-MaxEvents</span> <span class="n">200</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-Disk</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-InitiatorPort</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">System</span> <span class="n">-MaxEvents</span> <span class="n">200</span>
 </code></pre></div>
 <h2 id="3-switch">3. Switch<a class="headerlink" href="#3-switch" title="Permanent link">&para;</a></h2>
 <p>Ask the SAN team to run these. The port numbers are examples.</p>
@@ -9053,26 +9051,26 @@
 </ul>
 <h2 id="save-it-all-for-dell-support">Save it all for Dell Support<a class="headerlink" href="#save-it-all-for-dell-support" title="Permanent link">&para;</a></h2>
 <p>This only reads, and writes one private file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">f</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/powerpath-</span><span class="k">$(</span>hostname<span class="w"> </span>-s<span class="k">)</span><span class="s2">-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span><span class="s2">.txt"</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nv">bad</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>run<span class="o">()</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="nv">$*</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED: </span><span class="nv">$*</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>-a<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">bad</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="o">}</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>run<span class="w"> </span>date
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>run<span class="w"> </span>uname<span class="w"> </span>-a
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>run<span class="w"> </span>powermt<span class="w"> </span>version
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>run<span class="w"> </span>powermt<span class="w"> </span>check_registration
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>run<span class="w"> </span>powermt<span class="w"> </span>display
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>run<span class="w"> </span>powermt<span class="w"> </span>display<span class="w"> </span>options
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>run<span class="w"> </span>powermt<span class="w"> </span>display<span class="w"> </span>ports
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>run<span class="w"> </span>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$f</span><span class="s2">"</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="nb">exit</span><span class="w"> </span><span class="nv">$bad</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nv">f</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/powerpath-</span><span class="k">$(</span>hostname<span class="w"> </span>-s<span class="k">)</span><span class="s2">-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span><span class="s2">.txt"</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">bad</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>run<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== </span><span class="nv">$*</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED: </span><span class="nv">$*</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>-a<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">bad</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="o">}</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>run<span class="w"> </span>date
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>run<span class="w"> </span>uname<span class="w"> </span>-a
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>run<span class="w"> </span>powermt<span class="w"> </span>version
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>run<span class="w"> </span>powermt<span class="w"> </span>check_registration
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>run<span class="w"> </span>powermt<span class="w"> </span>display
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>run<span class="w"> </span>powermt<span class="w"> </span>display<span class="w"> </span>options
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>run<span class="w"> </span>powermt<span class="w"> </span>display<span class="w"> </span>ports
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>run<span class="w"> </span>powermt<span class="w"> </span>display<span class="w"> </span><span class="nv">dev</span><span class="o">=</span>all
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$f</span><span class="s2">"</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="nb">exit</span><span class="w"> </span><span class="nv">$bad</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Saved: /root/powerpath-server1-20261228-2100.txt
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Saved: /root/powerpath-server1-20261228-2100.txt
 </code></pre></div>
 <p>A <code>FAILED</code> line means that the check is missing, <strong>not</strong> that all is well.</p>
 <div class="admonition danger">
@@ -9106,7 +9104,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 02:23:41 UTC"><span class="timeago" datetime="2026-12-29T02:23:41+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 02:23:41 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     

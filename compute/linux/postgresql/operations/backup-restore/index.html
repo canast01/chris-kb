@@ -8178,21 +8178,17 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>&lt;stanza&gt;<span class="w"> </span>info
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>&lt;stanza&gt;<span class="w"> </span>check
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
-</code></pre></div>
 <p><code>info</code> lists the backups. <code>check</code> proves that WAL files reach the backup storage. <strong>Neither one proves that a restore works.</strong></p>
 <p>Check archiving on the primary too:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">last_archived_wal</span><span class="p">,</span><span class="w"> </span><span class="n">last_archived_time</span><span class="p">,</span><span class="w"> </span><span class="n">last_failed_wal</span><span class="p">,</span><span class="w"> </span><span class="n">last_failed_time</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_archiver</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">last_archived_wal</span><span class="p">,</span><span class="w"> </span><span class="n">last_archived_time</span><span class="p">,</span><span class="w"> </span><span class="n">last_failed_wal</span><span class="p">,</span><span class="w"> </span><span class="n">last_failed_time</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_archiver</span><span class="p">;</span>
 </code></pre></div>
 <p>If the last failure is newer than the last success, archiving is broken. WAL files then pile up until the disk is full. <strong>Never delete files from <code>pg_wal</code> by hand.</strong> Fix the archiving instead.</p>
 <h2 id="take-a-backup-without-pgbackrest">Take a Backup without pgBackRest<a class="headerlink" href="#take-a-backup-without-pgbackrest" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pg_basebackup<span class="w"> </span>-h<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-U<span class="w"> </span>&lt;replication_role&gt;<span class="w"> </span>-D<span class="w"> </span>&lt;empty_folder&gt;<span class="w"> </span>-X<span class="w"> </span>stream<span class="w"> </span>-P
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>pg_verifybackup<span class="w"> </span>&lt;empty_folder&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pg_basebackup<span class="w"> </span>-h<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-U<span class="w"> </span>&lt;replication_role&gt;<span class="w"> </span>-D<span class="w"> </span>&lt;empty_folder&gt;<span class="w"> </span>-X<span class="w"> </span>stream<span class="w"> </span>-P
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pg_verifybackup<span class="w"> </span>&lt;empty_folder&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>backup successfully verified
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>backup successfully verified
 </code></pre></div>
 <p><code>pg_verifybackup</code> finds missing or changed files. PostgreSQL's guide says you should still do test restores.</p>
 <h2 id="test-a-restore">Test a Restore<a class="headerlink" href="#test-a-restore" title="Permanent link">&para;</a></h2>
@@ -8202,10 +8198,8 @@
 <li>Check the host name. Then check that PostgreSQL is stopped and its data folder is empty</li>
 <li>
 <p>Restore with archiving turned off, so the copy can't write to production's archive:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>hostname
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>&lt;stanza&gt;<span class="w"> </span>--archive-mode<span class="o">=</span>off<span class="w"> </span>restore
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>hostname
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>&lt;stanza&gt;<span class="w"> </span>--archive-mode<span class="o">=</span>off<span class="w"> </span>restore
 </code></pre></div>
 </li>
 <li>
@@ -8216,10 +8210,8 @@
 <p>The copy holds real data. Keep other people and apps away from it, and delete it when you finish.</p>
 <h2 id="go-back-to-a-point-in-time">Go Back to a Point in Time<a class="headerlink" href="#go-back-to-a-point-in-time" title="Permanent link">&para;</a></h2>
 <p>Do this on a new server, not on top of the damaged one.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>&lt;stanza&gt;<span class="w"> </span>--archive-mode<span class="o">=</span>off<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--type<span class="o">=</span><span class="nb">time</span><span class="w"> </span><span class="s2">"--target=2026-12-20 23:38:56+00"</span><span class="w"> </span>--target-action<span class="o">=</span>pause<span class="w"> </span>restore
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by version. A blank result isn't a pass.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>&lt;stanza&gt;<span class="w"> </span>--archive-mode<span class="o">=</span>off<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--type<span class="o">=</span><span class="nb">time</span><span class="w"> </span><span class="s2">"--target=2026-12-20 23:38:56+00"</span><span class="w"> </span>--target-action<span class="o">=</span>pause<span class="w"> </span>restore
 </code></pre></div>
 <ul>
 <li>Pick a time <strong>just before</strong> the mistake, and include the time zone</li>
@@ -8263,7 +8255,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:15:45 UTC"><span class="timeago" datetime="2026-12-29T06:15:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:15:45 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 08:08:26 UTC"><span class="timeago" datetime="2026-12-29T08:08:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 08:08:26 UTC">2026-12-29</span>
   </span>
 
     
