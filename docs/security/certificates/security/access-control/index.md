@@ -1,87 +1,107 @@
 ---
 tags:
   - security
-description: "Access Control reference covering Emergency Revocation Sequence, Audit Logging, Certificate Pinning, Revocation Emergency Procedure."
+description: "Who may manage an AD CS certificate authority, who may issue and revoke, how to turn on auditing, and which events to watch."
 ---
 # Certificates — Access Control
 
 <div class="kb-summary">
-Access Control reference covering Emergency Revocation Sequence, Audit Logging, Certificate Pinning, Revocation Emergency Procedure.
+Who may do what on your certificate authority, and how to see what they did.
+
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
+
+```d2
+direction: down
+a: "CA administrator\nchanges the CA"
+m: "Certificate manager\nissues and revokes"
+e: "Enroll\nasks for certificates"
+u: "Auditor\nreads the logs"
+ca: "Issuing CA"
+a -> ca
+m -> ca
+e -> ca
+ca -> u
+```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** CA administrator, and rights to edit Group Policy for auditing
+- **Changes:** taking away rights can lock you out. Test with a second account, and keep an emergency account
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+!!! danger "A CA is as important as a domain controller"
+    Whoever controls it can make a certificate for any user, and sign in as that user. Protect it the same way.
 
-## Emergency Revocation Sequence
+## The Roles
 
-```mermaid
-sequenceDiagram
-    participant secTeam as Security Team
-    participant adcs as ADCS Issuing CA
-    participant venafi as Venafi TPP
-    participant siem as SIEM
-
-    secTeam->>adcs: certutil -revoke <serial> 1 (Key Compromise)
-    adcs-->>secTeam: Certificate revoked
-    secTeam->>adcs: certutil -CRL (publish updated CRL)
-    adcs-->>siem: Event 4870 — certificate revoked
-    secTeam->>venafi: POST /vedsdk/certificates/revoke
-    venafi-->>secTeam: Venafi inventory updated
-    secTeam->>secTeam: Notify service owner to replace cert
-    secTeam->>secTeam: Audit which services used revoked cert
-    secTeam->>adcs: Issue replacement cert on clean host
-```
-
----
-
-## Audit Logging
-
-```powershell
-# Enable ADCS audit logging (on Issuing CA)
-auditpol /set /subcategory:"Certification Services" /success:enable /failure:enable
-
-# View CA audit events (Event ID 4870 = cert revoked, 4886 = cert requested, 4887 = cert issued)
-Get-WinEvent -ComputerName issuingca -FilterHashtable @{
-    LogName='Security'; Id=4886,4887,4870
-} -MaxEvents 200 | Select-Object TimeCreated, Id, Message | Format-List
-```
-
-## Certificate Pinning
-
-Document all pinned certificates — coordinate renewals carefully to avoid breaking pinned connections.
-
-| Application | Pinned To | Renewal Coordination Required |
+| Role | Permission on the CA | May do |
 |---|---|---|
-| Mobile app | Issuing CA public key | Yes — app release required |
-| Internal service | Leaf certificate | Yes — both sides must update together |
-| HSTS preload | Root CA | Rare — only at root rotation |
+| CA administrator | *Manage CA* | Change settings, templates and permissions |
+| Certificate manager | *Issue and Manage Certificates* | Approve, refuse and revoke |
+| Requester | *Request Certificates* | Ask. The template decides if they get it |
+| Auditor | Read the security log | Look, but not change |
 
-## Revocation Emergency Procedure
+- Give each role its own group, for example `PKI-CA-Admins` and `PKI-Cert-Managers`.
+- One person shouldn't both ask **and** approve.
+- By default, *Domain Admins*, *Enterprise Admins* and the local *Administrators* can manage the CA. Plan carefully before you change that.
+- The people who can **edit templates** are just as powerful. Keep that group small too.
+
+See [Microsoft's advice](https://learn.microsoft.com/windows-server/identity/ad-cs/secure-delegate-audit-certification-authority).
+
+## See Who Has Rights
+
+1. On the CA, open **Certification Authority**, right-click the CA, and choose **Properties > Security**.
+2. Is there *Manage CA* or *Issue and Manage Certificates* for *Authenticated Users*, *Domain Users* or *Everyone*? **That's dangerous.** Remove it after a test.
+3. Do the same for each template: `certtmpl.msc`, the template, then **Security**. Look for *Full Control*, *Write* and the **owner**.
+
+## Turn On Auditing
+
+You need **both** parts. With only one of them, there are no events.
+
+1. **Windows:** in a Group Policy for the CA servers, go to **Computer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Policy Configuration > Audit Policies > Object Access**. Open **Audit Certification Services**, and select *Success* and *Failure*.
+2. **The CA:**
 
 ```powershell
-# Revoke a certificate on ADCS Issuing CA
-# Get the certificate serial number first
-certutil -view -restrict "RequesterName=CORP\compromised-user" | findstr "Serial"
-
-# Revoke
-certutil -revoke <SerialNumber> 1   # 1 = Key Compromise reason code
-
-# Publish updated CRL immediately
-certutil -CRL
-
-# Notify Venafi to update its records
-# Venafi API: POST /vedsdk/certificates/revoke
+certutil -getreg CA\AuditFilter
+certutil -setreg CA\AuditFilter 127
+Restart-Service certsvc
 ```
+
+The restart stops the CA for a moment. On a CA with a **large database**, full auditing can make each restart slow. Test that first.
+
+3. Check that it works: ask for a test certificate, and look for the event.
+
+## Events to Watch
+
+| Event | What happened |
+|---|---|
+| 4870 | A certificate was revoked |
+| 4882 | **The permissions of the CA changed** |
+| 4885 | **The audit settings changed** |
+| 4886, 4887, 4888 | A request came in, was issued, or was refused |
+| 4890, 4892 | Settings of the CA changed |
+| 4896 | **Rows were deleted from the database** |
+
+```powershell
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4870,4882,4885,4890,4892,4896 } -MaxEvents 50 |
+    Format-List TimeCreated, Id, Message
+```
+
+Send these events to another system. On the CA itself, an attacker can delete them.
+
+## Verify
+
+- [ ] A certificate manager **can't** change the settings of the CA
+- [ ] A normal user **can't** approve a request
+- [ ] The events arrive in your log system
+- [ ] Someone checks the groups every three months
 
 ## See also
 
-- [Certificates — Authentication](../authentication/)
-- [Certificates — Encryption](../encryption/)
-- [Certificates — Security Hardening](../hardening/)
-- [Certificates — Common Issues](../../troubleshooting/common-issues/)
+- [Hardening](../hardening/index.md)
+- [Revoke a certificate](../../operations/procedures/index.md#revoke-a-certificate)
+- [Encryption](../encryption/index.md)

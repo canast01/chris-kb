@@ -2,49 +2,58 @@
 tags:
   - architecture
   - security
-description: "Three-tier PKI hierarchy with offline Root CA, ADCS-backed Issuing CA, and commercial CA integrations; certificate lifecycle managed via auto-enrollment..."
+description: "How certificates work here: an offline root CA, an issuing CA with AD CS, public CAs, and the web server for the CRLs."
 ---
 # Certificates — Architecture
 
 <div class="kb-summary">
-Three-tier PKI hierarchy with offline Root CA, ADCS-backed Issuing CA, and commercial CA integrations; certificate lifecycle managed via auto-enrollment, OCSP revocation, and Venafi TPP.
+How your own certificate authority is built: an offline root, an issuing CA, and a web server for the CRLs.
 </div>
-
-![Certificates — Architecture — Diagram](../../../assets/security-certificates-architecture-diagram.svg)
-
-![Certificates Architecture](../../../assets/certificates-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="how-it-works/">
   <strong>How It Works</strong>
-  <span>PKI hierarchy, certificate lifecycle, ADCS roles, CDP/AIA, and revocation flows.</span>
+  <span>The two CAs, the way of a certificate, and how revocation works.</span>
 </a>
 
 <a class="kb-card" href="integrations/">
   <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
+  <span>Autoenrollment, Certbot, cert-manager, Venafi and web servers.</span>
 </a>
 
 <a class="kb-card" href="design-standards/">
   <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
+  <span>Names, keys, lifetimes, and when to renew.</span>
 </a>
 
 </div>
 
-## PKI Tiers
+## Overview
 
-| Tier | Role | Connectivity |
+```d2
+direction: down
+r: "Root CA\nswitched off, in a safe"
+i: "Issuing CA\nAD CS, always on"
+c: "Servers, computers,\nusers"
+w: "Web server\nfor the CRLs"
+r -> i: "signs"
+i -> c: "issues"
+i -> w: "publishes"
+c -> w: "check"
+```
+
+| Part | What it does | On the network? |
 |---|---|---|
-| Root CA | Trust anchor; signs Issuing CA certificates | Offline / air-gapped |
-| Issuing CA (ADCS) | Day-to-day certificate issuance to internal hosts | Online |
-| Issuing CA (Commercial) | External and publicly trusted certificates | Online (via API) |
-| OCSP Responder | Real-time revocation status for relying parties | Online (HTTP) |
-| CRL Distribution Point | Signed revocation list published on schedule | Online (HTTP / LDAP) |
+| Root CA | Signs only the certificates of the issuing CAs | **Never** |
+| Issuing CA | Issues certificates each day | Yes |
+| Public CA | For websites that everyone can open | At the vendor |
+| Web server for CRLs | Shows which certificates are revoked | Yes, over HTTP |
 
-## PKI Hierarchy
+More: [How it works](how-it-works/index.md).
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+## See also
 
+- [Ports](ports.md)
+- [Build a CA](../deploy/pki-deployment/index.md)
+- [Protect the CA](../security/hardening/index.md)

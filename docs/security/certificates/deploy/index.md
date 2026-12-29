@@ -4,19 +4,19 @@ tags:
   - security
 search:
   boost: 1.5
-description: "Certificate infrastructure deployment — CA hierarchy build-out, ADCS configuration, and initial trust distribution."
+description: "Build your own certificate authority on Windows Server: an offline root CA, an issuing CA, templates and autoenrollment."
 ---
 # Certificates — Deploy
 
 <div class="kb-summary">
-Certificate infrastructure deployment — CA hierarchy build-out, ADCS configuration, and initial trust distribution.
+How to build your own certificate authority on Windows Server.
 </div>
 
 <div class="kb-grid kb-grid-1">
 
 <a class="kb-card" href="pki-deployment/">
   <strong>PKI Hierarchy Deployment</strong>
-  <span>Step-by-step guide for deploying an offline Root CA and domain-joined Issuing CA with CDP/AIA, certificate templates, and auto-enrollment.</span>
+  <span>Build an offline root CA and an issuing CA, step by step, then give certificates to computers.</span>
 </a>
 
 </div>

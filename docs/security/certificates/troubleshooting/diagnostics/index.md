@@ -4,287 +4,148 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Certificate diagnostic commands: check expiry and SANs with openssl s_client, verify the full chain with openssl verify, test OCSP stapling and CRL..."
+description: "Find the cause of a certificate problem step by step: server, chain, name, revocation, client trust, AD CS enrollment and logs."
 ---
 # Certificates — Diagnostics
 
 <div class="kb-summary">
-Certificate diagnostic commands: check expiry and SANs with openssl s_client, verify the full chain with openssl verify, test OCSP stapling and CRL freshness, inspect Windows certificate stores with certutil and Get-ChildItem, add root CAs to Linux trust stores, and collect a diagnostic bundle for escalation.
+Find the cause step by step. All commands here only read, unless a line says something else.
 
-*Applies to: Linux (RHEL/Ubuntu) · Windows Server · OpenSSL 3.x · ADCS*
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_check_certificate_expiry_and_: "Step 1 — Check certificate expiry and basic fields" {shape: rectangle}
-step_2_inspect_certificate_fields_an: "Step 2 — Inspect certificate fields and SAN" {shape: rectangle}
-step_3_verify_the_certificate_chain: "Step 3 — Verify the certificate chain" {shape: rectangle}
-step_4_check_ocsp_and_crl: "Step 4 — Check OCSP and CRL" {shape: rectangle}
-step_5_windows_certificate_store_dia: "Step 5 — Windows certificate store diagnostics" {shape: rectangle}
-step_6_add_root_ca_to_linux_trust_st: "Step 6 — Add root CA to Linux trust store" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_check_certificate_expiry_and_: investigate
-symptom -> step_2_inspect_certificate_fields_an: investigate
-symptom -> step_3_verify_the_certificate_chain: investigate
-symptom -> step_4_check_ocsp_and_crl: investigate
-symptom -> step_5_windows_certificate_store_dia: investigate
-symptom -> step_6_add_root_ca_to_linux_trust_st: investigate
-step_1_check_certificate_expiry_and_ -> resolution
-step_2_inspect_certificate_fields_an -> resolution
-step_3_verify_the_certificate_chain -> resolution
-step_4_check_ocsp_and_crl -> resolution
-step_5_windows_certificate_store_dia -> resolution
-step_6_add_root_ca_to_linux_trust_st -> resolution
+direction: right
+a: "1. What does\nthe server send?"
+b: "2. Is it\ncorrect?"
+c: "3. Is the CRL\ngood?"
+d: "4. What does the\nclient trust?"
+e: "5. The CA"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** admin credentials on the servers where certificates are installed; access to the CA (ADCS, Venafi, or public CA) for renewal
-- **Gather first:** the exact error message from the browser or application (`ERR_CERT_DATE_INVALID`, `ssl_error_rx_record_too_long`, `CERTIFICATE_VERIFY_FAILED`), the hostname the client is connecting to, and whether this is a new cert or an existing one that just expired
-- **Scope:** confirm whether the issue affects one endpoint, one CA, or a class of certificates (e.g., all internal certs signed by a specific intermediate)
+- **Access:** a computer that has the problem. For the CA steps, a role on the CA
+- **Changes:** most commands here only read. A warning marks the ones that change something
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## 1. What Does the Server Send?
 
-## Step 1 — Check certificate expiry and basic fields
-
-```bash
-# Check certificate expiry on a live HTTPS endpoint
-echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null \
-  | openssl x509 -noout -dates -subject -issuer
-# Expected: notAfter date in the future; subject matches the hostname
-# Problem: notAfter in the past = certificate expired
-
-# Check expiry of a certificate file
-openssl x509 -in cert.pem -noout -dates -subject -issuer
-
-# Days remaining (negative = already expired)
-echo $(( ($(openssl x509 -in cert.pem -noout -enddate \
-  | cut -d= -f2 | xargs -I{} date -d '{}' +%s) - $(date +%s)) / 86400 )) days remaining
-
-# Batch check multiple endpoints
-for host in app1.corp.example.com app2.corp.example.com vcenter.corp.example.com; do
-  expiry=$(echo | openssl s_client -connect $host:443 -servername $host 2>/dev/null \
-    | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
-  echo "$host: $expiry"
-done
-```
-
----
-
-## Step 2 — Inspect certificate fields and SAN
+Save it, and look at it:
 
 ```bash
-# Full certificate text dump
-openssl x509 -in cert.pem -noout -text
-
-# Subject Alternative Names only (hostnames and IPs the cert is valid for)
-openssl x509 -in cert.pem -noout -text | grep -A5 "Subject Alternative Name"
-# Expected: DNS:hostname.corp.example.com listed here
-# Problem: hostname not in SAN list = TLS hostname mismatch error
-
-# From a live endpoint (captures what the server actually presents)
-echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null \
-  | openssl x509 -noout -text | grep -A10 "Subject Alternative Name"
-
-# Check key size and algorithm (< 2048 RSA or MD5/SHA1 signature = rejected by modern clients)
-openssl x509 -in cert.pem -noout -text | grep -E "Public Key Algorithm|RSA Public-Key|Signature Algorithm"
-# Expected: RSA Public-Key: (2048 bit) or higher; Signature Algorithm: sha256WithRSAEncryption
-
-# Check AIA and CDP extensions
-openssl x509 -in cert.pem -noout -text | grep -A3 "Authority Information"
-openssl x509 -in cert.pem -noout -text | grep -A3 "CRL Distribution"
+openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null > server.txt 2>&1
+grep -E "Verif|verify error|Protocol|^ *[0-9] s:|^ *i:" server.txt
+openssl x509 -in server.txt -noout -subject -issuer -dates -ext subjectAltName
 ```
 
----
+- No certificate at all? The port, the firewall, or the TLS version. See [TLS versions](../../security/encryption/index.md#tls-versions).
+- Repeat it **without** `-servername`. Another certificate? Then an old client without this function gets the wrong one.
+- Repeat it for **each server** behind the load balancer, with its own address after `-connect`.
 
-## Step 3 — Verify the certificate chain
+## 2. Is It Correct?
 
 ```bash
-# Show the full chain presented by a server
-openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null 2>/dev/null
-# Count BEGIN CERTIFICATE blocks: 1 = only leaf (missing intermediate); 2+ = chain included
-
-# Save the chain to a file for offline analysis
-openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null 2>/dev/null \
-  > /tmp/server-chain.pem
-
-# Verify cert against a CA bundle
-openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt cert.pem
-# Expected: cert.pem: OK
-# Problem: unable to get local issuer certificate = missing intermediate in trust store
-
-# Verify with explicit intermediate (not in system trust store)
-openssl verify -CAfile root.pem -untrusted intermediate.pem cert.pem
-
-# Download the intermediate CA from the AIA URL (if server is not sending it)
-AIA_URL=$(openssl x509 -in cert.pem -noout -text | grep -A2 "CA Issuers" | grep URI | awk '{print $2}')
-curl -o /tmp/intermediate.crt "$AIA_URL"
-# Convert DER to PEM if needed
-openssl x509 -inform DER -in /tmp/intermediate.crt -out /tmp/intermediate.pem
-
-# Build a full chain bundle for nginx/Apache (leaf first)
-cat server.crt /tmp/intermediate.pem > /tmp/fullchain.pem
-openssl storeutl -noout -text -certs /tmp/fullchain.pem | grep "Subject:"
-# Expected: leaf cert subject first, intermediate subject second
+openssl verify -CAfile root-ca.crt -untrusted issuing-ca.crt \
+  -purpose sslserver -verify_hostname <host> app.crt
 ```
 
----
+This is what the output looks like:
 
-## Step 4 — Check OCSP and CRL
+```text title="Example output (test data)"
+app.crt: OK
+error 20 at 0 depth lookup: unable to get local issuer certificate
+error 62 at 0 depth lookup: hostname mismatch
+error 23 at 0 depth lookup: certificate revoked
+```
+
+The first line is good. The others are errors: [what they mean](../known-issues.md#openssl-errors).
+
+Does the key belong to the certificate? See [Match a key](../../operations/cli-reference/index.md#match-a-key-and-a-certificate).
+
+## 3. Is the CRL Good?
+
+1. Read the link from the certificate:
 
 ```bash
-# Test OCSP stapling on a live endpoint (server must support stapling)
-openssl s_client -connect <host>:443 -status -tlsextdebug 2>&1 | \
-  grep -i "OCSP Response"
-# Expected: OCSP Response Status: successful; Response Verify OK
-# Problem: no OCSP response = server is not stapling (may trigger revocation check by client)
-
-# Check CRL freshness (must have a valid Next Update in the future)
-openssl crl -in IssuingCA.crl -inform DER -noout -text | grep -E "Last Update|Next Update"
-# Expected: Next Update in the future
-# Problem: Next Update in the past = stale CRL; clients may reject certs from this CA
-
-# Download and check a CRL from the CDP URL
-CDP_URL=$(openssl x509 -in cert.pem -noout -text | grep -A2 "CRL Distribution" | grep URI | awk '{print $2}')
-curl -o /tmp/issuing-ca.crl "$CDP_URL"
-openssl crl -in /tmp/issuing-ca.crl -inform DER -noout -text | grep "Next Update"
-
-# Test OCSP manually
-OCSP_URL=$(openssl x509 -in cert.pem -noout -text | grep "OCSP" | awk '{print $NF}')
-openssl ocsp -issuer intermediate.pem -cert cert.pem \
-  -url "$OCSP_URL" -CAfile ca-bundle.pem -text
-# Expected: Response verify OK; cert status: good
+openssl x509 -in app.crt -noout -ext crlDistributionPoints,authorityInfoAccess
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+2. Download it **from the computer with the problem**, and look at the dates and the signature. See [Check a CRL](../../operations/cli-reference/index.md#check-a-crl).
 
----
-
-## Step 5 — Windows certificate store diagnostics
+On Windows, one command does all of it:
 
 ```powershell
-# List all certificates in the Local Machine personal store
-Get-ChildItem Cert:\LocalMachine\My |
-  Select-Object Thumbprint, Subject, NotAfter, Issuer |
-  Sort-Object NotAfter | Format-Table
+certutil -verify -urlfetch app.cer > verify.txt
+```
 
-# Find certificates expiring within 30 days
-$cutoff = (Get-Date).AddDays(30)
-Get-ChildItem Cert:\LocalMachine\My |
-  Where-Object { $_.NotAfter -lt $cutoff } |
-  Select-Object Subject, NotAfter | Format-Table
+Look for `Verified`, `Expired` and `Failed` at each link.
 
-# Validate certificate chain and revocation
-Get-ChildItem Cert:\LocalMachine\My | Test-Certificate -AllowUntrustedRoot
+## 4. What Does the Client Trust?
 
-# Detailed certificate validation (chain + revocation + policy)
-certutil -verify cert.cer
-# Expected: "CertUtil: -verify command completed successfully"
-# Problem: revocation failure, chain build error, or policy constraint failure
+**Windows.** Find your root, and compare the thumbprint:
 
-# Check if ADCS CA service is running
-sc query certsvc
-# Expected: STATE: 4 RUNNING
+```powershell
+Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like "*<root-ca-name>*" | Format-List Subject, Thumbprint, NotAfter
+```
 
-# Test ADCS CA reachability
+**Linux.** This uses only the store of the system:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" https://<host>/
+```
+
+**Does `curl` work, but the program doesn't?** Then the program has [its own list](../../operations/certificate-trust/index.md#programs-with-their-own-list).
+
+**Windows shows TLS errors** in the *System* log, from the source *Schannel*.
+
+For more detail on a Windows computer, turn on the *CAPI2* log. It gets large, so turn it off when you're done. **This changes a log setting:**
+
+```powershell
+wevtutil sl Microsoft-Windows-CAPI2/Operational /e:true
+# Now make the error happen again, then read the log
+Get-WinEvent -LogName Microsoft-Windows-CAPI2/Operational -MaxEvents 50 | Where-Object LevelDisplayName -eq 'Error' | Format-List TimeCreated, Id, Message
+wevtutil sl Microsoft-Windows-CAPI2/Operational /e:false
+```
+
+## 5. Look at the CA
+
+```powershell
+Get-Service certsvc
 certutil -ping
-# Expected: "CertUtil: -ping command completed successfully"
-
-# View CA information
-certutil -cainfo
-# Shows: CA name, CA type, CA certificate, pending requests count
+certutil -cainfo crlstate
+certutil -getreg CA\ValidityPeriodUnits
+Get-CATemplate
+Get-WinEvent -FilterHashtable @{ LogName='Application'; ProviderName='Microsoft-Windows-CertificationAuthority' } -MaxEvents 20 | Format-List TimeCreated, Id, Message
 ```
 
----
+Then open `pkiview.msc`. A red line shows a link that doesn't work, or a file that's too old.
 
-## Step 6 — Add root CA to Linux trust store
+**Which requests failed, and why?** See [the list from the CA](../../operations/cli-reference/index.md#list-certificates-from-the-ca).
 
-New internal CA certificates need to be distributed to all Linux hosts.
+**Does a certificate end sooner than you expect?** The CA takes the **shortest** of three: the template, the setting on the CA, and what's left of the CA's own certificate.
 
-```bash
-# Debian / Ubuntu
-cp internal-root-ca.crt /usr/local/share/ca-certificates/
-update-ca-certificates
-# Expected: "1 added, 0 removed; done."
+## 6. From the Client to the CA
 
-# RHEL / CentOS / Rocky
-cp internal-root-ca.crt /etc/pki/ca-trust/source/anchors/
-update-ca-trust
-# Expected: no output (silent success)
-
-# Verify the root CA is now trusted
-openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt internal-server.crt
-# Expected: internal-server.crt: OK
-
-# Test a service that was failing (e.g., curl, git)
-curl -v https://internal-service.corp.example.com/health
-# Expected: TLS handshake completes; no certificate verify error
+```powershell
+Test-NetConnection <issuing-ca-host> -Port 135
+certutil -config "<issuing-ca-host>\<ca-name>" -ping
 ```
 
----
+Port 135 is open, but the ping fails? Then the ports 49152–65535 are mostly blocked.
 
-## Step 7 — Collect certificate diagnostic bundle
+## Verify
 
-```bash
-# Linux — collect certificate diagnostic output
-{
-  echo "=== Date ==="
-  date
-  echo "=== Remote cert chain ==="
-  openssl s_client -connect <host>:443 -showcerts -servername <host> \
-    </dev/null 2>&1
-  echo "=== Cert dates and subject ==="
-  openssl x509 -in cert.pem -noout -dates -subject -issuer 2>/dev/null
-  echo "=== Verify ==="
-  openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt cert.pem 2>&1
-  echo "=== OCSP ==="
-  openssl s_client -connect <host>:443 -status </dev/null 2>&1 | grep -i ocsp
-} > /tmp/cert-diag-$(date +%Y%m%d).txt
-
-# Windows — collect certificate diagnostic output
-Get-ChildItem Cert:\LocalMachine\My | Export-Csv C:\Temp\certs.csv
-certutil -verify cert.cer > C:\Temp\certutil-verify.txt 2>&1
-certutil -cainfo >> C:\Temp\certutil-verify.txt 2>&1
-
-# Include in the escalation case:
-# - openssl s_client output (shows what chain the server is presenting)
-# - certutil -verify output (shows Windows chain build and revocation result)
-# - The certificate file if the CA needs to examine it
-# - The exact error message from the browser or application
-# - Time the issue started and any recent CA or certificate changes
-```
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
-|---|---|---|
-| Linux CA trust | `/etc/ssl/certs/` (Linux) | Root CAs trusted by the system |
-| Windows cert store | `Cert:\LocalMachine\My` | End-entity certs bound to IIS, RDP, etc. |
-| ADCS event log | `Event Viewer → Application → CertificationAuthority` | Certificate request failures, CRL publishing |
-| ADCS CA log | `certutil -log` | Issuance and revocation events |
-| Application TLS log | varies by app (`/var/log/nginx/error.log`, IIS logs) | SSL handshake errors at the application layer |
-
----
+- [ ] You can say in one sentence what's wrong, and where
+- [ ] You saw it on the computer with the problem, not only on your own
+- [ ] After the fix, step 1 and 2 are good
 
 ## See also
 
-- [Certificates — Common Issues](../common-issues/)
-- [Certificates — Escalation](../escalation/)
-
-## Verify resolution
-
-- `echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null | openssl x509 -noout -dates` shows `notAfter` in the future and well beyond 30 days
-- `openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt cert.pem` returns `cert.pem: OK`
-- The application or browser that was showing a certificate error now connects without any TLS warning
-- `openssl s_client -connect host:443 -showcerts 2>/dev/null | grep -c "BEGIN CERTIFICATE"` returns 2 or more (full chain is being served)
+- [Common issues](../common-issues/index.md)
+- [Error codes](../known-issues.md)
+- [Escalation](../escalation/index.md)

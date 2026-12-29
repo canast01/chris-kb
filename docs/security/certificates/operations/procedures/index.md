@@ -2,459 +2,229 @@
 tags:
   - operations
   - security
-description: "Procedures reference covering Certificate Renewal and Revocation Workflow, Renewal, Inventory, TLS Validation."
+description: "Daily certificate tasks step by step: request, install, renew, revoke, export and find certificates on Windows and Linux."
 ---
 # Certificates — Procedures
 
 <div class="kb-summary">
-Procedures reference covering Certificate Renewal and Revocation Workflow, Renewal, Inventory, TLS Validation.
+The most common certificate tasks, step by step: request, install, renew and revoke.
+
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
+
+```d2
+direction: right
+k: "Key and request\non the server"
+c: "CA issues"
+i: "Install"
+v: "Check the\nreal server"
+k -> c -> i -> v
+```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** administrator of the server that gets the certificate. To revoke: *Issue and Manage Certificates* on the CA
+- **Changes:** a wrong certificate on a live server causes an outage. Keep the old files until the new ones work
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Request a Certificate on Linux
 
-## Certificate Renewal and Revocation Workflow
-
-```d2
-direction: down
-
-s: "Why replace it?" {shape: diamond}
-n: "New key and request" {shape: rectangle}
-x: "New key and request\non a clean system" {shape: rectangle}
-i: "CA issues the certificate" {shape: rectangle}
-p: "Install it and test TLS" {shape: rectangle}
-q: "Was the old key\ncompromised?" {shape: diamond}
-r: "Revoke the old certificate\nPublish the CRL" {shape: rectangle}
-d: "Update the inventory" {shape: rectangle}
-
-s -> n: "it is expiring"
-s -> x: "key compromised, act now"
-n -> i
-x -> i
-i -> p
-p -> q
-q -> r: "Yes"
-q -> d: "No"
-r -> d
-```
-
----
-
-## Renewal
-
-Certificate renewal should be initiated at 80% of the certificate's validity period (e.g., for a 2-year certificate, renew after ~20 months).
-
-```powershell
-# Trigger auto-enrollment renewal on a Windows host
-certutil -pulse
-
-# Force renewal of a specific certificate (using Venafi API — see Venafi lifecycle page)
-# Or: request a new certificate using the same template and replace the binding
-```
-
-### Renewing a CA Certificate
-
-CA certificate renewal is a planned event requiring co-ordination with all relying parties:
-
-1. Generate a new key pair and CSR on the CA.
-2. Have the parent CA (or Root CA key ceremony) sign the new CA certificate.
-3. Publish the new CA certificate to AD (auto-distributes to domain members via GPO):
-
-```powershell
-# Publish new Issuing CA certificate to AD
-certutil -dspublish -f IssuingCA.cer SubCA
-```
-
-4. Update CDP and AIA extensions to reference the new certificate.
-5. Update any trust stores that reference the CA certificate explicitly (non-domain systems, network devices, Java keystores).
-
-### Emergency Revocation Checklist
-
-- [ ] Revoke certificate via ADCS or vendor portal
-- [ ] Publish updated CRL immediately
-- [ ] Notify service owner to replace certificate
-- [ ] Verify revocation propagated to OCSP responder
-- [ ] Audit which services were using the revoked certificate
-- [ ] Generate and install replacement certificate
-- [ ] Verify replacement is correctly installed and trusted
-- [ ] Document incident with timeline and root cause
-
----
-
-## Inventory
-
-Maintaining an accurate certificate inventory prevents surprise expirations. Inventory should cover all certificates: public-facing TLS, internal services, code signing, client authentication.
-
-### Discovery Methods
-
-| Method | Coverage | Effort |
-|---|---|---|
-| Port scanning with nmap | External/internal TLS endpoints | Low — automated |
-| openssl per host | Targeted host checks | Low — scriptable |
-| Venafi / DigiCert One | Managed certificates | Low (integrated) |
-| AD Certificate Services | Internally issued certs | Low (ADCS reports) |
-| Manual tracking spreadsheet | Small environments | Medium — human |
-| Shodan / Censys | External internet-facing | Low (API) |
-
-### Port Scanning for Certificates
+1. Make a key and a request. Put **all** names in `subjectAltName`:
 
 ```bash
-# Scan a subnet for TLS on common ports
-nmap -p 443,8443,636,993,995 --script ssl-cert 192.168.1.0/24 \
-    -oX ssl-scan.xml
-
-# Extract CN and expiry from nmap XML output
-grep -A5 "ssl-cert" ssl-scan.xml | grep -E "commonName|notAfter"
-
-# Quick single-host TLS cert dump
-nmap -p 443 --script ssl-cert example.com \
-    | grep -E "Subject:|Not valid after"
+umask 077
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc \
+  -keyout app.key -out app.csr -subj "/CN=app.example.com" \
+  -addext "subjectAltName=DNS:app.example.com,DNS:app"
 ```
 
-### openssl-Based Discovery
+For an old device that needs RSA, use `-newkey rsa:2048` instead, and leave out `-pkeyopt`.
+
+2. Check the names before you send it:
 
 ```bash
-# Grab cert details from a live endpoint
-echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
-    | openssl x509 -noout -subject -issuer -dates -fingerprint
-
-# Check SAN entries (Subject Alternative Names)
-echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
-    | openssl x509 -noout -text | grep -A2 "Subject Alternative Name"
-
-# Extract cert to file for further analysis
-echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
-    | openssl x509 > example-com.pem
+openssl req -in app.csr -noout -verify -text | grep -A1 "Alternative Name"
 ```
 
-### Windows Certificate Store Inventory
+3. Send **only `app.csr`** to the CA. The key stays on the server.
+
+## Request a Certificate on Windows
+
+**With the window:** open `certlm.msc`, right-click **Personal**, and choose **All Tasks > Request New Certificate**. Your computer needs *Enroll* on the template.
+
+**With a file**, if you need other names:
+
+1. Save this as `request.inf`:
+
+```ini
+[Version]
+Signature="$Windows NT$"
+[NewRequest]
+Subject="CN=app.example.com"
+KeyLength=2048
+HashAlgorithm=sha256
+ProviderName="Microsoft Software Key Storage Provider"
+MachineKeySet=TRUE
+Exportable=FALSE
+RequestType=PKCS10
+[Extensions]
+2.5.29.17="{text}"
+_continue_="DNS=app.example.com&"
+_continue_="DNS=app&"
+[RequestAttributes]
+CertificateTemplate=<template-name>
+```
+
+2. Make the request, send it, and install the answer:
 
 ```powershell
-# List all certs in the local machine Personal store
-Get-ChildItem Cert:\LocalMachine\My |
-    Select-Object Subject, Issuer, Thumbprint, NotBefore, NotAfter |
-    Export-Csv C:\CertInventory.csv -NoTypeInformation
-
-# List certs across all stores
-foreach ($store in @("My","CA","Root","TrustedPeople")) {
-    Get-ChildItem "Cert:\LocalMachine\$store" |
-        Select-Object @{N="Store";E={$store}}, Subject, NotAfter, Thumbprint
-}
-
-# Find certs issued by a specific CA
-Get-ChildItem Cert:\LocalMachine\My |
-    Where-Object {$_.Issuer -like "*Internal CA*"} |
-    Select-Object Subject, NotAfter, Thumbprint
+certreq -new -machine request.inf app.req
+certreq -submit -config "<ca-host>\<ca-name>" app.req app.cer
+certreq -accept -machine app.cer
 ```
 
-### Tracking Spreadsheet Columns
+If the answer is **pending**, a manager must approve it. Then get it with `certreq -retrieve <request-id> app.cer`.
 
-Minimum fields for a useful inventory:
+## Approve or Refuse a Request
 
-| Field | Notes |
+1. On the CA, open **Certification Authority > Pending Requests**.
+2. Check **who** asks, **which names**, and which template. Ask the owner if you aren't sure.
+3. Right-click the request, and choose **All Tasks > Issue** or **Deny**.
+
+## Install It on a Linux Web Server
+
+1. Put your certificate **first**, then the intermediate. Leave out the root:
+
+```bash
+cat app.crt issuing-ca.crt > fullchain.pem
+openssl verify -CAfile root-ca.crt -untrusted issuing-ca.crt \
+  -purpose sslserver -verify_hostname app.example.com app.crt
+```
+
+2. Check that the key belongs to it. See [Match a key](../cli-reference/index.md#match-a-key-and-a-certificate).
+3. Keep a copy of the old files. Copy the new ones, and let only `root` read the key.
+4. Test the settings, then reload. A reload doesn't drop connections:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+5. [Check the real server](#check-the-real-server).
+
+## Install It on IIS
+
+1. In **IIS Manager**, open the site, then **Bindings**.
+2. Choose the `https` line, then **Edit**, and pick the new certificate.
+3. Compare the thumbprint, because the old and new names look the same:
+
+```powershell
+netsh http show sslcert
+```
+
+A renewed certificate has a **new thumbprint**. Some programs keep using the old one until you change them.
+
+## Check the Real Server
+
+```bash
+openssl s_client -connect app.example.com:443 -servername app.example.com \
+  -verify_hostname app.example.com -verify_return_error \
+  -CAfile root-ca.crt </dev/null 2>&1 | grep -E "Verif|verify error"
+```
+
+Good: `Verification: OK` and `Verified peername: app.example.com`. Do it for **every** server behind a load balancer. For a public certificate, leave out `-CAfile`.
+
+## Renew a Certificate
+
+1. Start at two thirds of the lifetime. Then there's time if something fails.
+2. Make a **new key** and a new request, the same way as the first time.
+3. Install it, and check the real server.
+4. Remove the old certificate after some days.
+
+On Windows with autoenrollment, that's automatic. Look for it now with `certutil -pulse`.
+
+## Revoke a Certificate
+
+!!! danger "Only a hold can be undone"
+    Servers that still use it can have an **outage**. If the key is stolen, call the security team first. Then **replace, and revoke right after that**. Your security team decides if you must revoke before the new one is ready.
+
+1. Find the certificate. Write the user name **after the backslash in capitals**, or [the search can miss it](https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/certutil-view-not-return-issued-certificate):
+
+```powershell
+certutil -view -restrict "Disposition=20,RequesterName=<domain>\<USER>" -out "RequestID,SerialNumber,CommonName,NotAfter"
+```
+
+2. Revoke it with the right reason:
+
+| Number | Reason |
 |---|---|
-| FQDN / Subject CN | Primary identifier |
-| SANs | All covered hostnames |
-| Issuer / CA | Root or intermediate that issued it |
-| Expiry Date | ISO 8601 format |
-| Owner / Team | Who is responsible for renewal |
-| Renewal Method | Manual / Venafi / ACME / ADCS |
-| Last Renewed | Track renewal history |
-| Notes | Any special install steps |
-
-### Venafi Inventory Queries (REST API)
-
-```bash
-CA=/path/to/tpp-ca.pem  # the CA certificate that signed the TPP server certificate. Never skip the check with -k
-# Check this sign-in endpoint and the token header in the TPP API guide for your version
-read -rsp 'svc-venafi password: ' PW; echo   # typed, not saved in shell history
-TOKEN=$(printf '{"Username":"svc-venafi","Password":"%s"}' "$PW" |
-    curl -s --cacert "$CA" -X POST https://tpp.corp.example.com/vedauth/authorize \
-    -H "Content-Type: application/json" --data @- | jq -r '.APIKey')
-unset PW   # the key stays in TOKEN. Don't print it
-
-# List certificates expiring in 90 days
-curl -s --cacert "$CA" https://tpp.corp.example.com/vedsdk/certificates \
-    -H "X-Venafi-API-Key: $TOKEN" \
-    -G --data-urlencode "ValidToLess=2026-08-01" \
-    | jq '.Certificates[] | {CN: .Name, Expiry: .ValidTo}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the TPP server certificate from your PKI team and pass it with `--cacert`. |
-
----
-
-## TLS Validation
-
-```bash
-# Test TLS handshake and show server certificate
-openssl s_client -connect <host>:443 -servername <host>
-
-# Check specific TLS version support
-openssl s_client -connect <host>:443 -tls1_2
-openssl s_client -connect <host>:443 -tls1_3
-
-# Show full certificate chain from a live endpoint
-openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null 2>/dev/null
-
-# Verify certificate against a CA bundle
-openssl verify -CAfile ca-bundle.pem cert.pem
-
-# Verify full chain (intermediate + root)
-openssl verify -CAfile root.pem -untrusted intermediate.pem cert.pem
-```
-
----
-
-## Request a Certificate via Web Enrollment
-
-Use the ADCS Web Enrollment portal to submit a CSR and download the issued certificate when auto-enrollment is not available (non-domain systems, network appliances, Linux hosts).
-
-1. Browse to `https://<ca>/certsrv` and authenticate with a domain account that has Enroll permission on the target template.
-2. Select **Request a Certificate** → **Advanced certificate request**.
-3. Paste the Base-64 encoded CSR into the **Saved Request** field.
-4. Select the appropriate certificate template from the **Certificate Template** drop-down.
-5. Click **Submit** — if CA policy requires manager approval, the request will be marked Pending.
-6. Once issued, return to `https://<ca>/certsrv` → **View the status of a pending certificate request** → select the request → **Download certificate** (Base-64 or DER).
-7. Install the certificate on the target host and bind it to the relevant service.
-
-Verify the issued certificate includes the correct Subject CN, SANs, and issuing CA using `openssl x509 -noout -text -in cert.pem`.
-
----
-
-## Export a Certificate with Private Key (PFX)
-
-Export a certificate and its private key from the Windows certificate store for backup or migration to another host.
-
-1. Open **Certificate Manager** (`certlm.msc`) — this opens the Local Machine store.
-2. Expand **Personal → Certificates** and locate the certificate.
-3. Right-click the certificate → **All Tasks → Export**.
-4. In the Certificate Export Wizard, select **Yes, export the private key** → **Next**.
-5. Leave format as **Personal Information Exchange — PKCS #12 (.PFX)** → check **Include all certificates in the certification path** → **Next**.
-6. Set a strong password to protect the private key → **Next**.
-7. Choose the save location → **Finish**.
+| 1 | The private key is, or may be, stolen |
+| 3 | The person or server isn't part of the company any more |
+| 4 | Replaced by a new certificate |
+| 5 | Not needed any more |
+| 6 | On hold. The only one that you can undo |
 
 ```powershell
-# Export via PowerShell (alternative)
-$cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object {$_.Subject -like "*webserver*"}
-$pwd = ConvertTo-SecureString "ExportP@ss!" -AsPlainText -Force
-Export-PfxCertificate -Cert $cert -FilePath C:\Export\webserver.pfx -Password $pwd
-```
-
-Store the PFX and password in separate secure locations. Delete the exported file after completing the migration.
-
----
-
-## Configure Auto-Enrollment GPO
-
-Auto-enrollment automatically issues and renews certificates for domain members based on certificate templates, eliminating manual renewal for internal certificates.
-
-1. Open **Group Policy Management** and create or edit a GPO linked to the target OU (or domain).
-2. Navigate to **Computer Configuration → Windows Settings → Security Settings → Public Key Policies → Certificate Services Client — Auto-Enrollment**.
-3. Set **Configuration Model** to **Enabled**.
-4. Check **Renew expired certificates, update pending certificates, and remove revoked certificates**.
-5. Check **Update certificates that use certificate templates**.
-6. Click **OK** and close the editor.
-7. Force a policy refresh and trigger auto-enrollment:
-
-```cmd
-gpupdate /force
-certutil -pulse
-```
-
-8. Verify issued certificates appear in `certlm.msc` under **Personal → Certificates**.
-
-Ensure the certificate template has **Autoenroll** permission granted to the target computers or users security group. The CA must be published in AD for auto-enrollment to locate it.
-
----
-
-## Monitor Certificate Expiry (PowerShell)
-
-Run this script on all servers to identify certificates approaching expiry before they cause service outages.
-
-```powershell
-# Find certs expiring within 60 days on the local machine
-Get-ChildItem Cert:\LocalMachine\My |
-    Where-Object {$_.NotAfter -lt (Get-Date).AddDays(60)} |
-    Select-Object Subject, Issuer, NotAfter, Thumbprint |
-    Sort-Object NotAfter
-
-# Run against multiple remote servers
-$servers = "web01","web02","app01","app02"
-foreach ($server in $servers) {
-    Invoke-Command -ComputerName $server -ScriptBlock {
-        Get-ChildItem Cert:\LocalMachine\My |
-            Where-Object {$_.NotAfter -lt (Get-Date).AddDays(60)} |
-            Select-Object @{N="Server";E={$env:COMPUTERNAME}}, Subject, NotAfter
-    }
-}
-
-# Export results to CSV for tracking
-Get-ChildItem Cert:\LocalMachine\My |
-    Where-Object {$_.NotAfter -lt (Get-Date).AddDays(60)} |
-    Select-Object Subject, NotAfter, Thumbprint |
-    Export-Csv C:\Reports\ExpiringCerts.csv -NoTypeInformation
-```
-
-Flag any certificate with fewer than 60 days remaining for immediate renewal. Certificates with fewer than 14 days are critical — raise a P1 change if the service is production.
-
----
-
-## Revoke and Republish CRL
-
-Revoke a compromised or decommissioned certificate and publish an updated CRL so relying parties stop trusting the certificate immediately.
-
-### Revoke the Certificate
-
-1. Open **Certification Authority** MMC (`certsrv.msc`) on the issuing CA.
-2. Expand the CA node → **Issued Certificates**.
-3. Locate the certificate by serial number or subject → right-click → **All Tasks → Revoke Certificate**.
-4. Select the revocation reason (Key Compromise, CA Compromise, Affiliation Changed, Superseded, Cessation of Operation, or Certificate Hold).
-5. Confirm the revocation date and click **Yes**.
-
-```cmd
-# Revoke by serial number from the command line
-certutil -revoke <SerialNumber> <ReasonCode>
-# Reason codes: 0=Unspecified, 1=KeyCompromise, 3=Affiliation, 4=Superseded, 5=CessationOfOperation
-```
-
-### Publish an Updated CRL
-
-```cmd
-# Publish a new CRL immediately (bypasses normal publication schedule)
+certutil -revoke <serial-number> <reason-number>
 certutil -CRL
-
-# Verify the CRL was published and check the next update time
-certutil -URL <CRLDistributionPoint-URL>
 ```
 
-6. Browse to the CRL Distribution Point (CDP) URL configured in the CA and confirm the updated CRL is downloadable.
-7. Verify the revoked serial number appears in the CRL:
-
-```bash
-openssl crl -in crl.pem -text -noout | grep -A2 "Revoked"
-```
-
-Notify service owners relying on the revoked certificate to install a replacement immediately.
-
----
-
-## Request and Issue a Certificate via certreq
-
-Use `certreq` for CSR-based certificate requests on Windows hosts, especially for server certificates and non-auto-enrolled scenarios.
-
-1. Generate a CSR and private key using a `request.inf` file that specifies Subject, KeyLength, and EnhancedKeyUsage:
-
-```cmd
-certreq -new request.inf request.csr
-```
-
-2. Submit the CSR to the CA:
-
-```cmd
-certreq -submit -attrib "CertificateTemplate:<TemplateName>" -config "<CA-Server>\<CA-Name>" request.csr response.cer
-```
-
-3. If the CA requires manager approval, approve the pending request in the Certificate Authority MMC under **Pending Requests**.
-
-4. Retrieve the signed certificate:
-
-```cmd
-certreq -retrieve <RequestID> response.cer
-```
-
-5. Accept and install the certificate:
-
-```cmd
-certreq -accept response.cer
-```
-
-6. Verify the certificate appears in the local machine certificate store:
+3. **Copy the new CRL to the web server**, if that isn't automatic.
+4. Check from a client. It can use its old copy until that ends:
 
 ```powershell
-Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -like "*<CN>*"
+certutil -verify -urlfetch <certificate>.cer
 ```
 
----
+For Let's Encrypt: `sudo certbot revoke --cert-name <name> --reason keycompromise`. For other public CAs, use their website.
 
-## Add a Certificate Template
+## Export a Certificate with Its Key
 
-Duplicate and publish a new certificate template to AD CS when a new certificate type is required (e.g., a new application, code signing, or LDAPS).
-
-1. Open the **Certificate Templates** console (`certtmpl.msc`).
-
-2. Right-click an existing template that is closest to the required use case → **Duplicate Template**.
-
-3. Set the **Compatibility** tab to the minimum CA/recipient OS version in your environment.
-
-4. On the **General** tab, set a unique **Template display name** and **Template name** (no spaces).
-
-5. Configure the **Subject Name**, **Extensions** (EKU, Key Usage), **Security** (who can enrol), and **Request Handling** tabs as required.
-
-6. Click **OK** to save the new template.
-
-7. In the **Certificate Authority** MMC (`certsrv.msc`), right-click **Certificate Templates** → **New** → **Certificate Template to Issue**.
-
-8. Select the new template and click **OK** — the template is now available for enrolment.
-
-9. If auto-enrolment is needed, confirm the template has **Autoenroll** permission granted to the target security group, then configure Group Policy (see **Configure Auto-Enrollment GPO** above).
-
----
-
-## Check CA Service Health
-
-Run these checks on the Issuing CA server to confirm operational status before and after maintenance.
+Only do this when you must. Everyone with this file and its password can pretend to be your server.
 
 ```powershell
-# Confirm CA service is running
-Get-Service -Name CertSvc
-
-# List CA configuration
-certutil -getconfig
-
-# View pending certificate requests
-certutil -view -restrict "disposition=9" -out "requestID,requesterName,CommonName,NotAfter"
-
-# Check CRL validity at distribution point
-certutil -URL <crl-distribution-point-url>
-
-# Verify CRL freshness and OCSP
-certutil -verifyCRL C:\Windows\System32\certsrv\CertEnroll\<ca>.crl
-
-# View recently issued certificates
-certutil -view -restrict "Disposition=20" -out "RequestID,CommonName,NotBefore,NotAfter,Requester" | head -100
+$pw = Read-Host "Password for the file" -AsSecureString
+Export-PfxCertificate -Cert Cert:\LocalMachine\My\<thumbprint> -FilePath C:\<safe-folder>\app.pfx -Password $pw
 ```
 
-| Event | Action Required |
+Send the password another way than the file. Delete the file when you're done. Is the key *not exportable*? Then make a new certificate on the other server.
+
+## Find All Certificates
+
+| Where | How |
 |---|---|
-| Certificate expiring in 60 days | Initiate renewal |
-| Certificate expiring in 30 days | Escalate if not renewed |
-| Certificate expiring in 7 days | Emergency renewal; notify service owners |
-| CA certificate expiring in 6 months | Plan CA renewal (impacts all issued certs) |
-| Key compromise suspected | Revoke immediately; issue replacement |
+| Issued by your CA | [List from the CA](../cli-reference/index.md#list-certificates-from-the-ca) |
+| On a Windows server | [Report script](../scripts/index.md#report-for-windows-servers) |
+| On a server in the network | [Expiry check](../health-checks/index.md#check-the-real-servers) |
+| Public, for your domain | Search on [crt.sh](https://crt.sh/). It shows public logs |
+| All networks | [Venafi](../../../products/venafi/operations/procedures/index.md), or a network scan |
 
----
+**Ask the network and security teams before you scan.** A scan can set off alarms, and old devices can stop working.
+
+## Renew the Certificate of a CA
+
+Do this at **half** of its lifetime. A CA can't issue certificates that last longer than itself.
+
+1. Back up the CA.
+2. Right-click the CA, and choose **All Tasks > Renew CA Certificate**. The service stops for a while.
+3. **New key or the same key?** The same key is easier. Take a new key if the old one is weak or old, or if the CRL is very large.
+4. For an issuing CA: carry the request to the root CA, and [sign it there](../../deploy/pki-deployment/index.md#4-sign-it-on-the-root-ca).
+5. Publish the new files. They have a number in the name, like `(1)`. **Keep the old files too**, because old certificates still need them.
+6. For a root: [distribute it](../certificate-trust/index.md) to all computers **before** you use it.
+
+See [Microsoft's steps](https://learn.microsoft.com/windows-server/identity/ad-cs/renew-root-ca-certificate).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The real server shows the new date and the right names
+- [ ] It works from a computer that never used it before
+- [ ] The owner and the end date are in your list
+- [ ] No copies of the private key are left in download folders
 
 ## See also
 
-- [Certificates — Health Checks](../health-checks/)
-- [Certificates — CLI Reference](../cli-reference/)
-- [Certificates — Scripts](../scripts/)
-- [Certificates — Backup and Restore](../backup-restore/)
-- [Certificates — Install and Upgrade](../install-upgrade/)
-- [Certificates — Common Issues](../../troubleshooting/common-issues/)
+- [Commands](../cli-reference/index.md)
+- [Common issues](../../troubleshooting/common-issues/index.md)
+- [Microsoft: request and renew](https://learn.microsoft.com/windows-server/identity/ad-cs/request-renew-certificates-certificates-mmc)

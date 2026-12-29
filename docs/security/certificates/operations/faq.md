@@ -3,58 +3,85 @@ tags:
   - certificates
   - faq
   - operations
-description: "Common questions about Certificate Management operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about certificate lifetimes, renewal, wildcards, trust errors, OCSP and lost keys."
 ---
 # Certificate Management — Frequently Asked Questions
 
-*Applies to: All products (Security)*
-
 <div class="kb-summary">
-Common questions about Certificate Management operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to common questions about certificates.
+
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
-![Certificate Management — Frequently Asked Questions](../../../assets/security-certificates-operations-faq.svg)
+
+```d2
+direction: right
+q: "Question"
+a: "Short answer"
+p: "Page with\nthe steps"
+q -> a -> p
+```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
+
 
 ## General
 
-**Q: How do I check certificate expiry dates across my infrastructure?**
-A: Use `openssl x509 -in cert.pem -noout -dates` for individual certs. For bulk checks: use Venafi, cert-manager, or a script with `echo | openssl s_client -connect host:443 -servername host 2>/dev/null | openssl x509 -noout -dates`.
+**Q: How long may a certificate last?**
+A: A public TLS certificate: 200 days now, 100 days from March 2027, and 47 days from March 2029. Your own CA can choose. See [all dates](../release-notes.md).
 
-**Q: How do I check the current Certificate Management version?**
-A: `openssl x509 -in cert.pem -noout -dates`
+**Q: Where do I see when a certificate ends?**
+A: Ask the **real server**, not only the file. Use the [expiry check](health-checks/index.md#check-the-real-servers).
+
+**Q: What's the difference between a key, a request and a certificate?**
+A: The key is secret, and stays on the server. The request (CSR) asks the CA for a certificate. The certificate is public.
 
 ## Configuration
 
-**Q: What is the recommended certificate validity period?**
-A: Publicly trusted TLS certificates: maximum 200 days for certificates issued on or after 15 March 2026, dropping to 100 days from 15 March 2027 and 47 days from 15 March 2029 (CA/Browser Forum Baseline Requirements, ballot SC081; the old 398-day limit no longer applies). Plan for automated renewal (ACME). Internal CA certificates: 5 years for intermediate, 10-20 years for root. Code signing: 1-3 years. Shorter validity reduces exposure window from key compromise.
+**Q: How do I renew certificates automatically?**
+A: Use autoenrollment for Windows, Certbot for web servers, and cert-manager for Kubernetes. See [Integrations](../architecture/integrations/index.md).
 
-**Q: How do I enable automatic certificate renewal with ACME/Let's Encrypt?**
-A: Deploy cert-manager in Kubernetes (`kubectl apply -f cert-manager.yaml`), or use Certbot on standalone servers (`certbot renew --pre-hook 'stop nginx' --post-hook 'start nginx'`). Configure renewal at 30 days before expiry.
+**Q: When should it renew?**
+A: At about two thirds of the lifetime. A fixed number of days stops working when lifetimes get shorter.
+
+**Q: Does my request need a Subject Alternative Name?**
+A: Yes. Browsers look only there. See [how to make a request](procedures/index.md#request-a-certificate-on-linux).
+
+**Q: Should I turn on OCSP stapling?**
+A: Only if your certificate has an OCSP link. Many don't have one any more, and then the setting does nothing. See [Hardening](../security/hardening/index.md#web-servers).
 
 ## Operations
 
-**Q: How do I rotate a wildcard certificate across multiple servers without downtime?**
-A: Stage the new cert on all servers before the cutover. Use a load balancer to health-check each server. Reload (not restart) nginx/Apache per server: `nginx -s reload`. Verify with `openssl s_client -connect host:443`.
+**Q: Should I use one wildcard for all servers?**
+A: Better not. If one server is hacked, the key of all servers is stolen. With automatic renewal, one certificate for each server is no extra work.
 
-**Q: What is the correct procedure to issue a new internal certificate?**
-A: Generate CSR: `openssl req -new -key server.key -out server.csr -subj '/CN=hostname.corp.local'`. Submit to internal CA (EJBCA, ADCS, Vault PKI). Verify SAN fields include all hostnames and IPs. Install cert and chain.
+**Q: Does a renewal cause an outage?**
+A: Mostly not. Web servers can reload without dropping connections. Some programs need a restart, so check that first.
+
+**Q: Do I have to revoke the old certificate after a renewal?**
+A: Not if the key is safe. It ends by itself. If the key may be stolen: [revoke it](procedures/index.md#revoke-a-certificate).
 
 ## Troubleshooting
 
-**Q: Browser shows 'Certificate Not Trusted' for an internal site. What does it mean?**
-A: The internal CA root certificate is not in the client's trust store. Deploy the root CA cert via GPO (Windows), `/etc/ssl/certs/` (Linux), or MDM (macOS/iOS). Alternatively, issue a cert from a public CA for externally accessible services.
+**Q: The browser says "not trusted" for an internal site. Why?**
+A: The computer doesn't have your root, or the server doesn't send the intermediate. See [Common issues](../troubleshooting/common-issues/index.md).
 
-**Q: TLS handshake latency is high — where do I start?**
-A: Check OCSP stapling is enabled on the server (`ssl_stapling on` in nginx). Ensure session resumption is configured. Review certificate chain length — intermediate certs should be bundled. Use ECDSA certs (faster) over RSA 4096.
+**Q: It works in my browser, but not in a program. Why?**
+A: Mostly the intermediate is missing. Browsers can often find it by themselves, but programs can't. Or the program has [its own list of CAs](certificate-trust/index.md#programs-with-their-own-list).
+
+**Q: May I turn off the certificate check for a moment?**
+A: No. Then anyone can pretend to be that server. Fix the trust instead.
 
 ## Backup and Recovery
 
-**Q: How often should I back up certificate private keys?**
-A: Private keys should be stored in a secrets manager (HashiCorp Vault, AWS Secrets Manager) with automatic backups. For HSM-backed keys, the HSM backup schedule applies. Never store private keys in Git or shared drives.
+**Q: I lost a private key. Can I get it back?**
+A: No. Make a new key and a new certificate. That's quick, so normal servers don't need a separate backup of the key. For keys that **encrypt files or email**, that's different: without the key, the data is lost. Plan *key archival* for those.
 
-**Q: Can I recover a lost private key?**
-A: No — private keys cannot be recovered if lost. Issue a new certificate with a new key pair. Revoke the old certificate via CRL or OCSP. This is why private keys must be backed up securely at issuance time.
+**Q: What must I back up?**
+A: Your **CA**: key, database, settings and `CAPolicy.inf`. See [Backup and restore](backup-restore/index.md).
 
 ## See Also
 
-- [Certificate Management Operations](index.md)
-- [Certificate Management Troubleshooting](../../troubleshooting/index.md)
+- [Procedures](procedures/index.md)
+- [Commands](cli-reference/index.md)
+- [Standards](../architecture/design-standards/index.md)

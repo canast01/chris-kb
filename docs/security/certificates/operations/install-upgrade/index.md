@@ -2,192 +2,108 @@
 tags:
   - operations
   - security
-description: "The certificate lifecycle spans six stages: enrolment, issuance, installation, monitoring, renewal, and revocation. Auto-renewal must be configured..."
+description: "Move an AD CS certificate authority to a new Windows version, and upgrade Certbot, cert-manager and OpenSSL safely."
 ---
 # Certificates — Install & Upgrade
 
 <div class="kb-summary">
-The certificate lifecycle spans six stages: enrolment, issuance, installation, monitoring, renewal, and revocation. Auto-renewal must be configured wherever possible (Venafi, ACME, cert-manager). Manual processes are a fallback only.
+How to move your certificate authority to a newer Windows version, and keep the certificate tools up to date.
+
+*Applies to: Active Directory Certificate Services, Certbot, cert-manager and OpenSSL*
 </div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-full_certificate_lifecycle: "Full Certificate Lifecycle" {shape: rectangle}
-lifecycle_overview: "Lifecycle Overview" {shape: rectangle}
-csr_generation: "CSR Generation" {shape: rectangle}
-certificate_issuance_internal_adcs: "Certificate Issuance (Internal ADCS)" {shape: rectangle}
-certificate_installation: "Certificate Installation" {shape: rectangle}
-certificate_renewal: "Certificate Renewal" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> full_certificate_lifecycle
-full_certificate_lifecycle -> lifecycle_overview
-lifecycle_overview -> csr_generation
-csr_generation -> certificate_issuance_internal_adcs
-certificate_issuance_internal_adcs -> certificate_installation
-certificate_installation -> certificate_renewal
-certificate_renewal -> validate
+b: "Back up"
+r: "Remove the\nold CA role"
+i: "Install with\nthe same key"
+d: "Restore the\ndatabase"
+c: "Check"
+b -> r -> i -> d -> c
 ```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** local administrator on both servers, and *Enterprise Admins* for an enterprise CA
+- **Changes:** during the move, nobody can get or revoke certificates. Existing certificates keep working **as long as the CRL is good**
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Which Windows Version?
 
-## Full Certificate Lifecycle
+| Version | Normal updates until | What to do |
+|---|---|---|
+| Windows Server 2016 | **[2027-01-12](https://learn.microsoft.com/lifecycle/products/windows-server-2016)** | Move now. After that, there are only [paid updates](https://learn.microsoft.com/lifecycle/faq/extended-security-updates), until January 2030 |
+| Windows Server 2019 | [2029-01-09](https://learn.microsoft.com/lifecycle/products/windows-server-2019) | Plan it |
+| Windows Server 2022 | [2031-10-14](https://learn.microsoft.com/lifecycle/products/windows-server-2022) | Fine |
+| Windows Server 2025 | [2034-11-14](https://learn.microsoft.com/lifecycle/products/windows-server-2025) | Best for a new CA |
 
----
-## Lifecycle Overview
+A new CA? See [Build a CA](../../deploy/pki-deployment/index.md).
 
-| Stage | Trigger | Owner | Target SLA |
-|---|---|---|---|
-| Enrolment | Service provisioning or renewal request | Application / infra team | — |
-| Issuance | CA receives valid CSR | CA (automated or manual) | < 1 hour (internal), same day (external) |
-| Installation | Certificate issued | Application / infra team | Same day |
-| Monitoring | Continuous | Venafi / monitoring team | Alert at 30 days, escalate at 7 days |
-| Renewal | 80% of validity elapsed | Automated (Venafi / ACME) | Before expiry |
-| Revocation | Compromise, decommission, or policy violation | Certificate owner + CA admin | Immediate for key compromise |
+## Move a CA to a New Windows Version
 
----
+!!! danger "Never run the same CA twice"
+    If the old and the new server both run, they give out the same serial numbers, and revocations get lost. Test the restore **without a network connection** to production.
 
-## CSR Generation
+**Some days before:**
 
-Always generate the key pair on the target host or in an HSM — never send private keys over the network.
-
-```bash
-# Generate a 4096-bit RSA key and CSR (Linux)
-openssl req -new -newkey rsa:4096 -nodes \
-  -keyout server.key \
-  -out server.csr \
-  -subj "/CN=app.corp.example.com/O=Example Corp/C=GB"
-
-# Generate with SANs using a config file
-cat > san.cnf <<EOF
-[req]
-distinguished_name = req_distinguished_name
-req_extensions     = v3_req
-prompt             = no
-
-[req_distinguished_name]
-CN = app.corp.example.com
-
-[v3_req]
-subjectAltName = @alt_names
-
-[alt_names]
-DNS.1 = app.corp.example.com
-DNS.2 = app-internal.corp.example.com
-IP.1  = 10.10.10.50
-EOF
-
-openssl req -new -newkey rsa:4096 -nodes \
-  -keyout server.key -out server.csr -config san.cnf
-```
+1. Read [all of Microsoft's steps](https://learn.microsoft.com/windows-server/identity/ad-cs/migrate-certification-authority). This page is only a summary.
+2. Write down the templates that the CA offers, and its settings:
 
 ```powershell
-# Generate CSR on Windows using certreq
-# 1. Create request INF
-$inf = @"
-[NewRequest]
-Subject       = "CN=app.corp.example.com, O=Example Corp, C=GB"
-KeyAlgorithm  = RSA
-KeyLength     = 4096
-HashAlgorithm = SHA256
-Exportable    = FALSE
-MachineKeySet = TRUE
-
-[Extensions]
-2.5.29.17 = "{text}dns=app.corp.example.com&dns=app-internal.corp.example.com"
-"@
-$inf | Out-File "C:\Temp\request.inf" -Encoding ASCII
-
-# 2. Generate CSR
-certreq -new "C:\Temp\request.inf" "C:\Temp\request.csr"
+Get-CATemplate
+certutil -getreg CA > ca-settings.txt
+certutil -getreg CA\CRLPublicationURLs
+certutil -getreg CA\CACertPublicationURLs
 ```
 
----
+3. Look at real certificates: is the **old server name** in the CDP or AIA links? Then this address must keep working until the last certificate ends. A DNS name of your own is better.
+4. Is the key in an HSM? Ask its vendor for the steps.
 
-## Certificate Issuance (Internal ADCS)
+**On the day:**
 
-```powershell
-# Submit CSR to internal ADCS CA and retrieve certificate
-certreq -submit -attrib "CertificateTemplate:WebServer-Internal" `
-  "C:\Temp\request.csr" "C:\Temp\issued.cer"
-
-# If pending (requires manager approval), retrieve after approval
-certreq -retrieve <RequestID> "C:\Temp\issued.cer"
-
-# Install the issued certificate
-certreq -accept "C:\Temp\issued.cer"
-```
-
----
-
-## Certificate Installation
-
-```bash
-# Verify certificate and key match before installation
-A=$(openssl x509 -in server.crt -noout -pubkey) && B=$(openssl pkey -in server.key -pubout) \
-  && [ -n "$A" ] && [ "$A" = "$B" ] && echo "MATCH" \
-  || echo "NOT CONFIRMED: the key and certificate don't match, or a file can't be read" >&2
-
-# Combine into PEM bundle (cert + intermediates)
-cat server.crt intermediate-ca.crt > bundle.pem
-
-# Verify the full chain
-openssl verify -CAfile root-ca.crt -untrusted intermediate-ca.crt server.crt
-```
-
----
-
-## Certificate Renewal
-
-Renewal should be initiated at 80% of the certificate's validity period.
-
-```powershell
-# Trigger auto-enrollment renewal on a Windows host
-certutil -pulse
-```
-
----
-
-## Certificate Revocation
-
-### Revoke via ADCS
-
-```powershell
-# Revoke a certificate by serial number
-$serial = "1f2e3d4c5b6a7988"
-certutil -revoke $serial 3   # Reason code 3 = Key Compromise
-
-# Publish a new CRL immediately after revocation
-certutil -CRL
-
-# Verify the revoked certificate appears in the CRL
-certutil -verify -urlfetch <revoked-cert.cer>
-```
-
-Reason codes: 0 = Unspecified, 1 = Key Compromise, 2 = CA Compromise, 3 = Affiliation Changed, 4 = Superseded, 5 = Cessation of Operation.
-
----
+1. Publish a CRL that lasts **longer than the work**, and check that clients can download it.
+2. Stop issuing. Then [back up the CA](../backup-restore/index.md): key, database, settings and `CAPolicy.inf`.
+3. Copy the backup to a safe place, and check that you can open it.
+4. **Remove the CA role from the old server before you install the new one.** The other order can break the new CA.
+5. On the new server, install the CA with the **existing key**. Use the same CA name and type.
+6. Restore the database. Check the saved settings for old names and paths before you import them.
+7. Start the CA, and offer the same templates.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```powershell
+Get-Service certsvc
+certutil -cainfo
+Get-CATemplate
+certutil -CRL
+```
+
+- [ ] A test computer gets a new certificate
+- [ ] You can revoke the test certificate, and clients see it
+- [ ] An **old** certificate still passes `certutil -verify -urlfetch`
+- [ ] `pkiview.msc` shows no errors
+- [ ] The backup and the monitoring use the new server
+
+## If It Goes Wrong
+
+1. Stop the CA on the **new** server, and take it off the network.
+2. Restore the old server from the backup.
+3. Did the new CA already issue certificates? Then the old database doesn't know them. **Ask Microsoft before you go back.**
+
+## Upgrade the Other Tools
+
+| Tool | What to know |
+|---|---|
+| Certbot | Use **4.1 or newer**. It renews by the lifetime, and can ask Let's Encrypt for the best moment. Test with `certbot renew --dry-run` |
+| cert-manager | Go one version at a time, and read the [upgrade notes](https://cert-manager.io/docs/releases/upgrading/). Only the two newest versions get fixes |
+| OpenSSL | Take it from your Linux version, so it gets security fixes. Restart the programs that use it |
+| Venafi | See [its own page](../../../products/venafi/operations/install-upgrade/index.md) |
 
 ## See also
 
-- [Certificates — Procedures](../procedures/)
-- [Certificates — Health Checks](../health-checks/)
-- [Certificates — CLI Reference](../cli-reference/)
-- [Certificates — Scripts](../scripts/)
-- [Certificates — Backup and Restore](../backup-restore/)
-- [Certificates — Common Issues](../../troubleshooting/common-issues/)
+- [Backup and restore](../backup-restore/index.md)
+- [Dates and limits](../../release-notes.md)
+- [Health checks](../health-checks/index.md)

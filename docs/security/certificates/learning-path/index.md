@@ -2,99 +2,83 @@
 tags:
   - learning-path
   - security
-description: "Recommended reading order for PKI and certificate management. Follow these stages in order to build a complete mental model before working with it in..."
+description: "A reading order for certificates, from the basics to building a CA, with a small exercise for each step."
 ---
 # PKI & Certificates — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for PKI and certificate management. Follow these stages in order to build a complete mental model before working with it in production.
+Learn certificates in five steps. Each step has pages to read, and one thing to try.
+
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
 
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a: "1. Understand"
+b: "2. Use"
+c: "3. Build"
+d: "4. Protect"
+e: "5. Fix"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** a computer with `openssl`. For step 3, two or three test virtual machines
+- **Changes:** do the exercises in a **test environment** only
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Step 1: Understand
 
-## Stage 1 — Architecture
+- [How it works](../architecture/how-it-works/index.md): the chain, the name, the dates, and revoking
+- [Standards](../architecture/design-standards/index.md): lifetimes, keys and names
 
-**Goal**: Understand the PKI trust model, CA hierarchy, certificate anatomy, and how certificates underpin TLS, code signing, and mutual authentication.
+**Try it:** look at a real certificate, and find the issuer, the names and the end date.
 
-**Read in this order**:
+```bash
+openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -enddate -ext subjectAltName
+```
 
-- [How It Works](../architecture/how-it-works/) — X.509 certificate structure (Subject, Issuer, SAN, validity, key usage extensions), CA hierarchy (root CA offline, intermediate CA online), trust chain validation, certificate revocation (CRL, OCSP)
-- [Design Standards](../architecture/design-standards/) — Two-tier vs three-tier CA hierarchy decisions, root CA key length and algorithm (RSA 4096 / ECDSA P-384), intermediate CA offline storage, SAN vs wildcard certificate policy, certificate lifecycle design (issuance, renewal, revocation)
-- [Integrations](../architecture/integrations/) — ACME protocol and Let's Encrypt for public certificates, Microsoft ADCS for internal PKI, HashiCorp Vault PKI secrets engine, Venafi TLS Protect integration, certificate stores: JKS (Java), PEM (Linux), PFX/PKCS12 (Windows)
+## Step 2: Use
 
-**Why first**: Every operational procedure — CSR generation, signing, deployment, renewal — only makes sense once you understand the trust chain and why certificate fields matter.
+- [Procedures](../operations/procedures/index.md): request, install, renew and revoke
+- [Commands](../operations/cli-reference/index.md): `openssl`, `certutil`, `certreq` and `keytool`
+- [Trust stores](../operations/certificate-trust/index.md): make computers trust your own CA
 
----
+**Try it:** make a key and a request with two names. Check both names in the request.
 
-## Stage 2 — Deployment
+## Step 3: Build
 
-**Goal**: Stand up an internal CA, issue first certificates, and configure trust distribution to endpoints.
+- [Build a CA](../deploy/pki-deployment/index.md): an offline root and an issuing CA
+- [Ports](../architecture/ports.md) and [integrations](../architecture/integrations/index.md)
+- [Backup and restore](../operations/backup-restore/index.md)
 
-**Read**:
+**Try it:** build the two CAs on test machines. Then delete the issuing CA, and restore it from the backup.
 
-- [Deploy](../deploy/) — Internal CA deployment (Microsoft ADCS or Vault PKI), root CA ceremony procedure, intermediate CA issuance, trust anchor distribution to OS certificate stores, ACME client configuration for automated renewal
-- [PKI Deployment](../deploy/pki-deployment/) — Step-by-step CA hierarchy build, HSM integration for root CA key protection, CRL/OCSP responder deployment
+## Step 4: Protect
 
----
+- [Hardening](../security/hardening/index.md): unsafe templates and old web pages
+- [Access control](../security/access-control/index.md): who may do what, and auditing
+- [Encryption](../security/encryption/index.md): keys, HSMs and TLS versions
+- [Authentication](../security/authentication/index.md): sign in with a certificate
 
-## Stage 3 — Operations
+**Try it:** find all templates with *Supply in the request* in your test domain.
 
-**Goal**: Execute the CSR/sign/deploy cycle, manage renewals before expiry, and maintain certificate inventory.
+## Step 5: Fix
 
-**Read in this order**:
+- [Common issues](../troubleshooting/common-issues/index.md)
+- [Diagnostics](../troubleshooting/diagnostics/index.md)
+- [Error codes](../troubleshooting/known-issues.md)
+- [Escalation](../troubleshooting/escalation/index.md)
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; scan for certificates expiring within 30/60/90 days, validate OCSP responder availability, check CRL freshness
-- [CLI Reference](../operations/cli-reference/) — `openssl` command reference: `req`, `x509`, `pkcs12`, `verify`, `s_client`; `certutil` on Windows; `keytool` for JKS management; ACME client CLI
-- [Procedures](../operations/procedures/) — CSR generation for a new service, CA signing workflow (internal vs external CA), certificate deployment to web server/load balancer/application, emergency revocation procedure
-- [Certificate Trust](../operations/certificate-trust/) — Installing CA chains into OS trust stores (Linux `/etc/pki`, Windows certmgr), Java cacerts update, application-specific trust store management
-- [Backup & Restore](../operations/backup-restore/) — CA database backup, private key escrow and recovery procedure, certificate store backup before renewal
-- [Scripts](../operations/scripts/) — Automated expiry scanning scripts, ACME auto-renewal hooks, certificate deployment automation for Nginx/Apache/F5
+**Try it:** leave the intermediate out on a test web server. See which programs still work, and what `openssl` says.
 
----
+## See also
 
-## Stage 4 — Security
-
-**Goal**: Protect CA private keys, enforce certificate policy, and prevent certificate misuse.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — CA administrator role separation, certificate requestor vs approver workflow, ADCS template permission ACLs
-- [Authentication](../security/authentication/) — Client certificate mutual TLS (mTLS) configuration, certificate-based SSH authentication, code signing certificate controls
-- [Encryption](../security/encryption/) — CA private key protection (HSM, air-gapped root), TLS 1.2+ enforcement on CA web enrollment, PKCS12 export password requirements
-- [Hardening](../security/hardening/) — Root CA kept offline (powered off when not in use), short intermediate CA validity periods, CT log monitoring for rogue certificates, certificate pinning considerations
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose expired certificate errors, trust chain failures, and OCSP/CRL validation issues.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — TLS handshake failure (certificate expired, untrusted CA, SAN mismatch), OCSP stapling not working, CRL too large causing validation timeout, JKS/PFX password mismatch
-- [Diagnostics](../troubleshooting/diagnostics/) — `openssl s_client -connect`, `openssl verify`, `openssl x509 -text`, browser certificate chain inspector, `certutil -verify` on Windows, OCSP responder test
-- [Escalation](../troubleshooting/escalation/) — CA vendor support for ADCS or Vault issues, escalation for suspected CA compromise (revoke intermediate), public CA misissuance report via CT logs
-
-**Why last**: Certificate errors are almost always caused by misunderstanding the trust chain or expiry model — both established in the Architecture stage before any operational work.
+- [Health checks](../operations/health-checks/index.md)
+- [Dates and limits](../release-notes.md)
+- [Microsoft: free course about building a CA](https://learn.microsoft.com/training/modules/certificate-services-root-issuing-authority/)

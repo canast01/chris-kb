@@ -2,65 +2,33 @@
 tags:
   - operations
   - security
-description: "Losing a Certificate Authority's private key is an unrecoverable event — every certificate it issued becomes untrusted."
+description: "Back up and restore a certificate authority: key, database and settings of AD CS, and a private OpenSSL CA."
 ---
 # Certificates — Backup & Restore
 
 <div class="kb-summary">
-Losing a Certificate Authority's private key is an unrecoverable event — every certificate it issued becomes untrusted.
+How to back up and restore your certificate authority, and why losing its key is so serious.
 </div>
 
- This page covers the full backup and restore lifecycle for both Windows Active Directory Certificate Services (ADCS) and OpenSSL-based private CAs, including key ceremony documentation, PKCS#12 export, and validated restore procedures.
-
----
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(Backup Restore)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Backup Strategy Overview
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Backup / Restore Workflow
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Windows ADCS  Backup
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: PKCS12 (PFX) Export
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: OpenSSL Private CA  Backup
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Windows ADCS  Restore Procedure
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
+```d2
+direction: right
+ca: "CA"
+b: "Key, database,\nsettings"
+e: "Encrypted copy\nin another place"
+t: "Test the restore"
+ca -> b -> e -> t
 ```
+
+!!! danger "What happens if you lose the key"
+    You can't issue or revoke certificates any more, and you can't make a new CRL. Existing certificates work only **until the CRL ends**. Then you must build a new CA and replace **all** certificates.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** administrator on the CA. For the OpenSSL CA: `root`
+- **Changes:** a backup doesn't stop the CA. A **restore** does, and it can overwrite newer data
+- **Protect the backup:** whoever has the key and its password can make certificates in your name
 
----
-
-## Backup Strategy Overview
+## What to Back Up
 
 | Component | What to Back Up | Tool |
 |---|---|---|
@@ -70,12 +38,6 @@ ENG --> SRC: Done
 | OpenSSL CA | `ca.key`, `ca.crt`, `index.txt`, `serial`, `crlnumber` | `openssl`, filesystem copy |
 | PKCS#12 bundle | Certificate + chain + key (portable) | `openssl pkcs12` / `certutil` |
 | Issued end-entity certs | PEM/PFX archives | Application-specific |
-
----
-
-## Backup / Restore Workflow
-
-![Backup / Restore Workflow](../../../../assets/security-certificates-operations-backup-restore-mermaid-svg.svg)
 
 ---
 
@@ -149,11 +111,11 @@ If the CA has a `CAPolicy.inf` file (`%windir%\CAPolicy.inf`), back that up too.
 
 PKCS#12 bundles a certificate, its private key, and the chain into a single portable file. Use this format for CA migration, archival, and handing off certificates between systems.
 
-### Windows — Export with certutil
+### Windows — Export a Certificate with Its Key
 
-```cmd
-REM Export a certificate by thumbprint from the local machine store
-certutil -exportpfx -p "StrongPassphrase" My <Thumbprint> C:\export\cert.pfx
+```powershell
+$pw = Read-Host "Password for the file" -AsSecureString
+Export-PfxCertificate -Cert Cert:\LocalMachine\My\<thumbprint> -FilePath C:\<safe-folder>\cert.pfx -Password $pw
 ```
 
 ### OpenSSL — Create a PKCS#12 Bundle
@@ -199,7 +161,15 @@ The OpenSSL CA directory structure must be backed up atomically (while no signin
 
 ### Typical OpenSSL CA Directory
 
-![Certificates — Backup & Restore — Diagram](../../../../assets/security-certificates-operations-backup-restore-diagram.svg)
+| File | What it is |
+|---|---|
+| `ca.key` | The private key. **The most important file** |
+| `ca.crt` | The certificate of the CA |
+| `index.txt` | All issued and revoked certificates |
+| `serial`, `crlnumber` | The next numbers. Without them, numbers can be used twice |
+| `openssl.cnf` | The settings |
+
+The script below expects these files in `/etc/ssl/CA`. Change the names if yours are different.
 
 ### Backup Command
 
@@ -352,9 +322,9 @@ Check the owner, permissions, serial number, CRL number and revoked certificates
 
 ---
 
-## Key Ceremony Documentation
+## Key Ceremony
 
-A key ceremony is the formal, witnessed procedure for generating or accessing a CA's root private key. It should be documented and signed off by at least two authorized personnel.
+A key ceremony is the planned way to make, or use, the key of a **root CA**, with witnesses. Write down each step, and let at least two people sign it.
 
 ### Ceremony Checklist
 
@@ -364,11 +334,11 @@ A key ceremony is the formal, witnessed procedure for generating or accessing a 
 | 2 | Confirm air-gapped environment (or HSM) | Yes |
 | 3 | Generate CA key pair with specified algorithm and key length | Yes |
 | 4 | Record key fingerprint / serial in the ceremony log | Yes |
-| 5 | Encrypt key material and split into ≥2 key custodians (Shamir's Secret Sharing or dual-control) | Yes |
+| 5 | Encrypt the key. No single person may have both the key and its password. An HSM can require several people | Yes |
 | 6 | Store encrypted copies in separate physical locations | Yes |
 | 7 | Destroy plaintext key material from ceremony host | Yes |
 | 8 | Sign ceremony log | Yes |
-| 9 | Schedule next ceremony date | No |
+| 9 | Plan the next date, for example for the next root CRL | No |
 
 ### Ceremony Log Template Fields
 
@@ -387,29 +357,28 @@ Next Ceremony Date:
 
 ---
 
-## Backup Schedule and Retention
+## How Often
 
-| Backup Type | Frequency | Retention | Storage |
-|---|---|---|---|
-| CA database (full) | Weekly | 6 months | Encrypted, off-site |
-| CA database (incremental) | Daily | 30 days | Encrypted, on-site |
-| CA private key | At key generation / change only | Forever | HSM or offline vault |
-| CA registry config | After any config change | 6 months | With DB backup |
-| PKCS#12 export (offline copy) | Quarterly ceremony | Forever | Fireproof, off-site |
+These are our examples. Follow the rules of your company if they're stricter.
 
----
+| What | When | Keep it |
+|---|---|---|
+| CA database | Each day | At least 30 days |
+| Key and certificate of the CA | After you make or renew them | As long as you need the CA, and its old certificates |
+| Settings and `CAPolicy.inf` | After each change | With the database |
+| Test of a restore | Twice a year | Write down the result |
+
+When you don't need a CA key any more, destroy **all** copies, and write that down.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The files are there, and they aren't empty
+- [ ] A copy is in **another place**, and it's encrypted
+- [ ] The password is in a vault, and two people can get it
+- [ ] You restored it on a test server **without a network**, and `certutil -cainfo` showed the right CA
 
 ## See also
 
-- [Certificates — Procedures](../procedures/)
-- [Certificates — Health Checks](../health-checks/)
-- [Certificates — CLI Reference](../cli-reference/)
-- [Certificates — Scripts](../scripts/)
-- [Certificates — Install and Upgrade](../install-upgrade/)
-- [Certificates — Common Issues](../../troubleshooting/common-issues/)
+- [Move a CA](../install-upgrade/index.md#move-a-ca-to-a-new-windows-version)
+- [Renew the certificate of a CA](../procedures/index.md#renew-the-certificate-of-a-ca)
+- [Microsoft: backup steps](https://learn.microsoft.com/windows-server/identity/ad-cs/migrate-certification-authority#perform-backups)

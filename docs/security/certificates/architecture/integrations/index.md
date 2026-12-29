@@ -2,157 +2,134 @@
 tags:
   - architecture
   - security
-description: "Venafi TPP (or TLS Protect Cloud) provides the centralised policy and automation layer across all certificate sources. ADCS serves as the enterprise CA..."
+description: "Automate certificates with ACME and Certbot, cert-manager for Kubernetes, HashiCorp Vault, Venafi, and Windows autoenrollment."
 ---
 # Certificates — Integrations
 
 <div class="kb-summary">
-Venafi TPP (or TLS Protect Cloud) provides the centralised policy and automation layer across all certificate sources. ADCS serves as the enterprise CA backend for internal certificates.
+Which tool to use to get and renew certificates without manual work, with a small example for each.
+
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
-
----
-
-## Certificate Integration Topology
 
 ```d2
 direction: right
-
-v: "Venafi" {shape: rectangle}
-a: "Microsoft AD CS\ninternal CA" {shape: rectangle}
-s: "vSphere" {shape: rectangle}
-l: "F5, NetScaler" {shape: rectangle}
-n: "ServiceNow" {shape: rectangle}
-g: "SIEM" {shape: rectangle}
-c: "cert-manager\non Kubernetes" {shape: rectangle}
-h: "HashiCorp Vault PKI" {shape: rectangle}
-e: "Let's Encrypt" {shape: rectangle}
-
-v -> a: "requests certificates"
-v -> s: "installs certificates"
-v -> l: "installs certificates"
-v -> n: "approvals"
-v -> g: "logs"
-c -> a: "external issuer"
-c -> h: "Vault issuer"
-c -> e: "ACME issuer"
+le: "Public CA"
+ad: "AD CS"
+v: "Vault"
+w: "Web servers"
+k: "Kubernetes"
+p: "Windows"
+le -> w: "Certbot (ACME)"
+le -> k: "cert-manager"
+v -> k: "cert-manager"
+ad -> p: "autoenrollment"
 ```
 
-## Integration Map
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
-| Integration | Purpose | Protocol |
-|---|---|---|
-| Venafi TPP ↔ ADCS | Issue internal certs via Microsoft CA | DCOM / RPC |
-| Venafi TPP ↔ vSphere | Auto-enrol and renew vCenter/ESXi certs | REST API |
-| Venafi TPP ↔ F5 / NetScaler | LB certificate deployment automation | REST + credential objects |
-| Venafi TPP ↔ ServiceNow | Certificate request approval workflow | REST API |
-| Venafi TPP ↔ SIEM | Issuance, renewal, revocation events | Syslog |
-| HashiCorp Vault PKI | Short-lived certs for service-to-service mTLS | REST (Vault API) |
-| cert-manager ↔ ADCS / Vault | Kubernetes in-cluster cert automation | ACME / Vault issuer |
-| Let's Encrypt ACME | Public-facing service certificates | ACME (RFC 8555) |
+## Before you begin
 
-## Venafi TPP — ADCS CA Integration
+- **Access:** administrator of the tool, and of the server that gets the certificate
+- **Changes:** test in a test environment first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
-```powershell
-# On the Venafi server — verify CA connector is reachable
-# TPP UI → Configuration → Certificate Authorities → Test Connection
+## Which One?
 
-# ADCS template must have "Enroll" permission granted to the Venafi service account
-# Certificate Templates → Right-click → Properties → Security → Add svc-venafi → Enroll
-```
+| You have | Use |
+|---|---|
+| Windows computers in the domain | [Autoenrollment](../../deploy/pki-deployment/index.md#8-let-computers-enroll-by-themselves) |
+| Linux web servers on the internet | Certbot, or another ACME program |
+| Kubernetes or OpenShift | cert-manager |
+| Programs that need short certificates | HashiCorp Vault |
+| Many CAs, load balancers and teams | [Venafi](../../../products/venafi/index.md) |
 
-## HashiCorp Vault PKI
+## Certbot (Let's Encrypt)
+
+Test first with `--dry-run`. It uses the test system, and doesn't count for the limits.
 
 ```bash
-# Enable PKI secrets engine
-vault secrets enable -path=pki pki
-vault secrets tune -max-lease-ttl=87600h pki
-
-# Generate or import CA
-vault write pki/root/generate/internal common_name="corp.local Internal CA" ttl=87600h
-
-# Create a role for issuing certs
-vault write pki/roles/internal-services \
-    allowed_domains="corp.local,svc.cluster.local" \
-    allow_subdomains=true \
-    max_ttl=720h
-
-# Issue a certificate
-vault write pki/issue/internal-services common_name="myservice.svc.cluster.local" ttl=168h
+sudo certbot certonly --webroot -w /var/www/html -d <host-name> --dry-run
+sudo certbot certonly --webroot -w /var/www/html -d <host-name>
 ```
 
-## Kubernetes cert-manager
+**Certbot renews by itself, but the web server must reload.** Put this in `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh`, and make it executable. It runs only after a renewal that worked:
+
+```bash
+#!/bin/sh
+nginx -t && systemctl reload nginx
+```
+
+- Certbot 4.0 and newer renews when **one third** of the lifetime is left. Older versions always use 30 days, which won't fit certificates of 45 days well. **Upgrade.**
+- Check the timer with `systemctl list-timers`.
+- For a wildcard, you need the DNS method. Let the DNS login change only that one record.
+
+!!! warning "Let's Encrypt is for servers only"
+    Since [July 2026](https://letsencrypt.org/upcoming-features), its certificates don't have *client authentication* at all. If a program uses them to **sign in** to another system, use your own CA for that.
+
+## cert-manager (Kubernetes)
+
+After you [install cert-manager](https://cert-manager.io/docs/installation/helm) and an issuer:
 
 ```yaml
-# ClusterIssuer pointing at Vault PKI
 apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
+kind: Certificate
 metadata:
-  name: vault-issuer
+  name: app-tls
+  namespace: app
 spec:
-  vault:
-    server: https://vault.example.local:8200
-    path: pki/sign/internal-services
-    auth:
-      kubernetes:
-        role: cert-manager
-        mountPath: /v1/auth/kubernetes
-        serviceAccountRef:
-          name: cert-manager
+  secretName: app-tls
+  dnsNames:
+    - app.example.com
+  privateKey:
+    rotationPolicy: Always
+  issuerRef:
+    name: <issuer-name>
+    kind: ClusterIssuer
 ```
+
+- It renews at **two thirds** of the lifetime. Use `renewBeforePercentage` if you want another moment, not a fixed time.
+- Look at problems with `cmctl status certificate app-tls -n app`.
+- Your program must read the new file. Many read it only when they start.
+- Only the [two newest versions](https://cert-manager.io/docs/releases) are supported: 1.22 and 1.21 in December 2026.
+
+## HashiCorp Vault
+
+Vault can be an issuing CA **below** your root. Don't put your root in Vault.
 
 ```bash
-# Check certificate status in cluster
-kubectl get certificates -A
-kubectl describe certificate <name> -n <namespace>
-
-# Check cert-manager logs for issuance errors
-kubectl logs -n cert-manager deploy/cert-manager | tail -50
+vault secrets enable -path=pki_int pki
+vault secrets tune -max-lease-ttl=43800h pki_int
+vault write -field=csr pki_int/intermediate/generate/internal \
+  common_name="<issuing-ca-name>" > pki_int.csr
 ```
 
-## Let's Encrypt ACME (DNS-01 Challenge)
+Sign `pki_int.csr` with your root, then:
 
 ```bash
-# Using certbot with Route53 DNS-01 challenge
-certbot certonly \
-  --dns-route53 \
-  -d "*.corp.example.com" \
-  --email certs@corp.example.com \
-  --agree-tos \
-  --non-interactive
-
-# Auto-renewal via cron (certbot renew checks expiry < 30 days)
-0 3 * * * /usr/bin/certbot renew --quiet --post-hook "systemctl reload nginx"
+vault write pki_int/intermediate/set-signed certificate=@signed_chain.pem
+vault write pki_int/roles/<role-name> allowed_domains="app.example.com" \
+  allow_subdomains=true max_ttl=72h
+vault write pki_int/issue/<role-name> common_name="web.app.example.com" ttl=24h
 ```
 
-## ServiceNow Approval Workflow
+The last command shows the **private key** on the screen. Let programs do this, not people. Vault can also work as an [ACME server](https://developer.hashicorp.com/vault/docs/secrets/pki/considerations).
 
-Venafi TPP can trigger a ServiceNow workflow for certificates that require business approval:
+## Venafi
 
-1. Certificate request submitted via Venafi self-service portal or API.
-2. TPP policy engine evaluates request — if approval required, raises a ServiceNow change/task.
-3. Approver approves via ServiceNow → TPP receives callback → certificate issued.
-4. Certificate deployed to target system via TPP driver.
+See [Venafi integrations](../../../products/venafi/architecture/integrations/index.md) and [the `vcert` command](../../../products/venafi/operations/cli-reference/index.md).
 
-## Expiry Alerting
+## Verify
 
-```bash
-# Check certificate expiry on a remote host
-echo | openssl s_client -connect host.example.local:443 -servername host.example.local 2>/dev/null | \
-  openssl x509 -noout -dates
+After you automate it, check the whole way once:
 
-# Bulk expiry scan (Bash loop)
-for host in vcenter nsxmgr aria-ops aria-auto; do
-  expiry=$(echo | openssl s_client -connect ${host}.example.local:443 -servername ${host}.example.local 2>/dev/null | \
-    openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
-  echo "${host}: ${expiry:-UNKNOWN (could not check)}"
-done
-```
+1. Force one renewal in the test environment.
+2. Check that the **real server** shows the new date, with the [expiry check](../../operations/health-checks/index.md#check-the-real-servers).
+3. Break it on purpose, and check that someone gets an alert.
 
-Venafi TPP / Aria Operations integrations provide dashboard-level expiry visibility — raw CLI checks above are for ad-hoc verification.
+## See also
+
+- [Procedures](../../operations/procedures/index.md)
+- [Ports](../ports.md)
+- [Certbot user guide](https://eff-certbot.readthedocs.io/en/stable/using.html)

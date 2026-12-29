@@ -2,171 +2,125 @@
 tags:
   - architecture
   - security
-description: "Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-gapped Root CA at the trust anchor, an online Issuing CA for day-to-day..."
+description: "What a certificate is, how computers decide to trust it, how it is issued and renewed, and how it can be revoked."
 ---
 # Certificates — How It Works
 
 <div class="kb-summary">
-Certificate infrastructure follows a three-tier PKI hierarchy: an offline, air-gapped Root CA at the trust anchor, an online Issuing CA for day-to-day issuance, and optionally a Registration Authority (RA) to separate enrolment approval from issuance.
+What a certificate is, how computers decide to trust it, and what happens in its life.
+
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
 
- Internal PKI is implemented with Microsoft ADCS. External and public-facing services use commercial CAs (DigiCert, Entrust) or Let's Encrypt via ACME.
+```d2
+direction: down
+root: "Root CA\ntrusted by computers"
+sub: "Issuing CA"
+srv: "Server certificate"
+b: "Browser or program"
+root -> sub: "signs"
+sub -> srv: "signs"
+srv -> b: "sent by the server"
+root -> b: "already in the trust store"
+```
 
----
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** none. This page only explains
+- **Changes:** none
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## What Is in a Certificate?
 
-## PKI Hierarchy
+A certificate is a small file that says: *this public key belongs to this name*. A certificate authority (CA) signs it.
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
----
-
-## Certificate Lifecycle Flow
-
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
-
----
-
-## ADCS Role Components
-
-| Component | Description |
+| Part | What it means |
 |---|---|
-| Certification Authority (CA) | Core CA service; issues and revokes certificates |
-| CA Web Enrollment | Browser-based manual certificate requests (legacy) |
-| Network Device Enrollment Service (NDES) | SCEP for network devices and mobile MDM |
-| Online Responder (OCSP) | Real-time revocation status; preferred over CRL for large deployments |
-| Certificate Enrollment Web Service (CEP/CES) | HTTP(S)-based auto-enrollment for non-domain members |
+| Subject Alternative Name (SAN) | The names it's for. **Browsers look only here**, not at the *Common Name* |
+| Issuer | The CA that signed it |
+| Valid from, valid to | The dates. Outside them, it isn't trusted |
+| Public key | Anyone may see it |
+| Key usage, extended key usage | What it's for: a server, a person, or signing code |
+| CDP | Where the list of revoked certificates is |
+| AIA | Where the certificate of the CA is |
 
----
+The **private key** isn't in the certificate. It stays on the server. Whoever has it can pretend to be that server.
 
-## Certificate Templates
+## How Does a Computer Decide to Trust It?
 
-Templates are created on the Issuing CA and determine key usage, validity, and enrollment permissions.
+It checks all of these. If one fails, there's an error:
 
-| Template Name | Purpose | Key Usage | Validity |
-|---|---|---|---|
-| `WebServer-Internal` | Internal HTTPS services | Server Authentication | 2 years |
-| `WorkstationAuth` | Computer authentication (802.1X) | Client Authentication | 1 year |
-| `SmartcardLogon` | User smart card / FIDO logon | Smart Card Logon | 1 year |
-| `CodeSigning-Internal` | Internal script / binary signing | Code Signing | 1 year |
-| `SubCA` | Issuing CA certificate | All key usages | 10 years |
+1. **Chain:** can I follow the signatures up to a root that I trust?
+2. **Date:** is it valid now?
+3. **Name:** is the name that I typed in the SAN?
+4. **Purpose:** may it be used for a server?
+5. **Revoked:** is it on a list of revoked certificates? Many programs don't check this, or ignore it when they can't reach the list.
 
-```powershell
-certutil -catemplates
-Get-CATemplate -TemplateName "WebServer-Internal"
+!!! tip "The most common mistake"
+    The server must send its own certificate **and the intermediate**. The root isn't needed. Without the intermediate, some programs work and others don't, because some find it by themselves.
+
+## CA Levels
+
+| Level | What it does | Online? |
+|---|---|---|
+| Root CA | Signs only other CAs | No. Powered off |
+| Issuing CA | Issues certificates every day | Yes |
+
+Two levels are enough for most companies. With three, there's a *policy CA* between them. That's only useful if separate groups need their own rules.
+
+If an issuing CA is hacked, you revoke it with the root, and build a new one. If the **root** is hacked, you must replace everything.
+
+## AD CS Parts
+
+| Part | What it does | Do you need it? |
+|---|---|---|
+| Certification Authority | Issues and revokes | Yes |
+| Certificate templates | Rules for each kind of certificate. In Active Directory, for the whole forest | Yes, with an *enterprise* CA |
+| Autoenrollment | Computers and users get and renew certificates by themselves | Mostly yes |
+| Online Responder (OCSP) | Answers for one certificate, instead of a whole list | Only for a good reason |
+| Web Enrollment | An old website to ask for certificates | **Mostly no.** It's a known target. See [Hardening](../../security/hardening/index.md) |
+| NDES | For network devices (SCEP) | Only if devices need it |
+
+A **standalone** CA has no templates, and waits for approval. That's good for a root. An **enterprise** CA uses templates and Active Directory.
+
+## The Life of a Certificate
+
+```d2
+direction: right
+k: "Make a key"
+c: "Make a request\n(CSR)"
+s: "CA checks\nand signs"
+i: "Install,\nreload"
+r: "Renew\nin time"
+k -> c -> s -> i -> r
+r -> k: "new key"
 ```
 
----
+The key is made **on the server**, and only the request goes to the CA. That way, the private key never travels.
 
-## CDP and AIA Configuration
+## What Does Revoke Mean?
 
-CRL Distribution Points (CDP) and Authority Information Access (AIA) extensions must be resolvable by all relying parties — including non-domain members.
+The CA puts the serial number on a signed list, the **CRL**. Programs download the list and check it.
 
-```powershell
-# View current CDP and AIA configuration
-certutil -getreg CA\CRLPublicationURLs
-certutil -getreg CA\CACertPublicationURLs
+- A CRL has an end date. **If it's too old, programs that check it refuse all certificates of that CA**, also the good ones.
+- Programs keep a CRL until it ends. So a revoked certificate can work for hours or days longer.
+- **OCSP** asks about one certificate. For public CAs, it's [optional since March 2024](https://cabforum.org/2023/07/14/ballot-sc063v4-make-ocsp-optional-require-crls-and-incentivize-automation). Let's Encrypt [turned it off in August 2025](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life).
 
-# Set CDP via PowerShell (restart CertSvc after changes)
-$cdpUrls = @(
-  "1:C:\Windows\system32\CertSrv\CertEnroll\%3%8%9.crl",
-  "2:ldap:///CN=%7%8,CN=%2,CN=CDP,CN=Public Key Services,CN=Services,%6%10",
-  "2:http://pki.corp.example.com/crl/%3%8%9.crl"
-)
-certutil -setreg CA\CRLPublicationURLs ($cdpUrls -join "\n")
-Restart-Service CertSvc
-```
+## Public or Internal CA?
 
----
+| | Public CA | Your own CA |
+|---|---|---|
+| Trusted by | Everyone | Only computers that have your root |
+| Longest TLS certificate | [200 days now, 47 days in 2029](../../release-notes.md) | You decide |
+| Names | Only domains that you own | Any |
+| Everyone can see the names | **Yes**, in public logs | No |
+| Use it for | Websites for customers and partners | Internal servers, computers and users |
 
-## Auto-Enrollment via Group Policy
+## See also
 
-Auto-enrollment automatically issues and renews certificates to domain members without user interaction.
-
-```yaml
-GPO Path: Computer Configuration > Windows Settings > Security Settings >
-          Public Key Policies > Certificate Services Client - Auto-Enrollment
-
-Settings:
-  - Configuration Model: Enabled
-  - Renew expired certificates: Checked
-  - Update certificates that use certificate templates: Checked
-  - Expiry notification: 10% before expiry
-```
-
-```powershell
-# Trigger manual auto-enrollment on a client
-certutil -pulse
-
-# View certificates in the machine store
-Get-ChildItem Cert:\LocalMachine\My | Select-Object Subject, NotAfter, Thumbprint
-```
-
----
-
-## OCSP and CRL Revocation Validation
-
-```mermaid
-sequenceDiagram
-    participant client as TLS Client
-    participant server as TLS Server
-    participant ocsp as OCSP Responder
-    participant crlDist as CRL Distribution Point
-
-    client->>server: TLS ClientHello
-    server-->>client: Certificate (+ OCSP staple if enabled)
-    note over client: Client must verify revocation status
-
-    alt OCSP Stapling (preferred)
-        note over client,server: OCSP response embedded in TLS handshake
-        client->>client: Verify stapled OCSP response signature
-    else OCSP Live Query
-        client->>ocsp: OCSP Request (cert serial + issuer)
-        ocsp-->>client: OCSP Response (good / revoked / unknown)
-    else CRL Fallback
-        client->>crlDist: HTTP GET CRL file
-        crlDist-->>client: CRL (signed list of revoked serials)
-        client->>client: Check serial against CRL
-    end
-
-    client->>server: Continue TLS handshake (if not revoked)
-```
-
----
-
-## Root CA Key Ceremony
-
-The Root CA private key is the most sensitive component of the PKI. Key ceremony requirements:
-
-- Performed in a secure, access-controlled room with at least two witnesses
-- Key generated inside an HSM (e.g., nCipher, Thales) or a verified offline server
-- Key backup stored in HSM firmware card set with M-of-N quorum (e.g., 3-of-5)
-- Ceremony is documented, signed by all witnesses, and stored with the CA policy documentation
-- Root CA certificate renewed 12 months before expiry with a new key pair
-
----
-
-## CRL and OCSP Monitoring
-
-```powershell
-# Check CRL validity and next publish time
-certutil -URL http://pki.corp.example.com/crl/IssuingCA.crl
-
-# Verify the CRL is accessible and not expired
-certutil -verify -urlfetch <certificate.cer>
-
-# Check OCSP responder health
-certutil -URL http://ocsp.corp.example.com/ocsp
-```
-
-Set a monitoring alert to fire when the CRL validity period drops below 24 hours. The Issuing CA CRL overlap period should be set to at least 10% of the publication interval to avoid gaps.
+- [Design standards](../design-standards/index.md)
+- [Build a CA](../../deploy/pki-deployment/index.md)
+- [Microsoft: what is a CA?](https://learn.microsoft.com/windows-server/identity/ad-cs/certification-authority-role)

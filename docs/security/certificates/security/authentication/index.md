@@ -1,104 +1,101 @@
 ---
 tags:
   - security
-description: "Authentication reference covering Root CA Lifecycle — Offline Operation Flow, Root CA Offline Procedure, Certificate Transparency (CT)."
+description: "Sign in with certificates: mutual TLS for programs, and smart cards or computer certificates in Active Directory with strong mapping."
 ---
 # Certificates — Authentication
 
 <div class="kb-summary">
-Authentication reference covering Root CA Lifecycle — Offline Operation Flow, Root CA Offline Procedure, Certificate Transparency (CT).
+How people, computers and programs can sign in with a certificate instead of a password.
+
+*Applies to: nginx, and Active Directory with Active Directory Certificate Services*
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "User / Service" as USR
-participant "Authentication" as SVC
-participant "Identity Provider\n(LDAP / OIDC / AD)" as IDP
-participant "Token / Session Store" as TOKEN
-
-USR -> SVC: Authentication request
-SVC -> IDP: Validate credentials
-IDP --> SVC: Identity confirmed
-SVC -> TOKEN: Issue session token
-TOKEN --> SVC: Token granted
-SVC --> USR: Access allowed
-
-note over SVC
-  Root CA Lifecycle  Offline Operation Flow
-  Root CA Offline Procedure
-  Certificate Transparency (CT)
-end note
-
-@enduml
+```d2
+direction: right
+c: "Client\ncertificate and key"
+s: "Server"
+ca: "Trusted CA\nfor clients"
+c -> s: "shows its certificate"
+s -> c: "shows its certificate"
+ca -> s: "checked against"
 ```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** administrator of the server or of Active Directory
+- **Changes:** a mistake can lock out everyone. Keep another way to sign in while you test
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Mutual TLS (mTLS)
 
-## Root CA Lifecycle — Offline Operation Flow
+Normally, only the server shows a certificate. With mTLS, the client shows one too. It's good for programs that talk to each other.
 
-```d2
-direction: down
+**nginx:**
 
-o: "Root CA\npowered off, no network" {shape: rectangle}
-q: "What is it\nneeded for?" {shape: diamond}
-a: "Sign a subordinate CA" {shape: rectangle}
-b: "Renew the root CA" {shape: rectangle}
-c: "Publish a new CRL\nbefore the old one expires" {shape: rectangle}
-t: "Carry the files out on\nchecked removable media" {shape: rectangle}
-f: "Power off and\nlock it away" {shape: rectangle}
-
-o -> q: "power on, with witnesses"
-q -> a: "new issuing CA"
-q -> b: "root is expiring"
-q -> c: "CRL is due"
-a -> t
-b -> t
-c -> t
-t -> f
+```nginx
+ssl_client_certificate /etc/nginx/client-ca.pem;
+ssl_verify_client on;
+ssl_verify_depth 2;
+ssl_crl /etc/nginx/client-ca.crl.pem;
 ```
 
-## Root CA Offline Procedure
+- `client-ca.pem` is the CA that issues **client** certificates. Don't put a public CA there, or anyone with a certificate from it can get in.
+- nginx doesn't download CRLs. Copy the new file before the old one ends, and reload. With an old file, it **refuses all clients**. The file needs a CRL for **each** CA in the chain.
+- A good certificate only says **who** it is. Your program must still check **what** they may do.
 
-The Root CA is powered on only for these specific events:
-1. Issuing a new Subordinate/Issuing CA certificate
-2. Renewing the Root CA certificate itself
-3. Updating the CRL (if Root CA issues CRL directly)
-
-```powershell
-# On Root CA — issue a subordinate CA certificate from a PKCS#10 CSR
-certreq -submit -attrib "CertificateTemplate:SubCA" SubCA-Request.req SubCA-Certificate.cer
-
-# After signing, power down Root CA immediately
-Stop-Computer -Force
-```
-
-## Certificate Transparency (CT)
-
-All publicly trusted certificates must be submitted to CT logs (required by CA/Browser Forum Baseline Requirements).
+**Test it:**
 
 ```bash
-# Verify a certificate has SCT (Signed Certificate Timestamps) embedded
-openssl x509 -in cert.pem -noout -text | grep -A 10 "CT Precertificate SCTs"
-
-# Check certificate in public CT logs
-# https://crt.sh/?q=<hostname> — search by domain
-# curl example:
-curl -s "https://crt.sh/?q=corp.example.com&output=json" | jq '.[0:5] | .[] | {id, issuer_name, not_before, not_after}'
+curl --cacert root-ca.crt --cert client.crt --key client.key https://<host>/
+curl --cacert root-ca.crt https://<host>/
 ```
+
+The first must work. The second must **fail**. If it works too, the check isn't on.
+
+!!! warning "Don't use public certificates to sign in"
+    Public CAs are removing *client authentication*. Let's Encrypt [doesn't have it any more](https://letsencrypt.org/upcoming-features). Use your own CA.
+
+## Sign In to Windows with a Certificate
+
+Smart cards, some Wi-Fi and some VPNs work this way. The domain controller checks:
+
+1. The certificate comes from a CA in the **NTAuth** store.
+2. It isn't revoked, and the CRL is reachable.
+3. It has a **strong link** to the account. That has been [required since February 2025](https://support.microsoft.com/topic/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers-ad2c23b0-15d8-4340-a468-4d4f3b188f16).
+
+The strong link is the security ID (SID) of the account. A Windows CA with updates adds it by itself, if the template builds the name **from Active Directory**.
+
+It's **missing** when the name is *supplied in the request*, or when the certificate comes from another tool. For Intune, see [Microsoft's steps](https://learn.microsoft.com/intune/device-configuration/certificates/scep-profiles).
+
+Look at the store:
+
+```powershell
+certutil -enterprise -viewstore NTAuth
+```
+
+**Only CAs that issue sign-in certificates belong there.** Each one can make a certificate for any user.
+
+## If Sign-In Fails
+
+| What you see | Look at |
+|---|---|
+| Event 39 in the *System* log of the domain controller | No strong link. Issue a new certificate |
+| The CA isn't trusted | The NTAuth store, and the root on the domain controller |
+| It fails for everyone at the same time | The CRL ended, or the domain controller's own certificate ended |
+| Only one user | Their certificate: the date, the name and the purpose |
+
+## Verify
+
+- [ ] A good client certificate works
+- [ ] **No** certificate, one from another CA, and a **revoked** one all fail
+- [ ] You know how to sign in if the CA or the CRL doesn't work
 
 ## See also
 
-- [Certificates — Access Control](../access-control/)
-- [Certificates — Encryption](../encryption/)
-- [Certificates — Security Hardening](../hardening/)
-- [Certificates — Common Issues](../../troubleshooting/common-issues/)
+- [Access control](../access-control/index.md)
+- [nginx: client certificates](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client)
+- [Known issues](../../troubleshooting/known-issues.md)

@@ -4,253 +4,113 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Procedures for raising support cases with Microsoft ADCS, commercial CAs (DigiCert, Entrust), and Let's Encrypt. Pre-collect diagnostics before opening..."
+description: "What to do in a certificate emergency, what to collect, and how to get support from Microsoft, DigiCert, Sectigo and Let's Encrypt."
 ---
 # Certificates — Escalation
 
 <div class="kb-summary">
-Procedures for raising support cases with Microsoft ADCS, commercial CAs (DigiCert, Entrust), and Let's Encrypt. Pre-collect diagnostics before opening any case to reduce round-trip delays.
+What to do in an emergency, what to collect, and where to get help.
+
+*Applies to: AD CS and public certificate authorities*
 </div>
-
----
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Escalation\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Support Channel Summary
-SYS --> ENG: Output
-ENG -> SYS: Microsoft ADCS
-SYS --> ENG: Output
-ENG -> SYS: DigiCert
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
-```
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
-
----
-
-## Support Channel Summary
-
-| Vendor | Support Channel | SLA Notes |
-|---|---|---|
-| Microsoft ADCS | support.microsoft.com | Premier / Unified Support required for Sev A/B |
-| DigiCert | digicert.com/support | 24/7 for critical; portal + phone |
-| Entrust | entrust.com/support | Portal; phone for P1 |
-| Let's Encrypt | community.letsencrypt.org | Community only; no paid support |
-| Venafi | support.venafi.com | See Venafi vendor-support page |
-
----
-
-## Microsoft ADCS
-
-### Pre-Collection Checklist
-
-Before opening a Microsoft support case, collect:
-
-```powershell
-# 1. Export CA event logs
-wevtutil epl Application C:\Temp\Application.evtx
-wevtutil epl System C:\Temp\System.evtx
-
-# 2. Test CA RPC connectivity
-certutil -ping
-
-# 3. Check the CRL (these only read it). Don't use "certutil -CRL" here: it PUBLISHES new CRLs
-certutil -cainfo crlstate
-certutil -cainfo crlstatus
-
-# 4. Verify CA service health
-sc query certsvc
-certutil -cainfo
-
-# 5. Export CA configuration for review
-certutil -dump > C:\Temp\ca-dump.txt
-certutil -getreg CA > C:\Temp\ca-registry.txt
-
-# 6. Collect certificate database statistics
-certutil -view -restrict "Disposition=20" -out "RequestID,CommonName,NotAfter" > C:\Temp\issued-certs.txt
-```
-
-### Common ADCS Issues
-
-| Symptom | First Check | Command |
-|---|---|---|
-| Auto-enrollment not working | GPO applied, CA reachable, template permissions | `certutil -pulse; gpresult /r` |
-| CRL download failing | HTTP/LDAP CDP accessibility | `certutil -URL <cdp_url>` |
-| CA service fails to start | CA cert or CRL expired | Check `certsvc` event log, `certutil -verify` |
-| Certificate request pending | Template requires CA Manager approval | `certsrv.msc` → Pending Requests |
-
----
-
-## DigiCert
-
-### Pre-Collection Checklist
-
-- Certificate **Order Number** (from DigiCert portal)
-- Certificate **Serial Number** (`certutil -dump <cert.cer>` or from browser)
-- Full **error message and timestamp**
-- Domain validation method used (DNS, HTTP, email)
-- For ACME: ACME client version, configuration, and challenge log output
-
-### Emergency Certificate Procedures
-
-DigiCert offers a **Certificate Replacement** (rekey) at no charge within the validity period:
-
-1. Log in to DigiCert portal → **Orders** → locate the certificate.
-2. Select **Reissue Certificate** and provide a new CSR.
-3. For emergency same-day issuance, call DigiCert Priority Support.
-
-Revocation (when key compromise suspected):
-
-1. Log in to DigiCert portal → **Orders** → **Revoke Certificate**.
-2. Provide reason code (Key Compromise, Affiliation Changed, Superseded, etc.).
-3. DigiCert revokes within 24 hours for standard reasons, 24 hours maximum for key compromise per BR requirements.
-
----
-
-## Entrust
-
-### Pre-Collection Checklist
-
-- Entrust **Certificate ID** (from Entrust portal)
-- Issuance **date and time**
-- Full error message from the requesting application
-- Whether the issue affects issuance, renewal, or validation
-
-### Emergency Procedures
-
-For P1 certificate outages (production service down):
-
-1. Open a case via entrust.com/support.
-2. Call the Entrust support phone line and reference the case number.
-3. For revocation due to key compromise, Entrust complies with CA/Browser Forum 24-hour revocation requirement.
-
----
-
-## Let's Encrypt
-
-Let's Encrypt provides no paid support. All issues are handled via the community forum at **community.letsencrypt.org**.
-
-### ACME Troubleshooting
-
-```bash
-# Test ACME challenge accessibility (HTTP-01)
-curl -v http://<domain>/.well-known/acme-challenge/<token>
-
-# Check certificate issuance logs (Certbot)
-journalctl -u certbot.service
-cat /var/log/letsencrypt/letsencrypt.log
-
-# Force a dry-run to validate ACME flow without issuing
-certbot renew --dry-run --cert-name <domain>
-
-# Check current certificate expiry
-certbot certificates
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error while running renew for example.com. The following error occurred: [Errno 13] Permission denied: '/etc/letsencrypt/renewal/example.com.conf'` | Run certbot commands with sudo or ensure the certbot service account has read/write access to `/etc/letsencrypt` and its log directory. |
-
-Common failure causes:
-- Port 80 blocked by firewall during HTTP-01 challenge
-- DNS propagation delay during DNS-01 challenge
-- Rate limit exceeded (5 duplicate certificates per week; 50 per domain per week)
-
-Check current rate limit status: **crt.sh** — search for your domain to see recently issued certificates.
-
----
-
-## Escalation Path by Vendor
 
 ```d2
 direction: right
-
-issue: "Certificate / CA issue requiring vendor support" {shape: rectangle}
-vendor: "Which CA\n/ vendor?" {shape: rectangle}
-msSupport: "Microsoft — support.microsoft.com\n(Premier / Unified Support for Sev A/B" {shape: rectangle}
-dgSupport: "DigiCert — digicert.com/support\n24/7 for critical; portal + phone\nPre-collect: Order Number, Serial, domain\nvalidation method" {shape: rectangle}
-enSupport: "Entrust — entrust.com/support\nPortal; phone for P1\nPre-collect: Certificate ID, issuance date, error" {shape: rectangle}
-leSupport: "Let" {shape: rectangle}
-venafiSupport: "Venafi — see Venafi vendor-support page" {shape: rectangle}
-preCollect: "Run pre-collection checklist\nbefore opening case" {shape: rectangle}
-
-issue -> vendor
-vendor -> msSupport
-vendor -> dgSupport
-vendor -> enSupport
-vendor -> leSupport
-vendor -> venafiSupport
-msSupport -> preCollect
-dgSupport -> preCollect
-enSupport -> preCollect
+p: "Problem"
+s: "Security team\nif a key is stolen"
+c: "Collect facts"
+v: "Vendor support"
+p -> s
+p -> c -> v
 ```
 
----
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
-## Certificate Emergency Response
+## Before you begin
 
-### Suspected Key Compromise
+- **Access:** an account at the vendor, and someone who may open cases
+- **Changes:** collecting only reads. Get approval before you revoke anything
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
-1. **Immediately revoke** the certificate via the issuing CA or vendor portal.
-2. Generate a new key pair and CSR on a clean, verified host.
-3. Re-issue the certificate with the new key.
-4. Replace the certificate in all affected services.
-5. Audit access logs for the period the key may have been exposed.
-6. Document the incident and notify the security team.
+## A Key May Be Stolen
 
-### Expired Certificate Response
+1. **Call the security team now.** Don't delete anything. They need the evidence.
+2. Replace the certificate with a **new key**, then [revoke the old one](../../operations/procedures/index.md#revoke-a-certificate).
+3. For a public certificate, the CA must revoke it **within 24 hours** after it knows that the key is stolen. So have the new one ready.
+4. **Is it the key of a CA?** Stop the CA service, take it off the network, and open a case with Microsoft with the highest priority.
+
+## A Certificate Has Expired
+
+1. Find **all** servers that use it. Look at the load balancer too.
+2. [Renew it](../../operations/procedures/index.md#renew-a-certificate). For your own CA, that takes minutes.
+3. Install it, reload, and [check the real server](../../operations/procedures/index.md#check-the-real-server).
+4. **Don't** tell users to click away the warning.
+5. Afterwards: who was the owner, and why was there no alert?
+
+## Check for Secrets Before You Send Anything
+
+!!! danger "Never send a private key"
+    Not to support, and not to a colleague. No `.key`, `.pfx` or `.p12` files, no passwords, and no CA backup. A certificate (`.cer`, `.crt`) and a request (`.csr`) are fine.
+
+1. Collect only what support asks for, and read **all** of it first. Logs can contain names, addresses and passwords.
+2. Did you find a secret? **Don't send it. Call the security team.** The same if someone already sent one: deleting it doesn't make it safe again.
+3. Use only the official upload of the vendor. No email, and no chat.
+
+## What to Collect
+
+For every case:
+
+- [ ] The exact error, with date, time and time zone
+- [ ] What changed, and since when
+- [ ] One computer where it works, and one where it doesn't
+- [ ] The certificate file, **without** the key
+
+For AD CS, on the CA. These commands only read. `certutil -CRL` isn't in the list, because it publishes a new CRL:
 
 ```powershell
-# Find all expired certificates in the machine store
-Get-ChildItem Cert:\LocalMachine\My |
-  Where-Object { $_.NotAfter -lt (Get-Date) } |
-  Select-Object Subject, NotAfter, Thumbprint
-
-# Check which service is using an expired certificate
-netsh http show sslcert | Select-String -Pattern "Thumbprint|IP:port"
+$out = "C:\Temp\ca-case"; New-Item -ItemType Directory $out -Force | Out-Null
+Get-ComputerInfo -Property OsName, OsVersion, OsBuildNumber > $out\os.txt
+certutil -cainfo           > $out\cainfo.txt
+certutil -cainfo crlstate  > $out\crlstate.txt
+certutil -getreg CA        > $out\ca-settings.txt
+certutil -getreg policy    > $out\policy-settings.txt
+wevtutil epl Application $out\Application.evtx
+wevtutil epl System $out\System.evtx
 ```
 
-Target resolution time: expired internal certificate — 2 hours. Expired external/public certificate — 1 hour (P1 incident).
+## Where to Get Help
 
----
+| CA | Where | Have ready |
+|---|---|---|
+| Microsoft AD CS | [Microsoft support for business](https://support.microsoft.com/supportforbusiness) | Your contract, and the files above |
+| DigiCert | [Chat, phone or email](https://docs.digicert.com/en/certcentral/contact-digicert-support.html), from CertCentral | Order number and serial number |
+| Entrust, public certificates | [**Sectigo**, since September 2025](https://www.sectigo.com/entrust-migration) | Order number |
+| Let's Encrypt | [The community](https://community.letsencrypt.org). There's no paid support. First look at the [status page](https://letsencrypt.status.io) | The domain, and the log. **It's public**, so remove private things |
+| Venafi | [Its own page](../../../products/venafi/troubleshooting/escalation/index.md) | |
 
-## Verify resolution
+## Good to Know for DigiCert
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- **Remove or change a name** in a reissue, and DigiCert [revokes the old certificate within 72 hours](https://docs.digicert.com/en/certcentral/order-and-manage-certificates/manage-certificate-orders/reissue-certificates.html). Install the new one before that.
+- [Revoke one certificate](https://docs.digicert.com/en/certcentral/order-and-manage-certificates/manage-certificate-orders/revoke-certificates/revoke-a-single-certificate-on-an-order.html), and the order stays open. Revoke **all** certificates of an order, and it's closed.
+
+## How Fast Must a Public CA Revoke?
+
+| Reason | At most |
+|---|---|
+| The key is stolen, or you ask for it | 24 hours |
+| Most other reasons, for example a mistake in the certificate | 5 days |
+
+These are the [rules for all public CAs](https://cabforum.org/working-groups/server/baseline-requirements/requirements/). So if the **CA** made a mistake, you can have only a few days to replace everything. Another reason to automate.
+
+## Verify
+
+- [ ] The problem is gone, also for the users who reported it
+- [ ] The case number and the cause are written down
+- [ ] The collected files are deleted
 
 ## See also
 
-- [Certificates — Common Issues](../common-issues/)
-- [Certificates — Diagnostics](../diagnostics/)
-- [Certificates — Procedures](../../operations/procedures/)
+- [Diagnostics](../diagnostics/index.md)
+- [Common issues](../common-issues/index.md)
+- [Encryption: if a key is stolen](../../security/encryption/index.md#if-a-key-is-stolen)

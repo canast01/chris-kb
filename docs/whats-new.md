@@ -19,6 +19,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Certificate pages rewritten
+
+- **22 pages rewritten** for certificates and your own certificate authority (AD CS), and the backup page was corrected.
+- **A dangerous mistake is fixed:** the old page used the wrong number to revoke a stolen key. The right one is **1**. See [Revoke a certificate](security/certificates/operations/procedures/index.md#revoke-a-certificate).
+- **New:** [how to find unsafe templates](security/certificates/security/hardening/index.md#check-the-templates), [error codes](security/certificates/troubleshooting/known-issues.md), and a tested [script to check a CRL](security/certificates/operations/scripts/index.md#check-a-crl).
+- **Shorter lifetimes:** see [all dates](security/certificates/release-notes.md) for public certificates.
+- **Removed:** five scripts that never existed, passwords in commands, and advice to copy files into the wrong folder.
+- The `openssl` commands were tested. The Windows commands were **not** run on a real CA.
+
 ### 2026-12-29 — Venafi pages rewritten
 
 - **19 pages rewritten** for Venafi, which is now called *Trust Protection Foundation*, from Palo Alto Networks.

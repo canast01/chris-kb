@@ -2,178 +2,133 @@
 tags:
   - operations
   - security
-description: "Adding CA certificates to OS and application trust stores so that TLS connections to internal services succeed. Covers Linux (RHEL, Ubuntu/Debian)..."
+description: "Make Windows, Ubuntu, RHEL, Java, Python and containers trust your own certificate authority, and remove an old one."
 ---
 # Certificate Trust Store Management
 
 <div class="kb-summary">
-Adding CA certificates to OS and application trust stores so that TLS connections to internal services succeed. Covers Linux (RHEL, Ubuntu/Debian), Windows (machine store and GPO), Java keystores, and verification commands.
+How to make computers and programs trust your own CA: Windows, Linux, Java, Python and containers.
+
+*Applies to: Windows, Ubuntu, Debian, RHEL and similar, Java, and common programs*
 </div>
 
 ```d2
-direction: down
-
-ubuntu_debian: "Ubuntu / Debian" {shape: rectangle}
-rhel_rocky_almalinux: "RHEL / Rocky / AlmaLinux" {shape: rectangle}
-windows_local_machine_store: "Windows — Local Machine Store" {shape: rectangle}
-windows_gpo_domain_distribution: "Windows — GPO (Domain Distribution)" {shape: rectangle}
-java_keystore: "Java Keystore" {shape: rectangle}
-verification_commands: "Verification Commands" {shape: rectangle}
-
-ubuntu_debian -> rhel_rocky_almalinux: uses
-rhel_rocky_almalinux -> windows_local_machine_store: uses
-windows_local_machine_store -> windows_gpo_domain_distribution: uses
-windows_gpo_domain_distribution -> java_keystore: uses
-java_keystore -> verification_commands: uses
+direction: right
+r: "Root CA\ncertificate"
+g: "Windows\nGroup Policy"
+l: "Linux\nsystem store"
+j: "Java\ncacerts"
+p: "Programs with\ntheir own list"
+r -> g
+r -> l
+r -> j
+r -> p
 ```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** administrator on the computer. For Group Policy, rights to edit the policy
+- **Changes:** a trusted root can vouch for **any** website or server. Add only a CA that your security team approved
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
-
-## Ubuntu / Debian
+!!! danger "Check the fingerprint first"
+    Compare it with the one that you got **another way**, for example on paper from the PKI team. Then add it.
 
 ```bash
-cp internal-ca.crt /usr/local/share/ca-certificates/internal-ca.crt
-update-ca-certificates
-# Verify
-openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt server.crt
+openssl x509 -in root-ca.crt -noout -subject -fingerprint -sha256
 ```
 
-## RHEL / Rocky / AlmaLinux
+**Add only the root.** The servers must send the intermediate themselves.
 
-```bash
-cp internal-ca.crt /etc/pki/ca-trust/source/anchors/internal-ca.crt
-update-ca-trust extract
-# Verify
-trust list | grep "internal-ca"
-```
+## Windows, Many Computers
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `trust list | grep "internal-ca"` returns no results | Confirm the certificate was successfully copied to /etc/pki/ca-trust/source/anchors/ and that update-ca-trust extract completed without errors. |
+In an Active Directory forest with an enterprise CA, or after `certutil -dspublish`, the root arrives by itself. Otherwise:
 
-## Windows — Local Machine Store
+1. Open **Group Policy Management**, and make a policy for the right computers.
+2. Go to **Computer Configuration > Policies > Windows Settings > Security Settings > Public Key Policies > Trusted Root Certification Authorities**.
+3. Right-click, choose **Import**, and pick the root certificate.
+4. Test on one computer:
 
 ```powershell
-# Import CA cert to Trusted Root CA store on a single machine
-certutil -addstore "Root" internal-ca.crt
-
-# Verify
-certutil -viewstore -enterprise Root | findstr "Corp"
+gpupdate /force
+Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like "*<root-ca-name>*" | Format-List Subject, Thumbprint, NotAfter
 ```
 
-## Windows — GPO (Domain Distribution)
+## Windows, One Computer
 
-1. Open **Group Policy Management** and create or edit a GPO linked to the domain.
-2. Navigate to: `Computer Configuration → Windows Settings → Security Settings → Public Key Policies → Trusted Root Certification Authorities`
-3. Right-click → **Import** → select the CA certificate file.
-4. Apply the GPO and run `gpupdate /force` on a test machine.
-5. Verify: open `certlm.msc` → Trusted Root Certification Authorities → check the CA appears.
+```powershell
+Import-Certificate -FilePath .\root-ca.cer -CertStoreLocation Cert:\LocalMachine\Root
+```
 
-This distributes the Root CA certificate to all domain-joined machines automatically at next Group Policy refresh.
+## Ubuntu and Debian
 
-## Java Keystore
+The file must be **PEM**, must end in `.crt`, and must have **one** certificate.
 
 ```bash
-# Import CA cert into JVM trust store
-keytool -import \
-  -alias internal-ca \
-  -file internal-ca.crt \
-  -keystore $JAVA_HOME/lib/security/cacerts \
-  -storepass changeit \
-  -noprompt
-
-# Verify
-keytool -list -keystore $JAVA_HOME/lib/security/cacerts -storepass changeit | grep internal-ca
+sudo cp root-ca.crt /usr/local/share/ca-certificates/root-ca.crt
+sudo update-ca-certificates
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `keytool error: java.lang.Exception: Certificate already exists with alias <internal-ca>` | Compare both certificates' SHA-256 fingerprints first. If this is a new CA, import it under a **new** alias. Keep the old one until nothing uses it. |
+Snap programs, also browsers, [don't use this store](https://documentation.ubuntu.com/server/how-to/security/install-a-root-ca-certificate-in-the-trust-store).
 
----
-
-## Verification Commands
-
-### openssl Chain Verification
+## RHEL, Rocky and AlmaLinux
 
 ```bash
-# Full chain verification
-openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt server.crt
-
-# Verify chain from a specific CA file
-openssl verify -CAfile internal-ca.crt -untrusted intermediate.crt server.crt
-
-# Inspect certificate details
-openssl x509 -in server.crt -noout -text | grep -E "Subject:|Issuer:|Not After|Not Before|DNS:"
-
-# Check certificate fingerprint (compare with expected)
-openssl x509 -in server.crt -noout -fingerprint -sha256
-
-# Test live TLS trust from the OS
-openssl s_client -connect <hostname>:443 -CAfile /etc/ssl/certs/ca-certificates.crt </dev/null 2>&1 | grep -E "Verify return|Certificate chain"
+sudo cp root-ca.crt /etc/pki/ca-trust/source/anchors/
+sudo update-ca-trust extract
+trust list --filter=ca-anchors | grep -i -A3 "<root-ca-name>"
 ```
 
-### TLS Debug
+See [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/securing_networks/using-shared-system-certificates_securing-networks).
+
+## Java
+
+Java has its own list. Import it into the Java that the program **really uses**:
 
 ```bash
-# Full TLS handshake trace
-openssl s_client -connect <host>:443 -showcerts </dev/null
-
-# Check what CA signed the certificate
-openssl s_client -connect <host>:443 -servername <host> </dev/null 2>/dev/null | openssl x509 -noout -issuer
-
-# curl verbose TLS debug
-curl -v --cacert /path/to/internal-ca.crt https://<host>/endpoint
-
-# Python — test with custom CA
-REQUESTS_CA_BUNDLE=/path/to/internal-ca.crt python3 -c "import requests; print(requests.get('https://<host>').status_code)"
+"$JAVA_HOME/bin/keytool" -importcert -cacerts -alias <root-ca-name> -file root-ca.crt
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate in certificate chain` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
+It asks for the password of the list, and shows the fingerprint. Compare it, then type `yes`.
 
-### Bulk Expiry Check
+- A Java update can replace this list. A separate file for your program is safer. Start the program with `-Djavax.net.ssl.trustStore=<file>`.
+- **"Alias already exists":** compare the fingerprints. If it's a new CA, use a new alias.
+- On RHEL, Java from Red Hat uses the system store.
 
-```bash
-# Check expiry of a file
-openssl x509 -in server.crt -noout -enddate
+## Programs with Their Own List
 
-# Check expiry on a live endpoint
-echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null | openssl x509 -noout -enddate
+| Program | What to do |
+|---|---|
+| Firefox | Uses the Windows and macOS stores by default in new versions. On Linux, use a policy |
+| Python `requests` | Set `REQUESTS_CA_BUNDLE` to a file with **all** CAs that it needs |
+| Node.js | Set `NODE_EXTRA_CA_CERTS` to your root file |
+| Git | `git config --global http.sslCAInfo <file>` |
+| Containers | Add the root when you build the image. The store of the host doesn't count |
 
-# Bulk check for certs expiring within 30 days
-for cert in /etc/ssl/certs/*.crt; do
-  expiry=$(openssl x509 -in "$cert" -noout -enddate 2>/dev/null | cut -d= -f2)
-  if openssl x509 -in "$cert" -noout -checkend 2592000 2>/dev/null; then :
-  else echo "EXPIRING: $cert — $expiry"; fi
-done
-```
+**Don't turn the check off** to make an error go away. Then anyone can listen in.
 
----
+## Remove a Root
+
+1. Find out who still uses certificates from this CA. The list on the CA helps.
+2. Replace those certificates first.
+3. Remove the root where you added it: the policy, the Linux folder, or the Java list. Run the update command again.
+4. Old signed files and emails can show a warning after that.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+From the computer, without any special options:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" https://<internal-host>/
+```
+
+A number like `200` or `401` means that the certificate is trusted. An error with `(60)` means it isn't. See [Common issues](../../troubleshooting/common-issues/index.md).
 
 ## See also
 
-- [Certificates — Procedures](../procedures/)
-- [Certificates — Health Checks](../health-checks/)
-- [Certificates — CLI Reference](../cli-reference/)
-- [Certificates — Scripts](../scripts/)
-- [Certificates — Backup and Restore](../backup-restore/)
-- [Certificates — Install and Upgrade](../install-upgrade/)
-- [Certificates — Common Issues](../../troubleshooting/common-issues/)
+- [Build a CA](../../deploy/pki-deployment/index.md)
+- [Microsoft: distribute with Group Policy](https://learn.microsoft.com/windows-server/identity/ad-cs/distribute-certificates-group-policy)
+- [Microsoft: trusted and blocked roots](https://learn.microsoft.com/windows-server/identity/ad-cs/configure-trusted-roots-disallowed-certificates)

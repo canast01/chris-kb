@@ -2,106 +2,63 @@
 tags:
   - operations
   - security
-description: "Weekly operations include reviewing the certificate expiry dashboard for certificates expiring within 30, 60, and 90 days, checking CRL and OCSP responder..."
+description: "What to check each day, week and month: servers with old certificates, the CA service, CRLs, failed requests and backups."
 ---
 # Certificates — Health Checks
 
 <div class="kb-summary">
-Weekly operations include reviewing the certificate expiry dashboard for certificates expiring within 30, 60, and 90 days, checking CRL and OCSP responder availability for all CAs, verifying CA service health (for ADCS: check Certificate Services in Server Manager and confirm the
+What to check each day, week and month, so that no certificate ends by surprise.
+
+*Applies to: Active Directory Certificate Services (AD CS) on Windows Server, OpenSSL 3, and public certificates*
 </div>
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-certificate_expiry_monitoring_flow: "Certificate Expiry Monitoring Flow" {shape: rectangle}
-certificate_expiration_monitoring: "Certificate Expiration Monitoring" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> certificate_expiry_monitoring_flow
-certificate_expiry_monitoring_flow -> certificate_expiration_monitoring
-certificate_expiration_monitoring -> verify
-verify -> generate_report
+d: "Each day\nservers and CRLs"
+w: "Each week\nrequests"
+m: "Each month\nCA and templates"
+d -> w -> m
 ```
+
+!!! note "What was checked"
+    The facts come from the documentation of Microsoft, OpenSSL, Let's Encrypt and the CA/Browser Forum, read in December 2026. The `openssl` commands were run with test certificates on OpenSSL 3.6. **The Windows commands were not run on a real CA.** Test them first.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** read rights on the CA. For the server check, only a network connection
+- **Changes:** none. All commands here only read
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
 ## Run This Routine
 
-1. **CA certificate expiry** — On the CA server, open the Certification Authority MMC snap-in, right-click the CA, select **Properties → General**, and note the CA certificate expiry date; alternatively run `certutil -verify -urlfetch <ca-cert-file>` to validate the chain; flag if expiry is within 6 months.
-2. **Issued cert expiry scan** — On the CA server run `certutil -store CA | findstr /i "not after"` to list certificate expiry dates; flag any issued certificate expiring within 60 days and assign a renewal ticket to the certificate owner.
-3. **CRL freshness** — Run `certutil -URL <crl-distribution-point-url>` to open the URL retrieval tool and verify the CRL is retrievable and currently valid; a stale or unreachable CRL will cause certificate validation failures across all relying services.
-4. **OCSP responder health** — Run `curl -s -o /dev/null -w "%{http_code}" "http://<ocsp-server>/ocsp"` and confirm the response is `200`; if the OCSP responder is offline, clients configured for OCSP stapling will fail or fall back to CRL.
-5. **Auto-enrollment compliance** — Run `certutil -dstemplate` to list all published certificate templates; verify that templates used for auto-enrollment are present and that permissions are intact for the target computer/user groups.
-6. **Certificate services status** — Run `Get-Service CertSvc | Select-Object Name, Status` on the CA server; the service must show `Running`; a stopped CertSvc means no new certificates can be issued and renewals will fail.
-7. **Failed certificate requests** — Open the Certification Authority MMC, expand the CA, and click **Failed Requests**; filter for requests in the last 24 hours; investigate any failures for pattern — common causes are template misconfiguration, permission errors, or CSR format issues.
+**Each day** (let a script do it):
 
- service is running), and confirming auto-renewal jobs completed successfully. Monthly, audit newly issued certificates against naming and validity standards.
+1. [Check the real servers](#check-the-real-servers).
+2. [Check each CRL](#check-the-crls). An old CRL can stop **everything** that uses your CA.
+3. Check that the CA runs:
 
-## Certificate Expiry Monitoring Flow
-
-OCSP and CRL freshness must be checked proactively — a stale CRL can cause widespread certificate validation failures across services that depend on it.
-
-**Weekly checklist:**
-
-- [ ] Review expiry dashboard — 30 / 60 / 90-day buckets
-- [ ] Check CRL freshness and OCSP responder health for each CA
-- [ ] Verify ADCS Certificate Services is running (`Get-Service -Name CertSvc`)
-- [ ] Confirm auto-renewal jobs (Venafi / ACME) completed without error
-- [ ] Review any newly discovered unmanaged certificates
-
-**Monthly checklist:**
-
-- [ ] Audit newly issued certificates against naming and validity standards
-- [ ] Review wildcard certificate usage
-- [ ] Confirm CA certificate expiry dates and plan renewals if within 6 months
-
----
-
-## Certificate Expiration Monitoring
-
-Expired certificates cause immediate service outages. Monitoring expiry and alerting well in advance (90/30/7 day thresholds) is essential.
-
-### Checking Expiry with openssl
-
-```bash
-# Check expiry date of a remote server cert
-echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \
-    | openssl x509 -noout -dates
-
-# Check expiry of a local cert file
-openssl x509 -in server.crt -noout -enddate
-
-# Check if cert expires within N days (exit code 1 if expired)
-openssl x509 -in server.crt -noout -checkend $((30 * 86400))
-# Exit 0 = valid for 30+ days; Exit 1 = expires within 30 days
-
-# Get expiry as epoch for scripting
-openssl x509 -in server.crt -noout -enddate \
-    | cut -d= -f2 | date -f - +%s
+```powershell
+Get-Service certsvc
+certutil -ping
 ```
 
-### Alert Thresholds
+**Each week:**
 
-| Threshold | Action |
-|---|---|
-| 90 days | Ticket creation, assigned to cert owner |
-| 30 days | Escalation to team lead, renewal started |
-| 14 days | Daily alerts, management notification |
-| 7 days | P1 incident, emergency renewal |
-| Expired | Outage declared, break-glass procedure |
+1. Which certificates end soon, and who has them? See [the list from the CA](../cli-reference/index.md#list-certificates-from-the-ca).
+2. Which requests failed, or wait for approval?
+3. Open `pkiview.msc`. Every line should be **OK**. Don't delete old entries there: old certificates can still need them.
+4. Did the automatic renewals work? Look at the logs of Certbot, cert-manager or Venafi.
 
-### Bulk Expiry Check Script (Bash)
+**Each month:**
+
+1. When do the CA certificates end? Renew at half of the lifetime.
+2. When does the **root CRL** end? Plan the day to power on the root CA.
+3. Did the backup work? Test a restore twice a year.
+4. Who's in the CA groups? Did someone [change a template](../../security/hardening/index.md#check-the-templates)?
+
+## Check the Real Servers
+
+This script asks each server for its certificate. It finds renewed certificates that nobody installed. It needs Linux with `openssl` and `timeout`.
 
 ```bash
 #!/bin/bash
@@ -145,41 +102,37 @@ PROBLEM: localhost:45554: expired, or expires within 14 days (Feb  1 00:00:00 20
 UNKNOWN: localhost:45999: could not read a certificate
 ```
 
-### Windows Certificate Expiry Checks
+Send an alert for exit code 2 **and** 3. A server that you can't check isn't a good server.
 
-```powershell
-# Check all certs in local machine store expiring within 90 days
-Get-ChildItem Cert:\LocalMachine\My |
-    Where-Object {$_.NotAfter -lt (Get-Date).AddDays(90)} |
-    Select-Object Subject, Thumbprint, NotAfter | Sort-Object NotAfter
+**Behind a load balancer**, check each server with its own address. One of them may have the old certificate.
 
-# Check a remote host cert
-$tcp = New-Object System.Net.Sockets.TcpClient("example.com", 443)
-$ssl = New-Object System.Net.Security.SslStream($tcp.GetStream())
-$ssl.AuthenticateAsClient("example.com")
-$cert = $ssl.RemoteCertificate
-[System.Security.Cryptography.X509Certificates.X509Certificate2]::new($cert) |
-    Select-Object Subject, NotAfter
-$ssl.Close(); $tcp.Close()
-```
+## Check the CRLs
 
-### Monitoring Integration
+Use [crl-check.sh](../scripts/index.md#check-a-crl) for each link in your certificates. It checks that the file is new enough, **and** that your CA signed it.
 
-Use `cert-expiry-check.sh` above, and alert on exit code 2 (problem) **and** 3 (UNKNOWN). With Prometheus, also alert when the check fails or its data is old. Otherwise, an old expiry date can keep looking healthy.
+Only checking that the link gives an answer isn't enough. An old CRL, or a sign-in page, also gives an answer.
 
----
+## When to Send an Alert
+
+Don't use fixed days for all certificates. 60 days is fine for one year, but not for 47 days.
+
+| What is left | What to do |
+|---|---|
+| One third | It should renew now |
+| One quarter | The renewal failed. Open a ticket |
+| One tenth | Call the owner |
+| 0 | Outage. See [Escalation](../../troubleshooting/escalation/index.md#a-certificate-has-expired) |
+
+These are our examples. Change them if you need more time.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] Stop the check on purpose. Does someone notice that it doesn't run?
+- [ ] Add a test server with an old certificate. Does the alert come?
+- [ ] Does the alert go to a **team**, not to one person?
 
 ## See also
 
-- [Certificates — Procedures](../procedures/)
-- [Certificates — CLI Reference](../cli-reference/)
-- [Certificates — Scripts](../scripts/)
-- [Certificates — Backup and Restore](../backup-restore/)
-- [Certificates — Install and Upgrade](../install-upgrade/)
-- [Certificates — Common Issues](../../troubleshooting/common-issues/)
+- [Scripts](../scripts/index.md)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)
+- [Microsoft: watch the health of AD CS](https://learn.microsoft.com/windows-server/identity/ad-cs/monitor-ad-cs-health-enterprise-pki)
