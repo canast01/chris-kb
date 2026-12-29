@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — SQL Server pages rewritten
+
+- **13 pages rewritten** for SQL Server 2019, 2022 and 2025: operations, security, deployment and common issues.
+- **Other databases removed:** four pages had PostgreSQL and MySQL commands mixed in. They now cover only SQL Server.
+- **Upgrades:** the old page listed the wrong versions. You can go [straight to 2025](compute/windows-server/sql-server/operations/install-upgrade.md#which-versions-you-can-upgrade) from 2014 SP3 and later.
+- **Damaged data:** [restore first](compute/windows-server/sql-server/troubleshooting/common-issues.md#damaged-data). The repair option deletes data.
+- **Indexes:** no more fixed 5% and 30% rules. [Update statistics first](compute/windows-server/sql-server/operations/procedures.md#look-after-indexes-and-statistics).
+- **Guest access:** the old command could not work. The [new one](compute/windows-server/sql-server/security/hardening.md#block-guest-access) does this in each database.
+- **Backup script:** it now [checks each backup](compute/windows-server/sql-server/operations/scripts.md#nightly-full-backup) before it deletes an old one.
+- Nothing was run on a production server.
+
 ### 2026-12-29 — MySQL pages rewritten
 
 - **13 pages rewritten** for MySQL 8.4 and 9.7: operations, security, deployment and common issues.

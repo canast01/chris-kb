@@ -1,99 +1,131 @@
 ---
 tags:
-  - security
   - windows
-description: "SQL Server authentication — Windows vs Mixed Mode, service account configuration, AD group logins, Managed Service Accounts, and password policy..."
+  - security
+description: "SQL Server logins: Windows and SQL authentication, service accounts with gMSA, Kerberos and SPNs, password rules and failed logins."
 ---
 # SQL Server — Authentication
 
 <div class="kb-summary">
-SQL Server authentication — Windows vs Mixed Mode, service account configuration, AD group logins, Managed Service Accounts, and password policy enforcement.
+How SQL Server logins work, how to set up a service account, and how to find out why a login fails.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: SQL Server 2019, 2022 and 2025 on Windows Server*
 </div>
-![SQL Server — Authentication](../../../../assets/compute-windows-server-sql-server-security-authentication.svg)
+
+```d2
+direction: down
+q: "Is the app or person in AD?" {shape: diamond}
+a: "Use a Windows login"
+b: "Use a SQL login"
+c: "Turn on the password rules"
+q -> a: "Yes"
+q -> b: "No"
+b -> c
+```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** `sysadmin`, or `securityadmin` for logins
+- **Changes:** get approval, and test on another server first. **Keep one admin session open** until you have tested a new login
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Login Types
 
-## Authentication Modes
+| Mode | What it allows |
+|---|---|
+| Windows Authentication | Windows and AD accounts only. **Use this if you can** |
+| Mixed Mode | Windows accounts, plus SQL logins with their own passwords |
 
-| Mode | Description | Recommended |
-|---|---|---|
-| Windows Authentication | Kerberos/NTLM via AD — no SQL password | Yes — for internal apps |
-| Mixed Mode | Windows + SQL logins with passwords | Yes — for apps requiring SQL auth |
-| SQL Auth only | No Windows auth | No — avoid |
+There's no mode that allows only SQL logins. See which one you have (`1` means Windows only):
 
 ```sql
--- Check current auth mode
 SELECT SERVERPROPERTY('IsIntegratedSecurityOnly') AS windows_only;
--- 1 = Windows only; 0 = Mixed Mode
 ```
 
-## Windows Authentication Logins
+Changing the mode needs a restart of SQL Server.
+
+## Create a SQL Login
 
 ```sql
--- Individual AD user
-CREATE LOGIN [DOMAIN\username] FROM WINDOWS;
-
--- AD security group (all members inherit access)
-CREATE LOGIN [DOMAIN\SQL_DBA_Group] FROM WINDOWS;
-ALTER SERVER ROLE sysadmin ADD MEMBER [DOMAIN\SQL_DBA_Group];
+CREATE LOGIN [<login>] WITH PASSWORD = '<strong_password>',
+  CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
 ```
 
-## SQL Authentication
+- `CHECK_POLICY` uses the Windows password rules, including lockout
+- `CHECK_EXPIRATION` makes the password expire. For an app, that causes an outage unless someone changes it in time
+- The password can end up in your query history. Close the window without saving
 
-```sql
--- Create SQL login with password policy
-CREATE LOGIN appuser WITH PASSWORD = '<strong-password>',
-  CHECK_POLICY = ON,      -- enforce Windows password policy
-  CHECK_EXPIRATION = ON;  -- enforce password expiration
-```
+In an availability group, create the login on every replica **with the same SID**. If you don't, it stops working after a failover.
 
-## Service Account Configuration
+## Change an App's Password
 
-- Use a **Managed Service Account (MSA)** or **Group MSA (gMSA)** — password managed by AD
-- Avoid local service or `NETWORK SERVICE` for production instances
+SQL Server keeps only one password per login. To avoid downtime, make a second login with the same rights, move the app to it, then disable the old one.
+
+## Use a gMSA for the Service
+
+A group Managed Service Account (gMSA) has a password that AD changes by itself. In a domain that has a KDS root key:
 
 ```powershell
-# Create gMSA
-New-ADServiceAccount -Name "svc-sql-prod" -DNSHostName sql01.example.com
-Install-ADServiceAccount -Identity "svc-sql-prod"
-# Then configure SQL Server service to run as DOMAIN\svc-sql-prod$
+New-ADServiceAccount -Name "<gmsa>" -DNSHostName "<gmsa>.<domain>" `
+  -PrincipalsAllowedToRetrieveManagedPassword "<server>$"
 ```
 
-## Password Policy
+Then, on the SQL Server:
 
-SQL logins created with `CHECK_POLICY = ON` inherit the Windows account lockout and complexity policy from the domain/local policy.
+```powershell
+Install-ADServiceAccount -Identity "<gmsa>"
+Test-ADServiceAccount -Identity "<gmsa>"
+```
+
+If the test says `True`, set the account in **SQL Server Configuration Manager**, not in Windows Services. Type `<DOMAIN>\<gmsa>$` and leave the password empty. This restarts SQL Server.
+
+## Check Kerberos
 
 ```sql
--- View SQL logins and their policy status
-SELECT name, is_policy_checked, is_expiration_checked, is_disabled
-FROM sys.sql_logins;
-
--- Unlock a locked SQL login
-ALTER LOGIN appuser WITH PASSWORD = '<new-strong-password>' UNLOCK;
+SELECT auth_scheme, net_transport FROM sys.dm_exec_connections WHERE session_id = @@SPID;
 ```
 
-## Auditing Authentication Events
+Run it from another computer. `KERBEROS` is best. `NTLM` usually means that a service name (SPN) is missing or on the wrong account:
+
+```cmd
+setspn -L <DOMAIN>\<service_account>
+setspn -Q MSSQLSvc/<server_fqdn>:1433
+setspn -X
+```
+
+These only read. `setspn -X` finds duplicates. To add a missing one, a domain admin uses `setspn -S`, which checks for duplicates first.
+
+## Find Out Why a Login Failed
+
+The person only sees a general message. The real reason is in the error log:
 
 ```sql
--- Failed logins in SQL error log
-EXEC sp_readerrorlog 0, 1, 'Login failed';
-
--- C2 audit / SQL Server Audit for detailed authentication logging
+EXEC sp_readerrorlog 0, 1, N'Login failed';
 ```
 
----
+| State | What it means |
+|---|---|
+| 5 | There's no such login |
+| 7 | The login is disabled, and the password is wrong |
+| 8 | The password is wrong |
+| 11, 12 | The login is valid, but isn't allowed into the server |
+| 18 | The password must be changed |
+| 38, 46 | The database doesn't exist, or can't be opened |
+| 58 | A SQL login was used, but only Windows logins are allowed |
+
+To unlock a SQL login, use `ALTER LOGIN [<login>] WITH PASSWORD = '<new_password>' UNLOCK;`. First find out **what** locked it. It's often an app with an old password.
+
+## Verify
+
+- The right people and apps can log in
+- Connections from other computers use `KERBEROS`
+- The error log has no failed logins you can't explain
 
 ## See also
 
-- [Sql Server — Access Control](../access-control/)
-- [Sql Server — Hardening](../hardening/)
-- [Sql Server — Encryption](../encryption/)
+- [SQL Server — Access control](access-control.md)
+- [SQL Server — Encryption](encryption.md)
+- [Error 18456 (microsoft.com)](https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-18456-database-engine-error)

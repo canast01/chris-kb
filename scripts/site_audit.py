@@ -1082,7 +1082,7 @@ for _path in all_md():
 
 
 # ── Check 46: Health-check pages missing bash command blocks ─────────────────
-issues = check(46, 'Health-check pages missing executable bash command blocks')
+issues = check(46, 'Health-check pages missing executable command blocks')
 _missing_bash = []
 for _path in all_md():
     if os.path.basename(_path) != 'health-checks.md':
@@ -1090,11 +1090,11 @@ for _path in all_md():
     _c = open(_path, errors='replace').read()
     if 'kb-grid' in _c or len(_c.splitlines()) < 20:
         continue
-    if not re.search(r'```(bash|shell|sh)\b', _c):
+    if not re.search(r'```(bash|shell|sh|powershell|sql|cmd)\b', _c):
         _missing_bash.append(os.path.relpath(_path, DOCS))
 if _missing_bash:
     for _p in (_missing_bash if FULL else _missing_bash[:12]):
-        warn(issues, f'No bash block: {_p}')
+        warn(issues, f'No command block: {_p}')
     if not FULL and len(_missing_bash) > 12:
         warn(issues, f'... and {len(_missing_bash)-12} more (run --full)')
 

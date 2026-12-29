@@ -1,137 +1,153 @@
 ---
 tags:
-  - operations
   - windows
-description: "SQL Server automation scripts — PowerShell backup rotation, index maintenance, AG health check, blocking chain alert, and database size report."
+  - operations
+description: "SQL Server scripts: a checked nightly backup, a blocking alert, an availability group report, database sizes and index maintenance."
 ---
 # SQL Server — Scripts
 
 <div class="kb-summary">
-SQL Server automation scripts — PowerShell backup rotation, index maintenance, AG health check, blocking chain alert, and database size report.
+Small scripts and reports for backups, blocking, availability groups and database sizes.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: SQL Server 2019, 2022 and 2025 on Windows Server*
 </div>
-![SQL Server — Scripts](../../../../assets/compute-windows-server-sql-server-operations-scripts.svg)
+
+```d2
+direction: down
+a: "Back up each database"
+b: "Check each file"
+q: "Did all of them work?" {shape: diamond}
+c: "Remove old backups"
+d: "Stop, and keep the old backups"
+a -> b
+b -> q
+q -> c: "Yes"
+q -> d: "No"
+```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** one account for backups and one for monitoring, each with only the rights it needs
+- **Changes:** test each script on a test server first. The backup script **deletes old backups**
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Nightly Full Backup
 
-## Nightly Backup Script (PowerShell)
+This removes old backups only after every new one worked. Run it on the SQL Server itself.
 
 ```powershell
-# /opt/scripts/sql-backup.ps1
-$Server = "localhost"
-# Stop on any error, so a failed backup never reaches the cleanup step
-$ErrorActionPreference = "Stop"
-$BackupRoot = "D:\Backup\$(Get-Date -Format yyyy-MM-dd)"
-New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
+#Requires -Modules SqlServer
+$ErrorActionPreference = 'Stop'
+$Server   = 'localhost'
+$Root     = 'D:\Backup\SQL'
+$KeepDays = 14
+$Folder   = Join-Path $Root (Get-Date -Format 'yyyy-MM-dd_HHmm')
 
-$Databases = Invoke-Sqlcmd -ServerInstance $Server -Query `
-  "SELECT name FROM sys.databases WHERE state_desc = 'ONLINE' AND name NOT IN ('tempdb')" `
-  -AbortOnError -ErrorAction Stop
-if (-not $Databases) { throw "No databases found to back up" }
+if (-not (Test-Path $Root)) { throw "Backup folder $Root is missing" }
+New-Item -ItemType Directory -Path $Folder | Out-Null
 
-foreach ($db in $Databases) {
-    $BackupFile = "$BackupRoot\$($db.name).bak"
-    Backup-SqlDatabase -ServerInstance $Server -Database $db.name `
-      -BackupFile $BackupFile -CompressionOption On -CheckSum -ErrorAction Stop
-    Write-Output "Backed up: $($db.name) → $BackupFile"
+$Databases = Invoke-Sqlcmd -ServerInstance $Server -AbortOnError -Query @"
+SELECT name FROM sys.databases
+WHERE state_desc = 'ONLINE' AND name <> 'tempdb' AND source_database_id IS NULL
+"@
+if (-not $Databases) { throw 'No databases found' }
+
+foreach ($Db in $Databases) {
+    $File = Join-Path $Folder "$($Db.name).bak"
+    Backup-SqlDatabase -ServerInstance $Server -Database $Db.name -BackupFile $File `
+        -CompressionOption On -Checksum
+    $Path = $File.Replace("'", "''")
+    Invoke-Sqlcmd -ServerInstance $Server -AbortOnError -QueryTimeout 0 `
+        -Query "RESTORE VERIFYONLY FROM DISK = N'$Path' WITH CHECKSUM"
+    Write-Output "OK: $File"
 }
 
-# Rotate: delete only dated folders (yyyy-MM-dd) older than 14 days
-Get-ChildItem "D:\Backup\" -Directory |
-  Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' -and $_.LastWriteTime -lt (Get-Date).AddDays(-14) } |
-  Remove-Item -Recurse -Force
+# Runs only if everything above worked, and only touches folders this script made
+Get-ChildItem $Root -Directory |
+    Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}_\d{4}$' -and
+                   $_.CreationTime -lt (Get-Date).AddDays(-$KeepDays) } |
+    Remove-Item -Recurse
 ```
 
-## Index Maintenance (Ola Hallengren)
+- If the connection fails with a certificate error, [install a trusted certificate](../security/encryption.md#encrypt-connections)
+- This only takes full backups. Databases in the full recovery model also need [log backups](backup-restore.md#take-a-backup)
+- In an availability group, run it on the primary. Before SQL Server 2025, a secondary can't take a normal full backup
+- Copy the backups to another place, and test a restore
+- Get an alert when the script fails **and** when it doesn't run at all
 
-Use Ola Hallengren's `IndexOptimize` stored procedure — industry standard.
+Many teams use [Ola Hallengren's free scripts](https://ola.hallengren.com/) instead. They cover backups, `DBCC CHECKDB` and indexes.
 
-```sql
--- Rebuild/reorganise based on fragmentation thresholds
-EXEC dbo.IndexOptimize
-  @Databases = 'USER_DATABASES',
-  @FragmentationLow = NULL,
-  @FragmentationMedium = 'INDEX_REORGANIZE',
-  @FragmentationHigh = 'INDEX_REBUILD_ONLINE,INDEX_REBUILD_OFFLINE',
-  @FragmentationLevel1 = 5,
-  @FragmentationLevel2 = 30,
-  @UpdateStatistics = 'ALL',
-  @OnlyModifiedStatistics = 'Y';
-```
+## Blocking Alert
 
-## Blocking Chain Alert
+Run this as a SQL Agent job every few minutes. It needs Database Mail:
 
 ```sql
--- Run from SQL Agent job; alerts if blocking > 5 minutes
 IF EXISTS (
   SELECT 1 FROM sys.dm_exec_requests
-  WHERE blocking_session_id > 0
-    AND wait_time > 300000   -- 5 minutes in ms
+  WHERE blocking_session_id <> 0 AND wait_time > 300000
 )
 BEGIN
-  -- EXEC parameters must be values or variables, so build the message first
   DECLARE @msg nvarchar(max) =
-    N'Blocking chain > 5 minutes detected on ' + CONVERT(nvarchar(256), SERVERPROPERTY('ServerName'));
+    N'A session has been blocked for more than 5 minutes on '
+    + CONVERT(nvarchar(256), SERVERPROPERTY('ServerName'));
   EXEC msdb.dbo.sp_send_dbmail
-    @profile_name = 'DBA Alert',
-    @recipients = 'dba@example.com',
-    @subject = 'SQL Server: Blocking chain detected',
+    @profile_name = N'<mail_profile>',
+    @recipients = N'<team_address>',
+    @subject = N'SQL Server: blocking',
     @body = @msg;
-END
+END;
 ```
 
-## AG Health Check
+It sends a message on every run until the blocking ends.
+
+## Availability Group Report
+
+Run this on the primary:
 
 ```sql
-SELECT ag.name AS ag_name,
-       ar.replica_server_name,
-       rs.role_desc,
-       rs.connected_state_desc,
-       rs.synchronization_health_desc,
-       DB_NAME(drs.database_id) AS db_name,
+SELECT ag.name AS ag_name, ar.replica_server_name, rs.role_desc,
+       rs.connected_state_desc, DB_NAME(drs.database_id) AS db,
        drs.synchronization_state_desc,
        drs.log_send_queue_size AS send_queue_kb,
        drs.redo_queue_size AS redo_queue_kb
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id
-LEFT JOIN sys.dm_hadr_database_replica_states drs ON drs.replica_id = rs.replica_id;
+FROM sys.availability_groups AS ag
+JOIN sys.availability_replicas AS ar ON ar.group_id = ag.group_id
+JOIN sys.dm_hadr_availability_replica_states AS rs ON rs.replica_id = ar.replica_id
+LEFT JOIN sys.dm_hadr_database_replica_states AS drs ON drs.replica_id = ar.replica_id
+ORDER BY ag.name, ar.replica_server_name;
 ```
 
-## Database Size Report
+## Database Sizes
+
+All databases on the server:
 
 ```sql
--- Run this in each database: FILEPROPERTY only works for the current one
-SELECT DB_NAME() AS db_name,
-       type_desc,
-       name AS file_name,
-       size / 128.0 AS size_mb,
-       FILEPROPERTY(name, 'SpaceUsed') / 128.0 AS used_mb,
-       (size - FILEPROPERTY(name, 'SpaceUsed')) / 128.0 AS free_mb
-FROM sys.database_files
-ORDER BY type;
+SELECT DB_NAME(database_id) AS db, type_desc,
+       SUM(CAST(size AS bigint)) / 128 AS size_mb
+FROM sys.master_files
+GROUP BY database_id, type_desc
+ORDER BY size_mb DESC;
 ```
 
----
+Free space inside the files of one database. Run it in that database:
+
+```sql
+SELECT name, type_desc, size / 128 AS size_mb,
+       (size - CAST(FILEPROPERTY(name, 'SpaceUsed') AS int)) / 128 AS free_mb
+FROM sys.database_files;
+```
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The newest backup folder has a file for every database
+- A test alert reached the right people
+- Each report matches what you see in Management Studio
 
 ## See also
 
-- [Sql Server — Procedures](../procedures/)
-- [Sql Server — CLI Reference](../cli-reference/)
-- [Sql Server — Health Checks](../health-checks/)
+- [SQL Server — Procedures](procedures.md)
+- [SQL Server — Backup and restore](backup-restore.md)
+- [SQL Server — Health checks](health-checks.md)

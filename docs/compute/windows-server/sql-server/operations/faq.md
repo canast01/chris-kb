@@ -1,60 +1,74 @@
 ---
 tags:
-  - sql-server
+  - windows
   - faq
   - operations
-description: "Common questions about Microsoft SQL Server operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about SQL Server versions, memory, availability groups, updates, jobs, slow queries after an upgrade, and backups."
 ---
 # Microsoft SQL Server — Frequently Asked Questions
 
-*Applies to: Windows Server 2022 · SQL Server*
-
 <div class="kb-summary">
-Common questions about Microsoft SQL Server operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers about versions, memory, availability groups, updates and backups.
+
+*Applies to: SQL Server 2019, 2022 and 2025 on Windows Server*
 </div>
-![Microsoft SQL Server — Frequently Asked Questions](../../../../assets/compute-windows-server-sql-server-operations-faq.svg)
+
+```d2
+direction: right
+a: "Choose a supported version"
+b: "Test your backups"
+c: "Update the secondaries first"
+a -> b
+b -> c
+```
 
 ## General
 
-**Q: What SQL Server version is recommended for new deployments?**
-A: Use SQL Server 2025 (17.x) or 2022 (16.x), whichever your applications support. Check: `SELECT @@VERSION;`. Extended support for SQL Server 2016 ended in July 2026, so upgrade it or buy Extended Security Updates. Always apply latest CU (Cumulative Update).
+**Q: Which version should I use for a new server?**
+A: SQL Server 2025 or 2022, whichever your app supports. Support for 2016 ended in July 2026, unless you pay for extra security updates. See [Version history](../release-notes.md).
 
-**Q: How do I check the current Microsoft SQL Server version?**
-A: `SELECT @@VERSION;`
+**Q: How do I see which version is running?**
+A: Run `SELECT @@VERSION;`. It shows the version, the update and the edition.
 
 ## Configuration
 
-**Q: What is the default max memory setting and when should it change?**
-A: Default is unlimited — SQL Server will consume all available RAM. Always set `max server memory`: reserve at minimum 4 GB for the OS. Use: `sp_configure 'max server memory (MB)', 12288; RECONFIGURE;`
+**Q: How much memory should I give it?**
+A: By default there's no limit, so SQL Server can use nearly all of it. Set `max server memory` and leave some for Windows. See [Set the memory](../deploy/index.md#set-the-memory).
 
-**Q: How do I enable Always On Availability Groups?**
-A: Enable the feature in SQL Server Configuration Manager → SQL Server Services → right-click SQL Server → Properties → Always On tab. Create an AG via SSMS wizard or T-SQL. Requires Windows Server Failover Cluster.
+**Q: How do I turn on availability groups?**
+A: The servers must be in the same Windows cluster. Then turn on **Always On availability groups** for each one in SQL Server Configuration Manager, and restart SQL Server.
 
 ## Operations
 
-**Q: How do I patch SQL Server without downtime in an AG environment?**
-A: Patch secondary replicas first. Failover the AG to a patched secondary. Patch the old primary (now secondary). Use `ALTER AVAILABILITY GROUP [AG] FAILOVER` for manual failover. Verify synchronisation before each step.
+**Q: How do I update an availability group with little downtime?**
+A: Update the secondaries, fail over, then update the old primary. See [Update an availability group](install-upgrade.md#update-an-availability-group).
 
-**Q: What is the correct procedure to add a new database to an Availability Group?**
-A: Ensure full recovery model: `ALTER DATABASE mydb SET RECOVERY FULL`. Take a full backup. In SSMS, right-click the AG → Add Database. Use 'Automatic seeding' or restore to secondary manually with `NORECOVERY`.
+**Q: How do I add a database to an availability group?**
+A: Set it to the full recovery model and take a full backup. Then use **Add Database** in Management Studio. Automatic seeding copies it for you.
+
+**Q: Do I need to rebuild indexes every week?**
+A: Usually not. Microsoft says to measure first, and to try updating statistics. See [Look after indexes](procedures.md#look-after-indexes-and-statistics).
 
 ## Troubleshooting
 
-**Q: SQL Agent job fails with 'The job failed. The owner ... does not have server access'. What does it mean?**
-A: The job owner's login is disabled or deleted. Change ownership: `EXEC msdb.dbo.sp_update_job @job_name='JobName', @owner_login_name='sa';`. Use a service account as the job owner rather than a personal account.
+**Q: A job fails because its owner "does not have server access". Why?**
+A: The owner's login was removed or can't be checked. Give the job to an account that won't leave, not to a person. Use the fewest rights that work.
 
-**Q: Query performance degraded after a SQL Server upgrade — where do I start?**
-A: Check for plan regression: enable Query Store and review forced plans. Run `sp_BlitzCache` (First Responder Kit) to identify top resource consumers. Check compatibility level — lower it if needed for a regression window.
+**Q: Queries got slower after an upgrade. Where do I start?**
+A: Look for changed plans in Query Store. If you raised the compatibility level, you can set it back while you investigate. See [After a version upgrade](install-upgrade.md#after-a-version-upgrade).
 
 ## Backup and Recovery
 
-**Q: How often should I back up SQL Server databases?**
-A: Full backup weekly, differential daily, transaction log every 15-30 minutes for PITR. Use Ola Hallengren's backup scripts or SQL Server Agent maintenance plans. Test restores monthly.
+**Q: How often should I back up?**
+A: Ask the owner how much data they can afford to lose. If it's 15 minutes, take log backups at least every 15 minutes.
 
-**Q: Can I restore a single table from a SQL Server backup without a full restore?**
-A: Not natively. Restore the backup to a separate instance using `RESTORE DATABASE ... WITH NORECOVERY`, then extract the table with BCP or `SELECT INTO`. SQL Server 2022 supports contained availability groups for easier DR.
+**Q: Is an availability group a backup?**
+A: No. A bad `DELETE` is copied to the other replicas too. You need backups as well.
 
-## See Also
+**Q: Can I restore just one table?**
+A: Not from a normal backup. Restore the database under a new name, then copy the rows. See [Get back one table](backup-restore.md#get-back-one-table).
 
-- [Microsoft SQL Server Operations](index.md)
-- [Microsoft SQL Server Troubleshooting](../../troubleshooting/index.md)
+## See also
+
+- [SQL Server — Operations](index.md)
+- [SQL Server — Troubleshooting](../troubleshooting/index.md)

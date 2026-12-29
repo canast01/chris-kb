@@ -1,98 +1,121 @@
 ---
 tags:
-  - operations
   - windows
-description: "SQL Server upgrade procedures — in-place upgrade, side-by-side upgrade, compatibility level, upgrade advisor, and post-upgrade validation."
+  - operations
+description: "Install SQL Server cumulative updates, upgrade to a new version, update availability group replicas in the right order, and go back."
 ---
 # SQL Server — Install & Upgrade
 
 <div class="kb-summary">
-SQL Server upgrade procedures — in-place upgrade, side-by-side upgrade, compatibility level, upgrade advisor, and post-upgrade validation.
+Install updates or move to a new version of SQL Server, with a tested way back.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: SQL Server 2019, 2022 and 2025 on Windows Server*
 </div>
-![SQL Server — Install & Upgrade](../../../../assets/compute-windows-server-sql-server-operations-install-upgrade.svg)
+
+```d2
+direction: down
+a: "Update each secondary"
+b: "Check that they are in sync"
+c: "Fail over to an updated secondary"
+d: "Update the old primary"
+e: "Check that everything is in sync"
+a -> b
+b -> c
+c -> d
+d -> e
+```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** local administrator on the server and `sysadmin` in SQL Server
+- **Changes:** get approval, agree on a time, and check that you have a tested backup
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Which Versions You Can Upgrade
 
-## Upgrade Path
+You can upgrade to **SQL Server 2025** directly from:
 
-SQL Server supports in-place upgrade from two prior major versions:
-- `SQL 2016 → 2019`, `SQL 2017 → 2019`, `SQL 2019 → 2022`
-- Cannot skip more than one major version
+- 2014 or 2016, with Service Pack 3
+- 2017, 2019 or 2022
 
-## Pre-Upgrade Steps
+You don't have to go through each version in between. SQL Server 2025 needs Windows Server 2019 or later. For other versions, see [Microsoft's upgrade tables](https://learn.microsoft.com/en-us/sql/database-engine/install-windows/supported-version-and-edition-upgrades-2025).
 
-```sql
--- 1. Check current version and compatibility level
-SELECT @@VERSION;
-SELECT name, compatibility_level FROM sys.databases;
+See [Version history](../release-notes.md) for the current updates.
 
--- 2. Run Upgrade Advisor / Database Experimentation Assistant (DEA)
--- Download from Microsoft; analyse compatibility issues
+## Install a Cumulative Update
 
--- 3. Check deprecated features in use
-SELECT * FROM sys.dm_os_performance_counters
-WHERE counter_name = 'Deprecated features';
+1. Read the update's page for known problems
+2. Try it on a test server first
+3. Back up every database, including `master` and `msdb`
+4. Check whether Windows is waiting for a restart. If it is, restart first
+5. Run the update. SQL Server stops while it installs
+6. Check the version:
 
--- 4. Backup all databases
-BACKUP DATABASE [master] TO DISK = 'D:\Backup\master.bak' WITH COMPRESSION;
-BACKUP DATABASE [msdb]   TO DISK = 'D:\Backup\msdb.bak'   WITH COMPRESSION;
-BACKUP DATABASE [MyDB]   TO DISK = 'D:\Backup\MyDB.bak'   WITH COMPRESSION;
-```
+    ```sql
+    SELECT SERVERPROPERTY('ProductVersion') AS version,
+           SERVERPROPERTY('ProductUpdateLevel') AS update_level;
+    ```
 
-## In-Place Upgrade
+You can remove a cumulative update in Windows, under **Installed updates**.
 
-1. Mount SQL Server installation media
-2. Run `setup.exe` → **Maintenance** → **Edition Upgrade** or directly **Installation** → **Upgrade**
-3. Select features to upgrade; point to existing instance
-4. SQL Setup upgrades system databases and restarts service
+## Update an Availability Group
 
-## Post-Upgrade Steps
+1. Take full backups, run `DBCC CHECKDB`, and practice a failover
+2. Set automatic failover to **manual** on every replica
+3. Update the remote secondaries first, then the local ones, one at a time
+4. Wait until the replica you'll fail over to is `SYNCHRONIZED`
+5. [Fail over](procedures.md#fail-over-an-availability-group) to it
+6. Update the old primary. **Never update the primary first**
+7. Check that every database is synchronizing. If one is suspended, resume it
+8. Turn automatic failover back on
 
-```sql
--- 1. Update compatibility level to new version (after testing)
-ALTER DATABASE MyDB SET COMPATIBILITY_LEVEL = 160;   -- SQL 2022
+For a new version, the databases stop syncing to older replicas after the failover, and readable secondaries can't be read for a while. Finish all the replicas in the same window.
 
--- 2. Update statistics
-EXEC sp_updatestats;
+## Upgrade to a New Version
 
--- 3. Rebuild system indexes
-DBCC UPDATEUSAGE(0);
+Moving to a **new server** is safer than upgrading in place, because the old server stays as your way back.
 
--- 4. Verify SQL Agent jobs running
-SELECT name, enabled, date_modified FROM msdb.dbo.sysjobs ORDER BY name;
+**On a new server:**
 
--- 5. Verify AG health (if applicable)
-SELECT ag.name, rs.role_desc, rs.synchronization_health_desc
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
-```
+1. Install the new version and its latest update
+2. Copy the logins, jobs, linked servers, settings and certificates
+3. Restore the databases, and test the apps
+4. On the day, stop the apps, take the last log backup and restore it
+5. Point the apps at the new server, and turn off the old databases
 
-## Compatibility Level Strategy
+**In place:** run `setup.exe` from the new version and choose **Installation**, then **Upgrade**. The old version is gone afterwards.
 
-Keep databases on previous compatibility level immediately after upgrade. Test application, then raise level. This allows rollback of query plan regression without downgrading SQL Server.
+## After a Version Upgrade
 
----
+Databases keep their old compatibility level, so queries behave much as before. Change it later:
+
+1. Turn on Query Store, and let it record a normal period of work
+2. Raise the level for one database: 160 for 2022, or 170 for 2025
+
+    ```sql
+    ALTER DATABASE [<database>] SET COMPATIBILITY_LEVEL = 170;
+    ```
+
+3. Look for slower queries in Query Store. If there's a problem, set the old level again
+
+## Go Back
+
+- **Cumulative update:** remove it
+- **New version:** you **can't** restore or attach the upgraded databases on the old version. You need the backups from before the upgrade, or the old server
+
+Anything written after the upgrade is lost when you go back. Agree with the owner on how long you can still do that.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The version is right, and every database is `ONLINE`
+- SQL Agent is running, and its jobs work
+- The apps work, and a new full backup finished
 
 ## See also
 
-- [Sql Server — Procedures](../procedures/)
-- [Sql Server — Health Checks](../health-checks/)
-- [Sql Server — Deploy](../../deploy/)
+- [SQL Server — Backup and restore](backup-restore.md)
+- [SQL Server — Procedures](procedures.md)
+- [Update availability group replicas (microsoft.com)](https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/upgrading-always-on-availability-group-replica-instances)

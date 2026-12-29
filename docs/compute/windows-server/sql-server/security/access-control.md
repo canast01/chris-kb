@@ -1,101 +1,137 @@
 ---
 tags:
-  - security
   - windows
-description: "SQL Server access control — logins vs users, server/database roles, GRANT/DENY/REVOKE, schema ownership, and auditing current permissions."
+  - security
+description: "SQL Server access control: logins and users, AD groups, database roles, checking who has what, and removing access safely."
 ---
 # SQL Server — Access Control
 
 <div class="kb-summary">
-SQL Server access control — logins vs users, server/database roles, GRANT/DENY/REVOKE, schema ownership, and auditing current permissions.
+Give people and apps only the rights they need, check who has what, and remove access safely.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: SQL Server 2019, 2022 and 2025 on Windows Server*
 </div>
-![SQL Server — Access Control](../../../../assets/compute-windows-server-sql-server-security-access-control.svg)
+
+```d2
+direction: right
+a: "AD group"
+b: "Login on the server"
+c: "User in the database"
+d: "Role"
+a -> b
+b -> c
+c -> d: "Member of"
+```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** `sysadmin`, or `securityadmin` for logins
+- **Changes:** get approval, and test on another server first. **Keep one admin session open** until you have tested a new login
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Logins and Users
 
-## Login vs User
+- A **login** gets you into the server
+- A **user** gets you into one database, and is linked to a login
 
-- **Login**: server-level principal — authenticates to SQL Server instance
-- **User**: database-level principal — mapped to a login; has permissions within a database
+Someone usually needs both. The easiest way is to give access to an AD group, then manage people in AD.
+
+## Give Access
 
 ```sql
--- Create a login
-CREATE LOGIN appuser WITH PASSWORD = '<strong-password>';
-
--- Create a database user mapped to that login
-USE app_prod;
-CREATE USER appuser FOR LOGIN appuser;
+CREATE LOGIN [<DOMAIN>\<group>] FROM WINDOWS;
+USE [<database>];
+CREATE USER [<DOMAIN>\<group>] FOR LOGIN [<DOMAIN>\<group>];
+ALTER ROLE db_datareader ADD MEMBER [<DOMAIN>\<group>];
 ```
 
-## Server-Level Roles
+For an app, make a role with exactly what it needs:
 
-| Role | Permissions |
+```sql
+USE [<database>];
+CREATE ROLE app_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::<schema> TO app_role;
+GRANT EXECUTE ON SCHEMA::<schema> TO app_role;
+ALTER ROLE app_role ADD MEMBER [<app_user>];
+```
+
+## Roles to Be Careful With
+
+| Role or right | Why |
 |---|---|
-| `sysadmin` | Full control; equivalent to root — restrict tightly |
-| `dbcreator` | Create, alter, drop databases |
-| `securityadmin` | Manage logins and permissions |
-| `serveradmin` | Server config only |
-| `bulkadmin` | BULK INSERT operations |
+| `sysadmin` | Full control of the server. No `DENY` can limit it |
+| `securityadmin` | Can give out rights, so treat it like `sysadmin` |
+| `CONTROL SERVER` | Almost the same as `sysadmin` |
+| `db_owner` | Full control of a database. It can even delete it |
+| `db_datareader` | Can read **every** table, including new ones |
+
+An app shouldn't have any of the first four.
+
+`DENY` beats `GRANT`, but not for `sysadmin` or the object's owner. A stored procedure can also still read a table that the user is denied, if both have the same owner.
+
+## See Who Has What
+
+Server roles:
 
 ```sql
-ALTER SERVER ROLE dbcreator ADD MEMBER dba_user;
+SELECT r.name AS role_name, m.name AS member_name, m.type_desc, m.is_disabled
+FROM sys.server_role_members AS rm
+JOIN sys.server_principals AS r ON r.principal_id = rm.role_principal_id
+JOIN sys.server_principals AS m ON m.principal_id = rm.member_principal_id
+ORDER BY r.name, m.name;
 ```
 
-## Database-Level Roles
-
-| Role | Permissions |
-|---|---|
-| `db_owner` | Full control over database |
-| `db_datareader` | SELECT on all tables |
-| `db_datawriter` | INSERT, UPDATE, DELETE on all tables |
-| `db_ddladmin` | CREATE/ALTER/DROP objects; no data access |
-| `db_securityadmin` | Manage roles and permissions |
+Roles in one database:
 
 ```sql
-USE app_prod;
-ALTER ROLE db_datareader ADD MEMBER appuser;
-ALTER ROLE db_datawriter ADD MEMBER appuser;
+USE [<database>];
+SELECT r.name AS role_name, m.name AS member_name, m.type_desc
+FROM sys.database_role_members AS rm
+JOIN sys.database_principals AS r ON r.principal_id = rm.role_principal_id
+JOIN sys.database_principals AS m ON m.principal_id = rm.member_principal_id
+ORDER BY r.name, m.name;
 ```
 
-## Fine-Grained GRANT / DENY
+These show AD groups, not the people in them. Check the group's members in AD too. Some rights are given without a role, so also look in `sys.server_permissions` and `sys.database_permissions`.
+
+## Remove Access
+
+1. For a person who has access through a group, remove them from the AD group. They must log in to Windows again before it takes full effect
+2. For a login, disable it first, and wait to see if anything breaks:
+
+    ```sql
+    ALTER LOGIN [<login>] DISABLE;
+    ```
+
+3. Existing sessions stay connected. Find them in `sys.dm_exec_sessions`
+4. Check that the login doesn't own databases or jobs:
+
+    ```sql
+    SELECT name FROM sys.databases WHERE owner_sid = SUSER_SID(N'<login>');
+    SELECT name FROM msdb.dbo.sysjobs WHERE owner_sid = SUSER_SID(N'<login>');
+    ```
+
+5. Remove the user from each database, then remove the login. Removing the login alone leaves the users behind
+
+## Fix a User after a Restore
+
+After you restore a database on another server, a SQL login may not work, because its ID is different there:
 
 ```sql
--- Grant execute on a specific stored procedure
-GRANT EXECUTE ON dbo.usp_ProcessOrder TO appuser;
-
--- Deny direct table access (force through stored procedures)
-DENY SELECT ON dbo.CreditCards TO appuser;
+USE [<database>];
+ALTER USER [<user>] WITH LOGIN = [<login>];
 ```
 
-## Auditing Permissions
+## Verify
 
-```sql
--- Server-level role memberships
-SELECT r.name AS role, m.name AS member
-FROM sys.server_role_members rm
-JOIN sys.server_principals r ON r.principal_id = rm.role_principal_id
-JOIN sys.server_principals m ON m.principal_id = rm.member_principal_id;
-
--- Database permissions
-SELECT pr.name AS principal, pe.class_desc, pe.permission_name, pe.state_desc
-FROM sys.database_permissions pe
-JOIN sys.database_principals pr ON pr.principal_id = pe.grantee_principal_id
-ORDER BY principal, permission_name;
-```
-
----
+- Log in as the account. It can do its job, and nothing more
+- Only names you expect are in `sysadmin`
 
 ## See also
 
-- [Sql Server — Authentication](../authentication/)
-- [Sql Server — Hardening](../hardening/)
-- [Sql Server — Encryption](../encryption/)
+- [SQL Server — Authentication](authentication.md)
+- [SQL Server — Hardening](hardening.md)
+- [Database roles (microsoft.com)](https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/database-level-roles)

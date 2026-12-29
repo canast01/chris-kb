@@ -1,186 +1,158 @@
 ---
 tags:
-  - operations
   - windows
-description: "SQL Server procedures: index rebuild and statistics update, user and role management, linked server configuration, and maintenance plan creation."
+  - operations
+description: "SQL Server procedures: fail over an availability group or cluster, end a blocking session, check databases, maintain indexes and shrink a log."
 ---
 # SQL Server — Procedures
 
 <div class="kb-summary">
-SQL Server procedures: index rebuild and statistics update, user and role management, linked server configuration, and maintenance plan creation.
+Step-by-step SQL Server jobs: fail over, clear blocking, check for damage, and look after indexes and logs.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: SQL Server 2019, 2022 and 2025 on Windows Server*
 </div>
 
 ```d2
-direction: right
-
-database_maintenance_procedures: "Database — Maintenance Procedures" {shape: rectangle}
-sql_server_maintenance: "SQL Server Maintenance" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-database_maintenance_procedures -> sql_server_maintenance
-sql_server_maintenance -> verify
+direction: down
+q: "Is the secondary SYNCHRONIZED?" {shape: diamond}
+a: "Fail over with no data loss"
+r: "Is the primary still working?" {shape: diamond}
+b: "Fix the sync first"
+c: "Get help: data can be lost"
+q -> a: "Yes"
+q -> r: "No"
+r -> b: "Yes"
+r -> c: "No"
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** `sysadmin` in SQL Server, and cluster administrator rights for a failover
+- **Changes:** get approval, agree on a time, and check that you have a tested backup
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Fail Over an Availability Group
 
-## Database — Maintenance Procedures
+**On the secondary** that will take over:
 
-```sql
--- Update statistics (can add load and change query plans; plan and test it first)
-ANALYZE;
-ANALYZE <schema>.<table>;
+1. Check that every database is ready. All of them should show `1`:
 
--- Vacuum dead tuples (non-blocking)
-VACUUM ANALYZE;
-VACUUM ANALYZE <schema>.<table>;
+    ```sql
+    SELECT cs.database_name, cs.is_failover_ready
+    FROM sys.dm_hadr_database_replica_cluster_states AS cs
+    JOIN sys.dm_hadr_availability_replica_states AS rs ON rs.replica_id = cs.replica_id
+    WHERE rs.is_local = 1;
+    ```
 
--- Full vacuum — blocks all reads and writes, and needs free space for a full table copy
-VACUUM FULL <schema>.<table>;
+2. Check that the logins and jobs the apps need are on this server too. A normal availability group doesn't copy them
+3. Fail over:
 
--- Check autovacuum status per table
-SELECT relname, last_autovacuum, last_autoanalyze, n_dead_tup, n_live_tup
-FROM pg_stat_user_tables
-ORDER BY n_dead_tup DESC;
+    ```sql
+    ALTER AVAILABILITY GROUP [<group>] FAILOVER;
+    ```
 
--- Rebuild bloated indexes
-REINDEX TABLE <schema>.<table>;
--- Allows reads and writes while it runs (PG12+); needs extra disk space
-REINDEX TABLE CONCURRENTLY <schema>.<table>;
+4. Connect through the **listener**, and check that it reaches the new primary
+5. Test the apps
 
--- Check index bloat
-SELECT indexrelname, pg_size_pretty(pg_relation_size(indexrelid)) AS index_size,
-       idx_scan AS scans
-FROM pg_stat_user_indexes ORDER BY pg_relation_size(indexrelid) DESC LIMIT 20;
-```
+Do this in SQL Server, **not in Failover Cluster Manager**. The cluster doesn't know whether the data is in sync.
 
-```text
+!!! danger "A forced failover can lose data"
+    It's only for a disaster. Get approval from the business, then follow [Microsoft's steps](https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/perform-a-forced-manual-failover-of-an-availability-group-sql-server).
 
-## SQL Server Maintenance
+## Move a Failover Cluster Instance
 
-```
+This is a different setup: one copy of the data, on shared storage. Moving it **stops SQL Server and starts it again** on the other node.
 
-```sql
--- Rebuild fragmented indexes (> 30% fragmentation)
-SELECT OBJECT_NAME(ips.object_id) AS table_name, i.name AS index_name,
-       ips.avg_fragmentation_in_percent
-FROM sys.dm_db_index_physical_stats(DB_ID(), NULL, NULL, NULL, 'LIMITED') ips
-JOIN sys.indexes i ON ips.object_id = i.object_id AND ips.index_id = i.index_id
-WHERE ips.avg_fragmentation_in_percent > 30
-ORDER BY ips.avg_fragmentation_in_percent DESC;
-
--- Rebuild index
-ALTER INDEX [IX_TableName_Column] ON dbo.TableName REBUILD;
--- Online rebuild (Enterprise edition)
-ALTER INDEX ALL ON dbo.TableName REBUILD WITH (ONLINE = ON);
-
--- Reorganise (< 30% fragmentation — online, low-impact)
-ALTER INDEX ALL ON dbo.TableName REORGANIZE;
-
--- Update statistics
-UPDATE STATISTICS dbo.TableName;
-UPDATE STATISTICS dbo.TableName WITH FULLSCAN;
-
--- Shrink log file (use sparingly — only after log backup, not routine)
-USE <dbname>;
-BACKUP LOG <dbname> TO DISK = '/backup/mssql/<dbname>_log.bak';
-DBCC SHRINKFILE (<dbname>_log, 256);  -- shrink to 256 MB
-```
-```sql
--- DBCC CHECKDB — run weekly on non-peak window; can take hours on large DBs
-DBCC CHECKDB ('<dbname>') WITH NO_INFOMSGS, ALL_ERRORMSGS;
-
--- Faster: check allocation structures only
-DBCC CHECKDB ('<dbname>') WITH PHYSICAL_ONLY, NO_INFOMSGS;
-```
-
-```bash
-# Database — Failover Procedure
-
-```
-```bash
-# On STANDBY — check replication lag before promoting
-psql -U postgres -c "SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"
-
-# WARNING: first make sure the old primary is stopped or can't accept writes (fenced).
-# Two primaries can end up with different data. With Patroni or repmgr, use that tool instead.
-# Promote standby to primary (run as the postgres user)
-pg_ctl promote -D /var/lib/postgresql/data
-# or: psql -U postgres -c "SELECT pg_promote();"
-
-# Verify promotion
-psql -U postgres -c "SELECT pg_is_in_recovery();"  # should return 'f' (false)
-psql -U postgres -c "SELECT now() AS current_time;"
-
-# Update application connection string / DNS to point at new primary
-```
-
-```bash
-# Automatic failover — check MHA status
-masterha_check_repl --conf=/etc/mha/app.conf
-
-# Manual failover (only after you confirm the old primary is down and can't accept writes)
-masterha_master_switch --conf=/etc/mha/app.conf --master_state=dead --new_master_host=<replica-host>
-```
-```sql
--- Check AG health before failover
-SELECT ag.name, ar.replica_server_name, rs.role_desc, rs.synchronization_health_desc
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
-
--- Manual failover to synchronous replica (no data loss)
-ALTER AVAILABILITY GROUP [AG_Name] FAILOVER;
-
--- Forced failover can LOSE DATA and is for disaster recovery only. It is left out on purpose.
--- Get business and DBA approval, then follow Microsoft's steps:
--- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/perform-a-forced-manual-failover-of-an-availability-group-sql-server
-```
 ```powershell
-# Check cluster node status
 Get-ClusterNode
-
-# Move SQL Server resource group to another node
-Move-ClusterGroup -Name "SQL Server (MSSQLSERVER)" -Node <target-node>
-
-# Verify
-Get-ClusterGroup -Name "SQL Server (MSSQLSERVER)" | Select-Object Name, OwnerNode, State
-```
-```bash
-# Verify new primary accepting writes
-psql -h <new-primary> -U appuser -c "INSERT INTO health_check(ts) VALUES (now());"
-mysql -h <new-primary> -u appuser -e "INSERT INTO health_check(ts) VALUES(now());"
-
-# Application connectivity
-curl -sf https://<app-endpoint>/health && echo "OK"
-
-# Check for open transactions / locks
-# PostgreSQL
-psql -c "SELECT pid, state, wait_event_type, query FROM pg_stat_activity WHERE state != 'idle';"
-# SQL Server
-SELECT session_id, blocking_session_id, wait_type, wait_time FROM sys.dm_exec_requests WHERE blocking_session_id != 0;
+Get-ClusterGroup
+Move-ClusterGroup -Name "SQL Server (<instance>)" -Node <target_node>
 ```
 
----
+## End a Blocking Session
+
+1. Find out who is blocking whom:
+
+    ```sql
+    SELECT r.session_id, r.blocking_session_id, r.wait_type,
+           r.wait_time / 1000 AS wait_seconds, LEFT(t.text, 100) AS query
+    FROM sys.dm_exec_requests AS r
+    CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) AS t
+    WHERE r.blocking_session_id <> 0;
+    ```
+
+2. Follow the chain to the first session, the one that nobody blocks. See who it is:
+
+    ```sql
+    SELECT session_id, login_name, host_name, program_name, status,
+           open_transaction_count, last_request_start_time
+    FROM sys.dm_exec_sessions WHERE session_id = <id>;
+    ```
+
+3. Ask its owner to finish or cancel the work
+4. If you have approval, run `KILL <id>;`. It undoes the session's open transaction
+
+Undoing a big change can take a long time. See how far it is with `KILL <id> WITH STATUSONLY;`. **Don't restart SQL Server to speed it up.**
+
+## Check a Database for Damage
+
+```sql
+DBCC CHECKDB (N'<database>') WITH NO_INFOMSGS;
+```
+
+- No output means that it found no errors
+- It adds a lot of load, so run it at a quiet time. `PHYSICAL_ONLY` is quicker, but checks less, so still run the full check regularly
+- Run it on each replica. A clean primary doesn't prove that a secondary is clean
+
+If it finds errors, see [Damaged data](../troubleshooting/common-issues.md#damaged-data).
+
+## Look After Indexes and Statistics
+
+Microsoft advises against rebuilding indexes just because they passed a fixed limit such as 30%. **Try updating the statistics first.** It costs much less, and often gives the same improvement:
+
+```sql
+UPDATE STATISTICS dbo.<table>;
+```
+
+If that doesn't help, look at the table's indexes:
+
+```sql
+SELECT i.name, ps.avg_fragmentation_in_percent, ps.avg_page_space_used_in_percent, ps.page_count
+FROM sys.dm_db_index_physical_stats(DB_ID(), OBJECT_ID(N'dbo.<table>'), NULL, NULL, 'SAMPLED') AS ps
+JOIN sys.indexes AS i ON i.object_id = ps.object_id AND i.index_id = ps.index_id;
+```
+
+| Command | Effect |
+|---|---|
+| `ALTER INDEX <index> ON dbo.<table> REORGANIZE;` | People can keep working. You can stop it without losing progress |
+| `ALTER INDEX <index> ON dbo.<table> REBUILD;` | **Blocks the table**, and needs space for a second copy |
+| `... REBUILD WITH (ONLINE = ON);` | Blocks much less. Needs Enterprise or Developer edition |
+
+Both write a lot to the log, which also has to reach every replica.
+
+## Shrink a Log File Once
+
+Only do this after something unusual made the log grow. First [find out why](../troubleshooting/common-issues.md#the-log-is-full) and fix it. Then, after a log backup:
+
+```sql
+USE [<database>];
+SELECT name, size / 128 AS size_mb FROM sys.database_files WHERE type_desc = 'LOG';
+DBCC SHRINKFILE (N'<log_name>', <size_in_mb>);
+```
+
+Don't schedule this, and don't shrink data files as routine work. They grow again, and shrinking data files scatters the indexes.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The change you made is there, and the apps work
+- Every database is `ONLINE`, and every replica is healthy
+- The error log has no new errors
 
 ## See also
 
-- [Sql Server — Health Checks](../health-checks/)
-- [Sql Server — CLI Reference](../cli-reference/)
-- [Sql Server — Common Issues](../../troubleshooting/common-issues/)
+- [SQL Server — Health checks](health-checks.md)
+- [SQL Server — CLI reference](cli-reference.md)
+- [Index maintenance (microsoft.com)](https://learn.microsoft.com/en-us/sql/relational-databases/indexes/reorganize-and-rebuild-indexes)

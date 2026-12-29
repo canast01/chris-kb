@@ -1,120 +1,123 @@
 ---
 tags:
-  - operations
   - windows
-description: "SQL Server CLI reference — sqlcmd, PowerShell SqlServer module, BCP, SQLCMD scripting, and key DMV queries for operations."
+  - operations
+description: "SQL Server command reference: sqlcmd, the SqlServer PowerShell module, bcp, SQL Agent jobs and useful read-only queries."
 ---
 # SQL Server — CLI Reference
 
 <div class="kb-summary">
-SQL Server CLI reference — sqlcmd, PowerShell SqlServer module, BCP, SQLCMD scripting, and key DMV queries for operations.
+The everyday SQL Server commands, how to connect safely, and which ones can hurt a live database.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: SQL Server 2019, 2022 and 2025 on Windows Server*
 </div>
-![SQL Server — CLI Reference](../../../../assets/compute-windows-server-sql-server-operations-cli-reference.svg)
+
+```d2
+direction: down
+q: "What do you need to do?" {shape: diamond}
+a: "sqlcmd"
+b: "PowerShell"
+c: "bcp"
+d: "Management Studio"
+q -> a: "Run a quick query"
+q -> b: "Automate"
+q -> c: "Copy table data"
+q -> d: "Work in a window"
+```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/). Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** a Windows login that can connect to SQL Server
+- **Changes:** most steps only read. Get approval, and agree on a time, before you change anything
+- **Names:** replace anything in `<angle brackets>` with your own value
 
 ## sqlcmd
 
 ```cmd
-:: Connect and run a query
-sqlcmd -S <host> -U <user> -P <pass> -Q "SELECT @@VERSION"
-
-:: Interactive session
-sqlcmd -S localhost -E   :: -E = Windows auth
-
-:: Execute a script file
-sqlcmd -S localhost -E -i script.sql -o output.txt
-
-:: Scripting mode (suppress headers)
-sqlcmd -S localhost -E -h -1 -W -Q "SELECT name FROM sys.databases"
+sqlcmd -S <server> -E -Q "SELECT @@SERVERNAME, @@VERSION"
+sqlcmd -S <server>\<instance> -E -d <database> -b -i script.sql -o output.txt
 ```
 
-## PowerShell SqlServer Module
+| Option | What it does |
+|---|---|
+| `-E` | Logs in with your Windows account. Use this when you can |
+| `-U <login>` | Logs in with a SQL login, and **asks for the password** |
+| `-b` | Stops with an error code if a statement fails. Use it in scripts |
+| `-C` | Trusts any server certificate |
+
+- Never put a password after `-P`. Other people can see it in the process list and history
+- Newer versions encrypt by default. If you see "certificate chain was issued by an authority that is not trusted", [install a trusted certificate](../security/encryption.md#encrypt-connections). `-C` hides the error, but then you can't be sure it's the right server
+
+## PowerShell
 
 ```powershell
-# Install
-Install-Module -Name SqlServer -Force
-
-# Run a query
-Invoke-Sqlcmd -ServerInstance "localhost" -Database "master" -Query "SELECT @@VERSION"
-
-# Backup a database
-Backup-SqlDatabase -ServerInstance "localhost" -Database "MyDB" `
-  -BackupFile "D:\Backup\MyDB_$(Get-Date -Format yyyyMMdd).bak" -CompressionOption On
-
-# Restore
-Restore-SqlDatabase -ServerInstance "localhost" -Database "MyDB_Restore" `
-  -BackupFile "D:\Backup\MyDB.bak"
+Install-Module -Name SqlServer -Scope CurrentUser
+Invoke-Sqlcmd -ServerInstance "<server>" -Database "master" -Query "SELECT @@VERSION AS version"
 ```
 
-## BCP (Bulk Copy Program)
+Take an extra backup that doesn't upset the normal backup schedule:
+
+```powershell
+Backup-SqlDatabase -ServerInstance "<server>" -Database "<database>" `
+  -BackupFile "<folder>\<database>_copy.bak" -CopyOnly -Checksum -CompressionOption On
+```
+
+`<folder>` is a folder on the **SQL Server**, not on your computer. The SQL Server service account must be able to write there.
+
+## bcp
 
 ```cmd
-:: Export table to CSV
-bcp MyDB.dbo.Orders out D:\export\orders.csv -c -t, -S localhost -T
-
-:: Import from CSV
-bcp MyDB.dbo.Orders in D:\import\orders.csv -c -t, -S localhost -T -b 10000
+bcp <database>.dbo.<table> out <file>.dat -n -S <server> -T
+bcp <database>.dbo.<table> in <file>.dat -n -S <server> -T -b 10000
 ```
 
-## Key Operational DMV Queries
+!!! warning "Loading adds rows"
+    `bcp in` adds to the rows that are already there. By default it doesn't check foreign keys or run triggers. Load into an empty copy of the table first.
+
+`-n` keeps the data types. A plain CSV export doesn't put quotes around text, so a comma in the data can break it.
+
+## Useful Read-Only Queries
+
+Who is running what:
 
 ```sql
--- Current open transactions
-SELECT session_id, status, blocking_session_id, wait_type,
-       wait_time/1000 AS wait_sec, open_transaction_count,
-       left(text, 80) AS query
-FROM sys.dm_exec_requests
-CROSS APPLY sys.dm_exec_sql_text(sql_handle)
-WHERE session_id > 50   -- skip system sessions
-ORDER BY wait_time DESC;
-
--- Blocking chains
-SELECT blocking_session_id, session_id, wait_type, wait_time/1000 AS wait_sec
-FROM sys.dm_exec_requests
-WHERE blocking_session_id > 0;
-
--- AG replica health
-SELECT ag.name, ar.replica_server_name, rs.role_desc, rs.synchronization_health_desc
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
+SELECT r.session_id, s.login_name, s.host_name, DB_NAME(r.database_id) AS db,
+       r.status, r.wait_type, r.blocking_session_id,
+       r.total_elapsed_time / 1000 AS seconds, LEFT(t.text, 100) AS query
+FROM sys.dm_exec_requests AS r
+JOIN sys.dm_exec_sessions AS s ON s.session_id = r.session_id
+CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) AS t
+WHERE s.is_user_process = 1 AND r.session_id <> @@SPID
+ORDER BY r.total_elapsed_time DESC;
 ```
 
-## SQL Agent Job Control
+The state of every database:
 
 ```sql
--- Start a job
-EXEC msdb.dbo.sp_start_job @job_name = 'Nightly Backup';
-
--- View job history
-SELECT j.name, h.run_date, h.run_time, h.run_status, h.message
-FROM msdb.dbo.sysjobhistory h
-JOIN msdb.dbo.sysjobs j ON j.job_id = h.job_id
-ORDER BY h.run_date DESC, h.run_time DESC;
+SELECT name, state_desc, recovery_model_desc, log_reuse_wait_desc
+FROM sys.databases ORDER BY name;
 ```
 
----
+## SQL Agent Jobs
+
+```sql
+EXEC msdb.dbo.sp_help_job @job_name = N'<job>';
+EXEC msdb.dbo.sp_help_jobhistory @job_name = N'<job>';
+```
+
+`EXEC msdb.dbo.sp_start_job @job_name = N'<job>';` starts a job. **Read what the job does first.** The command comes back at once, so check the history to see whether the job worked.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- `@@SERVERNAME` shows the server you expected
+- A backup or copy finished with no errors
+- A copied table has the row count you expected
 
 ## See also
 
-- [Sql Server — Procedures](../procedures/)
-- [Sql Server — Scripts](../scripts/)
-- [Sql Server — Health Checks](../health-checks/)
+- [SQL Server — Procedures](procedures.md)
+- [SQL Server — Backup and restore](backup-restore.md)
+- [sqlcmd (microsoft.com)](https://learn.microsoft.com/en-us/sql/tools/sqlcmd/sqlcmd-utility)
