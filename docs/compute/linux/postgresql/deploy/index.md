@@ -4,126 +4,167 @@ tags:
   - linux
 search:
   boost: 1.5
-description: "PostgreSQL initial deployment — installation on RHEL/Ubuntu, postgresql.conf baseline tuning, pg_hba.conf access control, firewall, and first-connection..."
+description: "Install PostgreSQL on RHEL or Ubuntu, set the memory and login rules, open the firewall, create an app database and test it."
 ---
 # PostgreSQL — Initial Deployment
 
 <div class="kb-summary">
-PostgreSQL initial deployment — installation on RHEL/Ubuntu, postgresql.conf baseline tuning, pg_hba.conf access control, firewall, and first-connection validation.
+Install PostgreSQL on RHEL or Ubuntu, set it up safely, and prove that the app can connect.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS*
 </div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-install_on_rhel_rocky: "Install on RHEL / Rocky" {shape: rectangle}
-install_on_ubuntu: "Install on Ubuntu" {shape: rectangle}
-initial_configuration_postgresqlconf: "Initial Configuration (`postgresql.conf`)" {shape: rectangle}
-pghbaconf_access_control: "`pg_hba.conf` Access Control" {shape: rectangle}
-firewall: "Firewall" {shape: rectangle}
-create_application_user_and_database: "Create Application User and Database" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> install_on_rhel_rocky
-install_on_rhel_rocky -> install_on_ubuntu
-install_on_ubuntu -> initial_configuration_postgresqlconf
-initial_configuration_postgresqlconf -> pghbaconf_access_control
-pghbaconf_access_control -> firewall
-firewall -> create_application_user_and_database
-create_application_user_and_database -> validate
+direction: down
+a: "Choose a supported version"
+b: "Install the packages"
+c: "Set memory and network"
+d: "Set the login rules"
+e: "Create the app's database"
+f: "Set up and test backups"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
 ```
+
+!!! note "What was checked"
+    The facts come from the [PostgreSQL 19 documentation](https://www.postgresql.org/docs/current/) and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+- **Access:** root on a new server
+- **Changes:** get approval, and check that DNS and time sync work first
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+The examples use version 18. Check which versions your app supports, then see [Version history](../release-notes.md).
 
-## Install on RHEL / Rocky
+## Install on RHEL
+
+For RHEL 9 or a compatible system:
 
 ```bash
 sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
 sudo dnf -qy module disable postgresql
-sudo dnf install -y postgresql16-server
-sudo /usr/pgsql-16/bin/postgresql-16-setup initdb
-sudo systemctl enable --now postgresql-16
+sudo dnf install -y postgresql18-server postgresql18-contrib
+sudo /usr/pgsql-18/bin/postgresql-18-setup initdb
+sudo systemctl enable --now postgresql-18
 ```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+For another release or processor, get the commands from [postgresql.org](https://www.postgresql.org/download/linux/redhat/).
 
 ## Install on Ubuntu
 
 ```bash
-sudo apt install -y postgresql postgresql-contrib
-sudo systemctl enable --now postgresql
+sudo apt install -y postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+sudo apt install -y postgresql-18
+pg_lsclusters
 ```
 
-## Initial Configuration (`postgresql.conf`)
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+The package creates and starts the server for you.
+
+## Change the Settings
+
+Find the file with `sudo -u postgres psql -c "SHOW config_file;"`. This example is for a server with 16 GB of memory that only runs PostgreSQL:
 
 ```ini
-listen_addresses = 'localhost'
+listen_addresses = 'localhost,<server_ip>'
 max_connections = 100
-shared_buffers = 2GB
-effective_cache_size = 6GB
-maintenance_work_mem = 512MB
-work_mem = 16MB
-wal_level = replica
-archive_mode = on
-# Example only: never overwrites an archived file. Use a tested tool such as pgBackRest in production.
-archive_command = 'test ! -f "/backup/wal/%f" && cp "%p" "/backup/wal/%f"'
-log_min_duration_statement = 1000
+shared_buffers = 4GB
+effective_cache_size = 12GB
+password_encryption = 'scram-sha-256'
 ```
 
-## `pg_hba.conf` Access Control
+- `shared_buffers` starts at 25% of memory
+- `effective_cache_size` doesn't use any memory. It tells PostgreSQL how much cache to expect
+- Be careful with `work_mem`. **One query can use it several times**, so a large value can use up all the memory
 
-```text
-# TYPE  DATABASE  USER      ADDRESS          METHOD
-local   all       postgres                   peer
-host    app_prod  appuser   10.0.1.0/24      scram-sha-256
-host    all       all       127.0.0.1/32     scram-sha-256
-```
-
-After editing: `sudo systemctl reload postgresql-16`
-
-## Firewall
+Restart PostgreSQL to use these settings:
 
 ```bash
-sudo firewall-cmd --add-rich-rule='rule family=ipv4 source address=10.0.1.0/24 port port=5432 protocol=tcp accept' --permanent
+sudo systemctl restart postgresql-18
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+On Ubuntu, the service is `postgresql@18-main`.
+
+## Set the Login Rules
+
+Add one rule for the app in `pg_hba.conf`:
+
+```text
+hostssl  <database>  <app_role>  10.0.1.0/24  scram-sha-256
+```
+
+`hostssl` needs a certificate, so [turn on TLS](../security/encryption.md#turn-on-tls) first. Remove any broad `host` rules that you don't need. Then [load the rules safely](../security/authentication.md#change-the-rules-safely).
+
+## Open the Firewall
+
+On RHEL, for the app's network only:
+
+```bash
+sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.0.1.0/24 port port=5432 protocol=tcp accept'
 sudo firewall-cmd --reload
 ```
 
-## Create Application User and Database
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+## Create the App's Database
+
+Run this in `sudo -u postgres psql`:
 
 ```sql
-CREATE USER appuser WITH ENCRYPTED PASSWORD 'StrongPass1!';
-CREATE DATABASE app_prod OWNER appuser;
-GRANT ALL ON DATABASE app_prod TO appuser;
+CREATE ROLE <app_role> LOGIN;
+CREATE DATABASE <database> OWNER <app_role>;
+REVOKE CONNECT, TEMPORARY ON DATABASE <database> FROM PUBLIC;
 ```
 
-## Validation
+Then set the password with `\password <app_role>`. For tighter rights, use one role that owns the tables and another for the app. See [Access control](../security/access-control.md).
 
-```bash
-psql -U postgres -c "SELECT version(); SHOW shared_buffers;"
-psql -U appuser -h 127.0.0.1 -d app_prod -c "SELECT 1 AS alive;"
-```
+## Set Up Backups
 
----
+Do this **before** the app goes live. Follow [Backup and restore](../operations/backup-restore.md), and test a restore.
 
 ## Verify
 
-- `systemctl status postgresql` shows `active (running)`
-- `psql -U postgres -c "SELECT version();"` returns the expected PostgreSQL version
-- Application user can connect: `psql -U appuser -h 127.0.0.1 -d app_prod -c "SELECT 1 AS alive;"`
-- `pg_lsclusters` shows the cluster as `online`
+From the app server:
 
----
+```bash
+psql "host=<host> dbname=<database> user=<app_role> sslmode=verify-full sslrootcert=ca.crt" -c "SELECT 1 AS ok;"
+```
+
+```text title="Expected output"
+ ok
+----
+  1
+(1 row)
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+- PostgreSQL starts by itself after a reboot
+- A login from an address that isn't allowed is refused
+- A backup finished, and a test restore worked
 
 ## See also
 
-- [Postgresql — Procedures](../operations/procedures/)
-- [Postgresql — Common Issues](../troubleshooting/common-issues/)
-- [Postgresql — How It Works](../architecture/how-it-works/)
+- [PostgreSQL — Procedures](../operations/procedures.md)
+- [PostgreSQL — Hardening](../security/hardening.md)
+- [PostgreSQL — How it works](../architecture/how-it-works.md)

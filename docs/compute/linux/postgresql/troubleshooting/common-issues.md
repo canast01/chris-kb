@@ -4,129 +4,161 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "PostgreSQL troubleshooting: replication lag, deadlock detected, autovacuum bloat, connection pool exhaustion, checkpoint overload, and corrupt index..."
+description: "Fix common PostgreSQL problems: failed logins, too many connections, blocking, slow queries, full disks, lagging replicas and deadlocks."
 ---
 # PostgreSQL — Common Issues
 
 <div class="kb-summary">
-PostgreSQL troubleshooting: replication lag, `deadlock detected`, autovacuum bloat, connection pool exhaustion, checkpoint overload, and corrupt index recovery.
+Common PostgreSQL problems, how to find the cause, and the safe first step for each one.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS*
 </div>
-![PostgreSQL — Common Issues](../../../../assets/compute-linux-postgresql-troubleshooting-common-issues.svg)
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-database_performance_troubleshooting: "Database — Performance Troubleshooting" {shape: rectangle}
-verify_resolution: "Verify resolution" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> database_performance_troubleshooting: investigate
-symptom -> verify_resolution: investigate
-diagnostic_flow -> resolution
-database_performance_troubleshooting -> resolution
-verify_resolution -> resolution
+q: "What is wrong?" {shape: diamond}
+a: "Check the service and its log"
+b: "Check pg_hba.conf"
+c: "Look for blocking"
+d: "Find what is holding WAL"
+e: "Check the replica's log"
+q -> a: "No answer"
+q -> b: "Login fails"
+q -> c: "Slow"
+q -> d: "Disk full"
+q -> e: "Replica behind"
 ```
 
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+!!! note "What was checked"
+    The facts come from the [PostgreSQL 19 documentation](https://www.postgresql.org/docs/current/) and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** the `postgres` account, or a role with `pg_monitor`
+- **Changes:** read first. **Save the log and the exact error** before you restart anything
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+!!! danger "Don't use the old flowchart"
+    An older version of this page had a flowchart with missing labels. **Don't use saved or printed copies.**
 
-## Database — Performance Troubleshooting
+## The Server Doesn't Answer
 
 ```bash
-# OS resource view
-top -b -n 1 | head -20
-vmstat 1 5        # check wa (I/O wait) column
-iostat -xz 1 5    # %util, await, r/s, w/s on DB disk
-free -h           # check swap usage — DB paging = critical
+systemctl list-units 'postgresql*'
+sudo journalctl -u <service> -n 50 --no-pager
+df -h <data_folder>
 ```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+The service is often `postgresql-<version>` on RHEL and `postgresql@<version>-main` on Ubuntu. PostgreSQL's own log usually gives the real reason. Common ones are a full disk, a mistake in a settings file and a port that's already in use.
+
+**Never delete `postmaster.pid`** unless you're sure that no PostgreSQL process uses that data folder.
+
+## Logins Fail
+
+| Message | What it usually means |
+|---|---|
+| `no pg_hba.conf entry for host` | No rule matches this address, user and database |
+| `password authentication failed` | Wrong password, an expired one, or no password set |
+| `Peer authentication failed` | The Linux user name doesn't match the role name |
+| `Connection refused` | PostgreSQL is down, or isn't listening on that address |
+
+The first rule that matches is the only one used. Check how PostgreSQL reads the file:
 
 ```sql
--- Currently executing requests sorted by CPU
-SELECT r.session_id, r.status, r.cpu_time, r.total_elapsed_time/1000 AS elapsed_sec,
-       r.wait_type, r.blocking_session_id, LEFT(t.text, 100) AS query_text
-FROM sys.dm_exec_requests r
-CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t
-WHERE r.status != 'background'
-ORDER BY r.cpu_time DESC;
-
--- Top queries by total CPU (Query Store — SQL Server 2016+)
-SELECT TOP 20 qt.query_sql_text, rs.avg_cpu_time/1000 AS avg_cpu_ms,
-       rs.avg_logical_io_reads, rs.count_executions
-FROM sys.query_store_query_text qt
-JOIN sys.query_store_query q ON qt.query_text_id = q.query_text_id
-JOIN sys.query_store_plan p ON q.query_id = p.query_id
-JOIN sys.query_store_runtime_stats rs ON p.plan_id = rs.plan_id
-ORDER BY rs.avg_cpu_time DESC;
-
--- Missing index recommendations
-SELECT mig.equality_columns, mig.inequality_columns, mig.included_columns,
-       mid.statement AS table_name, migs.avg_user_impact
-FROM sys.dm_db_missing_index_details mid
-JOIN sys.dm_db_missing_index_groups mig ON mid.index_handle = mig.index_handle
-JOIN sys.dm_db_missing_index_group_stats migs ON mig.index_group_handle = migs.group_handle
-ORDER BY migs.avg_user_impact DESC;
-
--- Blocking chains
-SELECT blocking_session_id, session_id, wait_type, wait_time/1000 AS wait_sec
-FROM sys.dm_exec_requests WHERE blocking_session_id != 0;
+SELECT line_number, type, database, user_name, address, auth_method, error
+FROM pg_hba_file_rules;
 ```
+
+Never change a rule to `trust` to get in. It lets people log in **without a password**.
+
+## Too Many Connections
+
 ```sql
--- PostgreSQL: cache hit ratio (target > 99%)
-SELECT sum(heap_blks_hit) / NULLIF(sum(heap_blks_hit) + sum(heap_blks_read), 0) * 100 AS cache_hit_pct
-FROM pg_statio_user_tables;
-
--- MySQL: InnoDB buffer pool hit ratio
-SHOW STATUS LIKE 'Innodb_buffer_pool_read%';
--- Formula: (read_requests - disk_reads) / read_requests * 100
-
--- SQL Server: page life expectancy (target > 300s per 4GB RAM)
-SELECT object_name, counter_name, cntr_value
-FROM sys.dm_os_performance_counters
-WHERE counter_name = 'Page life expectancy';
-```
-```bash
-# Too many connections exhausting max_connections (PostgreSQL)
-psql -c "SELECT count(*), state FROM pg_stat_activity GROUP BY state;"
-psql -c "SHOW max_connections;"
-
-# MySQL threads_connected approaching max_connections
-mysql -e "SHOW STATUS LIKE 'Threads_connected';"
-mysql -e "SHOW VARIABLES LIKE 'max_connections';"
+SELECT usename, application_name, client_addr, state, count(*)
+FROM pg_stat_activity
+WHERE backend_type = 'client backend'
+GROUP BY 1, 2, 3, 4 ORDER BY 5 DESC;
 ```
 
-![PostgreSQL — Common Issues — Diagram](../../../../assets/compute-linux-postgresql-troubleshooting-common-issues-diagram.svg)
+Ask the owner of the app at the top of the list to fix it. A connection pooler helps when many apps connect. Raising `max_connections` needs a restart and more memory.
 
----
+## Queries Are Slow
+
+1. Look for [blocking and long transactions](../operations/procedures.md#end-a-stuck-session)
+2. Check the server for high CPU use, swapping or slow disks:
+
+    ```bash
+    vmstat 1 5
+    iostat -xz 1 5
+    free -h
+    ```
+
+    ```text title="Expected output"
+    Output varies by version. A blank result isn't a pass.
+    ```
+
+3. If `pg_stat_statements` is installed, find what uses the most time:
+
+    ```sql
+    SELECT calls, round(total_exec_time) AS total_ms,
+           round(mean_exec_time) AS mean_ms, left(query, 80) AS query
+    FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;
+    ```
+
+4. Look at the plan with `EXPLAIN`. **`EXPLAIN ANALYZE` really runs the query**
+5. If the plan's row counts are far off, run `ANALYZE` on that table
+
+## The Disk Is Filling Up
+
+**Never delete files from `pg_wal`.** You can lose the whole database.
+
+1. See what's using the space:
+
+    ```bash
+    sudo du -xh --max-depth=1 <data_folder>
+    ```
+
+    ```text title="Expected output"
+    Output varies by version. A blank result isn't a pass.
+    ```
+
+2. If `pg_wal` is large, check [archiving and slots](../operations/health-checks.md#run-this-routine). One of them is usually broken
+3. If the server log is large, move old logs to another disk
+4. Add disk space if you can. That's the safest fix
+
+A normal `DELETE` or `VACUUM` rarely frees disk space. `VACUUM FULL` needs **more** space while it runs.
+
+## A Replica Is Behind
+
+- Not in `pg_stat_replication`: check the replica's log, the network and the login
+- `requested WAL segment has already been removed`: restore the missing files from the archive, or [rebuild the replica](../operations/procedures.md#add-a-replica)
+- Connected but behind: look for a slow disk, or a long query on the replica that's holding up changes
+
+## Deadlocks
+
+PostgreSQL ends one of the transactions by itself. The log shows both queries. The app should try again, and the lasting fix is to lock tables and rows in the same order everywhere.
+
+## Signs of Damaged Data
+
+Watch for `invalid page in block` or `could not read block`.
+
+!!! danger "Stop and get help"
+    Stop the apps, then stop PostgreSQL and **copy the whole data folder** before you try anything. Don't run `pg_resetwal`, and don't turn on `zero_damaged_pages`. Both can lose data. A restore is often the safest way back.
+
+If only an index is damaged, a rebuild can fix it. Find out why it happened first, because a failing disk will do it again.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
-
----
+- The app works, and its owner agrees
+- The log has no new errors
+- The [health check](../operations/health-checks.md) passes
 
 ## See also
 
-- [Postgresql — Diagnostics](../diagnostics/)
-- [Postgresql — Escalation](../escalation/)
-- [Postgresql — Health Checks](../../operations/health-checks/)
+- [PostgreSQL — Diagnostics](diagnostics.md)
+- [PostgreSQL — Escalation](escalation.md)
+- [PostgreSQL — Health checks](../operations/health-checks.md)

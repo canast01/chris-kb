@@ -2,99 +2,181 @@
 tags:
   - linux
   - operations
-description: "PostgreSQL upgrade procedures — minor version (in-place), major version (pg_upgrade), upgrade path, pre-upgrade checks, and post-upgrade validation."
+description: "Upgrade PostgreSQL: minor updates, major upgrades with pg_upgrade, checksum and extension checks, statistics, and how to go back."
 ---
 # PostgreSQL — Install & Upgrade
 
 <div class="kb-summary">
-PostgreSQL upgrade procedures — minor version (in-place), major version (pg_upgrade), upgrade path, pre-upgrade checks, and post-upgrade validation.
+Install a minor update, or move to a new major version with `pg_upgrade` and a way back.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS*
 </div>
-![PostgreSQL — Install & Upgrade](../../../../assets/compute-linux-postgresql-operations-install-upgrade.svg)
+
+```d2
+direction: down
+q: "Is the first number changing?" {shape: diamond}
+a: "Minor update: install and restart"
+b: "Major upgrade: test it on a copy"
+c: "Back up and run the check"
+d: "Stop, upgrade, start"
+e: "Update the statistics"
+f: "Check the apps"
+q -> a: "No"
+q -> b: "Yes"
+b -> c
+c -> d
+d -> e
+e -> f
+a -> f
+```
+
+!!! note "What was checked"
+    The facts come from the [PostgreSQL 19 documentation](https://www.postgresql.org/docs/current/) and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root on the server and the `postgres` account
+- **Changes:** get approval, agree on a time, and check that you have a tested backup
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Which Versions You Can Move Between
 
-## Version Upgrade Path
+- **Minor**, such as 18.6 to 18.7: the data files stay the same
+- **Major**, such as 16 to 19: needs `pg_upgrade`, a dump and restore, or logical replication
 
-Minor versions (15.x → 15.y): in-place, same data directory.
-Major versions (15 → 16): requires `pg_upgrade` or logical replication migration.
-Always upgrade one major version at a time.
+**You can skip major versions.** `pg_upgrade` goes from 9.2 or later straight to the current one. Read the release notes for every version you skip. See [Version history](../release-notes.md) for support dates.
 
-## Minor Version Upgrade (RHEL)
+## Install a Minor Update
 
-```bash
-sudo systemctl stop postgresql-15
-sudo dnf upgrade postgresql15-server
-sudo systemctl start postgresql-15
-psql -U postgres -c "SELECT version();"
-```
-
-## Major Version Upgrade with `pg_upgrade`
+This is for the PostgreSQL project's packages on RHEL. Replace `16` with your version.
 
 ```bash
-# Install new version
-sudo dnf install -y postgresql16-server
-sudo /usr/pgsql-16/bin/postgresql-16-setup initdb
-
-# Copy config files
-sudo cp /var/lib/pgsql/15/data/postgresql.conf /var/lib/pgsql/16/data/
-sudo cp /var/lib/pgsql/15/data/pg_hba.conf /var/lib/pgsql/16/data/
-
-# Stop old instance
-sudo systemctl stop postgresql-15
-
-# Dry-run check
-sudo -u postgres pg_upgrade \
-  --old-datadir /var/lib/pgsql/15/data \
-  --new-datadir /var/lib/pgsql/16/data \
-  --old-bindir /usr/pgsql-15/bin \
-  --new-bindir /usr/pgsql-16/bin \
-  --check
-
-# Actual upgrade
-sudo -u postgres pg_upgrade \
-  --old-datadir /var/lib/pgsql/15/data \
-  --new-datadir /var/lib/pgsql/16/data \
-  --old-bindir /usr/pgsql-15/bin \
-  --new-bindir /usr/pgsql-16/bin \
-  --jobs 4
-
-sudo systemctl start postgresql-16
+sudo dnf upgrade 'postgresql16*'
+sudo systemctl restart postgresql-16
+sudo -u postgres psql -c "SELECT version();"
 ```
 
-## Post-Upgrade Steps
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+The restart disconnects everyone. Update the replicas first, then the primary. Some minor releases need an extra step, so read the release notes.
+
+## Get Ready for a Major Upgrade
+
+1. Practice the whole upgrade on a copy of the server, and time it
+2. Check that your apps, drivers and tools support the new version
+3. Install the new version **and the same extensions** built for it
+4. Check that the disk can hold a second copy of the data
+5. Check whether the old server uses data checksums:
+
+    ```bash
+    sudo -u postgres psql -c "SHOW data_checksums;"
+    ```
+
+    ```text title="Expected output"
+    Output varies by version. A blank result isn't a pass.
+    ```
+
+Both servers must match. From version 18, new servers have checksums **on**. If the old one says `off`, create the new one with them off:
 
 ```bash
-# Update statistics (required after pg_upgrade)
-sudo -u postgres /usr/pgsql-16/bin/vacuumdb --all --analyze-in-stages
-
-# Verify all databases accessible
-psql -U postgres -l
-
-# Update extensions
-psql -U postgres -d app_prod -c "ALTER EXTENSION pg_stat_statements UPDATE;"
+sudo PGSETUP_INITDB_OPTIONS="--no-data-checksums" /usr/pgsql-19/bin/postgresql-19-setup initdb
 ```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+If it says `on`, leave that option out when you go to 18 or later. For 17 or earlier, use `--data-checksums`.
+
+**Don't copy the old `postgresql.conf` over the new one.** Some settings no longer exist. Move your own settings across one by one, and do the same for `pg_hba.conf`.
+
+## Run the Check
+
+This changes nothing, and the old server can stay up:
+
+```bash
+cd /var/lib/pgsql
+sudo -u postgres /usr/pgsql-19/bin/pg_upgrade --check \
+  --old-datadir /var/lib/pgsql/16/data \
+  --new-datadir /var/lib/pgsql/19/data \
+  --old-bindir /usr/pgsql-16/bin \
+  --new-bindir /usr/pgsql-19/bin
+```
+
+```text title="Expected output"
+*Clusters are compatible*
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Always run the **new** version's `pg_upgrade`. Fix everything it reports, then check again.
+
+## Upgrade
+
+1. Stop the apps, and take a final backup
+2. Stop both servers:
+
+    ```bash
+    sudo systemctl stop postgresql-16 postgresql-19
+    ```
+
+    ```text title="Expected output"
+    Output varies by version. A blank result isn't a pass.
+    ```
+
+3. Run the command from the check again, but without `--check`. Add `--jobs` and the number of CPU cores
+4. Start the new server, and stop the old one from starting by itself:
+
+    ```bash
+    sudo systemctl disable postgresql-16
+    sudo systemctl enable --now postgresql-19
+    ```
+
+    ```text title="Expected output"
+    Output varies by version. A blank result isn't a pass.
+    ```
+
+5. Run any scripts that `pg_upgrade` told you to run
+
+Replicas need their own steps. Rebuild them from the new primary, or follow PostgreSQL's guide.
+
+## Update the Statistics
+
+Queries can be very slow until you do this. For version 18 and later:
+
+```bash
+sudo -u postgres /usr/pgsql-19/bin/vacuumdb --all --analyze-in-stages --missing-stats-only
+sudo -u postgres /usr/pgsql-19/bin/vacuumdb --all --analyze-only
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+For version 17 and earlier, run `vacuumdb --all --analyze-in-stages`.
+
+## Go Back
+
+| How you upgraded | Can you start the old server again? |
+|---|---|
+| Copy (the default) | Yes. You lose anything written after the upgrade |
+| `--link` | **Not once the new server has started.** Restore from backup |
+| `--swap` | **Not after it says the old one isn't safe to start.** Restore from backup |
+
+Keep the old data folder until the owner agrees that the new server is good.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- `SELECT version();` shows the new version
+- Every database opens, and the apps work
+- Replicas are connected, and a new full backup finished
 
 ## See also
 
-- [Postgresql — Procedures](../procedures/)
-- [Postgresql — Health Checks](../health-checks/)
-- [Postgresql — Deploy](../../deploy/)
+- [PostgreSQL — Backup and restore](backup-restore.md)
+- [PostgreSQL — Deploy](../deploy/index.md)
+- [pg_upgrade (postgresql.org)](https://www.postgresql.org/docs/current/pgupgrade.html)

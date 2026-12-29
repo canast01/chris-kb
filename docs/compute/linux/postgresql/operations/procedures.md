@@ -2,185 +2,165 @@
 tags:
   - linux
   - operations
-description: "PostgreSQL procedures: VACUUM and ANALYZE scheduling, extension management with CREATE EXTENSION, role and schema management, and failover with pg_ctl..."
+description: "PostgreSQL procedures: vacuum and analyze, rebuild indexes, add extensions and roles, end a stuck session, add a replica and fail over."
 ---
 # PostgreSQL — Procedures
 
 <div class="kb-summary">
-PostgreSQL procedures: VACUUM and ANALYZE scheduling, extension management with `CREATE EXTENSION`, role and schema management, and failover with `pg_ctl promote`.
+Step-by-step PostgreSQL jobs: clean up tables, rebuild indexes, add roles and replicas, and fail over safely.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS*
 </div>
 
 ```d2
-direction: right
-
-database_maintenance_procedures: "Database — Maintenance Procedures" {shape: rectangle}
-sql_server_maintenance: "SQL Server Maintenance" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-database_maintenance_procedures -> sql_server_maintenance
-sql_server_maintenance -> verify
+direction: down
+a: "The primary is down"
+b: "Make sure it can't take writes"
+q: "Is the replica up to date?" {shape: diamond}
+c: "Promote the replica"
+d: "Ask the owner about lost data"
+e: "Point the apps at it"
+f: "Rebuild the old server as a replica"
+a -> b
+b -> q
+q -> c: "Yes"
+q -> d: "No"
+d -> c
+c -> e
+e -> f
 ```
+
+!!! note "What was checked"
+    The facts come from the [PostgreSQL 19 documentation](https://www.postgresql.org/docs/current/) and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the `postgres` account, or a role with the rights for the job
+- **Changes:** get approval, agree on a time, and check that you have a tested backup
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Clean Up Tables
 
-## Database — Maintenance Procedures
+PostgreSQL's autovacuum does this by itself. **Leave it on.** See which tables have the most dead rows:
 
 ```sql
--- Update statistics (can add load and change query plans; plan and test it first)
-ANALYZE;
-ANALYZE <schema>.<table>;
-
--- Vacuum dead tuples (non-blocking)
-VACUUM ANALYZE;
-VACUUM ANALYZE <schema>.<table>;
-
--- Full vacuum — blocks all reads and writes, and needs free space for a full table copy
-VACUUM FULL <schema>.<table>;
-
--- Check autovacuum status per table
-SELECT relname, last_autovacuum, last_autoanalyze, n_dead_tup, n_live_tup
+SELECT relname, n_dead_tup, n_live_tup, last_autovacuum, last_autoanalyze
 FROM pg_stat_user_tables
-ORDER BY n_dead_tup DESC;
-
--- Rebuild bloated indexes
-REINDEX TABLE <schema>.<table>;
--- Allows reads and writes while it runs (PG12+); needs extra disk space
-REINDEX TABLE CONCURRENTLY <schema>.<table>;
-
--- Check index bloat
-SELECT indexrelname, pg_size_pretty(pg_relation_size(indexrelid)) AS index_size,
-       idx_scan AS scans
-FROM pg_stat_user_indexes ORDER BY pg_relation_size(indexrelid) DESC LIMIT 20;
+ORDER BY n_dead_tup DESC LIMIT 20;
 ```
 
-```text
-
-## SQL Server Maintenance
-
-```
+Clean one table while people work:
 
 ```sql
--- Rebuild fragmented indexes (> 30% fragmentation)
-SELECT OBJECT_NAME(ips.object_id) AS table_name, i.name AS index_name,
-       ips.avg_fragmentation_in_percent
-FROM sys.dm_db_index_physical_stats(DB_ID(), NULL, NULL, NULL, 'LIMITED') ips
-JOIN sys.indexes i ON ips.object_id = i.object_id AND ips.index_id = i.index_id
-WHERE ips.avg_fragmentation_in_percent > 30
-ORDER BY ips.avg_fragmentation_in_percent DESC;
-
--- Rebuild index
-ALTER INDEX [IX_TableName_Column] ON dbo.TableName REBUILD;
--- Online rebuild (Enterprise edition)
-ALTER INDEX ALL ON dbo.TableName REBUILD WITH (ONLINE = ON);
-
--- Reorganise (< 30% fragmentation — online, low-impact)
-ALTER INDEX ALL ON dbo.TableName REORGANIZE;
-
--- Update statistics
-UPDATE STATISTICS dbo.TableName;
-UPDATE STATISTICS dbo.TableName WITH FULLSCAN;
-
--- Shrink log file (use sparingly — only after log backup, not routine)
-USE <dbname>;
-BACKUP LOG <dbname> TO DISK = '/backup/mssql/<dbname>_log.bak';
-DBCC SHRINKFILE (<dbname>_log, 256);  -- shrink to 256 MB
+VACUUM (ANALYZE, VERBOSE) <schema>.<table>;
 ```
+
+This lets PostgreSQL reuse the space. It usually doesn't give disk space back.
+
+!!! danger "VACUUM FULL blocks everyone"
+    It blocks all reads and writes on the table, and needs free space for a full copy. **Don't use it when the disk is nearly full.** Version 19 adds `REPACK (CONCURRENTLY)`, which blocks only for a short time at the end. Read its limits first.
+
+## Rebuild an Index
+
 ```sql
--- DBCC CHECKDB — run weekly on non-peak window; can take hours on large DBs
-DBCC CHECKDB ('<dbname>') WITH NO_INFOMSGS, ALL_ERRORMSGS;
-
--- Faster: check allocation structures only
-DBCC CHECKDB ('<dbname>') WITH PHYSICAL_ONLY, NO_INFOMSGS;
+REINDEX INDEX CONCURRENTLY <schema>.<index>;
 ```
 
-```bash
-# Database — Failover Procedure
+People can read and write while it runs, but it needs extra disk space. If it fails, it leaves an invalid index behind. Find those with:
 
-```
-```bash
-# On STANDBY — check replication lag before promoting
-psql -U postgres -c "SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"
-
-# WARNING: first make sure the old primary is stopped or can't accept writes (fenced).
-# Two primaries can end up with different data. With Patroni or repmgr, use that tool instead.
-# Promote standby to primary (run as the postgres user)
-pg_ctl promote -D /var/lib/postgresql/data
-# or: psql -U postgres -c "SELECT pg_promote();"
-
-# Verify promotion
-psql -U postgres -c "SELECT pg_is_in_recovery();"  # should return 'f' (false)
-psql -U postgres -c "SELECT now() AS current_time;"
-
-# Update application connection string / DNS to point at new primary
-```
-
-```bash
-# Automatic failover — check MHA status
-masterha_check_repl --conf=/etc/mha/app.conf
-
-# Manual failover (only after you confirm the old primary is down and can't accept writes)
-masterha_master_switch --conf=/etc/mha/app.conf --master_state=dead --new_master_host=<replica-host>
-```
 ```sql
--- Check AG health before failover
-SELECT ag.name, ar.replica_server_name, rs.role_desc, rs.synchronization_health_desc
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
-
--- Manual failover to synchronous replica (no data loss)
-ALTER AVAILABILITY GROUP [AG_Name] FAILOVER;
-
--- Forced failover can LOSE DATA and is for disaster recovery only. It is left out on purpose.
--- Get business and DBA approval, then follow Microsoft's steps:
--- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/perform-a-forced-manual-failover-of-an-availability-group-sql-server
-```
-```powershell
-# Check cluster node status
-Get-ClusterNode
-
-# Move SQL Server resource group to another node
-Move-ClusterGroup -Name "SQL Server (MSSQLSERVER)" -Node <target-node>
-
-# Verify
-Get-ClusterGroup -Name "SQL Server (MSSQLSERVER)" | Select-Object Name, OwnerNode, State
-```
-```bash
-# Verify new primary accepting writes
-psql -h <new-primary> -U appuser -c "INSERT INTO health_check(ts) VALUES (now());"
-mysql -h <new-primary> -u appuser -e "INSERT INTO health_check(ts) VALUES(now());"
-
-# Application connectivity
-curl -sf https://<app-endpoint>/health && echo "OK"
-
-# Check for open transactions / locks
-# PostgreSQL
-psql -c "SELECT pid, state, wait_event_type, query FROM pg_stat_activity WHERE state != 'idle';"
-# SQL Server
-SELECT session_id, blocking_session_id, wait_type, wait_time FROM sys.dm_exec_requests WHERE blocking_session_id != 0;
+SELECT indexrelid::regclass AS index_name
+FROM pg_index WHERE NOT indisvalid;
 ```
 
----
+If the name ends in `_ccnew`, drop that index and try again. A rebuild that's still running also shows up here, so check first.
+
+## Add an Extension
+
+```sql
+SELECT name, default_version, installed_version
+FROM pg_available_extensions WHERE name = 'pg_stat_statements';
+CREATE EXTENSION pg_stat_statements;
+```
+
+`pg_stat_statements` also has to be in `shared_preload_libraries`, and that needs a **restart**. Extensions are added to one database at a time.
+
+## Add a Role
+
+Follow [Access control](../security/access-control.md). Set the password with `\password <role>` in `psql`, so it isn't saved in the history or the server log.
+
+## End a Stuck Session
+
+1. Find out who is blocking whom:
+
+    ```sql
+    SELECT pid, usename, application_name, state,
+           now() - xact_start AS open_for,
+           pg_blocking_pids(pid) AS blocked_by, left(query, 80) AS query
+    FROM pg_stat_activity
+    WHERE cardinality(pg_blocking_pids(pid)) > 0 OR state = 'idle in transaction';
+    ```
+
+2. Ask the owner of the session that's blocking
+3. Try to cancel only its query with `SELECT pg_cancel_backend(<pid>);`
+4. If that isn't enough, use `SELECT pg_terminate_backend(<pid>);`. It disconnects the session and undoes its open transaction
+
+**Never use `kill -9` on a PostgreSQL process.** It makes the whole server restart its sessions.
+
+## Add a Replica
+
+1. On the primary, create a role with `LOGIN REPLICATION`, and allow it in `pg_hba.conf` for the replica's address only
+2. On the replica, stop PostgreSQL and check that its data folder is empty
+3. Copy the primary:
+
+    ```bash
+    sudo -u postgres pg_basebackup -h <primary> -U <replication_role> \
+      -D <data_folder> -X stream -P -R
+    ```
+
+    ```text title="Expected output"
+    Output varies by version. A blank result isn't a pass.
+    ```
+
+4. Start PostgreSQL on the replica
+5. On the primary, check that `pg_stat_replication` shows it as `streaming`
+
+`-R` creates the `standby.signal` file and saves the connection settings.
+
+## Fail Over to a Replica
+
+!!! danger "Two primaries can lose data"
+    First make sure the old primary is off, or can't accept writes, and **can't come back by itself**. If you use Patroni, repmgr or a cloud service, use its own failover instead.
+
+1. On the replica, check what it has received and applied:
+
+    ```sql
+    SELECT pg_is_in_recovery(), pg_last_wal_receive_lsn(),
+           pg_last_wal_replay_lsn(), pg_last_xact_replay_timestamp();
+    ```
+
+2. Changes the replica never received are lost. Tell the owner the time of the last change, and get approval
+3. Promote it:
+
+    ```sql
+    SELECT pg_promote();
+    ```
+
+4. Check that `SELECT pg_is_in_recovery();` now returns `f`
+5. Point the apps at the new primary
+6. Rebuild the old server as a replica, or use `pg_rewind`. **Don't just start it**
+
+For a planned switch, stop the apps, then stop the primary cleanly. Check that the replica has everything before you promote it.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The change you made is there, and the apps work
+- The server log has no new errors
+- Replicas show as `streaming` in `pg_stat_replication`
+- After a failover, a new full backup finished
 
 ## See also
 
-- [Postgresql — Health Checks](../health-checks/)
-- [Postgresql — CLI Reference](../cli-reference/)
-- [Postgresql — Common Issues](../../troubleshooting/common-issues/)
+- [PostgreSQL — Health checks](health-checks.md)
+- [PostgreSQL — CLI reference](cli-reference.md)
+- [PostgreSQL — Common issues](../troubleshooting/common-issues.md)

@@ -2,39 +2,79 @@
 tags:
   - linux
   - operations
-description: "PostgreSQL automation scripts — base backup, WAL archiving, replication lag monitor, bloat report, long-running transaction alert, and connection trend..."
+description: "PostgreSQL scripts: a checked nightly base backup, a replication lag alert, and reports for dead rows, long transactions and unused indexes."
 ---
 # PostgreSQL — Scripts
 
 <div class="kb-summary">
-PostgreSQL automation scripts — base backup, WAL archiving, replication lag monitor, bloat report, long-running transaction alert, and connection trend logging.
+Small scripts and reports for backups, replication lag, dead rows, long transactions and unused indexes.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS*
 </div>
-![PostgreSQL — Scripts](../../../../assets/compute-linux-postgresql-operations-scripts.svg)
+
+```d2
+direction: down
+a: "Take the backup"
+q: "Does pg_verifybackup pass?" {shape: diamond}
+b: "Give it its final name"
+c: "Remove old backups"
+d: "Stop, and keep the old backups"
+a -> q
+q -> b: "Yes"
+b -> c
+q -> d: "No"
+```
+
+!!! note "What was checked"
+    The facts come from the [PostgreSQL 19 documentation](https://www.postgresql.org/docs/current/) and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** a `REPLICATION` role for the backup, and a `pg_monitor` role for the reports
+- **Changes:** test each script on a test server first. The backup script **deletes old backups**
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+Keep passwords in a `~/.pgpass` file with mode `600`, not in the scripts.
 
 ## Nightly Base Backup
 
+This checks each backup before it removes an old one. A failed night never costs you a good backup.
+
 ```bash
 #!/bin/bash
-# Stop on any error, so a failed backup never reaches the cleanup step
 set -euo pipefail
-BACKUP_DIR="/backup/postgresql/$(date +%F)"
-mkdir -p "$BACKUP_DIR"
-pg_basebackup -U replication -D "$BACKUP_DIR" -Ft -z -P -Xs
-# -mindepth 1 protects /backup/postgresql itself
-find /backup/postgresql/ -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
-echo "Base backup complete: $BACKUP_DIR"
+umask 077
+HOST="<primary>"
+ROOT="/backup/postgresql"
+KEEP_DAYS=14
+NAME="base-$(date +%F-%H%M)"
+
+# Stop if the backup disk isn't mounted
+mountpoint -q /backup || { echo "ERROR: /backup is not mounted" >&2; exit 1; }
+mkdir -p "$ROOT"
+
+pg_basebackup -w -h "$HOST" -U <replication_role> -D "$ROOT/$NAME.partial" -X stream
+pg_verifybackup "$ROOT/$NAME.partial"
+mv "$ROOT/$NAME.partial" "$ROOT/$NAME"
+
+# Runs only after a good backup, and only touches folders this script made
+find "$ROOT" -mindepth 1 -maxdepth 1 -type d -name 'base-*' \
+  -mtime +"$KEEP_DAYS" -exec rm -rf {} +
+echo "OK: $ROOT/$NAME"
 ```
+
+```text title="Expected output"
+backup successfully verified
+OK: /backup/postgresql/base-2026-12-29-0100
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+- To go back to a point in time, you also need [WAL archiving](backup-restore.md)
+- Copy the backups to another place, and test a restore
+- Get an alert when the script fails **and** when it doesn't run at all
 
 ## Replication Lag Monitor
 
@@ -72,64 +112,71 @@ echo "OK: replication running"
 OK: replication running
 ```
 
-## Bloat Report
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+## Dead Row Report
 
 ```sql
-SELECT relname,
-       n_dead_tup,
-       n_live_tup,
-       ROUND(100.0 * n_dead_tup / NULLIF(n_live_tup + n_dead_tup, 0), 1) AS dead_pct,
+SELECT relname, n_dead_tup, n_live_tup,
+       round(100.0 * n_dead_tup / nullif(n_live_tup + n_dead_tup, 0), 1) AS dead_pct,
        last_autovacuum
 FROM pg_stat_user_tables
 WHERE n_live_tup > 1000
-ORDER BY dead_pct DESC NULLS LAST
-LIMIT 20;
+ORDER BY dead_pct DESC NULLS LAST LIMIT 20;
 ```
 
-## Long-Running Transaction Alert
+These numbers are estimates.
+
+## Long Transactions
 
 ```sql
-SELECT pid, usename, state, query_start,
-       now() - query_start AS duration,
-       left(query, 80) AS query_snippet
+SELECT pid, usename, state, now() - xact_start AS open_for, left(query, 80) AS query
 FROM pg_stat_activity
-WHERE state != 'idle'
-  AND now() - query_start > interval '5 minutes'
-ORDER BY duration DESC;
+WHERE xact_start < now() - interval '5 minutes'
+ORDER BY xact_start;
 ```
 
-## Index Usage Report
+This also finds sessions that are `idle in transaction`. They stop vacuum from cleaning up.
+
+## Unused Indexes
 
 ```sql
--- Check usage on every replica, and how long statistics have been collected,
--- before dropping an index. Unique and primary key indexes are excluded.
-SELECT s.schemaname, s.relname, s.indexrelname, s.idx_scan
+SELECT s.schemaname, s.relname, s.indexrelname, s.idx_scan,
+       pg_size_pretty(pg_relation_size(s.indexrelid)) AS size
 FROM pg_stat_user_indexes s
 JOIN pg_index i ON i.indexrelid = s.indexrelid
-WHERE s.idx_scan = 0
-  AND NOT i.indisunique
-ORDER BY s.schemaname, s.relname;
+WHERE s.idx_scan = 0 AND NOT i.indisunique
+ORDER BY pg_relation_size(s.indexrelid) DESC;
 ```
 
-## Connection Count Trend
+**Don't drop an index because of this list alone.** Each replica keeps its own counts, and a counter reset makes every index look unused. Some are only needed for month-end jobs.
+
+## Connection Trend
 
 ```bash
-psql -U monitor -Atc "SELECT now(), count(*) FROM pg_stat_activity;" \
-  >> /var/log/pg-connections.csv
+psql -w -U <monitor_role> -d postgres -Atc \
+  "SELECT now(), count(*) FROM pg_stat_activity WHERE backend_type = 'client backend';" \
+  >> "$HOME/pg-connections.log"
 ```
 
----
+```text title="Expected output"
+(no output: one line is added to the file)
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The newest backup folder has today's date, and its name doesn't end in `.partial`
+- A test alert reached the right people
+- Each report matches what you see in `psql`
 
 ## See also
 
-- [Postgresql — Procedures](../procedures/)
-- [Postgresql — CLI Reference](../cli-reference/)
-- [Postgresql — Health Checks](../health-checks/)
+- [PostgreSQL — Procedures](procedures.md)
+- [PostgreSQL — Backup and restore](backup-restore.md)
+- [PostgreSQL — Health checks](health-checks.md)

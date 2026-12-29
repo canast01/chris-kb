@@ -2,287 +2,174 @@
 tags:
   - linux
   - operations
-description: "PostgreSQL health checks: pg_stat_replication, pg_stat_activity, pg_stat_bgwriter, replication lag queries, and bloat monitoring with pg_bloat_check."
+description: "A PostgreSQL health check: service, connections, long transactions, replication, WAL archiving, slots, disk space and vacuum."
 ---
 # PostgreSQL — Health Checks
 
 <div class="kb-summary">
-PostgreSQL health checks: `pg_stat_replication`, `pg_stat_activity`, `pg_stat_bgwriter`, replication lag queries, and bloat monitoring with `pg_bloat_check`.
+A short daily check of a PostgreSQL server, what a good result looks like, and where to go if one fails.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS*
 </div>
+
+```d2
+direction: down
+a: "The service answers"
+b: "Connections have room"
+c: "Nothing is stuck"
+d: "Replicas and archiving work"
+e: "The disk has space"
+q: "Did all of them pass?" {shape: diamond}
+f: "Write down the date"
+g: "Open the common issues page"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> q
+q -> f: "Yes"
+q -> g: "No"
+```
+
+!!! note "What was checked"
+    The facts come from the [PostgreSQL 19 documentation](https://www.postgresql.org/docs/current/) and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** a role with `pg_monitor`, or the `postgres` account
+- **Changes:** every check here only reads
+- **Names:** replace anything in `<angle brackets>` with your own value
 
 ## Run This Routine
 
-Run every morning to confirm the instance is healthy before business hours.
+**1. Is it answering?**
 
 ```bash
-# 1. Service up
-systemctl status postgresql
-
-# 2. Connectivity
-psql -U postgres -c "SELECT 1 AS alive;"
-
-# 3. Active connections vs max
-psql -U postgres -c "SELECT count(*) AS active, (SELECT setting::int FROM pg_settings WHERE name='max_connections') AS max FROM pg_stat_activity WHERE state != 'idle';"
-
-# 4. Blocking queries (anything waiting > 5 min)
-psql -U postgres -c "SELECT pid, usename, state, wait_event_type, wait_event, now() - pg_stat_activity.query_start AS duration, query FROM pg_stat_activity WHERE state != 'idle' AND (now() - pg_stat_activity.query_start) > interval '5 minutes';"
-
-# 5. Replication lag (replica only)
-# replay_lag also grows while the primary is idle. Zero rows here means it is not streaming.
-psql -U postgres -c "SELECT now() - pg_last_xact_replay_timestamp() AS replay_lag;"
-psql -U postgres -c "SELECT status FROM pg_stat_wal_receiver;"
-
-# 6. WAL / disk space (the slot query runs on the primary only)
-df -h /var/lib/postgresql
-psql -U postgres -c "SELECT slot_name, active, pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS lag_bytes FROM pg_replication_slots;"
+pg_isready -h <host> -p 5432
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `psql: error: FATAL: Ident authentication failed for user "postgres"` | Run the command as the `postgres` OS user: `sudo -u postgres psql`. Do not use `trust`: it lets local users connect as any database user, including superusers, without a password. |
-
-**Pass criteria:** service active, connectivity returns `1`, no sessions blocked >5 min, replication lag <30s, disk <80%, no inactive replication slots with large lag.
-
----
-
-## Database — Daily Health Check
-
-![Database — Daily Health Check](../../../../assets/compute-linux-postgresql-hc-database-daily-health-check.svg)
-
-```bash
-# PostgreSQL
-systemctl status postgresql
-psql -U postgres -c "SELECT version();"
-psql -U postgres -c "SELECT pg_is_in_recovery();"  # true = standby
-
-# MySQL / MariaDB
-systemctl status mysqld
-mysql -u root -e "SHOW STATUS LIKE 'Uptime';"
-mysql -u root -e "SHOW STATUS LIKE 'Threads_connected';"
-
-# SQL Server
-systemctl status mssql-server   # Linux
-# Windows:
-Get-Service -Name MSSQLSERVER
+```text title="Expected output"
+<host>:5432 - accepting connections
 ```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+Run the rest in `psql`.
+
+**2. Is there room for more connections?**
 
 ```sql
--- Instance uptime
-SELECT sqlserver_start_time FROM sys.dm_os_sys_info;
-
--- Active sessions and blocking
-SELECT session_id, status, blocking_session_id, wait_type, wait_time/1000 AS wait_sec, text
-FROM sys.dm_exec_requests
-CROSS APPLY sys.dm_exec_sql_text(sql_handle)
-WHERE status != 'background'
-ORDER BY wait_time DESC;
-
--- Database file sizes and free space
--- Run this in each database: FILEPROPERTY only works for the current one
-SELECT DB_NAME() AS db_name, name, type_desc,
-       size / 128.0 AS size_mb,
-       FILEPROPERTY(name, 'SpaceUsed') / 128.0 AS used_mb
-FROM sys.database_files;
-
--- AG replica health (Always On)
-SELECT ag.name, ar.replica_server_name, rs.connected_state_desc, rs.synchronization_health_desc
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
-```
-```bash
-# PostgreSQL
-psql -h <host> -U <user> -d <dbname> -c "SELECT 1 AS alive;"
-
-# MySQL
-mysql -h <host> -u <user> -p<pass> -e "SELECT 1 AS alive;"
-
-# SQL Server
-sqlcmd -S <host> -U <user> -P <pass> -Q "SELECT 1 AS alive"
-
-# Port reachability
-nc -zv <db-host> 5432    # PostgreSQL
-nc -zv <db-host> 3306    # MySQL
-nc -zv <db-host> 1433    # SQL Server
+SELECT count(*) AS used, current_setting('max_connections') AS allowed
+FROM pg_stat_activity WHERE backend_type = 'client backend';
 ```
 
-## Database — Capacity Monitoring
-
-![Database — Capacity Monitoring](../../../../assets/compute-linux-postgresql-hc-database-capacity-monitoring.svg)
+**3. Is anything stuck?** This lists transactions that have been open for more than 5 minutes:
 
 ```sql
--- Database sizes
-SELECT datname AS database,
-       pg_size_pretty(pg_database_size(datname)) AS size
-FROM pg_database ORDER BY pg_database_size(datname) DESC;
-
--- Table sizes (top 20)
-SELECT schemaname, tablename,
-       pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) AS total_size
-FROM pg_tables
-ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC
-LIMIT 20;
-
--- Index sizes
-SELECT indexrelname,
-       pg_size_pretty(pg_relation_size(indexrelid)) AS index_size
-FROM pg_indexes
-ORDER BY pg_relation_size(indexrelid) DESC LIMIT 20;
+SELECT pid, usename, state, now() - xact_start AS open_for,
+       pg_blocking_pids(pid) AS blocked_by, left(query, 80) AS query
+FROM pg_stat_activity
+WHERE xact_start < now() - interval '5 minutes'
+ORDER BY xact_start;
 ```
 
-```bash
-# Database data directories
-df -h /var/lib/postgresql /var/lib/mysql /var/opt/mssql
-
-# inode usage (log files can exhaust inodes before disk is full)
-df -i /var/lib/postgresql
-
-# Identify large files
-du -sh /var/lib/postgresql/data/*
-du -sh /var/lib/mysql/*
-
-# WAL / binary log space (PostgreSQL)
-du -sh /var/lib/postgresql/data/pg_wal/
-
-# MySQL binary logs
-du -sh /var/lib/mysql/mysql-bin.*
-mysql -u root -e "SHOW BINARY LOGS;"
-```
-
-```bash
-# Weekly snapshots — capture to track growth
-psql -U postgres -Atc "SELECT pg_database_size('mydb');" >> /var/log/db-size-mydb.log
-
-# Simple growth rate from log
-awk 'NR>1{print ($1-prev)/1024/1024 " MB added since last check"; prev=$1} NR==1{prev=$1}' /var/log/db-size-mydb.log
-```
-```sql
--- PostgreSQL: reclaim dead tuple space
-VACUUM ANALYZE <schema>.<table>;
--- Full reclaim: blocks all reads and writes until it finishes, and needs free space for a
--- full copy of the table. Do not use it when the disk is nearly full.
-VACUUM FULL <schema>.<table>;
-
--- PostgreSQL: find unused indexes (check every replica, and keep unique/primary key indexes)
-SELECT indexrelname, idx_scan FROM pg_stat_user_indexes
-WHERE idx_scan = 0 ORDER BY pg_relation_size(indexrelid) DESC;
-
--- MySQL: purge old binary logs
--- First confirm every replica (including stopped ones) and point-in-time recovery no longer need them
-PURGE BINARY LOGS BEFORE DATE_SUB(NOW(), INTERVAL 7 DAY);
-
--- SQL Server: shrink log file (use sparingly — not routine maintenance)
-USE mydb;
-DBCC SHRINKFILE (mydb_log, 1024);  -- 1024 MB target
-```
-
-## Database — Replication Check
-
-![Database — Replication Check](../../../../assets/compute-linux-postgresql-hc-database-replication-check.svg)
+**4. Are the replicas connected?** Run this on the primary:
 
 ```sql
--- On PRIMARY: show connected replicas and lag
-SELECT client_addr, application_name, state,
-       sent_lsn, write_lsn, flush_lsn, replay_lsn,
-       (sent_lsn - replay_lsn) AS replication_lag_bytes,
-       sync_state
+SELECT application_name, client_addr, state, sync_state,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)) AS behind
 FROM pg_stat_replication;
+```
 
--- On STANDBY: confirm it is a replica and check lag
-SELECT pg_is_in_recovery() AS is_standby;
-SELECT now() - pg_last_xact_replay_timestamp() AS replay_lag;
-SELECT pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn();
+**A replica that's disconnected isn't in the list.** Compare the list with the replicas you should have.
 
--- Replication slots — check for inactive slots holding WAL
-SELECT slot_name, active, restart_lsn, pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS lag_bytes
+**5. Is archiving working?** Also on the primary:
+
+```sql
+SELECT last_archived_time, last_failed_time, failed_count FROM pg_stat_archiver;
+```
+
+**6. Is a slot holding WAL files?** Also on the primary:
+
+```sql
+SELECT slot_name, active, wal_status,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS held
 FROM pg_replication_slots;
 ```
 
-```bash
-# Quick one-liner — show lag and thread status (MySQL)
-# MariaDB: run SHOW SLAVE STATUS and look for the Slave_* fields instead.
-mysql -u root -e "SHOW REPLICA STATUS\G" | grep -E "Replica_(IO|SQL)_Running:|Seconds_Behind|Last_(IO|SQL)_Error"
-```
-```sql
--- Check GTID position on replica vs primary
-SHOW VARIABLES LIKE 'gtid_mode';
-SELECT @@GLOBAL.gtid_executed;
-SELECT @@GLOBAL.gtid_purged;
--- Compare GTID sets between primary and replica to calculate drift
-```
-```sql
--- Replica synchronization health
-SELECT ag.name AS ag_name,
-       ar.replica_server_name,
-       rs.role_desc,
-       rs.connected_state_desc,
-       rs.synchronization_health_desc
-FROM sys.dm_hadr_availability_replica_states rs
-JOIN sys.availability_replicas ar ON rs.replica_id = ar.replica_id
-JOIN sys.availability_groups ag ON ar.group_id = ag.group_id;
+**7. Is there disk space?**
 
--- Database-level lag
-SELECT drs.database_id, DB_NAME(drs.database_id) AS db_name,
-       drs.synchronization_state_desc,
-       drs.log_send_queue_size AS send_queue_kb,
-       drs.redo_queue_size AS redo_queue_kb,
-       drs.last_commit_time
-FROM sys.dm_hadr_database_replica_states drs;
-```
 ```bash
-# PostgreSQL — compare row counts between primary and replica
-psql -h <primary-host> -U postgres -c "SELECT relname, n_live_tup FROM pg_stat_user_tables ORDER BY relname;" > /tmp/primary-counts.txt
-psql -h <standby-host> -U postgres -c "SELECT relname, n_live_tup FROM pg_stat_user_tables ORDER BY relname;" > /tmp/standby-counts.txt
-diff /tmp/primary-counts.txt /tmp/standby-counts.txt
-
-# MySQL — pt-table-checksum (Percona Toolkit)
-pt-table-checksum --host=<primary> --user=root --password=<pass> --databases=<dbname>
-# Then on replica:
-pt-table-sync --sync-to-master h=<replica>,u=root,p=<pass> --print  # --execute to fix
-```
-```sql
--- Check error
-SHOW REPLICA STATUS\G
--- WARNING: skipping an event can leave the replica with different data.
--- Find the cause first. Rebuild the replica if you are not sure.
--- This method does not work with GTIDs on. See:
--- https://dev.mysql.com/doc/refman/8.4/en/replication-administration-skip.html
-STOP REPLICA;
-SET GLOBAL sql_replica_skip_counter = 1;
-START REPLICA;
-SHOW REPLICA STATUS\G
-```
-```bash
-# If replay lag is huge and WAL is no longer available on primary,
-# rebuild the replica from a fresh base backup
-pg_basebackup -h <primary-host> -U replication -D /var/lib/postgresql/data-new -P -R
-# -R creates standby.signal and adds the connection settings (PostgreSQL 12+)
+df -h <data_folder>
+df -i <data_folder>
 ```
 
----
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
+
+## What Good Looks Like
+
+These limits are starting points, not PostgreSQL rules. Set your own from what's normal for you.
+
+| Check | Good | If not |
+|---|---|---|
+| Connections | Under 80% of the limit | Find the app with too many |
+| Open transactions | None you can't explain | [End a stuck session](procedures.md#end-a-stuck-session) |
+| Replicas | All listed and `streaming` | Check the replica's log and the network |
+| Archiving | The last success is newer than the last failure | Fix it today, or the disk can fill up |
+| Slots | Active, and holding little | Find the owner before you drop one |
+| Disk | Under 80% used | Grow it. **Don't delete files from `pg_wal`** |
+
+A slot with no reader keeps WAL files forever by default. `max_slot_wal_keep_size` sets a limit, but a replica that falls too far behind must then be rebuilt.
+
+## Check One Replica
+
+Run this on the replica:
+
+```sql
+SELECT pg_is_in_recovery() AS is_replica,
+       (SELECT status FROM pg_stat_wal_receiver) AS receiver,
+       pg_last_wal_receive_lsn() AS received,
+       pg_last_wal_replay_lsn() AS applied,
+       now() - pg_last_xact_replay_timestamp() AS last_change_age;
+```
+
+`last_change_age` also grows when the primary is quiet. It's only a problem when `received` and `applied` differ, or `receiver` is empty.
+
+**Matching row estimates don't prove that a replica is healthy.** Trust the checks above.
+
+## Weekly: Check Growth
+
+```sql
+SELECT datname, pg_size_pretty(pg_database_size(datname)) AS size
+FROM pg_database ORDER BY pg_database_size(datname) DESC;
+
+SELECT relid::regclass AS table_name,
+       pg_size_pretty(pg_total_relation_size(relid)) AS total,
+       n_dead_tup, last_autovacuum
+FROM pg_stat_user_tables
+ORDER BY pg_total_relation_size(relid) DESC LIMIT 20;
+```
+
+Check transaction ID age too. PostgreSQL stops accepting writes if it gets close to 2 billion:
+
+```sql
+SELECT datname, age(datfrozenxid) AS xid_age
+FROM pg_database ORDER BY 2 DESC;
+```
+
+Autovacuum normally steps in at 200 million. If the number keeps climbing well past that, find out why autovacuum isn't finishing.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Every check passed, or has an owner and a ticket
+- You wrote down the date and the results
 
 ## See also
 
-- [Postgresql — Procedures](../procedures/)
-- [Postgresql — CLI Reference](../cli-reference/)
-- [Postgresql — Common Issues](../../troubleshooting/common-issues/)
+- [PostgreSQL — Procedures](procedures.md)
+- [PostgreSQL — Backup and restore](backup-restore.md)
+- [PostgreSQL — Common issues](../troubleshooting/common-issues.md)

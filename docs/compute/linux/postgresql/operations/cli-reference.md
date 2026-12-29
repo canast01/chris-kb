@@ -2,110 +2,118 @@
 tags:
   - linux
   - operations
-description: "PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_basebackup, pg_upgrade, vacuumdb, and reindexdb quick reference."
+description: "PostgreSQL command reference: psql, pg_dump, pg_restore, pg_basebackup, vacuumdb and reindexdb, with the risk of each one."
 ---
 # PostgreSQL — CLI Reference
 
 <div class="kb-summary">
-PostgreSQL CLI reference — psql meta-commands, pg_dump/pg_restore, pg_basebackup, pg_upgrade, vacuumdb, and reindexdb quick reference.
+The everyday PostgreSQL commands, what each one does, and which ones can hurt a live database.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS*
 </div>
-![PostgreSQL — CLI Reference](../../../../assets/compute-linux-postgresql-operations-cli-reference.svg)
+
+```d2
+direction: down
+q: "What do you need to do?" {shape: diamond}
+a: "psql"
+b: "pg_dump and pg_restore"
+c: "pg_basebackup"
+d: "vacuumdb and reindexdb"
+q -> a: "Run SQL"
+q -> b: "Copy one database"
+q -> c: "Copy the whole server"
+q -> d: "Maintain tables"
+```
+
+!!! note "What was checked"
+    The facts come from the [PostgreSQL 19 documentation](https://www.postgresql.org/docs/current/) and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the `postgres` Linux account, or a database role with the rights you need
+- **Changes:** most steps only read. Get approval, and agree on a time, before you change anything
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
-
-## psql
+## Connect with psql
 
 ```bash
-# Connect
+sudo -u postgres psql
 psql -h <host> -U <user> -d <database>
-psql -U postgres                           # local socket
-psql -U appuser -h 10.0.1.10 -d app_prod
-psql -U postgres -c "SELECT version();"    # one-liner
-psql -U postgres -Atc "SELECT count(*) FROM pg_stat_activity;"  # -A no align, -t tuples only
+psql -h <host> -U <user> -d <database> -c "SELECT version();"
 ```
 
-**Meta-commands inside psql:**
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-| Command | Action |
+Don't put a password in the command. `psql` asks for it, or reads it from a `~/.pgpass` file that only you can read (`chmod 600`).
+
+| Inside psql | What it does |
 |---|---|
 | `\l` | List databases |
-| `\c <db>` | Connect to database |
-| `\dt` | List tables in current schema |
-| `\d <table>` | Describe table |
-| `\du` | List roles/users |
-| `\i <file.sql>` | Execute SQL file |
-| `\timing` | Toggle query execution time |
-| `\x` | Toggle expanded output |
+| `\c <db>` | Connect to another database |
+| `\dt` | List tables |
+| `\d <table>` | Describe a table |
+| `\du` | List roles |
+| `\password <role>` | Change a password without showing it in the history or the server log |
+| `\i <file.sql>` | Run a SQL file |
+| `\timing` | Show how long each query takes |
+| `\x` | Show wide rows as a list |
 | `\q` | Quit |
 
-## pg_dump / pg_restore
+## Copy One Database
 
 ```bash
-# Dump single DB (custom format)
-pg_dump -U postgres -Fc app_prod > app_prod_$(date +%F).dump
-
-# Dump all databases
-pg_dumpall -U postgres > all-$(date +%F).sql
-
-# Restore custom format (parallel)
-pg_restore -U postgres -d app_prod -j 4 app_prod.dump
-
-# Restore with create
-pg_restore -U postgres -C -d postgres app_prod.dump
+pg_dump -U <user> -Fc -f <database>.dump <database>
+pg_restore --list <database>.dump
+createdb -U <user> <new_database>
+pg_restore -U <user> -d <new_database> -j 4 <database>.dump
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pg_restore: error: could not execute query: ERROR: database "app_prod" already exists` | **Don't drop a database to clear this error.** It may be live. Check the server, database, app and owner. Use a new, empty database, or get the owner's approval and check there's a tested backup. |
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
+```
 
-## pg_basebackup
+- `pg_dump` doesn't stop people from reading or writing
+- **Restore into a new, empty database.** Then check it before anyone uses it
+- `pg_dump` leaves out roles. Save them with `pg_dumpall --globals-only`. That file holds password hashes, so protect it
+
+!!! danger "Only restore dumps you trust"
+    A restore can run code as the superuser who starts it.
+
+!!! warning "If it says the database already exists"
+    **Don't drop the database to clear the error.** It may be live. Use a new name.
+
+## Copy the Whole Server
 
 ```bash
-pg_basebackup -h localhost -U replication -D /backup/base -P -Xs -R
-# -Xs = include WAL; -R = write standby.signal
+pg_basebackup -h <host> -U <replication_role> -D <empty_folder> -X stream -P
 ```
 
-## vacuumdb / reindexdb
-
-```bash
-vacuumdb -U postgres --analyze -d app_prod
-vacuumdb -U postgres --full -d app_prod --table orders   # full; locks table
-reindexdb -U postgres -d app_prod
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
-## pg_upgrade
+Add `-R` only when you're building a replica. See [Backup and restore](backup-restore.md).
 
-```bash
-pg_upgrade \
-  --old-datadir /var/lib/pgsql/15/data \
-  --new-datadir /var/lib/pgsql/16/data \
-  --old-bindir /usr/pgsql-15/bin \
-  --new-bindir /usr/pgsql-16/bin \
-  --check   # dry-run; remove --check for actual upgrade
-```
+## Maintain Tables
 
----
+| Command | What it does | Risk |
+|---|---|---|
+| `vacuumdb --analyze -d <db>` | Cleans dead rows and updates statistics | Adds disk load |
+| `vacuumdb --analyze-only -d <db>` | Updates statistics only | Can change query plans |
+| `reindexdb --concurrently -d <db>` | Rebuilds indexes while people work | Needs extra disk space |
+| `reindexdb -d <db>` | Rebuilds indexes | **Blocks writes** to each table |
+| `vacuumdb --full -d <db>` | Rewrites tables to give disk space back | **Blocks reads and writes** |
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- `SELECT version();` shows the server and version you expected
+- A restored database has the tables and row counts you expected
+- The server log has no new errors
 
 ## See also
 
-- [Postgresql — Procedures](../procedures/)
-- [Postgresql — Scripts](../scripts/)
-- [Postgresql — Health Checks](../health-checks/)
+- [PostgreSQL — Procedures](procedures.md)
+- [PostgreSQL — Backup and restore](backup-restore.md)
+- [PostgreSQL — Install and upgrade](install-upgrade.md)

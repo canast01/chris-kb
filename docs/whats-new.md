@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — PostgreSQL pages rewritten
+
+- **13 pages rewritten** from the PostgreSQL 19 documentation: operations, security, deployment and common issues.
+- **Other databases removed:** four pages had SQL Server and MySQL commands mixed in. They now cover only PostgreSQL.
+- **Lockout risk fixed:** the old [hardening page](compute/linux/postgresql/security/hardening.md) put a rule that rejects everyone above the rule for the app. **Don't use saved copies.**
+- **Safer test restores:** a [test copy](compute/linux/postgresql/operations/backup-restore.md#test-a-restore) no longer writes to production's archive.
+- **Upgrades:** you [can skip major versions](compute/linux/postgresql/operations/install-upgrade.md#which-versions-you-can-move-between). The old page said you couldn't.
+- **Backup script:** it now [checks each backup](compute/linux/postgresql/operations/scripts.md#nightly-base-backup) before it deletes an old one.
+- The SQL was checked with a PostgreSQL 18 parser. Nothing was run on a production server.
+
 ### 2026-12-29 — SANnav pages rewritten from the 3.0.1 guides
 
 - **14 pages rewritten:** operations, security, deployment, ports and integrations for Brocade SANnav.
