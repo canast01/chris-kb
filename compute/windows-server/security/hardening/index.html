@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Make Windows Server harder to attack: apply the Microsoft security baseline, remove SMBv1, require SMB signing, limit Remote Desktop, and keep useful logs.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Hardening", "url": "https://chrisanastasiadis.com/compute/windows-server/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Hardening", "url": "https://chrisanastasiadis.com/compute/windows-server/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make Windows Server harder to attack: apply the Microsoft security baseline, remove SMBv1, require SMB signing, limit Remote Desktop, and keep useful logs.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Hardening - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Make Windows Server harder to attack: apply the Microsoft security baseline, remove SMBv1, require SMB signing, limit Remote Desktop, and keep useful logs." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Hardening - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Make Windows Server harder to attack: apply the Microsoft security baseline, remove SMBv1, require SMB signing, limit Remote Desktop, and keep useful logs." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/hardening/index.png" />
 </head>
   
@@ -7545,175 +7545,188 @@
 
 
 <h1 id="windows-server-hardening">Windows Server — Hardening<a class="headerlink" href="#windows-server-hardening" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Import Microsoft Security Baseline GPO backup</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># 1. Download SCT from Microsoft Download Center</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># 2. Extract baseline GPO backups</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># 3. Import via GPMC</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Import-GPO</span> <span class="n">-BackupGpoName</span> <span class="s2">"MSFT Windows Server 2022 - Domain Security"</span> <span class="p">`</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="n">-TargetName</span> <span class="s2">"CORP Baseline - Domain Security"</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">-Path</span> <span class="s2">"C:\SCT\Windows Server 2022 Security Baseline\GPOs"</span> <span class="p">`</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  <span class="n">-CreateIfNeeded</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Run Policy Analyzer (GUI tool) — compare live settings vs. baseline</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># PolicyAnalyzer.exe from SCT</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Set Security log maximum size to 512 MB and retain via circular wrapping</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">wevtutil</span> <span class="nb">sl </span><span class="n">Security</span> <span class="p">/</span><span class="n">ms</span><span class="p">:</span><span class="n">524288000</span> <span class="p">/</span><span class="n">rt</span><span class="p">:</span><span class="n">false</span> <span class="p">/</span><span class="n">ab</span><span class="p">:</span><span class="n">false</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c"># Equivalent in GPO: Computer Configuration &gt; Windows Settings &gt; Security Settings &gt;</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c">#                   Event Log &gt; Maximum security log size = 524288 KB</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Verify Windows Defender is running and definitions are current</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-MpComputerStatus</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">AMRunningMode</span><span class="p">,</span> <span class="n">AMProductVersion</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="n">AntivirusSignatureLastUpdated</span><span class="p">,</span> <span class="n">RealTimeProtectionEnabled</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># Force a signature update</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Update-MpSignature</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Run a quick scan</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Start-MpScan</span> <span class="n">-ScanType</span> <span class="n">QuickScan</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Run a full scan</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Start-MpScan</span> <span class="n">-ScanType</span> <span class="n">FullScan</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c"># View recent threat detections</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nb">Get-MpThreatDetection</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">InitialDetectionTime</span><span class="p">,</span> <span class="n">DomainUser</span><span class="p">,</span> <span class="n">ProcessName</span><span class="p">,</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  <span class="n">Resources</span><span class="p">,</span> <span class="n">ActionSuccess</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">InitialDetectionTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c"># Configure exclusions (add only when operationally necessary)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">Add-MpPreference</span> <span class="n">-ExclusionPath</span> <span class="s2">"C:\App\Databases"</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">Add-MpPreference</span> <span class="n">-ExclusionExtension</span> <span class="s2">".mdf"</span><span class="p">,</span> <span class="s2">".ldf"</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c"># Verify exclusions (review periodically)</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="p">(</span><span class="nb">Get-MpPreference</span><span class="p">).</span><span class="n">ExclusionPath</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="p">(</span><span class="nb">Get-MpPreference</span><span class="p">).</span><span class="n">ExclusionProcess</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Enable ASR rules in block mode (audit mode = 2, block mode = 1)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># Block Office applications from creating child processes</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Add-MpPreference</span> <span class="n">-AttackSurfaceReductionRules_Ids</span> <span class="n">D4F940AB</span><span class="p">-</span><span class="n">401B</span><span class="p">-</span><span class="n">4EFC-AADC-AD5F3C50688A</span> <span class="p">`</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="n">-AttackSurfaceReductionRules_Actions</span> <span class="n">Enabled</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c"># Block credential stealing from LSASS</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Add-MpPreference</span> <span class="n">-AttackSurfaceReductionRules_Ids</span> <span class="n">9E6C4E1F</span><span class="p">-</span><span class="n">7D60</span><span class="p">-</span><span class="n">472F-BA1A-A39EF669E4B0</span> <span class="p">`</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  <span class="n">-AttackSurfaceReductionRules_Actions</span> <span class="n">Enabled</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c"># Block execution of potentially obfuscated scripts</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">Add-MpPreference</span> <span class="n">-AttackSurfaceReductionRules_Ids</span> <span class="n">5BEB7EFE-FD9A</span><span class="p">-</span><span class="n">4556</span><span class="p">-</span><span class="n">801D</span><span class="p">-</span><span class="n">275E5FFC04CC</span> <span class="p">`</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  <span class="n">-AttackSurfaceReductionRules_Actions</span> <span class="n">Enabled</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c"># View current ASR rule states</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="p">(</span><span class="nb">Get-MpPreference</span><span class="p">).</span><span class="n">AttackSurfaceReductionRules_Ids</span> <span class="p">|</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="s2">"$_ : </span><span class="p">$((</span><span class="nb">Get-MpPreference</span><span class="p">).</span><span class="n">AttackSurfaceReductionRules_Actions</span><span class="p">)</span><span class="s2">"</span> <span class="p">}</span>
-</code></pre></div></p>
-<div class="admonition danger">
-<p class="admonition-title">Windows firewall commands removed</p>
-<p>The old block changed the default to block incoming connections <strong>before adding the remote desktop rule</strong>. Its warning to check remote access first was right, but the commands didn't follow it. <strong>If someone used it, keep every working session open, even if sign-ins still work.</strong> Contact the Windows and security teams, and check approved console access. From a <strong>separate</strong> session, test an allowed account, emergency access and important services. <strong>Don't restart SSH or the system, turn off the firewall, or keep changing settings.</strong> Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.</p>
+<div class="kb-summary">
+<p>Start from the Microsoft baseline, then close the gaps that attackers use most.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># View only</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-NetFirewallProfile</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">DefaultInboundAction</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Get-NetConnectionProfile</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">NetworkCategory</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<p><strong>To change a firewall safely:</strong></p>
-<ol>
-<li>List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 <strong>and</strong> IPv6.</li>
-<li>Check which zone or profile each network connection uses, and find every existing rule. Save the settings.</li>
-<li>Keep a session open, and test approved console access and the plan for undoing the change.</li>
-<li>Get approval. On a test server, add the exact access rules <strong>before</strong> you block anything. Check that the rules are active, and test them from a <strong>new</strong> session.</li>
-<li>Make the block rule a separate, approved change. Test access that should work <strong>and</strong> access that should be blocked. <strong>Don't open SSH or remote desktop to every network.</strong></li>
-<li>If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.</li>
-</ol>
-<p><strong>Before you block incoming connections:</strong> check RDP, WinRM, management agents, file sharing, backups and cluster traffic. Check Group Policy too, because it can change or replace these rules.</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Set PowerShell execution policy — RemoteSigned minimum</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">LocalMachine</span> <span class="n">-Force</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># Enable PowerShell script block logging (logs all executed script content)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">$logPath</span> <span class="p">=</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="nv">$logPath</span> <span class="n">-Force</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$logPath</span> <span class="n">-Name</span> <span class="s2">"EnableScriptBlockLogging"</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c"># Enable PowerShell transcription (logs sessions to a central share)</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nv">$transcriptPath</span> <span class="p">=</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription"</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="nv">$transcriptPath</span> <span class="n">-Force</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$transcriptPath</span> <span class="n">-Name</span> <span class="s2">"EnableTranscripting"</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$transcriptPath</span> <span class="n">-Name</span> <span class="s2">"OutputDirectory"</span> <span class="n">-Value</span> <span class="s2">"\\logserver\pstranscripts\"</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$transcriptPath</span> <span class="n">-Name</span> <span class="s2">"EnableInvocationHeader"</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c"># Constrained Language Mode — restrict PowerShell to safer command set</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c"># Set via GPO or WDAC policy (not registry alone)</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c"># Verify current mode</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="nv">$ExecutionContext</span><span class="p">.</span><span class="n">SessionState</span><span class="p">.</span><span class="n">LanguageMode</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Require NLA (Network Level Authentication) for RDP</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"</span> <span class="p">`</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="n">-Name</span> <span class="s2">"UserAuthentication"</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c"># Set RDP encryption level to High</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"</span> <span class="p">`</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  <span class="n">-Name</span> <span class="s2">"MinEncryptionLevel"</span> <span class="n">-Value</span> <span class="n">3</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c"># Restrict RDP to specific users</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c"># Add users to "Remote Desktop Users" group only — do not grant Domain Admins direct RDP</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c"># WARNING: this turns RDP off and can lock you out. Run it separately, and only if RDP is</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c"># not needed and you have tested console or other remote access.</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c"># Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" `</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c">#   -Name "fDenyTSConnections" -Value 1</span>
-</code></pre></div></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed accounts and security settings removed</p>
-<p>The old block said to test one account first, but added two to <code>Protected Users</code>. It also changed two Windows security settings. If anyone used it, ask the server and security teams to check <code>NoLMHash</code> and <code>RunAsPPL</code>. <strong>Don't change them back until they've checked.</strong> Microsoft says <strong>never to add all highly privileged accounts until you've thoroughly tested the impact</strong>. If you do, <strong>every one of them could be locked out</strong>. The restrictions can't be worked around, and they also apply to administrators. <strong>Never add service or computer accounts.</strong></p>
-<ol>
-<li>Keep a tested emergency administrator account <strong>out</strong> of the group. Make sure it can sign in.</li>
-<li>Check that each account can use Kerberos with AES. An account may need a password change first, so plan that with the Active Directory team.</li>
-<li>Test apps, remote access and admin tools with <strong>one approved test account</strong> that isn't highly privileged. Keep another administrator signed in, and have a tested way to recover.</li>
-<li>Get approval before you add each highly privileged account. Add <strong>one at a time</strong>, and check that it can sign in before you add the next.</li>
-</ol>
-<p>If someone used the old command or checklist, have the Active Directory and security teams check who is in the group. They should also make sure administrators can sign in. <strong>Don't remove anyone until they've checked.</strong> <strong>Source:</strong> Microsoft's <em>Protected Users security group</em> and <em>Guidance about how to configure protected accounts</em>. The advice on approval, emergency accounts and recovery is general safety guidance.</p>
+<p><img alt="Windows Server — Hardening diagram: Remove what you don&#x27;t use, Apply the Microsoft baseline, Limit remote access, Turn on protection and logs, Check it often" src="kroki-generated-ec44ee49-629d-3c20-a03b-039041f2bfce.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Show two security settings (this only shows information)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c"># An error can mean that a setting is missing or the check failed</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">Get-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Lsa"</span> <span class="n">-Name</span> <span class="s2">"NoLMHash"</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">Get-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Lsa"</span> <span class="n">-Name</span> <span class="s2">"RunAsPPL"</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Quick hardening verification script</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$checks</span> <span class="p">=</span> <span class="p">@{</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="s2">"Guest account disabled"</span>              <span class="p">=</span> <span class="p">{</span> <span class="p">(</span><span class="nb">Get-LocalUser</span> <span class="n">Guest</span><span class="p">).</span><span class="n">Enabled</span> <span class="o">-eq</span> <span class="nv">$false</span> <span class="p">}</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="s2">"SMB signing required"</span>                <span class="p">=</span> <span class="p">{</span> <span class="p">(</span><span class="nb">Get-SmbServerConfiguration</span><span class="p">).</span><span class="n">RequireSecuritySignature</span> <span class="p">}</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="s2">"Firewall enabled (Domain)"</span>           <span class="p">=</span> <span class="p">{</span> <span class="p">(</span><span class="nb">Get-NetFirewallProfile</span> <span class="n">-Name</span> <span class="n">Domain</span><span class="p">).</span><span class="n">Enabled</span> <span class="p">}</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="s2">"Defender Real-Time enabled"</span>          <span class="p">=</span> <span class="p">{</span> <span class="p">(</span><span class="nb">Get-MpComputerStatus</span><span class="p">).</span><span class="n">RealTimeProtectionEnabled</span> <span class="p">}</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    <span class="s2">"NLA required for RDP"</span>                <span class="p">=</span> <span class="p">{</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>        <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"</span><span class="p">).</span><span class="n">UserAuthentication</span> <span class="o">-eq</span> <span class="n">1</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    <span class="p">}</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    <span class="s2">"LM hash storage disabled"</span>            <span class="p">=</span> <span class="p">{</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>        <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Lsa"</span><span class="p">).</span><span class="n">NoLMHash</span> <span class="o">-eq</span> <span class="n">1</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    <span class="p">}</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    <span class="s2">"Script block logging enabled"</span>        <span class="p">=</span> <span class="p">{</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>        <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging"</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">).</span><span class="n">EnableScriptBlockLogging</span> <span class="o">-eq</span> <span class="n">1</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    <span class="p">}</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="p">}</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$check</span> <span class="k">in</span> <span class="nv">$checks</span><span class="p">.</span><span class="n">GetEnumerator</span><span class="p">())</span> <span class="p">{</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>    <span class="nv">$result</span> <span class="p">=</span> <span class="k">try</span> <span class="p">{</span> <span class="p">&amp;</span> <span class="nv">$check</span><span class="p">.</span><span class="n">Value</span> <span class="p">}</span> <span class="k">catch</span> <span class="p">{</span> <span class="nv">$false</span> <span class="p">}</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>    <span class="nv">$status</span> <span class="p">=</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$result</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"PASS"</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"FAIL"</span> <span class="p">}</span>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>    <span class="nb">Write-Host</span> <span class="s2">"$status : </span><span class="p">$(</span><span class="nv">$check</span><span class="p">.</span><span class="n">Key</span><span class="p">)</span><span class="s2">"</span> <span class="n">-ForegroundColor</span> <span class="p">$(</span><span class="k">if</span> <span class="p">(</span><span class="nv">$result</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"Green"</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"Red"</span> <span class="p">})</span>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="p">}</span>
-</code></pre></div>
-<p><img alt="Windows Server — Hardening diagram: Network Controls, OS Hardening, Application Security, Audit &amp; Monitoring" src="kroki-generated-8d796e6c-bf97-3661-96c2-3cb62b84f768.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> local Administrator, and rights to change the Group Policy for these servers</li>
+<li><strong>Changes:</strong> test on one server of each kind first, and keep a console session open. These settings can block old programs and remote access</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<hr />
+<h2 id="use-the-microsoft-baseline">Use the Microsoft Baseline<a class="headerlink" href="#use-the-microsoft-baseline" title="Permanent link">&para;</a></h2>
+<p>Microsoft publishes a tested set of security settings. Start there, not from a list on the internet.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows Server 2025</label><label for="__tabbed_1_2">Windows Server 2019 and 2022</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<ol>
+<li>
+<p>Install the module:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">OSConfig</span> <span class="n">-Scope</span> <span class="n">AllUsers</span> <span class="n">-Repository</span> <span class="n">PSGallery</span>
+</code></pre></div>
+</li>
+<li>
+<p>Apply the baseline for a domain member, and restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-OSConfigDesiredConfiguration</span> <span class="n">-Scenario</span> <span class="n">SecurityBaseline</span><span class="p">/</span><span class="n">WindowsServer</span><span class="p">/</span><span class="n">2025</span><span class="p">/</span><span class="n">MemberServer</span> <span class="n">-Default</span>
+</code></pre></div>
+</li>
+<li>
+<p>Check the result:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-OSConfigDesiredConfiguration</span> <span class="n">-Scenario</span> <span class="n">SecurityBaseline</span><span class="p">/</span><span class="n">WindowsServer</span><span class="p">/</span><span class="n">2025</span><span class="p">/</span><span class="n">MemberServer</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Status'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Compliance</span><span class="p">.</span><span class="n">Status</span><span class="p">}},</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'Reason'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Compliance</span><span class="p">.</span><span class="n">Reason</span><span class="p">}}</span> <span class="n">-AutoSize</span> <span class="n">-Wrap</span>
+</code></pre></div>
+</li>
+</ol>
+<p>For other servers, use <code>WorkgroupMember</code> or <code>DomainController</code> instead of <code>MemberServer</code>.</p>
+</div>
+<div class="tabbed-block">
+<ol>
+<li>Download the <a href="https://www.microsoft.com/en-us/download/details.aspx?id=55319">Security Compliance Toolkit</a>, and the baseline for your version.</li>
+<li>Import its Group Policy objects.</li>
+<li>Link them to a test group of servers first.</li>
+</ol>
+</div>
+</div>
+</div>
+<p>Know this before you apply it:</p>
+<ul>
+<li>Local administrator passwords need at least 14 characters, and must be changed</li>
+<li>TLS 1.2 and SMB 3.0 become the lowest versions allowed</li>
+<li>You can't copy and paste files through Remote Desktop</li>
+<li>Don't set the same things in Group Policy as well. The two will fight</li>
+<li>Removing the baseline may not bring back your old settings, so take a backup</li>
+</ul>
+<h2 id="remove-what-you-dont-use">Remove What You Don't Use<a class="headerlink" href="#remove-what-you-dont-use" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-WindowsFeature</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Installed</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-NetTCPConnection</span> <span class="n">-State</span> <span class="n">Listen</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LocalPort</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">LocalPort</span><span class="p">,</span> <span class="n">OwningProcess</span>
+</code></pre></div>
+<p>Remove roles nobody uses. If a server doesn't print, turn off the print service:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Stop-Service</span> <span class="n">Spooler</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-Service</span> <span class="n">Spooler</span> <span class="n">-StartupType</span> <span class="n">Disabled</span>
+</code></pre></div>
+<h2 id="remove-smbv1">Remove SMBv1<a class="headerlink" href="#remove-smbv1" title="Permanent link">&para;</a></h2>
+<p>SMBv1 is old and unsafe. New servers don't have it, but upgraded ones may.</p>
+<ol>
+<li>
+<p>See if anything still uses it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-WindowsFeature</span> <span class="n">FS-SMB1</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-AuditSmb1Access</span> <span class="nv">$true</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">Microsoft-Windows-SMBServer</span><span class="p">/</span><span class="n">Audit</span> <span class="n">-MaxEvents</span> <span class="n">50</span>
+</code></pre></div>
+</li>
+<li>
+<p>Leave the audit on for a few weeks. Replace or update the devices that show up.</p>
+</li>
+<li>
+<p>Remove it, and restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Uninstall-WindowsFeature</span> <span class="n">FS-SMB1</span>
+</code></pre></div>
+</li>
+</ol>
+<h2 id="require-smb-signing">Require SMB Signing<a class="headerlink" href="#require-smb-signing" title="Permanent link">&para;</a></h2>
+<p>Signing stops an attacker from changing or relaying file traffic. Windows Server 2025 requires it for connections <strong>from</strong> the server, but not for connections <strong>to</strong> a file server. Require it there too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$true</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EnableSMB1Protocol</span>
+</code></pre></div>
+<p>Old devices that can't sign lose access. So does anyone who connects as a guest.</p>
+<h2 id="limit-remote-desktop">Limit Remote Desktop<a class="headerlink" href="#limit-remote-desktop" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Allow it only from your admin network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Set-NetFirewallRule</span> <span class="n">-DisplayGroup</span> <span class="s2">"Remote Desktop"</span> <span class="n">-RemoteAddress</span> <span class="p">&lt;</span><span class="n">admin-subnet</span><span class="p">&gt;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Keep <a href="../authentication/#remote-desktop">Network Level Authentication</a> on.</p>
+</li>
+<li>Do the same for PowerShell remoting, on ports 5985 and 5986.</li>
+</ol>
+<p>Changing the port number doesn't protect you. Scanners find it anyway.</p>
+<div class="admonition warning">
+<p class="admonition-title">Check your own address first</p>
+<p>If your computer isn't in <code>&lt;admin-subnet&gt;</code>, you lock yourself out. Have the console ready.</p>
+</div>
+<h2 id="antivirus">Antivirus<a class="headerlink" href="#antivirus" title="Permanent link">&para;</a></h2>
+<p>Microsoft Defender Antivirus is included. If you use another product, follow its vendor.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">Get-MpComputerStatus</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RealTimeProtectionEnabled</span><span class="p">,</span> <span class="n">IsTamperProtected</span><span class="p">,</span> <span class="n">AntivirusSignatureLastUpdated</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Get-MpPreference</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ExclusionPath</span><span class="p">,</span> <span class="n">ExclusionProcess</span>
+</code></pre></div>
+<p>Check the exclusions. Defender already adds the right ones for many Windows roles. Each extra one is a place for malware to hide.</p>
+<h2 id="attack-surface-reduction-rules">Attack Surface Reduction Rules<a class="headerlink" href="#attack-surface-reduction-rules" title="Permanent link">&para;</a></h2>
+<p>These Defender rules block common tricks. Start in <strong>audit</strong> mode, which only writes to the log. This one covers a way for malware to stay on a server through WMI:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Add-MpPreference</span> <span class="n">-AttackSurfaceReductionRules_Ids</span> <span class="n">e6db77e5</span><span class="p">-</span><span class="n">3df2</span><span class="p">-</span><span class="n">4cf1-b95a</span><span class="p">-</span><span class="n">636979351e5b</span> <span class="n">-AttackSurfaceReductionRules_Actions</span> <span class="n">AuditMode</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Microsoft-Windows-Windows Defender/Operational'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">1122</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span>
+</code></pre></div>
+<p>If nothing you need shows up after a few weeks, run the first command again with <code>Enabled</code> to block it. Configuration Manager uses WMI a lot, so test for longer there. See <a href="https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference">all the rules</a>.</p>
+<h2 id="keep-useful-logs">Keep Useful Logs<a class="headerlink" href="#keep-useful-logs" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>auditpol /get /category:*
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>wevtutil gl Security
+</code></pre></div>
+<ul>
+<li>Set the audit policy through the baseline, so that every server logs the same things</li>
+<li>Make the Security log big enough to hold at least a few days</li>
+<li>Copy the logs to a central system. An attacker can clear the ones on the server</li>
+</ul>
+<p>Event 1102 means that someone cleared the Security log. Always ask why.</p>
+<h2 id="protect-passwords">Protect Passwords<a class="headerlink" href="#protect-passwords" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../access-control/#local-administrator-passwords">Windows LAPS</a> for local administrators</li>
+<li><a href="../authentication/#credential-guard">Credential Guard</a> and <a href="../authentication/#lsa-protection">LSA protection</a></li>
+<li><a href="../authentication/#service-accounts">Managed service accounts</a></li>
+</ul>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Good answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>Still gets security updates</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>Applied, and checked after each change</td>
+</tr>
+<tr>
+<td>SMBv1</td>
+<td>Not installed</td>
+</tr>
+<tr>
+<td>Remote Desktop</td>
+<td>Only from the admin network</td>
+</tr>
+<tr>
+<td>Firewall</td>
+<td>On for all three profiles</td>
+</tr>
+<tr>
+<td>Local passwords</td>
+<td>Managed by Windows LAPS</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Sent to a central system</td>
+</tr>
+<tr>
+<td>Secure Boot</td>
+<td><a href="../../operations/common-issues/#secure-boot-certificates-have-expired">New certificates installed</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Windows Server — Authentication</a></li>
 <li><a href="../access-control/">Windows Server — Access Control</a></li>
 <li><a href="../encryption/">Windows Server — Encryption</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines">Security baselines with OSConfig (microsoft.com)</a></li>
 </ul>
 
 
@@ -7737,7 +7750,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 22:13:51 UTC"><span class="timeago" datetime="2026-12-01T22:13:51+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 22:13:51 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

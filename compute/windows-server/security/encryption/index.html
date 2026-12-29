@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="BitLocker with AD key escrow, Network Unlock, TLS hardening, EFS, and SMB signing.">
+        <meta name="description" content="Encrypt Windows Server disks with BitLocker, file shares with SMB encryption, and connections with TLS, and keep the recovery passwords safe.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Encryption", "url": "https://chrisanastasiadis.com/compute/windows-server/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "BitLocker with AD key escrow, Network Unlock, TLS hardening, EFS, and SMB signing.", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Encryption", "url": "https://chrisanastasiadis.com/compute/windows-server/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encrypt Windows Server disks with BitLocker, file shares with SMB encryption, and connections with TLS, and keep the recovery passwords safe.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Encryption - Chris KB" />
-<meta property="og:description" content="BitLocker with AD key escrow, Network Unlock, TLS hardening, EFS, and SMB signing." />
+<meta property="og:description" content="Encrypt Windows Server disks with BitLocker, file shares with SMB encryption, and connections with TLS, and keep the recovery passwords safe." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Encryption - Chris KB" />
-<meta property="twitter:description" content="BitLocker with AD key escrow, Network Unlock, TLS hardening, EFS, and SMB signing." />
+<meta property="twitter:description" content="Encrypt Windows Server disks with BitLocker, file shares with SMB encryption, and connections with TLS, and keep the recovery passwords safe." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/encryption/index.png" />
 </head>
   
@@ -7546,301 +7546,148 @@
 
 <h1 id="windows-server-encryption">Windows Server — Encryption<a class="headerlink" href="#windows-server-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>BitLocker with AD key escrow, Network Unlock, TLS hardening, EFS, and SMB signing.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Encrypt disks, file shares and connections, without locking yourself out.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Windows Server — Encryption diagram: BitLocker — Drive Encryption, BitLocker Network Unlock, TLS Hardening, SMB Signing and Encryption" src="kroki-generated-04cc5cfe-6b65-3fe5-b464-6c0cb291a4e5.svg" /></p>
+<p><img alt="Windows Server — Encryption diagram: Data on disk, File shares, Web and app traffic, BitLocker, SMB encryption, TLS" src="kroki-generated-252f5679-1f3b-3038-b689-22a10ada4162.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> local Administrator</li>
+<li><strong>Changes:</strong> get approval and a recent backup first. Some steps restart the server or can stop old clients</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="bitlocker-drive-encryption">BitLocker — Drive Encryption<a class="headerlink" href="#bitlocker-drive-encryption" title="Permanent link">&para;</a></h2>
-<p>BitLocker provides full-volume encryption for OS and data drives. On servers, it is typically combined with Active Directory key escrow so recovery keys are centrally stored.</p>
-<h3 id="bitlocker-unlock-flow">BitLocker Unlock Flow<a class="headerlink" href="#bitlocker-unlock-flow" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
+<h2 id="encrypt-disks-with-bitlocker">Encrypt Disks with BitLocker<a class="headerlink" href="#encrypt-disks-with-bitlocker" title="Permanent link">&para;</a></h2>
+<p>BitLocker protects the data if someone steals a disk or a server. It doesn't protect against someone who is logged in.</p>
+<ol>
+<li>
+<p>Install it, and restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">BitLocker</span> <span class="n">-IncludeManagementTools</span> <span class="n">-Restart</span>
+</code></pre></div>
+</li>
+<li>
+<p>Check that the server has a working TPM. A virtual machine needs a virtual one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Tpm</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TpmPresent</span><span class="p">,</span> <span class="n">TpmReady</span>
+</code></pre></div>
+</li>
+<li>
+<p>Add a recovery password <strong>first</strong>, and save it away from the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Add-BitLockerKeyProtector</span> <span class="n">-MountPoint</span> <span class="n">C</span><span class="p">:</span> <span class="n">-RecoveryPasswordProtector</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">(</span><span class="nb">Get-BitLockerVolume</span> <span class="n">C</span><span class="p">:).</span><span class="n">KeyProtector</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">KeyProtectorId</span><span class="p">,</span> <span class="n">KeyProtectorType</span><span class="p">,</span> <span class="n">RecoveryPassword</span>
+</code></pre></div>
+</li>
+<li>
+<p>In a domain, also save it in Active Directory. Your domain must be set up for this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Backup-BitLockerKeyProtector</span> <span class="n">-MountPoint</span> <span class="n">C</span><span class="p">:</span> <span class="n">-KeyProtectorId</span> <span class="s1">'&lt;key-protector-id&gt;'</span>
+</code></pre></div>
+</li>
+<li>
+<p>Turn it on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Enable-BitLocker</span> <span class="n">-MountPoint</span> <span class="n">C</span><span class="p">:</span> <span class="n">-TpmProtector</span>
+</code></pre></div>
+</li>
+<li>
+<p>Restart if it asks, then watch the progress:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-BitLockerVolume</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">MountPoint</span><span class="p">,</span> <span class="n">VolumeStatus</span><span class="p">,</span> <span class="n">EncryptionPercentage</span><span class="p">,</span> <span class="n">ProtectionStatus</span>
+</code></pre></div>
+</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">No recovery password, no data</p>
+<p>If the TPM or the firmware changes, Windows asks for the 48-digit recovery password. Without it, the data is gone. Check that you can find it before you turn BitLocker on.</p>
 </div>
-<h3 id="enable-bitlocker-on-data-drives">Enable BitLocker on Data Drives<a class="headerlink" href="#enable-bitlocker-on-data-drives" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Automatically unlock data drives when OS drive is unlocked</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Enable-BitLocker</span> <span class="n">-MountPoint</span> <span class="s2">"D:"</span> <span class="n">-EncryptionMethod</span> <span class="n">XtsAes256</span> <span class="n">-RecoveryPasswordProtector</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Enable-BitLockerAutoUnlock</span> <span class="n">-MountPoint</span> <span class="s2">"D:"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Verify auto-unlock is configured</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-BitLockerVolume</span> <span class="n">-MountPoint</span> <span class="s2">"D:"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VolumeStatus</span><span class="p">,</span> <span class="n">AutoUnlockEnabled</span>
+<h3 id="before-a-firmware-update">Before a Firmware Update<a class="headerlink" href="#before-a-firmware-update" title="Permanent link">&para;</a></h3>
+<p>Pause BitLocker for one restart, so that it doesn't ask for the recovery password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Suspend-BitLocker</span> <span class="n">-MountPoint</span> <span class="n">C</span><span class="p">:</span> <span class="n">-RebootCount</span> <span class="n">1</span>
 </code></pre></div>
-<h3 id="active-directory-key-escrow">Active Directory Key Escrow<a class="headerlink" href="#active-directory-key-escrow" title="Permanent link">&para;</a></h3>
-<p>GPO path: Computer Configuration &gt; Administrative Templates &gt; Windows Components &gt; BitLocker Drive Encryption</p>
+<h3 id="servers-that-need-a-pin">Servers That Need a PIN<a class="headerlink" href="#servers-that-need-a-pin" title="Permanent link">&para;</a></h3>
+<p>With a start-up PIN, someone must type it after every restart. <strong>Network Unlock</strong> can do that on your own wired network. It needs a separate server with Windows Deployment Services, a certificate and Group Policy. Follow <a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/network-unlock">Microsoft's guide</a>.</p>
+<h2 id="encrypt-file-shares">Encrypt File Shares<a class="headerlink" href="#encrypt-file-shares" title="Permanent link">&para;</a></h2>
+<p>SMB encryption protects files while they cross the network. Turn it on for one share:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">share</span><span class="p">&gt;</span> <span class="n">-EncryptData</span> <span class="nv">$true</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">EncryptData</span>
+</code></pre></div>
+<p>Clients that can't use SMB 3 can no longer open that share. See what your clients use first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Get-SmbSession</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ClientComputerName</span><span class="p">,</span> <span class="n">ClientUserName</span><span class="p">,</span> <span class="n">Dialect</span>
+</code></pre></div>
+<p>SMB <strong>signing</strong> is different. It proves that nobody changed the data, but doesn't hide it. See <a href="../hardening/#require-smb-signing">Require SMB signing</a>.</p>
+<h2 id="use-only-modern-tls">Use Only Modern TLS<a class="headerlink" href="#use-only-modern-tls" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>GPO Setting</th>
-<th>Value</th>
+<th>Version</th>
+<th>Windows Server 2019</th>
+<th>2022</th>
+<th>2025</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Store BitLocker recovery information in AD DS</td>
-<td>Enabled</td>
+<td>TLS 1.0 and 1.1</td>
+<td>On</td>
+<td>On</td>
+<td><strong>Off</strong></td>
 </tr>
 <tr>
-<td>Require BitLocker backup to AD DS</td>
-<td>Enabled (do not enable until AD preparation is complete)</td>
+<td>TLS 1.2</td>
+<td>On</td>
+<td>On</td>
+<td>On</td>
 </tr>
 <tr>
-<td>Recovery information to store</td>
-<td>Recovery passwords and key packages</td>
+<td>TLS 1.3</td>
+<td>Not available</td>
+<td>On</td>
+<td>On</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Manually back up an existing recovery key to AD</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># First get the key ID</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">(</span><span class="nb">Get-BitLockerVolume</span> <span class="n">-MountPoint</span> <span class="s2">"C:"</span><span class="p">).</span><span class="n">KeyProtector</span> <span class="p">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">KeyProtectorType</span> <span class="o">-eq</span> <span class="s2">"RecoveryPassword"</span> <span class="p">}</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Back up to AD (run on the server)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Backup-BitLockerKeyProtector</span> <span class="n">-MountPoint</span> <span class="s2">"C:"</span> <span class="n">-KeyProtectorId</span> <span class="s2">"{GUID-from-above}"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># View BitLocker recovery keys stored in AD (run from AD management host)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Get-ADObject</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">objectClass</span> <span class="o">-eq</span> <span class="s2">"msFVE-RecoveryInformation"</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  <span class="n">-Properties</span> <span class="n">msFVE-RecoveryPassword</span> <span class="p">|</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">msFVE-RecoveryPassword</span> <span class="p">|</span> <span class="nb">Format-List</span>
+<p>These are the defaults. They apply to programs that use the TLS built in to Windows, such as IIS and Remote Desktop. Java, OpenSSL and some other programs have their own settings.</p>
+<p>To turn off TLS 1.0 and 1.1 on 2019 and 2022:</p>
+<ol>
+<li>Find out what still uses them. Ask the vendors, and test.</li>
+<li>
+<p>Save the current settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>reg export "HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL" C:\Temp\schannel.reg
 </code></pre></div>
-<h3 id="retrieve-recovery-key-from-ad">Retrieve Recovery Key from AD<a class="headerlink" href="#retrieve-recovery-key-from-ad" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Find a computer's BitLocker recovery key in AD</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$computer</span> <span class="p">=</span> <span class="nb">Get-ADComputer</span> <span class="s2">"SERVER01"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Get-ADObject</span> <span class="n">-SearchBase</span> <span class="nv">$computer</span><span class="p">.</span><span class="n">DistinguishedName</span> <span class="p">`</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  <span class="n">-Filter</span> <span class="p">{</span><span class="n">objectClass</span> <span class="o">-eq</span> <span class="s2">"msFVE-RecoveryInformation"</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  <span class="n">-Properties</span> <span class="n">msFVE-RecoveryPassword</span> <span class="p">|</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">msFVE-RecoveryPassword</span>
+</li>
+<li>
+<p>Turn them off, and restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">$base</span> <span class="p">=</span> <span class="s1">'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols'</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$v</span> <span class="k">in</span> <span class="s1">'TLS 1.0'</span><span class="p">,</span> <span class="s1">'TLS 1.1'</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nv">$side</span> <span class="k">in</span> <span class="s1">'Server'</span><span class="p">,</span> <span class="s1">'Client'</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>        <span class="nb">New-Item</span> <span class="s2">"$base\$v\$side"</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>        <span class="nb">New-ItemProperty</span> <span class="s2">"$base\$v\$side"</span> <span class="n">-Name</span> <span class="n">Enabled</span> <span class="n">-PropertyType</span> <span class="n">DWord</span> <span class="n">-Value</span> <span class="n">0</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="p">}</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="bitlocker-network-unlock">BitLocker Network Unlock<a class="headerlink" href="#bitlocker-network-unlock" title="Permanent link">&para;</a></h2>
-<p>Network Unlock allows domain-joined servers to automatically unlock at boot when connected to the corporate network (via WDS/DHCP). Eliminates need for a PIN on headless servers.</p>
-<h3 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h3>
+</li>
+<li>
+<p>Test every application. To go back, set <code>Enabled</code> to <code>1</code> and restart.</p>
+</li>
+</ol>
+<p>An empty <code>Protocols</code> key is normal. It means that Windows uses the defaults.</p>
+<h2 id="certificates">Certificates<a class="headerlink" href="#certificates" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Windows Deployment Services (WDS) server on the network</li>
-<li>Certificate with "Network Unlock" EKU deployed to the WDS server</li>
-<li>Group Policy configured</li>
+<li>Get them from your own or a public certificate authority. Don't use self-signed ones for real services</li>
+<li>Import them so that the private key can't be exported. See <a href="../../operations/procedures/#install-a-certificate">Install a certificate</a></li>
+<li>Find the ones that end soon with this <a href="../../operations/scripts/#certificates-that-expire-soon">script</a></li>
+<li>The <strong>Secure Boot</strong> certificates are separate. The old ones <a href="../../operations/common-issues/#secure-boot-certificates-have-expired">expired in 2026</a></li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># On the WDS server — install the Network Unlock feature</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Install-WindowsFeature</span> <span class="n">BitLocker-NetworkUnlock</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># GPO: Computer Configuration &gt; Administrative Templates &gt; Windows Components &gt;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c">#       BitLocker Drive Encryption &gt; OS Drive</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c"># Setting: Allow Network Unlock at startup — Enabled</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c"># On the client server — add the Network Unlock protector</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">Add-BitLockerKeyProtector</span> <span class="n">-MountPoint</span> <span class="s2">"C:"</span> <span class="n">-TpmNetworkKeyProtector</span>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Get-BitLockerVolume</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">MountPoint</span><span class="p">,</span> <span class="n">VolumeStatus</span><span class="p">,</span> <span class="n">ProtectionStatus</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">EncryptData</span>
 </code></pre></div>
-<h2 id="tls-hardening">TLS Hardening<a class="headerlink" href="#tls-hardening" title="Permanent link">&para;</a></h2>
-<p>Windows Server uses SChannel for TLS. Weak protocols and cipher suites should be disabled via registry or GPO.</p>
-<h3 id="disable-tls-10-and-11">Disable TLS 1.0 and 1.1<a class="headerlink" href="#disable-tls-10-and-11" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Create registry structure for TLS 1.0 — disable for server and client</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$tls10</span> <span class="p">=</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s2">"$tls10\Server"</span> <span class="n">-Force</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s2">"$tls10\Client"</span> <span class="n">-Force</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls10\Server"</span> <span class="n">-Name</span> <span class="s2">"Enabled"</span> <span class="n">-Value</span> <span class="n">0</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls10\Server"</span> <span class="n">-Name</span> <span class="s2">"DisabledByDefault"</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls10\Client"</span> <span class="n">-Name</span> <span class="s2">"Enabled"</span> <span class="n">-Value</span> <span class="n">0</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls10\Client"</span> <span class="n">-Name</span> <span class="s2">"DisabledByDefault"</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># TLS 1.1 — same pattern</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nv">$tls11</span> <span class="p">=</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.1"</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s2">"$tls11\Server"</span> <span class="n">-Force</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s2">"$tls11\Client"</span> <span class="n">-Force</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls11\Server"</span> <span class="n">-Name</span> <span class="s2">"Enabled"</span> <span class="n">-Value</span> <span class="n">0</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls11\Client"</span> <span class="n">-Name</span> <span class="s2">"Enabled"</span> <span class="n">-Value</span> <span class="n">0</span> <span class="n">-Type</span> <span class="n">DWord</span>
-</code></pre></div>
-<h3 id="enable-tls-13-windows-server-2022">Enable TLS 1.3 (Windows Server 2022+)<a class="headerlink" href="#enable-tls-13-windows-server-2022" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">$tls13</span> <span class="p">=</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.3"</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s2">"$tls13\Server"</span> <span class="n">-Force</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s2">"$tls13\Client"</span> <span class="n">-Force</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls13\Server"</span> <span class="n">-Name</span> <span class="s2">"Enabled"</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"$tls13\Client"</span> <span class="n">-Name</span> <span class="s2">"Enabled"</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-Type</span> <span class="n">DWord</span>
-</code></pre></div>
-<h3 id="disable-weak-cipher-suites">Disable Weak Cipher Suites<a class="headerlink" href="#disable-weak-cipher-suites" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Some key names contain "/". Use reg.exe: PowerShell registry paths can treat "/" as a separator.</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c"># Test with your applications first, then restart the server.</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">$base</span> <span class="p">=</span> <span class="s2">"HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers"</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$weak</span> <span class="p">=</span> <span class="s2">"RC4 128/128"</span><span class="p">,</span><span class="s2">"RC4 64/128"</span><span class="p">,</span><span class="s2">"RC4 56/128"</span><span class="p">,</span><span class="s2">"RC4 40/128"</span><span class="p">,</span><span class="s2">"DES 56/56"</span><span class="p">,</span><span class="s2">"Triple DES 168"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$name</span> <span class="k">in</span> <span class="nv">$weak</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">reg</span><span class="p">.</span><span class="n">exe</span> <span class="n">add</span> <span class="s2">"$base\$name"</span> <span class="p">/</span><span class="n">v</span> <span class="n">Enabled</span> <span class="p">/</span><span class="n">t</span> <span class="n">REG_DWORD</span> <span class="p">/</span><span class="n">d</span> <span class="n">0</span> <span class="p">/</span><span class="n">f</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$LASTEXITCODE</span> <span class="o">-ne</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s2">"Could not disable $name"</span> <span class="p">}</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="p">}</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c"># Check every key: Enabled must be 0x0</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$name</span> <span class="k">in</span> <span class="nv">$weak</span><span class="p">)</span> <span class="p">{</span> <span class="n">reg</span><span class="p">.</span><span class="n">exe</span> <span class="n">query</span> <span class="s2">"$base\$name"</span> <span class="p">/</span><span class="n">v</span> <span class="n">Enabled</span> <span class="p">}</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c"># Set preferred cipher suite order (adjust for your requirements)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="nv">$cipherOrder</span> <span class="p">=</span> <span class="p">@(</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>    <span class="s2">"TLS_AES_256_GCM_SHA384"</span><span class="p">,</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    <span class="s2">"TLS_AES_128_GCM_SHA256"</span><span class="p">,</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="s2">"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"</span><span class="p">,</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    <span class="s2">"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="p">)</span> <span class="n">-join</span> <span class="s2">","</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Cryptography\Configuration\SSL\00010002"</span> <span class="p">`</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>  <span class="n">-Name</span> <span class="s2">"Functions"</span> <span class="n">-Value</span> <span class="nv">$cipherOrder</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Verify TLS configuration (requires restart to take effect)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c"># Tool: IIS Crypto (GUI) or nmap/openssl from another machine</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c"># nmap --script ssl-enum-ciphers -p 443 &lt;server-ip&gt;</span>
-</code></pre></div>
-<h2 id="smb-signing-and-encryption">SMB Signing and Encryption<a class="headerlink" href="#smb-signing-and-encryption" title="Permanent link">&para;</a></h2>
-<p>SMB signing prevents relay attacks. SMB encryption provides confidentiality for data in transit.</p>
-<h3 id="smb-signing">SMB Signing<a class="headerlink" href="#smb-signing" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Check current SMB signing configuration</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EnableSecuritySignature</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c"># Require SMB signing on this server</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$true</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c"># Require SMB signing from this client to all servers</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">Set-SmbClientConfiguration</span> <span class="n">-RequireSecuritySignature</span> <span class="nv">$true</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-</code></pre></div>
-<p>GPO: Computer Configuration &gt; Windows Settings &gt; Security Settings &gt; Local Policies &gt; Security Options</p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Microsoft network server: Digitally sign communications (always)</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Microsoft network client: Digitally sign communications (always)</td>
-<td>Enabled</td>
-</tr>
-</tbody>
-</table>
-<h3 id="smb-encryption">SMB Encryption<a class="headerlink" href="#smb-encryption" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Enable SMB encryption on the server (encrypts all SMB traffic to/from this server)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Set-SmbServerConfiguration</span> <span class="n">-EncryptData</span> <span class="nv">$true</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c"># Enable encryption on a specific share only</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">Set-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Sensitive"</span> <span class="n">-EncryptData</span> <span class="nv">$true</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c"># Verify</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">EncryptData</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">Get-SmbShare</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">EncryptData</span>
-</code></pre></div>
-<h2 id="encrypting-file-system-efs">Encrypting File System (EFS)<a class="headerlink" href="#encrypting-file-system-efs" title="Permanent link">&para;</a></h2>
-<p>EFS provides per-file transparent encryption tied to a user certificate. Less commonly used on servers; prefer BitLocker for volume-level encryption.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Encrypt a folder (and all files in it)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">cipher</span> <span class="p">/</span><span class="n">e</span> <span class="p">/</span><span class="n">s</span><span class="p">:</span><span class="s2">"C:\Sensitive"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c"># Decrypt</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">cipher</span> <span class="p">/</span><span class="n">d</span> <span class="p">/</span><span class="n">s</span><span class="p">:</span><span class="s2">"C:\Sensitive"</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c"># View encryption status</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">cipher</span> <span class="p">/</span><span class="n">u</span> <span class="p">/</span><span class="n">n</span>   <span class="c"># List all encrypted files on accessible drives</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c"># Back up the EFS certificate and key (critical — without this, encrypted files are lost)</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">certmgr</span><span class="p">.</span><span class="n">msc</span> <span class="p">&gt;</span> <span class="n">Personal</span> <span class="p">&gt;</span> <span class="n">Certificates</span> <span class="p">&gt;</span> <span class="n">right-click</span> <span class="n">EFS</span> <span class="n">cert</span> <span class="p">&gt;</span> <span class="n">Export</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c"># Or:</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="n">certutil</span> <span class="n">-exportPFX</span> <span class="n">-p</span> <span class="s2">"password"</span> <span class="n">my</span> <span class="n">EFSCert</span><span class="p">.</span><span class="n">pfx</span>
-</code></pre></div>
-<h2 id="certificate-management">Certificate Management<a class="headerlink" href="#certificate-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># List certificates in the machine store</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span><span class="p">,</span> <span class="n">Issuer</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c"># Find certificates expiring within 60 days</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nv">$cutoff</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">60</span><span class="p">)</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="nv">$cutoff</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-gt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c"># Request a certificate from the enterprise CA</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="n">certreq</span> <span class="n">-enroll</span> <span class="n">-machine</span> <span class="s2">"WebServer"</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c"># Check certificate trust chain</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="n">certutil</span> <span class="n">-verify</span> <span class="n">C</span><span class="p">:\</span><span class="n">path</span><span class="p">\</span><span class="n">to</span><span class="p">\</span><span class="n">cert</span><span class="p">.</span><span class="n">cer</span>
-</code></pre></div>
-<h2 id="encryption-audit">Encryption Audit<a class="headerlink" href="#encryption-audit" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c"># Check BitLocker status on all volumes</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">Get-BitLockerVolume</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">MountPoint</span><span class="p">,</span> <span class="n">VolumeStatus</span><span class="p">,</span> <span class="n">EncryptionMethod</span><span class="p">,</span> <span class="n">ProtectionStatus</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c"># Confirm SMB signing is required</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nb">Get-SmbServerConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RequireSecuritySignature</span><span class="p">,</span> <span class="n">EncryptData</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c"># Verify TLS 1.0/1.1 are disabled</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="nv">$protocols</span> <span class="p">=</span> <span class="p">@(</span><span class="s2">"TLS 1.0"</span><span class="p">,</span><span class="s2">"TLS 1.1"</span><span class="p">,</span><span class="s2">"SSL 2.0"</span><span class="p">,</span><span class="s2">"SSL 3.0"</span><span class="p">)</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$p</span> <span class="k">in</span> <span class="nv">$protocols</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="nv">$path</span> <span class="p">=</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\$p\Server"</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>    <span class="nv">$enabled</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$path</span> <span class="n">-Name</span> <span class="s2">"Enabled"</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">).</span><span class="n">Enabled</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>    <span class="nb">Write-Host</span> <span class="s2">"$p Server Enabled: $enabled"</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="p">}</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="c"># Check certificates near expiry</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">90</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>  <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span>
-</code></pre></div>
-<h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Topic</th>
-<th>Command / Location</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>BitLocker status</td>
-<td><code>Get-BitLockerVolume</code></td>
-</tr>
-<tr>
-<td>Enable BitLocker</td>
-<td><code>Enable-BitLocker -MountPoint "C:"</code></td>
-</tr>
-<tr>
-<td>Backup key to AD</td>
-<td><code>Backup-BitLockerKeyProtector</code></td>
-</tr>
-<tr>
-<td>Retrieve key from AD</td>
-<td><code>Get-ADObject -Filter {objectClass -eq "msFVE-RecoveryInformation"}</code></td>
-</tr>
-<tr>
-<td>SMB signing</td>
-<td><code>Set-SmbServerConfiguration -RequireSecuritySignature $true</code></td>
-</tr>
-<tr>
-<td>SMB encryption</td>
-<td><code>Set-SmbServerConfiguration -EncryptData $true</code></td>
-</tr>
-<tr>
-<td>Disable TLS 1.0</td>
-<td>Registry: <code>SCHANNEL\Protocols\TLS 1.0\Server\Enabled = 0</code></td>
-</tr>
-<tr>
-<td>Cipher suite order</td>
-<td><code>HKLM:\SOFTWARE\Policies\Microsoft\Cryptography\Configuration\SSL\00010002</code></td>
-</tr>
-<tr>
-<td>Certificate store</td>
-<td><code>Get-ChildItem Cert:\LocalMachine\My</code></td>
-</tr>
-<tr>
-<td>EFS encrypt folder</td>
-<td><code>cipher /e /s:"C:\path"</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><code>ProtectionStatus</code> should be <code>On</code>. If it's <code>Off</code> on an encrypted drive, BitLocker is paused, so the data isn't protected.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../hardening/">Windows Server — Hardening</a></li>
-<li><a href="../authentication/">Windows Server — Authentication</a></li>
-<li><a href="../access-control/">Windows Server — Access Control</a></li>
+<li><a href="../../operations/backup-restore/">Windows Server — Backup and Restore</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings">TLS registry settings (microsoft.com)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/install-server">BitLocker on servers (microsoft.com)</a></li>
 </ul>
 
 
@@ -7864,7 +7711,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 21:19:25 UTC"><span class="timeago" datetime="2026-11-30T21:19:25+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 21:19:25 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

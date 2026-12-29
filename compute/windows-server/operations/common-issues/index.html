@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues.">
+        <meta name="description" content="Known changes and dated issues for Windows Server 2019, 2022 and 2025: Secure Boot certificates, end of support, removed features and new defaults.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Known Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues.", "dateModified": "2026-12-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Known Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known changes and dated issues for Windows Server 2019, 2022 and 2025: Secure Boot certificates, end of support, removed features and new defaults.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Known Issues - Chris KB" />
-<meta property="og:description" content="Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues." />
+<meta property="og:description" content="Known changes and dated issues for Windows Server 2019, 2022 and 2025: Secure Boot certificates, end of support, removed features and new defaults." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/operations/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/operations/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Known Issues - Chris KB" />
-<meta property="twitter:description" content="Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues." />
+<meta property="twitter:description" content="Known changes and dated issues for Windows Server 2019, 2022 and 2025: Secure Boot certificates, end of support, removed features and new defaults." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/operations/common-issues/index.png" />
 </head>
   
@@ -7754,140 +7754,158 @@
 
 <h1 id="windows-server-known-issues">Windows Server — Known Issues<a class="headerlink" href="#windows-server-known-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Dated changes in Windows Server that can break something, and what to do about each one.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p>Quick reference for common problems and resolutions.</p>
-<p>Structured approach to diagnosing common Windows Server issues.</p>
-<p><img alt="Windows Server — Known Issues diagram: Triage Order, High Memory, Disk Full or High Latency, Network Connectivity Issues, Service Not Starting" src="kroki-generated-00ef4ce9-38b5-3f7a-8556-d016531febb8.svg" /></p>
+<p><img alt="Windows Server — Known Issues diagram: Read the list, Find the servers it affects, Test the fix, Plan the change" src="kroki-generated-183e25b0-4468-30a1-8255-b0f30238f37f.svg" /></p>
+<p>This page is about <strong>known changes</strong>. If a server has a problem right now, start with <a href="../../troubleshooting/common-issues/">Common issues</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> administrator on the servers you check</li>
+<li><strong>Changes:</strong> the checks here only read</li>
+<li><strong>Dates:</strong> checked on 29 December 2026. Look at <a href="https://learn.microsoft.com/en-us/windows/release-health/">Windows release health</a> for newer problems</li>
 </ul>
-<hr />
-<h2 id="triage-order">Triage Order<a class="headerlink" href="#triage-order" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Is the host reachable?</strong> — ping, RDP, WinRM, iDRAC/iLO console</li>
-<li><strong>Has the server rebooted unexpectedly?</strong> — Event ID 6008, 41 in System log</li>
-<li><strong>What changed recently?</strong> — Windows Update history, software installs, GPO changes</li>
-<li><strong>What is the resource state?</strong> — CPU, memory, disk, network</li>
-<li><strong>Which service or application is affected?</strong> — Event logs, Get-Service</li>
-</ol>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="high-memory">High Memory<a class="headerlink" href="#high-memory" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Memory summary</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$os</span> <span class="p">=</span> <span class="nb">Get-CimInstance</span> <span class="n">Win32_OperatingSystem</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="s2">"Free: </span><span class="p">$(</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$os</span><span class="p">.</span><span class="n">FreePhysicalMemory</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">))</span><span class="s2"> GB of </span><span class="p">$(</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$os</span><span class="p">.</span><span class="n">TotalVisibleMemorySize</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">))</span><span class="s2"> GB"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Top memory consumers</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">WorkingSet</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"WS_MB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">WorkingSet</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}},</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Priv_MB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">PrivateMemorySize64</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}}</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Memory pressure — paging activity</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-Counter</span> <span class="s1">'\Memory\Pages/sec'</span><span class="p">,</span> <span class="s1">'\Memory\Available MBytes'</span> <span class="n">-SampleInterval</span> <span class="n">5</span> <span class="n">-MaxSamples</span> <span class="n">5</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Non-paged pool exhaustion event</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">2019</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">3</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<h2 id="secure-boot-certificates-have-expired">Secure Boot Certificates Have Expired<a class="headerlink" href="#secure-boot-certificates-have-expired" title="Permanent link">&para;</a></h2>
+<p>The Secure Boot certificates from 2011 expired during 2026. A server with the old ones <strong>still starts and still gets normal updates</strong>. But it can't get new protection for the earliest part of startup.</p>
+<p>Servers don't all get the new 2023 certificates by themselves, so check each one that uses Secure Boot:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Confirm-SecureBootUEFI</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$k</span> <span class="p">=</span> <span class="s1">'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-ItemProperty</span> <span class="nv">$k</span><span class="p">,</span> <span class="s2">"$k\Servicing"</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">UEFICA2023Status</span><span class="p">,</span> <span class="n">UEFICA2023Error</span>
 </code></pre></div>
-<h2 id="disk-full-or-high-latency">Disk Full or High Latency<a class="headerlink" href="#disk-full-or-high-latency" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Which volume is full?</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-PSDrive</span> <span class="n">-PSProvider</span> <span class="n">FileSystem</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeGB"</span><span class="p">;</span>  <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}},</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"TotalGB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">+</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">)/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}},</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"UsedPct"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">/(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">+</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">)*</span><span class="n">100</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}}</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Largest directories on C:\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-ChildItem</span> <span class="n">C</span><span class="p">:\</span> <span class="n">-Directory</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="n">Name</span>    <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="n">SizeGB</span>  <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nb">Get-ChildItem</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FullName</span> <span class="n">-Recurse</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>            <span class="nb">Measure-Object</span> <span class="n">Length</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span> <span class="p">/</span> <span class="n">1GB</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">}</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c"># Disk latency — Avg sec/Transfer &gt; 20ms = problem</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">Get-Counter</span> <span class="s1">'\PhysicalDisk(*)\Avg. Disk sec/Transfer'</span> <span class="n">-SampleInterval</span> <span class="n">2</span> <span class="n">-MaxSamples</span> <span class="n">5</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c"># Large files — Windows Update cache</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">Get-ChildItem</span> <span class="s2">"C:\Windows\SoftwareDistribution\Download"</span> <span class="n">-Recurse</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="nb">Measure-Object</span> <span class="n">Length</span> <span class="n">-Sum</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"SizeGB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Sum</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">2</span><span class="p">)</span> <span class="p">}}</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c"># Clean: Stop-Service wuauserv; Remove-Item ... ; Start-Service wuauserv</span>
-</code></pre></div>
-<h2 id="network-connectivity-issues">Network Connectivity Issues<a class="headerlink" href="#network-connectivity-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Is the adapter up?</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-NetAdapter</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">LinkSpeed</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># IP and routing</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-NetIPAddress</span> <span class="n">-AddressFamily</span> <span class="n">IPv4</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">InterfaceAlias</span><span class="p">,</span> <span class="n">IPAddress</span><span class="p">,</span> <span class="n">PrefixLength</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-NetRoute</span> <span class="n">-AddressFamily</span> <span class="n">IPv4</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">RouteMetric</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Test DNS</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Resolve-DnsName</span> <span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">1</span> <span class="n">-Port</span> <span class="n">443</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c"># Firewall — check if port is blocked</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">Get-NetFirewallRule</span> <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="n">-Enabled</span> <span class="n">True</span> <span class="n">-Action</span> <span class="n">Block</span> <span class="p">|</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Profile</span><span class="p">,</span> <span class="n">LocalPort</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c"># Check Windows Firewall profile state</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nb">Get-NetFirewallProfile</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">DefaultInboundAction</span>
-</code></pre></div>
-<h2 id="service-not-starting">Service Not Starting<a class="headerlink" href="#service-not-starting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Get the error</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">ServiceName</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">*</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">7000</span><span class="p">,</span><span class="n">7001</span><span class="p">,</span><span class="n">7009</span><span class="p">,</span><span class="n">7011</span><span class="p">,</span><span class="n">7034</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span> <span class="o">-match</span> <span class="s2">"&lt;ServiceName&gt;"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Check service account permissions</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Get-CimInstance</span> <span class="n">Win32_Service</span> <span class="n">-Filter</span> <span class="s2">"Name='&lt;ServiceName&gt;'"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">StartName</span><span class="p">,</span> <span class="n">State</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c"># Check if binary exists</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nv">$svc</span> <span class="p">=</span> <span class="nb">Get-CimInstance</span> <span class="n">Win32_Service</span> <span class="n">-Filter</span> <span class="s2">"Name='&lt;ServiceName&gt;'"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nb">Test-Path</span> <span class="p">(</span><span class="nv">$svc</span><span class="p">.</span><span class="n">PathName</span> <span class="n">-split</span> <span class="s1">'"'</span><span class="p">)[</span><span class="n">1</span><span class="p">]</span>
-</code></pre></div>
-<h2 id="rdp-remote-access-issues">RDP / Remote Access Issues<a class="headerlink" href="#rdp-remote-access-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Is RDP listening?</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-NetTCPConnection</span> <span class="n">-LocalPort</span> <span class="n">3389</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">State</span><span class="p">,</span> <span class="n">OwningProcess</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Is firewall allowing RDP?</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Get-NetFirewallRule</span> <span class="n">-DisplayName</span> <span class="s2">"*Remote Desktop*"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">Direction</span><span class="p">,</span> <span class="n">Action</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Is TermService running?</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Get-Service</span> <span class="n">TermService</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Check RDP login failures</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4625</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c"># Check NLA and certificate</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"</span> <span class="p">|</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="nb">Select-Object</span> <span class="n">SecurityLayer</span><span class="p">,</span> <span class="n">UserAuthentication</span><span class="p">,</span> <span class="n">fDenyTSConnections</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c"># fDenyTSConnections=0 means RDP enabled</span>
-</code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>Updated</code> means it's done</li>
+<li>Any other value, or no value in either place, means there is still work to do</li>
+<li>A value in <code>UEFICA2023Error</code> means that an attempt failed</li>
+</ul>
+<p>The System log says more:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1808</td>
+<td>Success</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>1800</td>
+<td>A restart is needed</td>
+<td>Restart in a change window</td>
+</tr>
+<tr>
+<td>1801</td>
+<td>Not finished</td>
+<td>Restart, then check again</td>
+</tr>
+<tr>
+<td>1803</td>
+<td>A key is missing</td>
+<td>Ask the hardware maker for a firmware update</td>
+</tr>
+<tr>
+<td>1795</td>
+<td>Firmware error</td>
+<td>Update the firmware</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Have the BitLocker recovery password ready</p>
+<p>A change to Secure Boot or the firmware can make BitLocker ask for it at the next start.</p>
+</div>
+<h2 id="support-end-dates">Support End Dates<a class="headerlink" href="#support-end-dates" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Normal support</th>
+<th>Security updates end</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows Server 2016</td>
+<td>Ended</td>
+<td><strong>12 January 2027</strong></td>
+</tr>
+<tr>
+<td>Windows Server 2019</td>
+<td>Ended</td>
+<td>9 January 2029</td>
+</tr>
+<tr>
+<td>Windows Server 2022</td>
+<td>Ended 13 October 2026</td>
+<td>14 October 2031</td>
+</tr>
+<tr>
+<td>Windows Server 2025</td>
+<td>Until 13 November 2029</td>
+<td>14 November 2034</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="../install-upgrade/">Install &amp; Upgrade</a> to move off an old version.</p>
+<h2 id="changed-in-windows-server-2025">Changed in Windows Server 2025<a class="headerlink" href="#changed-in-windows-server-2025" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What can break</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TLS 1.0 and 1.1 are off by default</td>
+<td>Old programs and devices</td>
+</tr>
+<tr>
+<td>NTLMv1 is removed</td>
+<td>Old devices and programs that log in with it</td>
+</tr>
+<tr>
+<td>SMB signing is required for connections <strong>from</strong> the server</td>
+<td>Storage and devices that can't sign, and guest access</td>
+</tr>
+<tr>
+<td>PowerShell 2.0 is removed</td>
+<td>Scripts that ask for <code>-Version 2</code></td>
+</tr>
+<tr>
+<td>The SMTP server feature is removed</td>
+<td>Programs that send mail through the local server</td>
+</tr>
+<tr>
+<td>WMIC is now an optional feature</td>
+<td>Scripts that call <code>wmic</code></td>
+</tr>
+<tr>
+<td>Credential Guard is on by default on servers that support it</td>
+<td>Unconstrained delegation, and Hyper-V live migration that uses CredSSP</td>
+</tr>
+</tbody>
+</table>
+<h2 id="on-its-way-out">On Its Way Out<a class="headerlink" href="#on-its-way-out" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>WSUS</strong> gets no new features. It still works, and is supported, for the life of Windows Server 2025. The Windows Server 2028 preview removes it, so plan a replacement</li>
+<li><strong>NTLM</strong> and <strong>VBScript</strong> are deprecated. Don't build anything new on them</li>
+<li><strong>SMBv1</strong> is off by default, and the Windows Server 2028 preview removes it</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Windows Server — Procedures</a></li>
-<li><a href="../health-checks/">Windows Server — Health Checks</a></li>
-<li><a href="../cli-reference/">Windows Server — CLI Reference</a></li>
-<li><a href="../scripts/">Windows Server — Scripts</a></li>
-<li><a href="../backup-restore/">Windows Server — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">Windows Server — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">Windows Server — Common Issues</a></li>
+<li><a href="../../troubleshooting/common-issues/">Windows Server — Common issues</a></li>
+<li><a href="../../security/hardening/">Windows Server — Hardening</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server">Removed and deprecated features (microsoft.com)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/troubleshoot-windows-server-secure-boot-certificate-update-issues">Secure Boot certificate problems (microsoft.com)</a></li>
 </ul>
 
 
@@ -7911,7 +7929,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="How logins work on Windows Server: Kerberos and NTLM, Remote Desktop, service accounts, Credential Guard, LSA protection and the login events to watch.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Authentication", "url": "https://chrisanastasiadis.com/compute/windows-server/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Authentication", "url": "https://chrisanastasiadis.com/compute/windows-server/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How logins work on Windows Server: Kerberos and NTLM, Remote Desktop, service accounts, Credential Guard, LSA protection and the login events to watch.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Authentication - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="How logins work on Windows Server: Kerberos and NTLM, Remote Desktop, service accounts, Credential Guard, LSA protection and the login events to watch." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Authentication - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="How logins work on Windows Server: Kerberos and NTLM, Remote Desktop, service accounts, Credential Guard, LSA protection and the login events to watch." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/authentication/index.png" />
 </head>
   
@@ -7545,169 +7545,120 @@
 
 
 <h1 id="windows-server-authentication">Windows Server — Authentication<a class="headerlink" href="#windows-server-authentication" title="Permanent link">&para;</a></h1>
-<p><img alt="Windows Server — Authentication diagram: workstation, e.g. file server" src="kroki-generated-918bf966-b02d-3baf-a4f0-4a6b29ca8b89.svg" /></p>
-<p><img alt="Windows Server — Authentication diagram: User / Service, Windows Server, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-2fd7f61a-b95b-3c74-9ddd-60468763610e.svg" /></p>
+<div class="kb-summary">
+<p>How people and services prove who they are, and how to protect their passwords.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
+</div>
+<p><img alt="Windows Server — Authentication diagram: User or service, Is a domain name used?, Kerberos, NTLM: older and weaker, Server, Yes, usually, No, or an IP address" src="kroki-generated-c19836f3-e14a-38dc-8556-bef0359d51c7.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> local Administrator, and rights to change the Group Policy for these servers</li>
+<li><strong>Changes:</strong> test every change here on one server first. A mistake can stop logins</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="kerberos">Kerberos<a class="headerlink" href="#kerberos" title="Permanent link">&para;</a></h2>
-<p>Kerberos is the default domain authentication protocol (port 88 TCP/UDP). The Key Distribution Center (KDC) runs on each domain controller.</p>
-<h3 id="verify-kerberos-tickets">Verify Kerberos Tickets<a class="headerlink" href="#verify-kerberos-tickets" title="Permanent link">&para;</a></h3>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>REM View current Kerberos tickets
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>klist
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>REM Purge ticket cache and re-authenticate
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>klist purge
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>klist -li 0x3e7   # SYSTEM account tickets
+<h2 id="kerberos-and-ntlm">Kerberos and NTLM<a class="headerlink" href="#kerberos-and-ntlm" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Kerberos</strong> is the normal choice in a domain. Connect by server name, and keep the clocks within five minutes</li>
+<li><strong>NTLM</strong> is the fallback. It's used with IP addresses and local accounts, for example. It's deprecated, and NTLMv1 is gone in Windows Server 2025</li>
+</ul>
+<p>See which one your sessions use. Look for NTLM in the package name:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4624</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">200</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span> <span class="o">-match</span> <span class="s1">'Package Name \(NTLM only\):\s+NTLM'</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c">## Test Kerberos authentication to a specific DC</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">sc_verify</span><span class="p">:</span><span class="n">CORP</span><span class="p">.</span><span class="n">LOCAL</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c">## Check KDC connectivity</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">local</span> <span class="n">-Port</span> <span class="n">88</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c">## View Kerberos event log errors (Event ID 4769, 4771)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4771</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
+<p>Find and fix what uses NTLM before you block it. The settings are named <strong>Network security: Restrict NTLM</strong>, and they have audit modes.</p>
+<h2 id="remote-desktop">Remote Desktop<a class="headerlink" href="#remote-desktop" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Keep <strong>Network Level Authentication</strong> on. People then log in before they get a session</li>
+<li>Allow it only from your admin network. See <a href="../hardening/#limit-remote-desktop">Limit Remote Desktop</a></li>
+<li>For access from outside, use a VPN or a Remote Desktop Gateway with a second factor</li>
+</ul>
+<p>Check Network Level Authentication. <code>1</code> means it's on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">(</span><span class="nb">Get-CimInstance</span> <span class="n">-Namespace</span> <span class="n">root</span><span class="p">\</span><span class="n">cimv2</span><span class="p">\</span><span class="n">TerminalServices</span> <span class="n">-ClassName</span> <span class="n">Win32_TSGeneralSetting</span> <span class="n">-Filter</span> <span class="s2">"TerminalName='RDP-Tcp'"</span><span class="p">).</span><span class="n">UserAuthenticationRequired</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c">## Find accounts with unconstrained delegation (high risk — should be DCs only)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-ADComputer</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">TrustedForDelegation</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">TrustedForDelegation</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">TrustedForDelegation</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">TrustedForDelegation</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">TrustedForDelegation</span> <span class="p">|</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c">## Find accounts with constrained delegation</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Get-ADComputer</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">msDS-AllowedToDelegateTo</span> <span class="o">-ne</span> <span class="s2">"$null"</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">msDS-AllowedToDelegateTo</span> <span class="p">|</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">msDS-AllowedToDelegateTo</span>
+<h2 id="service-accounts">Service Accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h2>
+<p>Use the first one in this list that your application supports:</p>
+<ol>
+<li><strong>Built-in accounts</strong>, such as <code>NT SERVICE\&lt;service&gt;</code> or Network Service. There's no password to manage.</li>
+<li><strong>Group managed service account (gMSA).</strong> Active Directory changes its password by itself.</li>
+<li><strong>A normal account.</strong> Give it a long password and few rights, block it from logging in to the desktop, and plan its password changes.</li>
+</ol>
+<p>After <a href="../../active-directory/security/authentication/">the gMSA is created</a>, set it up on the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Install-ADServiceAccount</span> <span class="p">&lt;</span><span class="n">gmsa-name</span><span class="p">&gt;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Test-ADServiceAccount</span> <span class="p">&lt;</span><span class="n">gmsa-name</span><span class="p">&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c">## Enable NTLM auditing via GPO or directly in registry</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c">## HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c">## AuditReceivingNTLMTraffic = 2 (audit all)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c">## AuditNTLMInDomain = 7 (audit all)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0"</span> <span class="p">`</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  <span class="n">-Name</span> <span class="s2">"AuditReceivingNTLMTraffic"</span> <span class="n">-Value</span> <span class="n">2</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0"</span> <span class="p">`</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  <span class="n">-Name</span> <span class="s2">"AuditNTLMInDomain"</span> <span class="n">-Value</span> <span class="n">7</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c">## Events appear in Applications and Services Logs &gt; Microsoft &gt; Windows &gt; NTLM</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s2">"Microsoft-Windows-NTLM/Operational"</span> <span class="n">-MaxEvents</span> <span class="n">50</span> <span class="p">|</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
+<p>The test should say <code>True</code>. In the service's settings, type the name as <code>&lt;domain&gt;\&lt;gmsa-name&gt;$</code> and leave the password empty.</p>
+<h2 id="credential-guard">Credential Guard<a class="headerlink" href="#credential-guard" title="Permanent link">&para;</a></h2>
+<p>Credential Guard keeps password hashes and Kerberos tickets where even an administrator can't read them. It's <strong>on by default in Windows Server 2025</strong>, on domain-joined servers that support it and aren't domain controllers.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">(</span><span class="nb">Get-CimInstance</span> <span class="n">-ClassName</span> <span class="n">Win32_DeviceGuard</span> <span class="n">-Namespace</span> <span class="n">root</span><span class="p">\</span><span class="n">Microsoft</span><span class="p">\</span><span class="n">Windows</span><span class="p">\</span><span class="n">DeviceGuard</span><span class="p">).</span><span class="n">SecurityServicesRunning</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c">## Set LM authentication level to NTLMv2 only via registry</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Lsa"</span> <span class="p">`</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="n">-Name</span> <span class="s2">"LmCompatibilityLevel"</span> <span class="n">-Value</span> <span class="n">5</span> <span class="n">-Type</span> <span class="n">DWord</span>
+<p>A <code>1</code> in the answer means that it's running.</p>
+<p>It can break:</p>
+<ul>
+<li>Unconstrained Kerberos delegation</li>
+<li>Single sign-on with NTLMv1 or MS-CHAP, used by some Wi-Fi and VPN setups</li>
+<li>Hyper-V live migration that uses CredSSP. Use Kerberos constrained delegation instead</li>
+</ul>
+<p>On older versions, turn it on with Group Policy, under <strong>System &gt; Device Guard &gt; Turn On Virtualization Based Security</strong>. Choose <strong>without lock</strong> at first, so you can still turn it off.</p>
+<h2 id="lsa-protection">LSA Protection<a class="headerlink" href="#lsa-protection" title="Permanent link">&para;</a></h2>
+<p>LSASS is the process that checks passwords. This setting stops other programs from reading its memory.</p>
+<ol>
+<li>Test first. Some smart card drivers and password filters aren't signed the right way, and stop loading. In audit mode, they show up as events 3065 and 3066 in the CodeIntegrity log. See <a href="https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection">Microsoft's steps</a>.</li>
+<li>
+<p>Turn it on, and restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Set-ItemProperty</span> <span class="s1">'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'</span> <span class="n">-Name</span> <span class="n">RunAsPPL</span> <span class="n">-Type</span> <span class="n">DWord</span> <span class="n">-Value</span> <span class="n">1</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c">## On the management workstation — install LAPS tools</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c">## Uses Windows LAPS, which is built into updated Windows Server 2019 and later.</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c">## Legacy Microsoft LAPS is deprecated.</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c">## Extend the AD schema (run once as Schema Admin)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nb">Update-LapsADSchema</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c">## Grant computers permission to update their own password attribute</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">Set-LapsADComputerSelfPermission</span> <span class="n">-Identity</span> <span class="s2">"OU=Servers,DC=corp,DC=local"</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c">## Grant helpdesk group read access to LAPS passwords</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nb">Set-LapsADReadPasswordPermission</span> <span class="n">-Identity</span> <span class="s2">"OU=Servers,DC=corp,DC=local"</span> <span class="p">`</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  <span class="n">-AllowedPrincipals</span> <span class="s2">"CORP\Helpdesk"</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c">## Enable LAPS via GPO (Computer Configuration &gt; Administrative Templates &gt; LAPS)</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c">## Or deploy via Windows LAPS settings</span>
+</li>
+<li>
+<p>Look for event 12 from Wininit in the System log: <code>LSASS.exe was started as a protected process with level: 4</code>.</p>
+</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">It can be hard to turn off</p>
+<p>With Secure Boot on, the value <code>1</code> is also stored in the firmware. Deleting the registry value isn't enough then. You need a separate Microsoft tool.</p>
+</div>
+<h2 id="login-events-to-watch">Login Events to Watch<a class="headerlink" href="#login-events-to-watch" title="Permanent link">&para;</a></h2>
+<p>They are all in the Security log:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4624</td>
+<td>Someone logged in</td>
+</tr>
+<tr>
+<td>4625</td>
+<td>A login failed. The status code says why</td>
+</tr>
+<tr>
+<td>4648</td>
+<td>Someone used another account's password</td>
+</tr>
+<tr>
+<td>4672</td>
+<td>An account with admin rights logged in</td>
+</tr>
+<tr>
+<td>4740</td>
+<td>An account was locked. This one is on the domain controller</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4625</span><span class="p">;</span> <span class="n">StartTime</span><span class="p">=(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">1</span><span class="p">)}</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Properties</span><span class="p">[</span><span class="n">5</span><span class="p">].</span><span class="n">Value</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Count</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Count</span><span class="p">,</span> <span class="n">Name</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c">## Retrieve the current local admin password for a computer</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-LapsADPassword</span> <span class="n">-Identity</span> <span class="s2">"SERVER01"</span> <span class="n">-AsPlainText</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c">## Expire the password now; SERVER01 changes it when it next processes its LAPS policy</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">Set-LapsADPasswordExpirationTime</span> <span class="n">-Identity</span> <span class="s2">"SERVER01"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c">## Or change it immediately by running this on SERVER01 itself:</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c">## Reset-LapsPassword</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c">## View password expiry</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">Get-LapsADPassword</span> <span class="n">-Identity</span> <span class="s2">"SERVER01"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ComputerName</span><span class="p">,</span> <span class="n">ExpirationTimestamp</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c">## Require smart card for sensitive accounts (sets flag on AD object)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Set-ADUser</span> <span class="n">-Identity</span> <span class="n">jsmith</span> <span class="n">-SmartcardLogonRequired</span> <span class="nv">$true</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c">## Verify the flag</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">(</span><span class="nb">Get-ADUser</span> <span class="n">jsmith</span> <span class="n">-Properties</span> <span class="n">SmartcardLogonRequired</span><span class="p">).</span><span class="n">SmartcardLogonRequired</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c">## List all users requiring smart card</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">SmartcardLogonRequired</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">SmartcardLogonRequired</span> <span class="p">|</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c">## Request a certificate from the enterprise CA</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">certreq</span> <span class="n">-enroll</span> <span class="n">-machine</span> <span class="s2">"ServerAuthentication"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c">## View installed machine certificates</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c">## Check if smart card middleware is loaded</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">certutil</span> <span class="n">-scinfo</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c">## Enable via registry (persistent, requires reboot)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c">## LsaCfgFlags: 1 = Credential Guard with UEFI lock, 2 = Credential Guard without lock</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">$path</span> <span class="p">=</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard"</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="nv">$path</span> <span class="n">-Force</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$path</span> <span class="n">-Name</span> <span class="s2">"EnableVirtualizationBasedSecurity"</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$path</span> <span class="n">-Name</span> <span class="s2">"RequirePlatformSecurityFeatures"</span> <span class="n">-Value</span> <span class="n">3</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nv">$lsaPath</span> <span class="p">=</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Lsa"</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$lsaPath</span> <span class="n">-Name</span> <span class="s2">"LsaCfgFlags"</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-Type</span> <span class="n">DWord</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c">## Or via GPO:</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c">## Computer Configuration &gt; Administrative Templates &gt; System &gt; Device Guard</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c">## Setting: Turn On Virtualization Based Security &gt; Credential Guard: Enabled with UEFI lock</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c">## Verify Credential Guard is running</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Get-ComputerInfo</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Property</span> <span class="n">DeviceGuard</span><span class="p">*</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c">## Alternative check</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">msinfo32</span>  <span class="c"># System Summary &gt; look for "Virtualization-based security Services Running"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c">## Create a Group Managed Service Account (gMSA) — preferred over regular service accounts</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c">## gMSA passwords are managed automatically by AD</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c">## Create the gMSA (run on DC)</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nb">New-ADServiceAccount</span> <span class="n">-Name</span> <span class="s2">"svc-webapp"</span> <span class="p">`</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  <span class="n">-DNSHostName</span> <span class="s2">"svc-webapp.example.local"</span> <span class="p">`</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  <span class="n">-PrincipalsAllowedToRetrieveManagedPassword</span> <span class="s2">"WebServers"</span>   <span class="c"># AD computer group</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c">## Install gMSA on the target server</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="nb">Install-ADServiceAccount</span> <span class="n">-Identity</span> <span class="s2">"svc-webapp"</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c">## Verify installation</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="nb">Test-ADServiceAccount</span> <span class="n">-Identity</span> <span class="s2">"svc-webapp"</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="c">## Configure the service to use the gMSA</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="c">## In Services: account = corp\svc-webapp$  (note the $ suffix, no password needed)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c">## Recent failed logons</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4625</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">30</span> <span class="p">|</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'User'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Properties</span><span class="p">[</span><span class="n">5</span><span class="p">].</span><span class="n">Value</span><span class="p">}},</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Workstation'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Properties</span><span class="p">[</span><span class="n">13</span><span class="p">].</span><span class="n">Value</span><span class="p">}},</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'IP'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">Properties</span><span class="p">[</span><span class="n">19</span><span class="p">].</span><span class="n">Value</span><span class="p">}}</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c">## Account lockouts in the last 24 hours</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>  <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4740</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>  <span class="n">StartTime</span><span class="p">=(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
-</code></pre></div></p>
-<hr />
+<p>This counts failed logins by account name.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">Windows Server — Access Control</a></li>
-<li><a href="../hardening/">Windows Server — Hardening</a></li>
-<li><a href="../encryption/">Windows Server — Encryption</a></li>
+<li><a href="../../active-directory/security/authentication/">Active Directory — Authentication</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/">Credential Guard (microsoft.com)</a></li>
 </ul>
 
 
@@ -7731,7 +7682,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 05:47:46 UTC"><span class="timeago" datetime="2026-11-29T05:47:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 05:47:46 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

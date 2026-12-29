@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Windows Server initial deployment: OS install, network configuration, NTP, Windows Update, domain join, firewall baseline, WinRM, and security baseline...">
+        <meta name="description" content="Set up a new Windows Server: plan, install, set the name and network, update, join the domain, allow remote management, secure it and hand it over.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/windows-server/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Windows Server initial deployment: OS install, network configuration, NTP, Windows Update, domain join, firewall baseline, WinRM, and security baseline...", "dateModified": "2026-11-29", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/windows-server/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up a new Windows Server: plan, install, set the name and network, update, join the domain, allow remote management, secure it and hand it over.", "dateModified": "2026-12-29", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Initial Deployment - Chris KB" />
-<meta property="og:description" content="Windows Server initial deployment: OS install, network configuration, NTP, Windows Update, domain join, firewall baseline, WinRM, and security baseline..." />
+<meta property="og:description" content="Set up a new Windows Server: plan, install, set the name and network, update, join the domain, allow remote management, secure it and hand it over." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="Windows Server initial deployment: OS install, network configuration, NTP, Windows Update, domain join, firewall baseline, WinRM, and security baseline..." />
+<meta property="twitter:description" content="Set up a new Windows Server: plan, install, set the name and network, update, join the domain, allow remote management, secure it and hand it over." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/deploy/index.png" />
 </head>
   
@@ -7269,13 +7269,20 @@
 
 <h1 id="windows-server-initial-deployment">Windows Server — Initial Deployment<a class="headerlink" href="#windows-server-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Windows Server initial deployment: OS install, network configuration, NTP, Windows Update, domain join, firewall baseline, WinRM, and security baseline application.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Take a new server from empty to ready, in an order that keeps it safe.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p>This guide covers deploying a new Windows Server from OS install through network configuration, NTP, Windows Update, domain join, firewall, WinRM, and security baseline application.</p>
-<hr />
-<p><img alt="Windows Server — Initial Deployment diagram: Plan, Install the OS, Configure Network, Configure NTP, Configure Windows Update (WSUS or Direct), Join the Domain" src="kroki-generated-2ee66fc3-67d7-3d56-a8ed-8a6ce27100a8.svg" /></p>
+<p><img alt="Windows Server — Initial Deployment diagram: Plan, Install, Name and network, Install updates, Join the domain, Secure it, Verify and hand over" src="kroki-generated-2d506486-3578-392f-9dd3-4754b9590550.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> local Administrator, and an account that may join computers to the domain</li>
+<li><strong>Changes:</strong> a new server changes little. Ask before you use an IP address or a name</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
+</ul>
 <!-- video-link -->
 <div class="admonition tip">
 <p class="admonition-title">Video Walkthrough</p>
@@ -7283,216 +7290,131 @@
 </div>
 <!-- /video-link -->
 
-<ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
-</ul>
-<hr />
-<h2 id="install-the-os">Install the OS<a class="headerlink" href="#install-the-os" title="Permanent link">&para;</a></h2>
-<p>Boot from the Windows Server 2022 ISO. At the installation type selection screen, choose:</p>
-<ul>
-<li><strong>Server Core</strong> — recommended for most server roles (smaller attack surface, lower memory footprint)</li>
-<li><strong>Desktop Experience</strong> — use only where a GUI is explicitly required (e.g., some legacy applications)</li>
-</ul>
-<p><strong>During installation:</strong></p>
+<h2 id="plan">Plan<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Decide</th>
+<th>Tip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>Windows Server 2025, if the application supports it</td>
+</tr>
+<tr>
+<td>Server Core or Desktop Experience</td>
+<td>Core has less to attack and update. You can't switch later without installing again</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>Up to 15 characters</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>IP address, prefix length, gateway and two DNS servers</td>
+</tr>
+<tr>
+<td>Disks</td>
+<td>Keep data on a separate drive from Windows</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>Who to call, and who approves restarts</td>
+</tr>
+</tbody>
+</table>
+<p>If you build many servers, make a template or use your deployment tool, so that they all come out the same.</p>
+<h2 id="install-windows">Install Windows<a class="headerlink" href="#install-windows" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Select the target disk and configure partitions. For OS-only disks, a single partition is acceptable; for data disks, add a separate volume.</li>
-<li>Set the local Administrator password — use a strong, unique password stored in your PAM solution.</li>
-<li>Activate with a KMS key during setup or via <code>slmgr.vbs</code> post-install.</li>
+<li>Start from the official installation media. For a virtual machine, turn on UEFI and Secure Boot first.</li>
+<li>Choose the edition. The ones without <strong>Desktop Experience</strong> in the name are Server Core.</li>
+<li>Choose a new installation, and the right disk. <strong>Everything on that disk is erased.</strong></li>
+<li>Set a long Administrator password.</li>
+<li>On a virtual machine, install the guest tools. On a physical one, install the vendor's drivers.</li>
 </ol>
-<p><strong>Post-install from Server Core (SConfig):</strong></p>
-<p>Run <code>SConfig</code> to set the computer name and enable remote management before proceeding.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>SConfig
+<p>On Server Core, the <code>SConfig</code> menu does most of the next steps.</p>
+<h2 id="set-the-name-and-network">Set the Name and Network<a class="headerlink" href="#set-the-name-and-network" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-NetAdapter</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">New-NetIPAddress</span> <span class="n">-InterfaceAlias</span> <span class="s2">"&lt;adapter&gt;"</span> <span class="n">-IPAddress</span> <span class="p">&lt;</span><span class="n">ip</span><span class="p">&gt;</span> <span class="n">-PrefixLength</span> <span class="p">&lt;</span><span class="n">length</span><span class="p">&gt;</span> <span class="n">-DefaultGateway</span> <span class="p">&lt;</span><span class="n">gateway</span><span class="p">&gt;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Set-DnsClientServerAddress</span> <span class="n">-InterfaceAlias</span> <span class="s2">"&lt;adapter&gt;"</span> <span class="n">-ServerAddresses</span> <span class="p">&lt;</span><span class="n">dns</span><span class="p">-</span><span class="n">1</span><span class="p">&gt;,&lt;</span><span class="n">dns</span><span class="p">-</span><span class="n">2</span><span class="p">&gt;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Set-TimeZone</span> <span class="n">-Id</span> <span class="s2">"&lt;time-zone&gt;"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Rename-Computer</span> <span class="n">-NewName</span> <span class="p">&lt;</span><span class="n">name</span><span class="p">&gt;</span> <span class="n">-Restart</span>
 </code></pre></div>
-<p>Use option 2 (Computer Name) and option 4 (Configure Remote Management) from the SConfig menu.</p>
-<hr />
-<h2 id="configure-network">Configure Network<a class="headerlink" href="#configure-network" title="Permanent link">&para;</a></h2>
-<p>Set a static IP, default gateway, and DNS servers. Run from an elevated PowerShell session.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Set static IP</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">New-NetIPAddress</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">-InterfaceAlias</span> <span class="n">Ethernet</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">-IPAddress</span> <span class="p">&lt;</span><span class="n">IP</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">-PrefixLength</span> <span class="p">&lt;</span><span class="n">prefix</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">-DefaultGateway</span> <span class="p">&lt;</span><span class="n">GW</span><span class="p">&gt;</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c"># Set DNS servers</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nb">Set-DnsClientServerAddress</span> <span class="p">`</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">-InterfaceAlias</span> <span class="n">Ethernet</span> <span class="p">`</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">-ServerAddresses</span> <span class="p">&lt;</span><span class="n">DNS1</span><span class="p">&gt;,</span> <span class="p">&lt;</span><span class="n">DNS2</span><span class="p">&gt;</span>
-</code></pre></div>
-<p>Verify connectivity:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-NetIPAddress</span> <span class="n">-InterfaceAlias</span> <span class="n">Ethernet</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">GW</span><span class="p">&gt;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Resolve-DnsName</span> <span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-</code></pre></div>
-<p>Rename the network adapter to something descriptive if there are multiple NICs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Rename-NetAdapter</span> <span class="n">-Name</span> <span class="s2">"Ethernet"</span> <span class="n">-NewName</span> <span class="s2">"LAN"</span>
-</code></pre></div>
-<hr />
-<h2 id="configure-ntp">Configure NTP<a class="headerlink" href="#configure-ntp" title="Permanent link">&para;</a></h2>
-<p>Standalone servers (before domain join) should sync directly with an NTP source. After domain join, the domain hierarchy handles NTP automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">config</span> <span class="p">/</span><span class="n">manualpeerlist</span><span class="p">:</span><span class="s2">"&lt;NTP-server&gt;"</span> <span class="p">/</span><span class="n">syncfromflags</span><span class="p">:</span><span class="n">manual</span> <span class="p">/</span><span class="n">reliable</span><span class="p">:</span><span class="n">yes</span> <span class="p">/</span><span class="n">update</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Restart-Service</span> <span class="n">w32tm</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">resync</span> <span class="p">/</span><span class="n">force</span>
-</code></pre></div>
-<p>Verify synchronisation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
-</code></pre></div>
-<p>Confirm <code>Source</code> shows your NTP server and <code>Last Successful Sync Time</code> is recent. After domain join, run <code>w32tm /query /source</code> to verify the DC is the time source.</p>
-<hr />
-<h2 id="configure-windows-update-wsus-or-direct">Configure Windows Update (WSUS or Direct)<a class="headerlink" href="#configure-windows-update-wsus-or-direct" title="Permanent link">&para;</a></h2>
-<p>Apply all available updates before domain join to reduce the time between domain join and security baseline application.</p>
-<p><strong>Enable and start Windows Update service:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Set-Service</span> <span class="n">-Name</span> <span class="n">wuauserv</span> <span class="n">-StartupType</span> <span class="n">Automatic</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Start-Service</span> <span class="n">wuauserv</span>
-</code></pre></div>
-<p><strong>If using direct Microsoft Update (lab or internet-connected):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Install PSWindowsUpdate module if not present</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Install-Module</span> <span class="n">PSWindowsUpdate</span> <span class="n">-Force</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">Install-WindowsUpdate</span> <span class="n">-AcceptAll</span> <span class="n">-AutoReboot</span>
-</code></pre></div>
-<p><strong>If using WSUS (enterprise environments):</strong></p>
-<p>Configure the WSUS server and target group via GPO:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Computer Configuration → Administrative Templates → Windows Components → Windows Update
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>→ Specify intranet Microsoft update service location: http://&lt;wsus-server&gt;:8530
-</code></pre></div>
-<p>Or set directly in the registry:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">$wsus</span> <span class="p">=</span> <span class="s2">"http://&lt;wsus-server&gt;:8530"</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"</span> <span class="p">`</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="n">-Name</span> <span class="n">WUServer</span> <span class="n">-Value</span> <span class="nv">$wsus</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"</span> <span class="p">`</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="n">-Name</span> <span class="n">WUStatusServer</span> <span class="n">-Value</span> <span class="nv">$wsus</span>
-</code></pre></div>
-<p>Check update status:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Get-HotFix</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">InstalledOn</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span>
-</code></pre></div>
-<hr />
+<p>A server in a domain must use the <strong>domain's</strong> DNS servers only. A public one, even as the second choice, causes login problems.</p>
+<h2 id="install-updates">Install Updates<a class="headerlink" href="#install-updates" title="Permanent link">&para;</a></h2>
+<p>Install every update <strong>before</strong> the server does real work:</p>
+<ul>
+<li><strong>With a desktop:</strong> Settings &gt; Windows Update</li>
+<li><strong>Server Core:</strong> <code>SConfig</code>, option 6</li>
+</ul>
+<p>Restart, and check again until nothing is left. Then add the server to your normal <a href="../operations/install-upgrade/#install-monthly-updates">update plan</a>.</p>
 <h2 id="join-the-domain">Join the Domain<a class="headerlink" href="#join-the-domain" title="Permanent link">&para;</a></h2>
-<p>Join the server to Active Directory and place it in the correct OU.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Add-Computer</span> <span class="p">`</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">-DomainName</span> <span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="p">`</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="n">-OUPath</span> <span class="s2">"OU=Member Servers,OU=Servers,DC=corp,DC=local"</span> <span class="p">`</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    <span class="n">-Restart</span>
-</code></pre></div>
-<p>After reboot, log in as <code>CORP\Administrator</code> or a domain admin account.</p>
-<p>Verify domain membership:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="p">(</span><span class="nb">Get-WmiObject</span> <span class="n">Win32_ComputerSystem</span><span class="p">).</span><span class="n">Domain</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">sc_verify</span><span class="p">:</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-</code></pre></div>
-<p><code>nltest</code> should return <code>Flags: ... WRITABLE ... DNS_DC ... CLOSE_SITE ... FULL_SECRET ... DS ...</code> and <code>The command completed successfully</code>.</p>
-<hr />
-<h2 id="configure-windows-firewall">Configure Windows Firewall<a class="headerlink" href="#configure-windows-firewall" title="Permanent link">&para;</a></h2>
-<p>Enable Windows Firewall on all profiles and add only the rules required for this server's role.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c"># Enable firewall on all profiles</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">Set-NetFirewallProfile</span> <span class="n">-Profile</span> <span class="n">Domain</span><span class="p">,</span> <span class="n">Private</span><span class="p">,</span> <span class="n">Public</span> <span class="n">-Enabled</span> <span class="n">True</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c"># Allow RDP (adjust source IP range in production)</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="nb">New-NetFirewallRule</span> <span class="p">`</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="n">-DisplayName</span> <span class="s2">"Allow RDP"</span> <span class="p">`</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="p">`</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="n">-Protocol</span> <span class="n">TCP</span> <span class="p">`</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="n">-LocalPort</span> <span class="n">3389</span> <span class="p">`</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>    <span class="n">-Action</span> <span class="n">Allow</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c"># Allow WinRM (HTTPS) from management subnet</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="nb">New-NetFirewallRule</span> <span class="p">`</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>    <span class="n">-DisplayName</span> <span class="s2">"Allow WinRM HTTPS"</span> <span class="p">`</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="p">`</span>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>    <span class="n">-Protocol</span> <span class="n">TCP</span> <span class="p">`</span>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>    <span class="n">-LocalPort</span> <span class="n">5986</span> <span class="p">`</span>
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>    <span class="n">-RemoteAddress</span> <span class="p">&lt;</span><span class="n">mgmt-subnet</span><span class="p">&gt;</span> <span class="p">`</span>
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>    <span class="n">-Action</span> <span class="n">Allow</span>
-</code></pre></div>
-<p>Verify active rules:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Get-NetFirewallRule</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Enabled</span> <span class="o">-eq</span> <span class="s2">"True"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Direction</span> <span class="o">-eq</span> <span class="s2">"Inbound"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">LocalPort</span><span class="p">,</span> <span class="n">Action</span>
-</code></pre></div>
-<hr />
-<h2 id="configure-winrm-for-remote-management">Configure WinRM for Remote Management<a class="headerlink" href="#configure-winrm-for-remote-management" title="Permanent link">&para;</a></h2>
-<p>Enable PowerShell remoting and set WinRM to start automatically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">Enable-PSRemoting</span> <span class="n">-Force</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Set-Service</span> <span class="n">WinRM</span> <span class="n">-StartupType</span> <span class="n">Automatic</span>
-</code></pre></div>
-<p>For HTTPS-only remoting (recommended for production), create a WinRM listener on port 5986 using a certificate from your internal CA:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Subject</span> <span class="o">-like</span> <span class="s2">"*$env:COMPUTERNAME*"</span> <span class="p">}</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">New-WSManInstance</span> <span class="n">-ResourceURI</span> <span class="n">winrm</span><span class="p">/</span><span class="n">config</span><span class="p">/</span><span class="n">Listener</span> <span class="p">`</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>    <span class="n">-SelectorSet</span> <span class="p">@{</span><span class="n">Address</span><span class="p">=</span><span class="s2">"*"</span><span class="p">;</span> <span class="n">Transport</span><span class="p">=</span><span class="s2">"HTTPS"</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    <span class="n">-ValueSet</span> <span class="p">@{</span><span class="n">Hostname</span><span class="p">=</span><span class="nv">$env:COMPUTERNAME</span><span class="p">;</span> <span class="n">CertificateThumbprint</span><span class="p">=</span><span class="nv">$cert</span><span class="p">.</span><span class="n">Thumbprint</span><span class="p">}</span>
-</code></pre></div>
-<p>Test remoting from an admin workstation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-UseSSL</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nb">Enter-PSSession</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-UseSSL</span>
-</code></pre></div>
-<hr />
-<h2 id="enable-windows-defender-and-security-baseline">Enable Windows Defender and Security Baseline<a class="headerlink" href="#enable-windows-defender-and-security-baseline" title="Permanent link">&para;</a></h2>
-<p>Ensure Windows Defender is active and real-time protection is enabled.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c"># Enable real-time monitoring</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nb">Set-MpPreference</span> <span class="n">-DisableRealtimeMonitoring</span> <span class="nv">$false</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c"># Verify Defender status</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="nb">Get-MpComputerStatus</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">AMRunningMode</span><span class="p">,</span> <span class="n">RealTimeProtectionEnabled</span><span class="p">,</span> <span class="n">AntivirusEnabled</span>
-</code></pre></div>
-<p><strong>Apply Microsoft Security Compliance Toolkit baseline via GPO:</strong></p>
 <ol>
-<li>Download the Microsoft Security Compliance Toolkit for Windows Server 2022.</li>
-<li>Import the GPO backup to the domain:</li>
+<li>
+<p>Check that the server can find a domain controller:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Resolve-DnsName</span> <span class="n">-Type</span> <span class="n">SRV</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.&lt;</span><span class="n">domain</span><span class="p">&gt;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Join it, straight into the right OU, so that it gets the right policies:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Add-Computer</span> <span class="n">-DomainName</span> <span class="p">&lt;</span><span class="n">domain</span><span class="p">&gt;</span> <span class="n">-OUPath</span> <span class="s2">"&lt;servers-ou&gt;"</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="n">-Restart</span>
+</code></pre></div>
+</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nb">Import-GPO</span> <span class="p">`</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>    <span class="n">-BackupGpoName</span> <span class="s2">"MSFT Windows Server 2022 - Member Server"</span> <span class="p">`</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>    <span class="n">-Path</span> <span class="s2">"C:\SCT\GPOs"</span> <span class="p">`</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    <span class="n">-TargetName</span> <span class="s2">"Server Baseline - Member Servers"</span> <span class="p">`</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>    <span class="n">-CreateIfNeeded</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="nb">New-GPLink</span> <span class="p">`</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>    <span class="n">-Name</span> <span class="s2">"Server Baseline - Member Servers"</span> <span class="p">`</span>
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>    <span class="n">-Target</span> <span class="s2">"OU=Member Servers,OU=Servers,DC=corp,DC=local"</span>
+<p>A domain member takes its time from the domain, so don't set a time server on it. For a server outside a domain:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>w32tm /config /syncfromflags:manual /manualpeerlist:"&lt;ntp-1&gt; &lt;ntp-2&gt;" /update
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>w32tm /resync
 </code></pre></div>
-<p>Force policy application and verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">gpupdate</span> <span class="p">/</span><span class="n">force</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="n">gpresult</span> <span class="p">/</span><span class="nb">r </span><span class="p">/</span><span class="n">scope</span> <span class="n">computer</span>
+<h2 id="allow-remote-management">Allow Remote Management<a class="headerlink" href="#allow-remote-management" title="Permanent link">&para;</a></h2>
+<p>PowerShell remoting is already on in Windows Server. Limit who can reach it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Test-WSMan</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-NetFirewallRule</span> <span class="n">-DisplayGroup</span> <span class="s2">"Windows Remote Management"</span> <span class="n">-RemoteAddress</span> <span class="p">&lt;</span><span class="n">admin-subnet</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>Confirm the baseline GPO appears under <code>Applied Group Policy Objects</code>.</p>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c"># Check for recent errors in the System log</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'System'</span><span class="p">;</span> <span class="n">Level</span> <span class="p">=</span> <span class="n">1</span><span class="p">,</span> <span class="n">2</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">10</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c"># Confirm domain membership</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="p">(</span><span class="nb">Get-WmiObject</span> <span class="n">Win32_ComputerSystem</span><span class="p">).</span><span class="n">Domain</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="c"># Confirm NTP is syncing from the domain</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">source</span>
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="c"># Confirm Windows Defender is running</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="nb">Get-MpComputerStatus</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">RealTimeProtectionEnabled</span>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="c"># Confirm Windows Firewall is active on all profiles</span>
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="nb">Get-NetFirewallProfile</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span>
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a><span class="c"># Test RDP from admin workstation (run from remote machine)</span>
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">3389</span>
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a><span class="c"># Test PowerShell remoting (run from remote machine)</span>
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span>
+<p>In a domain, Kerberos protects the login, and the traffic is encrypted. Outside a domain, use HTTPS. The server first needs a certificate from a trusted authority, with its own name on it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>winrm quickconfig -transport:https
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>winrm enumerate winrm/config/listener
 </code></pre></div>
-<p>All checks should return the expected values with no errors. Resolve any event log errors before handing the server off for role configuration.</p>
-<hr />
+<p>Then allow TCP port 5986 from your admin network.</p>
+<p>If you need Remote Desktop, allow it for that network only:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Set-NetFirewallRule</span> <span class="n">-DisplayGroup</span> <span class="s2">"Remote Desktop"</span> <span class="n">-RemoteAddress</span> <span class="p">&lt;</span><span class="n">admin-subnet</span><span class="p">&gt;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Enable-NetFirewallRule</span> <span class="n">-DisplayGroup</span> <span class="s2">"Remote Desktop"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">Set-ItemProperty</span> <span class="s1">'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'</span> <span class="n">-Name</span> <span class="n">fDenyTSConnections</span> <span class="n">-Value</span> <span class="n">0</span>
+</code></pre></div>
+<h2 id="secure-it">Secure It<a class="headerlink" href="#secure-it" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Apply the <a href="../security/hardening/#use-the-microsoft-baseline">Microsoft baseline</a>.</li>
+<li>Set up <a href="../security/access-control/#local-administrator-passwords">Windows LAPS</a>.</li>
+<li>Check the antivirus and the firewall.</li>
+<li>Install your monitoring and backup agents.</li>
+</ol>
+<h2 id="add-the-role">Add the Role<a class="headerlink" href="#add-the-role" title="Permanent link">&para;</a></h2>
+<p>Now <a href="../operations/procedures/#add-a-data-disk">add the disks</a> and <a href="../operations/procedures/#add-a-role-or-feature">the role</a>, or install the application.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-ComputerInfo</span> <span class="n">-Property</span> <span class="n">WindowsProductName</span><span class="p">,</span> <span class="n">OsBuildNumber</span><span class="p">,</span> <span class="n">CsName</span><span class="p">,</span> <span class="n">CsDomain</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Test-ComputerSecureChannel</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">Get-NetFirewallProfile</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">Get-CimInstance</span> <span class="n">Win32_Service</span> <span class="n">-Filter</span> <span class="s2">"StartMode='Auto' AND State&lt;&gt;'Running'"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">State</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">cscript</span> <span class="p">//</span><span class="n">nologo</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">System32</span><span class="p">\</span><span class="n">slmgr</span><span class="p">.</span><span class="n">vbs</span> <span class="p">/</span><span class="n">xpr</span>
+</code></pre></div>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li><code>Test-ComputerSecureChannel</code> should say <code>True</code> on a domain member</li>
+<li>The firewall should be on for all three profiles</li>
+<li>The last command says if Windows is activated</li>
 </ul>
-<hr />
+<p>Before you hand it over:</p>
+<ol>
+<li>Restart it once, and check that everything comes back.</li>
+<li>Take a first backup, and <a href="../operations/backup-restore/#restore-files">restore a file from it</a>.</li>
+<li>Save the <a href="../operations/health-checks/">health check</a> results as your "normal day".</li>
+<li>Write down the name, address, owner and purpose.</li>
+</ol>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../security/hardening/">Windows Server — Hardening</a></li>
 <li><a href="../operations/procedures/">Windows Server — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Windows Server — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Windows Server — How It Works</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig">SConfig (microsoft.com)</a></li>
 </ul>
 
 
@@ -7516,7 +7438,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 05:47:46 UTC"><span class="timeago" datetime="2026-11-29T05:47:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 05:47:46 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

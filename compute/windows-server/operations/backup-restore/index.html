@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Back up Windows Server with Windows Server Backup, restore files, the system state or the whole server, and test that the backups work.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Backup and Restore", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Backup and Restore", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up Windows Server with Windows Server Backup, restore files, the system state or the whole server, and test that the backups work.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Back up Windows Server with Windows Server Backup, restore files, the system state or the whole server, and test that the backups work." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Back up Windows Server with Windows Server Backup, restore files, the system state or the whole server, and test that the backups work." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/operations/backup-restore/index.png" />
 </head>
   
@@ -7753,150 +7753,102 @@
 
 
 <h1 id="windows-server-backup-and-restore">Windows Server — Backup and Restore<a class="headerlink" href="#windows-server-backup-and-restore" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Silent installation of Veeam Agent for Windows</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Start-Process</span> <span class="n">-Wait</span> <span class="n">-FilePath</span> <span class="s2">"VeeamAgentWindows.exe"</span> <span class="n">-ArgumentList</span> <span class="s2">"/silent /accepteula"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Verify service is running</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"Veeam Agent for Microsoft Windows"</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Install Windows Server Backup feature</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Install-WindowsFeature</span> <span class="n">Windows-Server-Backup</span> <span class="n">-IncludeManagementTools</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Verify</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Command</span> <span class="n">-Module</span> <span class="n">WindowsServerBackup</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Create a backup policy for the C: volume to a network location</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$policy</span> <span class="p">=</span> <span class="nb">New-WBPolicy</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Add the C: volume</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">$volume</span> <span class="p">=</span> <span class="nb">Get-WBVolume</span> <span class="n">-VolumePath</span> <span class="s2">"C:"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Add-WBVolume</span> <span class="n">-Policy</span> <span class="nv">$policy</span> <span class="n">-Volume</span> <span class="nv">$volume</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Add system state (recommended for domain controllers)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Add-WBSystemState</span> <span class="n">-Policy</span> <span class="nv">$policy</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c"># Add BMR (Bare Metal Recovery) support — includes system reserved partition</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">Add-WBBareMetalRecovery</span> <span class="n">-Policy</span> <span class="nv">$policy</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c"># Set network backup target</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nv">$netTarget</span> <span class="p">=</span> <span class="nb">New-WBBackupTarget</span> <span class="n">-NetworkPath</span> <span class="s2">"\\backupserver\WSB-SERVER01"</span> <span class="p">`</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nb">Add-WBBackupTarget</span> <span class="n">-Policy</span> <span class="nv">$policy</span> <span class="n">-Target</span> <span class="nv">$netTarget</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c"># Set daily schedule at 02:00 and 14:00</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">Set-WBSchedule</span> <span class="n">-Policy</span> <span class="nv">$policy</span> <span class="n">-Schedule</span> <span class="n">02</span><span class="p">:</span><span class="n">00</span><span class="p">,</span> <span class="n">14</span><span class="p">:</span><span class="n">00</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c"># Apply the policy</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="nb">Set-WBPolicy</span> <span class="n">-Policy</span> <span class="nv">$policy</span> <span class="n">-AllowDeleteOldBackups</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c"># Verify policy</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="nb">Get-WBPolicy</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Start a backup immediately using the existing policy</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Start-WBBackup</span> <span class="n">-Policy</span> <span class="p">(</span><span class="nb">Get-WBPolicy</span><span class="p">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Check backup status</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">Get-WBJob</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">JobType</span><span class="p">,</span> <span class="n">StartTime</span><span class="p">,</span> <span class="n">EndTime</span><span class="p">,</span> <span class="n">HResult</span><span class="p">,</span> <span class="n">ErrorDescription</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># List all backup jobs</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-WBJob</span> <span class="n">-Previous</span> <span class="n">20</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">StartTime</span><span class="p">,</span> <span class="n">EndTime</span><span class="p">,</span> <span class="n">HResult</span><span class="p">,</span> <span class="n">ErrorDescription</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Verify last successful backup</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$lastBackup</span> <span class="p">=</span> <span class="nb">Get-WBSummary</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$lastBackup</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">LastSuccessfulBackupTime</span><span class="p">,</span> <span class="n">LastBackupResultHR</span><span class="p">,</span> <span class="n">NumberOfVersions</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Veeam: Mount a restore point to a drive letter for manual file copy</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c"># (Available via VBR console for agent backups managed by VBR)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">Mount-VBRBackup</span> <span class="n">-BackupName</span> <span class="s2">"SERVER01-Daily"</span> <span class="n">-RestorePoint</span> <span class="p">(</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="nb">Get-VBRRestorePoint</span> <span class="n">-BackupName</span> <span class="s2">"SERVER01-Daily"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Last</span> <span class="n">1</span><span class="p">)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Create Veeam Recovery Media (run before disaster)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c"># From Veeam Agent control panel: Recovery Media &gt; Create Recovery Media</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c"># Output: ISO file or directly to USB</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c"># Or via VBR server:</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">New-VBRLinuxIsoMediaFile</span> <span class="n">-OutputPath</span> <span class="s2">"C:\Media\VeeamRecovery.iso"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Alternatively, use wbadmin for BMR from the command line (WinRE environment)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">wbadmin</span> <span class="n">get</span> <span class="n">versions</span> <span class="n">-backuptarget</span><span class="p">:\\</span><span class="n">backupserver</span><span class="p">\</span><span class="n">WSB-SERVER01</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">wbadmin</span> <span class="nb">start </span><span class="n">sysrecovery</span> <span class="n">-version</span><span class="p">:&lt;</span><span class="n">version-identifier</span><span class="p">&gt;</span> <span class="n">-backuptarget</span><span class="p">:\\</span><span class="n">backupserver</span><span class="p">\</span><span class="n">WSB-SERVER01</span> <span class="n">-recreateDisks</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># List restore points</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-WBBackupSet</span> <span class="n">-BackupTarget</span> <span class="p">(</span><span class="nb">New-WBBackupTarget</span> <span class="n">-NetworkPath</span> <span class="s2">"\\backupserver\WSB-SERVER01"</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">))</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c"># Start a file recovery</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">Start-WBFileRecovery</span> <span class="n">-BackupSet</span> <span class="p">&lt;</span><span class="n">backupset-object</span><span class="p">&gt;</span> <span class="n">-SourcePath</span> <span class="s2">"C:\Data\file.txt"</span> <span class="n">-TargetPath</span> <span class="s2">"C:\Restored\"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>REM Boot into Directory Services Restore Mode (DSRM) — F8 at boot
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>REM Perform authoritative or non-authoritative restore
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>REM Non-authoritative restore (use when replicating from another DC)
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>wbadmin start systemstaterecovery -version:&lt;version-identifier&gt;
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>REM Authoritative restore (use to restore deleted AD objects)
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>REM After wbadmin restore, run ntdsutil before DC restarts replication:
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>ntdsutil "activate instance ntds" "authoritative restore" "restore subtree OU=Users,DC=corp,DC=local" quit quit
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Veeam — verify a specific restore point (runs checksum validation)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c"># In VBR console: Jobs &gt; right-click job &gt; Verify</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c"># Windows Server Backup — verify last backup</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nv">$summary</span> <span class="p">=</span> <span class="nb">Get-WBSummary</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$summary</span><span class="p">.</span><span class="n">LastBackupResultHR</span> <span class="o">-ne</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    <span class="nb">Write-Warning</span> <span class="s2">"Last WSB backup failed with HR: </span><span class="p">$(</span><span class="nv">$summary</span><span class="p">.</span><span class="n">LastBackupResultHR</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="p">}</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c"># Test file-level restore monthly</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c"># 1. Mount a restore point or image</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c"># 2. Copy a test file to a staging location</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c"># 3. Verify the file matches the source (compare hash)</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="nv">$sourceHash</span> <span class="p">=</span> <span class="nb">Get-FileHash</span> <span class="s2">"C:\Data\critical-file.db"</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="nv">$restoredHash</span> <span class="p">=</span> <span class="nb">Get-FileHash</span> <span class="s2">"C:\Restored\critical-file.db"</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$sourceHash</span><span class="p">.</span><span class="n">Hash</span> <span class="o">-eq</span> <span class="nv">$restoredHash</span><span class="p">.</span><span class="n">Hash</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>    <span class="nb">Write-Host</span> <span class="s2">"Restore validation PASSED"</span> <span class="n">-ForegroundColor</span> <span class="n">Green</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>    <span class="nb">Write-Warning</span> <span class="s2">"Hash mismatch — investigate restore"</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># Check Veeam Agent service</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="s2">"Veeam Agent for Microsoft Windows"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c"># Check Veeam Agent event log</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nb">Get-WinEvent</span> <span class="n">-ProviderName</span> <span class="s2">"Veeam Agent"</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c"># Alert on WSB failures (add to monitoring task)</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="nv">$summary</span> <span class="p">=</span> <span class="nb">Get-WBSummary</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$summary</span><span class="p">.</span><span class="n">LastBackupResultHR</span> <span class="o">-ne</span> <span class="n">0</span> <span class="o">-or</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    <span class="nv">$summary</span><span class="p">.</span><span class="n">LastSuccessfulBackupTime</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">25</span><span class="p">))</span> <span class="p">{</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>    <span class="nb">Send-MailMessage</span> <span class="n">-To</span> <span class="s2">"alerts@corp.local"</span> <span class="n">-From</span> <span class="s2">"monitor@corp.local"</span> <span class="p">`</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>      <span class="n">-Subject</span> <span class="s2">"Backup Alert: SERVER01"</span> <span class="p">`</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>      <span class="n">-Body</span> <span class="s2">"Last successful backup: </span><span class="p">$(</span><span class="nv">$summary</span><span class="p">.</span><span class="n">LastSuccessfulBackupTime</span><span class="p">)</span><span class="s2">"</span> <span class="p">`</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>      <span class="n">-SmtpServer</span> <span class="s2">"smtp.example.local"</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="p">}</span>
-</code></pre></div></p>
-<p><img alt="Windows Server — Backup and Restore diagram: Source (Windows Server), Backup Engine, Target / Vault" src="kroki-generated-f556b767-9656-39a5-b79b-29d5574823f3.svg" /></p>
+<div class="kb-summary">
+<p>Back up a server, restore files or the whole machine, and prove that the backup works.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
+</div>
+<p><img alt="Windows Server — Backup and Restore diagram: What do you need back?, Restore files, Restore the system state, Restore the whole server, Files or folders" src="kroki-generated-98cf42f1-74ea-345a-8f1e-8d188ceb481f.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> Backup Operators or local Administrators, in an administrator command prompt. Only Administrators can set a schedule</li>
+<li><strong>Changes:</strong> a restore replaces newer data. Restore to a different folder first when you can</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<hr />
+<p>This page uses <strong>Windows Server Backup</strong>, which is built in. If you use another backup product, follow its own guide. Don't run both on the same data without checking that they work together.</p>
+<p>For a domain controller, use <a href="../../active-directory/operations/backup-restore/">Active Directory — Backup &amp; Restore</a>.</p>
+<h2 id="install-the-feature">Install the Feature<a class="headerlink" href="#install-the-feature" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Install-WindowsFeature</span> <span class="n">Windows-Server-Backup</span> <span class="n">-IncludeManagementTools</span>
+</code></pre></div>
+<h2 id="back-up-now">Back Up Now<a class="headerlink" href="#back-up-now" title="Permanent link">&para;</a></h2>
+<p>This backs up everything needed to rebuild the server (a bare-metal backup), plus one data drive:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>wbadmin start backup -allCritical -include:&lt;data-drive&gt;: -backupTarget:&lt;backup-drive&gt;:
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>wbadmin get versions -backupTarget:&lt;backup-drive&gt;:
+</code></pre></div>
+<p>The backup drive can't be one of the drives you are backing up.</p>
+<div class="admonition warning">
+<p class="admonition-title">A shared folder keeps only one backup</p>
+<p>A new backup to the same shared folder overwrites the last one. If it fails halfway, you may have no backup at all. Use a different subfolder for each backup.</p>
+</div>
+<h2 id="back-up-every-day">Back Up Every Day<a class="headerlink" href="#back-up-every-day" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>wbadmin enable backup -addtarget:&lt;backup-drive&gt;: -schedule:02:00 -allCritical -include:&lt;data-drive&gt;:
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>wbadmin enable backup
+</code></pre></div>
+<p>The second command shows the schedule.</p>
+<div class="admonition danger">
+<p class="admonition-title">Give a drive letter, not a disk identifier</p>
+<p>If you give a whole disk as the target, Windows <strong>formats it</strong> and erases everything on it.</p>
+</div>
+<h2 id="check-the-last-backup">Check the Last Backup<a class="headerlink" href="#check-the-last-backup" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-WBSummary</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">LastSuccessfulBackupTime</span><span class="p">,</span> <span class="n">LastBackupResultHR</span><span class="p">,</span> <span class="n">NumberOfVersions</span>
+</code></pre></div>
+<p><code>LastBackupResultHR</code> should be <code>0</code>, and the time should match your schedule.</p>
+<h2 id="restore-files">Restore Files<a class="headerlink" href="#restore-files" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Find the backup. Note its version, which looks like <code>12/29/2026-02:00</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>wbadmin get versions -backupTarget:&lt;backup-drive&gt;:
+</code></pre></div>
+</li>
+<li>
+<p>Restore the folder to a <strong>new</strong> place:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>wbadmin start recovery -version:&lt;version&gt; -itemType:File -items:&lt;drive&gt;:\&lt;folder&gt; -recursive -recoveryTarget:&lt;drive&gt;:\Restored
+</code></pre></div>
+</li>
+<li>
+<p>Check the files, then copy back only what you need.</p>
+</li>
+</ol>
+<h2 id="restore-the-system-state">Restore the System State<a class="headerlink" href="#restore-the-system-state" title="Permanent link">&para;</a></h2>
+<p>The system state holds the registry, boot files and the settings of some roles. The server must restart at the end.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>wbadmin start systemstaterecovery -version:&lt;version&gt; -backupTarget:&lt;backup-drive&gt;:
+</code></pre></div>
+<h2 id="restore-the-whole-server">Restore the Whole Server<a class="headerlink" href="#restore-the-whole-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Start the server from the Windows Server installation media, and choose the repair option instead of installing.</li>
+<li>Open the command prompt. This command only works there, in the Windows Recovery Environment.</li>
+<li>
+<p>Find the backup and restore it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>wbadmin get versions -backupTarget:&lt;backup-location&gt;
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>wbadmin start sysrecovery -version:&lt;version&gt; -backupTarget:&lt;backup-location&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Restart, then follow <a href="#verify">Verify</a>.</p>
+</li>
+</ol>
+<p>If the drive uses BitLocker, have the recovery password ready.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
-</ul>
-<hr />
+<p>A backup you have never restored is only a hope. On a schedule you agree with the business:</p>
+<ol>
+<li>Restore a few files to a new folder.</li>
+<li>
+<p>Compare one with the original. The two hashes should match if the file hasn't changed since the backup:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Get-FileHash</span> <span class="p">&lt;</span><span class="n">original</span><span class="o">-file</span><span class="p">&gt;,</span> <span class="p">&lt;</span><span class="n">restored</span><span class="o">-file</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">Path</span><span class="p">,</span> <span class="n">Hash</span>
+</code></pre></div>
+</li>
+<li>
+<p>Once in a while, restore a whole server on a separate network.</p>
+</li>
+</ol>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Windows Server — Procedures</a></li>
-<li><a href="../health-checks/">Windows Server — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Windows Server — Common Issues</a></li>
+<li><a href="../health-checks/">Windows Server — Health checks</a></li>
+<li><a href="../../security/encryption/">Windows Server — Encryption</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin">wbadmin (microsoft.com)</a></li>
 </ul>
 
 
@@ -7920,7 +7872,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

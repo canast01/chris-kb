@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Control who can do what on Windows Server: local administrators, Windows LAPS, folder permissions, limited admin sessions with JEA, and access reviews.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Access Control", "url": "https://chrisanastasiadis.com/compute/windows-server/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-06-28", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Access Control", "url": "https://chrisanastasiadis.com/compute/windows-server/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Control who can do what on Windows Server: local administrators, Windows LAPS, folder permissions, limited admin sessions with JEA, and access reviews.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Access Control - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Control who can do what on Windows Server: local administrators, Windows LAPS, folder permissions, limited admin sessions with JEA, and access reviews." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Access Control - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Control who can do what on Windows Server: local administrators, Windows LAPS, folder permissions, limited admin sessions with JEA, and access reviews." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/security/access-control/index.png" />
 </head>
   
@@ -7545,185 +7545,154 @@
 
 
 <h1 id="windows-server-access-control">Windows Server — Access Control<a class="headerlink" href="#windows-server-access-control" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Create a Global group for a role</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">New-ADGroup</span> <span class="n">-Name</span> <span class="s2">"GG-ServerAdmins"</span> <span class="n">-GroupScope</span> <span class="n">Global</span> <span class="n">-GroupCategory</span> <span class="n">Security</span> <span class="p">`</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="n">-Path</span> <span class="s2">"OU=Groups,DC=corp,DC=local"</span> <span class="n">-Description</span> <span class="s2">"Server Administrators"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Create a Domain Local group for the resource</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">New-ADGroup</span> <span class="n">-Name</span> <span class="s2">"DL-FileShare-FinanceData-RW"</span> <span class="n">-GroupScope</span> <span class="n">DomainLocal</span> <span class="n">-GroupCategory</span> <span class="n">Security</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">-Path</span> <span class="s2">"OU=Groups,DC=corp,DC=local"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Add the Global group to the Domain Local group</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Add-ADGroupMember</span> <span class="n">-Identity</span> <span class="s2">"DL-FileShare-FinanceData-RW"</span> <span class="n">-Members</span> <span class="s2">"GG-ServerAdmins"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Add a user to the Global group</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Add-ADGroupMember</span> <span class="n">-Identity</span> <span class="s2">"GG-ServerAdmins"</span> <span class="n">-Members</span> <span class="s2">"jsmith"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># View group members</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="s2">"GG-ServerAdmins"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Generate the role capability template</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">New-PSRoleCapabilityFile</span> <span class="n">-Path</span> <span class="s2">"C:\JEA\RoleCapabilities\WebAdmins.psrc"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># C:\JEA\RoleCapabilities\WebAdmins.psrc</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">@{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">GUID</span>                    <span class="p">=</span> <span class="s1">'a1b2c3d4-e5f6-7890-abcd-ef1234567890'</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">Author</span>                  <span class="p">=</span> <span class="s1">'Corp IT'</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">Description</span>             <span class="p">=</span> <span class="s1">'Web server administration role'</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">ModulesToImport</span>         <span class="p">=</span> <span class="p">@(</span><span class="s1">'WebAdministration'</span><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">VisibleCmdlets</span>          <span class="p">=</span> <span class="p">@(</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="s1">'Get-Service'</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="p">@{</span><span class="n">Name</span><span class="p">=</span><span class="s1">'Restart-Service'</span><span class="p">;</span> <span class="n">Parameters</span><span class="p">=@{</span><span class="n">Name</span><span class="p">=</span><span class="s1">'Name'</span><span class="p">;</span> <span class="k">ValidateSet</span><span class="p">=</span><span class="s1">'IIS'</span><span class="p">,</span><span class="s1">'W3SVC'</span><span class="p">}}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="p">)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">VisibleFunctions</span>        <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">VisibleExternalCommands</span> <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">VisibleProviders</span>        <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">New-PSSessionConfigurationFile</span> <span class="n">-Path</span> <span class="s2">"C:\JEA\WebAdmins.pssc"</span> <span class="p">`</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  <span class="n">-SessionType</span> <span class="n">RestrictedRemoteServer</span> <span class="p">`</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="n">-RunAsVirtualAccount</span> <span class="p">`</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="n">-TranscriptDirectory</span> <span class="s2">"C:\JEA\Transcripts\"</span> <span class="p">`</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  <span class="n">-RoleDefinitions</span> <span class="p">@{</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="s1">'CORP\WebAdmins'</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">RoleCapabilityFiles</span> <span class="p">=</span> <span class="s1">'C:\JEA\RoleCapabilities\WebAdmins.psrc'</span> <span class="p">}</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  <span class="p">}</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># Register the session configuration</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Register-PSSessionConfiguration</span> <span class="n">-Name</span> <span class="s2">"WebAdmins"</span> <span class="n">-Path</span> <span class="s2">"C:\JEA\WebAdmins.pssc"</span> <span class="n">-Force</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">Restart-Service</span> <span class="n">WinRM</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c"># Verify</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">Get-PSSessionConfiguration</span> <span class="n">-Name</span> <span class="s2">"WebAdmins"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># User connects to the JEA endpoint — only sees permitted commands</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Enter-PSSession</span> <span class="n">-ComputerName</span> <span class="n">webserver01</span> <span class="n">-ConfigurationName</span> <span class="n">WebAdmins</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Test what a user can do in the session</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Test-PSSessionConfigurationFile</span> <span class="n">-Path</span> <span class="s2">"C:\JEA\WebAdmins.pssc"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Audit Domain Admins</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Domain Admins"</span> <span class="n">-Recursive</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Audit Administrators (local built-in)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Administrators"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c"># Audit Schema Admins (should be empty when not in use)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Schema Admins"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c"># Audit Enterprise Admins</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Enterprise Admins"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c"># Audit Server Operators (can manage services and files)</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Server Operators"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c"># Audit Backup Operators (can bypass ACLs)</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Backup Operators"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Comprehensive privileged group report</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$privilegedGroups</span> <span class="p">=</span> <span class="p">@(</span><span class="s2">"Domain Admins"</span><span class="p">,</span><span class="s2">"Enterprise Admins"</span><span class="p">,</span><span class="s2">"Schema Admins"</span><span class="p">,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="s2">"Administrators"</span><span class="p">,</span><span class="s2">"Account Operators"</span><span class="p">,</span><span class="s2">"Backup Operators"</span><span class="p">,</span><span class="s2">"Server Operators"</span><span class="p">,</span><span class="s2">"Print Operators"</span><span class="p">)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$group</span> <span class="k">in</span> <span class="nv">$privilegedGroups</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="nv">$members</span> <span class="p">=</span> <span class="nb">Get-ADGroupMember</span> <span class="n">-Identity</span> <span class="nv">$group</span> <span class="n">-Recursive</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$members</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        <span class="nb">Write-Host</span> <span class="s2">"</span><span class="se">`n</span><span class="s2">=== $group ==="</span> <span class="n">-ForegroundColor</span> <span class="n">Yellow</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>        <span class="nv">$members</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">objectClass</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="p">}</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># View NTFS permissions on a folder</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="p">(</span><span class="nb">Get-Acl</span> <span class="s2">"C:\Data\Finance"</span><span class="p">).</span><span class="n">Access</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">IdentityReference</span><span class="p">,</span> <span class="n">FileSystemRights</span><span class="p">,</span> <span class="n">AccessControlType</span><span class="p">,</span> <span class="n">IsInherited</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c"># Grant a group read access</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nv">$acl</span> <span class="p">=</span> <span class="nb">Get-Acl</span> <span class="s2">"C:\Data\Finance"</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nv">$rule</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Security</span><span class="p">.</span><span class="n">AccessControl</span><span class="p">.</span><span class="n">FileSystemAccessRule</span><span class="p">(</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="s2">"CORP\FinanceReaders"</span><span class="p">,</span> <span class="s2">"Read"</span><span class="p">,</span> <span class="s2">"ContainerInherit,ObjectInherit"</span><span class="p">,</span> <span class="s2">"None"</span><span class="p">,</span> <span class="s2">"Allow"</span><span class="p">)</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nv">$acl</span><span class="p">.</span><span class="n">AddAccessRule</span><span class="p">(</span><span class="nv">$rule</span><span class="p">)</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nb">Set-Acl</span> <span class="s2">"C:\Data\Finance"</span> <span class="nv">$acl</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c"># Remove all inherited permissions and set explicit (break inheritance)</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="nv">$acl</span> <span class="p">=</span> <span class="nb">Get-Acl</span> <span class="s2">"C:\Data\Sensitive"</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="nv">$acl</span><span class="p">.</span><span class="n">SetAccessRuleProtection</span><span class="p">(</span><span class="nv">$true</span><span class="p">,</span> <span class="nv">$false</span><span class="p">)</span>   <span class="c"># isProtected=true, preserveInheritance=false</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="nb">Set-Acl</span> <span class="s2">"C:\Data\Sensitive"</span> <span class="nv">$acl</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Create a share with restricted access</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">New-SmbShare</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-Path</span> <span class="s2">"C:\Data\Finance"</span> <span class="p">`</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  <span class="n">-FullAccess</span> <span class="s2">"CORP\FinanceAdmins"</span> <span class="p">`</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  <span class="n">-ReadAccess</span> <span class="s2">"CORP\FinanceReaders"</span> <span class="p">`</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  <span class="n">-NoAccess</span> <span class="s2">"Everyone"</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c"># View current share permissions</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">Get-SmbShareAccess</span> <span class="n">-Name</span> <span class="s2">"Finance"</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c"># Revoke Everyone from a share</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">Revoke-SmbShareAccess</span> <span class="n">-Name</span> <span class="s2">"Finance"</span> <span class="n">-AccountName</span> <span class="s2">"Everyone"</span> <span class="n">-Force</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="c"># Best practice: Share = Full Control to Authenticated Users, restrict at NTFS level</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Disable the built-in Administrator account (use LAPS-managed account instead)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Disable-LocalUser</span> <span class="n">-Name</span> <span class="s2">"Administrator"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c"># Rename the built-in Administrator (via GPO or locally)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">Rename-LocalUser</span> <span class="n">-Name</span> <span class="s2">"Administrator"</span> <span class="n">-NewName</span> <span class="s2">"CorpAdmin"</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c"># Rename the Guest account and disable it</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nb">Rename-LocalUser</span> <span class="n">-Name</span> <span class="s2">"Guest"</span> <span class="n">-NewName</span> <span class="s2">"CorpGuest"</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">Disable-LocalUser</span> <span class="n">-Name</span> <span class="s2">"CorpGuest"</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c"># View local group members (Administrators)</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="nb">Get-LocalGroupMember</span> <span class="n">-Group</span> <span class="s2">"Administrators"</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c"># Remove domain user from local Administrators (clean up)</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="nb">Remove-LocalGroupMember</span> <span class="n">-Group</span> <span class="s2">"Administrators"</span> <span class="n">-Member</span> <span class="s2">"CORP\jsmith"</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Grant a helpdesk group permission to reset passwords in an OU</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c"># Use the Delegation of Control Wizard in ADUC, or via dsacls:</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">dsacls</span> <span class="s2">"OU=Users,DC=corp,DC=local"</span> <span class="p">/</span><span class="n">G</span> <span class="s2">"CORP\Helpdesk:CA;Reset Password;user"</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">dsacls</span> <span class="s2">"OU=Users,DC=corp,DC=local"</span> <span class="p">/</span><span class="n">G</span> <span class="s2">"CORP\Helpdesk:CA;Change Password;user"</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c"># View current delegation on an OU</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">dsacls</span> <span class="s2">"OU=Users,DC=corp,DC=local"</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c"># View ACL via PowerShell</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="p">(</span><span class="nb">Get-Acl</span> <span class="s2">"AD:\OU=Users,DC=corp,DC=local"</span><span class="p">).</span><span class="n">Access</span> <span class="p">|</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">IdentityReference</span> <span class="o">-like</span> <span class="s2">"*Helpdesk*"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>  <span class="nb">Select-Object</span> <span class="n">IdentityReference</span><span class="p">,</span> <span class="n">ActiveDirectoryRights</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c"># Find all accounts with AdminCount=1 (ever been in a protected group)</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">AdminCount</span> <span class="o">-eq</span> <span class="n">1</span><span class="p">}</span> <span class="n">-Properties</span> <span class="n">AdminCount</span> <span class="p">|</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">Enabled</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Enabled</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c"># Find stale admin accounts (no logon in 90 days)</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nv">$cutoff</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">90</span><span class="p">)</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">AdminCount</span> <span class="o">-eq</span> <span class="n">1</span> <span class="o">-and</span> <span class="n">LastLogonDate</span> <span class="o">-lt</span> <span class="nv">$cutoff</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>  <span class="n">-Properties</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">AdminCount</span> <span class="p">|</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">LastLogonDate</span><span class="p">,</span> <span class="n">Enabled</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c"># Find service accounts with Domain Admin membership</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="nb">Get-ADGroupMember</span> <span class="s2">"Domain Admins"</span> <span class="n">-Recursive</span> <span class="p">|</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>  <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">SamAccountName</span> <span class="o">-like</span> <span class="s2">"svc-*"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">SamAccountName</span> <span class="o">-like</span> <span class="s2">"sa_*"</span><span class="p">}</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="c"># Accounts with password set to never expire (flag service accounts only)</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="nb">Get-ADUser</span> <span class="n">-Filter</span> <span class="p">{</span><span class="n">PasswordNeverExpires</span> <span class="o">-eq</span> <span class="nv">$true</span> <span class="o">-and</span> <span class="n">Enabled</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>  <span class="n">-Properties</span> <span class="n">PasswordNeverExpires</span><span class="p">,</span> <span class="n">Description</span> <span class="p">|</span>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">SamAccountName</span><span class="p">,</span> <span class="n">Description</span>
-</code></pre></div></p>
-<p><img alt="Windows Server — Access Control diagram: Windows Server Authentication, Administrator, Operator, Auditor, Read-Only" src="kroki-generated-f995eab7-ac77-3dc3-a188-981699a948b1.svg" /></p>
+<div class="kb-summary">
+<p>Give people only the access they need, and check it often.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
+</div>
+<p><img alt="Windows Server — Access Control diagram: Person, Domain group, Local Administrators, JEA: a few commands, Folder permissions, is a member, server admins only" src="kroki-generated-27b6161e-1380-355d-8370-fd37f7ee481f.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> local Administrator, and rights to change the Group Policy for these servers</li>
+<li><strong>Changes:</strong> keep one working administrator session open while you change access, so you can undo a mistake</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<hr />
+<h2 id="main-rules">Main Rules<a class="headerlink" href="#main-rules" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give access to <strong>groups</strong>, never to single people</li>
+<li>Use a separate account for admin work</li>
+<li>Don't log in to servers with Domain Admin accounts. Someone who controls the server can steal them</li>
+<li>Remove access when a job changes, not only when someone leaves</li>
+</ul>
+<h2 id="local-administrators">Local Administrators<a class="headerlink" href="#local-administrators" title="Permanent link">&para;</a></h2>
+<p>See who is in the group:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-LocalGroupMember</span> <span class="n">-Group</span> <span class="n">Administrators</span>
+</code></pre></div>
+<p>Control it with Group Policy, so every server has the same list: <strong>Computer Configuration &gt; Preferences &gt; Control Panel Settings &gt; Local Users and Groups</strong>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Restricted Groups replaces the whole list</p>
+<p>The older <strong>Restricted Groups</strong> policy, used with its <strong>Members</strong> list, removes everyone who isn't on that list. Test it on one server first.</p>
+</div>
+<h2 id="local-administrator-passwords">Local Administrator Passwords<a class="headerlink" href="#local-administrator-passwords" title="Permanent link">&para;</a></h2>
+<p>If every server has the same local password, one stolen password opens them all. <strong>Windows LAPS</strong> gives each server a different one, changes it by itself and stores it in Active Directory or Microsoft Entra ID.</p>
+<p>It's built in to Windows Server 2025, and to 2019 and 2022 with the April 2023 update or later. For Active Directory:</p>
+<ol>
+<li>
+<p>Add the LAPS fields to the schema. You do this once for the whole forest, as a Schema Admin:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Update-LapsADSchema</span>
+</code></pre></div>
+</li>
+<li>
+<p>Let the servers save their own passwords:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Set-LapsADComputerSelfPermission</span> <span class="n">-Identity</span> <span class="s2">"&lt;servers-ou&gt;"</span>
+</code></pre></div>
+</li>
+<li>
+<p>Choose who may read them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Set-LapsADReadPasswordPermission</span> <span class="n">-Identity</span> <span class="s2">"&lt;servers-ou&gt;"</span> <span class="n">-AllowedPrincipals</span> <span class="s2">"&lt;domain&gt;\&lt;group&gt;"</span>
+</code></pre></div>
+</li>
+<li>
+<p>Turn it on in Group Policy, under <strong>Administrative Templates &gt; System &gt; LAPS</strong>.</p>
+</li>
+<li>
+<p>On one server, apply it now, then read the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Invoke-LapsPolicyProcessing</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-LapsADPassword</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-AsPlainText</span>
+</code></pre></div>
+</li>
+</ol>
+<p>Event 10018 in the LAPS log means that the password was saved in Active Directory.</p>
+<p>The old separate product, Microsoft LAPS, is deprecated. Don't install it on new servers.</p>
+<h2 id="folder-permissions">Folder Permissions<a class="headerlink" href="#folder-permissions" title="Permanent link">&para;</a></h2>
+<p>Look before you change anything, and save a copy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>icacls &lt;drive&gt;:\&lt;folder&gt;
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>icacls &lt;drive&gt;:\&lt;folder&gt; /save C:\Temp\acl.txt /t /c
+</code></pre></div>
+<p>Give a group access to a folder and everything in it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>icacls &lt;drive&gt;:\&lt;folder&gt; /grant "&lt;domain&gt;\&lt;group&gt;:(OI)(CI)M"
+</code></pre></div>
+<p><code>M</code> means modify, and <code>RX</code> means read and run. Full control (<code>F</code>) also lets people change the permissions, so users rarely need it.</p>
+<p>If a folder must stop taking permissions from its parent, use <code>/inheritance:d</code>. It copies the current ones first. <code>/inheritance:r</code> removes them, and can lock everyone out.</p>
+<h2 id="give-limited-admin-rights-with-jea">Give Limited Admin Rights with JEA<a class="headerlink" href="#give-limited-admin-rights-with-jea" title="Permanent link">&para;</a></h2>
+<p>Just Enough Administration (JEA) lets someone run a few admin commands without being an administrator. This example lets helpers restart only the print service.</p>
+<ol>
+<li>
+<p>Make a module folder for the role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">$m</span> <span class="p">=</span> <span class="s1">'C:\Program Files\WindowsPowerShell\Modules\PrintHelp'</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="s2">"$m\RoleCapabilities"</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">New-ModuleManifest</span> <span class="s2">"$m\PrintHelp.psd1"</span>
+</code></pre></div>
+</li>
+<li>
+<p>List what the role may do:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$commands</span> <span class="p">=</span> <span class="p">@(</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="s1">'Restart-Service'</span><span class="p">;</span> <span class="n">Parameters</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="s1">'Name'</span><span class="p">;</span> <span class="k">ValidateSet</span> <span class="p">=</span> <span class="s1">'Spooler'</span> <span class="p">}</span> <span class="p">}</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="s1">'Get-Service'</span><span class="p">;</span>     <span class="n">Parameters</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="s1">'Name'</span><span class="p">;</span> <span class="k">ValidateSet</span> <span class="p">=</span> <span class="s1">'Spooler'</span> <span class="p">}</span> <span class="p">}</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="p">)</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">New-PSRoleCapabilityFile</span> <span class="s2">"$m\RoleCapabilities\PrintHelp.psrc"</span> <span class="n">-VisibleCmdlets</span> <span class="nv">$commands</span>
+</code></pre></div>
+</li>
+<li>
+<p>Say who gets the role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="s1">'C:\JEA\Transcripts'</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">New-PSSessionConfigurationFile</span> <span class="s1">'C:\JEA\PrintHelp.pssc'</span> <span class="n">-SessionType</span> <span class="n">RestrictedRemoteServer</span> <span class="n">-RunAsVirtualAccount</span> <span class="n">-TranscriptDirectory</span> <span class="s1">'C:\JEA\Transcripts'</span> <span class="n">-RoleDefinitions</span> <span class="p">@{</span> <span class="s1">'&lt;domain&gt;\&lt;group&gt;'</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">RoleCapabilities</span> <span class="p">=</span> <span class="s1">'PrintHelp'</span> <span class="p">}</span> <span class="p">}</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nb">Test-PSSessionConfigurationFile</span> <span class="s1">'C:\JEA\PrintHelp.pssc'</span>
+</code></pre></div>
+</li>
+<li>
+<p>Turn it on. This restarts WinRM and ends every remote PowerShell session:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Register-PSSessionConfiguration</span> <span class="n">-Name</span> <span class="n">PrintHelp</span> <span class="n">-Path</span> <span class="s1">'C:\JEA\PrintHelp.pssc'</span> <span class="n">-Force</span>
+</code></pre></div>
+</li>
+<li>
+<p>See exactly what one person can do:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Get-PSSessionCapability</span> <span class="n">-ConfigurationName</span> <span class="n">PrintHelp</span> <span class="n">-Username</span> <span class="s1">'&lt;domain&gt;\&lt;user&gt;'</span>
+</code></pre></div>
+</li>
+</ol>
+<p>Never allow <code>Start-Process</code>, <code>New-Service</code>, <code>Add-LocalGroupMember</code>, <code>net.exe</code> or anything with a wildcard. Each can give full control. Only administrators should be able to change the module folder.</p>
+<h2 id="who-can-log-in">Who Can Log In<a class="headerlink" href="#who-can-log-in" title="Permanent link">&para;</a></h2>
+<p>These settings are in Group Policy, under <strong>Windows Settings &gt; Security Settings &gt; Local Policies &gt; User Rights Assignment</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Use it to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allow log on through Remote Desktop Services</td>
+<td>List the groups that may use Remote Desktop</td>
+</tr>
+<tr>
+<td>Deny log on through Remote Desktop Services</td>
+<td>Keep service accounts out</td>
+</tr>
+<tr>
+<td>Deny log on locally</td>
+<td>Keep Domain Admins off member servers</td>
+</tr>
+</tbody>
+</table>
+<p>A deny always wins. Check that you aren't in a denied group.</p>
+<h2 id="review-access">Review Access<a class="headerlink" href="#review-access" title="Permanent link">&para;</a></h2>
+<p>Every few months:</p>
+<ol>
+<li>List the administrators of every server with the <a href="../../operations/scripts/#who-is-a-local-administrator">script</a>.</li>
+<li>Ask the owner of each group who still needs it.</li>
+<li>Remove the rest, and note who agreed.</li>
+</ol>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">Windows Server — Authentication</a></li>
 <li><a href="../hardening/">Windows Server — Hardening</a></li>
-<li><a href="../encryption/">Windows Server — Encryption</a></li>
+<li><a href="../../active-directory/security/access-control/">Active Directory — Access Control</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/jea/overview">JEA overview (microsoft.com)</a></li>
 </ul>
 
 
@@ -7747,7 +7716,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 28, 2026 23:38:21 UTC"><span class="timeago" datetime="2026-06-28T23:38:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 28, 2026 23:38:21 UTC">2026-06-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

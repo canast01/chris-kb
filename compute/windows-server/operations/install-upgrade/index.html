@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Windows Server install and upgrade: WDS/MDT deployment, Windows Update via WSUS or SCCM, in-place upgrade procedure, and decommission checklist.">
+        <meta name="description" content="Upgrade Windows Server in place or move to a new server, install monthly updates, remove a bad update, and retire an old server.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Windows Server install and upgrade: WDS/MDT deployment, Windows Update via WSUS or SCCM, in-place upgrade procedure, and decommission checklist.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/windows-server/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade Windows Server in place or move to a new server, install monthly updates, remove a bad update, and retire an old server.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Windows Server install and upgrade: WDS/MDT deployment, Windows Update via WSUS or SCCM, in-place upgrade procedure, and decommission checklist." />
+<meta property="og:description" content="Upgrade Windows Server in place or move to a new server, install monthly updates, remove a bad update, and retire an old server." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Windows Server install and upgrade: WDS/MDT deployment, Windows Update via WSUS or SCCM, in-place upgrade procedure, and decommission checklist." />
+<meta property="twitter:description" content="Upgrade Windows Server in place or move to a new server, install monthly updates, remove a bad update, and retire an old server." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/operations/install-upgrade/index.png" />
 </head>
   
@@ -7754,153 +7754,135 @@
 
 <h1 id="windows-server-install-upgrade">Windows Server — Install &amp; Upgrade<a class="headerlink" href="#windows-server-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Windows Server install and upgrade: WDS/MDT deployment, Windows Update via WSUS or SCCM, in-place upgrade procedure, and decommission checklist.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Choose an upgrade path, install monthly updates with a way back, and retire old servers.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p><img alt="Windows Server — Install &amp; Upgrade diagram: Plan, Patch Deployment Ring Flow, Patching, Verify, Validate" src="kroki-generated-f23b729d-e617-3ab8-a877-4ee1ec9ef88b.svg" /></p>
+<p><img alt="Windows Server — Install &amp; Upgrade diagram: What does the server do?, Build a new one and move over, Cluster rolling upgrade, Upgrade in place" src="kroki-generated-f476106f-0e7d-3ec2-b8a0-5b4dcb8dfad2.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> local Administrator, the installation media, and a product key for the new version</li>
+<li><strong>Changes:</strong> an upgrade restarts the server several times. Agree on a time, and test a restore of the backup first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="patch-deployment-ring-flow">Patch Deployment Ring Flow<a class="headerlink" href="#patch-deployment-ring-flow" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="patching">Patching<a class="headerlink" href="#patching" title="Permanent link">&para;</a></h2>
-<p>Patch management for Windows Server using Windows Update, WSUS, and SCCM/Intune.</p>
-<h3 id="pre-patch-checklist">Pre-Patch Checklist<a class="headerlink" href="#pre-patch-checklist" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># 1. Confirm system health</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StartType</span> <span class="o">-eq</span> <span class="s2">"Automatic"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-ne</span> <span class="s2">"Running"</span> <span class="p">}</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-PSDrive</span> <span class="n">-PSProvider</span> <span class="n">FileSystem</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">/(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">+</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">)</span> <span class="o">-gt</span> <span class="n">0</span><span class="p">.</span><span class="n">85</span> <span class="p">}</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># 2. Capture current installed updates (rollback reference)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-HotFix</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">InstalledOn</span> <span class="n">-Descending</span> <span class="p">|</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="nb">Select-Object</span> <span class="n">HotFixID</span><span class="p">,</span> <span class="n">Description</span><span class="p">,</span> <span class="n">InstalledOn</span> <span class="p">|</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">Logs</span><span class="p">\</span><span class="n">pre-patch-hotfixes</span><span class="p">-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd</span><span class="p">).</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># 3. Capture OS version and build</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="no">[System.Environment]</span><span class="p">::</span><span class="n">OSVersion</span><span class="p">.</span><span class="n">Version</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"</span><span class="p">).</span><span class="n">CurrentBuild</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c"># 4. List pending updates without installing</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nv">$Session</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">-ComObject</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">Update</span><span class="p">.</span><span class="n">Session</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nv">$Searcher</span> <span class="p">=</span> <span class="nv">$Session</span><span class="p">.</span><span class="n">CreateUpdateSearcher</span><span class="p">()</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nv">$Results</span> <span class="p">=</span> <span class="nv">$Searcher</span><span class="p">.</span><span class="n">Search</span><span class="p">(</span><span class="s2">"IsInstalled=0"</span><span class="p">)</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nv">$Results</span><span class="p">.</span><span class="n">Updates</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Title</span><span class="p">,</span> <span class="n">MsrcSeverity</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-</code></pre></div>
-<h3 id="windows-update-via-powershell-pswindowsupdate">Windows Update via PowerShell (PSWindowsUpdate)<a class="headerlink" href="#windows-update-via-powershell-pswindowsupdate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Install PSWindowsUpdate module (if not present)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">PSWindowsUpdate</span> <span class="n">-Force</span> <span class="n">-Scope</span> <span class="n">AllUsers</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># List available updates</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-WindowsUpdate</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Install all updates</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Install-WindowsUpdate</span> <span class="n">-AcceptAll</span> <span class="n">-AutoReboot</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Install security updates only</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Install-WindowsUpdate</span> <span class="n">-Category</span> <span class="s2">"Security Updates"</span> <span class="n">-AcceptAll</span> <span class="n">-AutoReboot</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Install specific KB</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">Install-WindowsUpdate</span> <span class="n">-KBArticleID</span> <span class="p">&lt;</span><span class="n">KBxxxxxxx</span><span class="p">&gt;</span> <span class="n">-AcceptAll</span>
-</code></pre></div>
-<h3 id="wsus-force-client-update-cycle">WSUS — Force Client Update Cycle<a class="headerlink" href="#wsus-force-client-update-cycle" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>:: Detect and download from WSUS
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>wuauclt /detectnow
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>wuauclt /updatenow
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>:: Or via UsoClient (Windows 10/2019+)
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>UsoClient StartScan
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>UsoClient StartDownload
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>UsoClient StartInstall
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Check WSUS server assignment</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">(</span><span class="nb">New-Object</span> <span class="n">-ComObject</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">Update</span><span class="p">.</span><span class="n">ServiceManager</span><span class="p">).</span><span class="n">Services</span> <span class="p">|</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ServiceID</span><span class="p">,</span> <span class="n">IsDefaultAUService</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Confirm WSUS registry setting</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"</span> <span class="p">|</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="nb">Select-Object</span> <span class="n">WUServer</span><span class="p">,</span> <span class="n">WUStatusServer</span>
-</code></pre></div>
-<h3 id="pending-reboot-detection">Pending Reboot Detection<a class="headerlink" href="#pending-reboot-detection" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">function</span> <span class="nb">Test-PendingReboot</span> <span class="p">{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="nv">$pending</span> <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="k">if</span> <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"</span> <span class="n">-EA</span> <span class="n">SilentlyContinue</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="nv">$pending</span> <span class="p">+=</span> <span class="s2">"WindowsUpdate"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="p">}</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="k">if</span> <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager"</span> <span class="n">-Name</span> <span class="n">PendingFileRenameOperations</span> <span class="n">-EA</span> <span class="n">SilentlyContinue</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="nv">$pending</span> <span class="p">+=</span> <span class="s2">"PendingFileRename"</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="p">}</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="k">if</span> <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"</span> <span class="n">-EA</span> <span class="n">SilentlyContinue</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="nv">$pending</span> <span class="p">+=</span> <span class="s2">"CBS"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="p">}</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$pending</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"Reboot pending: </span><span class="p">$(</span><span class="nv">$pending</span> <span class="n">-join</span> <span class="s1">', '</span><span class="p">)</span><span class="s2">"</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s2">"No reboot pending"</span> <span class="p">}</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="p">}</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">Test-PendingReboot</span>
-</code></pre></div>
-<h3 id="post-patch-validation">Post-Patch Validation<a class="headerlink" href="#post-patch-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Confirm OS is on expected build after update</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"</span><span class="p">).</span><span class="n">CurrentBuild</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Confirm critical services are running</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="n">W32Time</span><span class="p">,</span> <span class="n">WinRM</span><span class="p">,</span> <span class="n">EventLog</span><span class="p">,</span> <span class="n">Netlogon</span><span class="p">,</span> <span class="n">NTDS</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c"># Check for any new failed services</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">StartType</span> <span class="o">-eq</span> <span class="s2">"Automatic"</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Status</span> <span class="o">-ne</span> <span class="s2">"Running"</span> <span class="p">}</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c"># Check system log for errors post-reboot</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    <span class="n">LogName</span>   <span class="p">=</span> <span class="s1">'System'</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    <span class="n">Level</span>     <span class="p">=</span> <span class="n">2</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    <span class="n">StartTime</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
-</code></pre></div>
-<h3 id="patch-schedule-standards">Patch Schedule Standards<a class="headerlink" href="#patch-schedule-standards" title="Permanent link">&para;</a></h3>
+<p>To build a server from nothing, see <a href="../../deploy/">Initial Deployment</a>.</p>
+<h2 id="which-upgrades-are-supported">Which Upgrades Are Supported<a class="headerlink" href="#which-upgrades-are-supported" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Server Tier</th>
-<th>Patch Frequency</th>
-<th>Reboot Window</th>
+<th>From</th>
+<th>Straight to 2022</th>
+<th>Straight to 2025</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Non-production</td>
-<td>Weekly (automated)</td>
-<td>Immediately</td>
+<td>2012 R2</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Production non-critical</td>
-<td>Monthly (Patch Tuesday + 7 days)</td>
-<td>Saturday 02:00–06:00</td>
+<td>2016</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Production critical</td>
-<td>Monthly + emergency for CVE ≥ 9.0</td>
-<td>Agreed maintenance window</td>
+<td>2019</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Domain Controllers</td>
-<td>Monthly — stagger DCs</td>
-<td>Off-hours; verify replication after each</td>
+<td>2022</td>
+<td>—</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>This is for servers that aren't in a cluster. A cluster goes up <strong>one version at a time</strong>.</p>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>Domain controllers:</strong> Microsoft says not to upgrade them in place. <a href="../../active-directory/operations/install-upgrade/#replace-the-dcs">Replace them</a></li>
+<li><strong>Roles:</strong> some can't be upgraded in place. Check <a href="https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-migrate-roles-features">Microsoft's list</a></li>
+<li><strong>Applications:</strong> ask each vendor if the new version is supported</li>
+<li><strong>Azure VMs:</strong> use <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/windows-in-place-upgrade">Azure's own steps</a> or Windows Update</li>
 </ul>
-<hr />
+<p>A new server with the data moved over is often safer than an upgrade. The old one stays ready until you are sure.</p>
+<h2 id="upgrade-in-place">Upgrade in Place<a class="headerlink" href="#upgrade-in-place" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Save the details of the server, and copy the files somewhere else:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ComputerInfo</span> <span class="n">-Property</span> <span class="n">WindowsBuildLabEx</span><span class="p">,</span> <span class="n">WindowsEditionID</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="n">computerinfo</span><span class="p">.</span><span class="n">txt</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">systeminfo</span><span class="p">.</span><span class="n">exe</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="n">systeminfo</span><span class="p">.</span><span class="n">txt</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">ipconfig</span> <span class="p">/</span><span class="n">all</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="n">ipconfig</span><span class="p">.</span><span class="n">txt</span>
+</code></pre></div>
+</li>
+<li>
+<p>Back up the whole server, and test a restore.</p>
+</li>
+<li>If it runs virtual machines, move them or shut them down.</li>
+<li>Open <code>setup.exe</code> on the installation media.</li>
+<li>Choose the edition, then <strong>Keep files, settings, and apps</strong>.</li>
+<li>Select <strong>Install</strong>, and wait. The server restarts several times.</li>
+</ol>
+<details class="note">
+<summary>Upgrade to 2025 through Windows Update</summary>
+<p>This works from Windows Server 2019 and 2022 with the March 2026 update or later. You must turn it on first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$k</span> <span class="p">=</span> <span class="s1">'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AllowWindowsServerFeatureUpdate'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="nv">$k</span> <span class="n">-Force</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">New-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$k</span> <span class="n">-Name</span> <span class="n">AllowWindowsServerFeatureUpdate</span> <span class="n">-PropertyType</span> <span class="n">DWord</span> <span class="n">-Value</span> <span class="n">1</span>
+</code></pre></div>
+<p>Then open <strong>Settings &gt; Windows Update</strong>, and select <strong>Download and install</strong>. On Server Core, use option 6 in <code>SConfig</code>. You still need a license for the new version.</p>
+</details>
+<h2 id="install-monthly-updates">Install Monthly Updates<a class="headerlink" href="#install-monthly-updates" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Install on test servers first. Wait for the time your team agreed on.</li>
+<li>Read the known issues for that update on <a href="https://learn.microsoft.com/en-us/windows/release-health/">Windows release health</a>.</li>
+<li>Check that last night's backup worked.</li>
+<li>Install, then restart:<ul>
+<li><strong>With a desktop:</strong> Settings &gt; Windows Update</li>
+<li><strong>Server Core:</strong> <code>SConfig</code>, option 6</li>
+<li><strong>Many servers:</strong> the tool you already use, such as Azure Update Manager, Configuration Manager or WSUS</li>
+</ul>
+</li>
+<li>Follow <a href="#verify">Verify</a>.</li>
+</ol>
+<p>WSUS still works but gets no new features. See <a href="../common-issues/#on-its-way-out">On its way out</a>.</p>
+<details class="note">
+<summary>Fewer restarts with hotpatch</summary>
+<p>Windows Server 2025 can install some monthly security updates without a restart. You still restart for the main update in January, April, July and October. The server must be connected to Azure Arc and meet the <a href="https://learn.microsoft.com/en-us/windows-server/get-started/enable-hotpatch-azure-arc-enabled-servers">requirements</a>.</p>
+</details>
+<h2 id="remove-a-bad-update">Remove a Bad Update<a class="headerlink" href="#remove-a-bad-update" title="Permanent link">&para;</a></h2>
+<p>Find the exact package name, then remove it and restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-WindowsPackage</span> <span class="n">-Online</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">PackageName</span> <span class="o">-like</span> <span class="s1">'*RollupFix*'</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">InstallTime</span> <span class="n">-Descending</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Remove-WindowsPackage</span> <span class="n">-Online</span> <span class="n">-PackageName</span> <span class="s2">"&lt;package-name&gt;"</span>
+</code></pre></div>
+<p>The server loses that month's security fixes, so plan when to install the fixed update. You can't remove an update after a component cleanup with <code>/ResetBase</code>.</p>
+<h2 id="retire-a-server">Retire a Server<a class="headerlink" href="#retire-a-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find out who still uses it. Look at its shares, connections, scheduled tasks and DNS names.</li>
+<li>Take a last backup, and agree on how long to keep it.</li>
+<li>Turn it off for a while before you delete anything. This is the easy moment to go back.</li>
+<li>Remove it from monitoring, backup and update tools.</li>
+<li>Remove its computer account, DNS records and certificates.</li>
+<li>Wipe the disks the way your company requires.</li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-ComputerInfo</span> <span class="n">-Property</span> <span class="n">WindowsProductName</span><span class="p">,</span> <span class="n">OsBuildNumber</span><span class="p">,</span> <span class="n">OsLastBootUpTime</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-HotFix</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">InstalledOn</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">5</span>
+</code></pre></div>
+<ol>
+<li>The version, build and newest update should be the ones you expect.</li>
+<li>Run the <a href="../health-checks/">health check</a>.</li>
+<li>Ask the application owner to test the application.</li>
+</ol>
+<p>If an upgrade failed, read the logs in <code>C:\Windows\Panther</code>, or run Microsoft's <a href="https://learn.microsoft.com/en-us/windows/deployment/upgrade/setupdiag">SetupDiag</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Windows Server — Deploy</a></li>
+<li><a href="../backup-restore/">Windows Server — Backup and Restore</a></li>
+<li><a href="../common-issues/">Windows Server — Known issues</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-in-place">In-place upgrade (microsoft.com)</a></li>
 </ul>
 
 
@@ -7924,7 +7906,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     

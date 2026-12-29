@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues.">
+        <meta name="description" content="Fix common Windows Server problems: slow servers, full drives, surprise restarts, services, updates, Remote Desktop, time, and lost domain trust.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Common Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues.", "dateModified": "2026-11-30", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Windows Server — Common Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Windows Server problems: slow servers, full drives, surprise restarts, services, updates, Remote Desktop, time, and lost domain trust.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Windows Server — Common Issues - Chris KB" />
-<meta property="og:description" content="Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues." />
+<meta property="og:description" content="Fix common Windows Server problems: slow servers, full drives, surprise restarts, services, updates, Remote Desktop, time, and lost domain trust." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Windows Server — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues." />
+<meta property="twitter:description" content="Fix common Windows Server problems: slow servers, full drives, surprise restarts, services, updates, Remote Desktop, time, and lost domain trust." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -7514,120 +7514,234 @@
 
 <h1 id="windows-server-common-issues">Windows Server — Common Issues<a class="headerlink" href="#windows-server-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Quick reference for common problems and resolutions. Structured approach to diagnosing common Windows Server issues.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Find the problem, check the cause, then make the smallest fix.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
 </div>
-<p>Quick reference for common problems and resolutions.</p>
-<p>Structured approach to diagnosing common Windows Server issues.</p>
-<p><img alt="Windows Server — Common Issues diagram: Diagnostic Flow, RDP Connectivity Triage, High Memory, Disk Full or High Latency, Network Connectivity Issues" src="kroki-generated-fecb779c-f56e-3c60-b68a-7b08ddd7c5d6.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Windows Server — Common Issues diagram: What changed?, Read the event logs, Is the cause clear?, Make one small fix, Collect data and escalate, Yes" src="kroki-generated-6ea07f43-bbe1-35ed-bc90-99945da9d140.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/windows-server/">Microsoft's Windows Server documentation</a>. Nothing here was run on a production server.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> administrator on the server</li>
+<li><strong>Changes:</strong> most steps only read. Get approval, and agree on a time, before you change anything</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="rdp-connectivity-triage">RDP Connectivity Triage<a class="headerlink" href="#rdp-connectivity-triage" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<h2 id="high-memory">High Memory<a class="headerlink" href="#high-memory" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Memory summary</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$os</span> <span class="p">=</span> <span class="nb">Get-CimInstance</span> <span class="n">Win32_OperatingSystem</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="s2">"Free: </span><span class="p">$(</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$os</span><span class="p">.</span><span class="n">FreePhysicalMemory</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">))</span><span class="s2"> GB of </span><span class="p">$(</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$os</span><span class="p">.</span><span class="n">TotalVisibleMemorySize</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">))</span><span class="s2"> GB"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Top memory consumers</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">WorkingSet</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"WS_MB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">WorkingSet</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}},</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Priv_MB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">PrivateMemorySize64</span><span class="p">/</span><span class="n">1MB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}}</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># Memory pressure — paging activity</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-Counter</span> <span class="s1">'\Memory\Pages/sec'</span><span class="p">,</span> <span class="s1">'\Memory\Available MBytes'</span> <span class="n">-SampleInterval</span> <span class="n">5</span> <span class="n">-MaxSamples</span> <span class="n">5</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Non-paged pool exhaustion event</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">2019</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">3</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<h2 id="start-here">Start Here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Ask what changed: updates, new software, network or passwords.</li>
+<li>
+<p>Read the errors from around the time it started:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">,</span><span class="s1">'Application'</span><span class="p">;</span> <span class="n">Level</span><span class="p">=</span><span class="n">1</span><span class="p">,</span><span class="n">2</span><span class="p">;</span> <span class="n">StartTime</span><span class="p">=(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">4</span><span class="p">)}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">ProviderName</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
 </code></pre></div>
-<h2 id="disk-full-or-high-latency">Disk Full or High Latency<a class="headerlink" href="#disk-full-or-high-latency" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Which volume is full?</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-PSDrive</span> <span class="n">-PSProvider</span> <span class="n">FileSystem</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"FreeGB"</span><span class="p">;</span>  <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}},</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"TotalGB"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">+</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">)/</span><span class="n">1GB</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}},</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"UsedPct"</span><span class="p">;</span> <span class="n">E</span><span class="p">={</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">/(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Used</span><span class="p">+</span><span class="nv">$_</span><span class="p">.</span><span class="n">Free</span><span class="p">)*</span><span class="n">100</span><span class="p">,</span><span class="n">1</span><span class="p">)</span> <span class="p">}}</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Largest directories on C:\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-ChildItem</span> <span class="n">C</span><span class="p">:\</span> <span class="n">-Directory</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="n">Name</span>    <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="n">SizeGB</span>  <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nb">Get-ChildItem</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FullName</span> <span class="n">-Recurse</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>            <span class="nb">Measure-Object</span> <span class="n">Length</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span> <span class="p">/</span> <span class="n">1GB</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">}</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">SizeGB</span> <span class="n">-Descending</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c"># Disk latency — Avg sec/Transfer &gt; 20ms = problem</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">Get-Counter</span> <span class="s1">'\PhysicalDisk(*)\Avg. Disk sec/Transfer'</span> <span class="n">-SampleInterval</span> <span class="n">2</span> <span class="n">-MaxSamples</span> <span class="n">5</span>
+</li>
+<li>
+<p>Check if other servers have the same problem. If they do, look at what they share.</p>
+</li>
+</ol>
+<p>Don't restart first. A restart can remove the evidence.</p>
+<h2 id="the-server-is-slow">The Server Is Slow<a class="headerlink" href="#the-server-is-slow" title="Permanent link">&para;</a></h2>
+<p>Find out which part is busy. Compare the numbers with the <a href="../../operations/health-checks/#performance-limits">limits</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Counter</span> <span class="n">-SampleInterval</span> <span class="n">5</span> <span class="n">-MaxSamples</span> <span class="n">6</span> <span class="n">-Counter</span> <span class="s1">'\Processor Information(_Total)\% Idle Time'</span><span class="p">,</span><span class="s1">'\Memory\Available MBytes'</span><span class="p">,</span><span class="s1">'\LogicalDisk(*)\Avg. Disk sec/Read'</span><span class="p">,</span><span class="s1">'\LogicalDisk(*)\Avg. Disk sec/Write'</span>
 </code></pre></div>
-<h2 id="network-connectivity-issues">Network Connectivity Issues<a class="headerlink" href="#network-connectivity-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Is the adapter up?</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-NetAdapter</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">LinkSpeed</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># IP and routing</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-NetIPAddress</span> <span class="n">-AddressFamily</span> <span class="n">IPv4</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">InterfaceAlias</span><span class="p">,</span> <span class="n">IPAddress</span><span class="p">,</span> <span class="n">PrefixLength</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-NetRoute</span> <span class="n">-AddressFamily</span> <span class="n">IPv4</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">RouteMetric</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Test DNS</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Resolve-DnsName</span> <span class="n">corp</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="n">10</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">1</span> <span class="n">-Port</span> <span class="n">443</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c"># Firewall — check if port is blocked</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">Get-NetFirewallRule</span> <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="n">-Enabled</span> <span class="n">True</span> <span class="n">-Action</span> <span class="n">Block</span> <span class="p">|</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Profile</span><span class="p">,</span> <span class="n">LocalPort</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
+<p><strong>Processor:</strong> see who uses it now. Here, 100 means one whole processor:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">(</span><span class="nb">Get-Counter</span> <span class="s1">'\Process(*)\% Processor Time'</span> <span class="n">-SampleInterval</span> <span class="n">5</span><span class="p">).</span><span class="n">CounterSamples</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">InstanceName</span> <span class="n">-notin</span> <span class="s1">'_total'</span><span class="p">,</span><span class="s1">'idle'</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">CookedValue</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">InstanceName</span><span class="p">,</span> <span class="n">CookedValue</span>
 </code></pre></div>
-<h2 id="service-not-starting">Service Not Starting<a class="headerlink" href="#service-not-starting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Get the error</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-Service</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">ServiceName</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">*</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">7000</span><span class="p">,</span><span class="n">7001</span><span class="p">,</span><span class="n">7009</span><span class="p">,</span><span class="n">7011</span><span class="p">,</span><span class="n">7034</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Message</span> <span class="o">-match</span> <span class="s2">"&lt;ServiceName&gt;"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># Check service account permissions</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Get-CimInstance</span> <span class="n">Win32_Service</span> <span class="n">-Filter</span> <span class="s2">"Name='&lt;ServiceName&gt;'"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">StartName</span><span class="p">,</span> <span class="n">State</span>
+<p>If it's <code>svchost</code>, <code>tasklist /svc</code> shows which services are inside. If it's <code>system</code>, suspect a driver.</p>
+<p><strong>Memory:</strong> see who uses the most:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">WorkingSet64</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="p">@{</span><span class="n">n</span><span class="p">=</span><span class="s1">'MB'</span><span class="p">;</span><span class="n">e</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">WorkingSet64</span><span class="p">/</span><span class="n">1MB</span><span class="p">)}}</span>
 </code></pre></div>
-<h2 id="rdp-remote-access-issues">RDP / Remote Access Issues<a class="headerlink" href="#rdp-remote-access-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Is RDP listening?</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-NetTCPConnection</span> <span class="n">-LocalPort</span> <span class="n">3389</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">State</span><span class="p">,</span> <span class="n">OwningProcess</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Is firewall allowing RDP?</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Get-NetFirewallRule</span> <span class="n">-DisplayName</span> <span class="s2">"*Remote Desktop*"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">Direction</span><span class="p">,</span> <span class="n">Action</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c"># Is TermService running?</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">Get-Service</span> <span class="n">TermService</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Check RDP login failures (Event ID 4625)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span><span class="p">=</span><span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">4625</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
+<p>A process that grows for days and never gets smaller probably has a leak. Restart that service, and tell the vendor. SQL Server uses a lot of memory on purpose.</p>
+<p><strong>Disk:</strong> if it's slow but not busy, check the storage or the VM host too.</p>
+<h2 id="a-drive-is-full">A Drive Is Full<a class="headerlink" href="#a-drive-is-full" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Find the biggest folders:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-ChildItem</span> <span class="p">&lt;</span><span class="n">drive</span><span class="p">&gt;:\</span> <span class="n">-Directory</span> <span class="n">-Force</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>        <span class="n">GB</span>     <span class="p">=</span> <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">((</span><span class="nb">Get-ChildItem</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FullName</span> <span class="n">-Recurse</span> <span class="o">-File</span> <span class="n">-Force</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span> <span class="nb">Measure-Object</span> <span class="n">Length</span> <span class="n">-Sum</span><span class="p">).</span><span class="n">Sum</span> <span class="p">/</span> <span class="n">1GB</span><span class="p">,</span> <span class="n">1</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="n">Folder</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FullName</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="p">}</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">GB</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">10</span>
 </code></pre></div>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+</li>
+<li>
+<p>Look at the usual causes:</p>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Old application or IIS logs</td>
+<td>Move or delete old ones, and set a limit</td>
+</tr>
+<tr>
+<td>Memory dumps, such as <code>C:\Windows\MEMORY.DMP</code></td>
+<td>Delete after support has what it needs</td>
+</tr>
+<tr>
+<td>Shadow copies</td>
+<td>See them with <code>vssadmin list shadowstorage</code></td>
+</tr>
+<tr>
+<td>Old Windows updates</td>
+<td>Clean the component store, as below</td>
+</tr>
+<tr>
+<td>Normal growth</td>
+<td><a href="../../operations/procedures/#grow-a-drive">Make the drive bigger</a></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Clean up old update files the supported way:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>DISM /Online /Cleanup-Image /AnalyzeComponentStore
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>DISM /Online /Cleanup-Image /StartComponentCleanup
+</code></pre></div>
+</li>
+</ol>
+<p>Never delete files in <code>C:\Windows\WinSxS</code> or <code>C:\Windows\Installer</code> by hand. On a database server, never delete the database's log files.</p>
+<h2 id="the-server-restarted-by-itself">The Server Restarted by Itself<a class="headerlink" href="#the-server-restarted-by-itself" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">Id</span><span class="p">=</span><span class="n">41</span><span class="p">,</span><span class="n">1001</span><span class="p">,</span><span class="n">1074</span><span class="p">,</span><span class="n">6008</span><span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">20</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">TimeCreated</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">ProviderName</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1074</td>
+<td>A person or program asked for it. The message says who</td>
+</tr>
+<tr>
+<td>6008</td>
+<td>The last shutdown was unexpected</td>
+</tr>
+<tr>
+<td>41 (Kernel-Power)</td>
+<td>Windows didn't shut down cleanly: a crash, a hang or a power loss</td>
+</tr>
+<tr>
+<td>1001 (bugcheck)</td>
+<td>Windows crashed, and may have saved a memory dump</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><strong>With 1001:</strong> keep the dump file, and note the code. Look for a new driver or update just before it</li>
+<li><strong>With 41 and no 1001:</strong> check the power, the hardware log and the VM host</li>
 </ul>
-<hr />
+<h2 id="a-service-wont-start">A Service Won't Start<a class="headerlink" href="#a-service-wont-start" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-Service</span> <span class="p">&lt;</span><span class="n">name</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span><span class="p">,</span> <span class="n">ServicesDependedOn</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span><span class="n">LogName</span><span class="p">=</span><span class="s1">'System'</span><span class="p">;</span> <span class="n">ProviderName</span><span class="p">=</span><span class="s1">'Service Control Manager'</span><span class="p">;</span> <span class="n">StartTime</span><span class="p">=(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">4</span><span class="p">)}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Usual cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7000 with "logon failure"</td>
+<td>The service account's password changed, or it lost the right to log on as a service</td>
+</tr>
+<tr>
+<td>7000 or 7009 with a timeout</td>
+<td>The service took too long. The server may be overloaded</td>
+</tr>
+<tr>
+<td>7001</td>
+<td>Another service that it needs didn't start. Fix that one first</td>
+</tr>
+<tr>
+<td>7031 or 7034</td>
+<td>It crashed. Look for event 1000 in the Application log</td>
+</tr>
+</tbody>
+</table>
+<h2 id="an-update-fails">An Update Fails<a class="headerlink" href="#an-update-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check the free space on <code>C:</code>, then restart and try once more.</li>
+<li>
+<p>Repair the Windows files, in this order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>DISM /Online /Cleanup-Image /RestoreHealth
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sfc /scannow
+</code></pre></div>
+<p>Without internet access, copy the files from a healthy server of the same version. Add <code>/Source:\\&lt;server&gt;\c$\windows /LimitAccess</code> to the DISM command.</p>
+</li>
+<li>
+<p>If it still fails, make Windows rebuild its download folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>net stop wuauserv
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ren C:\Windows\SoftwareDistribution SoftwareDistribution.old
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>net start wuauserv
+</code></pre></div>
+</li>
+<li>
+<p>Look for the error code in <code>C:\Windows\Logs\CBS\CBS.log</code>, and in <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/common-windows-update-errors">Microsoft's list</a>.</p>
+</li>
+</ol>
+<h2 id="remote-desktop-doesnt-connect">Remote Desktop Doesn't Connect<a class="headerlink" href="#remote-desktop-doesnt-connect" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>From your computer, test the port:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">3389</span>
+</code></pre></div>
+</li>
+<li>
+<p>If that fails, use the console or PowerShell remoting. Check the listener and the setting:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">qwinsta</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s1">'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'</span><span class="p">).</span><span class="n">fDenyTSConnections</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nb">Get-NetFirewallRule</span> <span class="n">-DisplayGroup</span> <span class="s2">"Remote Desktop"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">Profile</span>
+</code></pre></div>
+<p><code>rdp-tcp</code> should say <code>Listen</code>, and the setting should be <code>0</code>. If it goes back to <code>1</code>, a Group Policy sets it. Look in <code>gpresult /h C:\Temp\gp.html</code>.</p>
+</li>
+<li>
+<p>If the port works but the login fails, check that the user is in <strong>Remote Desktop Users</strong> and that the account isn't locked.</p>
+</li>
+<li>If all sessions are used, <code>quser</code> shows them. End an old one with <code>logoff &lt;id&gt;</code>, after you ask its owner.</li>
+</ol>
+<h2 id="the-time-is-wrong">The Time Is Wrong<a class="headerlink" href="#the-time-is-wrong" title="Permanent link">&para;</a></h2>
+<p>Kerberos logins fail when the clock is more than five minutes off.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>w32tm /query /source
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>w32tm /query /status
+</code></pre></div>
+<p>On a domain member, go back to the domain's time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>w32tm /config /syncfromflags:domhier /update
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>w32tm /resync /rediscover
+</code></pre></div>
+<p>On a virtual machine, check that the host isn't changing the clock too.</p>
+<h2 id="the-server-lost-its-domain-trust">The Server Lost Its Domain Trust<a class="headerlink" href="#the-server-lost-its-domain-trust" title="Permanent link">&para;</a></h2>
+<p>The error is "The trust relationship between this workstation and the primary domain failed". It often follows a restore from an old backup or snapshot.</p>
+<p>Log in with a local administrator account:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Test-ComputerSecureChannel</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Test-ComputerSecureChannel</span> <span class="n">-Repair</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
+</code></pre></div>
+<p>The second command fixes it without leaving the domain. This is for member servers, not domain controllers.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Repeat what failed at the start.</li>
+<li>Check that no new errors appear in the logs for a while.</li>
+<li>Run the <a href="../../operations/health-checks/">health check</a>.</li>
+<li>Write down the cause and the fix.</li>
+</ol>
+<h2 id="if-you-need-help">If You Need Help<a class="headerlink" href="#if-you-need-help" title="Permanent link">&para;</a></h2>
+<p>Collect the logs first. See <a href="../diagnostics/">Diagnostics</a> and <a href="../escalation/">Escalation</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Windows Server — Diagnostics</a></li>
-<li><a href="../escalation/">Windows Server — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Windows Server — Health Checks</a></li>
+<li><a href="../../operations/common-issues/">Windows Server — Known issues</a></li>
+<li><a href="../../operations/health-checks/">Windows Server — Health checks</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs">Unexpected restarts (microsoft.com)</a></li>
 </ul>
 
 
@@ -7651,7 +7765,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:46:02 UTC"><span class="timeago" datetime="2026-12-29T07:46:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:46:02 UTC">2026-12-29</span>
   </span>
 
     
