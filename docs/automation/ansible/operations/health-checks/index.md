@@ -2,290 +2,109 @@
 tags:
   - ansible
   - operations
-description: "Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform."
+description: "What to check daily, weekly and monthly for Ansible and Ansible Automation Platform, with a ready routine and what a good result looks like."
 ---
 # Ansible — Health Checks
 
 <div class="kb-summary">
-Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform.
+A short routine that shows if Ansible still reaches everything and if your secrets are safe.
 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
 direction: right
-
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-connectivity: "Connectivity" {shape: rectangle}
-vault_and_secrets: "Vault and Secrets" {shape: rectangle}
-awx_automation_platform: "AWX / Automation Platform" {shape: rectangle}
-ansible_health_check_flow: "Ansible Health Check Flow" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
-
-begin_checks -> run_this_routine
-run_this_routine -> connectivity
-connectivity -> vault_and_secrets
-vault_and_secrets -> awx_automation_platform
-awx_automation_platform -> ansible_health_check_flow
-ansible_health_check_flow -> verify
-verify -> generate_report
+d: "Daily\nservers and failed jobs"
+w: "Weekly\ndrift and disk"
+m: "Monthly\nversions, keys, access"
+d -> w -> m
 ```
+
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** the control node, in the project folder
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
 ## Run This Routine
 
 ```bash
-# 1. Ansible version
+cd <project_folder>
 ansible --version
-
-# 2. Inventory check — verify host count
-ansible-inventory --list -i <inventory> | python3 -m json.tool | grep -c "hosts"
-
-# 3. Connectivity test — should return empty (no failures)
-ansible all -i <inventory> -m ping --one-line | grep -v "SUCCESS"
-
-# 4. Vault status — test decrypt
-ansible-vault view <encrypted-file> --vault-password-file <vault-pass>
-
-# 5. Role syntax check
-ansible-playbook --syntax-check <playbook.yml>
-
-# 6. AWX/AAP job queue — review recent failures (if using Tower/AAP)
-awx jobs list --status failed --order_by=-finished
-
-# 7. Facts gather test
-ansible <host> -m setup -a 'filter=ansible_distribution' -i <inventory>
-
-# 8. Collection versions
-ansible-galaxy collection list
+ansible-config dump --only-changed
+ansible-playbook playbooks/check-servers.yml -i inventory/prod -e expected_hosts=<number>; echo "exit code: $?"
+./scripts/find-plain-secrets.sh inventory
+git status --short
 ```
 
+The two files are on the [Scripts](../scripts/index.md) page. Both were tested.
 
-```text title="Expected output"
-Output varies; see the per-command references: https://docs.ansible.com/ansible/latest/cli/ansible.html, https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html, https://github.com/ansible/awx/tree/devel/awxkit
-```
+| Command | Good |
+|---|---|
+| `ansible --version` | The version of your team, and the right `config file` |
+| `ansible-config dump` | Only settings that you know |
+| `check-servers.yml` | `All <number> servers are fine`, and exit code 0 |
+| `find-plain-secrets.sh` | `0 not encrypted` |
+| `git status` | Nothing. Changes that aren't in Git are a warning sign |
 
-**Count hosts per group**
+**Take the number of servers from your own list, not from the inventory.** If somebody deletes a server from the inventory, Ansible can't miss it.
+
+## Daily
+
+- [ ] No jobs failed since yesterday. If one did, find out why before you start it again
+- [ ] All servers answer
+- [ ] No job has been running much longer than normal
+
+## Weekly
+
+- [ ] Run your main playbook with `--check` against production. **`changed` should be 0.** If not, somebody changed a server by hand, or a change was never rolled out
+- [ ] Enough disk space on the control node: `df -h ~`
+- [ ] The backup worked
+
+Send the output of `--check` to a private place. With `--diff`, it can have secrets in it.
+
+## Monthly
+
+- [ ] Your version still [gets security fixes](../../release-notes.md)
+- [ ] New versions of the collections: read the changelogs
+- [ ] The list of people with access to the control node, Git and the platform is right
+- [ ] Certificates don't end in the next 60 days
+
+## Ansible Automation Platform
 
 ```bash
-ansible-inventory --list -i <inventory> | python3 -m json.tool | grep -c "hosts"
+curl -sS --fail https://<gateway>/api/gateway/v1/ping/
+curl -sS --fail https://<gateway>/api/controller/v2/ping/
 ```
 
-**Validate inventory syntax**
+The second one shows the version, the servers of the platform, and when each one last answered.
+
+In containers, as the user who installed the platform:
 
 ```bash
-ansible-inventory --list -i <inventory> --yaml
+podman ps --all --format "{{.Names}} {{.Status}}"
+systemctl --user list-units --type=service --state=failed
+df -h
 ```
 
-**Check for unreachable hosts in a dry run**
+On OpenShift:
 
 ```bash
-ansible all -i <inventory> -m ping --one-line 2>&1 | grep -E "UNREACHABLE|FAILED"
+oc get pods -n <namespace>
+oc get ansibleautomationplatform -n <namespace>
 ```
 
-**Key health indicators**
-
-| Indicator | Healthy | Action Required |
-|---|---|---|
-| Host count per group | Matches expected | Investigate additions or removals |
-| No parse errors | Clean `--list` output | Fix syntax in inventory file |
-| Dynamic inventory plugin | Returns current data | Check plugin credentials and API connectivity |
-| Group variable files | Present and readable | Fix permissions or missing files |
-
----
-
-## Connectivity
-
-SSH connectivity must be confirmed before any playbook run. Unreachable hosts cause partial execution and can leave managed systems in an inconsistent state.
-
-**Ping all hosts**
-
-```bash
-ansible all -i <inventory> -m ping
-```
-
-**Ping a specific group**
-
-```bash
-ansible <group> -i <inventory> -m ping
-```
-
-**Test with verbose output to see SSH details**
-
-```bash
-ansible all -i <inventory> -m ping -vvv 2>&1 | grep -E "SSH|ESTABLISH|FAILED"
-```
-
-**Check SSH key and user**
-
-```bash
-ansible all -i <inventory> -m command -a "whoami" --become
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: [node1.prod]: FAILED! => {"msg": "Missing sudo password"}` | Add `-K` (`--ask-become-pass`) to prompt for the become password, or configure passwordless sudo with `NOPASSWD`. |
-
-**Verify Python interpreter on managed nodes**
-
-```bash
-ansible all -i <inventory> -m command -a "python3 --version"
-```
-
-**Key health indicators**
-
-| Indicator | Healthy | Action Required |
-|---|---|---|
-| Ping response | `pong` for all hosts | Check SSH keys, firewall, and host availability |
-| SSH key authentication | No password prompts | Add or rotate SSH keys |
-| Python interpreter | Python 3.x present | Install Python 3 on managed node |
-| Become (sudo) | No privilege errors | Check sudoers configuration on target |
-
----
-
-## Vault and Secrets
-
-Ansible Vault encrypts sensitive variables. Confirm that vault-encrypted files can be decrypted and that vault passwords are accessible to the automation process.
-
-**Test vault decryption**
-
-```bash
-ansible-vault view <encrypted-file> --vault-password-file <vault-pass>
-```
-
-**Verify vault-encrypted variable is readable in a playbook context**
-
-```bash
-ansible all -i <inventory> -m debug -a "var=<vault_variable>" --vault-password-file <vault-pass>
-```
-
-**Re-key vault file (rotate vault password)**
-
-```bash
-ansible-vault rekey <encrypted-file> --vault-password-file <old-vault-pass> --new-vault-password-file <new-vault-pass>
-```
-
-**List all vault-encrypted files in the project**
-
-```bash
-grep -rl '\$ANSIBLE_VAULT' . --include="*.yml" --include="*.yaml"
-```
-
-**Key health indicators**
-
-| Indicator | Healthy | Action Required |
-|---|---|---|
-| Vault decrypt | No errors | Check vault password file path and permissions |
-| Vault password file | Readable by automation user | Fix file permissions (`chmod 600`) |
-| Encrypted variables in playbook | Resolve correctly at runtime | Confirm `--vault-password-file` path or `ANSIBLE_VAULT_PASSWORD_FILE` env var |
-| Vault password rotation | Completed on schedule | Re-key all encrypted files after rotation |
-
----
-
-## AWX / Automation Platform
-
-AWX (open source) and Red Hat Ansible Automation Platform (AAP) provide a centralised job scheduler, RBAC, and credential store. Health checks here focus on service availability and job queue status.
-
-**List recent failed jobs**
-
-```bash
-awx jobs list --status failed --order_by=-finished
-```
-
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: No such option: --status` | Verify AWX CLI version supports the `--status` flag; update with `pip install --upgrade awxkit`. |
-
-**List running jobs**
-
-```bash
-awx jobs list --status running
-```
-
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
-```
-
-**Check AWX service pods (Kubernetes deployment)**
-
-```bash
-kubectl get pods -n awx
-```
-
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
-```
-
-All pods should show `Running` status. Pods in `CrashLoopBackOff` or `Error` state require immediate investigation.
-
-**Check AWX capacity (forks headroom)**
-
-```bash
-awx instances list
-```
-
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The server could not be reached` | Verify the AWX API endpoint is accessible and the AWX pods are running (`kubectl get pods -n awx`). |
-
-Review the `capacity` and `consumed_capacity` fields. High consumption indicates a need to scale the instance group.
-
-**Review credential expiry**
-
-In the AWX/AAP UI, navigate to **Resources → Credentials** and check for credentials with upcoming expiry dates (API tokens, SSH keys, cloud credentials).
-
-**Key health indicators**
-
-| Indicator | Healthy | Action Required |
-|---|---|---|
-| Failed job rate | <5% over 7 days | Investigate recurring failures |
-| AWX pods | All `Running` | Restart failing pods; check logs |
-| Instance capacity | <80% consumed | Scale instance group or reduce concurrent jobs |
-| Credential expiry | >30 days remaining | Rotate and update credentials |
-| Job queue depth | Low, clearing quickly | Add capacity if queue persists |
-
----
-
-## Ansible Health Check Flow
-> Part of the [Ansible Operations](../index.md) reference.
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+| Check | Good |
+|---|---|
+| Containers or pods | All are `Up` or `Running` |
+| Failed services | None |
+| **Automation Execution > Infrastructure > Instances** | All are ready, with free capacity |
+| Last sync of projects and inventories | Successful |
 
 ## See also
 
-- [Ansible — Procedures](../procedures/)
-- [Ansible — CLI Reference](../cli-reference/)
-- [Ansible — Common Issues](../../troubleshooting/common-issues/)
+- [Diagnostics](../../troubleshooting/diagnostics/index.md)
+- [Scripts](../scripts/index.md)

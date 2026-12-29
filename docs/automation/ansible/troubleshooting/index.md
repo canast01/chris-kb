@@ -4,19 +4,18 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Ansible — Troubleshooting navigation for Common Issues, Diagnostics, Escalation."
+description: "Find and fix Ansible problems: unreachable servers, sudo, variables, vault, silent problems and error messages."
 ---
 # Ansible — Troubleshooting
 
 <div class="kb-summary">
-Ansible — Troubleshooting navigation for Common Issues, Diagnostics, Escalation.
-
-*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
+How to find and fix problems with Ansible, and where to get help.
 </div>
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="common-issues/"><strong>Common Issues</strong><span>Quick reference for common problems and resolutions.</span></a>
-<a class="kb-card" href="diagnostics/"><strong>Diagnostics</strong><span>Diagnostic procedures and log analysis.</span></a>
-<a class="kb-card" href="escalation/"><strong>Escalation</strong><span>Vendor escalation procedures and support contacts.</span></a>
+<a class="kb-card" href="common-issues/"><strong>Common Issues</strong><span>Find your problem, and fix it.</span></a>
+<a class="kb-card" href="diagnostics/"><strong>Diagnostics</strong><span>Find the cause step by step.</span></a>
+<a class="kb-card" href="escalation/"><strong>Escalation</strong><span>What to do in an emergency, what to collect, and who can help.</span></a>
+<a class="kb-card" href="known-issues/"><strong>Error Messages</strong><span>What the messages mean, and what to do.</span></a>
 </div>
 

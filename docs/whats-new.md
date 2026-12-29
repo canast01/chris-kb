@@ -19,6 +19,18 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Ansible pages rewritten
+
+- **21 pages rewritten** in plain English for Ansible and Ansible Automation Platform, checked against the Ansible and Red Hat documentation.
+- **Tested with real Ansible** (ansible-core 2.22.1) and made-up servers. The tests found problems that the old pages didn't mention:
+    - Ansible ends with code 0 [when no server matched](automation/ansible/architecture/how-it-works/index.md#exit-codes)
+    - A rolling update [goes on when a server becomes unreachable](automation/ansible/operations/scripts/index.md#rolling-update)
+    - A change of the vault password [can stop halfway](automation/ansible/security/encryption/index.md#change-the-vault-password)
+- **Old scripts removed.** Two could give a false OK, and one could put back an old database password. If you used them, read [the note](automation/ansible/operations/scripts/index.md).
+- **Security fixes:** the old pages turned off host key checks and put passwords in commands.
+- **New:** [the way to platform 2.7](automation/ansible/operations/install-upgrade/index.md#upgrade-the-platform-to-27), which has no RPM installer.
+- Nothing was run on real servers, on Windows, or on the platform.
+
 ### 2026-12-29 — GitHub Actions pages rewritten
 
 - **21 pages rewritten** in plain English for GitHub Actions and your own runners, and checked against GitHub's documentation.

@@ -2,162 +2,117 @@
 tags:
   - ansible
   - security
-description: "Ansible access control: SSH key management, service account scoping, sudo privilege restriction, and RBAC controls for AWX/Automation Controller job..."
+description: "Who can change what with Ansible: the service account, sudo, Git, the control node, and roles in Ansible Automation Platform."
 ---
 # Ansible — Access Control
 
 <div class="kb-summary">
-Ansible access control: SSH key management, service account scoping, sudo privilege restriction, and RBAC controls for AWX/Automation Controller job templates.
+Who may run what, and why the Ansible account is as powerful as root.
 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
-## Before you begin
-
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
-
----
-
-## AWX / AAP RBAC Model
-
-Ansible Automation Platform enforces role-based access control at the organization, team, and object level.
-
 ```d2
 direction: right
-
-ORG: "Organization" {shape: rectangle}
-TEAM: "Teams" {shape: rectangle}
-USER: "Users" {shape: rectangle}
-CRED: "Credentials" {shape: rectangle}
-INV: "Inventories" {shape: rectangle}
-PROJ: "Projects" {shape: rectangle}
-JT: "Job Templates" {shape: rectangle}
-ROLE: "Role Assignment\nAdmin / Execute / Use / Read" {shape: rectangle}
-
-ORG -> TEAM
-TEAM -> USER
-ORG -> CRED
-ORG -> INV
-ORG -> PROJ
-ORG -> JT
-USER -> ROLE
+g: "Git\nwho may change playbooks"
+c: "Control node or platform\nwho may start them"
+a: "Ansible account\nroot on the servers"
+s: "Servers"
+g -> c -> a -> s
 ```
 
-### Sudoers — Scope Privilege Escalation
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
-```bash
-# /etc/sudoers.d/ansible
-# Allow ansible user to sudo only specific commands (preferred)
-ansible ALL=(root) NOPASSWD: /usr/bin/dnf, /usr/bin/yum, /usr/bin/apt-get, \
-  /usr/bin/systemctl, /usr/sbin/service
+## Before you begin
 
-# If full sudo required, restrict to specific hosts only via sudoers
-# Avoid: ansible ALL=(ALL) NOPASSWD: ALL
-```
+- **Access:** the control node, and root on one test server
+- **Changes:** a mistake in sudo settings can lock you out. Keep a second root session open
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
-```yaml
-# Enforce become only on tasks that need it — not globally
-- name: Install packages (needs root)
-  ansible.builtin.package:
-    name: nginx
-    state: present
-  become: true
+## The Account on the Servers
 
-- name: Check app status (no escalation needed)
-  ansible.builtin.command:
-    cmd: /opt/app/bin/status
-  become: false
-```
+**If Ansible can use `sudo`, treat its key like the root password.** Whoever has the key, or can change the playbooks, can do everything.
 
-## Inventory Access Controls
+!!! warning "A short list of allowed commands doesn't work"
+    Ansible copies a small program to the server and runs it with `sudo`. The file name is different each time. A sudo rule that allows only `dnf` or `systemctl` blocks Ansible's modules. It also protects less than it seems: with `dnf` or an editor, a person can become root. Ansible says it clearly: [you cannot limit privilege escalation to certain commands](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_privilege_escalation.html).
 
-```yaml
-# Limit playbook runs to specific groups
-ansible-playbook site.yml --limit webservers
-ansible-playbook site.yml --limit "prod:&webservers"   # prod AND webservers
-ansible-playbook site.yml --limit "all:!databases"     # exclude databases
+Protect the account in other ways:
 
-# In AWX — set inventory source limits per job template
-# Job Template → "Limit" field → "webservers"
-```
-
-## Credential Isolation
-
-AWX never exposes credential values to job runs — the automation controller injects them as environment variables or files inside an isolated execution environment.
-
-```yaml
-# Bad — plaintext credential in vars
-db_password: "mysecret"
-
-# Good — credential injected by AAP at runtime
-# SSH credentials: injected as SSH_AUTH_SOCK / private key file
-# Cloud credentials: injected as AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
-# Custom credentials: injected per credential type input fields
-```
-
-### Custom Credential Types
-
-```json
-// Input configuration (what fields to collect)
-{
-  "fields": [
-    {"id": "api_token", "label": "API Token", "secret": true, "type": "string"},
-    {"id": "api_url",   "label": "API URL",   "secret": false, "type": "string"}
-  ]
-}
-
-// Injector configuration (how to expose in job)
-{
-  "env": {
-    "MY_APP_TOKEN": "{{ api_token }}",
-    "MY_APP_URL":   "{{ api_url }}"
-  }
-}
-```
-
-## Audit and Compliance
-
-```bash
-# AWX activity stream — full audit log
-curl -H "Authorization: Bearer $AWX_TOKEN" \
-  "https://awx.example.com/api/v2/activity_stream/?page_size=50" \
-  | python3 -m json.tool
-
-# Filter by user
-curl -H "Authorization: Bearer $AWX_TOKEN" \
-  "https://awx.example.com/api/v2/activity_stream/?actor__username=jsmith"
-
-# Job history — who ran what, when, against which hosts
-curl -H "Authorization: Bearer $AWX_TOKEN" \
-  "https://awx.example.com/api/v2/jobs/?created_by__username=jsmith&page_size=20"
-```
-
-
-```text title="Expected output"
-Output varies; see https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html-single/automation_execution_api_overview/index (on AAP 2.5+ these endpoints are under /api/controller/v2/ via the platform gateway; AWX keeps /api/v2/)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to awx.example.com port 443: Connection refused` | Confirm the AWX/AAP web service is running and verify the hostname/port in your curl command. |
-
-| Audit Event | AWX Log Location |
+| Rule | How |
 |---|---|
-| Job launch | Activity stream + job events |
-| Credential use | Activity stream |
-| User login | Activity stream + system logs |
-| RBAC change | Activity stream |
-| Inventory update | Activity stream |
+| One account only for Ansible | No person uses it to sign in |
+| Sign in only with a key or a certificate | No password for SSH |
+| Only from the control node | `from="<control_node_ip>"` before the key in `authorized_keys` |
+| Different keys for test and production | A stolen test key doesn't open production |
+| Write down what it does | Send the sudo log to your log server |
 
----
+## The sudo Rule
+
+With a password, which Ansible asks for (`--ask-become-pass`) or reads from a vault:
+
+```text
+ansible ALL=(ALL) ALL
+```
+
+With `NOPASSWD: ALL`, the key alone is enough to become root. Many teams need this for automation. If you do, protect the key even better.
+
+```bash
+sudo visudo -cf <new_rule_file>
+sudo -l -U ansible
+```
+
+Check the file with `visudo -cf` **before** you copy it to `/etc/sudoers.d/`. In a playbook, use `validate`:
+
+```yaml
+- name: Install the sudo rule
+  ansible.builtin.copy:
+    src: ansible.sudoers
+    dest: /etc/sudoers.d/ansible
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  become: true
+```
+
+## The Project in Git
+
+Whoever changes a playbook gets root on your servers with the next run. So:
+
+- Protect the `main` branch, and ask for a review by a second person
+- Run production only from `main`
+- Look at new collections and roles before you use them. They're code from other people
+
+## The Control Node
+
+- Only a few people should sign in there
+- Nobody else should be able to read the key, the vault password file or the project. Check with `ls -l`
+- **Don't run Ansible in a folder that everybody can write to**, such as `/tmp`
+
+## Ansible Automation Platform
+
+The platform lets people start a job **without** seeing the key or the password. This is its biggest advantage for security.
+
+| You want | Do this |
+|---|---|
+| A person can only start one job | Give a role to *execute* on that job template, nothing more |
+| A person can see everything, but change nothing | Make the person an *auditor* |
+| Teams don't see each other's work | One *organization* for each team |
+| A second person must agree | An *approval* step in a workflow |
+| Fewer accounts to manage | Give roles to **teams**, and connect them to your directory |
+
+- **Keep the number of administrators small.** Look at the list every three months
+- With *Prompt on launch* for variables, the person who starts the job can change **any** variable, because `-e` always wins. Use a *survey* with fixed choices
+
+## Verify
+
+- [ ] The Ansible key works only from the control node
+- [ ] A test user in the platform can start the job, but not see or change the credential
+- [ ] Nobody can push to `main` without a review
 
 ## See also
 
-- [Ansible — Authentication](../authentication/)
-- [Ansible — Hardening](../hardening/)
-- [Ansible — Encryption](../encryption/)
+- [Authentication](../authentication/index.md)
+- [Hardening](../hardening/index.md)
+- [Encryption](../encryption/index.md)

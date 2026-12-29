@@ -2,191 +2,156 @@
 tags:
   - ansible
   - security
-description: "Ansible encryption: ansible-vault encrypt, encrypt_string, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings."
+description: "Protect secrets with Ansible Vault: encrypt files, vault passwords, change a vault password safely, no_log, and secret managers."
 ---
 # Ansible — Encryption
 
 <div class="kb-summary">
-Ansible encryption: `ansible-vault encrypt`, `encrypt_string`, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings.
+How to keep passwords out of Git, out of logs and out of the process list.
 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
-direction: down
-
-ansible_vault: "Ansible Vault" {shape: rectangle}
-tls_certificate_management: "TLS Certificate Management" {shape: rectangle}
-ssh_transport_encryption: "SSH Transport Encryption" {shape: rectangle}
-sensitive_task_output: "Sensitive Task Output" {shape: rectangle}
-encryption_standards_summary: "Encryption Standards Summary" {shape: rectangle}
-
-ansible_vault -> tls_certificate_management: hardens
-tls_certificate_management -> ssh_transport_encryption: hardens
-ssh_transport_encryption -> sensitive_task_output: hardens
-sensitive_task_output -> encryption_standards_summary: hardens
+direction: right
+v: "vault.yml\nencrypted, in Git"
+p: "Vault password\nin a secret manager"
+a: "ansible-playbook"
+s: "Server\ngets the real value"
+v -> a
+p -> a
+a -> s: "no_log: true"
 ```
+
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the project folder and the vault password
+- **Changes:** encrypting a file changes it. If you lose the vault password, **nobody can open the file again**
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
----
+## Which Way?
 
-## Ansible Vault
+| Way | Good for |
+|---|---|
+| **A secret manager**, such as HashiCorp Vault | Teams. You see who read what, and a change is easy. See [Integrations](../../architecture/integrations/index.md#hashicorp-vault) |
+| **Ansible Vault** | Small projects, and passwords that rarely change |
 
-Ansible Vault encrypts sensitive data at rest using AES256 (AES-CTR with an HMAC-SHA256 integrity check). Encrypted content lives alongside plaintext YAML in the same repository — safely committed to Git.
+Ansible Vault protects the file **on the disk and in Git**. During a run, the values are open in memory, and a template writes them to the server as normal text.
 
-```d2
-direction: down
+## Encrypt a File
 
-s: "Secret in plain text" {shape: rectangle}
-e: "ansible-vault\nencrypt_string" {shape: rectangle}
-f: "Encrypted variable file\nsafe to keep in Git" {shape: rectangle}
-k: "Vault password\nnever in Git" {shape: rectangle}
-p: "Playbook run\ndecrypts in memory" {shape: rectangle}
-h: "Managed hosts" {shape: rectangle}
-
-s -> e
-k -> e
-e -> f
-f -> p
-k -> p
-p -> h: "SSH"
+```bash
+ansible-vault create --vault-id prod@prompt inventory/prod/group_vars/db/vault.yml
+ansible-vault edit   --vault-id prod@prompt inventory/prod/group_vars/db/vault.yml
 ```
 
-### Recommended Layout
-
-```text
-group_vars/
-└── prod/
-    ├── main.yml    # plaintext — references vault_ vars
-    └── vault.yml   # encrypted — actual secret values
-```
+Use two files, so that you can still search for the names:
 
 ```yaml
 # vault.yml (encrypted)
-vault_db_password: "<db-password>"   # placeholder: type real values only in the encrypted file
-vault_api_key: "<api-key>"
+vault_db_password: the-real-password
 
-# main.yml (plaintext)
+# vars.yml (normal text)
 db_password: "{{ vault_db_password }}"
-api_key: "{{ vault_api_key }}"
 ```
 
-### Multiple Vault IDs
+- `prod` is a label. With different labels and passwords for test and production, a mistake can't open the wrong file
+- Your editor can leave copies behind, such as swap files. See [Ansible's tips](https://docs.ansible.com/projects/ansible/latest/vault_guide/vault_encrypting_content.html)
+
+## Encrypt One Value
+
+Let Ansible ask for it:
 
 ```bash
-# Encrypt per environment
-ansible-vault encrypt group_vars/prod/vault.yml --vault-id prod@~/.vault_pass_prod
-ansible-vault encrypt group_vars/staging/vault.yml --vault-id staging@~/.vault_pass_staging
-
-# Run with multiple IDs
-ansible-playbook site.yml \
-  --vault-id prod@~/.vault_pass_prod \
-  --vault-id staging@~/.vault_pass_staging
+ansible-vault encrypt_string --vault-id prod@prompt --prompt --name vault_db_password
 ```
 
-### CI/CD Integration
+**Don't write the secret in the command.** It stays in your shell history.
 
-| Method | How | When |
-|---|---|---|
-| File on runner | CI writes secret to temp file | Simple pipelines |
-| Environment variable | `ANSIBLE_VAULT_PASSWORD_FILE` | CI with secret masking |
-| Script | Fetches password from secrets manager at runtime | HashiCorp Vault / AWS Secrets Manager |
+## The Vault Password
+
+```bash
+ansible-playbook site.yml -i inventory/prod --vault-id prod@prompt
+ansible-playbook site.yml -i inventory/prod --vault-id prod@<script>-client
+```
+
+A script can ask your secret manager for the password. If its name ends in `-client`, Ansible also gives it the label. See [Ansible's page](https://docs.ansible.com/projects/ansible/latest/vault_guide/vault_managing_passwords.html).
+
+If you must use a file: mode `0600`, **not** in the project, and in `.gitignore`.
+
+## Change the Vault Password
+
+!!! warning "ansible-vault rekey can stop halfway"
+    It changes one file after the other. In our test, one file in the list wasn't encrypted. Ansible stopped there: the files before it had the **new** password, the files after it still had the **old** one. **Keep both passwords until every file is checked.**
+
+1. Commit everything, so that you can go back
+2. Make the list, and check that **every** file opens with the old password. If the list has 0 files, something is wrong:
+
+    ```bash
+    grep -rl '^\$ANSIBLE_VAULT;' inventory roles > vault-files.txt
+    wc -l vault-files.txt
+    while IFS= read -r f; do
+      ansible-vault view --vault-id prod@<old_password_file> "$f" > /dev/null || echo "PROBLEM: $f"
+    done < vault-files.txt
+    ```
+
+3. No problems? Change them:
+
+    ```bash
+    while IFS= read -r f; do
+      ansible-vault rekey --vault-id prod@<old_password_file> --new-vault-id prod@<new_password_file> "$f" \
+        || { echo "STOPPED at $f"; break; }
+    done < vault-files.txt
+    ```
+
+4. Do step 2 again, with the **new** password file
+5. Commit. Change the password in your pipeline. Keep the old password: **older commits still need it**
+
+This list has only files that are encrypted as a whole. Single values from `encrypt_string` are inside normal files, and `rekey` can't change them. Find them with `grep -rl '!vault' inventory roles`, and make them again.
+
+**A new vault password doesn't help if the old one was stolen.** The thief can open the old commits. Change the secrets themselves.
+
+## Keep Secrets Out of the Output
 
 ```yaml
-# GitHub Actions
-- name: Write vault password
-  run: echo "${{ secrets.VAULT_PASSWORD }}" > ~/.vault_pass && chmod 600 ~/.vault_pass
-
-- name: Run playbook
-  run: ansible-playbook -i inventory/ site.yml
-  env:
-    ANSIBLE_VAULT_PASSWORD_FILE: ~/.vault_pass
-```
-
-## TLS Certificate Management
-
-```yaml
-- name: Generate ECC private key
-  community.crypto.openssl_privatekey:
-    path: /etc/ssl/private/app.key
-    type: ECC
-    curve: secp384r1
-    mode: '0640'
-
-- name: Generate CSR
-  community.crypto.openssl_csr:
-    path: /etc/ssl/csr/app.csr
-    privatekey_path: /etc/ssl/private/app.key
-    common_name: "{{ ansible_fqdn }}"
-    subject_alt_name: "DNS:{{ ansible_fqdn }}"
-
-- name: Deploy cert from HashiCorp Vault PKI
-  community.hashi_vault.vault_write:
-    path: pki/issue/web-role
-    data:
-      common_name: "{{ ansible_fqdn }}"
-      ttl: "720h"
-  register: vault_cert
+- name: Write the settings with the password
+  ansible.builtin.template:
+    src: app.conf.j2
+    dest: /etc/app/app.conf
+    owner: root
+    group: app
+    mode: "0640"
   no_log: true
-
-- name: Write certificate and key
-  ansible.builtin.copy:
-    content: "{{ item.content }}"
-    dest: "{{ item.dest }}"
-    mode: "{{ item.mode }}"
-  loop:
-    - content: "{{ vault_cert.data.data.certificate }}"
-      dest: /etc/ssl/certs/app.crt
-      mode: '0644'
-    - content: "{{ vault_cert.data.data.private_key }}"
-      dest: /etc/ssl/private/app.key
-      mode: '0640'
-  no_log: true
+  diff: false
 ```
 
-## SSH Transport Encryption
+- `diff: false` is important: `--diff` would show the content of the file
+- Since ansible-core 2.22, Ansible also hides vault values by itself, as `$REDACTED$`. Keep `no_log`: a changed copy of the secret, or another tool's log, isn't covered
+- Use a module that takes the password as an option, such as `community.mysql.mysql_user`. Don't build a command with the password in it
 
-```ini
-# ansible.cfg — enforce strong ciphers
-[ssh_connection]
-ssh_args = -C -o ControlMaster=auto -o ControlPersist=60s \
-           -o Ciphers=chacha20-poly1305@openssh.com,aes256-gcm@openssh.com \
-           -o MACs=hmac-sha2-256-etm@openssh.com \
-           -o KexAlgorithms=curve25519-sha256
-```
+## The Way to the Servers
 
-## Sensitive Task Output
-
-```yaml
-# Suppress output for tasks handling secrets
-- name: Set database password
-  ansible.builtin.command:
-    cmd: "mysql -u root -e \"ALTER USER 'app'@'%' IDENTIFIED BY '{{ db_password }}';\""
-  no_log: true
-  changed_when: true
-```
-
-## Encryption Standards Summary
-
-| Data Category | Method |
+| Connection | Encrypted? |
 |---|---|
-| Secrets at rest (vars files) | Ansible Vault AES256 (AES-CTR + HMAC-SHA256) |
-| SSH transport | Ed25519 keys + AES-256-GCM |
-| WinRM transport | HTTPS TLS 1.2+ |
-| TLS certificates | ECC P-384 or RSA 4096 |
-| AWX credential storage | AES-256 (Django Fernet) |
-| HashiCorp Vault secrets | AES-256-GCM (Transit engine) |
+| SSH | Yes |
+| WinRM over HTTPS | Yes |
+| WinRM over HTTP with Kerberos | Yes, the messages |
+| WinRM over HTTP with Basic | **No. Don't use it** |
 
----
+## Ansible Automation Platform
+
+The platform encrypts credentials in its database [with AES-256](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.6/secure-ref_aap_operational_secrets). The key is the file `SECRET_KEY`. **Without this key, a database backup can't give you the credentials back.** See [Backup](../../operations/backup-restore/index.md).
+
+## Verify
+
+- [ ] [This script](../../operations/scripts/index.md#find-secrets-that-are-not-encrypted) finds no open files
+- [ ] The vault password isn't in Git
+- [ ] A run with `-v --diff` shows no secret
 
 ## See also
 
-- [Ansible — Hardening](../hardening/)
-- [Ansible — Authentication](../authentication/)
-- [Ansible — Access Control](../access-control/)
+- [Procedures: change a password](../../operations/procedures/index.md#change-a-password-in-an-app)
+- [Hardening](../hardening/index.md)

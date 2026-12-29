@@ -3,58 +3,69 @@ tags:
   - ansible
   - faq
   - operations
-description: "Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers to common questions about Ansible: versions, AWX, secrets, exit codes, Windows, tags and check mode."
 ---
 # Ansible — Frequently Asked Questions
 
-*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
-
 <div class="kb-summary">
-Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers to the questions that people ask most.
+
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
-![Ansible — Frequently Asked Questions](../../../assets/automation-ansible-operations-faq.svg)
 
-## General
+```d2
+direction: right
+q: "Your question"
+a: "Short answer here"
+p: "Full page"
+q -> a -> p
+```
 
-**Q: What version of Ansible is recommended for enterprise deployments?**
-A: The latest ansible-core is 2.22 (released 2026-11-02); 2.20 and 2.21 are still maintained, while 2.15–2.17 are end of life ([support matrix](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html)). On Ansible Automation Platform 2.5–2.7 the platform default is ansible-core 2.16, with 2.18 execution environments available (and 2.20 on AAP 2.7) ([AAP life cycle](https://access.redhat.com/support/policy/updates/ansible-automation-platform)). Run `ansible --version` to check.
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
-**Q: How do I check the current Ansible version?**
-A: `ansible --version`
+## Versions
 
-## Configuration
+**Q: Should I install `ansible` or `ansible-core`?**
+A: `ansible` has many collections in it and is easy to start with. `ansible-core` is small, and you choose the collections and their versions yourself. That's better for a team. See [Design Standards](../architecture/design-standards/index.md#fixed-versions).
 
-**Q: What is the default inventory format and when should it be changed?**
-A: INI format is the default. Switch to YAML inventory when you need groups-of-groups, host vars inline, or dynamic inventory merging — YAML is easier to read at scale.
+**Q: Which version should I use?**
+A: One that still gets security fixes. In December 2026, that's ansible-core 2.22 or 2.21. See the [Release Notes](../release-notes.md).
 
-**Q: How do I enable fact caching to speed up large playbooks?**
-A: Set `fact_caching = jsonfile` and `fact_caching_connection = /tmp/ansible_facts` in `ansible.cfg`. Facts are cached per host for `fact_caching_timeout` seconds (default 86400).
+**Q: Should I start with AWX?**
+A: Be careful. The last release is from July 2024, and releases are paused. Ansible Automation Platform is the product with support.
 
-## Operations
+## Running
 
-**Q: How do I perform a rolling upgrade without downtime?**
-A: Use `serial: 1` (or a percentage like `serial: 20%`) in your play definition. Combined with `max_fail_percentage: 0`, this ensures Ansible aborts on the first host failure before continuing.
+**Q: My pipeline is green, but nothing changed. Why?**
+A: Maybe no server matched. Ansible then ends with code 0. Check the number of servers with [this playbook](scripts/index.md#check-all-servers).
 
-**Q: What is the correct procedure to add a new managed host?**
-A: Add the hostname to inventory, ensure SSH key is distributed (`ssh-copy-id`), then run `ansible hostname -m ping` to verify connectivity before including it in playbook runs.
+**Q: Is `--check` safe?**
+A: Mostly. Modules then don't change anything. But a task with `check_mode: false` runs for real, and tasks that depend on earlier ones can fail or be skipped. `--diff` can also show secrets.
 
-## Troubleshooting
+**Q: How do I run on one server only?**
+A: Use `--limit web01.example.com`. Add `--list-hosts` first, to see what it matches.
 
-**Q: Ansible shows 'DEPRECATION WARNING: Distribution Ubuntu 20.04 on host X should use /usr/bin/python3'. What does it mean?**
-A: The `ansible_python_interpreter` is not set explicitly. Add `ansible_python_interpreter=/usr/bin/python3` to host_vars or inventory group_vars to suppress and ensure correct interpreter.
+**Q: Can I go on from the task that failed?**
+A: `--start-at-task "<name>"` skips everything before it, also tasks that set variables. It's safer to write tasks that you can repeat, and to run it all again.
 
-**Q: Performance is slow on large inventories — where do I start?**
-A: Check `forks` in `ansible.cfg` (default 5, raise to 20-50). Enable pipelining (`pipelining = True`). Enable fact caching. Use `--limit` to scope runs. Profile with the `ansible.posix.profile_tasks` callback (`callbacks_enabled = ansible.posix.profile_tasks` in `[defaults]`).
+**Q: Why did my handler not run?**
+A: Handlers run only after a change, and at the end of the play. If a later task fails, they don't run. Use `--force-handlers`, or `meta: flush_handlers` at the right place.
 
-## Backup and Recovery
+## Secrets
 
-**Q: How often should I back up Ansible inventory and playbooks?**
-A: Store everything in Git. Commit after every change. For AWX/Tower, export job templates and credentials via `awx export` weekly and store in version control.
+**Q: Can I put passwords in Git?**
+A: Only if they're encrypted with Ansible Vault, and the vault password is somewhere else. A secret manager is better. See [Encryption](../security/encryption/index.md).
 
-**Q: Can I restore a single role without a full repository restore?**
-A: Yes — use `git checkout <commit> -- roles/rolename/` to restore a specific role from history without touching other files.
+**Q: Can I give a password with `-e`?**
+A: No. Others on the same computer can see it in the list of processes, and it stays in your shell history.
 
-## See Also
+## Windows
 
-- [Ansible Operations](index.md)
-- [Ansible Troubleshooting](../../troubleshooting//)
+**Q: Does Ansible work with Windows?**
+A: Yes, for servers that it changes. The control node must be Linux, macOS or WSL. See [Windows](../security/authentication/index.md#windows).
+
+## See also
+
+- [Common Issues](../troubleshooting/common-issues/index.md)
+- [How It Works](../architecture/how-it-works/index.md)

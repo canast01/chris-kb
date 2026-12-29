@@ -2,186 +2,183 @@
 tags:
   - ansible
   - architecture
-description: "Ansible design standards: directory layout, role naming, variable precedence rules, vault encryption policy, and idempotency requirements for production..."
+description: "Rules for good Ansible projects: folders, inventories, fixed versions, a safe ansible.cfg, roles, checks and execution environments."
 ---
 # Ansible — Standards
 
 <div class="kb-summary">
-Ansible design standards: directory layout, role naming, variable precedence rules, vault encryption policy, and idempotency requirements for production playbooks.
+Our rules for a project that is safe, easy to read, and gives the same result each time.
 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
 direction: down
-
-project_layout: "Project Layout" {shape: rectangle}
-module_standards: "Module Standards" {shape: rectangle}
-variable_management: "Variable Management" {shape: rectangle}
-error_handling: "Error Handling" {shape: rectangle}
-tags: "Tags" {shape: rectangle}
-testing_with_molecule: "Testing with Molecule" {shape: rectangle}
-
-project_layout -> module_standards: hardens
-module_standards -> variable_management: hardens
-variable_management -> error_handling: hardens
-error_handling -> tags: hardens
-tags -> testing_with_molecule: hardens
+r: "Project in Git"
+i: "inventory/\nprod and test, apart"
+p: "playbooks/"
+o: "roles/"
+q: "requirements.yml\nfixed versions"
+r -> i
+r -> p
+r -> o
+r -> q
 ```
 
-## Project Layout
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
-## Module Standards
+## Before you begin
 
-### Always Use FQCN
+- **Access:** write access to the Git project
+- **Changes:** the files here change how all your playbooks run. Test them with the test inventory
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
-```yaml
-# Correct
-ansible.builtin.package:
-community.vmware.vmware_guest:
-amazon.aws.ec2_instance:
+## The Rules
 
-# Incorrect — short names (FQCN is recommended; ansible-lint rule fqcn)
-package:
-vmware_guest:
-```
-
-### Prefer Declarative Over Imperative
-
-```yaml
-# Declarative — idempotent
-- name: Ensure nginx is installed
-  ansible.builtin.package:
-    name: nginx
-    state: present
-
-# Imperative — avoid unless no module exists
-- name: Install nginx
-  ansible.builtin.command:
-    cmd: yum install -y nginx
-  args:
-    creates: /usr/sbin/nginx  # idempotency guard required
-```
-
-### shell/command Rules
-
-```yaml
-# Always add changed_when or creates/removes guards
-- name: Initialize app database
-  ansible.builtin.command:
-    cmd: /opt/app/bin/db-init
-    creates: /opt/app/.db-initialized
-  changed_when: true
-
-- name: Get app version (read-only)
-  ansible.builtin.command:
-    cmd: /opt/app/bin/app --version
-  register: app_version
-  changed_when: false
-  check_mode: false
-```
-
-## Variable Management
-
-### Vault File Structure
-
-```yaml
-# group_vars/prod/vault.yml (encrypted)
-vault_db_password: "prod-db-pass"
-vault_api_key: "prod-api-key"
-
-# group_vars/prod/main.yml (plaintext references)
-db_password: "{{ vault_db_password }}"
-api_key: "{{ vault_api_key }}"
-```
-
-### Precedence Design Rules
-
-| Layer | When to Use |
+| Rule | Why |
 |---|---|
-| `role/defaults/main.yml` | Safe defaults, always overridable |
-| `group_vars/all/` | Org-wide settings (NTP, DNS, log servers) |
-| `group_vars/<group>/` | Per-environment or per-tier settings |
-| `host_vars/<host>/` | Host-specific overrides — use sparingly |
-| `--extra-vars` | CI/CD inject version numbers, run IDs |
+| **One inventory folder for each environment** | A run for test can't reach production by mistake |
+| **Fix the version** of Ansible and of each collection | An update can't surprise you |
+| Use full names, such as `ansible.builtin.copy` | Two collections can have a module with the same name |
+| Give each task a `name` | You find the problem faster |
+| Set `become: true` only where it's needed | Fewer things run as root |
+| Use a module, not `shell` | A module knows if a change is needed |
+| Keep secrets in a vault | See [Encryption](../../security/encryption/index.md) |
+| `gather_facts: false` if you don't use facts | Faster |
+| Check with `ansible-lint` before you merge | It finds many mistakes |
 
-## Error Handling
+## Folders
 
-```yaml
-- name: Deploy application
-  block:
-    - name: Pull container image
-      community.docker.docker_image:
-        name: "myapp:{{ deploy_version }}"
-        source: pull
-    - name: Start container
-      community.docker.docker_container:
-        name: myapp
-        image: "myapp:{{ deploy_version }}"
-        state: started
-  rescue:
-    - name: Alert on failure
-      community.general.slack:
-        token: "{{ vault_slack_token }}"
-        channel: "#alerts"
-        msg: "Deployment failed on {{ inventory_hostname }}"
-  always:
-    - name: Clean up temp files
-      ansible.builtin.file:
-        path: /tmp/deploy_{{ deploy_version }}.tar.gz
-        state: absent
+```text
+project/
+  ansible.cfg
+  requirements.yml
+  inventory/
+    prod/
+      hosts.yml
+      group_vars/web/vars.yml
+      group_vars/web/vault.yml
+    test/
+      hosts.yml
+  playbooks/
+    site.yml
+  roles/
+    web/
+      defaults/main.yml
+      tasks/main.yml
+      handlers/main.yml
+      templates/
 ```
 
-## Tags
+Keep `group_vars` **inside** each inventory folder. Then the values for test and production stay apart.
+
+## Inventory
 
 ```yaml
-# Standard taxonomy
-tags:
-  - packages    # installs/removes
-  - config      # config file changes
-  - service     # service restarts
-  - security    # security tasks
-  - never       # skip by default (risky tasks)
-
-# Usage
-# ansible-playbook site.yml --tags packages,config
-# ansible-playbook site.yml --tags never --limit web01
+# inventory/prod/hosts.yml
+all:
+  children:
+    web:
+      hosts:
+        web01.example.com:
+        web02.example.com:
+    db:
+      hosts:
+        db01.example.com:
 ```
 
-## Testing with Molecule
+## A Safe ansible.cfg
+
+```ini
+[defaults]
+inventory = inventory/test
+roles_path = roles
+collections_path = collections
+forks = 10
+callback_result_format = yaml
+
+[ssh_connection]
+pipelining = True
+```
+
+- **The default inventory is test, not production.** For production, you must write `-i inventory/prod`
+- **Leave host key checking on.** It's the default. It [protects you against a fake server](https://docs.ansible.com/projects/ansible/latest/inventory_guide/connection_details.html)
+- **Don't set `become` here.** Then every task would run as root
+- `pipelining` is faster. It doesn't work if `requiretty` is on in sudo
+- Ansible **ignores** `ansible.cfg` in a folder that everyone can write to. It shows a warning
+
+`ansible-config dump --only-changed` shows which settings are really used.
+
+## Fixed Versions
+
+```yaml
+# requirements.yml
+collections:
+  - name: ansible.posix
+    version: "2.2.2"
+  - name: community.general
+    version: "14.1.0"
+```
 
 ```bash
-molecule test           # full cycle
-molecule converge       # apply playbook
-molecule verify         # run assertions
-molecule login          # SSH into instance
+ansible-galaxy collection install -r requirements.yml -p collections
+ansible-galaxy collection list
 ```
 
+These are the newest versions in December 2026. Check that each one supports your version of Ansible.
 
-```text title="Expected output"
-Output varies by Molecule version and driver; see https://ansible.readthedocs.io/projects/molecule/usage/
+## Tasks That Are Safe to Repeat
+
+```yaml
+- name: Is the app installed already?
+  ansible.builtin.stat:
+    path: /opt/app/bin/app
+  register: app
+
+- name: Install the app
+  ansible.builtin.command: /opt/install/setup.sh --silent
+  when: not app.stat.exists
+
+- name: Read the version
+  ansible.builtin.command: /opt/app/bin/app --version
+  register: version
+  changed_when: false
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Molecule could not find a valid driver` | Install the required driver with `pip install 'molecule-plugins[docker]'` or `pip install 'molecule-plugins[vagrant]'` depending on your molecule.yml configuration. |
+A `when` must give true or false. Since ansible-core 2.19, `when: some_text` is an error. Write `when: some_text | length > 0`.
 
-## Code Review Checklist
+## Execution Environments
 
-| Item | Check |
-|---|---|
-| All modules use FQCN | `ansible.builtin.` prefix |
-| No plaintext secrets | None in task args |
-| Vault vars prefixed `vault_` | `vault_db_password` pattern |
-| Tasks have meaningful names | Not just module names |
-| Idempotency verified | Second run: `changed=0` |
-| `no_log: true` on sensitive tasks | Credential tasks suppressed |
-| `changed_when` on command/shell | Not left at default |
-| Check mode compatible | `--check` doesn't error |
+An *execution environment* is a container with Ansible, collections and Python packages. Everybody then uses the same versions. Ansible Automation Platform always uses them.
 
----
+```yaml
+# execution-environment.yml
+version: 3
+images:
+  base_image:
+    name: <registry>/<base_image>:<exact_tag>
+dependencies:
+  galaxy: requirements.yml
+```
+
+```bash
+ansible-builder build -t <registry>/<name>:1.0.0
+ansible-navigator run playbooks/site.yml -i inventory/test --eei <registry>/<name>:1.0.0 -m stdout
+```
+
+- **Write `version: 3`.** Without it, `ansible-builder` thinks that the file has version 1
+- Don't use the tag `latest`. It can change from one day to the next
+
+## Verify
+
+- [ ] `ansible-lint` shows no errors
+- [ ] A second run shows `changed=0`
+- [ ] Without `-i`, a run goes to test
+- [ ] All versions in `requirements.yml` are fixed
 
 ## See also
 
-- [Ansible — Deploy](../../deploy/)
+- [How It Works](../how-it-works/index.md)
+- [Hardening](../../security/hardening/index.md)
+- [Set up Ansible](../../deploy/index.md)

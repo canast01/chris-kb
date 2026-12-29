@@ -2,184 +2,132 @@
 tags:
   - ansible
   - operations
+description: "What to back up for Ansible and Ansible Automation Platform, how to do it for containers, OpenShift and RPM, and how to test a restore."
 ---
 # Ansible — Backup & Restore
 
-```bash
-# Ensure remote is current
-git push origin main
-git push origin --tags
+<div class="kb-summary">
+What you must save, what you can build again, and how to test it.
 
-# Mirror to secondary backup remote
-git remote add backup git@backup-gitlab.example.com:ansible/infrastructure.git
-git push backup --mirror
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
+</div>
+
+```d2
+direction: right
+g: "Project in Git\non a second server too"
+s: "Keys and vault password\nin a secret manager"
+p: "Platform\ndatabase and SECRET_KEY"
+t: "Test the restore\non another server"
+g -> t
+s -> t
+p -> t
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `fatal: remote backup already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-# On the AWX/AAP server
-awx-manage dumpdata --natural-foreign --natural-primary \
-  -e sessions -e admin \
-  > /tmp/awx-dump-$(date +%F).json
-
-scp /tmp/awx-dump-$(date +%F).json backup-server:/backups/awx/
-```
-
-```bash
-pip install awxkit
-
-# Export all objects (no resource flags = export everything; output goes to stdout)
-awx export \
-  --conf.host https://awx.example.com \
-  --conf.token "$AWX_TOKEN" > awx-backup-$(date +%F).json
-
-# Export specific types
-awx export --job_templates > job_templates.json
-awx export --credentials > credentials.json  # secret values are not exported
-awx export --inventory > inventories.json
-```
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible/awx/blob/devel/awxkit/awxkit/cli/resource.py (`awx export > exportfile`)
-```
-```yaml
-- name: Export AWX job templates
-  hosts: localhost
-  gather_facts: false
-  collections: [ansible.controller]
-  tasks:
-    - name: Export all job templates
-      ansible.controller.export:
-        job_templates: "all"
-      register: export_data
-
-    - name: Write export file
-      ansible.builtin.copy:
-        content: "{{ export_data | to_nice_json }}"
-        dest: "/backups/awx/job-templates-{{ ansible_date_time.date }}.json"
-```
-```bash
-# Push secrets to HashiCorp Vault
-ansible-vault view group_vars/prod/vault.yml | \
-  while IFS=': ' read -r key value; do
-    vault kv put secret/ansible/prod/$key value="$value"
-  done
-```
-
-```bash
-# Generate new password file
-openssl rand -base64 32 > ~/.ansible_vault_pass_new
-
-# Rekey all vault files
-find . -name "vault.yml" -exec ansible-vault rekey \
-  --new-vault-password-file ~/.ansible_vault_pass_new {} \;
-
-mv ~/.ansible_vault_pass_new ~/.ansible_vault_pass
-```
-
-```bash
-# 1. Install ansible-core
-dnf install -y epel-release ansible-core
-
-# 2. Restore SSH keys
-mkdir -p /home/ansible/.ssh && chmod 700 /home/ansible/.ssh
-scp backup-server:/backups/ansible/ssh/latest/* /home/ansible/.ssh/
-chown -R ansible: /home/ansible/.ssh && chmod 600 /home/ansible/.ssh/*
-
-# 3. Clone project
-git clone git@github.com:example/ansible-infrastructure.git /opt/ansible-project
-
-# 4. Install dependencies
-cd /opt/ansible-project
-ansible-galaxy collection install -r requirements.yml -p ./collections/
-ansible-galaxy role install -r requirements.yml
-
-# 5. Verify
-ansible all -i inventory/production/ -m ansible.builtin.ping
-ansible-vault view group_vars/prod/vault.yml
-```
-
-```bash
-# Kubernetes AWX operator: restore from an AWXBackup into a (new) AWX deployment
-cat <<EOF | kubectl apply -f -
-apiVersion: awx.ansible.com/v1beta1
-kind: AWXRestore
-metadata:
-  name: restore1
-  namespace: awx
-spec:
-  deployment_name: awx-prod
-  backup_name: awxbackup-2024-01-15
-EOF
-
-# Re-import job templates if needed
-awx import \
-  --conf.host https://awx.example.com \
-  --conf.token "$AWX_TOKEN" < awx-backup.json
-```
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible/awx-operator/blob/devel/roles/restore/README.md (delete the old AWX CR and its postgres-15 PVC first; see https://github.com/ansible/awx-operator/blob/devel/docs/upgrade/upgrading.md)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | AWXRestore does not complete | Check the operator log: `kubectl logs -n awx deployments/awx-operator-controller-manager -c awx-manager` (https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md). |
-
-```bash
-#!/bin/bash
-# Run monthly to verify backup integrity
-cd /opt/ansible-project
-
-git ls-remote backup HEAD && echo "PASS: Git backup remote reachable"
-test -f /backups/ansible/ssh/latest/ansible_ed25519 && echo "PASS: SSH key backup present"
-ansible-vault view group_vars/prod/vault.yml > /dev/null && echo "PASS: Vault decryption OK"
-test -f /backups/awx/awx-backup-$(date -d yesterday +%F).json && echo "PASS: AWX backup found"
-```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(Ansible)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Verify
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
-```
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the control node, or an administrator for the platform
+- **Changes:** a backup only reads, but the file has secrets in it. **A restore replaces data**
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
----
+## What to Save
 
----
+| What | How | Without it |
+|---|---|---|
+| The project | Git, with a real backup of the Git server | You lose your playbooks |
+| SSH keys, vault passwords | Secret manager | **You can't open the vault files again** |
+| Versions | `requirements.yml` and the execution environment file, in Git | You get other versions |
+| Platform database | See below | You lose jobs, users and credentials |
+| **`SECRET_KEY` of the platform** | In the platform backup. Check it | **All credentials in the database are lost** |
+
+You don't need to save the installed collections or the fact cache. Ansible can make them again.
+
+**A mirror of a Git repository isn't a backup.** If somebody deletes a branch, the mirror deletes it too.
+
+## Save the Installed Versions
+
+```bash
+ansible --version
+ansible-galaxy collection list
+pipx runpip ansible freeze > ansible-python-packages.txt
+```
+
+## Platform in Containers
+
+Go to the folder of the installer, with the **same inventory file** as for the installation:
+
+```bash
+ansible-playbook -i <inventory_file> ansible.containerized_installer.backup
+```
+
+It saves the databases, settings and data, normally in `./backups`. Then:
+
+1. Copy the files to **another** place, encrypted. They have secrets in them
+2. Save the inventory file and your certificates too. **The restore doesn't bring back certificates or database passwords**
+
+Restore:
+
+```bash
+ansible-playbook -i <inventory_file> ansible.containerized_installer.restore
+```
+
+!!! danger "A restore replaces the data of the platform"
+    It needs a platform that **works**, installed with the same version. It isn't a tool to build a broken server again. Read [Red Hat's page](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/administer-back_up_and_restore_your_containerized_deployment) first.
+
+If the database is on another server, or is a cloud service, back it up there.
+
+## Platform on OpenShift
+
+```yaml
+apiVersion: aap.ansible.com/v1alpha1
+kind: AnsibleAutomationPlatformBackup
+metadata:
+  name: backup-<date>
+  namespace: <namespace>
+spec:
+  no_log: true
+  deployment_name: <platform_name>
+```
+
+```bash
+oc apply -f backup.yml
+oc get ansibleautomationplatformbackup -n <namespace>
+oc get pvc -n <namespace>
+```
+
+The backup is in a volume **in the same cluster**. Copy it to another place. To restore, create an `AnsibleAutomationPlatformRestore`. See [Red Hat's page](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/administer-assembly_aap_recovery).
+
+## Platform From RPM (2.6 and Older)
+
+```bash
+sudo ./setup.sh -b
+```
+
+`./setup.sh -r` restores. Version 2.7 doesn't have this installer any more.
+
+## AWX
+
+The operator has `AWXBackup` and `AWXRestore`. **A data dump or `awx export` isn't a full backup.** `awx export` gives you the settings, but not the passwords.
+
+## Test the Restore
+
+Twice a year, on a **separate** server that can't reach production:
+
+1. Install the same version
+2. Restore the backup
+3. **Turn off all schedules before the test server can reach any network.** If not, it starts real jobs on real servers
+4. Start a job that uses a credential. This proves that `SECRET_KEY` is right
+5. Write down how long it took
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- [ ] The newest backup is less than one day old, and in another place
+- [ ] You can open one vault file with the password from the secret manager
+- [ ] The last restore test was less than six months ago
 
 ## See also
 
-- [Ansible — Procedures](../procedures/)
-- [Ansible — Health Checks](../health-checks/)
-- [Ansible — Common Issues](../../troubleshooting/common-issues/)
+- [Install and upgrade](../install-upgrade/index.md)
+- [Encryption](../../security/encryption/index.md)

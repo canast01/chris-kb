@@ -2,176 +2,145 @@
 tags:
   - ansible
   - security
+description: "How Ansible signs in: SSH keys and certificates, changing keys safely, Windows with Kerberos or SSH, and sign-in to Ansible Automation Platform."
 ---
 # Ansible — Authentication
 
-```bash
-# ED25519 — preferred (faster, smaller, equally secure)
-ssh-keygen -t ed25519 -C "ansible-control@prod" -f ~/.ssh/ansible_ed25519 -N ""
+<div class="kb-summary">
+How Ansible signs in to Linux, Windows and the platform, and how to change a key without locking yourself out.
 
-# RSA 4096 — for legacy systems that don't support Ed25519
-ssh-keygen -t rsa -b 4096 -C "ansible-control@prod" -f ~/.ssh/ansible_rsa -N ""
-```
+*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
+</div>
 
-```bash
-pip install pywinrm[kerberos]   # domain-joined hosts
-pip install pywinrm              # NTLM / basic
-```
-```yaml
-# group_vars/windows/main.yml
-ansible_connection: winrm
-ansible_winrm_transport: kerberos
-ansible_winrm_scheme: https
-ansible_winrm_server_cert_validation: validate
-ansible_port: 5986
-```
-```bash
-# Get Kerberos ticket before running playbook
-kinit svc-ansible@EXAMPLE.COM
-ansible -i inventory/ windows_hosts -m ansible.windows.win_ping
+```d2
+direction: right
+c: "Control node"
+l: "Linux\nSSH key or certificate"
+k: "Windows in a domain\nKerberos, port 5985"
+h: "Windows, local account\nHTTPS, port 5986"
+s: "Windows\nSSH, port 22"
+c -> l
+c -> k
+c -> h
+c -> s
 ```
 
-```text title="Expected output"
-Output varies; see https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html (Kerberos section)
-```
-
-!!! note "AAP 2.5 and later"
-    External authentication (LDAP, SAML, RADIUS) is configured in the platform gateway; non-local authentication in automation controller is deprecated ([AAP 2.5 release notes](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html-single/release_notes/index)). The two blocks below show the legacy AWX / AAP 2.4 controller settings.
-
-```yaml
-# AWX Settings → Authentication → LDAP
-LDAP Server URI: ldaps://dc01.example.com:636
-LDAP Bind DN: CN=svc-awx-ldap,OU=ServiceAccounts,DC=example,DC=com
-LDAP Bind Password: <vault secret>
-LDAP User Search:
-  - OU=Users,DC=example,DC=com
-  - SCOPE_SUBTREE
-  - (sAMAccountName=%(user)s)
-LDAP Group Search:
-  - OU=Groups,DC=example,DC=com
-  - SCOPE_SUBTREE
-  - (objectClass=group)
-LDAP User Attribute Map:
-  first_name: givenName
-  last_name: sn
-  email: mail
-LDAP Organization Map:
-  IT Infrastructure:
-    admins: CN=AWX-Admins,OU=Groups,DC=example,DC=com
-    users: CN=AWX-Users,OU=Groups,DC=example,DC=com
-```
-```yaml
-# AWX Settings → Authentication → SAML
-SAML Service Provider Entity ID: https://awx.example.com/sso/metadata/saml/
-SAML IdP URL: https://example.okta.com/app/ansible/sso/saml
-SAML ACS URL: https://awx.example.com/sso/complete/saml/
-SAML Organization Attribute Mapping:
-  IT Infra:
-    admins: ["awx-admins"]
-    users: ["awx-users"]
-```
-```bash
-awx users create \
-  --username breakglass-admin \
-  --password "$BREAKGLASS_PASS" \
-  --is_superuser true \
-  --conf.host https://awx.example.com \
-  --conf.token "$AWX_TOKEN"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: username already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-
-```bash
-echo "vault-password-here" > ~/.ansible_vault_pass
-chmod 600 ~/.ansible_vault_pass
-```
-```ini
-# ansible.cfg
-[defaults]
-vault_password_file = ~/.ansible_vault_pass
-```
-```bash
-#!/bin/bash
-vault kv get -field=password secret/ansible/vault-password
-```
-```ini
-[defaults]
-vault_password_file = ~/.get_vault_pass.sh
-```
-```bash
-ansible-playbook site.yml \
-  --vault-id prod@~/.vault_pass_prod \
-  --vault-id staging@~/.vault_pass_staging
-```
-
-```bash
-vault auth enable approle
-vault write auth/approle/role/ansible \
-  token_policies="ansible-policy" \
-  secret_id_ttl=24h \
-  token_ttl=1h
-
-ROLE_ID=$(vault read -field=role_id auth/approle/role/ansible/role-id)
-SECRET_ID=$(vault write -field=secret_id -f auth/approle/role/ansible/secret-id)
-export VAULT_ROLE_ID="$ROLE_ID"
-export VAULT_SECRET_ID="$SECRET_ID"
-```
-```yaml
-vars:
-  db_password: "{{ lookup('community.hashi_vault.hashi_vault',
-    'secret/data/prod/db:password',
-    auth_method='approle',
-    role_id=lookup('env','VAULT_ROLE_ID'),
-    secret_id=lookup('env','VAULT_SECRET_ID')) }}"
-```
-```ini
-[ssh_connection]
-ssh_args = -C -o ControlMaster=auto -o ControlPersist=60s \
-           -o ProxyJump=bastion.example.com
-```
-```yaml
-# host_vars/web01.prod.example.com/main.yml
-ansible_ssh_common_args: >-
-  -o ProxyJump=bastion.example.com
-  -o StrictHostKeyChecking=yes
-```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "User / Service" as USR
-participant "Ansible" as SVC
-participant "Identity Provider\n(LDAP / OIDC / AD)" as IDP
-participant "Token / Session Store" as TOKEN
-
-USR -> SVC: Authentication request
-SVC -> IDP: Validate credentials
-IDP --> SVC: Identity confirmed
-SVC -> TOKEN: Issue session token
-TOKEN --> SVC: Token granted
-SVC --> USR: Access allowed
-
-@enduml
-```
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** the control node, and an administrator account on one test server
+- **Changes:** changing a key can lock you out. Keep an open session until the new key works
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
----
+## Linux With an SSH Key
 
----
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/ansible -C "ansible control node"
+eval "$(ssh-agent)"
+ssh-add ~/.ssh/ansible
+ansible web -i inventory/test -m ansible.builtin.ping
+```
+
+The key has a **passphrase**. The agent keeps it open for your session. A pipeline gets its key from a secret store instead.
+
+For many servers, **SSH certificates** are better. They end by themselves, for example after eight hours, and you don't need to put keys on each server.
+
+## Change the Key
+
+**Add the new key first, test it, and only then remove the old one.**
+
+1. Make a new key, `~/.ssh/ansible_new`
+2. Add it next to the old one:
+
+    ```yaml
+    - name: Add the new key
+      hosts: all
+      tasks:
+        - name: Add it, and keep the others
+          ansible.posix.authorized_key:
+            user: ansible
+            key: "{{ lookup('ansible.builtin.file', '~/.ssh/ansible_new.pub') }}"
+            state: present
+    ```
+
+3. Test **only** the new key, on **every** server:
+
+    ```bash
+    ansible all -i inventory/prod -m ansible.builtin.ping \
+      --private-key ~/.ssh/ansible_new \
+      --ssh-common-args '-o IdentitiesOnly=yes -o IdentityAgent=none -o ControlPath=none'
+    ```
+
+4. Is every server fine? Then remove the old key with `state: absent`, and with the new key as `--private-key`
+
+!!! danger "Don't use exclusive: true for this"
+    `exclusive: true` deletes **all other keys** of the account. If the new key is wrong, nobody can sign in with this account any more.
+
+The extra SSH options in step 3 are important. Without them, SSH can use the old key from the agent, or a connection that's still open. The test is then green, although the new key doesn't work.
+
+## Windows
+
+| Way | Use it for | Settings |
+|---|---|---|
+| **Kerberos** | Servers in a domain | `ansible_connection: psrp`, `ansible_psrp_auth: kerberos` |
+| **HTTPS with NTLM** | Local accounts | `ansible_connection: psrp`, `ansible_psrp_auth: ntlm`, port 5986 |
+| **SSH** | Windows Server 2022 and newer | `ansible_connection: ssh`, `ansible_shell_type: powershell` |
+
+For Kerberos over port 5985:
+
+```yaml
+# group_vars/windows/vars.yml
+ansible_connection: psrp
+ansible_psrp_auth: kerberos
+ansible_psrp_protocol: http
+ansible_port: 5985
+ansible_user: svc-ansible@EXAMPLE.COM
+```
+
+```bash
+pipx inject ansible "pypsrp[kerberos]<=1.0.0"
+kinit svc-ansible@EXAMPLE.COM
+klist
+ansible windows -i inventory/test -m ansible.windows.win_ping
+```
+
+- **Kerberos encrypts the messages, also over HTTP.** Ansible [recommends this](https://docs.ansible.com/projects/ansible/latest/os_guide/windows_winrm.html) in a domain
+- **Don't use Basic or NTLM over HTTP.** The protection is missing or weak
+- **Avoid CredSSP.** It gives your password to the server
+- Use the server's full name, not its IP address. Kerberos needs the name
+- Don't write `ansible_psrp_cert_validation: ignore`. Give Ansible your CA certificate instead
+
+For SSH, set PowerShell as the default shell on the server. See [Ansible's page](https://docs.ansible.com/projects/ansible/latest/os_guide/windows_ssh.html).
+
+## Network Devices
+
+Use `ansible_connection: ansible.netcommon.network_cli`, and the right `ansible_network_os`. See [Integrations](../../architecture/integrations/index.md#network-devices).
+
+## Ansible Automation Platform
+
+- **People:** connect your directory with SAML, OpenID Connect or LDAP, in **Access Management > Authentication Methods**. Ask for a second factor there
+- **Emergency account:** keep one local administrator with a long password in a safe. Test it twice a year
+- **Pipelines:** use a token of a service account that can start only the jobs that it needs
+- **Old tokens:** a token is now valid for one year. **Tokens from version 2.4, or from 2.5 before June 2025, are [valid for 1000 years](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.6/secure-assembly_gw_token_based_authentication).** Look for them and delete them. Red Hat suggests 8 hours for users from a directory
+
+Read the token without showing it, and give it to `curl` without putting it in the command:
+
+```bash
+read -rsp 'Token: ' TOKEN; echo
+curl -sS --fail -H @- https://<gateway>/api/controller/v2/me/ <<< "Authorization: Bearer $TOKEN"
+unset TOKEN
+```
+
+## Verify
+
+- [ ] Each server answers with the new key, and with the options from step 3
+- [ ] The old key doesn't work any more
+- [ ] Nobody has turned off host key or certificate checks
 
 ## See also
 
-- [Ansible — Access Control](../access-control/)
-- [Ansible — Hardening](../hardening/)
-- [Ansible — Encryption](../encryption/)
+- [Ports](../../architecture/ports.md)
+- [Access Control](../access-control/index.md)
+- [Common Issues](../../troubleshooting/common-issues/index.md)

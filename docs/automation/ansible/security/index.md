@@ -2,20 +2,18 @@
 tags:
   - ansible
   - security
-description: "Ansible — Security reference: Authentication, Access Control, Encryption, Hardening."
+description: "Protect Ansible: keys and Windows sign-in, sudo and roles, secrets with Ansible Vault, and safe settings."
 ---
 # Ansible — Security
 
 <div class="kb-summary">
-Ansible — Security reference: Authentication, Access Control, Encryption, Hardening.
-
-*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
+How to protect Ansible, its keys and its secrets.
 </div>
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="authentication/"><strong>Authentication</strong><span>SSO, LDAP, local accounts, and identity sources.</span></a>
-<a class="kb-card" href="access-control/"><strong>Access Control</strong><span>Roles, permissions, and least privilege access.</span></a>
-<a class="kb-card" href="encryption/"><strong>Encryption</strong><span>TLS certificate management and data encryption.</span></a>
-<a class="kb-card" href="hardening/"><strong>Hardening</strong><span>Security baselines and compliance configuration.</span></a>
+<a class="kb-card" href="authentication/"><strong>Authentication</strong><span>SSH keys, Windows, tokens, and how to change a key safely.</span></a>
+<a class="kb-card" href="access-control/"><strong>Access Control</strong><span>Who may run what, and why sudo lists do not work.</span></a>
+<a class="kb-card" href="encryption/"><strong>Encryption</strong><span>Ansible Vault, vault passwords, and no secrets in logs.</span></a>
+<a class="kb-card" href="hardening/"><strong>Hardening</strong><span>Protect the control node, and change SSH without a lockout.</span></a>
 </div>
 

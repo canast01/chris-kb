@@ -4,338 +4,133 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Ansible escalation: when to open a Red Hat support case for AAP, how to file a community bug, how to collect AWX logs and execution environment info, and..."
+description: "What to do in an emergency with Ansible, what to collect without sharing secrets, and how to get help from Red Hat or the community."
 ---
 # Ansible — Escalation
 
 <div class="kb-summary">
-Ansible escalation: when to open a Red Hat support case for AAP, how to file a community bug, how to collect AWX logs and execution environment info, and the internal escalation path for playbook failures, AWX outages, and Vault issues.
+Stop the damage first. Then collect facts, and ask the right people.
 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
 ```d2
-direction: right
-
-L1: "L1 Ops\nRun diagnostics\nCheck logs" {shape: rectangle}
-L2: "L2 Automation Engineering\nModule-level debug\nvvv trace + stack trace" {shape: rectangle}
-L3: "Platform Team / SME\nAWX admin access\nExecution environment rebuild" {shape: rectangle}
-Vendor: "Red Hat Support\nor GitHub issue" {shape: rectangle}
-
-L1 -> L2
-L2 -> L3
-L3 -> Vendor
+direction: down
+q: "Does a run\ndamage servers now?"
+s: "Stop it\nand the schedules"
+c: "Collect facts\nwithout secrets"
+r: "Platform:\nRed Hat support"
+m: "Command line:\nforum or GitHub"
+q -> s: "yes"
+q -> c: "no"
+s -> c
+c -> r
+c -> m
 ```
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "On-Call Engineer" as ENG
-participant "Ansible\nSystem" as SYS
-participant "Vendor Support" as SUP
-
-ENG -> SYS: Severity Levels
-SYS --> ENG: Output
-ENG -> SYS: Pre-Escalation Triage Checklist
-SYS --> ENG: Output
-ENG -> SYS: Step-by-Step Data Collection
-SYS --> ENG: Output
-ENG -> SUP: Escalate with diagnostic bundle
-SUP --> ENG: Case / resolution path
-
-@enduml
-```
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node or AWX admin access
-- **Gather first:** exact error message with `-vvv` output, job ID (for AWX), Ansible version, and the specific playbook/module that failed
-- **Scope:** confirm whether the failure is on a single target host, a group, or all managed hosts; and whether it is job-specific or platform-wide (all AWX jobs failing)
-- **AWX Vault:** if Vault access is broken, confirm whether the Vault key is lost or the Vault container cannot decrypt — different recovery paths apply
-- **EE issues:** for Execution Environment failures, identify whether the issue is at build time (`ansible-builder`) or run time (pod startup)
+- **Access:** the control node, or an administrator for the platform
+- **Changes:** stopping a run can leave servers half changed
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
----
+## Emergency: a Run Does Damage
 
-## Severity Levels
+1. **Stop it.** On the command line, press `Ctrl+C` once. In the platform, cancel the job
+2. **Stop the next one.** Turn off schedules, cron jobs and pipelines
+3. **Find out where it got to.** The output shows which servers and tasks are done. A server can be half changed
+4. **Don't just run it again.** Decide first: finish it, or [go back](../../operations/procedures/index.md#go-back-after-a-bad-change)
+5. Tell the owners of the servers
 
-| Severity | Definition | Escalation Path |
-|---|---|---|
-| S1 — Critical | AWX platform completely down; Vault key lost (no credentials accessible); production automation halted | Immediate: platform team + Red Hat support case (AAP subscription) |
-| S2 — High | All AWX jobs failing across all projects; EE builds broken across all templates; >50% job failure rate | Same day: platform team → Red Hat support if not resolved |
-| S3 — Medium | Single playbook or collection failing; AWX performance degraded; specific module bug | Next business day: automation team → GitHub issue for open-source modules |
-| S4 — Low | Non-critical playbook intermittently timing out; performance question; feature request | Sprint backlog item |
+## Emergency: a Key or a Password Was Stolen
 
-## Pre-Escalation Triage Checklist
+1. Tell the security team **now**
+2. Remove the key from all servers, or block the account. Make sure that you have another way in
+3. In the platform: delete the tokens, and turn off the credential
+4. Change **the secrets themselves**. A new vault password alone doesn't help
+5. Keep the logs. Look for runs that nobody knows
 
-| Check | Command | Expected |
-|---|---|---|
-| Ansible version | `ansible --version` | Expected version |
-| AWX pods running (if AWX) | `kubectl get pods -n awx` | All pods `Running`, 0 restarts in last 10 min |
-| AWX web accessible | Browse to AWX URL | Login page loads |
-| EE image pullable | `kubectl describe pod <awx-pod> -n awx \| grep -A5 image` | No `ErrImagePull` or `ImagePullBackOff` |
-| Target host reachable | `ansible <host> -m ping` | `pong` response |
-| Vault accessible | `ansible-vault view <encrypted-file>` | File contents displayed (no password error) |
-| Inventory returns data | `ansible-inventory --list` | JSON with host data (no empty groups) |
-| Module available | `ansible-doc <module-name>` | Module documentation displayed |
+## Check for Secrets Before You Share Anything
 
----
+!!! danger "Logs and support files can have secrets in them"
+    Passwords, tokens, keys, customer data, and details about your network can be in the output, in `sos` reports and in screenshots.
 
-## Step-by-Step Data Collection
+    1. Collect only what support asks for. Keep it private, and read **all** of it before you send it
+    2. Found a secret? **Don't send the file.** Tell the security team. A search can miss secrets, so a clean result proves nothing
+    3. Some files can't be checked. Ask security and the vendor what is in them, before you send them
+    4. Send files only through the vendor's **official upload**, to the right case. No email, no chat, no public link
+    5. **Never** write a password or a token in a case
 
-### 1. Collect Ansible version and environment
+    **Did you already share a secret?** Tell the security team right away. Deleting it isn't enough. The secret must be changed.
 
-```bash
-# Full version info
-ansible --version 2>&1 | tee /tmp/ansible-version.txt
+## What to Collect
 
-# Installed collections
-ansible-galaxy collection list 2>&1 | tee /tmp/collection-list.txt
-
-# Python version and libraries
-python3 --version
-pip show ansible ansible-core jinja2 | tee /tmp/py-packages.txt
-
-# Control node OS
-uname -a
-cat /etc/os-release
-```
-
-### 2. Run the failing playbook with full verbosity
-
-```bash
-# Run with maximum verbosity — captures all module args, connection details, and errors
-ansible-playbook <failing-playbook.yml> -vvv \
-  -i <inventory> \
-  --extra-vars "key=value" \
-  2>&1 | tee /tmp/ansible-vvv-$(date +%F-%H%M%S).log
-
-# For a single task on a single host
-ansible <hostname> -m <module> -a "<args>" -vvv 2>&1 | tee /tmp/ansible-task.log
-
-# For Windows hosts (WinRM connection debug)
-ANSIBLE_DEBUG=1 ansible <winhost> -m win_ping -vvv 2>&1 | tee /tmp/ansible-winrm.log
-```
-
-### 3. Collect AWX job details (if using AWX)
-
-```bash
-CA=/path/to/awx-hostname-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Get job output for a specific job ID (via AWX API; AAP 2.5+ uses /api/controller/v2/)
-AWX_URL="https://<awx-hostname>"
-TOKEN="<awx-oauth-token>"
-JOB_ID=<job-id>
-
-# Job details
-curl -s --cacert "$CA" "${AWX_URL}/api/v2/jobs/${JOB_ID}/" \
-  -H "Authorization: Bearer ${TOKEN}" | python3 -m json.tool > /tmp/awx-job-${JOB_ID}.json
-
-# Full job stdout
-curl -s --cacert "$CA" "${AWX_URL}/api/v2/jobs/${JOB_ID}/stdout/?format=txt" \
-  -H "Authorization: Bearer ${TOKEN}" > /tmp/awx-job-${JOB_ID}-stdout.txt
-
-# Job events (detailed task results)
-curl -s --cacert "$CA" "${AWX_URL}/api/v2/jobs/${JOB_ID}/job_events/?page_size=50" \
-  -H "Authorization: Bearer ${TOKEN}" | python3 -m json.tool > /tmp/awx-job-${JOB_ID}-events.json
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (7) Failed to connect to <awx-hostname> port 443: Connection refused` | Verify the AWX_URL is correct and the AWX service is running (for example `kubectl get pods -n awx` on an operator install). |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-### 4. Collect AWX pod logs (for platform-level failures)
-
-```bash
-# All AWX pod names in the awx namespace
-kubectl get pods -n awx
-
-# Logs for each component pod (replace with actual pod names)
-kubectl logs -n awx deployment/awx-web     --since=1h > /tmp/awx-web.log
-kubectl logs -n awx deployment/awx-task    --since=1h > /tmp/awx-task.log
-kubectl logs -n awx deployment/awx-task -c awx-ee --since=1h > /tmp/awx-ee.log  2>/dev/null || true
-kubectl logs -n awx statefulset/awx-postgres-15 --since=1h > /tmp/awx-db.log  2>/dev/null || true
-
-# Get events for the awx namespace (pod crashes, OOM kills)
-kubectl get events -n awx --sort-by='.lastTimestamp' | tail -50 > /tmp/awx-events.txt
-
-# AAP on OpenShift: collect a must-gather archive for the support case
-# oc adm must-gather --image=registry.redhat.io/ansible-automation-platform-25/aap-must-gather-rhel8 --dest-dir <dest_dir>
-# AAP on VMs: generate an sos report (see the AAP troubleshooting guide)
-```
-
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
-```
-
-### 5. Write the timeline
-
-```text
-Ansible / AWX version: AWX 23.5.1 / ansible-core 2.16.2
-EE image: registry.redhat.io/ansible-automation-platform-25/ee-supported-rhel9:latest
-
-Issue first observed: 2026-06-15 14:00 UTC
-Last successful job run: 2026-06-15 13:30 UTC (Job ID: 4521)
-
-Error observed (from AWX job 4522):
-  TASK [Configure vCenter] ****
-  fatal: [vcenter01.corp.local]: FAILED! => {"msg": "community.vmware.vmware_vm_info returned
-  an empty list; expected at least one VM matching filter."}
-  Error raised: Ansible returned exit code 2 (failed)
-
-AWX pod state:
-  awx-web:     Running (normal)
-  awx-task:    Running (1 restart in last hour — OOMKilled)
-  awx-postgres: Running (normal)
-
-Changes in 2h before issue:
-  - community.vmware collection upgraded from 4.1.0 to 4.3.1 via requirements.yml update
-  - No playbook configuration changes
-
-Blast radius:
-  - All VMware automation jobs failing
-  - Non-VMware jobs (Linux, Windows) unaffected
-```
-
----
-
-## How to Open a Red Hat Support Case (AAP)
-
-1. Go to **access.redhat.com** and sign in with your Red Hat account linked to your AAP subscription.
-
-2. Click **Open a Case** (Support menu → Open a New Case).
-
-3. Under **Product**, select **Red Hat Ansible Automation Platform**.
-
-4. Under **Version**, enter your AWX/AAP version.
-
-5. Under **Severity**, select:
-   - **Severity 1**: AWX platform completely down; Vault key lost; all automation halted; no workaround
-   - **Severity 2**: Major AWX feature broken; all EE builds failing; significant automation impact
-   - **Severity 3**: Single playbook, collection, or component failing; workaround available
-   - **Severity 4**: Configuration question; feature request; documentation
-
-6. In the **Summary**: `AWX 23.5.1 — All community.vmware jobs failing after collection upgrade 4.1.0 → 4.3.1`.
-
-7. In the **Description**, paste:
-   - AWX/ansible-core version
-   - EE image name and tag
-   - Ansible collection versions (`ansible-galaxy collection list`)
-   - Job ID of the failing run
-   - Full error message from `ansible-playbook -vvv`
-   - Timeline (from step 5 above)
-   - AWX pod status
-
-8. Upload attachments:
-   - must-gather archive (OpenShift) or sos report (VM-based AAP) — see the [AAP troubleshooting guide](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html-single/troubleshooting_ansible_automation_platform/index)
-   - `ansible-vvv-<date>.log` — full `-vvv` output
-   - `awx-task.log` and `awx-web.log`
-   - `awx-events.txt` — kubectl events
-
-9. Click **Submit**. You receive a case number by email.
-
-10. **Severity 1 only:** the case page shows a phone number for your region. Call immediately.
-
----
-
-## Escalation Path
-
-![Ansible — Escalation — Diagram](../../../../assets/automation-ansible-troubleshooting-escalation-diagram.svg)
-
----
-
-## Community Escalation (Open Source Ansible)
-
-### ansible-core Bugs
-
-```bash
-# Check existing issues first
-# https://github.com/ansible/ansible/issues
-
-# Create a minimal reproduction playbook
-cat > /tmp/repro.yml <<'EOF'
-- name: Reproduction case
-  hosts: localhost
-  gather_facts: false
-  tasks:
-    - name: Failing task
-      ansible.builtin.command:
-        cmd: "echo test"
-      register: result
-EOF
-
-ansible-playbook /tmp/repro.yml -vvv 2>&1 | tee /tmp/repro.log
-```
-
-GitHub issue must include:
-- `ansible --version` output
-- Python version and OS
-- Minimal reproduction playbook
-- Full `-vvv` output
-
-### Collection Bugs
-
-| Collection | Issue Tracker |
+| What | How |
 |---|---|
-| `community.vmware` | github.com/ansible-collections/community.vmware |
-| `amazon.aws` | github.com/ansible-collections/amazon.aws |
-| `community.general` | github.com/ansible-collections/community.general |
-| `cisco.ios` | github.com/ansible-collections/cisco.ios |
-| `servicenow.itsm` | github.com/ansible-collections/servicenow.itsm |
+| Versions | `ansible --version` and `ansible-galaxy collection list` |
+| Settings | `ansible-config dump --only-changed` |
+| The error | The whole message of the **first** error, with the file and the line |
+| When | Start time with time zone, and what changed since the last good run |
+| How many | One server, one group or all? |
+| **A small example** | The shortest playbook that shows the problem, with made-up names |
 
----
+The small example helps most. Often you find the cause while you write it.
 
-## What NOT to Do
+### Platform in Containers
 
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Run `ansible-playbook` with `--force-handlers` to bypass a failing handler | Executes handlers regardless of task success state; can leave systems in a partially configured state | Fix the failing task first; re-run only after the root cause is addressed |
-| Increase AWX forks from 50 to 500 to "process more hosts faster" | Exhausts CPU and memory on the AWX control node; causes AWX task pod to OOMKill | Identify the bottleneck (inventory count, module latency, API rate limit); tune forks incrementally |
-| Delete the AWX PostgreSQL PVC to fix a database issue | Permanently deletes all AWX job history, credentials, inventories, and projects | Back up the database first: `kubectl exec -n awx <postgres-pod> -- pg_dump awx > awx-backup.sql` |
-| Store Vault password in a plain-text file accessible to all users | Defeats the purpose of Ansible Vault — anyone with read access can decrypt all secrets | Use AWX credentials to store the Vault password; or use a secrets manager integration |
-| Run `ansible-galaxy collection install --force` to "fix" a collection | Overwrites a pinned collection version; may introduce the same bug you are trying to avoid | Specify an exact version: `ansible-galaxy collection install community.vmware:4.2.0` |
+From the folder of the installer:
 
----
+```bash
+ansible-playbook -i <inventory_file> ansible.containerized_installer.log_gathering
+```
 
-## Escalation Checklist
+This connects to every server in the file, **installs the tool `sos`**, and makes a report on each one. For the logs of the containers, run this on each server:
 
-| Step | Done |
+```bash
+sudo sos report -e aap_containerized -k aap_containerized.username=<install_user>
+```
+
+`sos report --clean` hides some names and addresses. **It isn't sure to find all secrets.**
+
+### Platform on OpenShift
+
+```bash
+oc adm must-gather \
+  --image=registry.redhat.io/ansible-automation-platform-27/aap-must-gather-rhel9 \
+  --dest-dir <new_private_folder> -- /usr/bin/ns-gather <namespace>
+```
+
+This is for version 2.7. It starts a pod for a short time. See [Red Hat's guide](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/troubleshoot-assembly_appendix_troubleshoot_containerized_aap).
+
+## Red Hat Support
+
+You need a subscription for Ansible Automation Platform. Open a case at [access.redhat.com/support](https://access.redhat.com/support).
+
+| Severity | Use it when |
 |---|---|
-| Reproduced with `--check` and `--diff` | ☐ |
-| Ran with `-vvv` and saved output | ☐ |
-| Verified ansible-core and collection versions | ☐ |
-| Checked GitHub issues for known bug | ☐ |
-| Tested with last known-good collection version | ☐ |
-| Gathered AWX pod logs and support bundle (if AWX issue) | ☐ |
-| Prepared minimal reproduction playbook | ☐ |
-| Opened support case or GitHub issue | ☐ |
+| 1, urgent | Your business is stopped, now |
+| 2, high | It works only partly, and your business feels it |
+| 3, medium | It works now, but you had a problem or see signs of one |
+| 4, low | A question |
 
----
+These are [Red Hat's definitions](https://access.redhat.com/support/policy/severity), in short. How fast they answer depends on your contract. For severity 1, call as well, and have somebody ready to answer all the time.
+
+## Without a Subscription
+
+| Problem with | Ask |
+|---|---|
+| How to do something | [The Ansible forum](https://forum.ansible.com/) |
+| ansible-core | [github.com/ansible/ansible](https://github.com/ansible/ansible/issues) |
+| A collection | The repository of that collection. Its Galaxy page has the link |
+| AWX | [The forum](https://forum.ansible.com/). Releases are paused |
+| **A security hole** | **Not in public.** Follow [Ansible's page](https://docs.ansible.com/projects/ansible/latest/community/reporting_bugs_and_features.html) |
+
+These places are **public**. Use made-up names and addresses.
 
 ## See also
 
-- [Ansible — Diagnostics](../diagnostics/)
-- [Ansible — Common Issues](../common-issues/)
-
----
-
-## Verify resolution
-
-- Confirm the failing job completes with exit code 0 for at least 3 consecutive runs
-- Check AWX dashboard — job success rate back to expected level (≥ 95%)
-- Verify AWX pod restarts count is stable (no OOMKill events in `kubectl get events`)
-- If a collection was pinned as a workaround, create a follow-up ticket to upgrade when the bug fix is released
+- [Diagnostics](../diagnostics/index.md)
+- [Known Issues](../known-issues.md)

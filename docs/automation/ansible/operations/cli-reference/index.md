@@ -2,300 +2,132 @@
 tags:
   - ansible
   - operations
-description: "Ansible CLI reference: ansible, ansible-playbook, ansible-vault, ansible-galaxy, ansible-inventory, and ansible-doc command syntax with common flags."
+description: "The most useful commands for ansible, ansible-playbook, ansible-inventory, ansible-vault, ansible-galaxy, ansible-doc and ansible-config."
 ---
 # Ansible — CLI Reference
 
 <div class="kb-summary">
-Ansible CLI reference: `ansible`, `ansible-playbook`, `ansible-vault`, `ansible-galaxy`, `ansible-inventory`, and `ansible-doc` command syntax with common flags.
+The commands that you need most, by task.
 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
-> Part of the [Ansible Operations](../index.md) reference.
+```d2
+direction: right
+l: "Look\ninventory, doc, config"
+t: "Test\n--syntax-check, --check"
+r: "Run\nansible-playbook"
+l -> t -> r
+```
 
-Ansible is an agentless automation tool — it connects to remote hosts over SSH and runs tasks defined in YAML playbooks. There's nothing to install on the managed hosts. The control node (where you run `ansible` and `ansible-playbook`) needs Python and the Ansible package.
-
-> Install with `pip install ansible` or your distro's package manager. Requires SSH access to managed hosts and a valid inventory file.
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** the control node, in the project folder
+- **Changes:** `ansible` and `ansible-playbook` **can change servers**. Look at the server list first
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
 
----
+## Look First
 
-## Control Node and Inventory Topology
+| Command | Shows |
+|---|---|
+| `ansible-inventory -i inventory/prod --graph` | Groups and servers |
+| `ansible-playbook site.yml -i inventory/prod --list-hosts` | Which servers the playbook would use |
+| `ansible-playbook site.yml --list-tasks` | The tasks, in order |
+| `ansible-playbook site.yml --list-tags` | The tags |
+| `ansible-doc ansible.builtin.copy` | Help and examples for a module |
+| `ansible-doc -l ansible.posix` | What is in a collection |
+| `ansible-config dump --only-changed` | Settings that aren't the default |
 
-```d2
-direction: right
+`ansible-inventory --host <server>` and `--list` show **all** variables. This can include passwords.
 
-c: "Control node\nAnsible installed" {shape: rectangle}
-i: "Inventory\nINI, YAML or dynamic" {shape: rectangle}
-v: "Encrypted variables\nansible-vault" {shape: rectangle}
-g: "Roles and collections\nansible-galaxy" {shape: rectangle}
-w: "Group: webservers\nweb01, web02" {shape: rectangle}
-db: "Group: dbservers\ndb01, db02" {shape: rectangle}
-n: "Group: network_devices\nrouter01" {shape: rectangle}
-
-c -> i: "reads"
-c -> v: "decrypts"
-c -> g: "uses"
-i -> w
-i -> db
-i -> n
-```
-
----
-
-## ansible-playbook
-
-Run a playbook against an inventory. Playbooks are YAML files that define a sequence of tasks. Use check mode to preview changes before applying them.
+## Run a Playbook
 
 ```bash
-# Run a playbook
-ansible-playbook playbook.yml
-ansible-playbook -i inventory.ini playbook.yml
-
-# Dry run (check mode)
-ansible-playbook playbook.yml --check
-ansible-playbook playbook.yml --check --diff
-
-# Limit to specific hosts / groups
-ansible-playbook playbook.yml --limit webservers
-ansible-playbook playbook.yml --limit host1,host2
-
-# Extra variables
-ansible-playbook playbook.yml -e "env=prod"
-ansible-playbook playbook.yml -e "@vars.yml"
-
-# Tags
-ansible-playbook playbook.yml --tags deploy
-ansible-playbook playbook.yml --skip-tags cleanup
-ansible-playbook playbook.yml --list-tags
-
-# Step through tasks
-ansible-playbook playbook.yml --step
-ansible-playbook playbook.yml --start-at-task "task name"
-
-# Verbosity
-ansible-playbook playbook.yml -v
-ansible-playbook playbook.yml -vvv
-
-# Become / privilege escalation
-ansible-playbook playbook.yml --become
-ansible-playbook playbook.yml --become-user root
-
-# List tasks / hosts
-ansible-playbook playbook.yml --list-tasks
-ansible-playbook playbook.yml --list-hosts
+ansible-playbook site.yml -i inventory/prod --syntax-check
+ansible-playbook site.yml -i inventory/prod --limit web01.example.com --check --diff
+ansible-playbook site.yml -i inventory/prod --limit web01.example.com
+ansible-playbook site.yml -i inventory/prod
 ```
 
----
+| Option | What it does |
+|---|---|
+| `--check` | Only shows what would change. Some tasks can't be tested this way |
+| `--diff` | Shows changes in files. **It can show secrets** |
+| `--limit <pattern>` | Only these servers |
+| `--tags <tag>`, `--skip-tags <tag>` | Only these tasks, or not these tasks |
+| `-e "name=value"` | Sets a variable. It wins over all others. **Not for passwords** |
+| `-e @file.yml` | Reads variables from a file |
+| `--ask-become-pass` | Asks for the sudo password |
+| `--vault-id prod@prompt` | Asks for the vault password |
+| `--forks 20` | 20 servers at the same time |
+| `--step` | Asks before each task |
+| `--force-handlers` | Runs handlers even if a task failed |
+| `-v`, `-vvv` | More output. `-vvv` shows how it connects |
 
-## ansible-inventory
+## Which Servers?
 
-Inspect your inventory — list all hosts, view group membership, and show variables assigned to specific hosts. Essential for debugging inventory plugin configurations.
+| Pattern | Means |
+|---|---|
+| `web` | The group |
+| `web:db` | Both groups |
+| `web:&prod` | Servers that are in **both** groups |
+| `web:!web01.example.com` | The group without one server |
+| `web[0]` | The first server of the group |
+
+Put patterns in single quotes. The shell has its own meaning for `!` and `&`.
+
+## One Task Without a Playbook
+
+These only read:
 
 ```bash
-# List all hosts and groups in JSON
-ansible-inventory -i inventory.ini --list
-
-# Tree view of groups and hosts
-ansible-inventory -i inventory.ini --graph
-
-# Show all variables for a specific host
-ansible-inventory -i inventory.ini --host <hostname>
-
-# YAML output (easier to read than JSON)
-ansible-inventory -i inventory.ini --list --yaml
+ansible all -i inventory/prod -m ansible.builtin.ping
+ansible web -i inventory/prod -m ansible.builtin.command -a "uptime"
+ansible web -i inventory/prod -m ansible.builtin.setup -a "filter=ansible_distribution*"
+ansible windows -i inventory/prod -m ansible.windows.win_ping
 ```
 
----
+`ansible.builtin.ping` isn't a network ping. It signs in and runs Python.
 
-## ansible-galaxy
-
-Install and manage roles and collections from Ansible Galaxy (the community hub) or private Automation Hub.
+These **change** servers:
 
 ```bash
-# Install role
-ansible-galaxy install <author>.<role>
-ansible-galaxy install -r requirements.yml
+ansible web -i inventory/test -b -m ansible.builtin.dnf -a "name=chrony state=present"
+ansible web -i inventory/test -b -m ansible.builtin.systemd_service -a "name=chronyd state=restarted"
+```
 
-# Install collection
-ansible-galaxy collection install <namespace>.<collection>
-ansible-galaxy collection install -r requirements.yml
+For anything that you do twice, write a playbook. Then it's in Git, and others can check it.
 
-# List installed roles / collections
-ansible-galaxy list
+## Vault
+
+| Command | What it does |
+|---|---|
+| `ansible-vault create --vault-id prod@prompt <file>` | Makes a new encrypted file |
+| `ansible-vault edit --vault-id prod@prompt <file>` | Changes it |
+| `ansible-vault view --vault-id prod@prompt <file>` | **Shows the secrets** |
+| `ansible-vault encrypt --vault-id prod@prompt <file>` | Encrypts a normal file |
+| `ansible-vault rekey …` | Changes the password. [Read this first](../../security/encryption/index.md#change-the-vault-password) |
+
+## Collections
+
+```bash
+ansible-galaxy collection install -r requirements.yml -p collections
 ansible-galaxy collection list
-
-# Init new role
-ansible-galaxy init <role_name>
-
-# Search
-ansible-galaxy search <keyword>
-ansible-galaxy role info <author>.<role>
+ansible-galaxy collection verify -r requirements.yml -p collections
 ```
 
----
-
-## ansible-vault
-
-Encrypt sensitive data (passwords, API keys, certificates) in playbooks and variable files. Vault-encrypted content can be stored safely in version control.
+## Execution Environments
 
 ```bash
-# Create encrypted file
-ansible-vault create secrets.yml
-
-# Encrypt existing file
-ansible-vault encrypt secrets.yml
-
-# Decrypt
-ansible-vault decrypt secrets.yml
-
-# View without decrypting to disk
-ansible-vault view secrets.yml
-
-# Edit in place
-ansible-vault edit secrets.yml
-
-# Encrypt a string inline
-ansible-vault encrypt_string 'mysecret' --name 'db_password'
-
-# Rekey (change password)
-ansible-vault rekey secrets.yml
-
-# Run playbook with vault
-ansible-playbook playbook.yml --ask-vault-pass
-ansible-playbook playbook.yml --vault-password-file ~/.vault_pass
+ansible-navigator run site.yml -i inventory/test --eei <registry>/<name>:<tag> -m stdout
+ansible-navigator images
 ```
-
-
-```text title="Expected output"
-Output varies; see https://docs.ansible.com/ansible/latest/vault_guide/vault_encrypting_content.html
-Documented encrypt_string result format (from that page):
-the_secret: !vault |
-          $ANSIBLE_VAULT;1.1;AES256
-          62313365396662343061393464336163383764373764613633653634306231386433626436623361
-          ...
-With a vault ID label the header is $ANSIBLE_VAULT;1.2;AES256;<label>
-```
-
----
-
-## Tools, Lint & Config
-
-Supporting tools for code quality, documentation, and configuration inspection.
-
-### ansible-lint
-
-Checks playbooks and roles for best-practice violations and common mistakes. Run before committing playbook changes.
-
-```bash
-# Lint a playbook
-ansible-lint playbook.yml
-
-# Lint a role
-ansible-lint roles/myrole/
-
-# List rules
-ansible-lint --list-rules
-
-# Skip specific rules
-ansible-lint playbook.yml --skip-list rule-id-1,rule-id-2
-```
-
-
-```text title="Expected output"
-Output varies; see https://ansible.readthedocs.io/projects/lint/usage/ (rules are named, e.g. fqcn, name, no-changed-when; summary line "Passed: ..." or "Failed: N failure(s) ...")
-```
-
-### ansible-doc
-
-Browse built-in module documentation from the command line — no browser needed.
-
-```bash
-# Show module documentation
-ansible-doc copy
-ansible-doc package
-ansible-doc ansible.builtin.dnf
-
-# List all available modules
-ansible-doc -l
-
-# Filter by type
-ansible-doc -t connection -l
-ansible-doc -t lookup -l
-```
-
-
-```text title="Expected output"
-Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-doc.html
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `[ERROR]: module not found in configured module paths` | Ensure the module exists by running `ansible-doc -l` to verify it's available in your Ansible installation, and install the collection that provides it with `ansible-galaxy collection install <namespace.collection>`. |
-
-### ansible-config
-
-Inspect Ansible's effective configuration — useful when troubleshooting unexpected behavior.
-
-```bash
-# Show current config
-ansible-config view
-ansible-config dump
-
-# Show non-default settings
-ansible-config dump --only-changed
-
-# List all config options
-ansible-config list
-```
-
-
-```text title="Expected output"
-Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-config.html and setting names in https://docs.ansible.com/ansible/latest/reference_appendices/config.html
-```
-
-### Common Patterns
-
-```bash
-# Test connectivity before running
-ansible all -m ping && ansible-playbook site.yml
-
-# Run with SSH key
-ansible-playbook playbook.yml --private-key ~/.ssh/id_ed25519
-
-# Use specific user
-ansible-playbook playbook.yml -u admin
-
-# Parallel execution (default is 5 forks)
-ansible-playbook playbook.yml -f 20
-
-# CI/CD pattern
-ansible-playbook playbook.yml \
-  -i inventory.ini \
-  --vault-password-file ~/.vault_pass \
-  --check --diff
-```
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
 
 ## See also
 
-- [Ansible — Procedures](../procedures/)
-- [Ansible — Scripts](../scripts/)
-- [Ansible — Health Checks](../health-checks/)
+- [Procedures](../procedures/index.md)
+- [Scripts](../scripts/index.md)
+- [All settings, in Ansible's guide](https://docs.ansible.com/projects/ansible/latest/reference_appendices/config.html)

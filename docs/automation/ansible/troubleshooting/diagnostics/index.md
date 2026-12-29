@@ -4,295 +4,146 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run..."
+description: "Find the cause of an Ansible problem step by step: settings, inventory, connection, sudo, variables, and logs of Ansible Automation Platform."
 ---
 # Ansible — Diagnostics
 
 <div class="kb-summary">
-Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run ad-hoc modules, clear stale fact cache, query AWX/AAP job failures via REST API, and diagnose common module errors.
+Find the cause step by step, from the settings to the task.
 
 *Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_validate_playbook_and_invento: "Step 1 — Validate playbook and inventory" {shape: rectangle}
-step_2_test_connectivity: "Step 2 — Test connectivity" {shape: rectangle}
-step_3_increase_verbosity: "Step 3 — Increase verbosity" {shape: rectangle}
-step_4_inspect_variables_and_facts: "Step 4 — Inspect variables and facts" {shape: rectangle}
-step_5_dry_run_and_diff: "Step 5 — Dry run and diff" {shape: rectangle}
-step_6_awx_aap_job_diagnostics: "Step 6 — AWX / AAP job diagnostics" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_validate_playbook_and_invento: investigate
-symptom -> step_2_test_connectivity: investigate
-symptom -> step_3_increase_verbosity: investigate
-symptom -> step_4_inspect_variables_and_facts: investigate
-symptom -> step_5_dry_run_and_diff: investigate
-symptom -> step_6_awx_aap_job_diagnostics: investigate
-step_1_validate_playbook_and_invento -> resolution
-step_2_test_connectivity -> resolution
-step_3_increase_verbosity -> resolution
-step_4_inspect_variables_and_facts -> resolution
-step_5_dry_run_and_diff -> resolution
-step_6_awx_aap_job_diagnostics -> resolution
+a: "1. Which Ansible\nand which settings?"
+b: "2. Which servers?"
+c: "3. Can it connect?"
+d: "4. Can it become root?"
+e: "5. Which task\nand which value?"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked **tested** ran with ansible-core 2.22.1 on one computer, with made-up servers. **Nothing was run on real servers, on Windows, or on Ansible Automation Platform.** Try it on a test server first.
 
 ## Before you begin
 
-- **Access:** SSH key or service account with sudo on managed hosts; Ansible control node access; AWX admin credentials if using AWX/AAP
-- **Gather first:** the exact error message (full FAILED output block, not just the summary), the affected host or group, the task name, and whether this worked previously
-- **Scope:** confirm whether the issue affects one host, one task, one playbook, or all Ansible runs
+- **Access:** the control node, as the **same user** that runs the playbook
+- **Changes:** the commands here only read, unless a warning says something else
+- **Names:** replace anything in `<angle_brackets>` with your own value. `inventory/prod` stands for your own inventory
+- **Output can have secrets in it**, above all with `-vvv` and `--diff`. Keep it private
+- **A test in your own session can look better than the real run.** A pipeline has another user, another key and another folder
 
----
-
-## Step 1 — Validate playbook and inventory
+## 1. Which Ansible, Which Settings?
 
 ```bash
-# Check YAML syntax without executing
-ansible-playbook site.yml --syntax-check
-# Expected: the playbook name and no ERROR; a syntax error is reported with file and line number
-
-# Confirm which hosts would be targeted
-ansible-playbook site.yml -i inventory/ --list-hosts
-# Shows: the exact host list Ansible would connect to; check for typos or wrong groups
-
-# Show all inventory hosts and groups in YAML format
-ansible-inventory -i inventory/ --list --yaml | head -100
-
-# Confirm ansible.cfg is being read (shows active config)
+type -a ansible
 ansible --version
-# Shows: config file location, python version, and module search path
-
-# Check a single host's variable values
-ansible web01 -i inventory/ -m debug -a "var=hostvars['web01']"
+ansible-config dump --only-changed
 ```
 
+Look at `config file`. If it says `None`, or shows another file, you're in the wrong folder. Ansible takes the **first** one that it finds:
 
-```text title="Expected output"
-Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html and https://docs.ansible.com/ansible/latest/cli/ansible-inventory.html
-```
+1. The file in `ANSIBLE_CONFIG`
+2. `ansible.cfg` in the current folder. **It's ignored if everybody can write to this folder**
+3. `~/.ansible.cfg`
+4. `/etc/ansible/ansible.cfg`
 
----
-
-## Step 2 — Test connectivity
+## 2. Which Servers?
 
 ```bash
-# Ping module — tests SSH, Python, and Ansible module execution
-ansible web01 -i inventory/ -m ping
-# Expected: "pong"
-# Problem: UNREACHABLE or FAILED → proceed to SSH debug
-
-# Test raw SSH as ansible user (bypasses Ansible entirely)
-ssh -i ~/.ssh/ansible_ed25519 -o BatchMode=yes ansible@web01.example.com "echo OK"
-
-# Verbose SSH debug (look for key exchange and auth method)
-ssh -vvv -i ~/.ssh/ansible_ed25519 ansible@web01.example.com
-
-# Test Python on target (common issue on minimal installs)
-ansible web01 -i inventory/ -m raw -a "which python3; python3 --version"
-
-# Test sudo escalation works
-ansible web01 -i inventory/ -m command -a "id" --become
-# Expected: uid=0(root) or the become_user
-
-# Test TCP 22 reachability
-nc -zv web01.example.com 22
+ansible-inventory -i inventory/prod --graph
+ansible-playbook playbooks/site.yml -i inventory/prod --list-hosts
 ```
 
----
+A message such as `Unable to parse … as an inventory source` means that Ansible couldn't read the file. It then goes on **with no servers, and ends with code 0**.
 
-## Step 3 — Increase verbosity
-
-Each level adds more detail:
+## 3. Can It Connect?
 
 ```bash
-# -v = task results (show returned values)
-ansible-playbook site.yml -i inventory/ -v
-
-# -vv = show task input parameters
-ansible-playbook site.yml -i inventory/ -vv
-
-# -vvv = show SSH connection negotiation (use for connection failures)
-ansible-playbook site.yml -i inventory/ -vvv
-
-# -vvvv = connection debugging ("connection debugging might require -vvvv" per ansible-playbook docs)
-ansible-playbook site.yml -i inventory/ -vvvv
-
-# Maximum debug (Ansible internal debug messages)
-ANSIBLE_DEBUG=1 ansible-playbook site.yml -i inventory/ 2>&1 | tee ansible-debug.txt
-
-# Step through interactively (prompts before each task)
-ansible-playbook site.yml -i inventory/ --step
+ansible <server> -i inventory/prod -m ansible.builtin.ping -vvv
 ```
 
----
+The line with `SSH: EXEC` shows the exact command: user, port and key. Try this command by hand.
 
-## Step 4 — Inspect variables and facts
+| Result | Go to |
+|---|---|
+| `UNREACHABLE` | [Connection problems](../common-issues/index.md#unreachable) |
+| `The module interpreter … was not found` | Install Python on the server, or set `ansible_python_interpreter` |
+| `pong` | Step 4 |
+
+## 4. Can It Become Root?
+
+```bash
+ansible <server> -i inventory/prod -b --ask-become-pass -m ansible.builtin.command -a "id -un"
+```
+
+The answer must be `root`.
+
+## 5. Which Task, Which Value?
+
+```bash
+ansible-playbook playbooks/site.yml -i inventory/prod --limit <server> --list-tasks
+ansible-playbook playbooks/site.yml -i inventory/prod --limit <server> --check --diff -v
+```
+
+Read the **first** error. The later ones often come from it. Newer versions also show the file and the line.
+
+To see a value during the run, add a task for a short time:
 
 ```yaml
-# Add this task inside the play to print a specific variable
-- name: Debug variable value
+- name: What is the value?
   ansible.builtin.debug:
-    var: nginx_port
-
-# Print multiple variables together
-- name: Debug connection context
-  ansible.builtin.debug:
-    msg: |
-      Host: {{ inventory_hostname }}
-      IP: {{ ansible_host }}
-      User: {{ ansible_user }}
-      OS: {{ ansible_distribution }} {{ ansible_distribution_major_version }}
-      Python: {{ ansible_python_interpreter }}
-
-# Dump all variables for a host (very verbose)
-- name: Dump all variables
-  ansible.builtin.debug:
-    var: hostvars[inventory_hostname]
+    msg: "{{ web_port }} has the type {{ web_port | type_debug }}"
 ```
+
+With `strategy: debug` in the play, Ansible stops at the error, and you can look at values there. Type `p task_vars['web_port']`, and `q` to leave.
+
+## Which Servers Had a Problem?
+
+Read the summary at the end. It has one line for each server:
+
+```text
+web01 : ok=12  changed=2  unreachable=0  failed=0  skipped=3  rescued=0  ignored=1
+```
+
+- `ignored` above 0: a task failed, and somebody chose to go on. Look at which one
+- `rescued` above 0: something failed, and the `rescue` part ran
+- **Is a server missing?** Then it wasn't in the inventory or in the pattern
+
+## Ansible Automation Platform
+
+First open the job. The output and the tab **Details** show most problems.
+
+| The job | Look at |
+|---|---|
+| Stays *pending* | Is there free capacity under **Automation Execution > Infrastructure > Instances**? Does the same job already run? |
+| Stays *waiting* | Can the controller reach the execution node on port 27199? |
+| Fails at once with an image error | Can the node reach the registry? Is the credential for it right? |
+| *Error*, without output | The logs below |
+| Works by hand, but not here | Other version, other collections: it's another execution environment |
+
+In containers, as the user who installed the platform:
 
 ```bash
-# From command line — gather all OS facts for a host
-ansible web01 -i inventory/ -m ansible.builtin.setup
-
-# Filter facts by prefix
-ansible web01 -i inventory/ -m ansible.builtin.setup -a "filter=ansible_network*"
-ansible web01 -i inventory/ -m ansible.builtin.setup -a "filter=ansible_os_family"
-
-# Clear stale fact cache if using caching
-rm -rf /tmp/ansible_facts/
-ansible-playbook site.yml --flush-cache
+podman ps --all --format "{{.Names}} {{.Status}}"
+journalctl CONTAINER_NAME=automation-controller-task --since "1 hour ago"
+journalctl CONTAINER_NAME=automation-gateway --since "1 hour ago"
+journalctl CONTAINER_NAME=receptor --since "1 hour ago"
+systemctl --user status automation-controller-task
 ```
 
----
-
-## Step 5 — Dry run and diff
+On OpenShift:
 
 ```bash
-# Dry run — show what tasks would change without applying
-ansible-playbook site.yml -i inventory/ --check
-
-# Diff mode — show content changes (for file, template, copy tasks)
-ansible-playbook site.yml -i inventory/ --check --diff
-
-# Limit to a subset of hosts for safe dry-run testing
-ansible-playbook site.yml -i inventory/ --check --limit web01
+oc get pods -n <namespace>
+oc logs -n <namespace> <pod> --all-containers --since=1h
+oc get events -n <namespace> --sort-by=.lastTimestamp
 ```
-
----
-
-## Step 6 — AWX / AAP job diagnostics
-
-```bash
-# Get job stdout from AWX via REST API
-# (AAP 2.5+: use https://<gateway>/api/controller/v2/... instead of /api/v2/)
-AWX_TOKEN="<your-awx-api-token>"
-JOB_ID=1234
-
-curl -H "Authorization: Bearer $AWX_TOKEN" \
-  "https://awx.example.com/api/v2/jobs/$JOB_ID/stdout/?format=txt" | tail -100
-
-# Get per-task event log (most detailed — shows every task result)
-curl -H "Authorization: Bearer $AWX_TOKEN" \
-  "https://awx.example.com/api/v2/jobs/$JOB_ID/job_events/?page_size=50" \
-  | python3 -c "
-import json,sys
-for e in json.load(sys.stdin).get('results', []):
-    if e.get('failed'):
-        print('FAILED task:', e.get('task',''), '|', e.get('host_name',''))
-        print('  msg:', str(e.get('event_data',{}).get('res',{}).get('msg',''))[:200])
-"
-
-# List recently failed AWX jobs
-curl -H "Authorization: Bearer $AWX_TOKEN" \
-  "https://awx.example.com/api/v2/jobs/?status=failed&page_size=10" \
-  | python3 -c "
-import json,sys
-for j in json.load(sys.stdin).get('results', []):
-    print(j.get('id'), '|', j.get('name',''), '|', j.get('finished',''))
-"
-
-# AWX pod logs (for AWX issues, not playbook failures)
-kubectl logs -n awx -l app.kubernetes.io/name=awx-task --tail=100
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Step 7 — Collect full debug output for escalation
-
-```bash
-# Capture everything — stdout, stderr, verbose output
-ANSIBLE_DEBUG=1 ansible-playbook site.yml -i inventory/ \
-  -l web01 -vvvv 2>&1 | tee ansible-debug-$(date +%Y%m%d-%H%M).txt
-
-# Include ansible version and environment info
-ansible --version >> ansible-debug-$(date +%Y%m%d-%H%M).txt
-
-# Confirm what's in ansible.cfg (mask any passwords before sharing)
-ansible-config dump --only-changed
-
-# For AWX/AAP: save the job stdout via the API (see Step 6: /api/v2/jobs/<id>/stdout/?format=txt;
-# /api/controller/v2/... on AAP 2.5+)
-```
-
-
-```text title="Expected output"
-Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-config.html (setting names: https://docs.ansible.com/ansible/latest/reference_appendices/config.html)
-```
-
----
-
-## Common error patterns
-
-| Error | Likely Cause | Fix |
-|---|---|---|
-| `UNREACHABLE! Connection refused` | SSH not running on target | Start sshd; check firewall rule for TCP 22 |
-| `FAILED! Permission denied (publickey)` | SSH key not deployed | Deploy public key to `authorized_keys` |
-| `MODULE FAILURE — python not found` | No Python on target | `ansible -m raw -a "dnf install -y python3"` |
-| `[WARNING] No inventory was parsed` | Wrong inventory path | Check `-i` flag or `inventory` in ansible.cfg |
-| `Timeout waiting for privilege escalation` | sudo requires password | Add `NOPASSWD` to sudoers for the ansible user |
-| `Vault encrypted file, but no vault secret found` | Missing vault password | `--ask-vault-pass` or check `vault_password_file` |
-| `msg: Invalid/incorrect password` | Wrong become password | Check `ansible_become_password` in host_vars |
-| `conflicting action statements` | YAML parse error in task | Check task indentation and key names |
-
----
-
-## Log locations
-
-```bash
-# Enable persistent Ansible logging (add to ansible.cfg)
-# [defaults]
-# log_path = /var/log/ansible/ansible.log
-
-# Grep for all failures across the log
-grep "FAILED\|UNREACHABLE\|ERROR" /var/log/ansible/ansible.log
-
-# Count failures by host to find problematic targets
-grep "FAILED" /var/log/ansible/ansible.log | \
-  grep -oP 'FAILED \[.*?\]' | sort | uniq -c | sort -rn
-```
-
----
 
 ## See also
 
-- [Ansible — Common Issues](../common-issues/)
-- [Ansible — Escalation](../escalation/)
-
-## Verify resolution
-
-- `ansible <host> -m ping` returns `pong` for all previously unreachable hosts
-- Re-run the failing playbook with `--check --diff` — confirm the tasks that were failing now show expected changes or no-change
-- `GET /api/v2/jobs/?status=failed&page_size=5` shows no new failures after the fix
-- The workflow or schedule that was failing completes successfully with exit code 0
+- [Common Issues](../common-issues/index.md)
+- [Known Issues](../known-issues.md)
+- [What to collect for support](../escalation/index.md#what-to-collect)

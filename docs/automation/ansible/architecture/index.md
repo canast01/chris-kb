@@ -2,50 +2,62 @@
 tags:
   - ansible
   - architecture
-description: "Agentless IT automation over SSH/WinRM; the control node pushes modules to managed nodes, executes tasks, and removes them; organised via inventory..."
+description: "How Ansible is built: control node, inventory, playbooks, modules, collections and Ansible Automation Platform."
 ---
 # Ansible — Architecture
 
 <div class="kb-summary">
-Agentless IT automation over SSH/WinRM; the control node pushes modules to managed nodes, executes tasks, and removes them; organised via inventory, playbooks, roles, and collections; enterprise scale via AWX/AAP and Execution Environments.
-
-*Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7*
+The parts of Ansible, and how they work together without an agent.
 </div>
 
-![Ansible — Architecture — Diagram](../../../assets/automation-ansible-architecture-diagram.svg)
-![Ansible Architecture](../../../assets/ansible-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="how-it-works/">
   <strong>How It Works</strong>
-  <span>Agentless model, inventory, playbooks, modules, roles, collections, and execution flow.</span>
+  <span>What happens in a run, which variable wins, and exit codes.</span>
 </a>
 
 <a class="kb-card" href="integrations/">
   <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
+  <span>VMware, Vault, GitHub Actions, ServiceNow and more.</span>
 </a>
 
 <a class="kb-card" href="design-standards/">
   <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
+  <span>Our rules for a safe and simple project.</span>
 </a>
 
 </div>
 
-## Core Components
+## How the Parts Fit Together
 
-| Component | Purpose |
+```d2
+direction: right
+g: "Git\nplaybooks and inventory"
+c: "Control node\nor the platform"
+s: "Servers and devices\nno agent"
+v: "Vault\npasswords"
+g -> c
+v -> c
+c -> s: "SSH, WinRM or API"
+```
+
+| Part | What it does |
 |---|---|
-| Control Node | Ansible installed here; all automation initiated; no agent on managed nodes |
-| Managed Node | Target host or device; requires only SSH + Python (or WinRM for Windows) |
-| Inventory | Source of truth for hosts and group membership (static INI/YAML or dynamic plugins) |
-| Playbook | YAML file defining ordered plays; maps host groups to task lists |
-| Module | Unit of work; transferred to managed node, executed, result returned as JSON |
-| Role | Structured, reusable bundle of tasks, handlers, vars, templates, and files |
-| Collection | Distribution format for modules, roles, plugins, namespaced under `<ns>.<name>` |
-| AWX / AAP | Web UI + REST API + RBAC + scheduling layer on top of Ansible CLI |
+| Control node | Ansible runs here |
+| Managed node | A server or device that Ansible changes. It needs no agent |
+| Inventory | The list of servers, in groups |
+| Playbook | Says what to do, on which group |
+| Module | A ready-made tool for one job |
+| Role | Tasks, templates and defaults that you can use again |
+| Collection | A package of modules and roles |
+| Ansible Automation Platform | Website, API, roles for people, and schedules. It runs Ansible for a team |
 
-## Agentless Execution Model
+More: [How it works](how-it-works/index.md).
 
+## See also
+
+- [Ports](ports.md)
+- [Environment Setup](../deploy/index.md)
+- [Hardening](../security/hardening/index.md)
