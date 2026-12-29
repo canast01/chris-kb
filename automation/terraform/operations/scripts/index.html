@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit...">
+        <meta name="description" content="Two tested Terraform scripts: apply only the plan you have seen, with a limit for deletions, and check many projects for drift.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Scripts", "url": "https://chrisanastasiadis.com/automation/terraform/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Scripts", "url": "https://chrisanastasiadis.com/automation/terraform/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Two tested Terraform scripts: apply only the plan you have seen, with a limit for deletions, and check many projects for drift.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Scripts - Chris KB" />
-<meta property="og:description" content="Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit..." />
+<meta property="og:description" content="Two tested Terraform scripts: apply only the plan you have seen, with a limit for deletions, and check many projects for drift." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/operations/scripts/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/operations/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Scripts - Chris KB" />
-<meta property="twitter:description" content="Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit..." />
+<meta property="twitter:description" content="Two tested Terraform scripts: apply only the plan you have seen, with a limit for deletions, and check many projects for drift." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/operations/scripts/index.png" />
 </head>
   
@@ -7544,277 +7544,149 @@
 
 <h1 id="terraform-scripts">Terraform — Scripts<a class="headerlink" href="#terraform-scripts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Scripts reference covering Purpose, Multi-Workspace Deploy Pipeline, Windows: Terraform Plan and Apply (CMD Batch), Windows: Terraform State Audit (PowerShell).</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
+<p>Two tested scripts, and short commands to look into a state or a plan.</p>
+<p><em>Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on</em></p>
+</div>
+<p><img alt="Terraform — Scripts diagram: Plan and save, Count the deletions, You confirm, Apply the saved plan" src="kroki-generated-15eb47ef-8e90-37fb-b08d-6679151ec4b8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://developer.hashicorp.com/terraform">HashiCorp's Terraform documentation</a>, read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. <strong>Nothing was run against a real cloud or vCenter.</strong></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> the login for your cloud, and access to the state</li>
+<li><strong>Changes:</strong> the first script changes things after you confirm. Everything else only reads</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Use this page for practical Terraform scripts, field-tested commands, known issues, and operational notes.</p>
-<h2 id="multi-workspace-deploy-pipeline">Multi-Workspace Deploy Pipeline<a class="headerlink" href="#multi-workspace-deploy-pipeline" title="Permanent link">&para;</a></h2>
-<p><img alt="Multi-Workspace Deploy Pipeline diagram: terraform init, Select the next workspace dev, then staging, then prod, terraform plan save the plan file" src="kroki-generated-cba9d41f-07c6-3110-a129-8aeffa10427d.svg" /></p>
-<p><strong>What you should see</strong></p>
-<p>The script works through each workspace (dev, staging, prod) in order. For each workspace it prints a header, runs init and plan, then prompts <code>Apply changes for workspace '&lt;name&gt;'? [yes/no]:</code>. Type <code>yes</code> and press Enter to apply. If any workspace fails the script stops immediately and prints an alert with remediation instructions. A timestamped log file is written to <code>/var/log/</code> throughout.</p>
-<hr />
-<h2 id="windows-terraform-plan-and-apply-cmd-batch">Windows: Terraform Plan and Apply (CMD Batch)<a class="headerlink" href="#windows-terraform-plan-and-apply-cmd-batch" title="Permanent link">&para;</a></h2>
-<p>Automates the full Terraform workflow on Windows: checks for terraform.exe, runs init, validate, and plan, prompts for confirmation, and applies if confirmed. It builds a timestamped log file name (<code>LOGFILE</code>) but does not write to it; redirect output yourself if you need a log.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">@</span><span class="k">echo</span> off
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">REM tf-plan-apply.bat</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">REM Usage: Edit the TF_DIR and TF_VAR_ values below, then run from Command Prompt.</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">setlocal</span> enabledelayedexpansion
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1">REM -----------------------------------------------------------------------</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1">REM EDIT THESE VALUES</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1">REM -----------------------------------------------------------------------</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">set</span> <span class="nv">TF_DIR</span><span class="p">=</span>C:\terraform\my-project
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">set</span> <span class="nv">TF_WORKSPACE</span><span class="p">=</span>default
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1">REM Terraform variables — add or remove as needed for your project</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">set</span> <span class="nv">TF_VAR_region</span><span class="p">=</span>us-east-1
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">set</span> <span class="nv">TF_VAR_environment</span><span class="p">=</span>dev
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">set</span> <span class="nv">TF_VAR_app_name</span><span class="p">=</span>myapp
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1">REM -----------------------------------------------------------------------</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">for</span> <span class="k">/f</span> <span class="s2">"tokens=1-6 delims=/:. "</span> <span class="se">%%</span>a <span class="k">in</span> <span class="p">(</span><span class="s2">"</span><span class="nv">%date%</span><span class="s2"> </span><span class="nv">%time%</span><span class="s2">"</span><span class="p">)</span> <span class="k">do</span> <span class="p">(</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="k">set</span> <span class="nv">LOGFILE</span><span class="p">=</span><span class="nv">%USERPROFILE%</span>\Desktop\tf-apply-<span class="se">%%</span>a<span class="se">%%</span>b<span class="se">%%</span>c-<span class="se">%%</span>d<span class="se">%%</span>e<span class="se">%%</span>f.log
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">)</span>
+<p>You need <code>bash</code> and <code>jq</code>. On Windows, use WSL.</p>
+<h2 id="change-one-project-safely">Change One Project Safely<a class="headerlink" href="#change-one-project-safely" title="Permanent link">&para;</a></h2>
+<p>It plans, lists everything that would be deleted, and asks you. Then it applies <strong>exactly this plan</strong>. If more objects would be deleted than you allow, it stops. The normal limit is 0.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/usr/bin/env bash</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Plan, show, ask, then apply exactly what was shown.</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Use: ./tf-change.sh &lt;folder&gt; [max_deletes]</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">dir</span><span class="o">=</span><span class="si">${</span><span class="nv">1</span><span class="p">:?Give the folder with the .tf files</span><span class="si">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">max_deletes</span><span class="o">=</span><span class="si">${</span><span class="nv">2</span><span class="k">:-</span><span class="nv">0</span><span class="si">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">trap</span><span class="w"> </span><span class="s1">'rm -rf "$work"'</span><span class="w"> </span>EXIT
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-lockfile<span class="o">=</span><span class="nb">readonly</span><span class="w"> </span>&gt;/dev/null
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Folder: </span><span class="nv">$dir</span><span class="s2">   Workspace: </span><span class="k">$(</span>terraform<span class="w"> </span>-chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>workspace<span class="w"> </span>show<span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nv">code</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>plan<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-detailed-exitcode<span class="w"> </span>-out<span class="o">=</span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/tfplan"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">code</span><span class="o">=</span><span class="nv">$?</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">case</span><span class="w"> </span><span class="nv">$code</span><span class="w"> </span><span class="k">in</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="m">0</span><span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Nothing to do."</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">;;</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="m">2</span><span class="o">)</span><span class="w"> </span><span class="p">;;</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>*<span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"The plan failed."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">;;</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">esac</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">echo</span>.
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="k">echo</span> === Terraform Plan and Apply ===
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="k">echo</span> Directory : <span class="nv">%TF_DIR%</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="k">echo</span> Workspace : <span class="nv">%TF_WORKSPACE%</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="k">echo</span> Log       : <span class="nv">%LOGFILE%</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="k">echo</span>.
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="k">echo</span> [1/6] Checking for terraform.exe...
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>terraform -version <span class="p">&gt;</span>nul <span class="mi">2</span><span class="p">&gt;&amp;</span><span class="mi">1</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="k">if</span> <span class="k">errorlevel</span> <span class="mi">1</span> <span class="p">(</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="k">echo</span> ERROR: terraform.exe not found in PATH.
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="k">echo</span> Download from https://developer.hashicorp.com/terraform/install, extract to C:\Tools, add C:\Tools to PATH.
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="k">pause</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="k">exit</span> /b 1
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="p">)</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="k">echo</span> terraform found.
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="k">echo</span>.
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="k">echo</span> [2/6] Changing to project directory...
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="k">if</span> <span class="k">not</span> <span class="k">exist</span> <span class="s2">"</span><span class="nv">%TF_DIR%</span><span class="s2">"</span> <span class="p">(</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>    <span class="k">echo</span> ERROR: Directory not found: <span class="nv">%TF_DIR%</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>    <span class="k">pause</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>    <span class="k">exit</span> /b 1
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="p">)</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="k">cd</span> /d <span class="s2">"</span><span class="nv">%TF_DIR%</span><span class="s2">"</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="k">echo</span>.
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>
-<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="k">echo</span> [3/6] Running terraform init...
-<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>terraform init -reconfigure -input=false <span class="mi">2</span><span class="p">&gt;&amp;</span><span class="mi">1</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="k">if</span> <span class="k">errorlevel</span> <span class="mi">1</span> <span class="p">(</span> <span class="k">echo</span> ERROR: terraform init failed. <span class="p">&amp;</span> <span class="k">pause</span> <span class="p">&amp;</span> <span class="k">exit</span> /b 1 <span class="p">)</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="k">echo</span>.
-<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>
-<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a><span class="k">echo</span> [4/6] Running terraform validate...
-<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>terraform validate <span class="mi">2</span><span class="p">&gt;&amp;</span><span class="mi">1</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a><span class="k">if</span> <span class="k">errorlevel</span> <span class="mi">1</span> <span class="p">(</span> <span class="k">echo</span> ERROR: terraform validate failed. <span class="p">&amp;</span> <span class="k">pause</span> <span class="p">&amp;</span> <span class="k">exit</span> /b 1 <span class="p">)</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a><span class="k">echo</span>.
-<a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>
-<a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="k">echo</span> [5/6] Running terraform plan...
-<a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>terraform plan -out=tfplan.bin -input=false <span class="mi">2</span><span class="p">&gt;&amp;</span><span class="mi">1</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a><span class="k">if</span> <span class="k">errorlevel</span> <span class="mi">1</span> <span class="p">(</span> <span class="k">echo</span> ERROR: terraform plan failed. <span class="p">&amp;</span> <span class="k">pause</span> <span class="p">&amp;</span> <span class="k">exit</span> /b 1 <span class="p">)</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a><span class="k">echo</span>.
-<a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>
-<a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a><span class="k">echo</span> [6/6] Review the plan output above.
-<a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a><span class="k">set</span> <span class="k">/p</span> <span class="nv">CONFIRM</span><span class="p">=</span>Type YES to apply (anything else cancels): 
-<a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a><span class="k">if</span> <span class="k">/i</span> <span class="s2">"</span><span class="nv">%CONFIRM%</span><span class="s2">"</span> <span class="ow">neq</span> <span class="s2">"YES"</span> <span class="p">(</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>    <span class="k">echo</span> Apply cancelled.
-<a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>    <span class="k">del</span> tfplan.bin <span class="mi">2</span><span class="p">&gt;</span>nul
-<a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>    <span class="k">pause</span>
-<a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>    <span class="k">exit</span> /b 0
-<a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a><span class="p">)</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a>
-<a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a><span class="k">echo</span>.
-<a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a><span class="k">echo</span> Applying...
-<a id="__codelineno-0-76" name="__codelineno-0-76" href="#__codelineno-0-76"></a>terraform apply tfplan.bin <span class="mi">2</span><span class="p">&gt;&amp;</span><span class="mi">1</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77" href="#__codelineno-0-77"></a><span class="k">del</span> tfplan.bin <span class="mi">2</span><span class="p">&gt;</span>nul
-<a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a><span class="k">if</span> <span class="k">errorlevel</span> <span class="mi">1</span> <span class="p">(</span> <span class="k">echo</span> ERROR: terraform apply failed. <span class="p">&amp;</span> <span class="k">pause</span> <span class="p">&amp;</span> <span class="k">exit</span> /b 1 <span class="p">)</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a>
-<a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a><span class="k">echo</span>.
-<a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a><span class="k">echo</span> Apply complete.
-<a id="__codelineno-0-82" name="__codelineno-0-82" href="#__codelineno-0-82"></a><span class="k">pause</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83" href="#__codelineno-0-83"></a><span class="k">endlocal</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="nv">deletes</span><span class="o">=</span><span class="k">$(</span>terraform<span class="w"> </span>-chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/tfplan"</span><span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.resource_changes[]? | select(.change.actions | index("delete")) | .address'</span><span class="k">)</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="nv">count</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$deletes</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>.<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span><span class="k">)</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$count</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"This plan DELETES or REPLACES </span><span class="nv">$count</span><span class="s2"> object(s):"</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$deletes</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s/^/  /'</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="k">fi</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$count</span><span class="s2">"</span><span class="w"> </span>-gt<span class="w"> </span><span class="s2">"</span><span class="nv">$max_deletes</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"The limit is </span><span class="nv">$max_deletes</span><span class="s2">. Nothing was changed."</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="k">fi</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>-p<span class="w"> </span><span class="s2">"Type the folder name to apply this plan: "</span><span class="w"> </span>answer
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$answer</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Stopped. Nothing was changed."</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>terraform<span class="w"> </span>-chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>apply<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/tfplan"</span>
 </code></pre></div>
-<h3 id="how-to-run-this-script-step-by-step">How to run this script — step by step<a class="headerlink" href="#how-to-run-this-script-step-by-step" title="Permanent link">&para;</a></h3>
-<p><strong>Before you start — what you need</strong>
-- Windows 10 or later
-- Terraform installed and available as <code>terraform.exe</code>
-- AWS credentials set as environment variables or in <code>%USERPROFILE%\.aws\credentials</code>
-- A Terraform project folder with your <code>.tf</code> configuration files</p>
-<p><strong>Step 1 — Save the file</strong></p>
-<ol>
-<li>Open <strong>Notepad</strong> on your Windows PC</li>
-<li>Copy the entire code block above</li>
-<li>Save as <strong>All Files</strong>, name it <code>tf-plan-apply.bat</code>, save to your Desktop</li>
-</ol>
-<p><strong>Step 2 — Fill in your details</strong></p>
+<p>Save it as <code>tf-change.sh</code>, then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chmod<span class="w"> </span>+x<span class="w"> </span>tf-change.sh
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./tf-change.sh<span class="w"> </span>envs/test/network
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>./tf-change.sh<span class="w"> </span>envs/test/network<span class="w"> </span><span class="m">2</span>
+</code></pre></div>
+<p>The second one allows up to 2 deletions. An object that's replaced counts too.</p>
+<ul>
+<li>You type the name of the folder, and not just "yes". That helps you notice when you're in the wrong one</li>
+<li>The plan file is private, and is deleted at the end</li>
+</ul>
+<h2 id="check-many-projects-for-drift">Check Many Projects for Drift<a class="headerlink" href="#check-many-projects-for-drift" title="Permanent link">&para;</a></h2>
+<p>It looks for changes that were made outside Terraform. It changes nothing.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="ch">#!/usr/bin/env bash</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Look for changes that were made outside Terraform. It changes nothing.</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Use: ./tf-drift.sh &lt;folder&gt; [&lt;folder&gt; ...]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Exit code: 0 = all the same, 2 = something differs, 1 = a check failed</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">set</span><span class="w"> </span>-uo<span class="w"> </span>pipefail
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="o">[</span><span class="w"> </span><span class="nv">$#</span><span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Give at least one folder"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">log</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="k">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">trap</span><span class="w"> </span><span class="s1">'rm -f "$log"'</span><span class="w"> </span>EXIT
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nv">drift</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="nv">failed</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">for</span><span class="w"> </span>dir<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nv">code</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="o">{</span><span class="w"> </span>terraform<span class="w"> </span>-chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>init<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-no-color<span class="w"> </span>-lockfile<span class="o">=</span><span class="nb">readonly</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span>terraform<span class="w"> </span>-chdir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>plan<span class="w"> </span>-input<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-lock<span class="o">=</span><span class="nb">false</span><span class="w"> </span>-no-color<span class="w"> </span>-detailed-exitcode<span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span>&gt;<span class="s2">"</span><span class="nv">$log</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">code</span><span class="o">=</span><span class="nv">$?</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="nv">$code</span><span class="w"> </span><span class="k">in</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="m">0</span><span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"SAME     </span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span><span class="p">;;</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="m">2</span><span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"DIFFERS  </span><span class="nv">$dir</span><span class="s2">: </span><span class="k">$(</span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^Plan:'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$log</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'see the plan'</span><span class="k">)</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">drift</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="p">;;</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>*<span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"FAILED   </span><span class="nv">$dir</span><span class="s2">: </span><span class="k">$(</span>grep<span class="w"> </span>-m1<span class="w"> </span>-E<span class="w"> </span><span class="s1">'Error:'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$log</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="nv">failed</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="p">;;</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="k">esac</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="k">done</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="o">[</span><span class="w"> </span><span class="nv">$failed</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="o">[</span><span class="w"> </span><span class="nv">$drift</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>chmod<span class="w"> </span>+x<span class="w"> </span>tf-drift.sh
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>./tf-drift.sh<span class="w"> </span>envs/prod/*/
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Variable</th>
-<th>What to enter</th>
-<th>Where to find it</th>
+<th>Line</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>TF_DIR</code></td>
-<td>Full path to your Terraform project folder</td>
-<td>The folder containing your <code>.tf</code> files</td>
+<td><code>SAME</code></td>
+<td>The real objects match the code</td>
 </tr>
 <tr>
-<td><code>TF_WORKSPACE</code></td>
-<td>Terraform workspace name (default <code>default</code>)</td>
-<td>Run <code>terraform workspace list</code> in your project</td>
+<td><code>DIFFERS</code></td>
+<td>They don't. See <a href="../health-checks/#something-differs">Something Differs</a></td>
 </tr>
 <tr>
-<td><code>TF_VAR_region</code></td>
-<td>AWS region (e.g. <code>us-east-1</code>)</td>
-<td>Your AWS console region</td>
-</tr>
-<tr>
-<td><code>TF_VAR_environment</code></td>
-<td>Environment name (e.g. <code>dev</code>, <code>prod</code>)</td>
-<td>Your naming convention</td>
-</tr>
-<tr>
-<td><code>TF_VAR_app_name</code></td>
-<td>Your application name</td>
-<td>Your internal naming convention</td>
+<td><code>FAILED</code></td>
+<td>The check itself didn't work. <strong>You don't know</strong> if something differs</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Step 3 — Run the script</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\U</span>sers<span class="se">\Y</span>ourName<span class="se">\D</span>esktop
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>tf-plan-apply.bat
+<p>To run it every day, use a login that can only read. See <a href="../../../python/operations/procedures/#run-it-on-a-schedule">how to schedule a job</a>. Let it raise an alert for every result that isn't 0.</p>
+<h2 id="look-into-the-state">Look Into the State<a class="headerlink" href="#look-into-the-state" title="Permanent link">&para;</a></h2>
+<p>How many objects of each type, with all modules:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="s1">  [.values.root_module | recurse(.child_modules[]?) | .resources[]?</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s1">   | select(.mode == "managed") | .type]</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s1">  | group_by(.) | map("\(length)\t\(.[0])") | .[]'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies; see the script above
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>The script prints its own step headers ("=== Terraform Plan and Apply ===", "[1/6] Checking for terraform.exe..." through "[6/6] Review the plan output above."), the terraform init/validate/plan output, the "Type YES to apply" prompt and, if confirmed, the terraform apply output.
+<p>The address of every object, with all modules:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>terraform<span class="w"> </span>state<span class="w"> </span>list
 </code></pre></div>
-<p><strong>What you should see</strong></p>
-<p>The script runs through 6 numbered steps. After the plan output you are prompted to type <code>YES</code> to apply.</p>
-<hr />
-<h2 id="windows-terraform-state-audit-powershell">Windows: Terraform State Audit (PowerShell)<a class="headerlink" href="#windows-terraform-state-audit-powershell" title="Permanent link">&para;</a></h2>
-<p>Reads the current Terraform state, lists all resources with their type and provider, groups by resource type with counts, and flags tainted resources.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># tf-state-audit.ps1</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># Run from inside your Terraform project directory.</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Usage: cd C:\path\to\terraform\project ; .\tf-state-audit.ps1</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c">#Requires -Version 5.1</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">$ErrorActionPreference</span> <span class="p">=</span> <span class="s2">"Stop"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nv">$Timestamp</span>  <span class="p">=</span> <span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s2">"yyyyMMdd-HHmmss"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">$ReportFile</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$env:USERPROFILE</span> <span class="s2">"Desktop\tf-state-audit-$Timestamp.txt"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">function</span> <span class="nb">Write-Report</span> <span class="p">{</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="k">param</span><span class="p">(</span><span class="no">[string]</span><span class="nv">$Line</span><span class="p">)</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="nb">Write-Host</span> <span class="nv">$Line</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="nb">Add-Content</span> <span class="n">-Path</span> <span class="nv">$ReportFile</span> <span class="n">-Value</span> <span class="nv">$Line</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="p">}</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="nb">Write-Report</span> <span class="s2">"=== Terraform State Audit ==="</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="nb">Write-Report</span> <span class="s2">"Run at  : </span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyy-MM-dd HH:mm:ss'</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">Write-Report</span> <span class="s2">"Folder  : </span><span class="p">$(</span><span class="nb">Get-Location</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="nb">Write-Report</span> <span class="s2">""</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="k">try</span> <span class="p">{</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="nv">$tfVer</span> <span class="p">=</span> <span class="n">terraform</span> <span class="n">-version</span> <span class="n">2</span><span class="p">&gt;&amp;</span><span class="n">1</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="nb">Write-Report</span> <span class="s2">"Terraform : $tfVer"</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="p">}</span> <span class="k">catch</span> <span class="p">{</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    <span class="nb">Write-Host</span> <span class="s2">"ERROR: terraform not found in PATH."</span> <span class="n">-ForegroundColor</span> <span class="n">Red</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">exit</span> <span class="n">1</span>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="p">}</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a><span class="nb">Write-Host</span> <span class="s2">"[1/4] Reading state with terraform show -json..."</span> <span class="n">-ForegroundColor</span> <span class="n">Yellow</span>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a><span class="nv">$state</span> <span class="p">=</span> <span class="n">terraform</span> <span class="n">show</span> <span class="n">-json</span> <span class="n">2</span><span class="p">&gt;&amp;</span><span class="n">1</span> <span class="p">|</span> <span class="nb">ConvertFrom-Json</span>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="nb">Write-Host</span> <span class="s2">"[2/4] Extracting resources..."</span> <span class="n">-ForegroundColor</span> <span class="n">Yellow</span>
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a><span class="nv">$resources</span> <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$state</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">root_module</span><span class="p">.</span><span class="n">resources</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$resources</span> <span class="p">+=</span> <span class="nv">$state</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">root_module</span><span class="p">.</span><span class="n">resources</span> <span class="p">}</span>
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$state</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">root_module</span><span class="p">.</span><span class="n">child_modules</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nv">$m</span> <span class="k">in</span> <span class="nv">$state</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">root_module</span><span class="p">.</span><span class="n">child_modules</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>        <span class="k">if</span> <span class="p">(</span><span class="nv">$m</span><span class="p">.</span><span class="n">resources</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$resources</span> <span class="p">+=</span> <span class="nv">$m</span><span class="p">.</span><span class="n">resources</span> <span class="p">}</span>
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>    <span class="p">}</span>
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a><span class="p">}</span>
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$resources</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>    <span class="nb">Write-Report</span> <span class="s2">"No resources found in state."</span>
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>    <span class="n">exit</span> <span class="n">0</span>
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a><span class="p">}</span>
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a><span class="nb">Write-Host</span> <span class="s2">"[3/4] Building resource list..."</span> <span class="n">-ForegroundColor</span> <span class="n">Yellow</span>
-<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a><span class="nb">Write-Report</span> <span class="s2">"=== All Resources (</span><span class="p">$(</span><span class="nv">$resources</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> total) ==="</span>
-<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a><span class="nb">Write-Report</span> <span class="p">(</span><span class="s2">"{0,-60} {1,-35} {2}"</span> <span class="o">-f</span> <span class="s2">"Address"</span><span class="p">,</span> <span class="s2">"Type"</span><span class="p">,</span> <span class="s2">"Provider"</span><span class="p">)</span>
-<a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a><span class="nb">Write-Report</span> <span class="p">(</span><span class="s2">"-"</span> <span class="p">*</span> <span class="n">110</span><span class="p">)</span>
-<a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a>
-<a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a><span class="nv">$tainted</span> <span class="p">=</span> <span class="p">@()</span>
-<a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$r</span> <span class="k">in</span> <span class="nv">$resources</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a>    <span class="nb">Write-Report</span> <span class="p">(</span><span class="s2">"{0,-60} {1,-35} {2}"</span> <span class="o">-f</span> <span class="nv">$r</span><span class="p">.</span><span class="n">address</span><span class="p">,</span> <span class="nv">$r</span><span class="p">.</span><span class="n">type</span><span class="p">,</span> <span class="nv">$r</span><span class="p">.</span><span class="n">provider_name</span><span class="p">)</span>
-<a id="__codelineno-3-55" name="__codelineno-3-55" href="#__codelineno-3-55"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$r</span><span class="p">.</span><span class="n">tainted</span> <span class="o">-eq</span> <span class="nv">$true</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$tainted</span> <span class="p">+=</span> <span class="nv">$r</span><span class="p">.</span><span class="n">address</span> <span class="p">}</span>
-<a id="__codelineno-3-56" name="__codelineno-3-56" href="#__codelineno-3-56"></a><span class="p">}</span>
-<a id="__codelineno-3-57" name="__codelineno-3-57" href="#__codelineno-3-57"></a>
-<a id="__codelineno-3-58" name="__codelineno-3-58" href="#__codelineno-3-58"></a><span class="nb">Write-Host</span> <span class="s2">"[4/4] Grouping by type..."</span> <span class="n">-ForegroundColor</span> <span class="n">Yellow</span>
-<a id="__codelineno-3-59" name="__codelineno-3-59" href="#__codelineno-3-59"></a><span class="nb">Write-Report</span> <span class="s2">""</span>
-<a id="__codelineno-3-60" name="__codelineno-3-60" href="#__codelineno-3-60"></a><span class="nb">Write-Report</span> <span class="s2">"=== Resource Count by Type ==="</span>
-<a id="__codelineno-3-61" name="__codelineno-3-61" href="#__codelineno-3-61"></a><span class="nv">$resources</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">-Property</span> <span class="nb">type </span><span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Count</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-3-62" name="__codelineno-3-62" href="#__codelineno-3-62"></a>    <span class="nb">Write-Report</span> <span class="p">(</span><span class="s2">"{0,-45} {1}"</span> <span class="o">-f</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span>
-<a id="__codelineno-3-63" name="__codelineno-3-63" href="#__codelineno-3-63"></a><span class="p">}</span>
-<a id="__codelineno-3-64" name="__codelineno-3-64" href="#__codelineno-3-64"></a>
-<a id="__codelineno-3-65" name="__codelineno-3-65" href="#__codelineno-3-65"></a><span class="nb">Write-Report</span> <span class="s2">""</span>
-<a id="__codelineno-3-66" name="__codelineno-3-66" href="#__codelineno-3-66"></a><span class="nb">Write-Report</span> <span class="s2">"=== Tainted Resources ==="</span>
-<a id="__codelineno-3-67" name="__codelineno-3-67" href="#__codelineno-3-67"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$tainted</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-3-68" name="__codelineno-3-68" href="#__codelineno-3-68"></a>    <span class="nb">Write-Report</span> <span class="s2">"None."</span>
-<a id="__codelineno-3-69" name="__codelineno-3-69" href="#__codelineno-3-69"></a><span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
-<a id="__codelineno-3-70" name="__codelineno-3-70" href="#__codelineno-3-70"></a>    <span class="nb">Write-Report</span> <span class="s2">"WARNING: </span><span class="p">$(</span><span class="nv">$tainted</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> tainted resource(s) found."</span>
-<a id="__codelineno-3-71" name="__codelineno-3-71" href="#__codelineno-3-71"></a>    <span class="nv">$tainted</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Write-Report</span> <span class="s2">"  TAINTED: $_"</span> <span class="p">}</span>
-<a id="__codelineno-3-72" name="__codelineno-3-72" href="#__codelineno-3-72"></a><span class="p">}</span>
-<a id="__codelineno-3-73" name="__codelineno-3-73" href="#__codelineno-3-73"></a>
-<a id="__codelineno-3-74" name="__codelineno-3-74" href="#__codelineno-3-74"></a><span class="nb">Write-Report</span> <span class="s2">""</span>
-<a id="__codelineno-3-75" name="__codelineno-3-75" href="#__codelineno-3-75"></a><span class="nb">Write-Report</span> <span class="s2">"Report saved to : $ReportFile"</span>
-<a id="__codelineno-3-76" name="__codelineno-3-76" href="#__codelineno-3-76"></a><span class="nb">Write-Host</span> <span class="s2">"Audit complete. Report: $ReportFile"</span> <span class="n">-ForegroundColor</span> <span class="n">Green</span>
+<h2 id="look-into-a-plan">Look Into a Plan<a class="headerlink" href="#look-into-a-plan" title="Permanent link">&para;</a></h2>
+<p>What would happen to each object, without the ones that stay the same:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span>change.tfplan<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="s1">  .resource_changes[] | select(.change.actions != ["no-op"])</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="s1">  | "\(.change.actions | join("+"))\t\(.address)"'</span>
 </code></pre></div>
-<h3 id="how-to-run-this-script-step-by-step_1">How to run this script — step by step<a class="headerlink" href="#how-to-run-this-script-step-by-step_1" title="Permanent link">&para;</a></h3>
-<p><strong>Before you start — what you need</strong>
-- Windows 10 or later with Terraform installed and in your PATH
-- A Terraform project directory where <code>terraform apply</code> has been run at least once</p>
-<p><strong>Step 1 — Save the file</strong></p>
-<p>Save the script as <code>tf-state-audit.ps1</code> in your Terraform project folder or Desktop.</p>
-<p><strong>Step 2 — Open PowerShell and navigate to your Terraform project</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>C:<span class="se">\p</span>ath<span class="se">\t</span>o<span class="se">\y</span>our<span class="se">\t</span>erraform<span class="se">\p</span>roject
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Set-ExecutionPolicy<span class="w"> </span>-Scope<span class="w"> </span>Process<span class="w"> </span>-ExecutionPolicy<span class="w"> </span>Bypass
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>.<span class="se">\t</span>f-state-audit.ps1
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see the script above and https://developer.hashicorp.com/terraform/internals/json-format
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>The script prints "=== Terraform State Audit ===", the run time and folder, a table of Address/Type/Provider for each resource, a count per resource type, a "=== Tainted Resources ===" section, and the report path.
-</code></pre></div>
-<p><strong>What you should see</strong></p>
-<p>A table of all resources in state (address, type, provider), a count grouped by resource type, and a tainted resources section. A <code>.txt</code> report is saved to your Desktop.</p>
-<hr />
+<p>The JSON shows passwords in plain text. Don't put it in a ticket.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>With a wrong answer, <code>tf-change.sh</code> says <code>Nothing was changed</code></li>
+<li>In a test project, a plan that deletes something stops at the limit</li>
+<li><code>tf-drift.sh</code> shows <code>DIFFERS</code> after you change something by hand</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Terraform — Procedures</a></li>
-<li><a href="../cli-reference/">Terraform — CLI Reference</a></li>
-<li><a href="../health-checks/">Terraform — Health Checks</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
+<li><a href="../cli-reference/">CLI reference</a></li>
 </ul>
 
 
@@ -7838,7 +7710,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:00:13 UTC"><span class="timeago" datetime="2026-12-29T10:00:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:00:13 UTC">2026-12-29</span>
   </span>
 
     

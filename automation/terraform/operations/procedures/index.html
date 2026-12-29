@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Terraform operational procedures — standard apply workflow, plan and apply strategies, change readiness, workspace management, state operations, incident...">
+        <meta name="description" content="Make a Terraform change safely, rename, import or release objects, replace one object, protect important ones, move the state, and delete a project.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Procedures", "url": "https://chrisanastasiadis.com/automation/terraform/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Terraform operational procedures — standard apply workflow, plan and apply strategies, change readiness, workspace management, state operations, incident...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Procedures", "url": "https://chrisanastasiadis.com/automation/terraform/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make a Terraform change safely, rename, import or release objects, replace one object, protect important ones, move the state, and delete a project.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Procedures - Chris KB" />
-<meta property="og:description" content="Terraform operational procedures — standard apply workflow, plan and apply strategies, change readiness, workspace management, state operations, incident..." />
+<meta property="og:description" content="Make a Terraform change safely, rename, import or release objects, replace one object, protect important ones, move the state, and delete a project." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Procedures - Chris KB" />
-<meta property="twitter:description" content="Terraform operational procedures — standard apply workflow, plan and apply strategies, change readiness, workspace management, state operations, incident..." />
+<meta property="twitter:description" content="Make a Terraform change safely, rename, import or release objects, replace one object, protect important ones, move the state, and delete a project." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/operations/procedures/index.png" />
 </head>
   
@@ -7544,543 +7544,147 @@
 
 <h1 id="terraform-procedures">Terraform — Procedures<a class="headerlink" href="#terraform-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Terraform operational procedures — standard apply workflow, plan and apply strategies, change readiness, workspace management, state operations, incident triage, and provider credential rotation.</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
+<p>Make a change safely, and take over, rename or release objects.</p>
+<p><em>Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on</em></p>
+</div>
+<p><img alt="Terraform — Procedures diagram: Branch, Plan, Review, Apply the saved plan, Plan again: no changes" src="kroki-generated-a00a250c-eaf7-3468-a0a2-225bf8b4a862.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://developer.hashicorp.com/terraform">HashiCorp's Terraform documentation</a>, read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. <strong>Nothing was run against a real cloud or vCenter.</strong></p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> write access to the state, and the rights for the change</li>
+<li><strong>Changes:</strong> test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="standard-apply-workflow">Standard Apply Workflow<a class="headerlink" href="#standard-apply-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Standard Apply Workflow diagram: Edit the code, terraform fmt terraform validate, terraform plan -out=tfplan, Is the plan approved?, terraform apply tfplan" src="kroki-generated-cb80e3f0-98bf-3680-bc41-23eda1b03553.svg" /></p>
-<p>Use <code>-target</code> sparingly — it creates drift between the plan and real state if overused.</p>
-<h3 id="passing-variables-at-apply-time">Passing Variables at Apply Time<a class="headerlink" href="#passing-variables-at-apply-time" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Inline variable values</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var<span class="o">=</span><span class="s2">"instance_type=t3.medium"</span><span class="w"> </span>-var<span class="o">=</span><span class="s2">"region=eu-west-1"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From a var file</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span><span class="s2">"envs/production.tfvars"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From environment variables (TF_VAR_ prefix)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TF_VAR_db_password</span><span class="o">=</span><span class="s2">"s3cretpassword"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>terraform<span class="w"> </span>apply
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/apply
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Values given with -var, -var-file or TF_VAR_ are not prompted for; Terraform shows the plan and asks "Do you want to perform these actions?" (only "yes" is accepted) before applying.
-</code></pre></div>
-<h3 id="apply-in-cicd-pipelines">Apply in CI/CD Pipelines<a class="headerlink" href="#apply-in-cicd-pipelines" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># GitHub Actions example</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Init</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform init</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">working-directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra/</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Plan</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">plan</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform plan -out=tfplan -no-color</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">working-directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra/</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nt">env</span><span class="p">:</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="nt">AWS_ACCESS_KEY_ID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AWS_ACCESS_KEY_ID }}</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="nt">AWS_SECRET_ACCESS_KEY</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AWS_SECRET_ACCESS_KEY }}</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Apply</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github.ref == 'refs/heads/main'</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform apply -auto-approve tfplan</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span><span class="nt">working-directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra/</span>
-</code></pre></div>
-<h3 id="apply-behaviour-reference">Apply Behaviour Reference<a class="headerlink" href="#apply-behaviour-reference" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Flag</th>
-<th>Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>-auto-approve</code></td>
-<td>Skip interactive confirmation</td>
-</tr>
-<tr>
-<td><code>-target=resource</code></td>
-<td>Limit apply to specific resource(s)</td>
-</tr>
-<tr>
-<td><code>-var="key=val"</code></td>
-<td>Pass a variable inline</td>
-</tr>
-<tr>
-<td><code>-var-file=file.tfvars</code></td>
-<td>Load variables from a file</td>
-</tr>
-<tr>
-<td><code>-parallelism=N</code></td>
-<td>Concurrent resource operations (default 10)</td>
-</tr>
-<tr>
-<td><code>-refresh=false</code></td>
-<td>Skip state refresh (faster, less safe)</td>
-</tr>
-<tr>
-<td><code>-compact-warnings</code></td>
-<td>Summarise warnings instead of full detail</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="plan-workflows">Plan Workflows<a class="headerlink" href="#plan-workflows" title="Permanent link">&para;</a></h2>
-<h3 id="terraform-plan-basics">terraform plan Basics<a class="headerlink" href="#terraform-plan-basics" title="Permanent link">&para;</a></h3>
-<p><code>terraform plan</code> generates an execution plan showing what changes Terraform will make.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Basic plan — shows changes, does not apply</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>terraform<span class="w"> </span>plan
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Plan with variable file</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var-file<span class="o">=</span><span class="s2">"envs/prod.tfvars"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Plan with inline variable</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-var<span class="o">=</span><span class="s2">"instance_count=3"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Plan with exit codes (useful in scripts)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-detailed-exitcode
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># 0 = no changes, 1 = error, 2 = changes pending</span>
-</code></pre></div>
-<h3 id="saving-plan-files">Saving Plan Files<a class="headerlink" href="#saving-plan-files" title="Permanent link">&para;</a></h3>
-<p>Saving a plan guarantees the apply step executes exactly what was reviewed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Save plan to a binary file</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>tfplan
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># View a saved plan in human-readable form</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>terraform<span class="w"> </span>show<span class="w"> </span>tfplan
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># View as JSON for scripting / audit</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span>tfplan<span class="w"> </span>&gt;<span class="w"> </span>plan.json
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Extract resource changes from JSON plan</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span>tfplan<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.resource_changes[] | {address, actions: .change.actions}'</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Apply from a saved plan (no confirmation prompt)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/show
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>terraform show tfplan prints the saved plan; terraform show -json tfplan prints the JSON plan (resource_changes[].change.actions); terraform apply tfplan applies without a confirmation prompt.
-</code></pre></div>
-<h3 id="reading-plan-output">Reading Plan Output<a class="headerlink" href="#reading-plan-output" title="Permanent link">&para;</a></h3>
-<p>Understanding the plan output symbols:</p>
-<table>
-<thead>
-<tr>
-<th>Symbol</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>+</code> green</td>
-<td>Resource will be created</td>
-</tr>
-<tr>
-<td><code>-</code> red</td>
-<td>Resource will be destroyed</td>
-</tr>
-<tr>
-<td><code>~</code> yellow</td>
-<td>Resource will be updated in-place</td>
-</tr>
-<tr>
-<td><code>-/+</code></td>
-<td>Resource must be destroyed and recreated</td>
-</tr>
-<tr>
-<td><code>&lt;=</code></td>
-<td>Data source will be read</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a># Example plan output snippet (not a command)
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  # aws_instance.web will be updated in-place
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  ~ resource "aws_instance" "web" {
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>        id            = "i-0abc12345def"
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>      ~ instance_type = "t3.small" -&gt; "t3.medium"
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        # (all other attributes unchanged)
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    }
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Plan: 0 to add, 1 to change, 0 to destroy.
-</code></pre></div>
-<h3 id="plan-review-checklist">Plan Review Checklist<a class="headerlink" href="#plan-review-checklist" title="Permanent link">&para;</a></h3>
-<p>Before approving and applying a plan, verify:</p>
-<ul>
-<li>No unexpected destroys (<code>-</code> or <code>-/+</code> on production resources)</li>
-<li>Resource counts match expectations</li>
-<li>No sensitive variable values exposed in plain text</li>
-<li><code>instance_type</code>, <code>ami</code>, <code>cidr_block</code> changes are intentional</li>
-<li>Dependencies between resources are reflected correctly</li>
-<li>Module outputs used by other resources are still valid</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Highlight destroy operations in a saved JSON plan</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>terraform<span class="w"> </span>show<span class="w"> </span>-json<span class="w"> </span>tfplan<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.resource_changes[] | select(.change.actions[] == "delete") | .address'</span>
-</code></pre></div>
-<h3 id="plan-in-cicd">Plan in CI/CD<a class="headerlink" href="#plan-in-cicd" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># GitHub Actions — post plan output to PR comment</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Plan</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">plan</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform plan -no-color -out=tfplan 2&gt;&amp;1 | tee plan_output.txt</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="nt">working-directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">infra/</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="nt">continue-on-error</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Post Plan to PR</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/github-script@v7</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">      </span><span class="no">const fs = require('fs');</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">      </span><span class="no">const plan = fs.readFileSync('infra/plan_output.txt', 'utf8');</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">      </span><span class="no">const output = `#### Terraform Plan\n\`\`\`\n${plan.slice(0, 60000)}\n\`\`\``;</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">      </span><span class="no">github.rest.issues.createComment({</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">        </span><span class="no">issue_number: context.issue.number,</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">        </span><span class="no">owner: context.repo.owner,</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">        </span><span class="no">repo: context.repo.repo,</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="w">        </span><span class="no">body: output</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="w">      </span><span class="no">});</span>
-</code></pre></div>
-<h3 id="useful-plan-flags">Useful Plan Flags<a class="headerlink" href="#useful-plan-flags" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Limit plan to specific resources</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-target<span class="o">=</span>module.database
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Skip refreshing state (faster, use when you know state is current)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-refresh<span class="o">=</span><span class="nb">false</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Show only the plan, no preceding status messages</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-no-color<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^\s*(#|\+|~|-|Plan)'</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Generate a graph of the plan</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>terraform<span class="w"> </span>graph<span class="w"> </span><span class="p">|</span><span class="w"> </span>dot<span class="w"> </span>-Tsvg<span class="w"> </span>&gt;<span class="w"> </span>plan.svg
-</code></pre></div>
-<hr />
-<h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>terraform plan</code> output reviewed and all proposed changes are intentional and approved</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> State is not currently locked by another operation</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Correct workspace is selected for the target environment</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sensitive variables (Vault/SSM/env) are accessible and not expired</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remote backend is accessible and state file is current</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> State file snapshot or manual backup taken before destructive operations</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rollback plan documented (previous state file version identified in backend)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CI pipeline passing on the branch to be applied</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Status</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>terraform plan</code> reviewed</td>
-<td></td>
-<td>Approver name</td>
-</tr>
-<tr>
-<td>State not locked</td>
-<td></td>
-<td>Confirmed / Lock ID if present</td>
-</tr>
-<tr>
-<td>Correct workspace</td>
-<td></td>
-<td>Workspace name</td>
-</tr>
-<tr>
-<td>State backup</td>
-<td></td>
-<td>Backend version ID or manual copy</td>
-</tr>
-<tr>
-<td>Rollback plan</td>
-<td></td>
-<td>Previous state version reference</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
+<h2 id="make-a-change">Make a Change<a class="headerlink" href="#make-a-change" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Notify team of the planned Terraform change and scope (workspace, resources affected).</li>
-<li>Back up the state file — record the current backend version ID or copy state locally.</li>
-<li>Confirm the state is not locked before starting.</li>
-<li>Run <code>terraform plan -out=tfplan</code> and review the output one final time.</li>
-<li>Execute <code>terraform apply tfplan</code>; monitor output for errors.</li>
-<li>For destructive operations (<code>terraform state rm</code>, <code>terraform destroy</code>), pause after each resource and validate.</li>
-<li>Use <code>terraform import</code> for any resources created out-of-band that must be brought under management.</li>
-<li>Run <code>terraform plan</code> after apply to confirm zero changes remain.</li>
+<li>Get the newest code, and check that the plan shows <code>No changes</code>. If it doesn't, <a href="../health-checks/#something-differs">solve that first</a>.</li>
+<li>
+<p>Change the code in a branch. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-recursive
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>terraform<span class="w"> </span>validate
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>change.tfplan
+</code></pre></div>
+</li>
+<li>
+<p>Let a second person read the code <strong>and</strong> the plan. Check:</p>
+<ul>
+<li>Is anything deleted or replaced? (<code>-</code> or <code>-/+</code>)</li>
+<li>Is the number of changes what you expect?</li>
+<li>Is it the right environment?</li>
+</ul>
+</li>
+<li>
+<p>For databases and disks, make a backup first. Terraform doesn't.</p>
+</li>
+<li>
+<p>Apply the plan that you reviewed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>terraform<span class="w"> </span>apply<span class="w"> </span>change.tfplan
+</code></pre></div>
+<p>It doesn't ask again. If the state has changed since, it says <code>Saved plan is stale</code> and does nothing.</p>
+</li>
+<li>
+<p>Run <code>terraform plan</code> again. It must show <code>No changes</code>.</p>
+</li>
+<li>Test the service itself. Delete the plan file.</li>
 </ol>
-<hr />
-<h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>terraform plan</code> shows zero changes after apply — state is consistent with infrastructure</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Resources are accessible and healthy in the provider console (AWS/Azure/GCP)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> State is not locked</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CI pipeline is passing on the applied branch</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remote backend state file updated timestamp reflects the apply</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No deprecated resource warnings in <code>terraform validate</code> output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sensitive variable sources still accessible after the change</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rollback state backup retained until the change is confirmed stable</li>
+<p><strong>If the apply fails in the middle,</strong> what's done stays done. Terraform doesn't go back. Read the error, fix it, and plan again.</p>
+<p><strong>To go back,</strong> undo the change in Git, plan and apply. This doesn't bring back deleted data.</p>
+<h2 id="rename-or-move-an-object">Rename or Move an Object<a class="headerlink" href="#rename-or-move-an-object" title="Permanent link">&para;</a></h2>
+<p>If you only rename it in the code, Terraform deletes the old one and creates a new one. Tell it that it's the same:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">moved</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="na">from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_instance.old_name</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="na">to</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_instance.new_name</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>The plan must say <code>has moved to</code>, and nothing about <code>destroy</code>. Leave the block in the code until every environment has it.</p>
+<h2 id="take-over-an-existing-object">Take Over an Existing Object<a class="headerlink" href="#take-over-an-existing-object" title="Permanent link">&para;</a></h2>
+<p>Someone made it by hand, and you want to manage it with Terraform:</p>
+<ol>
+<li>
+<p>Add an <code>import</code> block. How the ID looks is in the provider's documentation:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">import</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="na">to</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_s3_bucket.logs</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="na">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;bucket_name&gt;"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p>Let Terraform write a first version of the code:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-generate-config-out<span class="o">=</span>generated.tf
+</code></pre></div>
+<p>HashiCorp calls this option experimental. Clean the file up, and move the code to the right place.</p>
+</li>
+<li>
+<p>Plan until it says <code>1 to import, 0 to add, 0 to change, 0 to destroy</code>. <strong>If it wants to change or replace something, your code doesn't match yet.</strong> Fix the code, and don't apply.</p>
+</li>
+<li>Apply. You can keep the <code>import</code> block as a note.</li>
+</ol>
+<h2 id="stop-managing-an-object">Stop Managing an Object<a class="headerlink" href="#stop-managing-an-object" title="Permanent link">&para;</a></h2>
+<p>The object should stay, but Terraform should forget it. Replace its <code>resource</code> block with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">removed</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="na">from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_instance.web</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nb">lifecycle</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="na">destroy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">false</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">}</span>
+</code></pre></div>
+<p>The plan must say <code>will no longer be managed by Terraform</code>. <strong>With <code>destroy = true</code>, it would be deleted.</strong></p>
+<h2 id="make-one-object-new">Make One Object New<a class="headerlink" href="#make-one-object-new" title="Permanent link">&para;</a></h2>
+<p>For example, a broken server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-replace<span class="o">=</span><span class="s1">'aws_instance.web["a"]'</span><span class="w"> </span>-out<span class="o">=</span>change.tfplan
+</code></pre></div>
+<p>Read the plan. What's on the server is lost. Then apply.</p>
+<h2 id="protect-important-objects">Protect Important Objects<a class="headerlink" href="#protect-important-objects" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_db_instance"</span><span class="w"> </span><span class="nv">"main"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1">  # ...</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="na">deletion_protection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nb">lifecycle</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="na">prevent_destroy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>With <code>prevent_destroy</code>, a plan that would delete it stops with an error</li>
+<li><strong>It doesn't help if someone removes the whole block from the code.</strong> So also turn on the protection of the cloud itself, here <code>deletion_protection</code></li>
 </ul>
-<hr />
-<h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check if state is locked — identify the lock holder and determine if it is stale</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>terraform plan</code> to detect drift between state and actual infrastructure</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run <code>terraform show</code> to inspect the current recorded state for the affected resource</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check provider API connectivity (AWS, Azure, GCP CLI auth working)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review recent <code>terraform apply</code> logs in CI for the last successful and failed runs</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> If state is corrupt or inconsistent, restore from the last known-good state backup</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Use <code>terraform state list</code> and <code>terraform state show &lt;resource&gt;</code> to inspect specific resources</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Is state locked?</td>
-<td><code>terraform force-unlock &lt;lock-id&gt;</code> if stale</td>
-</tr>
-<tr>
-<td>Is there drift?</td>
-<td><code>terraform plan</code> output</td>
-</tr>
-<tr>
-<td>Which resource is affected?</td>
-<td><code>terraform state show &lt;resource&gt;</code></td>
-</tr>
-<tr>
-<td>Is the provider API reachable?</td>
-<td>Test with AWS/Azure/GCP CLI</td>
-</tr>
-<tr>
-<td>Was a recent apply the cause?</td>
-<td>Check CI apply logs</td>
-</tr>
-</tbody>
-</table>
-<h2 id="import-existing-infrastructure">Import Existing Infrastructure<a class="headerlink" href="#import-existing-infrastructure" title="Permanent link">&para;</a></h2>
-<p><code>terraform import aws_instance.example i-1234567890abcdef0</code> → verify state: <code>terraform state show aws_instance.example</code> → update HCL to match imported config.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Write the resource block in your .tf file first (required before importing)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># resource "aws_instance" "example" {</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1">#   # attributes will be populated from state after import</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># }</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Import the resource into state</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>terraform<span class="w"> </span>import<span class="w"> </span>aws_instance.example<span class="w"> </span>i-1234567890abcdef0
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Verify the imported state</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>terraform<span class="w"> </span>state<span class="w"> </span>show<span class="w"> </span>aws_instance.example
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># Alternative (Terraform 1.5+): declare an import block instead of running terraform import,</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># then generate HCL for it (works only for resources named in import blocks)</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-generate-config-out<span class="o">=</span>generated.tf
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># Run plan — should show zero changes once HCL matches state</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>terraform<span class="w"> </span>plan
+<h2 id="move-the-state-to-another-place">Move the State to Another Place<a class="headerlink" href="#move-the-state-to-another-place" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Stop all pipelines, and save a copy: <code>terraform state pull &gt; before-move.tfstate</code></li>
+<li>Change the <code>backend</code> block.</li>
+<li>
+<p>Copy the state to the new place:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>terraform<span class="w"> </span>init<span class="w"> </span>-migrate-state
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import and https://developer.hashicorp.com/terraform/language/import/generating-configuration
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>The final terraform plan prints "No changes. Your infrastructure matches the configuration." once the HCL matches the imported object.
+<p>Don't use <code>-reconfigure</code> here. It ignores the old place, and you start with an <strong>empty</strong> state.</p>
+</li>
+<li>
+<p>Run <code>terraform state list</code> and <code>terraform plan</code>. All objects must be there, with <code>No changes</code>.</p>
+</li>
+<li>Tell your team to run <code>terraform init</code> too. Later, delete the old state and your copy.</li>
+</ol>
+<h2 id="delete-a-whole-project">Delete a Whole Project<a class="headerlink" href="#delete-a-whole-project" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>show
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-destroy<span class="w"> </span>-out<span class="o">=</span>destroy.tfplan
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>terraform<span class="w"> </span>show<span class="w"> </span>destroy.tfplan
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Common import address formats</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>terraform<span class="w"> </span>import<span class="w"> </span>aws_s3_bucket.logs<span class="w"> </span>my-bucket-name
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>terraform<span class="w"> </span>import<span class="w"> </span>azurerm_resource_group.rg<span class="w"> </span>/subscriptions/&lt;sub&gt;/resourceGroups/my-rg
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>terraform<span class="w"> </span>import<span class="w"> </span>google_compute_instance.vm<span class="w"> </span>projects/my-project/zones/us-east1-b/instances/my-vm
+<p>Read every line. Let a second person confirm the environment. Make backups of the data that you still need. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>terraform<span class="w"> </span>apply<span class="w"> </span>destroy.tfplan
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/import
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Write the resource block in <code>.tf</code> (placeholder — attributes not needed yet)</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Run <code>terraform import &lt;address&gt; &lt;resource-id&gt;</code></td>
-</tr>
-<tr>
-<td>3</td>
-<td>Run <code>terraform state show &lt;address&gt;</code> to see what was imported</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Update HCL attributes to match the imported state</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Run <code>terraform plan</code> — expect zero changes when config matches state</td>
-</tr>
-</tbody>
-</table>
-<h2 id="move-state-between-workspaces">Move State Between Workspaces<a class="headerlink" href="#move-state-between-workspaces" title="Permanent link">&para;</a></h2>
-<p><code>terraform state mv -state-out=other.tfstate module.old module.new</code> (local backend only) or use <code>terraform workspace</code> commands → verify with <code>terraform plan</code> showing no changes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># List existing workspaces</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>list
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Create a new workspace (new also switches to it)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>new<span class="w"> </span>staging
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Move a resource address within the same state file</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>terraform<span class="w"> </span>state<span class="w"> </span>mv<span class="w"> </span>aws_instance.old_name<span class="w"> </span>aws_instance.new_name
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Move a resource to a different state file (legacy -state-out: local backend only)</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>terraform<span class="w"> </span>state<span class="w"> </span>mv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">  </span>-state-out<span class="o">=</span>staging.tfstate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">  </span>module.app.aws_instance.web<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="w">  </span>module.app.aws_instance.web
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Pull state to a local file for manual editing</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span>&gt;<span class="w"> </span>current.tfstate
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="c1"># Push a modified state file back to the remote backend</span>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>terraform<span class="w"> </span>state<span class="w"> </span>push<span class="w"> </span>current.tfstate
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="c1"># Verify after any state move — expect zero changes</span>
-<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>terraform<span class="w"> </span>plan
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/state/mv and https://developer.hashicorp.com/terraform/cli/commands/state/push
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>terraform workspace new prints: Created and switched to workspace "staging"! state push refuses a state with a different lineage or a lower serial than the destination unless -force is used.
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>state push refused (differing lineage or higher remote serial)</td>
-<td><code>terraform state push</code> blocks a state whose lineage differs or whose serial is lower than the destination; pull the latest state first rather than using <code>-force</code> (https://developer.hashicorp.com/terraform/cli/commands/state/push).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>terraform workspace new &lt;name&gt;</code></td>
-<td>Create an isolated state environment</td>
-</tr>
-<tr>
-<td><code>terraform workspace select &lt;name&gt;</code></td>
-<td>Switch active workspace</td>
-</tr>
-<tr>
-<td><code>terraform state mv &lt;src&gt; &lt;dst&gt;</code></td>
-<td>Rename or refactor a resource address in state</td>
-</tr>
-<tr>
-<td><code>terraform state mv -state-out</code></td>
-<td>Move resource to a different state file (local backend only)</td>
-</tr>
-<tr>
-<td><code>terraform state pull / push</code></td>
-<td>Download or upload state from the remote backend</td>
-</tr>
-</tbody>
-</table>
-<h2 id="manage-sensitive-outputs">Manage Sensitive Outputs<a class="headerlink" href="#manage-sensitive-outputs" title="Permanent link">&para;</a></h2>
-<p>Mark output as sensitive: set <code>sensitive = true</code> in the <code>output</code> block (see the example below; HCL allows only one argument in a single-line block) → access via: <code>terraform output -raw password</code> → never log sensitive outputs in CI.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># outputs.tf</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"db_password"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Database master password"</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">  </span><span class="na">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nv">random_password.db.result</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">  </span><span class="na">sensitive</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">true</span><span class="c1">   # redacted in terraform apply/plan output</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="p">}</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"db_endpoint"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Database connection endpoint"</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">  </span><span class="na">value</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="nv">aws_db_instance.main.endpoint</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Access a sensitive output value (prints raw value — handle with care)</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>terraform<span class="w"> </span>output<span class="w"> </span>-raw<span class="w"> </span>db_password
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Access as JSON — NOTE: -json and -raw print sensitive values in plain text</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>terraform<span class="w"> </span>output<span class="w"> </span>-json
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c1"># Pass a sensitive output to another tool without logging it</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="nv">DB_PASS</span><span class="o">=</span><span class="k">$(</span>terraform<span class="w"> </span>output<span class="w"> </span>-raw<span class="w"> </span>db_password<span class="k">)</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s2">"</span><span class="nv">$DB_PASS</span><span class="s2">"</span><span class="w"> </span>psql<span class="w"> </span>-h<span class="w"> </span><span class="s2">"</span><span class="nv">$DB_HOST</span><span class="s2">"</span><span class="w"> </span>-U<span class="w"> </span>admin<span class="w"> </span>-d<span class="w"> </span>mydb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"\l"</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="c1"># Never do this — exposes the value in CI logs</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Password is: </span><span class="k">$(</span>terraform<span class="w"> </span>output<span class="w"> </span>-raw<span class="w"> </span>db_password<span class="k">)</span><span class="s2">"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Output varies; see https://developer.hashicorp.com/terraform/cli/commands/output
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>terraform output -raw and terraform output -json both print sensitive values in plain text; only the plain terraform output listing shows &lt;sensitive&gt;.
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Practice</th>
-<th>Reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sensitive = true</code> on output</td>
-<td>Redacts value in <code>plan</code> and <code>apply</code> console output</td>
-</tr>
-<tr>
-<td><code>terraform output -raw</code></td>
-<td>Retrieves the raw string value (unredacted, even if sensitive) for use in scripts</td>
-</tr>
-<tr>
-<td>Store secrets in Vault/SSM</td>
-<td>Do not rely on Terraform state as a secrets store</td>
-</tr>
-<tr>
-<td>Encrypt remote backend</td>
-<td>State contains sensitive output values in plain text</td>
-</tr>
-<tr>
-<td>Never <code>echo</code> sensitive outputs</td>
-<td>Avoids leaking values into CI logs or shell history</td>
-</tr>
-</tbody>
-</table>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>terraform plan</code> says <code>No changes</code></li>
+<li>The service works, and you tested it yourself</li>
+<li>The code is merged, so the next person doesn't undo your change</li>
+<li>No plan file and no copy of the state is left on your computer</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Terraform — Health Checks</a></li>
-<li><a href="../cli-reference/">Terraform — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Terraform — Common Issues</a></li>
+<li><a href="../cli-reference/">CLI reference</a></li>
+<li><a href="../backup-restore/">Backup &amp; Restore</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
 </ul>
 
 
@@ -8104,7 +7708,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:00:13 UTC"><span class="timeago" datetime="2026-12-29T10:00:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:00:13 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference.">
+        <meta name="description" content="Fix common Terraform problems: a locked state, a plan that wants to delete too much, login errors, objects that already exist, and failed applies.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Common Issues", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Common Issues", "url": "https://chrisanastasiadis.com/automation/terraform/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Terraform problems: a locked state, a plan that wants to delete too much, login errors, objects that already exist, and failed applies.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Common Issues - Chris KB" />
-<meta property="og:description" content="Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference." />
+<meta property="og:description" content="Fix common Terraform problems: a locked state, a plan that wants to delete too much, login errors, objects that already exist, and failed applies." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference." />
+<meta property="twitter:description" content="Fix common Terraform problems: a locked state, a plan that wants to delete too much, login errors, objects that already exist, and failed applies." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -7364,125 +7364,192 @@
 
 <h1 id="terraform-common-issues">Terraform — Common Issues<a class="headerlink" href="#terraform-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Common Issues reference covering Terraform Troubleshooting Decision Flow, Refresh and Reconciliation Issues, Workspace Issues, Common Error Reference.</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
+<p>Find your problem, and fix it without damaging the state.</p>
+<p><em>Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on</em></p>
 </div>
-<p><img alt="Terraform — Common Issues diagram: Diagnostic Flow, Terraform Troubleshooting Decision Flow, Workspace Issues, Common Error Reference, Verify resolution" src="kroki-generated-4ea96c96-b821-3750-b7eb-cd0861ff8a9d.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Terraform — Common Issues diagram: Which step fails?, init: network, login or versions, plan: code, login or lock, apply: rights, limits or the cloud itself" src="kroki-generated-3a1804cb-b5f7-3d9a-96ad-2834c0f56d7d.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://developer.hashicorp.com/terraform">HashiCorp's Terraform documentation</a>, read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. <strong>Nothing was run against a real cloud or vCenter.</strong></p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> read access to the state and to the cloud</li>
+<li><strong>Changes:</strong> looking is safe. Before you change the state, <a href="../../operations/backup-restore/#have-a-backup-all-the-time">save a copy</a></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="terraform-troubleshooting-decision-flow">Terraform Troubleshooting Decision Flow<a class="headerlink" href="#terraform-troubleshooting-decision-flow" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p class="admonition-title">When you're not sure, don't apply</p>
+<p><code>plan</code> changes nothing. <code>apply</code>, <code>state rm</code>, <code>state push</code> and <code>force-unlock</code> do. Ask a second person first.</p>
 </div>
-<h2 id="workspace-issues">Workspace Issues<a class="headerlink" href="#workspace-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check current workspace</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>show
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># List all workspaces</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>list
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Switch workspace</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>terraform<span class="w"> </span>workspace<span class="w"> </span><span class="k">select</span><span class="w"> </span>staging
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Delete a workspace (must not be current; must not track resources unless -force)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>terraform<span class="w"> </span>workspace<span class="w"> </span><span class="k">select</span><span class="w"> </span>default
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>delete<span class="w"> </span>old-workspace
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Workspace-conditional logic in configuration</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="na">is_production</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">terraform.workspace</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="s2">"production"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_instance"</span><span class="w"> </span><span class="nv">"web"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="na">instance_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">local.is_production</span><span class="w"> </span><span class="p">?</span><span class="w"> </span><span class="s2">"t3.large"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"t3.micro"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="the-state-is-locked">The State Is Locked<a class="headerlink" href="#the-state-is-locked" title="Permanent link">&para;</a></h2>
+<p><code>Error acquiring the state lock</code></p>
+<p>Someone else is probably working right now. Look at the message:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Line</th>
+<th>Tells you</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Workspace "&lt;name&gt;" is your active workspace.</code> / <code>You cannot delete the currently active workspace.</code></td>
-<td>Switch to a different workspace with <code>terraform workspace select default</code> before deleting the target workspace.</td>
+<td><code>Who</code></td>
+<td>The person or the pipeline</td>
+</tr>
+<tr>
+<td><code>Created</code></td>
+<td>Since when, in UTC</td>
+</tr>
+<tr>
+<td><code>Operation</code></td>
+<td>What they're doing</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h2 id="common-error-reference">Common Error Reference<a class="headerlink" href="#common-error-reference" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Ask this person, or look at this pipeline run. <strong>Is it still running? Then wait.</strong></li>
+<li>For a pipeline, you can let it wait by itself: <code>terraform plan -lock-timeout=10m</code></li>
+<li>
+<p>Only if you're <strong>sure</strong> that the run is dead, use the ID from the message:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>terraform<span class="w"> </span>force-unlock<span class="w"> </span>&lt;lock_id&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Then run <code>terraform plan</code>. The dead run may have done half of its work.</p>
+</li>
+</ol>
+<p>If you unlock while someone is still working, two runs write the state at the same time, and can destroy it.</p>
+<h2 id="the-plan-wants-to-delete-or-replace-too-much">The Plan Wants to Delete or Replace Too Much<a class="headerlink" href="#the-plan-wants-to-delete-or-replace-too-much" title="Permanent link">&para;</a></h2>
+<p><strong>Stop.</strong> Then look for the cause:</p>
 <table>
 <thead>
 <tr>
-<th>Error message</th>
 <th>Cause</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong environment</td>
+<td><code>terraform workspace show</code>, the <code>backend</code> block, and your cloud account</td>
+</tr>
+<tr>
+<td>Old code</td>
+<td><code>git pull</code></td>
+</tr>
+<tr>
+<td>You renamed something</td>
+<td>Add a <a href="../../operations/procedures/#rename-or-move-an-object"><code>moved</code> block</a></td>
+</tr>
+<tr>
+<td>You changed <code>count</code> to <code>for_each</code>, or removed one from the middle of a list</td>
+<td>Every address changes. Add <code>moved</code> blocks</td>
+</tr>
+<tr>
+<td>A value that can't be changed later</td>
+<td>The plan says <code># forces replacement</code> next to it</td>
+</tr>
+<tr>
+<td>A new provider version</td>
+<td>Read its upgrade guide</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-plan-wants-to-create-everything-again">The Plan Wants to Create Everything Again<a class="headerlink" href="#the-plan-wants-to-create-everything-again" title="Permanent link">&para;</a></h2>
+<p>The state is empty, or it's the wrong one. <strong>Don't apply.</strong></p>
+<ul>
+<li>Is it the right workspace and the right <code>key</code> in the <code>backend</code> block?</li>
+<li>Did someone run <code>init -reconfigure</code>? That starts with an empty state. Set the old <code>backend</code> block again</li>
+<li>Otherwise see <a href="../../operations/backup-restore/#the-state-is-lost">Backup &amp; Restore</a></li>
+</ul>
+<h2 id="it-already-exists">It Already Exists<a class="headerlink" href="#it-already-exists" title="Permanent link">&para;</a></h2>
+<p><code>already exists</code>, <code>BucketAlreadyOwnedByYou</code> or similar, during an apply.</p>
+<p>The object is there, but not in your state. <strong>Don't delete it.</strong> Find out who made it:</p>
+<ul>
+<li>It belongs to this project: <a href="../../operations/procedures/#take-over-an-existing-object">import it</a></li>
+<li>It belongs to someone else: use another name</li>
+</ul>
+<h2 id="login-errors">Login Errors<a class="headerlink" href="#login-errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>No valid credential sources found</code></td>
+<td>AWS doesn't find a login. Is <code>AWS_PROFILE</code> set?</td>
+</tr>
+<tr>
+<td><code>ExpiredToken</code></td>
+<td>Log in again</td>
+</tr>
+<tr>
+<td><code>AccessDenied</code>, <code>AuthorizationFailed</code></td>
+<td>The login works, but a right is missing. The message names it</td>
+</tr>
+</tbody>
+</table>
+<p>Who am I? <code>aws sts get-caller-identity</code> or <code>az account show</code>.</p>
+<p>The state storage and the provider have <strong>separate</strong> logins. If <code>init</code> works and <code>plan</code> doesn't, or the other way round, that's why.</p>
+<h2 id="the-apply-failed-in-the-middle">The Apply Failed in the Middle<a class="headerlink" href="#the-apply-failed-in-the-middle" title="Permanent link">&para;</a></h2>
+<p>What's done stays done, and is in the state.</p>
+<ol>
+<li>Read the <strong>first</strong> error. The others often follow from it.</li>
+<li>Fix the cause: a missing right, a limit, a name.</li>
+<li>Plan again. Terraform does only what's left.</li>
+</ol>
+<p>An object that was only half made is marked as <em>tainted</em>. The next plan replaces it. If it's fine, use <code>terraform untaint '&lt;address&gt;'</code>.</p>
+<h2 id="problems-in-the-code">Problems in the Code<a class="headerlink" href="#problems-in-the-code" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
 <th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: No valid credential sources found</code></td>
-<td>AWS credentials missing</td>
-<td>Set <code>AWS_ACCESS_KEY_ID</code> / configure <code>~/.aws/credentials</code></td>
+<td><code>Cycle</code></td>
+<td>Two objects need each other. Take the shared part out into its own resource. More <code>depends_on</code> makes it worse</td>
 </tr>
 <tr>
-<td><code>Error acquiring the state lock</code></td>
-<td>Concurrent run or stale lock</td>
-<td>Wait for other run to finish or force-unlock</td>
+<td><code>Invalid for_each argument ... cannot be determined until apply</code></td>
+<td>Use keys that you know before, such as names, and not IDs</td>
 </tr>
 <tr>
-<td><code>Error: Provider configuration not present</code></td>
-<td>Missing provider block</td>
-<td>Add <code>provider</code> block or <code>required_providers</code></td>
+<td><code>Reference to undeclared resource</code></td>
+<td>A spelling mistake, or it's in another module. Then use an <code>output</code></td>
 </tr>
 <tr>
-<td><code>Error: Reference to undeclared resource</code></td>
-<td>Typo in resource address</td>
-<td>Check spelling; run <code>terraform state list</code></td>
+<td><code>Unsupported argument</code></td>
+<td>The provider version doesn't know it. Compare the documentation for <strong>your</strong> version</td>
 </tr>
 <tr>
-<td><code>Error: cycle</code></td>
-<td>Circular dependency between resources</td>
-<td>Use <code>depends_on</code> carefully; restructure dependencies</td>
-</tr>
-<tr>
-<td><code>Error: expected ... to be a string, got ...</code></td>
-<td>Variable type mismatch</td>
-<td>Check <code>type</code> constraints in variable declarations</td>
+<td><code>Provider configuration not present</code></td>
+<td>You removed a provider that the state still needs. Put it back, remove its objects first</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<h2 id="its-slow">It's Slow<a class="headerlink" href="#its-slow" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Split the project. That's the real fix</li>
+<li>For a quick look, <code>terraform plan -minimal-refresh</code> asks the cloud only about objects that you change. It can miss changes from outside, so don't use this for the final plan</li>
+<li>A higher <code>-parallelism</code> often makes it worse: the cloud then limits you</li>
 </ul>
-<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>terraform plan</code> shows <code>No changes</code>, or only what you expect</li>
+<li>You know the cause, and not only that the message is gone</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Terraform — Diagnostics</a></li>
-<li><a href="../escalation/">Terraform — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Terraform — Health Checks</a></li>
+<li><a href="../known-issues/">Known issues</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../../operations/backup-restore/">Backup &amp; Restore</a></li>
 </ul>
 
 
@@ -7506,7 +7573,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:00:13 UTC"><span class="timeago" datetime="2026-12-29T10:00:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:00:13 UTC">2026-12-29</span>
   </span>
 
     

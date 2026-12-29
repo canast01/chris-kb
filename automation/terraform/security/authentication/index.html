@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Authentication reference covering Provider Credential Flow — CI/CD, CI/CD Credential Injection, Credential Management Reference.">
+        <meta name="description" content="Log in to AWS, Azure, Google Cloud and vSphere from Terraform without fixed keys in the code, on your computer and in GitHub Actions.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Authentication", "url": "https://chrisanastasiadis.com/automation/terraform/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Authentication reference covering Provider Credential Flow — CI/CD, CI/CD Credential Injection, Credential Management Reference.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Authentication", "url": "https://chrisanastasiadis.com/automation/terraform/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Log in to AWS, Azure, Google Cloud and vSphere from Terraform without fixed keys in the code, on your computer and in GitHub Actions.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Authentication - Chris KB" />
-<meta property="og:description" content="Authentication reference covering Provider Credential Flow — CI/CD, CI/CD Credential Injection, Credential Management Reference." />
+<meta property="og:description" content="Log in to AWS, Azure, Google Cloud and vSphere from Terraform without fixed keys in the code, on your computer and in GitHub Actions." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Authentication - Chris KB" />
-<meta property="twitter:description" content="Authentication reference covering Provider Credential Flow — CI/CD, CI/CD Credential Injection, Credential Management Reference." />
+<meta property="twitter:description" content="Log in to AWS, Azure, Google Cloud and vSphere from Terraform without fixed keys in the code, on your computer and in GitHub Actions." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/security/authentication/index.png" />
 </head>
   
@@ -7396,78 +7396,148 @@
 
 <h1 id="terraform-authentication">Terraform — Authentication<a class="headerlink" href="#terraform-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Authentication reference covering Provider Credential Flow — CI/CD, CI/CD Credential Injection, Credential Management Reference.</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
+<p>Let Terraform log in without keys that can be stolen.</p>
+<p><em>Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on</em></p>
 </div>
-<p><img alt="Terraform — Authentication diagram: User / Service, Authentication, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-1a576c02-cdbb-32a1-82d7-8991144dae5b.svg" /></p>
+<p><img alt="Terraform — Authentication diagram: GitHub job, Your cloud, Terraform, Who I am, Login for 1 hour" src="kroki-generated-c888ebaa-6a55-3561-b062-4f2dbcf2991a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://developer.hashicorp.com/terraform">HashiCorp's Terraform documentation</a>, read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. <strong>Nothing was run against a real cloud or vCenter.</strong></p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> an administrator of your cloud, for the roles</li>
+<li><strong>Changes:</strong> test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="provider-credential-flow-cicd">Provider Credential Flow — CI/CD<a class="headerlink" href="#provider-credential-flow-cicd" title="Permanent link">&para;</a></h2>
-<p><img alt="Provider Credential Flow — CI/CD diagram: CI/CD pipeline, OIDC token short-lived, Cloud role temporary credentials, Stored access keys CI/CD secrets" src="kroki-generated-21878f61-5be3-3e2a-a9af-5b63c732fdae.svg" /></p>
-<h3 id="google-cloud">Google Cloud<a class="headerlink" href="#google-cloud" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Application Default Credentials</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gcloud<span class="w"> </span>auth<span class="w"> </span>application-default<span class="w"> </span>login
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Or via service account key (CI/CD)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">GOOGLE_APPLICATION_CREDENTIALS</span><span class="o">=</span>/path/to/service-account.json
+<h2 id="the-order">The Order<a class="headerlink" href="#the-order" title="Permanent link">&para;</a></h2>
+<p>Use the first one that works for you:</p>
+<ol>
+<li><strong>A short login that's made for each run:</strong> single sign-on on your computer, OIDC in a pipeline, or the role of the server</li>
+<li><strong>A secret from a secrets manager,</strong> read at the start</li>
+<li><strong>A fixed key,</strong> only if nothing else works. Limit its rights, and change it regularly</li>
+</ol>
+<p>Never write a login in a <code>.tf</code> or <code>.tfvars</code> file. Git keeps it forever.</p>
+<h2 id="on-your-computer">On Your Computer<a class="headerlink" href="#on-your-computer" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">AWS</label><label for="__tabbed_1_2">Azure</label><label for="__tabbed_1_3">Google Cloud</label><label for="__tabbed_1_4">vSphere</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>sso<span class="w"> </span>login<span class="w"> </span>--profile<span class="w"> </span>&lt;profile&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AWS_PROFILE</span><span class="o">=</span>&lt;profile&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>aws<span class="w"> </span>sts<span class="w"> </span>get-caller-identity
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>The command opens a browser sign-in and saves Application Default Credentials to the well-known ADC location; the export prints nothing.
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>login
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">ARM_SUBSCRIPTION_ID</span><span class="o">=</span>&lt;subscription_id&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>az<span class="w"> </span>account<span class="w"> </span>show
 </code></pre></div>
-<h2 id="cicd-credential-injection">CI/CD Credential Injection<a class="headerlink" href="#cicd-credential-injection" title="Permanent link">&para;</a></h2>
-<p>Credentials should be stored as CI/CD secrets and injected at runtime — never committed to source control.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># GitHub Actions example — inject AWS credentials as secrets</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Configure AWS credentials</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aws-actions/configure-aws-credentials@v4</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">aws-access-key-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AWS_ACCESS_KEY_ID }}</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">aws-secret-access-key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.AWS_SECRET_ACCESS_KEY }}</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">aws-region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">eu-west-1</span>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gcloud<span class="w"> </span>auth<span class="w"> </span>application-default<span class="w"> </span>login
 </code></pre></div>
-<h2 id="credential-management-reference">Credential Management Reference<a class="headerlink" href="#credential-management-reference" title="Permanent link">&para;</a></h2>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">VSPHERE_SERVER</span><span class="o">=</span>&lt;vcenter&gt;<span class="w"> </span><span class="nv">VSPHERE_USER</span><span class="o">=</span>&lt;service_account&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">read</span><span class="w"> </span>-rs<span class="w"> </span>VSPHERE_PASSWORD<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span>VSPHERE_PASSWORD
+</code></pre></div>
+<p><code>read -rs</code> keeps the password out of your history. Don't set <code>allow_unverified_ssl = true</code>. Add your company's CA to your computer.</p>
+</div>
+</div>
+</div>
+<p><strong>Always check who you are before you apply.</strong> The third line for AWS and Azure does that.</p>
+<h2 id="github-without-fixed-keys">GitHub Without Fixed Keys<a class="headerlink" href="#github-without-fixed-keys" title="Permanent link">&para;</a></h2>
+<p>GitHub proves to your cloud which repository is running. The cloud then gives a login for a short time. There's no key that someone can steal.</p>
+<h3 id="aws">AWS<a class="headerlink" href="#aws" title="Permanent link">&para;</a></h3>
+<ol>
+<li>In IAM, add the identity provider <code>token.actions.githubusercontent.com</code> with the audience <code>sts.amazonaws.com</code>.</li>
+<li>
+<p>Create a role with this trust policy:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"Version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2012-10-17"</span><span class="p">,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"Statement"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">"Effect"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Allow"</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nt">"Principal"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">"Federated"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arn:aws:iam::&lt;account_id&gt;:oidc-provider/token.actions.githubusercontent.com"</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="nt">"Action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sts:AssumeRoleWithWebIdentity"</span><span class="p">,</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="nt">"Condition"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="nt">"StringEquals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">        </span><span class="nt">"token.actions.githubusercontent.com:aud"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sts.amazonaws.com"</span><span class="p">,</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">        </span><span class="nt">"token.actions.githubusercontent.com:sub"</span><span class="p">:</span><span class="w"> </span><span class="s2">"repo:&lt;org&gt;/&lt;repo&gt;:environment:production"</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span><span class="p">}]</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p>Use the role in the workflow. See the <a href="../../deploy/#use-github">full example</a>. It needs <code>id-token: write</code>.</p>
+</li>
+</ol>
+<p>The <code>sub</code> line decides <strong>who may use the role</strong>:</p>
 <table>
 <thead>
 <tr>
-<th>Provider</th>
-<th>Recommended method</th>
-<th>CI/CD approach</th>
+<th>Job</th>
+<th><code>sub</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AWS</td>
-<td>IAM role (EC2/ECS) or OIDC</td>
-<td>GitHub OIDC → IAM role (no static keys)</td>
+<td>In the environment <code>production</code></td>
+<td><code>repo:&lt;org&gt;/&lt;repo&gt;:environment:production</code></td>
 </tr>
 <tr>
-<td>Azure</td>
-<td>Managed Identity</td>
-<td>Service principal via env vars</td>
+<td>On the <code>main</code> branch, without an environment</td>
+<td><code>repo:&lt;org&gt;/&lt;repo&gt;:ref:refs/heads/main</code></td>
 </tr>
 <tr>
-<td>GCP</td>
-<td>Workload Identity</td>
-<td>Service account via OIDC</td>
-</tr>
-<tr>
-<td>HashiCorp Vault</td>
-<td>Vault agent</td>
-<td>Vault token via CI secret</td>
+<td>In a pull request</td>
+<td><code>repo:&lt;org&gt;/&lt;repo&gt;:pull_request</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<div class="admonition note">
+<p class="admonition-title">Newer repositories look different</p>
+<p>In repositories created after 15 July 2026, the names have a number: <code>repo:&lt;org&gt;@&lt;org_id&gt;/&lt;repo&gt;@&lt;repo_id&gt;:...</code>. If you get <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code>, check this first.</p>
+</div>
+<p>Don't use <code>*</code> here for a role that can change something.</p>
+<h3 id="azure">Azure<a class="headerlink" href="#azure" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Create an app registration, or a managed identity, and add a <em>federated credential</em> for your repository and environment.</li>
+<li>Give it the smallest role that works, on the smallest scope.</li>
+<li>
+<p>In the workflow, set these. They aren't secrets:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">env</span><span class="p">:</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">ARM_USE_OIDC</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">ARM_USE_AZUREAD</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">ARM_CLIENT_ID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;client_id&gt;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">ARM_TENANT_ID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;tenant_id&gt;</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nt">ARM_SUBSCRIPTION_ID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;subscription_id&gt;</span>
+</code></pre></div>
+</li>
+</ol>
+<h2 id="change-a-fixed-key">Change a Fixed Key<a class="headerlink" href="#change-a-fixed-key" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a second key.</li>
+<li>Put it into your secrets manager or pipeline.</li>
+<li>Run a plan. It must work.</li>
+<li>Turn off the old key, and wait a day.</li>
+<li>Delete the old key.</li>
+</ol>
+<p>If a key was ever in Git, it's stolen. Change it <strong>now</strong>. Deleting the file doesn't help.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>There are no fixed cloud keys in your pipeline's secrets</li>
+<li>The role doesn't work from another branch or repository. Test it</li>
+<li>There's no login in the code: search the Git history with a tool such as <code>gitleaks</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Terraform — Access Control</a></li>
-<li><a href="../hardening/">Terraform — Hardening</a></li>
-<li><a href="../encryption/">Terraform — Encryption</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws">GitHub: OIDC with AWS</a></li>
+<li><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/guides/service_principal_oidc">Azure provider: OIDC</a></li>
 </ul>
 
 
@@ -7491,7 +7561,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:00:13 UTC"><span class="timeago" datetime="2026-12-29T10:00:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:00:13 UTC">2026-12-29</span>
   </span>
 
     

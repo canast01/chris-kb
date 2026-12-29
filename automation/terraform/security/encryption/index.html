@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference.">
+        <meta name="description" content="Keep passwords out of the Terraform state and plan with ephemeral values and write-only arguments, and encrypt the state in your storage.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Encryption", "url": "https://chrisanastasiadis.com/automation/terraform/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference.", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Terraform — Encryption", "url": "https://chrisanastasiadis.com/automation/terraform/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Keep passwords out of the Terraform state and plan with ephemeral values and write-only arguments, and encrypt the state in your storage.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Terraform — Encryption - Chris KB" />
-<meta property="og:description" content="Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference." />
+<meta property="og:description" content="Keep passwords out of the Terraform state and plan with ephemeral values and write-only arguments, and encrypt the state in your storage." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/terraform/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Terraform — Encryption - Chris KB" />
-<meta property="twitter:description" content="Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference." />
+<meta property="twitter:description" content="Keep passwords out of the Terraform state and plan with ephemeral values and write-only arguments, and encrypt the state in your storage." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/terraform/security/encryption/index.png" />
 </head>
   
@@ -7396,75 +7396,131 @@
 
 <h1 id="terraform-encryption">Terraform — Encryption<a class="headerlink" href="#terraform-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Encryption reference covering Secrets and Encryption Architecture, Secrets Management with Terraform, Sensitive Variable Handling, Encryption Reference.</p>
-<p><em>Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)</em></p>
+<p>Keep passwords out of your state, and encrypt what is left.</p>
+<p><em>Applies to: Terraform 1.17 (checked with 1.17.3). Most of it is true from 1.11 on</em></p>
 </div>
-<p><img alt="Terraform — Encryption diagram: Secrets and Encryption Architecture, Sensitive Variable Handling, Encryption Reference" src="kroki-generated-5668fa6b-4c72-3890-bd8f-12b1a4461dc6.svg" /></p>
+<p><img alt="Terraform — Encryption diagram: Secrets manager, Terraform run, Database, State file, Password, No password" src="kroki-generated-d33db2c4-8bcd-3535-8520-1fffc2c1648c.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://developer.hashicorp.com/terraform">HashiCorp's Terraform documentation</a>, read in December 2026. The commands for state, plans and workspaces, and both scripts, were tested with Terraform 1.17.3 and small local examples. <strong>Nothing was run against a real cloud or vCenter.</strong></p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Provider credentials configured (env vars or credential files; <code>terraform login</code> only stores an HCP Terraform / Terraform Enterprise API token)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> write access to the project. For changes to the storage, a cloud administrator</li>
+<li><strong>Changes:</strong> test in a test environment first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="secrets-and-encryption-architecture">Secrets and Encryption Architecture<a class="headerlink" href="#secrets-and-encryption-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Secrets and Encryption Architecture diagram: .tf configuration (no secrets in code), variable marked sensitive = true, Plan logs (sensitive values redacted)" src="kroki-generated-3faa57ac-9ab6-31b2-bd38-1300a093537e.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Read a parameter from AWS SSM Parameter Store</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kr">data</span><span class="w"> </span><span class="nc">"aws_ssm_parameter"</span><span class="w"> </span><span class="nv">"api_key"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="na">name</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"/prod/myapp/api-key"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="na">with_decryption</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+<h2 id="sensitive-doesnt-encrypt"><code>sensitive</code> Doesn't Encrypt<a class="headerlink" href="#sensitive-doesnt-encrypt" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"db_password"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="na">type</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="na">sensitive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="sensitive-variable-handling">Sensitive Variable Handling<a class="headerlink" href="#sensitive-variable-handling" title="Permanent link">&para;</a></h2>
-<p>Mark outputs and variables containing sensitive data so Terraform redacts them from logs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kr">variable</span><span class="w"> </span><span class="nv">"db_password"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="na">type</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="na">sensitive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span><span class="c1">   # redacted in plan output and logs</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"db_connection_string"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="na">value</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"postgresql://user:${var.db_password}@${aws_db_instance.main.address}/mydb"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="na">sensitive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">}</span>
+<p>This only hides the value <strong>on the screen</strong>. It's still in plain text in:</p>
+<ul>
+<li>the state file</li>
+<li>a saved plan file</li>
+<li>the output of <code>terraform show -json</code> and <code>terraform output -json</code></li>
+</ul>
+<h2 id="keep-passwords-out-of-the-state">Keep Passwords Out of the State<a class="headerlink" href="#keep-passwords-out-of-the-state" title="Permanent link">&para;</a></h2>
+<p>With <code>ephemeral</code>, Terraform uses a value during the run, and stores it nowhere. This needs Terraform 1.11, and a resource with a <em>write-only</em> argument. Its name often ends in <code>_wo</code>.</p>
+<p>This example reads a password from AWS Secrets Manager, and gives it to a database:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="err">ephemeral</span><span class="w"> </span><span class="s2">"aws_secretsmanager_secret_version" "db"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="na">secret_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;secret_name&gt;"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">}</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_db_instance"</span><span class="w"> </span><span class="nv">"main"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">  # ...</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="na">username</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"app"</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="na">password_wo</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">ephemeral.aws_secretsmanager_secret_version.db.secret_string</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="na">password_wo_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="encryption-reference">Encryption Reference<a class="headerlink" href="#encryption-reference" title="Permanent link">&para;</a></h2>
+<p>Terraform doesn't store the password, so it can't see when it changes. <strong>To send a new password, raise the number</strong> in <code>password_wo_version</code>.</p>
+<p>Even better: let the cloud do it. For a database in AWS, <code>manage_master_user_password = true</code> creates the password and changes it regularly. Terraform never sees it.</p>
+<h3 id="what-if-the-resource-cant-do-this">What If the Resource Can't Do This?<a class="headerlink" href="#what-if-the-resource-cant-do-this" title="Permanent link">&para;</a></h3>
+<p>Then the value ends up in the state. Common examples are <code>random_password</code>, <code>tls_private_key</code>, and a normal <code>data</code> block that reads a secret. If you can't avoid them, protect the state as well as the secret itself.</p>
+<h3 id="a-password-is-already-in-the-state">A Password Is Already in the State<a class="headerlink" href="#a-password-is-already-in-the-state" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Change the code to a write-only argument, and apply.</li>
+<li><strong>Change the password.</strong> Older versions of the state still hold the old one.</li>
+<li>
+<p>Check that it's gone:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>terraform<span class="w"> </span>state<span class="w"> </span>pull<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">'&lt;part_of_the_old_password&gt;'</span>
+</code></pre></div>
+<p>It must say <code>0</code>. Start the line with a space, so that many shells don't save it in the history.</p>
+</li>
+</ol>
+<h2 id="encrypt-the-storage">Encrypt the Storage<a class="headerlink" href="#encrypt-the-storage" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">AWS S3</label><label for="__tabbed_1_2">Azure Storage</label><label for="__tabbed_1_3">On your computer</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>S3 encrypts new files by itself. With your own key, you also decide who can decrypt them, and see each use in the log:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kr">backend</span><span class="w"> </span><span class="nv">"s3"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1">  # ...</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="na">encrypt</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="na">kms_key_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"arn:aws:kms:&lt;region&gt;:&lt;account_id&gt;:key/&lt;key_id&gt;"</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>The role needs <code>kms:Encrypt</code>, <code>kms:Decrypt</code> and <code>kms:GenerateDataKey</code>.</p>
+</div>
+<div class="tabbed-block">
+<p>Azure always encrypts it. You can use your own key from Key Vault for the storage account.</p>
+</div>
+<div class="tabbed-block">
+<p><strong>Nothing is encrypted.</strong> Use local state only for tests, and encrypt your disk.</p>
+</div>
+</div>
+</div>
+<p>If you lose your own key, you lose the state. Turn on the protection against deletion for the key.</p>
+<h2 id="files-that-need-care">Files That Need Care<a class="headerlink" href="#files-that-need-care" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Area</th>
-<th>Practice</th>
+<th>File</th>
+<th>Can hold passwords?</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>State at rest</td>
-<td><code>encrypt = true</code> in backend config; verify bucket encryption</td>
+<td><code>*.tfstate</code>, and copies of it</td>
+<td>Yes</td>
+<td>Never in Git. Delete copies</td>
 </tr>
 <tr>
-<td>State in transit</td>
-<td>Use HTTPS endpoints for every backend (the <code>http</code> backend accepts any URL, so use an <code>https://</code> address)</td>
+<td><code>*.tfplan</code></td>
+<td>Yes</td>
+<td>Delete it after the apply</td>
 </tr>
 <tr>
-<td>Secrets in config</td>
-<td>Use Secrets Manager or SSM; never hardcode in <code>.tf</code> files</td>
+<td><code>*.tfvars</code></td>
+<td>If you put them there</td>
+<td>Don't</td>
 </tr>
 <tr>
-<td>Sensitive variables</td>
-<td>Mark with <code>sensitive = true</code> to suppress log output</td>
+<td>Debug logs from <code>TF_LOG</code></td>
+<td>Yes</td>
+<td>Delete them</td>
 </tr>
 <tr>
-<td><code>.tfvars</code> files</td>
-<td>Do not commit files containing secrets; use CI/CD secret injection</td>
+<td><code>.terraform.lock.hcl</code></td>
+<td>No</td>
+<td>Commit it to Git</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Search the state for a known test password. It isn't there</li>
+<li>Someone without access to the key can't open the state file</li>
+<li><code>git log --all --oneline -- '*.tfstate' '*.tfplan'</code> shows nothing</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Terraform — Hardening</a></li>
-<li><a href="../authentication/">Terraform — Authentication</a></li>
-<li><a href="../access-control/">Terraform — Access Control</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/manage-sensitive-data">HashiCorp: sensitive data</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/manage-sensitive-data/write-only">HashiCorp: write-only arguments</a></li>
 </ul>
 
 
@@ -7488,7 +7544,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:00:13 UTC"><span class="timeago" datetime="2026-12-29T10:00:13+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:00:13 UTC">2026-12-29</span>
   </span>
 
     
