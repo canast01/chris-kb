@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PostgreSQL initial deployment — installation on RHEL/Ubuntu, postgresql.conf baseline tuning, pg_hba.conf access control, firewall, and first-connection...">
+        <meta name="description" content="Install PostgreSQL on RHEL or Ubuntu, set the memory and login rules, open the firewall, create an app database and test it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL initial deployment — installation on RHEL/Ubuntu, postgresql.conf baseline tuning, pg_hba.conf access control, firewall, and first-connection...", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install PostgreSQL on RHEL or Ubuntu, set the memory and login rules, open the firewall, create an app database and test it.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Initial Deployment - Chris KB" />
-<meta property="og:description" content="PostgreSQL initial deployment — installation on RHEL/Ubuntu, postgresql.conf baseline tuning, pg_hba.conf access control, firewall, and first-connection..." />
+<meta property="og:description" content="Install PostgreSQL on RHEL or Ubuntu, set the memory and login rules, open the firewall, create an app database and test it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="PostgreSQL initial deployment — installation on RHEL/Ubuntu, postgresql.conf baseline tuning, pg_hba.conf access control, firewall, and first-connection..." />
+<meta property="twitter:description" content="Install PostgreSQL on RHEL or Ubuntu, set the memory and login rules, open the firewall, create an app database and test it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/deploy/index.png" />
 </head>
   
@@ -7796,77 +7796,102 @@
 
 <h1 id="postgresql-initial-deployment">PostgreSQL — Initial Deployment<a class="headerlink" href="#postgresql-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PostgreSQL initial deployment — installation on RHEL/Ubuntu, postgresql.conf baseline tuning, pg_hba.conf access control, firewall, and first-connection validation.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Install PostgreSQL on RHEL or Ubuntu, set it up safely, and prove that the app can connect.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="PostgreSQL — Initial Deployment diagram: Plan, Install on RHEL / Rocky, Install on Ubuntu, Initial Configuration (postgresql.conf), pghba.conf Access Control" src="kroki-generated-4b706104-c773-3779-8e47-ffd0bd5cabfb.svg" /></p>
+<p><img alt="PostgreSQL — Initial Deployment diagram: Choose a supported version, Install the packages, Set memory and network, Set the login rules" src="kroki-generated-3ed1944d-265a-30ed-8ee4-6d74a4c4d74a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://www.postgresql.org/docs/current/">PostgreSQL 19 documentation</a> and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> root on a new server</li>
+<li><strong>Changes:</strong> get approval, and check that DNS and time sync work first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="install-on-rhel-rocky">Install on RHEL / Rocky<a class="headerlink" href="#install-on-rhel-rocky" title="Permanent link">&para;</a></h2>
+<p>The examples use version 18. Check which versions your app supports, then see <a href="../release-notes/">Version history</a>.</p>
+<h2 id="install-on-rhel">Install on RHEL<a class="headerlink" href="#install-on-rhel" title="Permanent link">&para;</a></h2>
+<p>For RHEL 9 or a compatible system:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>-qy<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>postgresql
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>postgresql16-server
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>/usr/pgsql-16/bin/postgresql-16-setup<span class="w"> </span>initdb
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>postgresql-16
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>postgresql18-server<span class="w"> </span>postgresql18-contrib
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>/usr/pgsql-18/bin/postgresql-18-setup<span class="w"> </span>initdb
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>postgresql-18
 </code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>For another release or processor, get the commands from <a href="https://www.postgresql.org/download/linux/redhat/">postgresql.org</a>.</p>
 <h2 id="install-on-ubuntu">Install on Ubuntu<a class="headerlink" href="#install-on-ubuntu" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>postgresql<span class="w"> </span>postgresql-contrib
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>postgresql
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>postgresql-common
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>postgresql-18
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>pg_lsclusters
 </code></pre></div>
-<h2 id="initial-configuration-postgresqlconf">Initial Configuration (<code>postgresql.conf</code>)<a class="headerlink" href="#initial-configuration-postgresqlconf" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="na">listen_addresses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'localhost'</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="na">max_connections</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">100</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="na">shared_buffers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2GB</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="na">effective_cache_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">6GB</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="na">maintenance_work_mem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">512MB</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="na">work_mem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">16MB</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="na">wal_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">replica</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="na">archive_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Example only: never overwrites an archived file. Use a tested tool such as pgBackRest in production.</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="na">archive_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'test ! -f "</span><span class="na">/backup/wal/%f" &amp;&amp; cp "%p" "/backup/wal/%f"'</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="na">log_min_duration_statement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1000</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<h2 id="pg_hbaconf-access-control"><code>pg_hba.conf</code> Access Control<a class="headerlink" href="#pg_hbaconf-access-control" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># TYPE  DATABASE  USER      ADDRESS          METHOD
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>local   all       postgres                   peer
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>host    app_prod  appuser   10.0.1.0/24      scram-sha-256
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>host    all       all       127.0.0.1/32     scram-sha-256
+<p>The package creates and starts the server for you.</p>
+<h2 id="change-the-settings">Change the Settings<a class="headerlink" href="#change-the-settings" title="Permanent link">&para;</a></h2>
+<p>Find the file with <code>sudo -u postgres psql -c "SHOW config_file;"</code>. This example is for a server with 16 GB of memory that only runs PostgreSQL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="na">listen_addresses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'localhost,&lt;server_ip&gt;'</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">max_connections</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">100</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="na">shared_buffers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4GB</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="na">effective_cache_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">12GB</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="na">password_encryption</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'scram-sha-256'</span>
 </code></pre></div>
-<p>After editing: <code>sudo systemctl reload postgresql-16</code></p>
-<h2 id="firewall">Firewall<a class="headerlink" href="#firewall" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family=ipv4 source address=10.0.1.0/24 port port=5432 protocol=tcp accept'</span><span class="w"> </span>--permanent
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
-</code></pre></div>
-<h2 id="create-application-user-and-database">Create Application User and Database<a class="headerlink" href="#create-application-user-and-database" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="n">appuser</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="k">ENCRYPTED</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="s1">'StrongPass1!'</span><span class="p">;</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">app_prod</span><span class="w"> </span><span class="k">OWNER</span><span class="w"> </span><span class="n">appuser</span><span class="p">;</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">app_prod</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">appuser</span><span class="p">;</span>
-</code></pre></div>
-<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version(); SHOW shared_buffers;"</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>psql<span class="w"> </span>-U<span class="w"> </span>appuser<span class="w"> </span>-h<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-d<span class="w"> </span>app_prod<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT 1 AS alive;"</span>
-</code></pre></div>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>systemctl status postgresql</code> shows <code>active (running)</code></li>
-<li><code>psql -U postgres -c "SELECT version();"</code> returns the expected PostgreSQL version</li>
-<li>Application user can connect: <code>psql -U appuser -h 127.0.0.1 -d app_prod -c "SELECT 1 AS alive;"</code></li>
-<li><code>pg_lsclusters</code> shows the cluster as <code>online</code></li>
+<li><code>shared_buffers</code> starts at 25% of memory</li>
+<li><code>effective_cache_size</code> doesn't use any memory. It tells PostgreSQL how much cache to expect</li>
+<li>Be careful with <code>work_mem</code>. <strong>One query can use it several times</strong>, so a large value can use up all the memory</li>
 </ul>
-<hr />
+<p>Restart PostgreSQL to use these settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>postgresql-18
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>On Ubuntu, the service is <code>postgresql@18-main</code>.</p>
+<h2 id="set-the-login-rules">Set the Login Rules<a class="headerlink" href="#set-the-login-rules" title="Permanent link">&para;</a></h2>
+<p>Add one rule for the app in <code>pg_hba.conf</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>hostssl  &lt;database&gt;  &lt;app_role&gt;  10.0.1.0/24  scram-sha-256
+</code></pre></div>
+<p><code>hostssl</code> needs a certificate, so <a href="../security/encryption/#turn-on-tls">turn on TLS</a> first. Remove any broad <code>host</code> rules that you don't need. Then <a href="../security/authentication/#change-the-rules-safely">load the rules safely</a>.</p>
+<h2 id="open-the-firewall">Open the Firewall<a class="headerlink" href="#open-the-firewall" title="Permanent link">&para;</a></h2>
+<p>On RHEL, for the app's network only:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family=ipv4 source address=10.0.1.0/24 port port=5432 protocol=tcp accept'</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<h2 id="create-the-apps-database">Create the App's Database<a class="headerlink" href="#create-the-apps-database" title="Permanent link">&para;</a></h2>
+<p>Run this in <code>sudo -u postgres psql</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">app_role</span><span class="o">&gt;</span><span class="w"> </span><span class="n">LOGIN</span><span class="p">;</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="w"> </span><span class="k">OWNER</span><span class="w"> </span><span class="o">&lt;</span><span class="n">app_role</span><span class="o">&gt;</span><span class="p">;</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">REVOKE</span><span class="w"> </span><span class="k">CONNECT</span><span class="p">,</span><span class="w"> </span><span class="k">TEMPORARY</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="k">PUBLIC</span><span class="p">;</span>
+</code></pre></div>
+<p>Then set the password with <code>\password &lt;app_role&gt;</code>. For tighter rights, use one role that owns the tables and another for the app. See <a href="../security/access-control/">Access control</a>.</p>
+<h2 id="set-up-backups">Set Up Backups<a class="headerlink" href="#set-up-backups" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> the app goes live. Follow <a href="../operations/backup-restore/">Backup and restore</a>, and test a restore.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>From the app server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>psql<span class="w"> </span><span class="s2">"host=&lt;host&gt; dbname=&lt;database&gt; user=&lt;app_role&gt; sslmode=verify-full sslrootcert=ca.crt"</span><span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT 1 AS ok;"</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a> ok
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>----
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  1
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>(1 row)
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ul>
+<li>PostgreSQL starts by itself after a reboot</li>
+<li>A login from an address that isn't allowed is refused</li>
+<li>A backup finished, and a test restore worked</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Postgresql — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Postgresql — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Postgresql — How It Works</a></li>
+<li><a href="../operations/procedures/">PostgreSQL — Procedures</a></li>
+<li><a href="../security/hardening/">PostgreSQL — Hardening</a></li>
+<li><a href="../architecture/how-it-works/">PostgreSQL — How it works</a></li>
 </ul>
 
 
@@ -7890,7 +7915,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:15:45 UTC"><span class="timeago" datetime="2026-12-29T06:15:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:15:45 UTC">2026-12-29</span>
   </span>
 
     

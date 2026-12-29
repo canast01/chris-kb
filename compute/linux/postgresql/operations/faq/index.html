@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about PostgreSQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about PostgreSQL versions, memory, upgrades, replicas, connections, slow queries and backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about PostgreSQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about PostgreSQL versions, memory, upgrades, replicas, connections, slow queries and backups.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about PostgreSQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about PostgreSQL versions, memory, upgrades, replicas, connections, slow queries and backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about PostgreSQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about PostgreSQL versions, memory, upgrades, replicas, connections, slow queries and backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/operations/faq.png" />
 </head>
   
@@ -2902,7 +2902,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -8116,40 +8116,44 @@
 
 
 <h1 id="postgresql-frequently-asked-questions">PostgreSQL — Frequently Asked Questions<a class="headerlink" href="#postgresql-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Linux · PostgreSQL 16.x</em></p>
 <div class="kb-summary">
-<p>Common questions about PostgreSQL operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers about versions, memory, upgrades, replicas and backups.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="PostgreSQL — Frequently Asked Questions" src="../../../../../assets/compute-linux-postgresql-operations-faq.svg" /></p>
+<p><img alt="PostgreSQL — Frequently Asked Questions diagram: Choose a supported version, Test your backups, Watch replicas and disk" src="kroki-generated-577454d3-2aab-3eab-86ce-c9baa4ca61aa.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What PostgreSQL version is recommended for new deployments?</strong>
-A: PostgreSQL 16 or 17 (latest stable). Avoid versions older than 14 (approaching EOL). Check with <code>psql --version</code> or <code>SELECT version();</code> from psql.</p>
-<p><strong>Q: How do I check the current PostgreSQL version?</strong>
-A: <code>psql --version</code></p>
+<p><strong>Q: Which version should I use for a new server?</strong>
+A: A version that's supported by both PostgreSQL and your app. In December 2026 that's 15 to 19. Version 18 has had more fixes than 19, which came out in November 2026. Version 14 is no longer supported. See <a href="../../release-notes/">Version history</a>.</p>
+<p><strong>Q: How do I see which version is running?</strong>
+A: Run <code>SELECT version();</code> on the server. <code>psql --version</code> only shows the version of the client tool.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default <code>shared_buffers</code> size and when should it change?</strong>
-A: Default is 128 MB — too small for production. Set to 25% of system RAM: e.g., <code>shared_buffers = 4GB</code> in <code>postgresql.conf</code>. Also set <code>effective_cache_size</code> to 75% of RAM for the query planner.</p>
-<p><strong>Q: How do I enable logical replication in PostgreSQL?</strong>
-A: Set <code>wal_level = logical</code> in <code>postgresql.conf</code> and restart. Create a publication: <code>CREATE PUBLICATION mypub FOR TABLE orders;</code>. On the subscriber, create a subscription pointing to the publisher.</p>
+<p><strong>Q: How much memory should I give it?</strong>
+A: The default <code>shared_buffers</code> is 128 MB. For a dedicated server with 1 GB of memory or more, PostgreSQL suggests starting at 25% of memory. Changing it needs a restart. Then measure before you change it again.</p>
+<p><strong>Q: How do I turn on logical replication?</strong>
+A: Set <code>wal_level = logical</code> and restart. Create a publication on the source and a subscription on the target. It doesn't copy table changes such as new columns, so apply those yourself.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade PostgreSQL major versions without extended downtime?</strong>
-A: Use <code>pg_upgrade</code> for offline upgrade (fastest) or logical replication for near-zero downtime: set up a replica on the new version, replicate, then switch traffic. Test <code>pg_upgrade --check</code> first.</p>
-<p><strong>Q: What is the correct procedure to add a streaming replica?</strong>
-A: Run <code>pg_basebackup -h primary -U replicator -D /data/pg16 -Fp -Xs -P</code>. Add <code>-R</code> to create <code>standby.signal</code> and set <code>primary_conninfo</code> (PostgreSQL 12+; <code>recovery.conf</code> is no longer used). Verify with <code>pg_stat_replication</code>.</p>
+<p><strong>Q: Can I skip a major version when I upgrade?</strong>
+A: Yes. <code>pg_upgrade</code> goes from 9.2 or later straight to the current version. Read the release notes for each version you skip. See <a href="../install-upgrade/">Install and upgrade</a>.</p>
+<p><strong>Q: How do I upgrade with very little downtime?</strong>
+A: Build a new server on the new version, copy the data with logical replication, then switch the apps. Practice it first.</p>
+<p><strong>Q: How do I add a replica?</strong>
+A: Use <code>pg_basebackup</code> with <code>-R</code>. See <a href="../procedures/#add-a-replica">Add a replica</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: PostgreSQL logs show 'FATAL: sorry, too many clients already'. What does it mean?</strong>
-A: <code>max_connections</code> limit reached (default 100). Increase in <code>postgresql.conf</code> (requires restart). Better solution: use PgBouncer connection pooler in transaction mode to reduce actual backend connections.</p>
-<p><strong>Q: Queries are slow after data load — where do I start?</strong>
-A: Run <code>ANALYZE</code> to update statistics. Check <code>pg_stat_statements</code> for slow queries. Use <code>EXPLAIN ANALYZE</code> on specific queries. Check for missing indexes with <code>pg_stat_user_indexes</code>. Review autovacuum settings.</p>
+<p><strong>Q: What does "too many clients already" mean?</strong>
+A: Every connection is in use. Find the app that holds the most before you raise <code>max_connections</code>, which needs a restart and more memory. A connection pooler such as PgBouncer is often the better fix.</p>
+<p><strong>Q: Queries got slow after a big data load. Why?</strong>
+A: The statistics may be old. Run <code>ANALYZE</code> on the tables you loaded. If it's still slow, look at the query with <code>EXPLAIN</code>. <strong><code>EXPLAIN ANALYZE</code> really runs the query</strong>, so don't use it on a statement that changes data.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up PostgreSQL?</strong>
-A: Continuous WAL archiving with <code>pg_basebackup</code> weekly base backups. Use <code>pgBackRest</code> or <code>Barman</code> for enterprise backup management. PITR recovery requires both base backup and WAL archive.</p>
-<p><strong>Q: Can I restore a single table without a full cluster restore?</strong>
-A: Yes — <code>pg_dump -t tablename dbname &gt; table.sql</code> for export; <code>psql dbname &lt; table.sql</code> to restore. For PITR, restore to a separate instance and use <code>pg_dump</code> to extract the specific table.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Is a replica a backup?</strong>
+A: No. A bad <code>DELETE</code> is copied to the replica too. You need backups as well.</p>
+<p><strong>Q: How often should I back up?</strong>
+A: Ask the owner how much data they can afford to lose. Regular full backups plus WAL archiving let you go back to almost any moment.</p>
+<p><strong>Q: Can I restore just one table?</strong>
+A: Yes, from a <code>pg_dump</code> file. From a full server backup, restore to another server, then copy the table with <code>pg_dump -t</code>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">PostgreSQL Operations</a></li>
-<li><a href="../../../troubleshooting/">PostgreSQL Troubleshooting</a></li>
+<li><a href="../">PostgreSQL — Operations</a></li>
+<li><a href="../../troubleshooting/">PostgreSQL — Troubleshooting</a></li>
 </ul>
 
 
@@ -8173,7 +8177,7 @@ A: Yes — <code>pg_dump -t tablename dbname &gt; table.sql</code> for export; <
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 05:35:44 UTC"><span class="timeago" datetime="2026-11-29T05:35:44+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 05:35:44 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:15:45 UTC"><span class="timeago" datetime="2026-12-29T06:15:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:15:45 UTC">2026-12-29</span>
   </span>
 
     

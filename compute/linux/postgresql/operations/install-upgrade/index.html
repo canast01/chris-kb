@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PostgreSQL upgrade procedures — minor version (in-place), major version (pg_upgrade), upgrade path, pre-upgrade checks, and post-upgrade validation.">
+        <meta name="description" content="Upgrade PostgreSQL: minor updates, major upgrades with pg_upgrade, checksum and extension checks, statistics, and how to go back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL upgrade procedures — minor version (in-place), major version (pg_upgrade), upgrade path, pre-upgrade checks, and post-upgrade validation.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade PostgreSQL: minor updates, major upgrades with pg_upgrade, checksum and extension checks, statistics, and how to go back.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="PostgreSQL upgrade procedures — minor version (in-place), major version (pg_upgrade), upgrade path, pre-upgrade checks, and post-upgrade validation." />
+<meta property="og:description" content="Upgrade PostgreSQL: minor updates, major upgrades with pg_upgrade, checksum and extension checks, statistics, and how to go back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="PostgreSQL upgrade procedures — minor version (in-place), major version (pg_upgrade), upgrade path, pre-upgrade checks, and post-upgrade validation." />
+<meta property="twitter:description" content="Upgrade PostgreSQL: minor updates, major upgrades with pg_upgrade, checksum and extension checks, statistics, and how to go back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/operations/install-upgrade.png" />
 </head>
   
@@ -2911,10 +2911,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#version-upgrade-path" class="md-nav__link">
+  <a href="#which-versions-you-can-move-between" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Version Upgrade Path
+        Which Versions You Can Move Between
       
     </span>
   </a>
@@ -2922,10 +2922,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#minor-version-upgrade-rhel" class="md-nav__link">
+  <a href="#install-a-minor-update" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Minor Version Upgrade (RHEL)
+        Install a Minor Update
       
     </span>
   </a>
@@ -2933,10 +2933,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#major-version-upgrade-with-pg_upgrade" class="md-nav__link">
+  <a href="#get-ready-for-a-major-upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Major Version Upgrade with pg_upgrade
+        Get Ready for a Major Upgrade
       
     </span>
   </a>
@@ -2944,10 +2944,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-upgrade-steps" class="md-nav__link">
+  <a href="#run-the-check" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Upgrade Steps
+        Run the Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#update-the-statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update the Statistics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go Back
       
     </span>
   </a>
@@ -8121,81 +8154,139 @@
 
 <h1 id="postgresql-install-upgrade">PostgreSQL — Install &amp; Upgrade<a class="headerlink" href="#postgresql-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PostgreSQL upgrade procedures — minor version (in-place), major version (pg_upgrade), upgrade path, pre-upgrade checks, and post-upgrade validation.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Install a minor update, or move to a new major version with <code>pg_upgrade</code> and a way back.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="PostgreSQL — Install &amp; Upgrade" src="../../../../../assets/compute-linux-postgresql-operations-install-upgrade.svg" /></p>
+<p><img alt="PostgreSQL — Install &amp; Upgrade diagram: Is the first number changing?, Minor update: install and restart, Major upgrade: test it on a copy" src="kroki-generated-4f79aaec-3768-3261-b8a9-965687821195.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://www.postgresql.org/docs/current/">PostgreSQL 19 documentation</a> and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root on the server and the <code>postgres</code> account</li>
+<li><strong>Changes:</strong> get approval, agree on a time, and check that you have a tested backup</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="version-upgrade-path">Version Upgrade Path<a class="headerlink" href="#version-upgrade-path" title="Permanent link">&para;</a></h2>
-<p>Minor versions (15.x → 15.y): in-place, same data directory.
-Major versions (15 → 16): requires <code>pg_upgrade</code> or logical replication migration.
-Always upgrade one major version at a time.</p>
-<h2 id="minor-version-upgrade-rhel">Minor Version Upgrade (RHEL)<a class="headerlink" href="#minor-version-upgrade-rhel" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>postgresql-15
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>upgrade<span class="w"> </span>postgresql15-server
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>postgresql-15
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span>
+<h2 id="which-versions-you-can-move-between">Which Versions You Can Move Between<a class="headerlink" href="#which-versions-you-can-move-between" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Minor</strong>, such as 18.6 to 18.7: the data files stay the same</li>
+<li><strong>Major</strong>, such as 16 to 19: needs <code>pg_upgrade</code>, a dump and restore, or logical replication</li>
+</ul>
+<p><strong>You can skip major versions.</strong> <code>pg_upgrade</code> goes from 9.2 or later straight to the current one. Read the release notes for every version you skip. See <a href="../../release-notes/">Version history</a> for support dates.</p>
+<h2 id="install-a-minor-update">Install a Minor Update<a class="headerlink" href="#install-a-minor-update" title="Permanent link">&para;</a></h2>
+<p>This is for the PostgreSQL project's packages on RHEL. Replace <code>16</code> with your version.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>upgrade<span class="w"> </span><span class="s1">'postgresql16*'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>postgresql-16
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span>
 </code></pre></div>
-<h2 id="major-version-upgrade-with-pg_upgrade">Major Version Upgrade with <code>pg_upgrade</code><a class="headerlink" href="#major-version-upgrade-with-pg_upgrade" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Install new version</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>postgresql16-server
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>/usr/pgsql-16/bin/postgresql-16-setup<span class="w"> </span>initdb
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Copy config files</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/var/lib/pgsql/15/data/postgresql.conf<span class="w"> </span>/var/lib/pgsql/16/data/
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/var/lib/pgsql/15/data/pg_hba.conf<span class="w"> </span>/var/lib/pgsql/16/data/
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Stop old instance</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>postgresql-15
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Dry-run check</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pg_upgrade<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span>--old-datadir<span class="w"> </span>/var/lib/pgsql/15/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>--new-datadir<span class="w"> </span>/var/lib/pgsql/16/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>--old-bindir<span class="w"> </span>/usr/pgsql-15/bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>--new-bindir<span class="w"> </span>/usr/pgsql-16/bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span>--check
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="c1"># Actual upgrade</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>pg_upgrade<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>--old-datadir<span class="w"> </span>/var/lib/pgsql/15/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span>--new-datadir<span class="w"> </span>/var/lib/pgsql/16/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">  </span>--old-bindir<span class="w"> </span>/usr/pgsql-15/bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span>--new-bindir<span class="w"> </span>/usr/pgsql-16/bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>--jobs<span class="w"> </span><span class="m">4</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>postgresql-16
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<h2 id="post-upgrade-steps">Post-Upgrade Steps<a class="headerlink" href="#post-upgrade-steps" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Update statistics (required after pg_upgrade)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-16/bin/vacuumdb<span class="w"> </span>--all<span class="w"> </span>--analyze-in-stages
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify all databases accessible</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-l
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Update extensions</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>app_prod<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ALTER EXTENSION pg_stat_statements UPDATE;"</span>
+<p>The restart disconnects everyone. Update the replicas first, then the primary. Some minor releases need an extra step, so read the release notes.</p>
+<h2 id="get-ready-for-a-major-upgrade">Get Ready for a Major Upgrade<a class="headerlink" href="#get-ready-for-a-major-upgrade" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Practice the whole upgrade on a copy of the server, and time it</li>
+<li>Check that your apps, drivers and tools support the new version</li>
+<li>Install the new version <strong>and the same extensions</strong> built for it</li>
+<li>Check that the disk can hold a second copy of the data</li>
+<li>
+<p>Check whether the old server uses data checksums:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW data_checksums;"</span>
 </code></pre></div>
-<hr />
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+</li>
+</ol>
+<p>Both servers must match. From version 18, new servers have checksums <strong>on</strong>. If the old one says <code>off</code>, create the new one with them off:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span><span class="nv">PGSETUP_INITDB_OPTIONS</span><span class="o">=</span><span class="s2">"--no-data-checksums"</span><span class="w"> </span>/usr/pgsql-19/bin/postgresql-19-setup<span class="w"> </span>initdb
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>If it says <code>on</code>, leave that option out when you go to 18 or later. For 17 or earlier, use <code>--data-checksums</code>.</p>
+<p><strong>Don't copy the old <code>postgresql.conf</code> over the new one.</strong> Some settings no longer exist. Move your own settings across one by one, and do the same for <code>pg_hba.conf</code>.</p>
+<h2 id="run-the-check">Run the Check<a class="headerlink" href="#run-the-check" title="Permanent link">&para;</a></h2>
+<p>This changes nothing, and the old server can stay up:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>/var/lib/pgsql
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/pg_upgrade<span class="w"> </span>--check<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--old-datadir<span class="w"> </span>/var/lib/pgsql/16/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>--new-datadir<span class="w"> </span>/var/lib/pgsql/19/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span>--old-bindir<span class="w"> </span>/usr/pgsql-16/bin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--new-bindir<span class="w"> </span>/usr/pgsql-19/bin
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>*Clusters are compatible*
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Always run the <strong>new</strong> version's <code>pg_upgrade</code>. Fix everything it reports, then check again.</p>
+<h2 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Stop the apps, and take a final backup</li>
+<li>
+<p>Stop both servers:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>postgresql-16<span class="w"> </span>postgresql-19
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+</li>
+<li>
+<p>Run the command from the check again, but without <code>--check</code>. Add <code>--jobs</code> and the number of CPU cores</p>
+</li>
+<li>
+<p>Start the new server, and stop the old one from starting by itself:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>disable<span class="w"> </span>postgresql-16
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>postgresql-19
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+</li>
+<li>
+<p>Run any scripts that <code>pg_upgrade</code> told you to run</p>
+</li>
+</ol>
+<p>Replicas need their own steps. Rebuild them from the new primary, or follow PostgreSQL's guide.</p>
+<h2 id="update-the-statistics">Update the Statistics<a class="headerlink" href="#update-the-statistics" title="Permanent link">&para;</a></h2>
+<p>Queries can be very slow until you do this. For version 18 and later:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/vacuumdb<span class="w"> </span>--all<span class="w"> </span>--analyze-in-stages<span class="w"> </span>--missing-stats-only
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>/usr/pgsql-19/bin/vacuumdb<span class="w"> </span>--all<span class="w"> </span>--analyze-only
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>For version 17 and earlier, run <code>vacuumdb --all --analyze-in-stages</code>.</p>
+<h2 id="go-back">Go Back<a class="headerlink" href="#go-back" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>How you upgraded</th>
+<th>Can you start the old server again?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copy (the default)</td>
+<td>Yes. You lose anything written after the upgrade</td>
+</tr>
+<tr>
+<td><code>--link</code></td>
+<td><strong>Not once the new server has started.</strong> Restore from backup</td>
+</tr>
+<tr>
+<td><code>--swap</code></td>
+<td><strong>Not after it says the old one isn't safe to start.</strong> Restore from backup</td>
+</tr>
+</tbody>
+</table>
+<p>Keep the old data folder until the owner agrees that the new server is good.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>SELECT version();</code> shows the new version</li>
+<li>Every database opens, and the apps work</li>
+<li>Replicas are connected, and a new full backup finished</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Postgresql — Procedures</a></li>
-<li><a href="../health-checks/">Postgresql — Health Checks</a></li>
-<li><a href="../../deploy/">Postgresql — Deploy</a></li>
+<li><a href="../backup-restore/">PostgreSQL — Backup and restore</a></li>
+<li><a href="../../deploy/">PostgreSQL — Deploy</a></li>
+<li><a href="https://www.postgresql.org/docs/current/pgupgrade.html">pg_upgrade (postgresql.org)</a></li>
 </ul>
 
 
@@ -8219,7 +8310,7 @@ Always upgrade one major version at a time.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:15:45 UTC"><span class="timeago" datetime="2026-12-29T06:15:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:15:45 UTC">2026-12-29</span>
   </span>
 
     

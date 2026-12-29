@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PostgreSQL hardening — disabling superuser remote login, SSL enforcement, restricting pg_hba.conf, file permissions, and CIS benchmark key controls.">
+        <meta name="description" content="Harden PostgreSQL: limit network access, superusers and login rules, turn on logging, protect files, and stay up to date.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Hardening", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL hardening — disabling superuser remote login, SSL enforcement, restricting pg_hba.conf, file permissions, and CIS benchmark key controls.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Hardening", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Harden PostgreSQL: limit network access, superusers and login rules, turn on logging, protect files, and stay up to date.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Hardening - Chris KB" />
-<meta property="og:description" content="PostgreSQL hardening — disabling superuser remote login, SSL enforcement, restricting pg_hba.conf, file permissions, and CIS benchmark key controls." />
+<meta property="og:description" content="Harden PostgreSQL: limit network access, superusers and login rules, turn on logging, protect files, and stay up to date." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Hardening - Chris KB" />
-<meta property="twitter:description" content="PostgreSQL hardening — disabling superuser remote login, SSL enforcement, restricting pg_hba.conf, file permissions, and CIS benchmark key controls." />
+<meta property="twitter:description" content="Harden PostgreSQL: limit network access, superusers and login rules, turn on logging, protect files, and stay up to date." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/security/hardening.png" />
 </head>
   
@@ -2951,10 +2951,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#restrict-superuser-access" class="md-nav__link">
+  <a href="#limit-network-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restrict Superuser Access
+        Limit Network Access
       
     </span>
   </a>
@@ -2962,10 +2962,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-hardening" class="md-nav__link">
+  <a href="#tighten-the-login-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration Hardening
+        Tighten the Login Rules
       
     </span>
   </a>
@@ -2973,10 +2973,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pg_hbaconf-hardening" class="md-nav__link">
+  <a href="#limit-superusers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pg_hba.conf Hardening
+        Limit Superusers
       
     </span>
   </a>
@@ -2984,10 +2984,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#os-level-permissions" class="md-nav__link">
+  <a href="#turn-on-logging" class="md-nav__link">
     <span class="md-ellipsis">
       
-        OS-Level Permissions
+        Turn On Logging
       
     </span>
   </a>
@@ -2995,10 +2995,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#disable-unnecessary-features" class="md-nav__link">
+  <a href="#protect-the-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Disable Unnecessary Features
+        Protect the Files
       
     </span>
   </a>
@@ -3006,10 +3006,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cis-benchmark-key-controls" class="md-nav__link">
+  <a href="#remove-what-you-dont-need" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CIS Benchmark Key Controls
+        Remove What You Don't Need
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stay-up-to-date" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stay Up to Date
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8048,93 +8070,92 @@
 
 <h1 id="postgresql-hardening">PostgreSQL — Hardening<a class="headerlink" href="#postgresql-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PostgreSQL hardening — disabling superuser remote login, SSL enforcement, restricting pg_hba.conf, file permissions, and CIS benchmark key controls.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Close the common gaps in a PostgreSQL server without locking out the people and apps that need it.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="PostgreSQL — Hardening" src="../../../../../assets/compute-linux-postgresql-security-hardening.svg" /></p>
+<p><img alt="PostgreSQL — Hardening diagram: Install the latest minor update, Limit who can reach the server, Tighten the login rules, Limit superusers, Turn on logging" src="kroki-generated-047e36e5-5060-3e53-84e1-76e8220722e5.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://www.postgresql.org/docs/current/">PostgreSQL 19 documentation</a> and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a role that can manage roles and settings</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one <code>psql</code> session open</strong> while you change login rules, so you can undo a mistake</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="restrict-superuser-access">Restrict Superuser Access<a class="headerlink" href="#restrict-superuser-access" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- postgres superuser should only connect via local socket</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">-- pg_hba.conf:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1">-- local  all  postgres  peer</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- host   all  postgres  127.0.0.1/32  reject  ← explicitly reject remote postgres login</span>
+<div class="admonition danger">
+<p class="admonition-title">An older version of this page could lock you out</p>
+<p>It put a rule that rejects everyone <strong>above</strong> the rule that lets the app in. PostgreSQL uses the first match, so the app was blocked. <strong>Don't use saved copies.</strong></p>
+</div>
+<h2 id="limit-network-access">Limit Network Access<a class="headerlink" href="#limit-network-access" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Set <code>listen_addresses</code> to the addresses that apps use. This needs a restart</li>
+<li>Allow port 5432 in the firewall only from the app servers, replicas and admin computers</li>
+<li>Never make the port reachable from the internet</li>
+</ul>
+<h2 id="tighten-the-login-rules">Tighten the Login Rules<a class="headerlink" href="#tighten-the-login-rules" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># TYPE   DATABASE     USER                ADDRESS        METHOD
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>local    all          postgres                           peer
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>hostssl  &lt;database&gt;   &lt;app_role&gt;          10.0.1.0/24    scram-sha-256
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>hostssl  replication  &lt;replication_role&gt;  10.0.1.20/32   scram-sha-256
 </code></pre></div>
-<h2 id="configuration-hardening">Configuration Hardening<a class="headerlink" href="#configuration-hardening" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># postgresql.conf</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="na">listen_addresses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'specific-ip'</span><span class="w">    </span><span class="c1"># never '*' without firewall</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">ssl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="na">ssl_min_protocol_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'TLSv1.2'</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="na">log_connections</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="na">log_disconnections</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="na">log_duration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">off</span><span class="w">                   </span><span class="c1"># avoid logging query durations in production (noise)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="na">log_min_duration_statement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2000</span><span class="w">    </span><span class="c1"># log slow queries (&gt; 2s) only</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="na">log_line_prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'%t [%p]: [%l-1] user=%u,db=%d,app=%a,client=%h '</span>
+<ul>
+<li>With these rules, <code>postgres</code> can only log in on the server itself</li>
+<li>Anything that doesn't match is refused, so you don't need a reject rule</li>
+<li>Look for rules that are too open:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">line_number</span><span class="p">,</span><span class="w"> </span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="k">database</span><span class="p">,</span><span class="w"> </span><span class="n">user_name</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="n">auth_method</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_hba_file_rules</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">auth_method</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'trust'</span><span class="p">,</span><span class="w"> </span><span class="s1">'password'</span><span class="p">,</span><span class="w"> </span><span class="s1">'md5'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ident'</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">   </span><span class="k">OR</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'0.0.0.0'</span><span class="p">,</span><span class="w"> </span><span class="s1">'::'</span><span class="p">,</span><span class="w"> </span><span class="s1">'all'</span><span class="p">);</span>
 </code></pre></div>
-<h2 id="pg_hbaconf-hardening">pg_hba.conf Hardening<a class="headerlink" href="#pg_hbaconf-hardening" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Deny all by default; allow only known sources
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>host    all  all  0.0.0.0/0  reject
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>hostssl app_prod  appuser  10.0.1.0/24  scram-sha-256
+<p>Then follow <a href="../authentication/#change-the-rules-safely">Change the rules safely</a>.</p>
+<h2 id="limit-superusers">Limit Superusers<a class="headerlink" href="#limit-superusers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">rolname</span><span class="p">,</span><span class="w"> </span><span class="n">rolsuper</span><span class="p">,</span><span class="w"> </span><span class="n">rolcreaterole</span><span class="p">,</span><span class="w"> </span><span class="n">rolreplication</span><span class="p">,</span><span class="w"> </span><span class="n">rolbypassrls</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_roles</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">rolsuper</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">rolcreaterole</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">rolreplication</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">rolbypassrls</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="os-level-permissions">OS-Level Permissions<a class="headerlink" href="#os-level-permissions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Data directory must be owned by postgres, mode 700</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ls<span class="w"> </span>-la<span class="w"> </span>/var/lib/pgsql/16/data
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># drwx------ 19 postgres postgres 4096 ...</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Config files: readable by postgres only</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/var/lib/pgsql/16/data/postgresql.conf
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/var/lib/pgsql/16/data/pg_hba.conf
+<p>Apps, backups and monitoring don't need a superuser. A superuser can read every table and <strong>run commands on the server</strong>.</p>
+<p>The roles <code>pg_execute_server_program</code>, <code>pg_read_server_files</code> and <code>pg_write_server_files</code> are almost as powerful. Check who has them.</p>
+<h2 id="turn-on-logging">Turn On Logging<a class="headerlink" href="#turn-on-logging" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="na">log_connections</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">log_disconnections</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="na">log_statement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'ddl'</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="na">log_min_duration_statement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2000</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="na">log_line_prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'%m [%p] user=%u,db=%d,app=%a,client=%h '</span>
 </code></pre></div>
-<h2 id="disable-unnecessary-features">Disable Unnecessary Features<a class="headerlink" href="#disable-unnecessary-features" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Check if file_fdw or dblink are installed (potential data exfiltration vectors)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_extension</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">extname</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'file_fdw'</span><span class="p">,</span><span class="w"> </span><span class="s1">'dblink'</span><span class="p">,</span><span class="w"> </span><span class="s1">'postgres_fdw'</span><span class="p">);</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">-- Remove if not needed</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">DROP</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">file_fdw</span><span class="p">;</span>
+<ul>
+<li><code>ddl</code> logs changes to tables and roles. The log can then hold sensitive text, so limit who can read it</li>
+<li><code>log_min_duration_statement</code> logs queries that take longer than 2 seconds, with their values</li>
+<li>Send the logs to another server, so an attacker can't delete them</li>
+</ul>
+<h2 id="protect-the-files">Protect the Files<a class="headerlink" href="#protect-the-files" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>stat<span class="w"> </span>-c<span class="w"> </span><span class="s1">'%a %U %n'</span><span class="w"> </span>&lt;data_folder&gt;
 </code></pre></div>
-<h2 id="cis-benchmark-key-controls">CIS Benchmark Key Controls<a class="headerlink" href="#cis-benchmark-key-controls" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Verification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>No remote superuser</td>
-<td><code>SELECT * FROM pg_hba_file_rules WHERE username='{postgres}' AND type='host'</code> → 0 rows</td>
-</tr>
-<tr>
-<td>SSL enforced</td>
-<td><code>SHOW ssl</code> → on</td>
-</tr>
-<tr>
-<td><code>log_connections = on</code></td>
-<td><code>SHOW log_connections</code> → on</td>
-</tr>
-<tr>
-<td>Strong auth method</td>
-<td>All <code>host</code> lines in pg_hba.conf use <code>scram-sha-256</code></td>
-</tr>
-<tr>
-<td>Data dir mode 700</td>
-<td><code>stat /var/lib/pgsql/16/data</code> → permissions 700</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>700 postgres /var/lib/pgsql/18/data
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p><code>750</code> is also fine, if the server was set up for group access. On Ubuntu, the settings files are in <code>/etc/postgresql/&lt;version&gt;/main</code>.</p>
+<h2 id="remove-what-you-dont-need">Remove What You Don't Need<a class="headerlink" href="#remove-what-you-dont-need" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">extname</span><span class="p">,</span><span class="w"> </span><span class="n">extversion</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_extension</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+<p>Pay attention to <code>file_fdw</code>, <code>dblink</code>, <code>postgres_fdw</code> and languages that end in <code>u</code>, such as <code>plpython3u</code>. They can reach files or other servers. <strong>Ask the owner before you remove one</strong>, because an app may use it.</p>
+<h2 id="stay-up-to-date">Stay Up to Date<a class="headerlink" href="#stay-up-to-date" title="Permanent link">&para;</a></h2>
+<p>Install minor updates soon after they come out, because they include security fixes. Each major version gets them for 5 years. See <a href="../../operations/install-upgrade/">Install and upgrade</a>.</p>
+<p>The <a href="https://www.cisecurity.org/benchmark/postgresql">CIS PostgreSQL Benchmarks</a> have a longer list. Use the one for your version.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every app, replica and backup still works</li>
+<li><code>postgres</code> can't log in from another computer</li>
+<li>A test login shows up in the log</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Postgresql — Authentication</a></li>
-<li><a href="../access-control/">Postgresql — Access Control</a></li>
-<li><a href="../encryption/">Postgresql — Encryption</a></li>
+<li><a href="../authentication/">PostgreSQL — Authentication</a></li>
+<li><a href="../access-control/">PostgreSQL — Access control</a></li>
+<li><a href="../encryption/">PostgreSQL — Encryption</a></li>
 </ul>
 
 
@@ -8158,7 +8179,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:15:45 UTC"><span class="timeago" datetime="2026-12-29T06:15:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:15:45 UTC">2026-12-29</span>
   </span>
 
     

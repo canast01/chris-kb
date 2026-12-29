@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PostgreSQL authentication — pg_hba.conf methods (scram-sha-256, md5, peer, ldap, cert), password management, and SSL client certificate auth.">
+        <meta name="description" content="PostgreSQL logins: how pg_hba.conf rules are matched, SCRAM passwords, moving off MD5, LDAP over TLS and client certificates.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Authentication", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL authentication — pg_hba.conf methods (scram-sha-256, md5, peer, ldap, cert), password management, and SSL client certificate auth.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Authentication", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PostgreSQL logins: how pg_hba.conf rules are matched, SCRAM passwords, moving off MD5, LDAP over TLS and client certificates.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PostgreSQL — Authentication - Chris KB" />
-<meta property="og:description" content="PostgreSQL authentication — pg_hba.conf methods (scram-sha-256, md5, peer, ldap, cert), password management, and SSL client certificate auth." />
+<meta property="og:description" content="PostgreSQL logins: how pg_hba.conf rules are matched, SCRAM passwords, moving off MD5, LDAP over TLS and client certificates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PostgreSQL — Authentication - Chris KB" />
-<meta property="twitter:description" content="PostgreSQL authentication — pg_hba.conf methods (scram-sha-256, md5, peer, ldap, cert), password management, and SSL client certificate auth." />
+<meta property="twitter:description" content="PostgreSQL logins: how pg_hba.conf rules are matched, SCRAM passwords, moving off MD5, LDAP over TLS and client certificates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/security/authentication.png" />
 </head>
   
@@ -2895,10 +2895,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-methods" class="md-nav__link">
+  <a href="#how-the-rules-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Methods
+        How the Rules Work
       
     </span>
   </a>
@@ -2906,10 +2906,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pg_hbaconf-configuration" class="md-nav__link">
+  <a href="#login-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pg_hba.conf Configuration
+        Login Methods
       
     </span>
   </a>
@@ -2917,10 +2917,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#password-management" class="md-nav__link">
+  <a href="#example-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Password Management
+        Example Rules
       
     </span>
   </a>
@@ -2928,10 +2928,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssl-client-certificate-auth" class="md-nav__link">
+  <a href="#change-the-rules-safely" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSL Client Certificate Auth
+        Change the Rules Safely
       
     </span>
   </a>
@@ -2939,10 +2939,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ldap-authentication" class="md-nav__link">
+  <a href="#passwords" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LDAP Authentication
+        Passwords
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move-from-md5-to-scram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Move from MD5 to SCRAM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#client-certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Client Certificates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ldap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LDAP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -8037,105 +8081,143 @@
 
 <h1 id="postgresql-authentication">PostgreSQL — Authentication<a class="headerlink" href="#postgresql-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PostgreSQL authentication — pg_hba.conf methods (scram-sha-256, md5, peer, ldap, cert), password management, and SSL client certificate auth.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>How PostgreSQL decides who can log in, and how to change the rules without locking yourself out.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="PostgreSQL — Authentication" src="../../../../../assets/compute-linux-postgresql-security-authentication.svg" /></p>
+<p><img alt="PostgreSQL — Authentication diagram: Someone connects, Read the rules from the top, Does this rule match?, Use only this rule, Try the next rule" src="kroki-generated-96349324-822e-3d84-bdd1-114e71362fbe.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://www.postgresql.org/docs/current/">PostgreSQL 19 documentation</a> and the pgBackRest guides. Nothing here was run on a production server. Try commands on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a role that can manage roles and settings</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one <code>psql</code> session open</strong> while you change login rules, so you can undo a mistake</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="authentication-methods">Authentication Methods<a class="headerlink" href="#authentication-methods" title="Permanent link">&para;</a></h2>
+<h2 id="how-the-rules-work">How the Rules Work<a class="headerlink" href="#how-the-rules-work" title="Permanent link">&para;</a></h2>
+<p>The rules are in <code>pg_hba.conf</code>. PostgreSQL reads them <strong>from the top and uses the first one that matches</strong>. If that login fails, it doesn't try the next rule. If nothing matches, access is refused.</p>
+<p>Find the file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">hba_file</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="login-methods">Login Methods<a class="headerlink" href="#login-methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Method</th>
-<th>Notes</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>scram-sha-256</code></td>
-<td>Modern standard; use this for all remote connections (PostgreSQL 10+)</td>
-</tr>
-<tr>
-<td><code>md5</code></td>
-<td>Deprecated in PostgreSQL 18 and due to be removed; move to <code>scram-sha-256</code></td>
+<td>Passwords. This is the normal choice</td>
 </tr>
 <tr>
 <td><code>peer</code></td>
-<td>Unix socket only; authenticates by OS username; use for <code>postgres</code> superuser</td>
-</tr>
-<tr>
-<td><code>ident</code></td>
-<td>Like peer but for TCP; requires ident server; rarely used</td>
-</tr>
-<tr>
-<td><code>ldap</code></td>
-<td>Delegates to LDAP/AD; password checked against directory</td>
+<td>Local logins on the server, matched to the Linux user</td>
 </tr>
 <tr>
 <td><code>cert</code></td>
-<td>Client presents TLS certificate; <code>CN</code> must match role name</td>
+<td>Apps with their own TLS certificate</td>
+</tr>
+<tr>
+<td><code>ldap</code></td>
+<td>Passwords checked by a directory, over TLS only</td>
+</tr>
+<tr>
+<td><code>gss</code></td>
+<td>Kerberos, including Active Directory</td>
+</tr>
+<tr>
+<td><code>oauth</code> (18 and later)</td>
+<td>An OAuth 2.0 login service</td>
+</tr>
+<tr>
+<td><code>md5</code></td>
+<td>Nothing new. It's deprecated and will be removed</td>
 </tr>
 <tr>
 <td><code>trust</code></td>
-<td>No password — only for local development; never production</td>
-</tr>
-<tr>
-<td><code>reject</code></td>
-<td>Explicit deny</td>
+<td><strong>Never on a real server.</strong> It asks for no password</td>
 </tr>
 </tbody>
 </table>
-<h2 id="pg_hbaconf-configuration">pg_hba.conf Configuration<a class="headerlink" href="#pg_hbaconf-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># /etc/postgresql/16/main/pg_hba.conf
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a># Local (socket): postgres via peer; all others via scram
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>local   all   postgres                   peer
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>local   all   all                        scram-sha-256
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a># Remote: scram for app subnet; reject everything else
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>host    app_prod   appuser   10.0.1.0/24   scram-sha-256
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>host    all        all       0.0.0.0/0     reject
+<h2 id="example-rules">Example Rules<a class="headerlink" href="#example-rules" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># TYPE   DATABASE    USER      ADDRESS        METHOD
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>local    all         postgres                 peer
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>local    all         all                      scram-sha-256
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>hostssl  &lt;database&gt;  &lt;role&gt;    10.0.1.0/24    scram-sha-256
 </code></pre></div>
-<p>After editing: <code>sudo systemctl reload postgresql-16</code>
-Or from psql: <code>SELECT pg_reload_conf();</code></p>
-<h2 id="password-management">Password Management<a class="headerlink" href="#password-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Set / change password</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="n">appuser</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="k">ENCRYPTED</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="s1">'NewPass1!'</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">-- Expire password (force reset on next login)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="n">appuser</span><span class="w"> </span><span class="k">VALID</span><span class="w"> </span><span class="k">UNTIL</span><span class="w"> </span><span class="s1">'2026-12-31'</span><span class="p">;</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">-- Check password expiry</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">usename</span><span class="p">,</span><span class="w"> </span><span class="n">valuntil</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_user</span><span class="p">;</span>
+<ul>
+<li><code>hostssl</code> only accepts encrypted connections. <code>host</code> accepts both kinds</li>
+<li>You don't need a "reject everything" rule at the end, because no match already means no access</li>
+<li><strong>Never put a broad <code>reject</code> rule above the rules you need.</strong> It blocks everyone it matches</li>
+</ul>
+<h2 id="change-the-rules-safely">Change the Rules Safely<a class="headerlink" href="#change-the-rules-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Copy the file first</li>
+<li>Make the change</li>
+<li>
+<p>Look for mistakes. This reads the file as it is now on disk, before it's used:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">line_number</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_hba_file_rules</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="ssl-client-certificate-auth">SSL Client Certificate Auth<a class="headerlink" href="#ssl-client-certificate-auth" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># pg_hba.conf
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>hostssl  app_prod  certuser  10.0.1.0/24  cert  clientcert=verify-full
+</li>
+<li>
+<p>If no rows come back, load it with <code>SELECT pg_reload_conf();</code></p>
+</li>
+<li><strong>Test a new login before you close your session</strong></li>
+</ol>
+<h2 id="passwords">Passwords<a class="headerlink" href="#passwords" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Set them with <code>\password &lt;role&gt;</code> in <code>psql</code>, so they aren't saved in the history or the server log</li>
+<li><code>VALID UNTIL</code> makes a password <strong>stop working</strong> on that date. It doesn't ask the person to choose a new one, and doesn't affect other login methods</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">rolname</span><span class="p">,</span><span class="w"> </span><span class="n">rolvaliduntil</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_roles</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">rolcanlogin</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">rolvaliduntil</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Connect with client cert</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>psql<span class="w"> </span><span class="s2">"host=db.example.com dbname=app_prod user=certuser \</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s2">  sslcert=/etc/ssl/client.crt \</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s2">  sslkey=/etc/ssl/client.key \</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s2">  sslrootcert=/etc/ssl/ca.crt \</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s2">  sslmode=verify-full"</span>
+<h2 id="move-from-md5-to-scram">Move from MD5 to SCRAM<a class="headerlink" href="#move-from-md5-to-scram" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that every app's driver supports SCRAM</li>
+<li>Set <code>password_encryption = 'scram-sha-256'</code>. It's already the default from version 14</li>
+<li>
+<p>Find the roles that still use MD5. Only a superuser can run this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">rolname</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_authid</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">rolpassword</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'md5%'</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="ldap-authentication">LDAP Authentication<a class="headerlink" href="#ldap-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># pg_hba.conf
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>host  all  all  10.0.1.0/24  ldap  ldapserver=ldap.example.com  ldapbasedn="dc=example,dc=com"  ldapsearchattribute=sAMAccountName
+</li>
+<li>
+<p>Set a new password for each of them</p>
+</li>
+<li>When the list is empty, change <code>md5</code> to <code>scram-sha-256</code> in <code>pg_hba.conf</code></li>
+</ol>
+<p>While you do this, an <code>md5</code> rule still works for roles that already have a SCRAM password.</p>
+<h2 id="client-certificates">Client Certificates<a class="headerlink" href="#client-certificates" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>hostssl  &lt;database&gt;  &lt;role&gt;  10.0.1.0/24  cert
 </code></pre></div>
-<hr />
+<p>The name (CN) in the certificate must match the role. <code>ssl_ca_file</code> must point to the CA that signed it. The client should check the server too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>psql<span class="w"> </span><span class="s2">"host=&lt;host&gt; dbname=&lt;database&gt; user=&lt;role&gt; sslmode=verify-full \</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="s2">  sslcert=client.crt sslkey=client.key sslrootcert=ca.crt"</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<h2 id="ldap">LDAP<a class="headerlink" href="#ldap" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>hostssl  all  all  10.0.1.0/24  ldap  ldapserver=&lt;ldap_server&gt; ldaptls=1 ldapbasedn="dc=example,dc=com" ldapsearchattribute=sAMAccountName ldapbinddn="&lt;bind_account&gt;" ldapbindpasswd="&lt;password&gt;"
+</code></pre></div>
+<ul>
+<li><code>ldaptls=1</code> encrypts the link to the directory, and <code>hostssl</code> encrypts the link from the client. <strong>You need both</strong>, because the password crosses each one</li>
+<li>The bind password is stored in this file, so use an account that can only search</li>
+<li>LDAP only checks the password. The role must already exist in PostgreSQL</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A new login works for each kind of user</li>
+<li>A login from an address that isn't allowed is refused</li>
+<li>The MD5 query returns no rows</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Postgresql — Access Control</a></li>
-<li><a href="../hardening/">Postgresql — Hardening</a></li>
-<li><a href="../encryption/">Postgresql — Encryption</a></li>
+<li><a href="../access-control/">PostgreSQL — Access control</a></li>
+<li><a href="../encryption/">PostgreSQL — Encryption</a></li>
+<li><a href="https://www.postgresql.org/docs/current/auth-pg-hba-conf.html">pg_hba.conf (postgresql.org)</a></li>
 </ul>
 
 
@@ -8159,7 +8241,7 @@ Or from psql: <code>SELECT pg_reload_conf();</code></p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:15:45 UTC"><span class="timeago" datetime="2026-12-29T06:15:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:15:45 UTC">2026-12-29</span>
   </span>
 
     
