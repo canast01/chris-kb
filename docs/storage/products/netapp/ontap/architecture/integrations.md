@@ -2,108 +2,124 @@
 tags:
   - architecture
   - netapp
-description: "Integrations reference covering VMware, SnapCenter Plugin, Active Directory / CIFS Authentication, Veeam Storage Integration (VeeamON / Direct Storage..."
+description: "How ONTAP works with VMware, Active Directory, SnapCenter, Veeam, the REST API, cloud storage and monitoring tools."
 ---
 # ONTAP — Integrations
 
 <div class="kb-summary">
-Integrations reference covering VMware, SnapCenter Plugin, Active Directory / CIFS Authentication, Veeam Storage Integration (VeeamON / Direct Storage Access), ONTAP REST API and 2 more sections.
+How ONTAP works with VMware, Active Directory, backup tools, scripts, cloud storage and monitoring.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Integrations](../../../../../assets/storage-netapp-ontap-architecture-integrations.svg)
+
+```d2
+direction: right
+o: "ONTAP cluster" {shape: cylinder}
+vm: "VMware: datastores"
+ad: "Active Directory: SMB sign-in"
+bk: "SnapCenter or Veeam: backups"
+api: "Scripts: REST API"
+cl: "Object storage: cold data"
+mon: "Monitoring: events and numbers"
+vm -> o: "NFS, iSCSI, FC, NVMe"
+ad <-> o: "Kerberos, DNS"
+bk -> o: "makes snapshots"
+api -> o: "HTTPS 443"
+o -> cl: "FabricPool, HTTPS"
+o -> mon: "mail, syslog, SNMP, REST"
+```
+
+Before you connect anything, check both versions in NetApp's [Interoperability Matrix](https://imt.netapp.com/matrix/). Give each tool **its own account with only the rights it needs**, not `admin`.
 
 ## VMware
 
-ONTAP integrates with VMware vSphere at multiple layers:
+- **NFS datastores:** ESXi mounts an ONTAP volume. Allow only the ESXi storage addresses in the export policy. ESXi needs root access (`-superuser sys`)
+- **VMFS datastores:** ESXi uses LUNs over iSCSI or FC. Use several paths, with the settings in NetApp's [ESXi host guide](https://docs.netapp.com/us-en/ontap-sanhost/)
+- **[ONTAP tools for VMware vSphere](https://docs.netapp.com/us-en/ontap-tools-vmware-vsphere-10/):** an appliance that makes datastores and protects them from vCenter. The current version is 10.6
 
-- **NFS datastores**: Mount ONTAP NFS exports directly as vSphere datastores; NFSv3 or NFSv4.1 (pNFS for parallel I/O); configure NFS export policy to allow ESXi management IPs
-- **VMFS (iSCSI/FC)**: Present ONTAP LUNs as VMFS datastores via iSCSI or FC; use round-robin multipath policy on ESXi with ALUA enabled on ONTAP
-- **VAAI (vStorage APIs for Array Integration)**: Enable VAAI-NAS (`vserver nfs modify -vserver <svm> -vstorage enabled`) and VAAI-SCSI for hardware offload of copy, zero, and compare operations — reduces ESXi CPU and network load significantly
-- **vVols (Virtual Volumes)**: ONTAP supports vVols via the NetApp VASA Provider (part of ONTAP Tools for VMware); each VMDK is a separate ONTAP volume object with granular QoS and snapshot capability
-- **ONTAP Tools for VMware vSphere**: vCenter plugin providing datastore provisioning, VAAI registration, VASA, and SRA (Site Recovery Adapter) for VMware SRM integration; deployed as an OVA
-
-## SnapCenter Plugin
-
-The SnapCenter Plug-in for VMware vSphere is deployed as a separate OVA and registered in vCenter. It provides VM-consistent and crash-consistent snapshot-based backup of VMs and vSphere datastores using ONTAP snapshots, and supports SnapVault replication for long-term retention. See the [SnapCenter section](../../snapcenter/index.md) for full coverage.
-
-## Active Directory / CIFS Authentication
+**Faster copies on NFS (VAAI)** are off by default. Turn them on for the SVM, and also install the [NetApp NFS plug-in](https://docs.netapp.com/us-en/nfs-plugin-vmware-vaai/) on every ESXi host. For LUNs, you don't need this:
 
 ```bash
-# Join an SVM to Active Directory for CIFS/SMB
-vserver cifs create -vserver <svm> -cifs-server <netbios-name> -domain <domain.corp> -ou "OU=Servers,DC=domain,DC=corp"
-
-# Verify CIFS domain join and DC connectivity
-vserver cifs domain discovered-servers show -vserver <svm>
-
-# Configure LDAP for NFS Kerberos and user mapping
-vserver services name-service ldap create -vserver <svm> -client-config <ldap-config>
+vserver nfs show -vserver svm_vmware -fields vstorage
+vserver nfs modify -vserver svm_vmware -vstorage enabled
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: LDAP configuration "ldap-config" does not exist.` | Create the LDAP client configuration first using `vserver services name-service ldap client create` before referencing it in the ldap create command. |
-
-## Veeam Storage Integration (VeeamON / Direct Storage Access)
-
-Veeam Backup & Replication integrates with ONTAP via the Veeam Backup & Replication storage plugin, enabling:
-- Direct NFS/iSCSI access to ONTAP snapshots for backup from storage snapshots (avoiding VM stun)
-- SnapVault integration for secondary-target backup jobs
-- Storage snapshot orchestration from the Veeam job engine
-
-Register the ONTAP cluster in Veeam under Storage Infrastructure using the cluster-management LIF and a dedicated `vsadmin`-equivalent account with minimum required permissions.
-
-## ONTAP REST API
-
-ONTAP exposes a full RESTful API available at:
-
-```text
-https://<cluster-mgmt-lif>/api
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-admin/enable-disable-vmware-vstorage-over-nfs-task.html
 ```
 
-- Interactive documentation at `https://<cluster-mgmt-lif>/docs/api`
-- Authenticate with Basic Auth (over HTTPS) or OAuth2 tokens
-- Use service accounts with minimum required RBAC roles for automation
+!!! warning "Don't start with vVols"
+    Broadcom says that vVols are [deprecated from VCF 9.0](https://knowledge.broadcom.com/external/article/401070/deprecation-of-vmware-vsphere-virtual-vo.html), and a later version will remove them. On vSphere 8, only critical bugs still get a fix. Use NFS or VMFS for new storage, and plan to move old vVols.
+
+## SnapCenter
+
+SnapCenter makes backups that a database can use straight away. For virtual machines, the [SnapCenter plug-in for VMware](https://docs.netapp.com/us-en/sc-plugin-vmware-vsphere/) is a separate appliance. See [SnapCenter](../../snapcenter/index.md).
+
+## Active Directory and SMB
+
+Set up DNS and time first. Most failed joins come from those two:
 
 ```bash
-CA=/path/to/cluster-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Example: list SVMs via REST API using curl
-curl -s --cacert "$CA" -u admin https://<cluster>/api/svm/svms | python3 -m json.tool
-
-# Example: list volumes
-curl -s --cacert "$CA" -u admin "https://<cluster>/api/storage/volumes?fields=name,used,size" | python3 -m json.tool
+vserver services name-service dns check -vserver svm1
+cluster date show
+vserver cifs create -vserver svm1 -cifs-server FILES01 -domain corp.example.com -ou "OU=Storage,DC=corp,DC=example,DC=com"
+vserver cifs domain discovered-servers show -vserver svm1
+vserver cifs check -vserver svm1
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Ensure the API endpoint is correct and the cluster is responding with valid JSON; test connectivity with `curl -s --cacert "$CA" -u admin https://<cluster>/api/cluster` first. |
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/smb-config/create-server-active-directory-domain-task.html
+```
 
-Python SDK (`netapp-ontap` package) and Ansible (`netapp.ontap` collection) provide higher-level abstractions for automation.
+`vserver cifs create` asks for a domain account that may add computers to that OU. Type the password only when ONTAP asks.
 
-## Cloud Volumes ONTAP Integration
+## Veeam
 
-ONTAP on-premises clusters can peer with Cloud Volumes ONTAP (CVO) deployments in AWS, Azure, or GCP:
-- Use intercluster LIFs and cluster peering for SnapMirror relationships to/from CVO
-- FabricPool: tier cold data blocks from on-premises aggregates to object storage (S3/Azure Blob/GCS) transparently — configure via `storage aggregate object-store attach`
-- BlueXP acts as the management plane for both on-premises ONTAP and CVO, providing unified capacity and replication views
+Veeam can back up from ONTAP snapshots, so a virtual machine is held for a shorter time. Add the cluster or one SVM, with the [rights that Veeam lists](https://helpcenter.veeam.com/docs/vbr/userguide/netapp_ontap_permissions.html?ver=13).
 
-## Monitoring Integration
+- The **built-in** connection still [needs the old ONTAPI (ZAPI) interface](https://helpcenter.veeam.com/docs/vbr/userguide/storage_limitations_netapp.html?ver=13). Check this before you upgrade ONTAP
+- There's also a separate [NetApp ONTAP plug-in](https://www.veeam.com/kb4904). **Don't use both for the same system and role**
+- Volumes with SnapLock don't work with the built-in connection
+- For SnapMirror active sync, add only **one** of the two SVMs
 
-| Tool | Integration Method |
+## REST API
+
+Scripts talk to `https://` and the cluster management address, with `/api`. Your cluster has its own manual at `/docs/api`. NetApp also has a Python library (`netapp-ontap`) and an Ansible collection (`netapp.ontap`).
+
+```bash
+CA=/path/to/cluster-ca.pem
+CLUSTER=cluster1.example.com
+curl -s --cacert "$CA" -u api_reader "https://$CLUSTER/api/cluster?fields=version"
+curl -s --cacert "$CA" -u api_reader "https://$CLUSTER/api/storage/volumes?fields=svm.name,space.used,space.size"
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-automation/
+```
+
+`curl` asks for the password, so it doesn't end up in your command history. **Never use `-k`.** It skips the certificate check. If the certificate fails, get the right CA certificate from the cluster's owner.
+
+For programs, use certificates or [OAuth 2.0](https://docs.netapp.com/us-en/ontap/authentication/overview-oauth2.html), and a read-only role if they only read.
+
+## Cloud and object storage
+
+- **[FabricPool](https://docs.netapp.com/us-en/ontap/fabricpool/index.html)** moves cold data from a local tier to object storage. The data in the bucket is **part of your volumes, not a backup**. Never delete or change the bucket by hand
+- **SnapMirror** copies volumes to Cloud Volumes ONTAP or another cluster. See [SnapMirror integrations](../../snapmirror/architecture/integrations.md)
+- **[NetApp Console](https://docs.netapp.com/us-en/console-family/)** manages both your own and cloud systems. Until October 2025, it was called BlueXP
+
+## Monitoring
+
+| Tool | How it gets data |
 |---|---|
-| Prometheus / Grafana | ONTAP REST API metrics endpoint or NetApp Harvest (open source collector) |
-| Splunk / Syslog | `vserver audit` for file events; EMS log forwarding via `event notification destination` |
-| SNMP monitoring (Nagios, Zabbix) | SNMPv3 only; MIB files available from NetApp support site |
-| NetApp Active IQ / BlueXP | AutoSupport-based; enabled by default; provides AI-driven health and capacity advisories |
-| PagerDuty / OpsGenie | EMS email notifications forwarded via relay or webhook integrations |
-
----
+| Mail or syslog | ONTAP sends events. See [Alerts](../../operations/alerts/index.md) |
+| Prometheus and Grafana | [NetApp Harvest](https://netapp.github.io/harvest/) reads the numbers from ONTAP |
+| Zabbix, Nagios and similar | SNMP. Use **version 3**, with a password and encryption |
+| [Unified Manager](https://docs.netapp.com/us-en/active-iq-unified-manager/) | NetApp's own tool for alerts, space and speed |
+| [Digital Advisor](https://docs.netapp.com/us-en/active-iq/) | AutoSupport messages. It shows known risks for your systems |
 
 ## See also
 
-- [Ontap — How It Works](../how-it-works/)
-- [Ontap — Design Standards](../design-standards/)
+- [ONTAP — How It Works](how-it-works.md)
+- [ONTAP — Design Standards](design-standards.md)
+- [ONTAP — Ports](ports.md)
+- [ONTAP — Access Control](../security/access-control.md)

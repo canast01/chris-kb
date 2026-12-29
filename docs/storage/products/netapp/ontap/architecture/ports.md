@@ -157,7 +157,7 @@ showmount -e <data-lif-ip>
 iscsiadm -m discovery -t sendtargets -p <iscsi-data-lif-ip>:3260
 
 # From ONTAP CLI — verify intercluster LIF reachability (SnapMirror)
-network interface show -role intercluster
+network interface show -service-policy default-intercluster
 cluster peer health show
 
 # From ONTAP CLI — test AutoSupport

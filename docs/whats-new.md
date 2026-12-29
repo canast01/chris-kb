@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — NetApp: thirteen pages rewritten
+
+- **Danger removed:** an old page told you to delete the oldest snapshot when a SnapMirror update fails, and another forced a node to give back storage. Both can lose data. Don't use saved copies.
+- **Real known issues:** the [known issues](storage/products/netapp/ontap/troubleshooting/known-issues.md) page now lists bugs that NetApp published, such as two that can stop both nodes or hang NFS on 9.18.1.
+- Rewritten in plain English, with real diagrams: [getting started](storage/products/netapp/deploy/index.md), [deploy](storage/products/netapp/ontap/deploy/index.md), [integrations](storage/products/netapp/ontap/architecture/integrations.md), [common issues](storage/products/netapp/ontap/troubleshooting/common-issues.md), [diagnostics](storage/products/netapp/ontap/troubleshooting/diagnostics.md), [escalation](storage/products/netapp/ontap/troubleshooting/escalation.md), [alerts](storage/products/netapp/operations/alerts/index.md), [health checks](storage/products/netapp/operations/health-checks/index.md), [support cases](storage/products/netapp/operations/support-cases/index.md), and the learning paths for [ONTAP](storage/products/netapp/ontap/learning-path/index.md), [SnapCenter](storage/products/netapp/snapcenter/learning-path/index.md) and [SnapMirror](storage/products/netapp/snapmirror/learning-path/index.md).
+- **Corrected on other pages:** wrong field names, options that are out of date, and Linux commands that ONTAP doesn't have. Two [scripts](storage/products/netapp/ontap/operations/scripts.md) could say "OK" without reading any data. Now they report an error.
+- Checked against NetApp's own guides. The commands weren't run on a real cluster.
+
 ### 2026-12-28 — Ceph: ten pages rewritten, and security updates
 
 - **Squid has ended.** Ceph released its last version, 19.2.9, on 28 December. It fixes a bug that could **damage data in erasure-coded pools**. Update, then plan the move to a newer release. The [upgrade page](storage/products/ceph/operations/install-upgrade/index.md) has the new versions and the security holes that they fix.

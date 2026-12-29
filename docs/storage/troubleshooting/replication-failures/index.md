@@ -116,7 +116,7 @@ snapmirror show -fields last-transfer-error
 snapmirror show -fields transfer-progress, lag-time
 
 # Check intercluster LIF connectivity
-network interface show -role intercluster
+network interface show -service-policy default-intercluster
 ping -lif intercluster_lif_svm1 -destination 192.168.10.20
 
 # Check intercluster route

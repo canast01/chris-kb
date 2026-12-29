@@ -39,7 +39,9 @@ Cluster-level identity, health status, HA pairs, NTP, and node-level diagnostics
 # Identity and status
 cluster show
 cluster identity show
+set -privilege advanced
 cluster ring show
+set -privilege admin
 cluster ha show
 version
 
@@ -101,7 +103,7 @@ system node upgrade-revert show
 
 # AutoSupport
 system node autosupport show
-system node autosupport show -fields state,last-successful-destination
+system node autosupport show -fields state,support,transport,last-time
 system node autosupport invoke -node <node> -type all -message "Manual test"
 ```
 
@@ -115,7 +117,7 @@ An aggregate is the physical RAID group that holds one or more volumes. Disks ar
 # Aggregates
 storage aggregate show
 storage aggregate show -state online
-storage aggregate show -fields aggr-name,node,size,availsize,usedsize,state
+storage aggregate show -fields aggregate,node,size,availsize,usedsize,state
 storage aggregate show-space
 storage aggregate show-space -aggregate <aggr>
 
@@ -261,8 +263,8 @@ vserver modify -vserver <svm_name> -allowed-protocols nfs,cifs,iscsi
 
 # Network interfaces (LIFs)
 network interface show -vserver <svm_name>
-network interface create -vserver <svm_name> -lif <lif_name> -role data \
-    -data-protocol nfs -home-node <node_name> -home-port <port> \
+network interface create -vserver <svm_name> -lif <lif_name> -service-policy default-data-files \
+    -home-node <node_name> -home-port <port> \
     -address <ip> -netmask <mask>
 network interface migrate -vserver <svm_name> -lif <lif_name> \
     -destination-node <node_name> -destination-port <port>
@@ -294,7 +296,7 @@ LIFs (Logical Interfaces) are the IP addresses that clients connect to. Each LIF
 network interface show
 network interface show -vserver <svm>
 network interface show -fields lif,vserver,address,home-node,home-port,status-oper
-network interface create -vserver <svm> -lif <lif> -role data -data-protocol nfs \
+network interface create -vserver <svm> -lif <lif> -service-policy default-data-files \
     -home-node <node> -home-port <port> -address <ip> -netmask <mask>
 network interface migrate -vserver <svm> -lif <lif> -destination-node <node> -destination-port <port>
 network interface revert -vserver <svm> -lif <lif>
@@ -565,8 +567,8 @@ statistics stop -sample-id perf_check
 statistics show -sample-id perf_check
 
 # Filter statistics output
-statistics show -sample-id perf_check | grep -E "total_latency|read_latency|write_latency"
-statistics show -sample-id perf_check | grep -E "total_ops|read_ops|write_ops"
+statistics show -sample-id perf_check -counter total_latency|read_latency|write_latency
+statistics show -sample-id perf_check -counter total_ops|read_ops|write_ops
 
 # QoS policy groups
 qos policy-group show
@@ -623,7 +625,7 @@ AutoSupport sends telemetry and event data to NetApp support. It enables proacti
 # Status
 system node autosupport show
 system node autosupport show -node <node>
-system node autosupport show -fields last-subject-sent,last-successful-destination
+system node autosupport show -fields last-subject,last-time
 
 # Send messages
 system node autosupport invoke -node <node> -type test

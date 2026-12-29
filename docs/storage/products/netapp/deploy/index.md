@@ -4,350 +4,222 @@ tags:
   - netapp
 search:
   boost: 1.5
-description: "NetApp ONTAP cluster initial setup: first boot through validated host connectivity and replication — covers AFF A-series, C-series, and FAS platforms."
+description: "Make your first ONTAP storage: an SVM, an NFS share or an iSCSI disk, connect a server and check that it works."
 ---
 # NetApp ONTAP — Getting Started
 
 <div class="kb-summary">
-NetApp ONTAP cluster initial setup: first boot through validated host connectivity and replication — covers AFF A-series, C-series, and FAS platforms.
+Make your first storage on a cluster that already runs: an SVM, then an NFS share or an iSCSI disk. Connect a server and check it.
 
-*Applies to: ONTAP 9.12+*
+*Applies to: ONTAP 9.12 and later on FAS, AFF and ASA (not ASA r2)*
 </div>
 
-This guide covers the initial setup of a NetApp ONTAP cluster from first boot through validated host connectivity and replication. Applies to AFF A-series, C-series, and FAS platforms running ONTAP 9.12 and later.
-
----
-
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-cluster_initial_setup: "Cluster Initial Setup" {shape: rectangle}
-svm_creation: "SVM Creation" {shape: rectangle}
-volume_provisioning: "Volume Provisioning" {shape: rectangle}
-host_connectivity: "Host Connectivity" {shape: rectangle}
-snapmirror: "SnapMirror" {shape: rectangle}
-monitoring_setup: "Monitoring Setup" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> cluster_initial_setup
-cluster_initial_setup -> svm_creation
-svm_creation -> volume_provisioning
-volume_provisioning -> host_connectivity
-host_connectivity -> snapmirror
-snapmirror -> monitoring_setup
-monitoring_setup -> validate
+direction: down
+svm: "SVM: a separate virtual storage server"
+nfs: "File storage (NFS)" {
+  direction: right
+  l1: "Data LIF: IP address"
+  v1: "Volume with a path"
+  l1 -> v1
+}
+san: "Block storage (iSCSI)" {
+  direction: right
+  l2: "Two iSCSI LIFs per node"
+  v2: "Volume with a LUN"
+  l2 -> v2
+}
+h: "Server: mount it, then test every path"
+svm -> nfs: "for shared files"
+svm -> san: "for a server's own disk"
+nfs -> h
+san -> h
 ```
 
 ## Before you begin
+
+- **Access:** use your own account, with only the access you need
+- **Names:** the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command
+- **Changes:** get approval, and save the current settings before you change anything
+- **Testing:** these steps follow NetApp's guides, but **weren't run on a real cluster**
 
 <!-- video-link -->
 !!! tip "Video Walkthrough"
     [:fontawesome-brands-youtube: NetApp ONTAP 9 Complete Training Course](https://www.youtube.com/watch?v=VE9dqRiGX2o){ .md-button }
 <!-- /video-link -->
 
+**No cluster yet?** Start with [ONTAP — Deploy](../ontap/deploy/index.md). ASA r2 systems use [different steps](https://docs.netapp.com/us-en/asa-r2/).
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
-
----
-
-## Cluster Initial Setup
-
-ONTAP cluster setup is performed through the System Manager wizard (browser-based) or the ONTAP CLI setup script (`cluster setup`).
-
-**Initial boot and console access:**
-
-1. Power on the first node (the cluster creates when this node runs setup). Connect to the node via serial console (9600 baud, 8N1) or iDRAC/BMC serial-over-LAN.
-2. Log in as `admin` with no password on first boot — ONTAP prompts you to run setup.
-3. Launch the setup wizard:
-
-```text
-cluster setup
-```
-
-4. When prompted, select **Create a new cluster**.
-5. Provide:
-   - Cluster name (e.g., `ontap-prod-01`)
-   - Cluster management IP address, subnet mask, gateway
-   - DNS domain and DNS server IPs
-   - NTP servers (at least two)
-   - Admin password
-
-**Add remaining nodes:**
-
-After the first node completes setup, each additional node joins the cluster:
-
-1. On each additional node's console, run `cluster setup`.
-2. Select **Join an existing cluster**.
-3. Enter the cluster management IP and admin credentials.
-4. Wait for the node to join and ONTAP to begin aggregate discovery.
-
-**Verify cluster formation:**
+## Step 1: Check the cluster
 
 ```bash
 cluster show
-# All nodes should show Health: true, Eligibility: true
-
-node show
-# Each node should show Status: online
+storage failover show
+storage aggregate show -fields node,availsize,percent-used,state
+system license show
 ```
 
-**Create a cluster-wide service policy for management traffic (if using separated management VLANs):**
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show.html
+```
+
+Every node must be healthy, and takeover must be possible. Check that there's enough free space, and that you have a license for NFS or iSCSI. Don't use the root aggregate (often named `aggr0`) for data.
+
+## Step 2: Choose NFS or iSCSI
+
+| | NFS | iSCSI |
+|---|---|---|
+| **What the server gets** | A shared folder | Its own disk |
+| **If a port or node fails** | The IP address moves to another port | On FAS and AFF, the address normally **doesn't move**. The server switches to another path, so it needs **multipathing** |
+| **Follow** | Step 3 | Step 4 |
+
+You can use System Manager instead of commands. It's easier for a first setup.
+
+## Step 3: Make an NFS share
+
+Create the SVM and turn on NFS:
 
 ```bash
-network interface create -vserver <cluster_name> -lif cluster_mgmt -role cluster-mgmt -home-node <node_name> -home-port e0M -address <ip> -netmask <mask>
-network route create -vserver <cluster_name> -destination 0.0.0.0/0 -gateway <gw>
+vserver create -vserver svm_nfs -rootvolume svm_nfs_root -aggregate aggr1_node1 -rootvolume-security-style unix -language C.UTF-8
+vserver nfs create -vserver svm_nfs -access true -v3 enabled -v4.1 enabled
+vserver show -vserver svm_nfs
 ```
 
----
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/create-svms-data-access-task.html
+```
 
-## SVM Creation
-
-A Storage Virtual Machine (SVM) is the logical container for volumes, LIFs, and protocol access. Each workload (NFS, iSCSI, SMB) typically has its own SVM.
-
-**Create an NFS SVM:**
+Add an IP address (LIF). Add a route only if the servers are on another network:
 
 ```bash
-vserver create -vserver svm_nfs01 -rootvolume root_nfs01 -rootvolume-security-style unix -language C.UTF-8 -snapshot-policy default
-
-# Add NFS protocol
-vserver nfs create -vserver svm_nfs01 -v3 enabled -v4.1 enabled
-
-# Create a data LIF for NFS access
-network interface create -vserver svm_nfs01 -lif nfs_lif01 -role data -data-protocol nfs -home-node <node_name> -home-port e0d -address 192.168.10.50 -netmask 255.255.255.0
-
-# Create a default route for the SVM
-network route create -vserver svm_nfs01 -destination 0.0.0.0/0 -gateway 192.168.10.1
+network interface create -vserver svm_nfs -lif nfs_lif1 -service-policy default-data-files -home-node node1 -home-port e0e -address 192.0.2.10 -netmask 255.255.255.0 -auto-revert true
+network route create -vserver svm_nfs -destination 0.0.0.0/0 -gateway 192.0.2.1
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Vserver "svm_nfs01" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-create.html
+```
 
-**Create an iSCSI SVM:**
+Say who can connect. A server needs access **twice**: read access to the SVM's root volume (the `default` policy), and access to its own volume. A new SVM has no rules, so **nobody can connect** until you add them:
 
 ```bash
-vserver create -vserver svm_iscsi01 -rootvolume root_iscsi01 -rootvolume-security-style unix
-
-# Enable iSCSI
-vserver iscsi create -vserver svm_iscsi01
-vserver iscsi show -vserver svm_iscsi01
-# Note the iSCSI IQN for this SVM
-
-# Create iSCSI data LIFs (one per node, per fabric)
-network interface create -vserver svm_iscsi01 -lif iscsi_lif01 -role data -data-protocol iscsi -home-node <node1> -home-port e0e -address 10.0.10.50 -netmask 255.255.255.0
-network interface create -vserver svm_iscsi01 -lif iscsi_lif02 -role data -data-protocol iscsi -home-node <node2> -home-port e0e -address 10.0.10.51 -netmask 255.255.255.0
+vserver export-policy rule create -vserver svm_nfs -policyname default -clientmatch 192.0.2.0/24 -protocol nfs -rorule sys -rwrule never -superuser none
+vserver export-policy create -vserver svm_nfs -policyname app_servers
+vserver export-policy rule create -vserver svm_nfs -policyname app_servers -clientmatch 192.0.2.0/24 -protocol nfs -rorule sys -rwrule sys -superuser none
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Vserver "svm_iscsi01" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/open-export-policy-svm-root-volume-task.html
+```
 
----
+NetApp's own example opens the root volume to **every** address. The rule above allows only your servers' network, and only to read.
 
-## Volume Provisioning
+`-superuser none` means that `root` on a server isn't `root` on the share. Some systems, such as VMware ESXi, need `-superuser sys`. Allow that only for those servers.
 
-ONTAP volumes are thin-provisioned by default and reside inside aggregates (physical disk groups managed by ONTAP).
-
-**Verify aggregate availability:**
+Create the volume, then ask ONTAP whether a server would get in:
 
 ```bash
-aggr show
-# Aggrs on each node should show Available space > 0
+volume create -vserver svm_nfs -volume app_data -aggregate aggr1_node1 -size 100GB -junction-path /app_data -policy app_servers -space-guarantee none -snapshot-policy default
+vserver export-policy check-access -vserver svm_nfs -volume app_data -client-ip 192.0.2.50 -authentication-method sys -protocol nfs3 -access-type read-write
 ```
 
-**Create an NFS volume:**
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html
+```
+
+The last line must show `read-write` for `app_data`. The line for `/` shows `read`, which is right.
+
+On the Linux server:
 
 ```bash
-volume create -vserver svm_nfs01 -volume vol_nfs_data01 -aggregate aggr1_node1 -size 1TB -junction-path /nfs_data01 -security-style unix -snapshot-policy default
-
-# Export the volume via NFS policy
-export-policy rule create -vserver svm_nfs01 -policyname default -clientmatch 192.168.10.0/24 -rorule sys -rwrule sys -superuser sys
+sudo mkdir -p /mnt/app_data
+sudo mount -t nfs -o vers=3 192.0.2.10:/app_data /mnt/app_data
+df -h /mnt/app_data
 ```
 
-**Create an iSCSI LUN:**
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/index.html
+```
+
+## Step 4: Make an iSCSI disk
+
+Create the SVM, turn on iSCSI, and add **two LIFs on every node**, on two separate networks:
 
 ```bash
-# Create the containing volume
-volume create -vserver svm_iscsi01 -volume vol_lun_sql01 -aggregate aggr1_node1 -size 500GB
-
-# Create the LUN within the volume
-lun create -vserver svm_iscsi01 -path /vol/vol_lun_sql01/lun_sql01_data -size 400GB -ostype linux
+vserver create -vserver svm_san -rootvolume svm_san_root -aggregate aggr1_node1 -rootvolume-security-style unix
+vserver iscsi create -vserver svm_san -target-alias svm_san
+network interface create -vserver svm_san -lif iscsi_n1_a -service-policy default-data-iscsi -home-node node1 -home-port e0e -address 198.51.100.11 -netmask 255.255.255.0
+network interface create -vserver svm_san -lif iscsi_n1_b -service-policy default-data-iscsi -home-node node1 -home-port e0f -address 203.0.113.11 -netmask 255.255.255.0
+network interface create -vserver svm_san -lif iscsi_n2_a -service-policy default-data-iscsi -home-node node2 -home-port e0e -address 198.51.100.12 -netmask 255.255.255.0
+network interface create -vserver svm_san -lif iscsi_n2_b -service-policy default-data-iscsi -home-node node2 -home-port e0f -address 203.0.113.12 -netmask 255.255.255.0
+vserver iscsi show -vserver svm_san
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: LUN path /vol/vol_lun_sql01/lun_sql01_data already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/san-admin/configure-svm-iscsi-task.html
+```
 
-**Verify volumes:**
+**New on AFF in 9.19.1:** paths that move to the other node by themselves. You can only turn this on [when you first create the SVM](https://docs.netapp.com/us-en/ontap/san-admin/configure-svm-iscsi-task.html), so decide now.
+
+Create the disk (LUN) and give it to **one** server. Get the server's name (IQN) from `/etc/iscsi/initiatorname.iscsi`:
 
 ```bash
-volume show -vserver svm_nfs01
-volume show -vserver svm_iscsi01
+volume create -vserver svm_san -volume db_vol -aggregate aggr1_node1 -size 250GB -space-guarantee none -snapshot-policy default
+lun create -vserver svm_san -path /vol/db_vol/lun1 -size 200GB -ostype linux -space-reserve disabled
+lun igroup create -vserver svm_san -igroup dbserver1 -protocol iscsi -ostype linux -initiator iqn.1994-05.com.example:dbserver1
+lun mapping create -vserver svm_san -path /vol/db_vol/lun1 -igroup dbserver1
+lun mapping show -vserver svm_san
 ```
 
----
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/san-admin/provision-storage.html
+```
 
-## Host Connectivity
+!!! danger "One disk, one server"
+    If two servers use the same LUN without a cluster file system, **they damage the data**. Give a LUN to several servers only for a real cluster, such as VMware ESXi hosts or a Windows failover cluster.
 
-**NFS mount from Linux host:**
+On the Linux server, set up multipathing with NetApp's [host guide](https://docs.netapp.com/us-en/ontap-sanhost/) first, then connect:
 
 ```bash
-mount -t nfs -o vers=3,rw 192.168.10.50:/nfs_data01 /mnt/ontap_nfs
-df -h /mnt/ontap_nfs
+sudo iscsiadm -m discovery -t sendtargets -p 198.51.100.11
+sudo iscsiadm -m node --login
+sudo multipath -ll
 ```
 
-**iSCSI initiator setup (Linux):**
-
-1. Install and start the iSCSI initiator:
-
-```bash
-yum install -y iscsi-initiator-utils
-systemctl enable --now iscsid
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-sanhost/
 ```
 
-2. Discover ONTAP iSCSI targets:
+!!! danger "Don't write to a disk to test it"
+    `dd` can overwrite live data, including the partition table and file system. An old version of these pages had a write test on **`/dev/sdb`**, which may be a disk you already use. Don't use it.
 
-```bash
-iscsiadm -m discovery -t st -p 10.0.10.50
-```
+    Match the disk's **serial number and size** with the LUN before you format it. If the old test was run, **stop using that disk**, don't repair or format it, and contact its owner and Support.
 
-3. Log in to all discovered targets:
+## Watch the free space
 
-```bash
-iscsiadm -m node -L all
-```
+With `-space-guarantee none`, ONTAP promises more space than it has set aside (thin provisioning). That saves space, but if the **aggregate** fills up, writes stop on every volume in it. Set up [alerts](../operations/alerts/index.md) before you use this for real work.
 
-4. Install and configure multipath:
+## If something fails
 
-```bash
-yum install -y device-mapper-multipath
-mpathconf --enable --with_multipathd y
-multipath -ll
-```
+| What you see | Check |
+|---|---|
+| NFS says access denied | The rules on **both** the root volume and the data volume. Use `check-access` above |
+| NFS mount hangs | The LIF, the route and the firewall. See [Ports](../ontap/architecture/ports.md) |
+| The server doesn't see the iSCSI disk | The IQN in the igroup, and `lun mapping show` |
+| Fewer paths than you expect | Each LIF, switch and server port. **Don't go live with one path** |
 
-**Map the LUN to the host:**
-
-```bash
-# Create an igroup (initiator group) with the host's IQN
-igroup create -vserver svm_iscsi01 -igroup igrp_linux01 -protocol iscsi -ostype linux -initiator iqn.1994-05.com.redhat:host01
-
-# Map the LUN to the igroup
-lun map -vserver svm_iscsi01 -path /vol/vol_lun_sql01/lun_sql01_data -igroup igrp_linux01 -lun-id 0
-
-# Rescan on the host
-rescan-scsi-bus.sh
-multipath -ll
-```
-
----
-
-## SnapMirror
-
-SnapMirror replicates volumes to a remote ONTAP cluster for DR or backup. This section covers the initial configuration; for a full setup guide see the SnapMirror deployment page.
-
-**Prerequisites for SnapMirror:**
-
-- Intercluster LIFs configured on both source and destination clusters
-- Cluster peering established
-- SVM peering established
-
-**Configure intercluster LIFs:**
-
-```bash
-network interface create -vserver <cluster_name> -lif ic_lif01 -role intercluster -home-node <node1> -home-port e0f -address 10.0.20.50 -netmask 255.255.255.0
-network interface create -vserver <cluster_name> -lif ic_lif02 -role intercluster -home-node <node2> -home-port e0f -address 10.0.20.51 -netmask 255.255.255.0
-```
-
-**Peer the clusters (run from source):**
-
-```bash
-cluster peer create -peer-addrs 10.0.20.60,10.0.20.61
-# Enter the passphrase set on the destination cluster
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cluster peering already exists with peer address 10.0.20.60` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-**Create a SnapMirror relationship:**
-
-```bash
-snapmirror create -source-path svm_nfs01:vol_nfs_data01 -destination-path svm_dr01:vol_nfs_dr01 -type DP -schedule hourly
-snapmirror initialize -destination-path svm_dr01:vol_nfs_dr01
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Destination volume is not empty.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-Monitor the initial baseline transfer:
-
-```bash
-snapmirror show -destination-path svm_dr01:vol_nfs_dr01
-```
-
----
-
-## Monitoring Setup
-
-**Configure SNMP for monitoring integration:**
-
-```bash
-snmp init 1
-system snmp community add -community-name public -type ro
-system snmp traphost add -peer-address <snmp_manager_ip>
-```
-
-**Configure SMTP alerts:**
-
-1. In System Manager, navigate to **Cluster > Settings > Notifications**.
-2. Set the SMTP server address and destination email.
-3. Test the email notification by triggering a test event:
-
-```bash
-event notification create -filter-name important-events -destinations snmp-traphost
-system health alert show
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: filter-name important-events already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-**Enable Active IQ integration (Call Home):**
-
-```bash
-system node autosupport modify -node * -state enable -transport https -support enable -to admin@example.com
-autosupport invoke -node * -type test
-```
-
-Verify the test AutoSupport was received by NetApp Active IQ (check the Active IQ portal for the array).
-
----
+More help: [ONTAP — Common Issues](../ontap/troubleshooting/common-issues.md).
 
 ## Verify
 
-- **Cluster health:** all nodes show online in the management UI
-- **Volume access:** mount a test LUN/NFS export from a host and confirm read/write
-- **Replication:** confirm replication partner shows last-sync within RPO window
+- The server can read and write a test file, and it still can after a restart
+- For iSCSI, every path is active. Pull one cable in a planned test and check that work continues
+- Snapshots appear: `volume snapshot show -vserver svm_nfs -volume app_data`
+- A **backup outside this cluster** exists, and you've tested a restore. Snapshots on the same system aren't a backup
 
 ## See also
 
-- [Insightiq](../insightiq/)
-- [Keystone](../keystone/)
-- [Ontap](../ontap/)
-- [Operations](../operations/)
-- [Snapcenter](../snapcenter/)
-- [Snapmirror](../snapmirror/)
-- [Superna Eyeglass](../superna-eyeglass/)
-- [NetApp — Overview](../)
+- [ONTAP — Deploy](../ontap/deploy/index.md) — build the cluster
+- [SnapMirror — Initial Configuration](../snapmirror/deploy/index.md) — copy data to another cluster
+- [ONTAP — Procedures](../ontap/operations/procedures.md)
+- [ONTAP — Hardening](../ontap/security/hardening.md)

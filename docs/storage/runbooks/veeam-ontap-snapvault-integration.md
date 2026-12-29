@@ -68,7 +68,7 @@ cluster peer show
 vserver peer show
 
 # Confirm intercluster LIFs are up
-network interface show -role intercluster
+network interface show -service-policy default-intercluster
 ```
 
 ---

@@ -54,7 +54,7 @@ Common causes: WAN bandwidth saturation, high source change rate, destination fu
 
 ```bash
 # Check intercluster LIF speed and utilisation
-network interface show -role intercluster -fields curr-speed,status-oper
+network interface show -service-policy default-intercluster -fields curr-speed,status-oper
 
 # Check source volume change rate (delta between recent snapshots)
 snapshot show -volume <vol> -fields cumulative-total,name | head -5

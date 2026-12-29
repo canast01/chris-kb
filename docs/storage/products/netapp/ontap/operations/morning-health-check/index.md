@@ -73,17 +73,17 @@ Expected output: no rows. Any alert row must be acknowledged or resolved. Note t
 **Step 4 — Aggregate health and usage**
 
 ```bash
-storage aggregate show -fields state,used-percent
+storage aggregate show -fields state,percent-used
 ```
 
-Expected output: all aggregates in `online` state. Flag any aggregate with `used-percent` exceeding 80%. At 85% or above treat as critical — see threshold table below.
+Expected output: all aggregates in `online` state. Flag any aggregate with `percent-used` exceeding 80%. At 85% or above treat as critical — see threshold table below.
 
 ---
 
 **Step 5 — Offline volumes**
 
 ```bash
-volume show -fields state,percent-used | grep -v online
+volume show -state !online
 ```
 
 Expected output: no rows (or only the header line). Any volume not in `online` state requires investigation before starting operational work.
@@ -93,7 +93,7 @@ Expected output: no rows (or only the header line). Any volume not in `online` s
 **Step 6 — Volumes approaching capacity**
 
 ```bash
-volume show -fields percent-used | awk 'NR==1 || $NF+0 > 80'
+volume show -percent-used >80 -fields percent-used,available
 ```
 
 Expected output: header line only. Any volume above 80% must be noted. Above 90% is critical — expand the volume or move data before proceeding with other work.

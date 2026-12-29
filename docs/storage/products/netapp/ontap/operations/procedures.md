@@ -197,12 +197,11 @@ network interface show -vserver <svm_name>
 network interface create \
     -vserver <svm_name> \
     -lif <lif_name> \
-    -role data \
+    -service-policy default-data-files \
     -home-node <node_name> \
     -home-port e0c \
     -address <ip> \
-    -netmask <mask> \
-    -data-protocol nfs,cifs
+    -netmask <mask>
 
 # Migrate a LIF to a different port
 network interface migrate -vserver <svm_name> -lif <lif_name> -destination-node <node> -destination-port <port>
@@ -305,7 +304,7 @@ volume show -fields size,used,available,percent-used,state
 volume show -state !online
 
 # Show volumes nearing capacity
-volume show -fields percent-used | awk '$2 > 80'
+volume show -percent-used >80 -fields percent-used,available
 ```
 
 ### Create a Volume
@@ -523,7 +522,7 @@ system node hardware unified-connect show
 
 ```bash
 # Show all data LIFs and their protocols
-network interface show -role data -fields vserver,lif,address,data-protocol
+network interface show -service-policy default-data* -fields vserver,lif,address,service-policy
 ```
 
 ### Enable/Disable a Protocol on an SVM

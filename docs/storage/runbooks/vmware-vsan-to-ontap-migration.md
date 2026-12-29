@@ -101,12 +101,12 @@ vserver modify -vserver svm_vmware \
 
 # Create NFS LIF (one per node for multipath)
 network interface create -vserver svm_vmware \
-  -lif nfs_lif_01 -role data -data-protocol nfs \
+  -lif nfs_lif_01 -service-policy default-data-files \
   -home-node <node01> -home-port e0c \
   -address <nfs-lif-ip-1> -netmask <mask>
 
 network interface create -vserver svm_vmware \
-  -lif nfs_lif_02 -role data -data-protocol nfs \
+  -lif nfs_lif_02 -service-policy default-data-files \
   -home-node <node02> -home-port e0c \
   -address <nfs-lif-ip-2> -netmask <mask>
 

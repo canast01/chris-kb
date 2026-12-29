@@ -146,8 +146,7 @@ volume show -volume <vol-name> -fields state,size,junction-path
 
 ```bash
 network interface create -vserver <svm-name> \
-  -lif <lif-name> -role data \
-  -data-protocol nfs,cifs \
+  -lif <lif-name> -service-policy default-data-files \
   -home-node <node-name> -home-port <e0c> \
   -address <ip> -netmask <mask>
 ```

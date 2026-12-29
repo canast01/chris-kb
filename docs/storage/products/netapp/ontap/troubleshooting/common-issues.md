@@ -3,537 +3,319 @@ tags:
   - netapp
   - troubleshooting
 search:
-  boost: 2
-description: "Common Issues reference covering Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical, SnapMirror Lag /..."
+  boost: 1.5
+description: "Common ONTAP problems: full volumes and local tiers, NFS, SMB and iSCSI access, slow storage, failed disks, network and takeover."
 ---
 # ONTAP — Common Issues
 
 <div class="kb-summary">
-Common Issues reference covering Incident Triage Decision Tree, Quick Reference, Volume Full / Write Errors, Aggregate Capacity Critical, SnapMirror Lag / Unhealthy Relationship and 6 more sections.
+Common ONTAP problems, what to check first, and how to fix them without losing data.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Common Issues](../../../../../assets/storage-netapp-ontap-troubleshooting-common-issues.svg)
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-diagnostic_flow: "Diagnostic Flow" {shape: rectangle}
-incident_triage_decision_tree: "Incident Triage Decision Tree" {shape: rectangle}
-quick_reference: "Quick Reference" {shape: rectangle}
-volume_full_write_errors: "Volume Full / Write Errors" {shape: rectangle}
-aggregate_capacity_critical: "Aggregate Capacity Critical" {shape: rectangle}
-snapmirror_lag_unhealthy_relationshi: "SnapMirror Lag / Unhealthy Relationship" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> diagnostic_flow: investigate
-symptom -> incident_triage_decision_tree: investigate
-symptom -> quick_reference: investigate
-symptom -> volume_full_write_errors: investigate
-symptom -> aggregate_capacity_critical: investigate
-symptom -> snapmirror_lag_unhealthy_relationshi: investigate
-diagnostic_flow -> resolution
-incident_triage_decision_tree -> resolution
-quick_reference -> resolution
-volume_full_write_errors -> resolution
-aggregate_capacity_critical -> resolution
-snapmirror_lag_unhealthy_relationshi -> resolution
+q: "What's wrong?" {shape: diamond}
+h: "Run the first checks"
+s: "Out of space"
+a: "Can't connect"
+p: "Slow"
+d: "Disk or node fault"
+f: "Find the cause. Change ONE thing. Test."
+n: "Not sure, or data at risk: call NetApp Support" {shape: hexagon}
+q -> h
+h -> s: "full"
+h -> a: "access"
+h -> p: "latency"
+h -> d: "alerts"
+s -> f
+a -> f
+p -> f
+d -> n
+f -> n: "didn't help"
 ```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** use your own account, with only the access you need
+- **Names:** the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command
+- **Changes:** get approval, and save the current settings before you change anything
+- **Testing:** these steps follow NetApp's guides, but **weren't run on a real cluster**
 
----
+!!! danger "Two rules for a bad day"
+    - **Don't delete snapshots just to free space.** One may be the only good copy, or SnapMirror or a backup may need it
+    - **Don't run `break`, `resync`, `initialize`, `delete` or `release` on SnapMirror to clear an error.** Some of them replace or remove data
 
-## Incident Triage Decision Tree
+    Old versions of this page had a flowchart and blocks of commands that did several fixes at once. **Don't use saved copies.**
 
-```d2
-direction: right
+## First checks
 
-incident: "Incident Reported" {shape: rectangle}
-clusterOk: "cluster show\nAll nodes healthy?" {shape: rectangle}
-haCheck: "storage failover show\nHA takeover active?" {shape: rectangle}
-waitGiveback: "Wait for auto-giveback\nor run manual giveback" {shape: rectangle}
-nodeDown: "Node down — check\ncluster ping-cluster\nhardware / power" {shape: rectangle}
-diskOk: "storage disk show -broken\nAny broken disks?" {shape: rectangle}
-diskIssue: "Check RAID state\nstorage aggregate show-status\nCheck spares available" {shape: rectangle}
-volOk: "volume show -state !online\nAny offline volumes?" {shape: rectangle}
-volIssue: "Bring volume online\ncheck aggregate state" {shape: rectangle}
-protocol: "Which protocol is failing?" {shape: rectangle}
-nfsCheck: "network interface show\nvserver nfs connected-clients show\ncheck export policy" {shape: rectangle}
-smbCheck: "vserver cifs show\nvserver cifs domain discovered-servers show\ncheck AD connectivity" {shape: rectangle}
-iscsCheck: "vserver iscsi session show\nlun mapping show\nmultipath on host" {shape: rectangle}
-smCheck: "snapmirror show -healthy false\ncheck intercluster LIF\ncheck throttle" {shape: rectangle}
-
-incident -> clusterOk
-clusterOk -> haCheck
-haCheck -> waitGiveback
-haCheck -> nodeDown
-clusterOk -> diskOk
-diskOk -> diskIssue
-diskOk -> volOk
-volOk -> volIssue
-volOk -> protocol
-protocol -> nfsCheck
-protocol -> smbCheck
-protocol -> iscsCheck
-protocol -> smCheck
-```
-
-## Quick Reference
-
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| Volume full / write errors to hosts | Volume space exhausted; autogrow not configured or hit max | `volume show -fields used-percent,autosize-mode`; increase max-autosize or delete old snapshots with `volume snapshot delete` |
-| Aggregate nearly full (>90%) | Thin-provisioned volumes grew beyond aggregate free space | `storage aggregate show`; move volumes with `volume move start` or reduce snapshot reserves |
-| SnapMirror lag exceeding RPO | Network bandwidth contention, dedupe/SnapMirror scheduling conflict, or throttle active | `snapmirror show -fields lag-time,total-transfer-bytes`; adjust schedule; check `snapmirror show -fields current-throttle` |
-| NFS mount hangs after SP takeover | Stale NFS lock; automount not recovering after LIF migration | Verify LIF on correct port: `network interface show`; unmount and remount on client; check NFS grace period |
-| iSCSI session dropped | LIF failover changed IP; host iSCSI initiator did not reconnect | `vserver iscsi session show`; confirm LIF IP stability; rescan iSCSI on host; verify multipath (`multipath -ll` on Linux) |
-| Node takeover not auto-triggering | Storage failover disabled or partner unreachable | `storage failover show`; check cluster interconnect with `cluster ping-cluster -node <node>`; verify `options cf.mode` |
-| SMB/CIFS shares inaccessible | CIFS server stopped or Kerberos ticket issue with Active Directory | `vserver cifs show`; `vserver cifs domain discovered-servers show -vserver <svm>`; verify AD connectivity and DNS resolution |
-| Slow NFS performance | Jumbo frames not configured end-to-end, or QoS ceiling throttling workload | Check MTU on ONTAP ports (`network port show -fields mtu`) and switches; review QoS stats: `qos statistics performance show` |
-| Volume move failing mid-way | Destination aggregate too full, or a cutover window was missed | `volume move show`; check destination aggregate space; re-run `volume move start` with `-cutover-window` extended |
-| EMS callhome alerts firing | Disk failure, RAID degraded, or hardware fault | `storage disk show -broken`; `storage aggregate show -state degraded`; check `system health alert show` |
-
----
-
-## Volume Full / Write Errors
-
-### Symptoms
-
-- Hosts receive write errors or I/O timeouts
-- Applications report filesystem full errors
-- NFS clients return `No space left on device`
-- iSCSI/FC hosts receive SCSI reservation conflicts or status check conditions
-
-### Diagnosis
+These only show information:
 
 ```bash
-# Identify volumes at or near capacity
-volume show -fields volume,vserver,used-percent,size,available,autosize-mode
-
-# Check if autogrow is configured and its limits
-volume show -vserver <svm> -volume <vol> -fields autosize-mode,max-autosize,grow-threshold-percent
-
-# Check snapshot reserve consumption — snapshots can fill volume space
-volume show -vserver <svm> -volume <vol> -fields snapshot-percent,snapshot-count
-
-# List snapshots by size (largest first)
-volume snapshot show -vserver <svm> -volume <vol> -fields size,create-time | sort -k2 -rn
-
-# Check aggregate available space — thin volumes must have aggregate backing
-storage aggregate show -fields aggr-name,available,percent-used
-```
-
-### Resolution
-
-!!! danger "Don't use the old block: it ran five different fixes at once"
-    One of them deleted a snapshot. Find out what's using the space first. **Don't delete snapshots just to free space.** One might be someone's only recovery copy, or be needed by a backup, clone or SnapMirror. Check free space in the aggregate, then agree on **one** change with the storage team and data owner. If the volume is almost full, get help straight away. This is a general safety rule, not a NetApp procedure.
-
-These commands only show what's using space:
-
-```bash
-volume show -vserver <svm> -volume <vol> -fields size,used,available,percent-used
-volume snapshot show -vserver <svm> -volume <vol>
-```
-
-```text title="Expected output"
-Output varies by system.
-```
-
-### Prevention
-
-- Enable autogrow with an explicit maximum on all production volumes
-- Set volume snapshot reserve to 10–15% for active volumes; reduce to 5% on volumes with SnapMirror (destination retains snaps separately)
-- Monitor volume capacity daily and alert at 80%
-- Configure EMS email alerts for `wafl.vol.full` and `wafl.vol.autoSize.fail`
-
----
-
-## Aggregate Capacity Critical
-
-### Symptoms
-
-- `storage aggregate show` shows aggregate above 90% used
-- Volume autogrow fails because aggregate is full
-- New volume creation fails with "No space available in aggregate"
-- ONTAP issues EMS events: `aggr.nearly.full`, `aggr.full`
-
-### Diagnosis
-
-```bash
-# Show all aggregates with usage
-storage aggregate show -fields aggr-name,node,available,size,percent-used,state
-
-# Show per-aggregate space breakdown including snapshot reserve
-storage aggregate show-space -aggregate <aggr_name>
-
-# Identify which volumes are consuming space
-volume show -aggregate <aggr_name> -fields volume,vserver,size,used,percent-used
-
-# Check for volumes with large snapshot reserves
-volume show -aggregate <aggr_name> -fields volume,snapshot-percent,percent-used
-
-# Identify volumes with large unused space (candidate for move)
-volume show -aggregate <aggr_name> -fields volume,size,used,available | sort -k4
-```
-
-### Resolution
-
-!!! danger "Don't use the old block: it ran four different fixes at once"
-    Adding disks to an aggregate may be hard or impossible to undo, so don't do it without NetApp's guide and approval. Moving a volume or running storage efficiency adds load, and a smaller snapshot reserve can affect recovery copies. Find out what's using the space, then agree on **one** change with the storage team. If the aggregate is almost full, contact the storage team and NetApp support straight away. **Don't delete data or snapshots just to free space.** This is a general safety rule, not a NetApp procedure.
-
-These commands only show information:
-
-```bash
-storage aggregate show -fields size,usedsize,availsize
-storage disk show -container-type unassigned
-```
-
-```text title="Expected output"
-Output varies by system.
-```
-
----
-
-## SnapMirror Lag / Unhealthy Relationship
-
-### Symptoms
-
-- `snapmirror show` reports `healthy: false`
-- Lag time exceeds RPO threshold
-- Transfer state stuck in `transferring` or `idle` unexpectedly
-- EMS events: `snapmirror.dest.lag.warn`, `snapmirror.src.unreachable`
-
-### Diagnosis
-
-```bash
-# Show all relationships with health and lag
-snapmirror show -fields source-path,destination-path,lag-time,healthy,state,last-transfer-size
-
-# Show only unhealthy relationships
-snapmirror show -healthy false
-
-# Check transfer history for failures
-snapmirror show-history -destination-path <dest_svm>:<dest_vol>
-
-# Check for throttle limiting transfer speed
-snapmirror show -fields current-throttle
-
-# Check intercluster LIF connectivity between clusters
-network interface show -role intercluster
-cluster peer show
-
-# Verify intercluster LIF reachability
-network ping -lif <ic_lif> -vserver <cluster_admin_svm> -destination <remote_ic_lif_ip>
-```
-
-Vendor reference for this output: [snapmirror-show-history](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show-history.html), [snapmirror-show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Intercluster LIF is not configured` | Create an intercluster LIF on both clusters using `network interface create -vserver <admin_svm> -lif <lif_name> -service-policy default-intercluster -home-node <node> -home-port <port> -address <ip> -netmask <mask>`. |
-
-### Resolution
-
-!!! danger "Don't use the old commands: pasting them together could replace the DR copy"
-    Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../../snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
-
----
-
-## NFS Mount Hangs / Stale Lock After Failover
-
-### Symptoms
-
-- NFS clients hang indefinitely after a node failover (HA takeover or SP switchover)
-- `df` or any file access on the mount hangs
-- Linux clients show processes in `D` state (uninterruptible wait)
-- Automount does not recover after LIF migration
-
-### Diagnosis
-
-```bash
-# Verify the LIF is online and on the correct port
-network interface show -vserver <svm> -fields lif,address,curr-node,curr-port,status-oper
-
-# Check if the LIF is on its home port (takeover may have migrated it)
-network interface show -vserver <svm> -fields lif,home-node,home-port,curr-node,curr-port
-
-# Check NFS grace period state (clients waiting for lock reclaim)
-# (NFSv4 grace period setting, in seconds)
-vserver nfs show -vserver <svm> -fields v4-grace-seconds
-
-# Check for connected NFS clients
-vserver nfs connected-clients show -vserver <svm>
-
-# Check export policy — did it change during failover?
-vserver export-policy show -vserver <svm>
-```
-
-Vendor reference for this output: [vserver-nfs-show](https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-show.html), [vserver-nfs-connected-clients-show](https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html).
-
-### Resolution
-
-On the storage side:
-
-```bash
-# Revert LIF to home port if it migrated during failover
-network interface revert -vserver <svm> -lif <lif_name>
-
-# Verify LIF is accessible from the client IP
-network ping -lif <lif_name> -vserver <svm> -destination <client_ip>
-```
-
-On the NFS client side:
-```bash
-# Force unmount a hung NFS mount (lazy unmount)
-umount -f -l /mnt/data
-
-# Remount after confirming LIF is accessible
-mount -t nfs <lif_ip>:/vol/data /mnt/data
-
-# For automount, bounce the autofs service
-systemctl restart autofs
-```
-
-If NFSv4 state is stale, the NFS server grace period (default 45 seconds) must expire before new locks are granted. Do not reboot NFS clients during the grace period — this resets their lock reclaim timer.
-
----
-
-## iSCSI Session Dropped / Host Cannot Access LUN
-
-### Symptoms
-
-- Host multipath shows one or more paths failed
-- `iscsiadm -m session` shows disconnected sessions
-- Block I/O errors in Linux dmesg: `device-mapper: multipath: Failing path`
-- Windows Disk Management shows disk offline
-
-### Diagnosis
-
-```bash
-# Check iSCSI sessions from ONTAP side
-vserver iscsi session show -vserver <svm>
-vserver iscsi session show -vserver <svm> -fields initiator-name,tpgroup
-
-# Check iSCSI LIFs are operational
-network interface show -vserver <svm> -data-protocol iscsi
-
-# Verify LUN is online and mapped
-lun show -vserver <svm> -fields path,state,mapped
-lun mapping show -vserver <svm>
-
-# Check igroup has the correct initiator IQN
-lun igroup show -vserver <svm>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "No iSCSI sessions found for Vserver <svm>"` | Verify the initiator is connected and the target portal group is reachable using `vserver iscsi connection show`. |
-
-### Resolution
-
-```bash
-# Bring a LUN back online if it went offline
-lun modify -vserver <svm> -path /vol/<vol>/<lun_name> -state online
-
-# Verify iSCSI service is running on the SVM
-vserver iscsi show -vserver <svm>
-vserver iscsi modify -vserver <svm> -status-admin up
-```
-
-Vendor reference for this output: [lun-modify](https://docs.netapp.com/us-en/ontap-cli/lun-modify.html).
-
-On the Linux host:
-```bash
-# Rescan iSCSI targets
-iscsiadm -m session --rescan
-
-# Log back into a target after network recovery
-iscsiadm -m node -T <iqn.target> -p <lif_ip>:3260 --login
-
-# Rescan SCSI bus to pick up re-connected LUN
-rescan-scsi-bus.sh
-multipath -r     # reload multipath maps
-```
-
----
-
-## Storage Failover (HA) Not Triggering
-
-### Symptoms
-
-- A node fails but the partner does not automatically take over
-- `storage failover show` shows `Disabled` or `Disconnected`
-- Cluster shows one node unreachable but storage is not serving from the surviving node
-
-### Diagnosis
-
-```bash
-# Check HA failover state on all nodes
+system health alert show
+cluster show
 storage failover show
-
-# Expected output: Enabled = true, State = Connected
-
-# Check cluster interconnect (heartbeat link)
-cluster ping-cluster -node <node_name>
-
-# Check HA interconnect port state
-network port show -node <node_name> -fields port,health-status,link-status
-
-# Check if failover is manually disabled
-storage failover show -fields node,enabled,mode
-```
-
-### Resolution
-
-```bash
-# Re-enable storage failover if it was disabled
-storage failover modify -node <node_name> -enabled true
-
-# Trigger a manual takeover (planned maintenance)
-storage failover takeover -ofnode <node_to_take_over>
-
-# After node recovery, return ownership
-storage failover giveback -ofnode <node_name>
-
-# Force giveback if stuck in partial state
-storage failover giveback -ofnode <node_name> -require-partner-waiting false
-```
-
----
-
-## SMB/CIFS Share Inaccessible
-
-### Symptoms
-
-- Windows clients receive "Network path not found" or "Access denied"
-- CIFS shares disappear from browsing
-- Kerberos errors in Windows event log
-
-### Diagnosis
-
-```bash
-# Check CIFS server status and domain join health
-vserver cifs show -vserver <svm>
-vserver cifs domain discovered-servers show -vserver <svm>
-
-# Check for Active Directory connectivity issues
-vserver cifs check -vserver <svm>
-
-# Check CIFS sessions — are any clients connected?
-vserver cifs session show -vserver <svm>
-
-# Verify the CIFS LIF is operational
-network interface show -vserver <svm> -data-protocol cifs
-
-# Check if the SVM is running
-vserver show -vserver <svm> -fields state
-```
-
-### Resolution
-
-!!! danger "CIFS repair commands removed: they could lock out Windows users"
-    One block deleted and recreated the CIFS server, reset its password and turned off SMB1. If it couldn't rejoin the domain, users could stay locked out. If an SVM is stopped, find out why before you start it: it may be a DR copy that must stay off. Record the current settings, then check DNS, time and the domain account with the Active Directory team. Make **one** approved change at a time, with a way to undo it, or contact NetApp support. This is a general safety rule, not a NetApp procedure.
-
-This command only checks DNS:
-
-```bash
-vserver services name-service dns check -vserver <svm>
+storage aggregate show -fields state,raidstatus,percent-used
+volume show -state !online
+network interface show -status-oper down
+event log show -severity ERROR -time >1d
 ```
 
 ```text title="Expected output"
-Output varies by system.
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html
 ```
 
----
+Ask what changed today. Then use the section below that fits.
 
-## Disk Failure / RAID Degraded
+## A volume is full
 
-### Symptoms
-
-- `storage disk show -broken` lists one or more disks
-- EMS event: `raid.config.phy.degraded`, `diskown.diskNotFound`
-- `storage aggregate show-status` shows RAID group in `degraded` state
-
-### Diagnosis
+**What you see:** writes fail with "no space left", or the event `monitor.volume.nearlyFull` (95%) or `monitor.volume.full` (98%).
 
 ```bash
-# List all broken disks
-storage disk show -broken -fields disk,container-type,bay,shelf,node
-
-# Check RAID status per aggregate
-storage aggregate show-status -aggregate <aggr_name>
-
-# Identify available spare disks for automatic RAID rebuild
-storage disk show -container-type spare
-
-# Check if reconstruction is already in progress
-storage aggregate show -fields aggr-name,state,raid-status
-
-# Get full disk details including location
-storage disk show -fields disk,serial-number,bay,shelf,node,rpm,size
+volume show -percent-used >90 -fields size,used,available,percent-used,autosize-mode,max-autosize
+volume snapshot show -vserver svm1 -volume vol1
+volume show -vserver svm1 -volume vol1 -fields files,files-used,snapshot-space-used
+storage aggregate show -fields availsize,percent-used
 ```
 
-### Resolution
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
+```
 
-ONTAP will automatically initiate RAID reconstruction when a spare disk is available. No manual intervention is needed for reconstruction to start.
+| Cause | What to do |
+|---|---|
+| Real growth | Make the volume bigger, **if the local tier has room** |
+| Automatic growth stopped at its limit (`wafl.vol.autoSize.fail`) | Raise the limit, if the local tier has room |
+| Snapshots use too much | Find out why: a change in data, a policy, or an old SnapMirror snapshot. Change the policy with the data owner |
+| No free files (`wafl.vol.outOfInodes`) | There can be free space and still no room for new files. See NetApp's [file limit guide](https://docs.netapp.com/us-en/ontap/volumes/display-file-inode-usage-task.html) |
+
+To make a volume 100 GB bigger:
 
 ```bash
-# Show RAID layout and disk status for the aggregate
-storage aggregate show-status -aggregate <aggr_name>
-
-# Mark a disk as failed if ONTAP has not done so automatically
-storage disk fail -disk <disk_id>
-
-# Unfail a disk if it was transiently removed and re-seated successfully
-storage disk unfail -disk <disk_id>
-
-# Assign an unassigned spare to replace a failed disk
-storage disk assign -disk <spare_disk_id> -owner <node_name>
+volume size -vserver svm1 -volume vol1 -new-size +100GB
 ```
 
-If no spare disks are available, RAID reconstruction cannot proceed. Escalate immediately — a second disk failure in the same RAID group will cause aggregate loss.
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-size.html
+```
 
----
+## A local tier (aggregate) is full
 
-## Before Calling Support
+**This is more serious.** Every volume in it can stop writing, and the tier can go offline.
 
-1. Capture current cluster state: `cluster show`, `storage failover show`, `system health alert show`
-2. Collect EMS events for the relevant timeframe: `event log show -time "<start>".."<end>"` (MM/DD/YYYY HH:MM:SS)
-3. Generate an AutoSupport: `system node autosupport invoke -node * -type all -message "case <number>"`
-4. Note the exact ONTAP version: `system node image show`
-5. Record the hardware platform and serial numbers: `system node show -fields model,serialnumber`
-6. Describe the timeline of the issue — when it started, what changed (upgrade, config change, load change)
-7. Have the NetApp support site login ready: [https://mysupport.netapp.com](https://mysupport.netapp.com)
+```bash
+storage aggregate show -fields size,usedsize,availsize,percent-used
+storage aggregate show-space
+volume show -aggregate aggr1_node1 -fields size,used,space-guarantee
+storage aggregate show-spare-disks
+```
 
----
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html
+```
 
-## Verify resolution
+Choose **one** action with the storage team:
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- **Move a volume** to another tier. Users can keep working, but it adds load
+- **Add disks.** Look first with `-simulate true`. **You can't take them out again**
+- **Delete data that nobody needs,** with the owner's approval
 
----
+Above 95%, get help straight away. NetApp [explains the risk at each level](https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html).
+
+## NFS doesn't work
+
+Ask ONTAP what the server is allowed to do:
+
+```bash
+vserver export-policy check-access -vserver svm1 -volume vol1 -client-ip 192.0.2.50 -authentication-method sys -protocol nfs3 -access-type read-write
+vserver nfs show -vserver svm1 -fields access,v3,v4.0,v4.1
+network interface show -vserver svm1
+volume show -vserver svm1 -fields junction-path,junction-active,policy
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html
+```
+
+| What you see | Likely cause |
+|---|---|
+| `denied` on `/` | The SVM's **root volume** has no rule for this server. It needs read access there too |
+| `denied` on the volume | Its rule doesn't include this address |
+| Allowed, but `Permission denied` | The file permissions, or `root` isn't allowed (`-superuser none`) |
+| The mount hangs | The address, the route or a firewall. See [Ports](../architecture/ports.md) |
+| Hangs after a takeover | Wait a few minutes. NFSv4 has to get its locks back. Check that the address is `up` |
+| `Stale file handle` | The volume was moved in the folder tree, restored or replaced. Mount it again |
+
+**Don't use `umount -f -l` on a busy server** without its owner. Programs can lose data that they haven't written yet.
+
+## SMB (Windows shares) doesn't work
+
+```bash
+vserver cifs show -vserver svm1
+vserver cifs check -vserver svm1
+vserver cifs domain discovered-servers show -vserver svm1
+vserver services name-service dns check -vserver svm1
+cluster date show
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-check.html
+```
+
+- **DNS and time cause most sign-in problems.** The clock must be close to the domain's clock (normally within 5 minutes)
+- Check the share's permissions **and** the file permissions
+- If the computer account in Active Directory is broken, work with that team. `vserver cifs domain password reset` can repair it, and it needs a domain account
+
+!!! danger "Don't delete and create the CIFS server again"
+    If it can't join the domain again, everyone stays locked out. If an SVM is stopped, find out why before you start it: it may be a **disaster recovery copy that must stay off**.
+
+## A server lost its iSCSI or FC disk
+
+```bash
+lun show -vserver svm1 -fields state,mapped,size
+lun mapping show -vserver svm1
+lun igroup show -vserver svm1
+network interface show -vserver svm1 -fields status-oper,curr-node,curr-port
+vserver iscsi session show -vserver svm1
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/lun-show.html
+```
+
+| What you see | What to do |
+|---|---|
+| LUN is `offline` | **Find out why first.** A full volume can cause it. Fix the space, then bring the LUN online |
+| Not mapped, or a wrong IQN or WWPN | Correct the igroup. Check that no other server uses this LUN |
+| Some paths are missing | Check each port, cable, switch and zone. On FAS and AFF, iSCSI addresses normally **don't move** to another node, so missing paths during a takeover are normal |
+| No paths | Check that iSCSI or FC runs on the SVM, then the network |
+
+## Storage is slow
+
+Compare with a normal day. ONTAP shows **where** the time goes:
+
+```bash
+qos statistics volume latency show -iterations 5
+qos statistics volume performance show -iterations 5
+volume move show
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html
+```
+
+| High column | Means |
+|---|---|
+| `Network` | Waiting for the server or the network |
+| `Cluster` | Data travels between nodes. The address and the volume are on different nodes |
+| `N-Blade` | The node is busy with network and file requests |
+| `D-Blade` | The node is busy with storage work |
+| `Disk` | The disks are busy, or a disk is being rebuilt |
+| `QoS Max` | **A limit that someone set.** Check the QoS policy |
+| `QoS Min` | Other work has guaranteed speed. After an upgrade from before 9.14.1, see [known issues](known-issues.md) |
+
+Look at one volume, one server and one time. Don't change several settings at once.
+
+## A disk failed
+
+```bash
+storage disk show -broken
+storage aggregate show-status -aggregate aggr1_node1
+storage aggregate show-spare-disks
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/disks-aggregates/remove-failed-disk-task.html
+```
+
+ONTAP starts to rebuild onto a spare by itself.
+
+1. Check that a rebuild is running and that a spare is left
+2. If the disk isn't in the broken list yet, ONTAP may still be copying from it. **Wait**
+3. Order the part from NetApp. Light its LED (`storage disk set-led`) and **check the shelf and slot twice** before you pull it
+
+**Don't use `storage disk unfail`** unless NetApp Support asks. If more than one disk failed in a group, **stop and call NetApp Support now**. Don't pull, move or assign disks.
+
+## An address is down or in the wrong place
+
+```bash
+network interface show -is-home false
+network interface show -status-oper down
+network port show -fields link,health-status,mtu
+network interface failover-groups show
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html
+```
+
+Repair the port, cable or switch first. Then send the address home:
+
+```bash
+network interface revert -vserver svm1 -lif nfs_lif1
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-revert.html
+```
+
+Moving an address can break SMB sessions for a moment, so do it at a quiet time.
+
+## A node was taken over
+
+Its partner now does the work of both. Users keep working, but there's **no second safety net**.
+
+```bash
+storage failover show
+storage failover show-giveback
+system node show -fields uptime,health
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-failover-show.html
+```
+
+Find out **why** first, and repair it. If the state says that the node is waiting for giveback:
+
+```bash
+storage failover giveback -ofnode node2
+storage failover show-giveback
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap/high-availability/ha_manual_giveback.html
+```
+
+!!! danger "If giveback refuses, don't force it"
+    ONTAP refuses for a reason. NetApp warns that `-override-vetoes true` can leave volumes **offline**, and users can lose data in open files. Telling ONTAP not to wait for the partner can cause a longer outage. Read the event log, fix the cause, or call Support.
+
+## SnapMirror is late or broken
+
+Use [SnapMirror — Common Issues](../../snapmirror/troubleshooting/common-issues.md). Keep the data at **both** sites until you know which copy is right.
+
+## AutoSupport doesn't arrive
+
+```bash
+system node autosupport history show -node node1
+system node autosupport check show-details -node node1
+```
+
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-check-show.html
+```
+
+Check DNS, the proxy, and TCP 443 to the internet. Use HTTPS, not mail.
+
+## Verify
+
+- The user's own test works, not only your command
+- `system health alert show` is empty, and all addresses are home
+- You wrote down the cause and the change
 
 ## See also
 
-- [Ontap — Diagnostics](../diagnostics/)
-- [Ontap — Escalation](../escalation/)
-- [Ontap — Health Checks](../../operations/health-checks/)
+- [ONTAP — Diagnostics](diagnostics.md)
+- [ONTAP — Known Issues](known-issues.md)
+- [ONTAP — Escalation](escalation.md)

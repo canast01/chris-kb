@@ -65,7 +65,7 @@ q -> x: "Yes"
 |---|---|---|
 | [ ] Run `cluster show` | `cluster show` | verify all nodes are healthy and HA pairs are configured |
 | [ ] Run `storage disk show -broken` | `storage disk show -broken` | confirm zero broken or failed disks |
-| [ ] Run `storage aggregate show -fields used-percent` | `storage aggregate show -fields used-percent` | flag any aggregate above 85% used |
+| [ ] Run `storage aggregate show -fields percent-used` | `storage aggregate show -fields percent-used` | flag any aggregate above 85% used |
 | [ ] Run `snapmirror show -fields lag-time,healthy` | `snapmirror show -fields lag-time,healthy` | confirm all relationships healthy and lag within RPO |
 | [ ] Run `system health alert show` | `system health alert show` | review and action any active health alerts |
 | [ ] Run `storage failover show` | `storage failover show` | confirm HA takeover state is normal on all nodes |
@@ -77,7 +77,7 @@ q -> x: "Yes"
 ![Health Check](../../../../../assets/storage-netapp-ontap-hc-health-check.svg)
 
 - [ ] Cluster node count and status match expected inventory
-- [ ] All HA pairs show `true` for giveback-capability
+- [ ] Every node shows `true` for takeover possible: `storage failover show`
 - [ ] No aggregates above 85% used (warning) or 90% (critical)
 - [ ] All SnapMirror relationships show `healthy: true`
 - [ ] No active health alerts with severity `error` or higher
@@ -91,7 +91,7 @@ cluster show
 storage failover show
 
 # Aggregate capacity — flag anything above 85%
-storage aggregate show -fields aggr-name,used-percent,state
+storage aggregate show -fields aggregate,percent-used,state
 
 # Volume space usage across all SVMs
 volume show -fields volume,state,percent-used
@@ -176,7 +176,8 @@ storage disk show -container-type spare
 storage aggregate show -state !online
 # Should return no output if all aggregates are healthy
 
-storage aggregate show-status | grep -v normal
+storage aggregate show -raidstatus !*normal* -fields raidstatus
+# Read any line that this shows
 ```
 
 ### Volume Health
@@ -187,7 +188,7 @@ storage aggregate show-status | grep -v normal
 volume show -state !online
 # Should return no output under normal conditions
 
-volume show -fields state,health | grep -v true
+volume show -percent-used >85 -fields percent-used,available
 ```
 
 !!! warning "Common errors"

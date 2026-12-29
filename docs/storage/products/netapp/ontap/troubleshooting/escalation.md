@@ -4,47 +4,60 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "How to escalate NetApp ONTAP issues to NetApp support: what data to collect, how to invoke AutoSupport, step-by-step case creation on..."
+description: "When to call NetApp Support for ONTAP, what to collect, what not to change, and how to get a case moving."
 ---
 # ONTAP — Escalation
 
 <div class="kb-summary">
-How to escalate NetApp ONTAP issues to NetApp support: what data to collect, how to invoke AutoSupport, step-by-step case creation on mysupport.netapp.com, and the escalation path when progress stalls.
+When to call NetApp Support, what to have ready, and what not to touch while you wait.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
-![ONTAP — Escalation](../../../../../assets/storage-netapp-ontap-troubleshooting-escalation.svg)
-
-
-
-
----
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-preescalation_selfcheck: "Pre-Escalation Self-Check" {shape: rectangle}
-stepbystep_data_collection: "Step-by-Step Data Collection" {shape: rectangle}
-how_to_open_the_sr_on_mysupportnetap: "How to Open the SR on mysupport.netapp.com" {shape: rectangle}
-escalation_path: "Escalation Path" {shape: rectangle}
-what_not_to_do: "What NOT to Do" {shape: rectangle}
-useful_commands_for_case_updates: "Useful Commands for Case Updates" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> preescalation_selfcheck: investigate
-symptom -> stepbystep_data_collection: investigate
-symptom -> how_to_open_the_sr_on_mysupportnetap: investigate
-symptom -> escalation_path: investigate
-symptom -> what_not_to_do: investigate
-symptom -> useful_commands_for_case_updates: investigate
-preescalation_selfcheck -> resolution
-stepbystep_data_collection -> resolution
-how_to_open_the_sr_on_mysupportnetap -> resolution
-escalation_path -> resolution
-what_not_to_do -> resolution
-useful_commands_for_case_updates -> resolution
+q: "Is data offline, or at risk?" {shape: diamond}
+call: "Phone NetApp now: P1"
+save: "Don't change anything more"
+web: "Open a case on the website: P2 to P4"
+col: "Check for secrets, then send AutoSupport"
+mgr: "No progress: ask for the Duty Manager" {shape: hexagon}
+q -> call: "yes"
+q -> web: "no"
+call -> save -> col
+web -> col
+col -> mgr
 ```
+
+## Before you begin
+
+- **Access:** use your own account, with only the access you need
+- **Names:** the names and addresses are examples. Replace them, and check the cluster name in the prompt before each command
+- **Changes:** get approval, and save the current settings before you change anything
+- **Testing:** these steps follow NetApp's guides, but **weren't run on a real cluster**
+
+## When to call straight away
+
+- A node, or data that people need, is **down**
+- **More than one disk** failed in a group, or a local tier is offline
+- A node restarts again and again
+- Giveback refuses, and you don't know why
+- The nodes disagree about the cluster (`cluster ring show`)
+- You think that data is damaged, or that someone attacked the system. For an attack, **call your security team first**
+
+Phone numbers and priorities: [NetApp Support Cases](../../operations/support-cases/index.md). **For a P1, phone.** Don't only use the website.
+
+## While you wait, don't
+
+- Restart, or force a takeover or giveback
+- Pull, move, assign or `unfail` disks
+- Delete snapshots, or break or resync SnapMirror
+- Upgrade ONTAP or firmware
+- Remove logs
+
+Each of these can destroy data or the proof of what happened.
+
+## Check for secrets
 
 !!! danger "Check for secrets before you share anything with support"
     Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
@@ -55,250 +68,72 @@ useful_commands_for_case_updates -> resolution
     4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
     5. **Never put passwords or tokens in commands, cases or screenshots.**
 
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+AutoSupport can hide private data such as names and addresses. See `-remove-private-data` in NetApp's [reference](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-modify.html).
 
-## Before you begin
+## What to collect
 
-- **Access required:** ONTAP cluster admin credentials (SSH to cluster management LIF); NetApp support account at mysupport.netapp.com with serial numbers registered
-- **Do this first:** invoke AutoSupport (Step 1 below) before opening the case. NetApp's first question will be whether AutoSupport has been sent — having it delivered cuts first-response time significantly
-- **Do NOT pull failed disks** without NetApp guidance. A failed disk may still hold RAID group parity that is needed for reconstruction — pulling it prematurely can cause data loss
-- **Do NOT destroy aggregates** that are in a degraded or partial state — let NetApp confirm the disk group is fully reconstructed first
-
----
-
-## Pre-Escalation Self-Check
-
-Run these before opening the case. Many ONTAP issues are resolvable without vendor support.
-
-| Check | Command | Expected result |
-|---|---|---|
-| Cluster health | `cluster show` | All nodes healthy, quorum achieved |
-| Node failover | `storage failover show` | Both nodes show `Connected` and `Takeover Enabled` |
-| Health alerts | `system health alert show` | No CRITICAL alerts (resolve or document each one) |
-| Disk status | `storage disk show -broken` | Empty output (no broken disks) |
-| Aggregate status | `storage aggregate show -fields state,status` | All aggregates `online` |
-| Volume space | `volume show -fields used-percent` | No volume above 90% |
-| SnapMirror health | `snapmirror show -fields healthy` | All relationships show `true` |
-| Network ports | `network port show -fields health-status` | All ports `healthy` |
-| NTP sync | `cluster time-service ntp status show` | All nodes synchronized |
-| AutoSupport delivery | `system node autosupport history show -node *` | Recent deliveries with status `sent-successful` |
-
----
-
-## Step-by-Step Data Collection
-
-Run from the ONTAP cluster management interface (SSH as cluster admin).
-
-### 1. Get the ONTAP version and node serial numbers
+These only show information. Save the output with the time:
 
 ```bash
-# ONTAP version, model and serial number of all nodes — include in the case description
 version
-system node show -fields model,serialnumber
+cluster show
+system node show -fields serialnumber,model,uptime,health
+storage failover show
+system health alert show -instance
+storage aggregate show -fields node,state,raidstatus,percent-used
+storage disk show -broken
+volume show -state !online
+network interface show -status-oper down
+event log show -severity EMERGENCY|ALERT|ERROR -time >1d
 ```
-
 
 ```text title="Expected output"
-system node show -fields model,serialnumber: output varies; see
-https://docs.netapp.com/us-en/ontap-cli/system-node-show.html
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-show.html
 ```
 
-### 2. Invoke AutoSupport (ties your system data to the case)
+Then send the full data over AutoSupport's normal, secure route:
 
 ```bash
-# Invoke full AutoSupport with a message referencing the incident
-# Do this BEFORE opening the case — it takes ~5 min to reach NetApp
-system node autosupport invoke -node * -type all -message "Production incident: [brief description]"
-
-# Verify delivery — wait 5 minutes, then check
-system node autosupport history show -node *
-# Look for "sent-successful" in the Delivery-Status column
-
-# If AutoSupport is not configured or delivery fails, collect locally:
-system node autosupport invoke -node * -type all -uri mailto:support@netapp.com
-# Or attach the event log output to the case manually
+system node autosupport invoke -node * -type all -message "Case number: problem in a few words"
+system node autosupport history show
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: AutoSupport is not configured. Please configure the AutoSupport destination.` | Run `system node autosupport modify -node * -state enable` to enable and configure AutoSupport. |
-
-### 3. Collect the current health state
-
-```bash
-# Overall cluster health
-cluster show
-
-# Node failover status
-storage failover show
-
-# Active health alerts — check for secrets first, then use the secure upload
-system health alert show
-
-# EMS error events in last 24 hours
-event log show -severity error -time >24h
-
-# Failed or broken disks
-storage disk show -broken
-storage disk show -fields state | grep -v online | grep -v spare
+```text title="Expected output"
+Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html
 ```
 
-### 4. Collect the aggregate and volume state
+**Don't add a mail address with `-uri`.** Without it, ONTAP uses your normal HTTPS route. If the cluster has no internet, ask Support how to upload the files.
 
-```bash
-# Aggregate status
-storage aggregate show -fields state,status,used-percent
+For a **performance** problem, Support needs data from the time it was slow. Write down the start and end time, and ask them about a [performance archive](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke-performance-archive.html).
 
-# If a specific aggregate is degraded
-storage aggregate show-status -aggregate <aggr-name>
-
-# Volume space
-volume show -fields used-percent | sort -k3 -rn | head -20
-
-# SnapMirror relationships
-snapmirror show -fields state,lag-time,healthy,relationship-status
-```
-
-### 5. Write the timeline
+## What to write in the case
 
 ```text
-ONTAP version: 9.13.1P5
-Cluster: cluster-01 (nodes: node-01, node-02)
-Node serial numbers: 8ABC123456, 8ABC123457
-Issue first observed: 2026-06-14 14:30 UTC
-Last known good state: 2026-06-14 12:00 UTC
-Changes in the 24h before the issue:
-  - 12:00: ONTAP patch 9.13.1P4 → 9.13.1P5 applied to both nodes
-  - 14:25: EMS shows "DISK.degraded" on aggregate aggr_data on node-01
-  - 14:30: 3 volumes show "partial" state; host I/O errors reported
-Steps already taken:
-  - Ran: storage aggregate show-status -aggregate aggr_data
-  - Confirmed: 2 of 8 disks show "broken" status
-  - Did NOT pull the broken disks or destroy the aggregate
-Blast radius: 3 volumes with 12 NFS mounts are degraded; ESXi hosts show I/O errors
-AutoSupport sent: Yes — invoked at 14:35 UTC with message "aggr_data degraded, case pending"
+Problem:      What doesn't work? Who notices it?
+Started:      Date, time and time zone
+Impact:       Which services are down? How many users?
+System:       Cluster name, serial numbers, ONTAP version
+Changes:      What changed in the last days?
+Tried:        What did you do, and what happened?
+Contact:      Name and phone number, also at night
 ```
 
----
+## If the case doesn't move
 
-## How to Open the SR on mysupport.netapp.com
+1. Phone Support with the case number and ask for the **Duty Manager**
+2. Tell them what changed: more users, less protection, a deadline
+3. Tell your NetApp account team
 
-1. Go to **mysupport.netapp.com** and sign in with your NetApp SSO account. If you do not have one: click **Register** and use your company email — entitlement is linked to your NetApp support contract and system serial numbers.
+NetApp explains this in [How to escalate a case](https://kb.netapp.com/cs/General_Support/How_to_escalate_a_NetApp_Technical_Support_Case).
 
-2. Click **Support** → **Cases & Claims** → **Create a New Case** (or click the **Create Case** button in the top navigation).
+## Verify
 
-3. Under **Select a Product**, choose **ONTAP** (for FAS/AFF hardware) or **ONTAP Select** for software-only deployments.
-
-4. Under **Software Version**, select your ONTAP version from the drop-down.
-
-5. Under **Serial Number**, enter the node serial number from Step 1. This validates entitlement and links the case to your AutoSupport data.
-
-6. Under **Priority**, select:
-   - **P1 — Critical**: Node down or in takeover; aggregate failed; I/O completely stopped; data inaccessible; no workaround
-   - **P2 — High**: Aggregate or volume degraded; significant performance impact; SnapMirror broken in active DR; workaround exists but impractical
-   - **P3 — Medium**: Non-critical feature affected; workaround available; single volume or protocol degraded
-   - **P4 — Low**: How-to question, pre-upgrade planning, or non-urgent configuration review
-
-7. In the **Title** field, write one sentence: platform + symptom + scope. Example: `AFF A400 cluster-01 — aggr_data degraded, 2 disks broken, 3 volumes partial, 12 NFS mounts affected`.
-
-8. In the **Description** field, paste:
-   - ONTAP version and serial numbers from Step 1
-   - The AutoSupport invocation message and confirmation of delivery from Step 2
-   - The health alert output from Step 3
-   - The aggregate and volume state from Step 4
-   - The timeline from Step 5
-   - What you have already tried
-
-9. Under **Attachments**, upload any files not captured by AutoSupport (manual event log exports, performance captures).
-
-10. Click **Submit**. You will receive a case number immediately by email. The case is automatically linked to your AutoSupport data.
-
-11. **P1 only:** call NetApp support immediately after submission:
-    - **Global/North America:** +1-888-463-8277 (24×7 with SupportEdge)
-    - **EMEA:** check mysupport.netapp.com for your regional number
-    - State "P1 — [node down / aggregate failed / I/O stopped]" at the start of the call.
-
----
-
-## Escalation Path
-
-![ONTAP — Escalation — Diagram](../../../../../assets/storage-netapp-ontap-troubleshooting-escalation-diagram.svg)
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Pull broken disks from a degraded aggregate | Disk may still hold parity needed for reconstruction; removing it can cause data loss | Wait for NetApp to confirm the aggregate is not in a state where removal causes further loss |
-| Destroy a degraded aggregate | Unrecoverable data loss if any data is still readable | Let NetApp guide the recovery sequence |
-| Delete Snapshots during an incident | Snapshots may be the only recovery path if volumes fail further | Leave Snapshots intact until NetApp confirms they are not needed |
-| Run `storage disk unfail` or `storage disk assign` without guidance | Can assign disks incorrectly and corrupt RAID groups | Let NetApp provide the exact commands for your situation |
-| Upgrade ONTAP mid-incident | Adds variables; may change log format; upgrade may be blocked by the current issue | Freeze all changes until the case is resolved |
-| Open multiple parallel cases for the same incident | Splits NetApp's diagnostic context across cases | Use one case; add all updates to it |
-
----
-
-## Useful Commands for Case Updates
-
-These outputs show NetApp the current state. **Check them for secrets first**, then share them using the secure upload.
-
-```bash
-# Cluster health snapshot — check for secrets first, then use the secure upload
-cluster show
-storage failover show
-system health alert show
-
-# EMS events since the incident
-event log show -severity error -time >24h
-
-# Aggregate status (if storage issue)
-storage aggregate show -fields state,status,used-percent
-storage aggregate show-status -aggregate <aggr-name>
-
-# Disk status
-storage disk show -broken
-storage disk show -fields state,aggregate,position | grep -v online | grep -v spare
-
-# SnapMirror (if DR/replication issue)
-snapmirror show -fields state,lag-time,healthy
-snapmirror show -destination-path <vserver>:<volume> -instance
-
-# Node performance (for latency/throughput issues)
-system node run -node <nodename> -command sysstat -c 5 -x 2
-
-# Volume IOPS and latency
-qos statistics performance show
-```
-
----
-
-## Support SLA Reference
-
-| Priority | Definition | Initial Response SLA |
-|---|---|---|
-| P1 — Critical | Node down; aggregate failed; I/O stopped; data inaccessible | 1 hour (24×7 — requires SupportEdge 24×7) |
-| P2 — High | Aggregate degraded; major replication failure; significant I/O impact | 2 hours (24×7 — requires SupportEdge 24×7) |
-| P3 — Medium | Partial degradation; workaround exists; single volume or protocol affected | 4 hours (business hours) |
-| P4 — Low | How-to question, planning, non-impacting issue | Next business day |
-
----
+- You have a case number, a priority and a next step with a time
+- `system node autosupport history show` says that the data was sent
+- Your team knows what nobody may touch
 
 ## See also
 
-- [ONTAP — Diagnostics](../diagnostics/)
-- [ONTAP — Common Issues](../common-issues/)
-
----
-
-## Verify resolution
-
-- Run `cluster show` and confirm all nodes are healthy and in quorum
-- Run `storage failover show` — both nodes show `Connected` and `Takeover Enabled`
-- Run `system health alert show` — no active CRITICAL alerts
-- Run `storage aggregate show` — all aggregates show `online` status
-- Run `storage disk show -broken` — no broken disks remaining (or replacement confirmed)
-- Verify SnapMirror relationships: `snapmirror show -fields healthy` shows `true` for all
-- Run an I/O test from an affected host and confirm storage responds within expected latency
-- Invoke a final AutoSupport tied to the resolved case: `system node autosupport invoke -node * -type all -message "case <number> resolved"`
+- [NetApp Support Cases](../../operations/support-cases/index.md)
+- [ONTAP — Diagnostics](diagnostics.md)
+- [ONTAP — Common Issues](common-issues.md)

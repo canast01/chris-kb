@@ -58,7 +58,7 @@ Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, network, SnapM
 | Command | Description | Example |
 |---|---|---|
 | `network interface show` | List all LIFs | `network interface show -vserver svm1` |
-| `network interface create` | Create a new LIF | `network interface create -vserver svm1 -lif lif1 -role data -data-protocol nfs -home-node node1 -home-port e0a -address 10.0.0.10 -netmask 255.255.255.0` |
+| `network interface create` | Create a new LIF | `network interface create -vserver svm1 -lif lif1 -service-policy default-data-files -home-node node1 -home-port e0a -address 10.0.0.10 -netmask 255.255.255.0` |
 | `network port show` | List all network ports | `network port show -node node1` |
 | `network route show` | Show routing table entries | `network route show -vserver svm1` |
 

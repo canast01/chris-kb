@@ -38,7 +38,7 @@ use Net::SSH2;
 my $CLUSTER     = $ENV{ONTAP_HOST}  // die "Set ONTAP_HOST\n";
 my $USER        = $ENV{ONTAP_USER}  // die "Set ONTAP_USER\n";
 my $PASS        = $ENV{ONTAP_PASS}  // die "Set ONTAP_PASS\n";
-my $AGG_WARN    = 85;   # aggregate used-percent warning threshold
+my $AGG_WARN    = 85;   # aggregate percent-used warning threshold
 my $PORT        = 22;
 
 # Exit codes
@@ -94,19 +94,23 @@ if (@broken) {
 # Check 2: Aggregate capacity
 # -------------------------------------------------------------------
 print "Checking aggregate capacity...\n";
-my $agg_out = ssh_run($ssh2, 'storage aggregate show -fields aggregate,used-percent,state -root false');
+my $agg_out = ssh_run($ssh2, 'storage aggregate show -fields aggregate,percent-used,state -root false');
+my $agg_seen = 0;
 for my $line (split /\n/, $agg_out) {
     next unless $line =~ /^\S/;
-    next if $line =~ /aggregate\s+used-percent/;   # header
+    next if $line =~ /aggregate\s+percent-used/;   # header
     next if $line =~ /^\d+ entries/;
-    my ($agg, $pct, $state) = split /\s+/, $line;
-    next unless defined $pct && $pct =~ /^\d+$/;
+    my ($agg) = split /\s+/, $line;
+    my ($pct) = $line =~ /(\d+)%/;   # ONTAP prints 71%, with the sign
+    next unless defined $pct;
+    $agg_seen++;
     if ($pct >= $AGG_WARN) {
         my $lvl = $pct >= 90 ? CRITICAL : WARNING;
         set_status($lvl, "Aggregate $agg is ${pct}% used");
     }
 }
-push @messages, "[OK] All aggregates below ${AGG_WARN}%" unless grep { /Aggregate / } @messages;
+set_status(CRITICAL, "No aggregate data was read, so the check failed") unless $agg_seen;
+push @messages, "[OK] All aggregates below ${AGG_WARN}%" if $agg_seen && !grep { /Aggregate / } @messages;
 
 # -------------------------------------------------------------------
 # Check 3: Storage failover (HA)
@@ -701,7 +705,7 @@ $ssh2->connect($CLUSTER, 22) or die "SSH connect failed: $!\n";
 $ssh2->auth_password($USER, $PASS) or die "Auth failed\n";
 
 my $chan = $ssh2->channel() or die "Channel failed\n";
-$chan->exec('storage aggregate show -fields aggregate,used-percent,state -root false 2>/dev/null');
+$chan->exec('storage aggregate show -fields aggregate,percent-used,state -root false');
 my $raw = '';
 while (!$chan->eof) { $chan->read(my $buf, 4096); $raw .= $buf // '' }
 $chan->close;
@@ -716,11 +720,13 @@ my @report;
 for my $line (split /\n/, $raw) {
     $line =~ s/^\s+|\s+$//g;
     next unless $line =~ /\S/;
-    next if $line =~ /^aggregate\s+used-percent/i;
+    next if $line =~ /^aggregate\s+percent-used/i;
     next if $line =~ /^\d+ entr/;
 
-    my ($agg, $pct, $state) = split /\s+/, $line, 3;
-    next unless defined $pct && $pct =~ /^\d+$/;
+    my ($agg) = split /\s+/, $line;
+    my ($pct) = $line =~ /(\d+)%/;   # ONTAP prints 71%, with the sign
+    my ($state) = $line =~ /\b(online|offline|restricted|creating|destroying|failed|inconsistent|unknown)\b/;
+    next unless defined $pct;
 
     # Skip root aggregates
     next if $agg =~ /^aggr0_/;
@@ -736,6 +742,7 @@ for my $line (split /\n/, $raw) {
 # -------------------------------------------------------------------
 # Output
 # -------------------------------------------------------------------
+die "No aggregate data was read. The check failed.\n" unless @report;
 my $ts = localtime;
 print "=== ONTAP Aggregate Space Report ===\n";
 print "Cluster : $CLUSTER\n";
@@ -956,7 +963,7 @@ echo.
 
 REM --- Aggregate space ---
 echo --- Aggregate Space ---
-%PLINK% -ssh -l %SSH_USER% -batch %CLUSTER_HOST% "storage aggregate show -fields state,size,used,available"
+%PLINK% -ssh -l %SSH_USER% -batch %CLUSTER_HOST% "storage aggregate show -fields state,size,usedsize,availsize"
 
 echo.
 echo --- Volumes above 80 percent used ---
@@ -1034,7 +1041,7 @@ Check its SSH host key, then run these commands and **read all the results**:
 ```text
 cluster show
 storage failover show
-storage aggregate show -fields aggregate,state,used-percent
+storage aggregate show -fields aggregate,state,percent-used
 volume show -fields vserver,volume,state
 network interface show -fields vserver,lif,status-oper
 system health alert show
@@ -1095,10 +1102,10 @@ for sev in EMERGENCY ALERT ERROR; do
 done
 
 hdr "Aggregate Status"
-ssh_cmd "storage aggregate show -fields aggregate,state,used-percent,size,type" || true
+ssh_cmd "storage aggregate show -fields aggregate,state,percent-used,size,raidstatus" || true
 
 hdr "Degraded Aggregates"
-ssh_cmd "storage aggregate show -state degraded -fields aggregate,state,size" || true
+ssh_cmd "storage aggregate show -raidstatus *degraded* -fields aggregate,state,raidstatus" || true
 
 hdr "Offline Volumes"
 ssh_cmd "volume show -state offline -fields vserver,volume,state,size" || true
@@ -1107,10 +1114,10 @@ hdr "All Volumes (state and capacity)"
 ssh_cmd "volume show -fields vserver,volume,state,size,used,percent-used" || true
 
 hdr "Network Interfaces (down)"
-ssh_cmd "network interface show -status-oper down -fields vserver,lif,role,address,status-oper" || true
+ssh_cmd "network interface show -status-oper down -fields vserver,lif,service-policy,address,status-oper" || true
 
 hdr "All Network Interfaces"
-ssh_cmd "network interface show -fields vserver,lif,role,address,status-oper,home-node" || true
+ssh_cmd "network interface show -fields vserver,lif,service-policy,address,status-oper,home-node" || true
 
 hdr "Storage Failover Status"
 ssh_cmd "storage failover show -fields node,enabled,state,partner" || true

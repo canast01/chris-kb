@@ -305,7 +305,8 @@ Backup configurations must be validated periodically — not just configured and
 
 ```bash
 # 1. Identify the most recent snapshot on a production volume
-volume snapshot show -vserver <svm> -volume <vol> -fields create-time | sort -k2 -rn | head -3
+volume snapshot show -vserver <svm> -volume <vol> -fields create-time
+#    Choose the newest by its date
 
 # 2. Create a FlexClone from the most recent snapshot
 volume clone create \

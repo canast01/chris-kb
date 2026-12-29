@@ -2,100 +2,72 @@
 tags:
   - learning-path
   - netapp
-description: "Recommended reading order for NetApp ONTAP. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn NetApp ONTAP step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # NetApp ONTAP — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for NetApp ONTAP. Follow these stages in order to build a complete mental model before working with it in production.
+Learn ONTAP step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+direction: down
+d: "Disks"
+a: "Local tier (aggregate): disks with RAID protection"
+v: "Volume: where the data lives"
+s: "SVM: a virtual storage server that owns volumes"
+l: "LIF: the SVM's network address"
+c: "Servers and users"
+d -> a -> v -> s -> l -> c
 ```
 
-## Stage 1 — Architecture
+You need a **test system**. NetApp customers and partners can download an [ONTAP simulator](https://kb.netapp.com/on-prem/ontap/Ontap_OS/OS-KBs/Where_can_the_NetApp_ONTAP_9_Simulator_be_downloaded) that runs as a virtual machine. Never practice on live storage.
 
-**Goal**: Understand the ONTAP cluster model, data plane components, and protocol stack before touching a live cluster.
+## Step 1: How it works
 
-**Read in this order**:
+**Read:** [How It Works](../architecture/how-it-works.md), [Design Standards](../architecture/design-standards.md), [Integrations](../architecture/integrations.md) and [Ports](../architecture/ports.md)
 
-- [How It Works](../architecture/how-it-works/) — Cluster, nodes, SVMs, aggregates, and volumes; how ONTAP abstracts physical disks into logical storage
-- [Design Standards](../architecture/design-standards/) — SVM naming, aggregate layout, LUN masking conventions, and protocol-specific design rules for CIFS/NFS/iSCSI/FC
-- [Integrations](../architecture/integrations/) — ONTAP System Manager API, Active Directory, LDAP, VMware VAAI/VASA, and SnapMirror peer relationships
+**Try:** `cluster show`, `storage aggregate show`, `vserver show`, `volume show` and `network interface show`
 
-**Why first**: SVMs and aggregates are the foundational logical layer. Every operational task — provisioning, replication, backup — requires knowing how these map to physical nodes.
+**You're ready when** you can draw the picture above, and say what happens to each part when a node fails.
 
----
+## Step 2: Build it
 
-## Stage 2 — Deployment
+**Read:** [Deploy](../deploy/index.md), then [Getting Started](../../deploy/index.md)
 
-**Goal**: Understand the cluster build process, software versions, and initial configuration sequence.
+**Try:** make an SVM, a volume and an NFS share, and mount it on a Linux machine
 
-**Read**:
+**You're ready when** you can explain why a new SVM lets nobody in, and why iSCSI needs multipathing.
 
-- [Install & Upgrade](../operations/install-upgrade/) — Cluster setup, node join, ONTAP version upgrade via cluster image update; non-disruptive upgrade (NDU) prerequisites
+## Step 3: Run it every day
 
-**Why second**: Deployment establishes the naming conventions, SVM boundaries, and network topology that all later operations assume.
+**Read:** [Health Checks](../operations/health-checks.md), [Procedures](../operations/procedures.md), [Backup & Restore](../operations/backup-restore.md), [Install & Upgrade](../operations/install-upgrade.md), [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md)
 
----
+**Try:** make a volume bigger, take a snapshot, delete a test file and get it back
 
-## Stage 3 — Operations
+**You're ready when** you can restore one file without help, and explain why a snapshot isn't a backup.
 
-**Goal**: Build the day-to-day operational routine — health monitoring, volume management, snapshot scheduling, and replication.
+## Step 4: Make it safe
 
-**Read in this order**:
+**Read:** [Access Control](../security/access-control.md), [Authentication](../security/authentication.md), [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; cluster health, node disk status, SVM state, SnapMirror lag
-- [CLI Reference](../operations/cli-reference/) — Essential ONTAP CLI commands: volume, lun, vserver, snapmirror, storage aggregate; diagnostic privilege commands
-- [Procedures](../operations/procedures/) — Volume resize, LUN map/unmap, SVM creation, snapshot policy changes, qtree quotas
-- [Backup & Restore](../operations/backup-restore/) — Snapshot restore, SnapVault restore from secondary, single-file restore via NDMP
-- [Scripts](../operations/scripts/) — Automation scripts for health reporting, capacity trending, and scheduled snapshot management
+**Try:** make a read-only account and check what it can't do
 
-**Why this order**: Operators need the health-check routine before procedures, and the CLI reference before running any script.
+**You're ready when** you know who can delete a volume on your cluster.
 
----
+## Step 5: Fix it
 
-## Stage 4 — Security
+**Read:** [Common Issues](../troubleshooting/common-issues.md), [Diagnostics](../troubleshooting/diagnostics.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation.md)
 
-**Goal**: Lock down cluster access, enforce encryption in transit and at rest, and meet audit requirements.
+**Try:** remove a rule from an export policy on the test system. Find the fault with `check-access`
 
-**Read**:
+**You're ready when** you know what you must **not** do when a volume is full, or when two disks fail.
 
-- [Access Control](../security/access-control/) — RBAC roles (admin, readonly, vsadmin), SVM-scoped accounts, and cluster management accounts
-- [Authentication](../security/authentication/) — SSH key auth, MFA for System Manager, AD-integrated accounts, and certificate-based cluster peering
-- [Encryption](../security/encryption/) — NetApp Volume Encryption (NVE), NetApp Aggregate Encryption (NAE), external key management (KMIP)
-- [Hardening](../security/hardening/) — Disable telnet/RSH, restrict management LIF exposure, audit log settings, anti-ransomware ARP mode
+## What next
 
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose and resolve cluster, performance, and replication issues using structured diagnostic steps.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Volume offline, LUN not visible to host, SnapMirror broken-off state, SVM stopped
-- [Diagnostics](../troubleshooting/diagnostics/) — `statistics show`, `netstat`, `storage errors show`, EMS log analysis, AutoSupport bundle collection
-- [Escalation](../troubleshooting/escalation/) — NetApp support case creation, AutoSupport upload, Active IQ health signals, escalation SLA
-
-**Why last**: Troubleshooting maps failure symptoms back to architecture concepts and normal operating baselines — both learned in earlier stages.
-
----
-
-## See also
-
-- [Ontap — Deploy](../../deploy/)
+- [SnapMirror — Learning Path](../../snapmirror/learning-path/index.md) — copy data to another cluster
+- [SnapCenter — Learning Path](../../snapcenter/learning-path/index.md) — backups for databases and virtual machines

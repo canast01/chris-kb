@@ -2,99 +2,80 @@
 tags:
   - learning-path
   - netapp
-description: "Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn NetApp SnapMirror step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # NetApp SnapMirror — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for NetApp SnapMirror. Follow these stages in order to build a complete mental model before working with it in production.
+Learn SnapMirror step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: SnapMirror*
 </div>
 
+Learn this picture first:
+
 ```d2
 direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a: "Source cluster" {
+  v: "Volume: people work here"
+}
+b: "Destination cluster" {
+  w: "Copy: read-only"
+}
+a.v -> b.w: "1. First copy: everything"
+a.v -> b.w: "2. Later: only what changed"
+b.w -> a.v: "3. After a failover: back again" {style.stroke-dash: 4}
 ```
 
-## Stage 1 — Architecture
+You run most commands on the **destination**. After a failover, the direction turns around. **A resync in the wrong direction replaces the newest data**, so always ask first: which copy is right?
 
-**Goal**: Understand the SnapMirror relationship model, transfer mechanics, and how policies change what an XDP relationship does, before configuring any replication.
+First learn the basics of [ONTAP](../../ontap/learning-path/index.md). Use two test clusters.
 
-**Read in this order**:
+## Step 1: How it works
 
-- [How It Works](../architecture/how-it-works/) — replication types, policies, schedules, common snapshots, first copies and updates
-- [Design Standards](../architecture/design-standards/) — Peering prerequisites, intercluster LIF placement, RPO/RTO mapping to SnapMirror policies, fan-out and cascade topologies
-- [Integrations](../architecture/integrations/) — SnapCenter, SVM recovery, active sync, cloud storage and the REST API
+**Read:**
 
-**Why first**: SnapMirror relationships depend on cluster-peer and SVM-peer trust established at design time; understanding these before deployment prevents common misconfiguration.
+- [How It Works](../architecture/how-it-works.md) — types, policies, schedules and common snapshots
+- [Design Standards](../architecture/design-standards.md) — how much data you may lose, and which setup fits
+- [Integrations](../architecture/integrations.md) — SnapCenter, active sync, cloud storage and the REST API
 
----
+**You're ready when** you can explain lag, and why both sides must keep a common snapshot.
 
-## Stage 2 — Deployment
+## Step 2: Set it up
 
-**Goal**: Initialize SnapMirror relationships correctly and validate baseline transfer completion.
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade.md)
 
-**Read**:
+**Try:** connect two test clusters and copy one small volume
 
-- [Install & Upgrade](../operations/install-upgrade/) — version, relationship type and active sync checks before an ONTAP upgrade
-- [Deploy](../deploy/) — cluster and SVM peering, then creating, initializing and testing a relationship
+**You're ready when** a **scheduled** update has worked, not only one that you started.
 
-**Why second**: Replication between clusters needs working peer connections and intercluster LIFs.
+## Step 3: Run it every day
 
----
+**Read:**
 
-## Stage 3 — Operations
+- [Health Checks](../operations/health-checks.md) — state, errors and lag
+- [Procedures](../operations/procedures.md) — failover, going back, and a safe failover test
+- [Backup & Restore](../operations/backup-restore.md) — get one file or a full volume back
+- [CLI Reference](../operations/cli-reference.md) — which cluster to use for each command
+- [Scripts](../operations/scripts.md) — find late and missing copies
 
-**Goal**: Manage the full SnapMirror relationship lifecycle — update, resync, break, reverse resync — and monitor replication lag.
+**Try:** test a failover with a clone. The real copy keeps running
 
-**Read in this order**:
+**You're ready when** you can do the full test, there and back, on test volumes.
 
-- [Health Checks](../operations/health-checks/) — Run the routine first on every shift; check relationship state, last transfer time, lag duration, and transfer errors
-- [CLI Reference](../operations/cli-reference/) — common commands, which cluster to run them on, and their risks
-- [Procedures](../operations/procedures/) — failover, failback, test failover and deletion steps
-- [Backup & Restore](../operations/backup-restore/) — restore files with a clone, or a full volume with `snapmirror restore`
-- [Scripts](../operations/scripts/) — a read-only check for health, lag and missing relationships
+## Step 4: Make it safe
 
----
+**Read:** [Access Control](../security/access-control.md), [Authentication](../security/authentication.md), [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
 
-## Stage 4 — Security
+**You're ready when** you can show that the connection between the clusters is encrypted, and you know who may break a relationship.
 
-**Goal**: Secure replication traffic and enforce access controls on replication management.
+## Step 5: Fix it
 
-**Read**:
+**Read:** [Common Issues](../troubleshooting/common-issues.md), [Diagnostics](../troubleshooting/diagnostics.md) and [Escalation](../troubleshooting/escalation.md)
 
-- [Access Control](../security/access-control/) — Restricting `snapmirror` command set to dedicated replication accounts; SVM-scoped vs cluster-level permissions
-- [Authentication](../security/authentication/) — cluster peer passphrases, automation accounts and Mediator sign-in
-- [Encryption](../security/encryption/) — encryption on cluster peer connections, and links for volume encryption
-- [Hardening](../security/hardening/) — Restrict peering to known intercluster IPs, audit relationship changes, alert on unexpected break or resync
+**You're ready when** you know why "just resync it" is dangerous.
 
----
+## What next
 
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose stalled transfers, broken relationships, and failed failover operations.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Transfer stuck in progress, relationship in broken-off state, lag exceeding RPO threshold, initialize failure on large volumes
-- [Diagnostics](../troubleshooting/diagnostics/) — read-only checks for relationships, peers, network, events and the Mediator
-- [Escalation](../troubleshooting/escalation/) — NetApp support case for persistent transfer errors, AutoSupport bundle from both source and destination cluster
-
-**Why last**: Troubleshooting SnapMirror failures requires knowing the expected relationship state and transfer sequence — both covered in earlier stages.
-
----
-
-## See also
-
-- [Snapmirror — Deploy](../../deploy/)
+- [SnapCenter — Learning Path](../../snapcenter/learning-path/index.md) — backups for databases
+- [SnapMirror — Initial Configuration](../deploy/index.md)
