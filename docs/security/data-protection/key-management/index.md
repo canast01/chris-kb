@@ -1,53 +1,117 @@
 ---
 tags:
   - security
+description: "Check encryption keys in AWS KMS and NetApp ONTAP, change them safely, and avoid deleting a key that is still needed."
 ---
 # Data Protection — Key Management
 
+<div class="kb-summary">
+Where are the encryption keys, are they healthy, and what must you never delete?
 
-!!! danger "Key creation and deletion commands removed"
-    The old block mixed checks with creating a key, changing its rotation, scheduling it for deletion, then trying to cancel. **If cancelling failed, the key could still be deleted.** AWS says that once a key is deleted, **data encrypted with it can't be recovered**. **If a key may be scheduled for deletion, contact the security team, key owners and AWS support immediately.** Check its exact ID, status and deletion date, and agree how to cancel safely **before that date**. Cancelling might not turn it back on, so check its status before you rely on it. Don't delete, recreate or replace the key, or try to re-encrypt the data. Check CloudTrail. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The deletion details come from AWS. The rest is general safety guidance.
-
-```bash
-# View only. Check the exact key ID, Region and account first
-aws kms describe-key --key-id <key-id>
-aws kms get-key-rotation-status --key-id <key-id>
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-**Before anyone deletes a key:** check everything encrypted with it, including backups and old data. Check with its owners, the security team **and a second person**. If you aren't sure, **keep it**. AWS says to [disable a key instead of deleting it](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys-scheduling-key-deletion.html) if you aren't sure. **Disabling it can stop apps**, so plan, test and approve that first.
-
-```bash
-# Check key manager status
-security key-manager show
-
-# Query encryption keys
-security key-manager key query
-
-# Check volume encryption state
-volume show -fields encryption-state
-```
+*Applies to: AWS KMS, NetApp ONTAP 9*
+</div>
 
 ```d2
 direction: down
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+q: "Is this key still used,\nalso by old backups?" {shape: diamond}
+k: "Keep it"
+d: "Disable it and wait"
+e: "Did anything stop working?" {shape: diamond}
+o: "Turn it on again"
+x: "Only now plan the deletion,\nwith a second person"
 
-component_a -> component_b: uses
-component_b -> component_c: uses
+q -> k: yes or not sure
+q -> d: no
+d -> e
+e -> o: yes
+e -> x: no
 ```
+
+!!! danger "A deleted key means lost data"
+    When an AWS KMS key is deleted, [everything encrypted with it can never be read again](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html). That includes old backups. If you aren't sure, **keep the key**.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- You need an account that may read keys. To stop a deletion or turn a key on, you need more rights
+- Know who owns the key and which data it protects
+- Disabling, deleting or rotating a key is a change. Plan it and get approval
 
----
+## AWS KMS
 
+These commands only read. Check the account and the Region first:
+
+```bash
+aws sts get-caller-identity
+aws configure get region
+
+aws kms describe-key --key-id <key-id>
+aws kms get-key-rotation-status --key-id <key-id>
+```
+
+Look at `KeyState` in the first result:
+
+| KeyState | What it means |
+|---|---|
+| `Enabled` | Normal |
+| `Disabled` | Nothing can use it. You can turn it on again |
+| `PendingDeletion` | **Urgent.** It will be deleted on the date in `DeletionDate` |
+
+### A key is waiting to be deleted
+
+AWS waits **7 to 30 days** before it deletes a key. The default is 30. You can only stop it before that date.
+
+1. Write down the key ID, the account, the Region and the deletion date
+2. Call the key owner and the security team **now**
+3. Find out in CloudTrail who asked for it. Keep the logs
+4. If the key is still needed, stop the deletion:
+
+```bash
+aws kms cancel-key-deletion --key-id <key-id>
+```
+
+5. **The key is [still off after this](https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html).** Turn it on, then check that `KeyState` is `Enabled`:
+
+```bash
+aws kms enable-key --key-id <key-id>
+aws kms describe-key --key-id <key-id> --query KeyMetadata.KeyState
+```
+
+Don't create a new key as a replacement. A new key can't open the old data.
+
+### Changing (rotating) a key
+
+With automatic rotation, AWS makes new key material and [keeps the old material](https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html). Old data still opens, and you don't change your apps. This doesn't apply to keys with material that you imported yourself: if you delete that material, or it expires, the key stops working.
+
+## NetApp ONTAP
+
+These commands only read:
+
+```text
+security key-manager external show-status
+security key-manager key query
+volume show -fields is-encrypted,encryption-state
+```
+
+- `external show-status` is for [key servers outside the cluster](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html). Every server should say `available`
+- In `key query`, the **Restored** column should say `true` for every key
+- `encryption-state` says `full` for an encrypted volume and `none` for a volume that isn't
+
+**Do you use the key manager inside the cluster?** Then keep a copy of its backup and its passphrase outside the cluster. You need them to [recover after a disaster](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html):
+
+```text
+security key-manager onboard show-backup
+```
+
+The output is secret. Keep it in your password vault, not in a ticket.
+
+## Rules
+
+- Every key has an owner, and a second person who can reach it
+- Keep keys away from the data that they protect
+- Before you disable a key, plan and approve it. **Apps can stop**
+- Test once a year that you can restore a backup with the stored keys
+
+## Next
+
+- [Data Encryption](../data-encryption/index.md): disks, network traffic and databases

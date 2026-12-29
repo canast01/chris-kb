@@ -2,44 +2,79 @@
 tags:
   - architecture
   - veeam
-description: "Veeam integration with VMware vSphere, Nutanix, Azure, object storage repositories, and monitoring platforms."
+description: "What Veeam Backup & Replication connects to: hypervisors, storage snapshots, object storage and monitoring."
 ---
 # Veeam — Integrations
 
 <div class="kb-summary">
-Veeam integration with VMware vSphere, Nutanix, Azure, object storage repositories, and monitoring platforms.
+What can Veeam connect to, and what do you need to know first?
 
 *Applies to: Veeam Backup & Replication v13 (13.1.2) · VBR 12.3 (legacy)*
 </div>
 
-Veeam integrates with virtualisation, storage, cloud, and monitoring platforms through native plugins and APIs. VMware vSphere is the primary integration: Veeam connects to vCenter (or individual ESXi hosts for standalone), uses VADP for snapshot-based backups, and leverages Changed Block Tracking (CBT) for incremental efficiency. Storage integrations use vendor-specific plugins for hardware snapshot-based backups, reducing backup windows and eliminating I/O impact on production.
-
-| Integration | Method | Notes |
-|---|---|---|
-| VMware vSphere | VADP, vCenter API | vCenter credentials; CBT for incrementals |
-| Microsoft Hyper-V | Hyper-V VSS / RCT | Direct Hyper-V integration |
-| Pure FlashArray | Veeam Plugin for Pure | NFS/iSCSI repository or snapshot integration |
-| Dell PowerMax | Veeam Plugin for Dell EMC | Hardware snapshot-based backup |
-| AWS S3 | Cloud repository / capacity tier | Object Lock for immutable backups |
-| Azure Blob | Cloud repository / capacity tier | Azure AD service principal auth |
-| GCP Cloud Storage | Cloud repository | Service account key auth |
-| Active Directory | Windows auth for VBR console | AD groups mapped to Veeam roles |
-| Veeam ONE | VBR API | Monitoring, alerting, and reporting |
-| ServiceNow | Custom PowerShell integration | Incident creation on job failure |
-
----
-
 ```d2
 direction: down
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+s: "vSphere, Hyper-V,\nfile servers"
+a: "Storage system:\nsnapshot"
+v: "Veeam server\nand proxies"
+r: "Backup repository"
+o: "Object storage:\nlocked copy"
 
-component_a -> component_b: uses
-component_b -> component_c: uses
+s -> v: read changed blocks
+a -> v: read from a snapshot
+v -> r: first copy
+r -> o: second copy
 ```
 
-## See also
+## What it connects to
 
-- [Veeam — Design Standards](../design-standards/)
+| Connects to | How | Good to know |
+|---|---|---|
+| VMware vSphere | vCenter account | Reads only changed blocks (CBT) after the first backup |
+| Microsoft Hyper-V | Hyper-V host, cluster or SCVMM | Uses Hyper-V's own change tracking (RCT) |
+| Storage systems | Built in, or [with a plug-in](https://helpcenter.veeam.com/docs/vbr/userguide/storage_setup.html) | See the next table |
+| Object storage | [Object storage repository](https://helpcenter.veeam.com/docs/vbr/userguide/object_storage_repository.html) | Amazon S3, Azure Blob, Google Cloud, S3 compatible and others |
+| Veeam ONE | Reads from the Veeam server | Alerts and reports |
+| ServiceNow and others | Your own script, or the REST API | For example: open an incident when a job fails |
+
+## Storage snapshots
+
+Veeam can read the data from a snapshot on the storage system. The VM's own snapshot is then open for a shorter time.
+
+| Storage | What you need |
+|---|---|
+| Dell Unity, HPE Alletra, HPE Primera | [Built in](https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_storage_systems.html?ver=13) |
+| Dell PowerMax, Dell PowerStore, Hitachi VSP, IBM FlashSystem | [Install the plug-in](https://helpcenter.veeam.com/docs/vbr/userguide/storage_prerequisites.html) from the storage maker |
+
+For another system, check those two lists. They also show the supported versions.
+
+**A snapshot on the storage system isn't a backup.** If the system fails, the snapshot is gone too.
+
+## Object storage
+
+| Storage | Account | To lock the backups |
+|---|---|---|
+| Amazon S3 | Access key | Object Lock **and** versioning on the bucket |
+| Azure Blob | Storage account | See below |
+| Google Cloud | [HMAC key](https://helpcenter.veeam.com/docs/vbr/userguide/cloud_credentials_google.html), **not** a JSON key file | Object Lock and versioning |
+
+**Azure is easy to get wrong.** Veeam wants [these settings](https://helpcenter.veeam.com/docs/vbr/userguide/os_azure_limitations.html?ver=13):
+
+- Storage account: turn **on** versioning for blobs
+- Storage account: leave version-level immutability **off**
+- Container: turn **on** version-level immutability
+- Container: set **no** default retention
+
+You can lock backups for [1 to 999 days](https://helpcenter.veeam.com/docs/vbr/userguide/os_immutability_limitations.html). **Nobody can delete them earlier**, so start with a short time and check the cost.
+
+## Before you connect something
+
+1. Make a separate account for Veeam. Don't use a personal account or a domain admin
+2. Give it only the rights in Veeam's guide
+3. Keep the account for object storage away from the normal admins. An attacker with that account can do a lot of damage
+4. Run a test backup **and a test restore**
+
+## Next
+
+- [Design Standards](../design-standards/index.md)

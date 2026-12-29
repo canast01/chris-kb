@@ -59,7 +59,7 @@ terraform {
       version = "~> 5.0"
     }
     vsphere = {
-      source  = "hashicorp/vsphere"
+      source  = "vmware/vsphere"
       version = ">= 2.5"
     }
   }

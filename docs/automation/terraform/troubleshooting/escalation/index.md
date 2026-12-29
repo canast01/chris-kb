@@ -173,7 +173,7 @@ The Python summary prints a dict of first actions, for example {'create': 1, 'up
 
 ```text
 Terraform version: 1.9.3
-Provider: hashicorp/aws v5.60.0 (or: hashicorp/vsphere v2.8.3)
+Provider: hashicorp/aws v5.60.0 (or: vmware/vsphere v2.18.0)
 Backend: S3 (bucket: tf-state-prod, key: production/terraform.tfstate, region: eu-west-1)
 Workspace: production
 

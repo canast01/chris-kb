@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Security, networking, Linux, automation and backup: the last placeholder pages
+
+- Eleven pages had an empty "Component A, B, C" diagram and loose commands without explanation. They are rewritten in plain English, each with a real diagram: [data encryption](security/data-protection/data-encryption/index.md), [key management](security/data-protection/key-management/index.md), [data classification](security/data-protection/data-classification/index.md), [switching and routing](networking/switching-routing/index.md), [Linux directory integration](compute/linux/directory-integration/index.md), and the integration pages for [Venafi](security/products/venafi/architecture/integrations/index.md), [Terraform](automation/terraform/architecture/integrations/index.md), [Ansible](automation/ansible/architecture/integrations/index.md), [GitHub Actions](automation/github-actions/architecture/integrations/index.md), [Commvault](backup/products/commvault/architecture/integrations/index.md) and [Veeam](backup/products/veeam/architecture/integrations/index.md).
+- **Check your setup:** the Google Cloud example for GitHub on the [Terraform](automation/terraform/architecture/integrations/index.md) page didn't limit access to your own organization. If you used it, add the condition now.
+- **Corrected:** the vSphere provider for Terraform has moved to `vmware/vsphere`. The page now shows how to move an existing setup.
+- **Corrected:** the Terraform examples let a failed plan go on, and left out two lock settings for GitLab.
+- **Corrected:** an [Ansible](automation/ansible/architecture/integrations/index.md) example turned off the SSH host check.
+- **Corrected:** the [Linux](compute/linux/directory-integration/index.md) page used an option of `sssctl` that doesn't exist, and left out a required line for Samba.
+- **Corrected:** Veeam signs in to Google Cloud Storage with an HMAC key, not with a service account key file.
+- Checked against the vendors' guides. The steps and scripts weren't run on real systems.
+
 ### 2026-12-28 — vCenter: safer advice for full log disks
 
 - **Corrected:** two [vCenter troubleshooting](virtualization/vmware/products/vcenter/troubleshooting/common-issues.md) pages deleted old logs with one command and no warning. They now show what is large first, and say what to do before you delete anything.

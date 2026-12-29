@@ -2,47 +2,76 @@
 tags:
   - architecture
   - security
-description: "Venafi TPP integrates with Microsoft ADCS as the primary internal CA backend, with DigiCert and Entrust for external and public certificate issuance."
+description: "What Venafi (Trust Protection Foundation) connects to: certificate authorities, Kubernetes, Vault, Terraform, ServiceNow and syslog."
 ---
 # Venafi — Integrations
 
 <div class="kb-summary">
-Venafi TPP integrates with Microsoft ADCS as the primary internal CA backend, with DigiCert and Entrust for external and public certificate issuance.
+What can Venafi connect to, and what does each connection need?
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Trust Protection Foundation, self-hosted (formerly Venafi Trust Protection Platform)*
 </div>
 
- HashiCorp Vault PKI secrets engine can be fronted by Venafi policy to enforce organisational standards on dynamically issued certificates. Kubernetes cert-manager uses the Venafi issuer plugin to request certificates from TPP or VaaS for workloads running in-cluster.
-
-ServiceNow integration enables certificate request workflows via ITSM tickets, routing requests through approval before Venafi issues. SIEM integration is achieved via the Venafi Log Server forwarding audit events. A Terraform provider is available for certificate provisioning as part of infrastructure-as-code pipelines.
-
-| Integration | Method | Purpose |
-|---|---|---|
-| Microsoft ADCS | CA driver in TPP | Internal certificate issuance |
-| DigiCert / Entrust | CA driver in TPP | External / public certificate issuance |
-| HashiCorp Vault PKI | Venafi policy enforcement layer | Standards enforcement on dynamic PKI |
-| Kubernetes cert-manager | Venafi issuer plugin | In-cluster certificate provisioning |
-| ServiceNow | REST API / workflow connector | Certificate request approval workflow |
-| SIEM | Venafi Log Server syslog forwarding | Audit event centralisation |
-| Terraform | Venafi Terraform provider | Certificate provisioning in IaC pipelines |
-
 ```d2
-direction: down
+direction: right
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+u: "People and tools:\nKubernetes, Vault,\nTerraform"
+v: "Venafi server:\nchecks the rules"
+c: "Certificate authority:\nMicrosoft, DigiCert"
+t: "Servers and\nload balancers"
+s: "Log system"
 
-component_a -> component_b: uses
-component_b -> component_c: uses
+u -> v: ask for a certificate
+v -> c: send the request
+c -> v: signed certificate
+v -> t: install it
+v -> s: events
 ```
+
+**The names have changed.** You may see all of these for the same product:
+
+| Old name | Newer names |
+|---|---|
+| Venafi Trust Protection Platform (TPP) | [Trust Protection Foundation](https://docs.venafi.com/26.1/important-considerations) |
+| TLS Protect Datacenter | Certificate Manager, Self-Hosted |
+| Venafi as a Service, TLS Protect Cloud | Certificate Manager, SaaS. Now also [Next-Gen Trust Security](https://www.paloaltonetworks.com/network-security/next-gen-trust-security/certificate-manager) |
+
+The maker's name changed too: first Venafi, then CyberArk, and now the guides say Palo Alto Networks.
+
+## What it connects to
+
+| Connects to | How | Good to know |
+|---|---|---|
+| Microsoft AD CS | [CA template](https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/cco-CATemplates-managing.php) | For internal certificates. Enterprise and standalone CAs work |
+| DigiCert CertCentral | [CA template](https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/r-DigiCert-CATempObjSettings-tpp.php) | For public certificates |
+| Entrust | CA template for [Entrust CA Gateway](https://docs.venafi.com/Docs/25.1/TopNav/Content/Drivers/r-drivers-Entrust-CAGateway-ConfiguringCATemplateObject.php) | Set up the Entrust service account first |
+| Kubernetes | [cert-manager issuer](https://cert-manager.io/docs/configuration/venafi) | Needs an access token with `certificate:manage` |
+| HashiCorp Vault | [Venafi plugin for Vault](https://github.com/Venafi/vault-pki-backend-venafi) | Vault passes the request to Venafi, so your rules still count |
+| Terraform | [`Venafi/venafi` provider](https://registry.terraform.io/providers/Venafi/venafi/latest/docs) | Use an access token. User name and password are outdated |
+| ServiceNow | Script in an [Adaptable Log channel](https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/c-drivers-AdaptableLog-PSscript-example.php) | The vendor's example opens an incident when a certificate is about to expire |
+| Log system (SIEM) | [Syslog channel](https://docs.venafi.com/Docs/currentSDK/TopNav/Content/Logging/c-logging-sysLogChannelConfig-tpp.php) | Formats: CEF, JSON or BSD. Times are in UTC |
+
+Check your exact version in the [list of supported products](https://docs.venafi.com/Docs/current/TopNav/Content/Drivers/r-drivers-SysReq-supportedIntegrations.php).
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+1. **Make one service account for each connection.** Then you can turn off one without breaking the others
+2. **Give it only one policy folder.** For Terraform and cert-manager that is the `zone`
+3. **Use a token, and note when it ends.** An expired token is an easy thing to miss
+4. **Trust the server's certificate** with a CA file. Never turn the check off
+5. **Test it in a test folder** with a certificate that nobody uses
 
----
+## Syslog with TLS
 
+If the log server uses TLS, its certificate must contain **the IP address** of the log server as a Subject Alternative Name. This is needed [even if you typed a host name](https://docs.venafi.com/Docs/currentSDK/TopNav/Content/Logging/c-logging-sysLogChannelConfig-tpp.php).
+
+## It doesn't work
+
+| Problem | Check first |
+|---|---|
+| Requests fail for one CA | The CA service account, its password, and whether the CA is up |
+| Kubernetes certificates stay "not ready" | The token, and the `zone` in the issuer |
+| Terraform gets "unauthorized" | The token has ended, or lacks `certificate:manage` |
+| No events in the log system | The notification rule: it must point to the syslog channel |
+
+More help: [Common Issues](../../troubleshooting/common-issues/index.md) and [Authentication](../../security/authentication/index.md).

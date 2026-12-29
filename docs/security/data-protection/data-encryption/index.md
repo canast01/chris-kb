@@ -1,31 +1,97 @@
 ---
 tags:
   - security
+description: "Check whether disks, network traffic and SQL Server databases are encrypted, and keep the keys safe."
 ---
 # Data Protection — Data Encryption
 
-```bash
-# Check if encrypted
-cryptsetup isLuks /dev/sdb && echo "LUKS" || echo "Not encrypted"
+<div class="kb-summary">
+Is the data encrypted, and can you still open it if a server is lost?
 
-# List open encrypted volumes
+*Applies to: Linux LUKS, TLS on nginx, SQL Server TDE*
+</div>
+
+```d2
+direction: right
+
+d: "Data"
+r: "At rest:\ndisk or database"
+t: "In transit:\nTLS"
+k: "Key or certificate"
+b: "Backup of the key,\nkept somewhere else"
+
+d -> r
+d -> t
+r -> k: needs
+t -> k: needs
+k -> b: copy
+```
+
+**The main rule:** encrypted data is only as safe as its key. If you lose the key, you lose the data. A backup of the data doesn't help without the key.
+
+## Before you begin
+
+- You need root on Linux, or a database admin account on SQL Server
+- The checks here only read. Backing up a header or a key makes a **secret file**, so decide first where to keep it
+- Turning on encryption is a change. Plan it, get approval, and test it on a test system
+
+## Linux disks (LUKS)
+
+These commands only read:
+
+```bash
+# Is this disk encrypted?
+cryptsetup isLuks /dev/sdb && echo "LUKS" || echo "Not LUKS, or no permission: run as root"
+
+# Which encrypted disks are open now?
 dmsetup ls --target crypt
 
-# Dump LUKS header info
+# Show the header: version, cipher and key slots
 cryptsetup luksDump /dev/sdb
 ```
 
-```nginx
-ssl_protocols TLSv1.2 TLSv1.3;
-ssl_prefer_server_ciphers on;
-ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384';
+**Back up the header.** If the header is damaged, [all data is lost for good unless you have a header backup](https://gitlab.com/cryptsetup/cryptsetup/-/blob/main/man/cryptsetup.8.adoc).
+
+```bash
+# Writes a copy of the header to a file. It doesn't change the disk
+cryptsetup luksHeaderBackup /dev/sdb --header-backup-file /secure/sdb-luks-header.img
 ```
 
-!!! danger "Database encryption commands removed"
-    The old block turned on encryption **without first backing up the certificate and private key**. If the certificate isn't available, or you move or restore the database on another server, [Microsoft's TDE guide](https://learn.microsoft.com/sql/relational-databases/security/encryption/transparent-data-encryption) says you need backups of **both the certificate and its private key**. **Without them, you can't open the database.** Microsoft also says never to drop the certificate that protects the encryption key, and to keep it even after turning encryption off. An expired certificate still works for this type of encryption. **If encryption may be on, contact the database and backup teams straight away, even if the database works.** Check that the exact certificate and private key are backed up in approved secure storage, **away from the server and database backups**. Keep the password for the private key file separate and secure. **Don't delete, replace or rename a certificate or key, turn encryption off, or restart, stop, detach or move the database to fix this.** If the certificate may be missing, contact Microsoft support immediately. Don't overwrite any copies. If the database won't open or data may be lost, treat it as an emergency. The recovery details come from Microsoft. The rest is general safety guidance.
+- Keep the file somewhere safe, **not on the same server**
+- Treat it as a secret. It opens the disk with any passphrase that was valid when you made the copy, [even if you removed that passphrase later](https://gitlab.com/cryptsetup/cryptsetup/-/blob/main/man/cryptsetup-luksHeaderBackup.8.adoc)
+- Make a new copy after you change a passphrase, and destroy the old copy
+
+## Network traffic (TLS)
+
+Allow only TLS 1.2 and 1.3. In nginx:
+
+```nginx
+ssl_protocols TLSv1.2 TLSv1.3;
+```
+
+For the list of ciphers, use the [Mozilla generator](https://ssl-config.mozilla.org/) instead of an old list from a web page. Test the file before you reload:
+
+```bash
+nginx -t
+```
+
+Check from another computer. The first command must fail, and the second must work:
+
+```bash
+openssl s_client -connect app.example.com:443 -servername app.example.com -tls1_1 </dev/null
+openssl s_client -connect app.example.com:443 -servername app.example.com -tls1_2 </dev/null
+```
+
+The first test can also fail because your own `openssl` no longer supports TLS 1.1. The [TLS page](../../../networking/protocols/tls/index.md) explains more.
+
+## SQL Server databases (TDE)
+
+!!! danger "Back up the certificate AND its private key first"
+    TDE encrypts the database files. To open the database on another server, you need [both the certificate and its private key](https://learn.microsoft.com/sql/relational-databases/security/encryption/transparent-data-encryption). **Without them, you can't open the database or restore its backup.**
+
+This only reads. It shows when the private key was last backed up:
 
 ```sql
--- View only: check when the certificate's private key was last backed up
 USE master;
 SELECT pvt_key_last_backup_date,
        DB_NAME(dek.database_id) AS encrypted_database,
@@ -35,35 +101,24 @@ INNER JOIN sys.dm_database_encryption_keys AS dek
         ON c.thumbprint = dek.encryptor_thumbprint;
 ```
 
-**`NULL` means the private key hasn't been backed up from this server. Get help straight away.** A blank result doesn't prove that encryption is off. An old date may not match the copies you have. **A date doesn't prove that the files work or that you can restore the database.**
+| Result | What it means |
+|---|---|
+| `NULL` | The key was **never backed up from this server**. Call the database team now, even if the database works |
+| A date | A backup was made. It doesn't prove that you still have the files, or that they work |
+| No rows | This doesn't prove that encryption is off. Ask the database team |
 
-**Before turning on encryption:**
+**If the certificate may be missing:** don't delete, replace or rename a certificate or key. Don't turn encryption off. Don't restart, stop, detach or move the database. Call Microsoft support.
 
-1. Check the exact database, SQL Server version and edition, backups, free space, availability groups and recovery plan with its owner. Get approval.
-2. Have the database team create the master key and certificate. Use unique passwords from approved secure storage, **never from this page**. **If a master key or certificate already exists, don't replace it.** Find out what uses it.
-3. Back up the certificate **and its private key**. Use a separate password for the private key file. Keep copies and that password in approved secure storage, away from the server and database backups.
-4. **Stop.** Check that both backup commands finished and both files are there. Use copies of the files and a database backup to test a restore on a separate test server.
-5. Get separate approval to turn on encryption. Check its progress until it finishes, then make and test a new database backup.
-6. Keep the right certificate, private key and password for as long as **any backup** may need them.
+**Before you turn on TDE:**
 
+1. Check the SQL Server version and edition, the backups, the free space and any availability group with the owner. Get approval.
+2. Let the database team create the master key and the certificate. If one already exists, **don't replace it**. Find out what uses it.
+3. Back up the certificate and its private key. Use a separate password for the key file.
+4. **Stop here and test.** Restore a database backup on a test server with copies of those files.
+5. Now turn on encryption. Wait until it finishes. Then make a new backup and test it.
+6. Keep the certificate, the key and the password for as long as **any backup** may need them, even after you turn encryption off. An expired certificate still works for TDE.
 
-```d2
-direction: down
+## Next
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
-
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
-
-## Before you begin
-
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
-
----
-
+- [Key Management](../key-management/index.md): who holds the keys, and how to change them
+- [Data Classification](../data-classification/index.md): which data must be encrypted

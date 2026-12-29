@@ -2,133 +2,209 @@
 tags:
   - ansible
   - architecture
+description: "Connect Ansible to VMware, HashiCorp Vault, GitHub Actions, Jenkins, ServiceNow, network devices and Active Directory."
 ---
 # Ansible — Integrations
+
+<div class="kb-summary">
+Connect Ansible to other systems without putting passwords in the wrong place.
+
+*Applies to: ansible-core 2.x and the collections named below*
+</div>
+
+```d2
+direction: right
+
+t: "Git, GitHub Actions\nor Jenkins"
+a: "Ansible"
+v: "HashiCorp Vault:\npasswords"
+s: "ServiceNow:\nchange"
+h: "Servers, vCenter,\nnetwork devices"
+
+t -> a: starts it
+a -> v: reads a password
+a -> s: opens and closes
+a -> h: makes the change
+```
+
+## Rules for every connection
+
+- **No passwords in a playbook.** Read them from a vault
+- Put `no_log: true` on tasks that handle a password
+- **Keep SSH host checks on.** They [protect you against a fake server](https://docs.ansible.com/projects/ansible/latest/inventory_guide/connection_details.html). An older version of this page turned them off
+- Fix the version of each collection in `requirements.yml`, so an update can't surprise you
+
+## VMware
 
 ```bash
 ansible-galaxy collection install community.vmware
 pip install -r ~/.ansible/collections/ansible_collections/community/vmware/requirements.txt
 ```
 
-
-```text title="Expected output"
-Output varies; see https://github.com/ansible-collections/community.vmware#installation (requirements.txt currently lists vcf-sdk>=9.0.0.0)
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
-    | `ERROR: Could not find a version that satisfies the requirement ...` | Verify pip can reach PyPI and that your Python version is supported by the packages in the collection's `requirements.txt`. |
+    | `ERROR: Could not find a version that satisfies the requirement ...` | Can pip reach PyPI? Does the collection support your Python version? |
+
+## HashiCorp Vault
 
 ```bash
 ansible-galaxy collection install community.hashi_vault
 pip install hvac
 ```
+
+For the KV version 2 store, use the [`vault_kv2_get`](https://docs.ansible.com/projects/ansible/latest/collections/community/hashi_vault/vault_kv2_get_lookup.html) lookup:
+
 ```yaml
 vars:
-  db_password: "{{ lookup('community.hashi_vault.hashi_vault', 'secret/data/prod/db:password') }}"
-  api_token:   "{{ lookup('community.hashi_vault.hashi_vault', 'secret/data/api:token') }}"
+  db_password: "{{ lookup('community.hashi_vault.vault_kv2_get', 'prod/db', engine_mount_point='secret', url='https://vault.example.com').secret.password }}"
 ```
+
+`prod/db` is the path **without** `data/`. The lookup adds that itself.
+
+## GitHub Actions
+
+Save the host keys of your servers as a secret, once, after you checked them:
+
 ```yaml
-# .github/workflows/deploy.yml
-- name: Run Ansible playbook
-  run: |
-    ansible-playbook -i inventory/prod/ site.yml \
-      --extra-vars "version=${{ github.sha }}"
+- name: Run the playbook
   env:
-    ANSIBLE_HOST_KEY_CHECKING: "False"
-    ANSIBLE_VAULT_PASSWORD_FILE: ~/.vault_pass
+    SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+    VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+    ANSIBLE_VAULT_PASSWORD_FILE: ${{ runner.temp }}/vault_pass
+  run: |
+    install -d -m 700 ~/.ssh
+    printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    (umask 077; printf '%s' "$VAULT_PASSWORD" > "$ANSIBLE_VAULT_PASSWORD_FILE")
+    ansible-playbook -i inventory/prod/ site.yml --extra-vars "version=$GITHUB_SHA"
+
+- name: Remove the password file
+  if: always()
+  run: rm -f "${{ runner.temp }}/vault_pass"
 ```
+
+## Jenkins
+
 ```groovy
-// Jenkins Pipeline
 withCredentials([sshUserPrivateKey(credentialsId: 'ansible-key', keyFileVariable: 'KEY')]) {
-  sh "ansible-playbook -i inventory/prod/ site.yml --private-key $KEY"
+  sh 'ansible-playbook -i inventory/prod/ site.yml --private-key "$KEY"'
 }
 ```
+
+**Use single quotes around the command.** With double quotes, [Jenkins puts the secret itself in the command](https://www.jenkins.io/doc/book/pipeline/jenkinsfile), and others on the server can see it.
+
+## ServiceNow
+
 ```bash
 ansible-galaxy collection install servicenow.itsm
 ```
+
 ```yaml
-- name: Open change request
+- name: Open a change
   servicenow.itsm.change_request:
-    instance:
+    instance: &snow
       host: https://example.service-now.com
       username: "{{ snow_user }}"
       password: "{{ snow_password }}"
     state: new
     type: standard
-    short_description: "Automated patching — {{ ansible_date_time.date }}"
+    short_description: "Automated patching {{ ansible_facts['date_time']['date'] }}"
     assignment_group: "Linux Operations"
-  register: change_request
+  register: change
+  delegate_to: localhost
+  run_once: true
 
-- name: Close change request
+- name: Close the change
   servicenow.itsm.change_request:
-    instance:
-      host: https://example.service-now.com
-      username: "{{ snow_user }}"
-      password: "{{ snow_password }}"
-    sys_id: "{{ change_request.record.sys_id }}"
+    instance: *snow
+    sys_id: "{{ change.record.sys_id }}"
     state: closed
+    assignment_group: "Linux Operations"
     close_code: successful
     close_notes: "Completed successfully"
+  delegate_to: localhost
+  run_once: true
 ```
+
+- Your ServiceNow may not allow a jump from `new` to `closed`. Then go through [each state](https://galaxy.ansible.com/ui/repo/published/servicenow/itsm/docs/incident_management): `scheduled`, `implement`, `review`, `closed`
+- **Close it as successful only if the work succeeded.** Put the work in a `block` with a `rescue` part that writes the failure in the change
+
+## Network devices
+
 ```ini
 # inventory
 [ios_routers]
-router01 ansible_host=10.0.0.1 ansible_network_os=cisco.ios.ios ansible_connection=network_cli
+router01 ansible_host=10.0.0.1
+
+[ios_routers:vars]
+ansible_network_os=cisco.ios.ios
+ansible_connection=ansible.netcommon.network_cli
 
 [eos_switches]
-switch01 ansible_host=10.0.1.1 ansible_network_os=arista.eos.eos ansible_connection=httpapi ansible_httpapi_use_ssl=true
+switch01 ansible_host=10.0.1.1
+
+[eos_switches:vars]
+ansible_network_os=arista.eos.eos
+ansible_connection=ansible.netcommon.httpapi
+ansible_httpapi_use_ssl=true
+ansible_httpapi_validate_certs=true
 ```
+
 ```yaml
-- name: Backup IOS running config
+- name: Save the running config
   cisco.ios.ios_config:
     backup: true
     backup_options:
       dir_path: /srv/ansible/network-backups/
-      filename: "{{ inventory_hostname }}-{{ ansible_date_time.date }}.cfg"
+      filename: "{{ inventory_hostname }}.cfg"
 ```
+
+These files hold secrets, such as password hashes. Limit who can read the folder.
+
+## Active Directory
+
 ```yaml
-- name: Create AD computer object
+- name: Create the computer account
   microsoft.ad.computer:
     name: "{{ inventory_hostname_short }}"
-    dns_hostname: "{{ ansible_fqdn }}"
+    dns_hostname: "{{ ansible_facts['fqdn'] }}"
     path: "OU=Servers,DC=example,DC=com"
     state: present
   delegate_to: dc01.example.com
 
-- name: Join Linux host to AD
+- name: Is this server in the domain already?
+  ansible.builtin.command: realm list --name-only
+  register: joined
+  changed_when: false
+
+- name: Join the domain
   ansible.builtin.command:
     cmd: "realm join --user={{ ad_join_user }} {{ ad_domain }}"
-  environment:
-    PASSWD: "{{ ad_join_password }}"
+    stdin: "{{ ad_join_password }}"
+  when: ad_domain not in joined.stdout_lines
   no_log: true
 ```
+
+The check in the middle makes it safe to run the playbook twice. More about the join: [Linux directory integration](../../../../compute/linux/directory-integration/index.md).
+
+## Nagios
+
 ```yaml
-- name: Schedule Nagios downtime before maintenance
+- name: No alerts for one hour
   community.general.nagios:
     action: downtime
-    start: "{{ ansible_date_time.epoch }}"
     minutes: 60
     host: "{{ inventory_hostname }}"
-    services: all
+    services: "{{ item }}"
     author: ansible
-    comment: "Automated maintenance window"
+    comment: "Planned maintenance"
+  loop: [host, all]
+  delegate_to: nagios.example.com
 ```
 
----
+`all` covers the services but [not the host itself](https://docs.ansible.com/ansible/latest/collections/community/general/nagios_module.html). That's why the task runs twice. It must run **on the Nagios server**, so `delegate_to` is needed.
 
-```d2
-direction: down
+## Next
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
-
-component_a -> component_b: uses
-component_b -> component_c: uses
-```
-
-## See also
-
-- [Ansible — Design Standards](../design-standards/)
+- [Design Standards](../design-standards/index.md)
+- [Encryption and secrets](../../security/encryption/index.md)

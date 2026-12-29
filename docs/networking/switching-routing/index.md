@@ -1,286 +1,203 @@
 ---
 tags:
   - networking
+description: "Check and change VLANs, trunks, routes, OSPF and BGP on Cisco switches, and test the network from Linux and Windows."
 ---
 # Networking — Switching & Routing
 
-```bash
-show vlan brief
-show vlan id <id>
-show interfaces trunk
-show interface <int> status
-```
+<div class="kb-summary">
+Which command shows a VLAN, a trunk or a route, and how do you change it safely?
 
-```bash
-interface <int>
-  switchport mode trunk
-  switchport trunk allowed vlan <id1>,<id2>
-  switchport trunk native vlan <native_id>
-```
-
-```bash
-switchport trunk allowed vlan add <id>
-switchport trunk allowed vlan remove <id>
-```
-
-```bash
-# Confirm VLAN exists
-show vlan brief | include <id>
-
-# Confirm port is in correct VLAN
-show interface <int> status
-
-# Confirm VLAN crosses trunk
-show interfaces trunk | include <id>
-
-# End-to-end test
-ping <ip_on_same_vlan>
-```
-
-```bash
-configure terminal
-vlan <id>
-  name <vlan_name>
-exit
-```
-
-```bash
-interface <int>
-  switchport mode access
-  switchport access vlan <id>
-  description <description>
-  no shutdown
-exit
-```
-
-```bash
-interface <int>
-  switchport mode trunk
-  switchport trunk encapsulation dot1q    # if required by platform
-  switchport trunk native vlan <native_id>
-  switchport trunk allowed vlan <id1>,<id2>,<id3>
-  no shutdown
-exit
-```
-
-```bash
-interface <int>
-  switchport trunk allowed vlan add <id>
-```
-
-```bash
-interface <int>
-  switchport trunk allowed vlan remove <id>
-```
-
-```bash
-copy running-config startup-config
-# or (NX-OS)
-copy running-config startup-config vdc-all
-```
-
-```bash
-# Confirm VLAN exists
-show vlan brief | include <id>
-
-# Confirm port VLAN assignment
-show interface <int> status
-
-# Confirm trunk carries VLAN
-show interfaces trunk | include <id>
-
-# Confirm VLAN on both sides of a trunk
-# (Run on both switches)
-```
-
-```bash
-ip route show
-ip route get <destination_ip>    # show which route would be used
-```
-```cmd
-route print
-```
-```bash
-show ip route
-show ip route <destination>
-show ip route summary
-```
-
-```bash
-# Linux — confirm default route
-ip route show default
-
-# Windows
-route print 0.0.0.0
-```
-
-```bash
-# Check OSPF neighbor state
-show ip ospf neighbor
-
-# Verify OSPF routes
-show ip route ospf
-
-# OSPF interface status
-show ip ospf interface brief
-```
-
-```bash
-# BGP summary (neighbor states)
-show bgp summary
-show bgp neighbors <ip>
-
-# BGP routes
-show bgp
-show bgp routes
-```
-
-```bash
-# Linux — add a static route
-ip route add <network>/<prefix> via <gateway>
-
-# Persist (add to /etc/network/interfaces or nmcli)
-nmcli connection modify <conn> +ipv4.routes "<network>/<prefix> <gateway>"
-```
-
-```bash
-traceroute <destination>    # Linux
-tracert <destination>       # Windows
-```
-
-```bash
-# Capture current route table
-ip route show > /tmp/routes-before.txt
-
-# Capture traceroute to critical destinations
-traceroute <production_host> >> /tmp/routes-before.txt
-traceroute <storage_vip> >> /tmp/routes-before.txt
-traceroute <replication_peer> >> /tmp/routes-before.txt
-```
-
-```bash
-# Compare route tables
-ip route show > /tmp/routes-after.txt
-diff /tmp/routes-before.txt /tmp/routes-after.txt
-
-# Confirm specific routes still present
-ip route get <destination>
-
-# Trace paths to critical systems
-traceroute <production_host>
-traceroute <storage_vip>
-```
-
-```bash
-ip route show default
-ping <gateway_ip>
-```
-
-```bash
-show ip ospf neighbor            # all neighbors in FULL state
-show ip ospf neighbor <id>       # specific neighbor detail
-show ip route ospf               # routes learned via OSPF
-```
-
-```bash
-show bgp summary                  # peer state: Established
-show bgp neighbors <ip> routes    # routes received from peer
-```
-
-```bash
-CA=/path/to/app-vip-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Confirm key services reachable after routing change
-nc -zv <storage_vip> 443    # storage management
-nc -zv <vcenter_fqdn> 443   # vCenter
-curl --cacert "$CA" https://<app_vip>/  # application VIP
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# Linux — ipcalc
-ipcalc 10.10.10.0/24
-
-# Python one-liner
-python3 -c "import ipaddress; n = ipaddress.ip_network('10.10.10.0/24'); print(n.network_address, n.broadcast_address, n.num_addresses)"
-```
-
-```bash
-ipcalc 10.10.10.45/24
-# Returns: network, broadcast, first/last usable host
-```
-
-```bash
-python3 -c "
-import ipaddress
-a = ipaddress.ip_address('10.10.10.45')
-b = ipaddress.ip_address('10.10.10.200')
-net = ipaddress.ip_network('10.10.10.0/24')
-print(a in net, b in net)
-"
-```
-
-```bash
-# Linux — show all routes
-ip route show
-
-# Check for overlap manually or with ipcalc
-ipcalc <new_network>/<prefix>
-```
-
-```bash
-ip addr show
-ip addr show <interface>
-ip addr add <ip>/<prefix> dev <interface>
-ip route add default via <gateway>
-```
-```powershell
-Get-NetIPAddress
-Get-NetIPConfiguration
-ipconfig /all
-```
-```bash
-# Test TCP port reachability
-nc -zv <host> <port>
-telnet <host> <port>
-
-# PowerShell
-Test-NetConnection <host> -Port <port>
-```
-
-```bash
-# Linux
-ss -tnp         # TCP connections with process info
-ss -tnlp        # listening ports
-netstat -tnp    # legacy equivalent
-
-# Windows
-netstat -ano
-Get-NetTCPConnection
-```
-
-```bash
-# Check interface MTU
-ip link show <interface>
-
-# Test path MTU (don't-fragment bit)
-ping -M do -s 1472 <destination>    # 1500 MTU test
-ping -M do -s 8972 <destination>    # 9000 MTU test
-
-# Windows
-ping /f /l 1472 <destination>
-```
+*Applies to: Cisco IOS XE and NX-OS, Linux, Windows*
+</div>
 
 ```d2
 direction: down
 
-component_a: "Component A" {shape: rectangle}
-component_b: "Component B" {shape: rectangle}
-component_c: "Component C" {shape: rectangle}
+a: "Two devices can't\nreach each other"
+b: "Same network?" {shape: diamond}
+v: "Check the VLAN:\nport, then trunk"
+r: "Check the route:\ngateway, then path"
+p: "Does ping work?" {shape: diamond}
+f: "Test the port.\nThink of a firewall"
+m: "Test large packets\n(MTU)"
 
-component_a -> component_b: uses
-component_b -> component_c: uses
+a -> b
+b -> v: yes
+b -> r: no
+v -> p
+r -> p
+p -> f: "yes, but the app fails"
+p -> m: only small packets
 ```
+
+In the commands, replace the text between `< >`.
+
+## Look at VLANs and ports
+
+These only read:
+
+| You want to see | IOS XE | NX-OS |
+|---|---|---|
+| All VLANs | `show vlan brief` | `show vlan brief` |
+| State and VLAN of the ports | `show interfaces status` | `show interface status` |
+| Trunks and their VLANs | `show interfaces trunk` | `show interface trunk` |
+| Where a MAC address is | `show mac address-table address <mac>` | the same |
+
+**A VLAN must exist on every switch on the path, and every trunk must allow it.** Check both ends of each trunk.
+
+## Change a VLAN
+
+Save the old settings first: `show running-config interface <int>`. Make changes in an agreed time window.
+
+**Create a VLAN and put a port in it:**
+
+```text
+configure terminal
+vlan <id>
+ name <name>
+exit
+interface <int>
+ description <what is connected>
+ switchport mode access
+ switchport access vlan <id>
+ no shutdown
+end
+```
+
+!!! danger "On a trunk, always type `add` or `remove`"
+    `switchport trunk allowed vlan 40` **replaces the whole list**. All other VLANs on that trunk stop at once. With `add`, the [other VLANs stay](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-16/command_reference/b_1716_9300_cr/vlan_commands.html).
+
+```text
+configure terminal
+interface <int>
+ switchport trunk allowed vlan add <id>
+end
+show running-config interface <int>
+```
+
+**New trunk.** Only here do you type the full list. The native VLAN must be [the same on both ends](https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/vlan/vlan-configuration-guide/configure-vlan.html):
+
+```text
+interface <int>
+ switchport mode trunk
+ switchport trunk native vlan <native-id>
+ switchport trunk allowed vlan <id1>,<id2>,<id3>
+```
+
+Some old switches first need `switchport trunk encapsulation dot1q`. If your switch doesn't know that command, you don't need it.
+
+**Save it when it works:**
+
+```text
+copy running-config startup-config
+```
+
+Don't save before you have tested. A restart then brings back the old settings. On a Nexus 7000 with several virtual switches (VDCs), `copy running-config startup-config vdc-all` [saves all of them](https://www.cisco.com/en/US/docs/switches/datacenter/sw/5_x/nx-os/virtual_device_context/command/reference/vdc_commands.html). It only works in the default VDC.
+
+## Look at routes
+
+| You want to see | Linux | Windows | Cisco |
+|---|---|---|---|
+| All routes | `ip route show` | `route print` | `show ip route` |
+| The route to one address | `ip route get <ip>` | `Find-NetRoute -RemoteIPAddress <ip>` | `show ip route <ip>` |
+| The default gateway | `ip route show default` | `route print 0.0.0.0` | `show ip route 0.0.0.0` |
+| The path | `traceroute <ip>` | `tracert <ip>` | `traceroute <ip>` |
+
+**Add a route on Linux.** The first command is gone after a restart. Use it to test:
+
+```bash
+ip route add <network>/<prefix> via <gateway>
+```
+
+To keep it (NetworkManager):
+
+```bash
+nmcli connection modify <connection> +ipv4.routes "<network>/<prefix> <gateway>"
+nmcli connection up <connection>
+```
+
+`connection up` can break your session for a moment. Have console access ready.
+
+## OSPF and BGP
+
+```text
+show ip ospf neighbor
+show ip ospf interface brief
+show ip route ospf
+
+show ip bgp summary
+show ip bgp neighbors <ip>
+show ip route bgp
+```
+
+| What you see | What it means |
+|---|---|
+| OSPF `FULL` | Good |
+| OSPF `2WAY/DROTHER` | [Also good](https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html) on a shared network. Routers are only `FULL` with the two leaders (DR and BDR) |
+| OSPF stuck in another state | Compare the MTU, area, timers and password on both sides |
+| BGP: a **number** in the last column | The session is up. It's the number of routes received |
+| BGP: a **word**, for example `Idle` or `Active` | The session is **down**. `Active` doesn't mean that it works |
+
+## Before and after a change
+
+Save the state before, and compare it after:
+
+```bash
+{ ip route show; traceroute -n <important-server>; } > ~/routes-before.txt
+
+# ... the change ...
+
+{ ip route show; traceroute -n <important-server>; } > ~/routes-after.txt
+diff ~/routes-before.txt ~/routes-after.txt
+```
+
+The times in `traceroute` always differ. Look at the addresses. Do this also for storage, vCenter and replication.
+
+## Test a connection
+
+```bash
+# Is the port open? (Linux)
+nc -zv <host> <port>
+
+# Is the website OK? CA is the certificate of the CA that signed it. Never use -k
+CA=/path/to/ca.pem
+curl --cacert "$CA" https://<app-address>/
+
+# Who is connected, and which ports are open on this server?
+ss -tnp
+ss -tnlp
+```
+
+```powershell
+Test-NetConnection <host> -Port <port>
+Get-NetTCPConnection -State Listen
+Get-NetIPConfiguration
+```
+
+**Large packets (MTU).** The number is the MTU minus 28 bytes:
+
+```bash
+ip link show <interface>
+ping -M do -s 1472 -c 4 <host>    # for MTU 1500
+ping -M do -s 8972 -c 4 <host>    # for MTU 9000
+```
+
+On Windows: `ping -f -l 1472 <host>`. If the small ping works and the large one doesn't, a device on the path has a lower MTU.
+
+## Calculate a network
+
+```bash
+# First address, last address and size of a network
+python3 -c "import ipaddress; n = ipaddress.ip_network('10.10.10.0/24'); print(n[0], n[-1], n.num_addresses)"
+
+# Do two networks overlap?
+python3 -c "import ipaddress as i; print(i.ip_network('10.10.0.0/16').overlaps(i.ip_network('10.10.10.0/24')))"
+```
+
+Check for overlap **before** you hand out a new network.
+
+## Next
+
+- [Network troubleshooting](../troubleshooting/index.md)
+- [Network design](../network-design/index.md)
