@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server encryption — Transparent Data Encryption (TDE), Always Encrypted, column-level encryption, TLS for connections, and backup encryption.">
+        <meta name="description" content="SQL Server encryption: TLS certificates for connections, TDE for databases, encrypted backups, Always Encrypted and key backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Encryption", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server encryption — Transparent Data Encryption (TDE), Always Encrypted, column-level encryption, TLS for connections, and backup encryption.", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Encryption", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server encryption: TLS certificates for connections, TDE for databases, encrypted backups, Always Encrypted and key backups.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Encryption - Chris KB" />
-<meta property="og:description" content="SQL Server encryption — Transparent Data Encryption (TDE), Always Encrypted, column-level encryption, TLS for connections, and backup encryption." />
+<meta property="og:description" content="SQL Server encryption: TLS certificates for connections, TDE for databases, encrypted backups, Always Encrypted and key backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Encryption - Chris KB" />
-<meta property="twitter:description" content="SQL Server encryption — Transparent Data Encryption (TDE), Always Encrypted, column-level encryption, TLS for connections, and backup encryption." />
+<meta property="twitter:description" content="SQL Server encryption: TLS certificates for connections, TDE for databases, encrypted backups, Always Encrypted and key backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/security/encryption.png" />
 </head>
   
@@ -3071,10 +3071,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#transparent-data-encryption-tde" class="md-nav__link">
+  <a href="#encrypt-connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Transparent Data Encryption (TDE)
+        Encrypt Connections
       
     </span>
   </a>
@@ -3082,10 +3082,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#always-encrypted" class="md-nav__link">
+  <a href="#encrypt-a-database-with-tde" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Always Encrypted
+        Encrypt a Database with TDE
       
     </span>
   </a>
@@ -3093,10 +3093,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tls-for-client-connections" class="md-nav__link">
+  <a href="#load-the-certificate-on-another-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TLS for Client Connections
+        Load the Certificate on Another Server
       
     </span>
   </a>
@@ -3104,10 +3104,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-encryption" class="md-nav__link">
+  <a href="#encrypt-a-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Encryption
+        Encrypt a Backup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hide-columns-from-administrators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hide Columns from Administrators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7962,75 +7984,122 @@
 
 <h1 id="sql-server-encryption">SQL Server — Encryption<a class="headerlink" href="#sql-server-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server encryption — Transparent Data Encryption (TDE), Always Encrypted, column-level encryption, TLS for connections, and backup encryption.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Encrypt SQL Server connections, databases and backups, and keep the certificates safe.</p>
+<p><em>Applies to: SQL Server 2019, 2022 and 2025 on Windows Server</em></p>
 </div>
-<p><img alt="SQL Server — Encryption" src="../../../../../assets/compute-windows-server-sql-server-security-encryption.svg" /></p>
+<p><img alt="SQL Server — Encryption diagram: Create the certificate, Back it up, with its private key, Did a test restore work?, Turn on encryption" src="kroki-generated-7aa7af4f-6eed-3de7-bfab-21f71f38d6a8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/sql/sql-server/">Microsoft's SQL Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> <code>sysadmin</code>, or <code>securityadmin</code> for logins</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one admin session open</strong> until you have tested a new login</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="transparent-data-encryption-tde">Transparent Data Encryption (TDE)<a class="headerlink" href="#transparent-data-encryption-tde" title="Permanent link">&para;</a></h2>
-<p>TDE encrypts data and log files at rest. I/O is encrypted/decrypted transparently.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- 1. Create a master key only if the database team confirms there isn't one</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">MASTER</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;strong-password&gt;'</span><span class="p">;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">-- 2. Create certificate</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="n">TDE_Cert</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">SUBJECT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'TDE Certificate'</span><span class="p">;</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1">-- 3. Back up the certificate and private key BEFORE turning on encryption.</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1">-- Copy both files off this server, store the password separately, and test a restore.</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">BACKUP</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="n">TDE_Cert</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">FILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'D:\Cert\TDE_Cert.cer'</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="n">PRIVATE</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">FILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'D:\Cert\TDE_Cert.pvk'</span><span class="p">,</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;strong-password&gt;'</span><span class="p">);</span>
+<h2 id="encrypt-connections">Encrypt Connections<a class="headerlink" href="#encrypt-connections" title="Permanent link">&para;</a></h2>
+<p>By default, SQL Server uses a certificate it made itself. Clients can't check who made that, so use one from your CA.</p>
+<p>The certificate must:</p>
+<ul>
+<li>be for <strong>server authentication</strong>, and still be valid</li>
+<li>have every name that clients use, including the availability group listener</li>
+<li>be in the <strong>local computer</strong> store, with a private key that the SQL Server service account can read</li>
+</ul>
+<p>To set it up:</p>
+<ol>
+<li>Open <strong>SQL Server Configuration Manager</strong>, then <strong>SQL Server Network Configuration</strong></li>
+<li>Right-click <strong>Protocols for</strong> your instance, and choose <strong>Properties</strong></li>
+<li>Pick the certificate on the <strong>Certificate</strong> tab</li>
+<li>Restart SQL Server at an agreed time. <strong>If the service account can't read the key, SQL Server may not start</strong></li>
+<li>Test from another computer, without the "trust server certificate" option</li>
+<li>When every app works, set <strong>Force Encryption</strong> to <strong>Yes</strong> on the <strong>Flags</strong> tab, and restart again</li>
+</ol>
+<p>See which connections aren't encrypted:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">login_name</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">host_name</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">program_name</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">encrypt_option</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_connections</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_sessions</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">session_id</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">encrypt_option</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'FALSE'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">net_transport</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'Shared memory'</span><span class="p">;</span>
 </code></pre></div>
-<p><strong>Stop here. Don't run the next block yet.</strong> If the backup failed, or you aren't sure it worked, <strong>don't turn on encryption</strong>. Check that both files are there, and that they and the password are stored securely away from this server. Then use copies of the files and a database backup to test a restore on a separate test server. Get separate approval before you continue.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- 4. Create database encryption key</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">USE</span><span class="w"> </span><span class="n">app_prod</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">KEY</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="n">ALGORITHM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AES_256</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="n">TDE_Cert</span><span class="p">;</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">-- 5. Enable TDE</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">app_prod</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1">-- 6. Verify</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">db_name</span><span class="p">(</span><span class="n">database_id</span><span class="p">),</span><span class="w"> </span><span class="n">encryption_state</span><span class="p">,</span><span class="w"> </span><span class="n">percent_complete</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_database_encryption_keys</span><span class="p">;</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1">-- encryption_state: 3 = encrypted</span>
+<p><strong>Force Strict Encryption</strong> (2022 and later) is stricter. Older drivers can't connect at all, so test every app first.</p>
+<p>Renew the certificate before it expires, on every replica. This needs a restart too.</p>
+<h2 id="encrypt-a-database-with-tde">Encrypt a Database with TDE<a class="headerlink" href="#encrypt-a-database-with-tde" title="Permanent link">&para;</a></h2>
+<p>TDE encrypts the database files and their backups. It doesn't hide data from people who can log in.</p>
+<div class="admonition danger">
+<p class="admonition-title">If you lose the certificate, you lose the backups</p>
+<p>Without the certificate <strong>and</strong> its private key, you can't restore the database on another server. Keep them for as long as you keep any backup that needs them.</p>
+</div>
+<ol>
+<li>
+<p>See if there's already a master key and a certificate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">symmetric_keys</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'##MS_DatabaseMasterKey##'</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">expiry_date</span><span class="p">,</span><span class="w"> </span><span class="n">pvt_key_last_backup_date</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">certificates</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'##%'</span><span class="p">;</span>
 </code></pre></div>
-<p><strong>Without the certificate and private key, you can't restore or attach the encrypted database on another server.</strong> Keep them for as long as you keep any backup that needs them.</p>
-<h2 id="always-encrypted">Always Encrypted<a class="headerlink" href="#always-encrypted" title="Permanent link">&para;</a></h2>
-<p>Column-level encryption where the encryption key never leaves the client. SQL Server only sees ciphertext.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Enabled via SQL Server Management Studio wizard</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">-- Column Master Key (CMK): stored in Windows Certificate Store or Azure Key Vault</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">-- Column Encryption Key (CEK): encrypted by CMK; stored in SQL Server</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">-- Application must use Always Encrypted-enabled driver</span>
+</li>
+<li>
+<p>Create what's missing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">MASTER</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;strong_password&gt;'</span><span class="p">;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">tde_cert</span><span class="o">&gt;</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">SUBJECT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'TDE certificate'</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="tls-for-client-connections">TLS for Client Connections<a class="headerlink" href="#tls-for-client-connections" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Configure via SQL Server Configuration Manager</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># Protocols for MSSQLSERVER → Properties → Certificate → select cert</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Force Encryption = Yes</span>
+</li>
+<li>
+<p>Back up the certificate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">BACKUP</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">tde_cert</span><span class="o">&gt;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">FILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;folder&gt;\&lt;tde_cert&gt;.cer'</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="n">PRIVATE</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">FILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;folder&gt;\&lt;tde_cert&gt;.pvk'</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">                    </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;file_password&gt;'</span><span class="p">);</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Verify connection is encrypted</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">encrypt_option</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_connections</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">@@</span><span class="n">SPID</span><span class="p">;</span>
+</li>
+<li>
+<p>Move both files off this server, and store the password somewhere else. <strong>Load them on a test server to prove they work.</strong> In an availability group, load them on every replica too</p>
+</li>
+<li>
+<p>Only then, turn on encryption:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">USE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">];</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">ALGORITHM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AES_256</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">tde_cert</span><span class="o">&gt;</span><span class="p">;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">]</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="backup-encryption">Backup Encryption<a class="headerlink" href="#backup-encryption" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">BACKUP</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">app_prod</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="k">TO</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'D:\Backup\app_prod_enc.bak'</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="n">COMPRESSION</span><span class="p">,</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">       </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="p">(</span><span class="n">ALGORITHM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AES_256</span><span class="p">,</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TDE_Cert</span><span class="p">);</span>
+</li>
+<li>
+<p>Watch it. State <code>3</code> means finished:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">encryption_state</span><span class="p">,</span><span class="w"> </span><span class="n">percent_complete</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_database_encryption_keys</span><span class="p">;</span>
 </code></pre></div>
-<hr />
+</li>
+<li>
+<p>Take a new full backup, and restore it on the test server</p>
+</li>
+</ol>
+<p>The first encryption reads and writes the whole database, so start it at a quiet time. <code>tempdb</code> gets encrypted too.</p>
+<h2 id="load-the-certificate-on-another-server">Load the Certificate on Another Server<a class="headerlink" href="#load-the-certificate-on-another-server" title="Permanent link">&para;</a></h2>
+<p>The server needs its own master key first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">tde_cert</span><span class="o">&gt;</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">FILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;folder&gt;\&lt;tde_cert&gt;.cer'</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="n">PRIVATE</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">FILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;folder&gt;\&lt;tde_cert&gt;.pvk'</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">                    </span><span class="n">DECRYPTION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;file_password&gt;'</span><span class="p">);</span>
+</code></pre></div>
+<h2 id="encrypt-a-backup">Encrypt a Backup<a class="headerlink" href="#encrypt-a-backup" title="Permanent link">&para;</a></h2>
+<p>You can do this without TDE. It needs a certificate too, and the same rule applies: <strong>back up the certificate first</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">BACKUP</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">]</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;folder&gt;\&lt;database&gt;_enc.bak'</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="n">COMPRESSION</span><span class="p">,</span><span class="w"> </span><span class="n">CHECKSUM</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">       </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="p">(</span><span class="n">ALGORITHM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AES_256</span><span class="p">,</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">CERTIFICATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="n">backup_cert</span><span class="o">&gt;</span><span class="p">);</span>
+</code></pre></div>
+<h2 id="hide-columns-from-administrators">Hide Columns from Administrators<a class="headerlink" href="#hide-columns-from-administrators" title="Permanent link">&para;</a></h2>
+<p><strong>Always Encrypted</strong> encrypts single columns, such as ID numbers, inside the app. The keys stay with the app, so even <code>sysadmin</code> can't read the data. The app's driver must support it, and many kinds of search stop working. Follow <a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine">Microsoft's guide</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>encrypt_option</code> is <code>TRUE</code> for every connection over the network</li>
+<li><code>encryption_state</code> is <code>3</code> for each database you encrypted</li>
+<li>A test restore worked with the saved certificate</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Sql Server — Hardening</a></li>
-<li><a href="../authentication/">Sql Server — Authentication</a></li>
-<li><a href="../access-control/">Sql Server — Access Control</a></li>
+<li><a href="../authentication/">SQL Server — Authentication</a></li>
+<li><a href="../../operations/backup-restore/">SQL Server — Backup and restore</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/certificate-requirements">Certificate requirements (microsoft.com)</a></li>
 </ul>
 
 
@@ -8054,7 +8123,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 23:16:58 UTC"><span class="timeago" datetime="2026-12-01T23:16:58+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 23:16:58 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:01:06 UTC"><span class="timeago" datetime="2026-12-29T07:01:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:01:06 UTC">2026-12-29</span>
   </span>
 
     

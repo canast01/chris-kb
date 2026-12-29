@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server hardening — surface area reduction, disabling xp_cmdshell, SQL Browser, CLR, linked server restrictions, auditing, and CIS benchmark key...">
+        <meta name="description" content="Harden SQL Server: updates, network access, unused features, sa and sysadmin, guest access, auditing and service accounts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Hardening", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server hardening — surface area reduction, disabling xp_cmdshell, SQL Browser, CLR, linked server restrictions, auditing, and CIS benchmark key...", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Hardening", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Harden SQL Server: updates, network access, unused features, sa and sysadmin, guest access, auditing and service accounts.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Hardening - Chris KB" />
-<meta property="og:description" content="SQL Server hardening — surface area reduction, disabling xp_cmdshell, SQL Browser, CLR, linked server restrictions, auditing, and CIS benchmark key..." />
+<meta property="og:description" content="Harden SQL Server: updates, network access, unused features, sa and sysadmin, guest access, auditing and service accounts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Hardening - Chris KB" />
-<meta property="twitter:description" content="SQL Server hardening — surface area reduction, disabling xp_cmdshell, SQL Browser, CLR, linked server restrictions, auditing, and CIS benchmark key..." />
+<meta property="twitter:description" content="Harden SQL Server: updates, network access, unused features, sa and sysadmin, guest access, auditing and service accounts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/security/hardening.png" />
 </head>
   
@@ -3099,10 +3099,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#surface-area-reduction" class="md-nav__link">
+  <a href="#limit-network-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Surface Area Reduction
+        Limit Network Access
       
     </span>
   </a>
@@ -3110,10 +3110,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#disable-sql-server-browser" class="md-nav__link">
+  <a href="#turn-off-unused-features" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Disable SQL Server Browser
+        Turn Off Unused Features
       
     </span>
   </a>
@@ -3121,10 +3121,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#remove-dangerous-logins" class="md-nav__link">
+  <a href="#clean-up-the-logins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Remove Dangerous Logins
+        Clean Up the Logins
       
     </span>
   </a>
@@ -3132,10 +3132,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#restrict-sysadmin-membership" class="md-nav__link">
+  <a href="#block-guest-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restrict sysadmin Membership
+        Block Guest Access
       
     </span>
   </a>
@@ -3143,10 +3143,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enable-sql-server-audit" class="md-nav__link">
+  <a href="#turn-on-auditing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable SQL Server Audit
+        Turn On Auditing
       
     </span>
   </a>
@@ -3154,10 +3154,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cis-benchmark-key-controls" class="md-nav__link">
+  <a href="#limit-the-service-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CIS Benchmark Key Controls
+        Limit the Service Accounts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stay-up-to-date" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stay Up to Date
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7984,103 +8006,114 @@
 
 <h1 id="sql-server-hardening">SQL Server — Hardening<a class="headerlink" href="#sql-server-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server hardening — surface area reduction, disabling xp_cmdshell, SQL Browser, CLR, linked server restrictions, auditing, and CIS benchmark key controls.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Close the common gaps in SQL Server without locking out the people and apps that need it.</p>
+<p><em>Applies to: SQL Server 2019, 2022 and 2025 on Windows Server</em></p>
 </div>
-<p><img alt="SQL Server — Hardening" src="../../../../../assets/compute-windows-server-sql-server-security-hardening.svg" /></p>
+<p><img alt="SQL Server — Hardening diagram: Install the latest update, Limit who can reach the server, Turn off what nobody uses, Clean up the logins, Turn on auditing" src="kroki-generated-49db7a8d-a57b-3c6d-8d7c-303509633986.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/sql/sql-server/">Microsoft's SQL Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> <code>sysadmin</code>, or <code>securityadmin</code> for logins</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one admin session open</strong> until you have tested a new login</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="surface-area-reduction">Surface Area Reduction<a class="headerlink" href="#surface-area-reduction" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Disable features not in use</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'show advanced options'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'xp_cmdshell'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span><span class="w">          </span><span class="c1">-- OS command execution</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'Ole Automation Procedures'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'clr enabled'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span><span class="w">           </span><span class="c1">-- if CLR not used</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'Database Mail XPs'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span><span class="w">     </span><span class="c1">-- if mail not used</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'remote admin connections'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span>
+<h2 id="limit-network-access">Limit Network Access<a class="headerlink" href="#limit-network-access" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Allow the SQL Server port (1433 by default) only from the app servers and admin computers</li>
+<li>Never make SQL Server reachable from the internet</li>
+<li>SQL Server Browser (UDP 1434) helps clients find named instances. If every client uses a fixed port, you can turn it off</li>
+</ul>
+<h2 id="turn-off-unused-features">Turn Off Unused Features<a class="headerlink" href="#turn-off-unused-features" title="Permanent link">&para;</a></h2>
+<p>See what's on now:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">value_in_use</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">configurations</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'xp_cmdshell'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Ole Automation Procedures'</span><span class="p">,</span><span class="w"> </span><span class="s1">'clr enabled'</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">               </span><span class="s1">'Ad Hoc Distributed Queries'</span><span class="p">,</span><span class="w"> </span><span class="s1">'cross db ownership chaining'</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">               </span><span class="s1">'remote admin connections'</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="disable-sql-server-browser">Disable SQL Server Browser<a class="headerlink" href="#disable-sql-server-browser" title="Permanent link">&para;</a></h2>
-<p>SQL Server Browser resolves named instances to ports. Disable if using default instance with static port 1433.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Set-Service</span> <span class="n">-Name</span> <span class="n">SQLBrowser</span> <span class="n">-StartupType</span> <span class="n">Disabled</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Stop-Service</span> <span class="n">-Name</span> <span class="n">SQLBrowser</span>
+<p><code>0</code> means off. Ask the app owners before you turn something off. For example, <code>xp_cmdshell</code> lets SQL Server run Windows commands:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'show advanced options'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'xp_cmdshell'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_configure</span><span class="w"> </span><span class="s1">'show advanced options'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">RECONFIGURE</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="remove-dangerous-logins">Remove Dangerous Logins<a class="headerlink" href="#remove-dangerous-logins" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Check for enabled guest account</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">is_disabled</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'guest'</span><span class="p">;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">-- Disable the guest login</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">guest</span><span class="w"> </span><span class="n">DISABLE</span><span class="p">;</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">-- Check for blank passwords</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">sql_logins</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">PWDCOMPARE</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span><span class="w"> </span><span class="n">password_hash</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<p>Database Mail is fine to leave on if your alerts use it.</p>
+<h2 id="clean-up-the-logins">Clean Up the Logins<a class="headerlink" href="#clean-up-the-logins" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>See who is in <code>sysadmin</code>. Each one needs a reason:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">type_desc</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">is_disabled</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_role_members</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rm</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">role_principal_id</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">member_principal_id</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'sysadmin'</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="restrict-sysadmin-membership">Restrict sysadmin Membership<a class="headerlink" href="#restrict-sysadmin-membership" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- Audit sysadmin members</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">member</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_role_members</span><span class="w"> </span><span class="n">rm</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">role_principal_id</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">member_principal_id</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'sysadmin'</span><span class="p">;</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1">-- Remove unwanted sysadmin</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">sysadmin</span><span class="w"> </span><span class="k">DROP</span><span class="w"> </span><span class="n">MEMBER</span><span class="w"> </span><span class="n">username</span><span class="p">;</span>
+</li>
+<li>
+<p>Turn off <code>sa</code>. <strong>First test that another <code>sysadmin</code> login works</strong>, and that no app uses <code>sa</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">sa</span><span class="w"> </span><span class="n">DISABLE</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="enable-sql-server-audit">Enable SQL Server Audit<a class="headerlink" href="#enable-sql-server-audit" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Server-level audit: log all login events</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="n">DBA_Audit</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="k">TO</span><span class="w"> </span><span class="n">FILE</span><span class="w"> </span><span class="p">(</span><span class="n">FILEPATH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'C:\SQLAudit\'</span><span class="p">,</span><span class="w"> </span><span class="n">MAXSIZE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="n">MB</span><span class="p">,</span><span class="w"> </span><span class="n">MAX_ROLLOVER_FILES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="n">ON_FAILURE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">CONTINUE</span><span class="p">);</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="n">SPECIFICATION</span><span class="w"> </span><span class="n">DBA_Audit_Spec</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="k">FOR</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="n">DBA_Audit</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="p">(</span><span class="n">FAILED_LOGIN_GROUP</span><span class="p">),</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="p">(</span><span class="n">SUCCESSFUL_LOGIN_GROUP</span><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="k">STATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">);</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="n">DBA_Audit</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="k">STATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">);</span>
+</li>
+<li>
+<p>Look for SQL logins with weak settings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">is_policy_checked</span><span class="p">,</span><span class="w"> </span><span class="n">is_disabled</span><span class="p">,</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">       </span><span class="n">PWDCOMPARE</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span><span class="w"> </span><span class="n">password_hash</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blank_password</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">sql_logins</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="cis-benchmark-key-controls">CIS Benchmark Key Controls<a class="headerlink" href="#cis-benchmark-key-controls" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Verification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>xp_cmdshell = 0</code></td>
-<td><code>SELECT value_in_use FROM sys.configurations WHERE name = 'xp_cmdshell'</code> → 0</td>
-</tr>
-<tr>
-<td>No sa login active</td>
-<td><code>SELECT is_disabled FROM sys.sql_logins WHERE name = 'sa'</code> → 1</td>
-</tr>
-<tr>
-<td>TDE on sensitive DBs</td>
-<td><code>SELECT encryption_state FROM sys.dm_database_encryption_keys</code> → 3</td>
-</tr>
-<tr>
-<td>TLS forced</td>
-<td>SQL Server Config Manager → Force Encryption = Yes</td>
-</tr>
-<tr>
-<td>Audit enabled</td>
-<td><code>SELECT audit_id FROM sys.server_audits WHERE is_state_enabled = 1</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
+</li>
+</ol>
+<h2 id="block-guest-access">Block Guest Access<a class="headerlink" href="#block-guest-access" title="Permanent link">&para;</a></h2>
+<p>Every database has a <code>guest</code> user, and you can't delete it. In each <strong>user</strong> database, take away its access:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">USE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">];</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">REVOKE</span><span class="w"> </span><span class="k">CONNECT</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">GUEST</span><span class="p">;</span>
+</code></pre></div>
+<p>Don't do this in <code>master</code>, <code>msdb</code> or <code>tempdb</code>.</p>
+<h2 id="turn-on-auditing">Turn On Auditing<a class="headerlink" href="#turn-on-auditing" title="Permanent link">&para;</a></h2>
+<p>This records logins and changes to rights:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">USE</span><span class="w"> </span><span class="n">master</span><span class="p">;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="o">&lt;</span><span class="n">audit</span><span class="o">&gt;</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="k">TO</span><span class="w"> </span><span class="n">FILE</span><span class="w"> </span><span class="p">(</span><span class="n">FILEPATH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;folder&gt;\'</span><span class="p">,</span><span class="w"> </span><span class="n">MAXSIZE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="n">MB</span><span class="p">,</span><span class="w"> </span><span class="n">MAX_ROLLOVER_FILES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="n">ON_FAILURE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">CONTINUE</span><span class="p">);</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="n">SPECIFICATION</span><span class="w"> </span><span class="o">&lt;</span><span class="n">audit_spec</span><span class="o">&gt;</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="k">FOR</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="o">&lt;</span><span class="n">audit</span><span class="o">&gt;</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="p">(</span><span class="n">FAILED_LOGIN_GROUP</span><span class="p">),</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="p">(</span><span class="n">SUCCESSFUL_LOGIN_GROUP</span><span class="p">),</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="p">(</span><span class="n">SERVER_ROLE_MEMBER_CHANGE_GROUP</span><span class="p">),</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="p">(</span><span class="n">AUDIT_CHANGE_GROUP</span><span class="p">)</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="k">STATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">);</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="n">AUDIT</span><span class="w"> </span><span class="o">&lt;</span><span class="n">audit</span><span class="o">&gt;</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="k">STATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li><code>CONTINUE</code> keeps SQL Server working if it can't write the audit. <code>SHUTDOWN</code> <strong>stops the server</strong> instead</li>
+<li>With 10 files, the oldest is overwritten. Send the files to another system, so an attacker can't delete them</li>
+</ul>
+<p>Read it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">event_time</span><span class="p">,</span><span class="w"> </span><span class="n">action_id</span><span class="p">,</span><span class="w"> </span><span class="n">succeeded</span><span class="p">,</span><span class="w"> </span><span class="n">server_principal_name</span><span class="p">,</span><span class="w"> </span><span class="k">statement</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">fn_get_audit_file</span><span class="p">(</span><span class="s1">'&lt;folder&gt;\*.sqlaudit'</span><span class="p">,</span><span class="w"> </span><span class="k">DEFAULT</span><span class="p">,</span><span class="w"> </span><span class="k">DEFAULT</span><span class="p">)</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">event_time</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="limit-the-service-accounts">Limit the Service Accounts<a class="headerlink" href="#limit-the-service-accounts" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use a separate account for each service. A <a href="../authentication/#use-a-gmsa-for-the-service">gMSA</a> is best</li>
+<li>The accounts must not be local or domain administrators</li>
+<li>Change them only in SQL Server Configuration Manager, which also sets the file permissions</li>
+</ul>
+<h2 id="stay-up-to-date">Stay Up to Date<a class="headerlink" href="#stay-up-to-date" title="Permanent link">&para;</a></h2>
+<p>Install security updates soon after they come out. <strong>SQL Server 2016 is out of support</strong> unless you pay for extra updates. See <a href="../../operations/install-upgrade/">Install and upgrade</a>.</p>
+<p>The <a href="https://www.cisecurity.org/benchmark/microsoft_sql_server">CIS SQL Server Benchmarks</a> have a longer list. Use the one for your version.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every app, job and backup still works</li>
+<li><code>sa</code> can't log in, and another admin can</li>
+<li>A failed test login shows up in the audit</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Sql Server — Authentication</a></li>
-<li><a href="../access-control/">Sql Server — Access Control</a></li>
-<li><a href="../encryption/">Sql Server — Encryption</a></li>
+<li><a href="../authentication/">SQL Server — Authentication</a></li>
+<li><a href="../access-control/">SQL Server — Access control</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/sql-server-security-best-practices">Security best practices (microsoft.com)</a></li>
 </ul>
 
 
@@ -8104,7 +8137,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:01:06 UTC"><span class="timeago" datetime="2026-12-29T07:01:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:01:06 UTC">2026-12-29</span>
   </span>
 
     

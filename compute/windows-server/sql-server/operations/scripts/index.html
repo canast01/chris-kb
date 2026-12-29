@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server automation scripts — PowerShell backup rotation, index maintenance, AG health check, blocking chain alert, and database size report.">
+        <meta name="description" content="SQL Server scripts: a checked nightly backup, a blocking alert, an availability group report, database sizes and index maintenance.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Scripts", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server automation scripts — PowerShell backup rotation, index maintenance, AG health check, blocking chain alert, and database size report.", "dateModified": "2026-12-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Scripts", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server scripts: a checked nightly backup, a blocking alert, an availability group report, database sizes and index maintenance.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Scripts - Chris KB" />
-<meta property="og:description" content="SQL Server automation scripts — PowerShell backup rotation, index maintenance, AG health check, blocking chain alert, and database size report." />
+<meta property="og:description" content="SQL Server scripts: a checked nightly backup, a blocking alert, an availability group report, database sizes and index maintenance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/operations/scripts.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/operations/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Scripts - Chris KB" />
-<meta property="twitter:description" content="SQL Server automation scripts — PowerShell backup rotation, index maintenance, AG health check, blocking chain alert, and database size report." />
+<meta property="twitter:description" content="SQL Server scripts: a checked nightly backup, a blocking alert, an availability group report, database sizes and index maintenance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/operations/scripts.png" />
 </head>
   
@@ -3115,10 +3115,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nightly-backup-script-powershell" class="md-nav__link">
+  <a href="#nightly-full-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Nightly Backup Script (PowerShell)
+        Nightly Full Backup
       
     </span>
   </a>
@@ -3126,10 +3126,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#index-maintenance-ola-hallengren" class="md-nav__link">
+  <a href="#blocking-alert" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Index Maintenance (Ola Hallengren)
+        Blocking Alert
       
     </span>
   </a>
@@ -3137,10 +3137,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#blocking-chain-alert" class="md-nav__link">
+  <a href="#availability-group-report" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Blocking Chain Alert
+        Availability Group Report
       
     </span>
   </a>
@@ -3148,21 +3148,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ag-health-check" class="md-nav__link">
+  <a href="#database-sizes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AG Health Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#database-size-report" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Database Size Report
+        Database Sizes
       
     </span>
   </a>
@@ -8068,113 +8057,117 @@
 
 <h1 id="sql-server-scripts">SQL Server — Scripts<a class="headerlink" href="#sql-server-scripts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server automation scripts — PowerShell backup rotation, index maintenance, AG health check, blocking chain alert, and database size report.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Small scripts and reports for backups, blocking, availability groups and database sizes.</p>
+<p><em>Applies to: SQL Server 2019, 2022 and 2025 on Windows Server</em></p>
 </div>
-<p><img alt="SQL Server — Scripts" src="../../../../../assets/compute-windows-server-sql-server-operations-scripts.svg" /></p>
+<p><img alt="SQL Server — Scripts diagram: Back up each database, Check each file, Did all of them work?, Remove old backups, Stop, and keep the old backups, Yes" src="kroki-generated-b0de0057-1f42-390f-981b-4ab50fb87d48.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/sql/sql-server/">Microsoft's SQL Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> one account for backups and one for monitoring, each with only the rights it needs</li>
+<li><strong>Changes:</strong> test each script on a test server first. The backup script <strong>deletes old backups</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="nightly-backup-script-powershell">Nightly Backup Script (PowerShell)<a class="headerlink" href="#nightly-backup-script-powershell" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># /opt/scripts/sql-backup.ps1</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$Server</span> <span class="p">=</span> <span class="s2">"localhost"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Stop on any error, so a failed backup never reaches the cleanup step</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$ErrorActionPreference</span> <span class="p">=</span> <span class="s2">"Stop"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$BackupRoot</span> <span class="p">=</span> <span class="s2">"D:\Backup\</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyy-MM-dd</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Force</span> <span class="n">-Path</span> <span class="nv">$BackupRoot</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<h2 id="nightly-full-backup">Nightly Full Backup<a class="headerlink" href="#nightly-full-backup" title="Permanent link">&para;</a></h2>
+<p>This removes old backups only after every new one worked. Run it on the SQL Server itself.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c">#Requires -Modules SqlServer</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$ErrorActionPreference</span> <span class="p">=</span> <span class="s1">'Stop'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">$Server</span>   <span class="p">=</span> <span class="s1">'localhost'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$Root</span>     <span class="p">=</span> <span class="s1">'D:\Backup\SQL'</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$KeepDays</span> <span class="p">=</span> <span class="n">14</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">$Folder</span>   <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$Root</span> <span class="p">(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyy-MM-dd_HHmm'</span><span class="p">)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">$Databases</span> <span class="p">=</span> <span class="nb">Invoke-Sqlcmd</span> <span class="n">-ServerInstance</span> <span class="nv">$Server</span> <span class="n">-Query</span> <span class="p">`</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  <span class="s2">"SELECT name FROM sys.databases WHERE state_desc = 'ONLINE' AND name NOT IN ('tempdb')"</span> <span class="p">`</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="n">-AbortOnError</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">if</span> <span class="p">(</span><span class="o">-not</span> <span class="nv">$Databases</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s2">"No databases found to back up"</span> <span class="p">}</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$db</span> <span class="k">in</span> <span class="nv">$Databases</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="nv">$BackupFile</span> <span class="p">=</span> <span class="s2">"$BackupRoot\</span><span class="p">$(</span><span class="nv">$db</span><span class="p">.</span><span class="n">name</span><span class="p">)</span><span class="s2">.bak"</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="nb">Backup-SqlDatabase</span> <span class="n">-ServerInstance</span> <span class="nv">$Server</span> <span class="n">-Database</span> <span class="nv">$db</span><span class="p">.</span><span class="n">name</span> <span class="p">`</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>      <span class="n">-BackupFile</span> <span class="nv">$BackupFile</span> <span class="n">-CompressionOption</span> <span class="n">On</span> <span class="n">-CheckSum</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="nb">Write-Output</span> <span class="s2">"Backed up: </span><span class="p">$(</span><span class="nv">$db</span><span class="p">.</span><span class="n">name</span><span class="p">)</span><span class="s2"> → $BackupFile"</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">}</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c"># Rotate: delete only dated folders (yyyy-MM-dd) older than 14 days</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">Get-ChildItem</span> <span class="s2">"D:\Backup\"</span> <span class="n">-Directory</span> <span class="p">|</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-match</span> <span class="s1">'^\d{4}-\d{2}-\d{2}$'</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LastWriteTime</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">14</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  <span class="nb">Remove-Item</span> <span class="n">-Recurse</span> <span class="n">-Force</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">if</span> <span class="p">(</span><span class="o">-not</span> <span class="p">(</span><span class="nb">Test-Path</span> <span class="nv">$Root</span><span class="p">))</span> <span class="p">{</span> <span class="k">throw</span> <span class="s2">"Backup folder $Root is missing"</span> <span class="p">}</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$Folder</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nv">$Databases</span> <span class="p">=</span> <span class="nb">Invoke-Sqlcmd</span> <span class="n">-ServerInstance</span> <span class="nv">$Server</span> <span class="n">-AbortOnError</span> <span class="n">-Query</span> <span class="sh">@"</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sh">SELECT name FROM sys.databases</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sh">WHERE state_desc = 'ONLINE' AND name &lt;&gt; 'tempdb' AND source_database_id IS NULL</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sh">"@</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">if</span> <span class="p">(</span><span class="o">-not</span> <span class="nv">$Databases</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s1">'No databases found'</span> <span class="p">}</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$Db</span> <span class="k">in</span> <span class="nv">$Databases</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="nv">$File</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$Folder</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$Db</span><span class="p">.</span><span class="n">name</span><span class="p">)</span><span class="s2">.bak"</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="nb">Backup-SqlDatabase</span> <span class="n">-ServerInstance</span> <span class="nv">$Server</span> <span class="n">-Database</span> <span class="nv">$Db</span><span class="p">.</span><span class="n">name</span> <span class="n">-BackupFile</span> <span class="nv">$File</span> <span class="p">`</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="n">-CompressionOption</span> <span class="n">On</span> <span class="n">-Checksum</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="nv">$Path</span> <span class="p">=</span> <span class="nv">$File</span><span class="p">.</span><span class="n">Replace</span><span class="p">(</span><span class="s2">"'"</span><span class="p">,</span> <span class="s2">"''"</span><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="nb">Invoke-Sqlcmd</span> <span class="n">-ServerInstance</span> <span class="nv">$Server</span> <span class="n">-AbortOnError</span> <span class="n">-QueryTimeout</span> <span class="n">0</span> <span class="p">`</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">-Query</span> <span class="s2">"RESTORE VERIFYONLY FROM DISK = N'$Path' WITH CHECKSUM"</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="nb">Write-Output</span> <span class="s2">"OK: $File"</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="p">}</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c"># Runs only if everything above worked, and only touches folders this script made</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="nb">Get-ChildItem</span> <span class="nv">$Root</span> <span class="n">-Directory</span> <span class="p">|</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="o">-match</span> <span class="s1">'^\d{4}-\d{2}-\d{2}_\d{4}$'</span> <span class="o">-and</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>                   <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="nv">$KeepDays</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="nb">Remove-Item</span> <span class="n">-Recurse</span>
 </code></pre></div>
-<h2 id="index-maintenance-ola-hallengren">Index Maintenance (Ola Hallengren)<a class="headerlink" href="#index-maintenance-ola-hallengren" title="Permanent link">&para;</a></h2>
-<p>Use Ola Hallengren's <code>IndexOptimize</code> stored procedure — industry standard.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Rebuild/reorganise based on fragmentation thresholds</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">IndexOptimize</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="o">@</span><span class="n">Databases</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'USER_DATABASES'</span><span class="p">,</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="o">@</span><span class="n">FragmentationLow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="o">@</span><span class="n">FragmentationMedium</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'INDEX_REORGANIZE'</span><span class="p">,</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="o">@</span><span class="n">FragmentationHigh</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'INDEX_REBUILD_ONLINE,INDEX_REBUILD_OFFLINE'</span><span class="p">,</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="o">@</span><span class="n">FragmentationLevel1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="o">@</span><span class="n">FragmentationLevel2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="o">@</span><span class="n">UpdateStatistics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ALL'</span><span class="p">,</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="o">@</span><span class="n">OnlyModifiedStatistics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Y'</span><span class="p">;</span>
+<ul>
+<li>If the connection fails with a certificate error, <a href="../../security/encryption/#encrypt-connections">install a trusted certificate</a></li>
+<li>This only takes full backups. Databases in the full recovery model also need <a href="../backup-restore/#take-a-backup">log backups</a></li>
+<li>In an availability group, run it on the primary. Before SQL Server 2025, a secondary can't take a normal full backup</li>
+<li>Copy the backups to another place, and test a restore</li>
+<li>Get an alert when the script fails <strong>and</strong> when it doesn't run at all</li>
+</ul>
+<p>Many teams use <a href="https://ola.hallengren.com/">Ola Hallengren's free scripts</a> instead. They cover backups, <code>DBCC CHECKDB</code> and indexes.</p>
+<h2 id="blocking-alert">Blocking Alert<a class="headerlink" href="#blocking-alert" title="Permanent link">&para;</a></h2>
+<p>Run this as a SQL Agent job every few minutes. It needs Database Mail:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">wait_time</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">300000</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">BEGIN</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="k">DECLARE</span><span class="w"> </span><span class="o">@</span><span class="n">msg</span><span class="w"> </span><span class="n">nvarchar</span><span class="p">(</span><span class="k">max</span><span class="p">)</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="n">N</span><span class="s1">'A session has been blocked for more than 5 minutes on '</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="o">+</span><span class="w"> </span><span class="k">CONVERT</span><span class="p">(</span><span class="n">nvarchar</span><span class="p">(</span><span class="mi">256</span><span class="p">),</span><span class="w"> </span><span class="n">SERVERPROPERTY</span><span class="p">(</span><span class="s1">'ServerName'</span><span class="p">));</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_send_dbmail</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="o">@</span><span class="n">profile_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;mail_profile&gt;'</span><span class="p">,</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="o">@</span><span class="n">recipients</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;team_address&gt;'</span><span class="p">,</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="o">@</span><span class="n">subject</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'SQL Server: blocking'</span><span class="p">,</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="o">@</span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">@</span><span class="n">msg</span><span class="p">;</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">END</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="blocking-chain-alert">Blocking Chain Alert<a class="headerlink" href="#blocking-chain-alert" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Run from SQL Agent job; alerts if blocking &gt; 5 minutes</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="p">(</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="k">AND</span><span class="w"> </span><span class="n">wait_time</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">300000</span><span class="w">   </span><span class="c1">-- 5 minutes in ms</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">BEGIN</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="c1">-- EXEC parameters must be values or variables, so build the message first</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="k">DECLARE</span><span class="w"> </span><span class="o">@</span><span class="n">msg</span><span class="w"> </span><span class="n">nvarchar</span><span class="p">(</span><span class="k">max</span><span class="p">)</span><span class="w"> </span><span class="o">=</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="n">N</span><span class="s1">'Blocking chain &gt; 5 minutes detected on '</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">CONVERT</span><span class="p">(</span><span class="n">nvarchar</span><span class="p">(</span><span class="mi">256</span><span class="p">),</span><span class="w"> </span><span class="n">SERVERPROPERTY</span><span class="p">(</span><span class="s1">'ServerName'</span><span class="p">));</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="k">EXEC</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sp_send_dbmail</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="o">@</span><span class="n">profile_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'DBA Alert'</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="o">@</span><span class="n">recipients</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'dba@example.com'</span><span class="p">,</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="o">@</span><span class="n">subject</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SQL Server: Blocking chain detected'</span><span class="p">,</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="o">@</span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">@</span><span class="n">msg</span><span class="p">;</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="k">END</span>
+<p>It sends a message on every run until the blocking ends.</p>
+<h2 id="availability-group-report">Availability Group Report<a class="headerlink" href="#availability-group-report" title="Permanent link">&para;</a></h2>
+<p>Run this on the primary:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ag_name</span><span class="p">,</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">role_desc</span><span class="p">,</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">connected_state_desc</span><span class="p">,</span><span class="w"> </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">drs</span><span class="p">.</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">synchronization_state_desc</span><span class="p">,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">log_send_queue_size</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">send_queue_kb</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">redo_queue_size</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">redo_queue_kb</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_groups</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ag</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">group_id</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_availability_replica_states</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_database_replica_states</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">drs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">drs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="ag-health-check">AG Health Check<a class="headerlink" href="#ag-health-check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ag_name</span><span class="p">,</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">       </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">role_desc</span><span class="p">,</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">connected_state_desc</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">synchronization_health_desc</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">       </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">drs</span><span class="p">.</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db_name</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">synchronization_state_desc</span><span class="p">,</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">log_send_queue_size</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">send_queue_kb</span><span class="p">,</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">redo_queue_size</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">redo_queue_kb</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_availability_replica_states</span><span class="w"> </span><span class="n">rs</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_groups</span><span class="w"> </span><span class="n">ag</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">group_id</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_database_replica_states</span><span class="w"> </span><span class="n">drs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">drs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="p">;</span>
+<h2 id="database-sizes">Database Sizes<a class="headerlink" href="#database-sizes" title="Permanent link">&para;</a></h2>
+<p>All databases on the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">type_desc</span><span class="p">,</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="k">CAST</span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">bigint</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">128</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">size_mb</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">master_files</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">database_id</span><span class="p">,</span><span class="w"> </span><span class="n">type_desc</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">size_mb</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="database-size-report">Database Size Report<a class="headerlink" href="#database-size-report" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Run this in each database: FILEPROPERTY only works for the current one</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">DB_NAME</span><span class="p">()</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db_name</span><span class="p">,</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">       </span><span class="n">type_desc</span><span class="p">,</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">       </span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">file_name</span><span class="p">,</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">       </span><span class="k">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">128</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">size_mb</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">       </span><span class="n">FILEPROPERTY</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="s1">'SpaceUsed'</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">128</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">used_mb</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">       </span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">FILEPROPERTY</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="s1">'SpaceUsed'</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">128</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">free_mb</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">database_files</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">type</span><span class="p">;</span>
+<p>Free space inside the files of one database. Run it in that database:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">type_desc</span><span class="p">,</span><span class="w"> </span><span class="k">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">128</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">size_mb</span><span class="p">,</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">       </span><span class="p">(</span><span class="k">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">CAST</span><span class="p">(</span><span class="n">FILEPROPERTY</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="s1">'SpaceUsed'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">int</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">128</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">free_mb</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">database_files</span><span class="p">;</span>
 </code></pre></div>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The newest backup folder has a file for every database</li>
+<li>A test alert reached the right people</li>
+<li>Each report matches what you see in Management Studio</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Sql Server — Procedures</a></li>
-<li><a href="../cli-reference/">Sql Server — CLI Reference</a></li>
-<li><a href="../health-checks/">Sql Server — Health Checks</a></li>
+<li><a href="../procedures/">SQL Server — Procedures</a></li>
+<li><a href="../backup-restore/">SQL Server — Backup and restore</a></li>
+<li><a href="../health-checks/">SQL Server — Health checks</a></li>
 </ul>
 
 
@@ -8198,7 +8191,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:01:06 UTC"><span class="timeago" datetime="2026-12-29T07:01:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:01:06 UTC">2026-12-29</span>
   </span>
 
     

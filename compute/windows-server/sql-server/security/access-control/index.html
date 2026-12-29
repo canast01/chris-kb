@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server access control — logins vs users, server/database roles, GRANT/DENY/REVOKE, schema ownership, and auditing current permissions.">
+        <meta name="description" content="SQL Server access control: logins and users, AD groups, database roles, checking who has what, and removing access safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Access Control", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server access control — logins vs users, server/database roles, GRANT/DENY/REVOKE, schema ownership, and auditing current permissions.", "dateModified": "2026-11-29", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Access Control", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server access control: logins and users, AD groups, database roles, checking who has what, and removing access safely.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Access Control - Chris KB" />
-<meta property="og:description" content="SQL Server access control — logins vs users, server/database roles, GRANT/DENY/REVOKE, schema ownership, and auditing current permissions." />
+<meta property="og:description" content="SQL Server access control: logins and users, AD groups, database roles, checking who has what, and removing access safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Access Control - Chris KB" />
-<meta property="twitter:description" content="SQL Server access control — logins vs users, server/database roles, GRANT/DENY/REVOKE, schema ownership, and auditing current permissions." />
+<meta property="twitter:description" content="SQL Server access control: logins and users, AD groups, database roles, checking who has what, and removing access safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/security/access-control.png" />
 </head>
   
@@ -3015,10 +3015,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#login-vs-user" class="md-nav__link">
+  <a href="#logins-and-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Login vs User
+        Logins and Users
       
     </span>
   </a>
@@ -3026,10 +3026,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#server-level-roles" class="md-nav__link">
+  <a href="#give-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Server-Level Roles
+        Give Access
       
     </span>
   </a>
@@ -3037,10 +3037,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#database-level-roles" class="md-nav__link">
+  <a href="#roles-to-be-careful-with" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database-Level Roles
+        Roles to Be Careful With
       
     </span>
   </a>
@@ -3048,10 +3048,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fine-grained-grant-deny" class="md-nav__link">
+  <a href="#see-who-has-what" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fine-Grained GRANT / DENY
+        See Who Has What
       
     </span>
   </a>
@@ -3059,10 +3059,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#auditing-permissions" class="md-nav__link">
+  <a href="#remove-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Auditing Permissions
+        Remove Access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fix-a-user-after-a-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fix a User after a Restore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7973,124 +7995,125 @@
 
 <h1 id="sql-server-access-control">SQL Server — Access Control<a class="headerlink" href="#sql-server-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server access control — logins vs users, server/database roles, GRANT/DENY/REVOKE, schema ownership, and auditing current permissions.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Give people and apps only the rights they need, check who has what, and remove access safely.</p>
+<p><em>Applies to: SQL Server 2019, 2022 and 2025 on Windows Server</em></p>
 </div>
-<p><img alt="SQL Server — Access Control" src="../../../../../assets/compute-windows-server-sql-server-security-access-control.svg" /></p>
+<p><img alt="SQL Server — Access Control diagram: AD group, Login on the server, User in the database, Role, Member of" src="kroki-generated-11697843-3a3f-3f37-a5f4-7a0cead17dc6.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/sql/sql-server/">Microsoft's SQL Server documentation</a>. Nothing here was run on a production server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> <code>sysadmin</code>, or <code>securityadmin</code> for logins</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one admin session open</strong> until you have tested a new login</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="login-vs-user">Login vs User<a class="headerlink" href="#login-vs-user" title="Permanent link">&para;</a></h2>
+<h2 id="logins-and-users">Logins and Users<a class="headerlink" href="#logins-and-users" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Login</strong>: server-level principal — authenticates to SQL Server instance</li>
-<li><strong>User</strong>: database-level principal — mapped to a login; has permissions within a database</li>
+<li>A <strong>login</strong> gets you into the server</li>
+<li>A <strong>user</strong> gets you into one database, and is linked to a login</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Create a login</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">appuser</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;strong-password&gt;'</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- Create a database user mapped to that login</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">USE</span><span class="w"> </span><span class="n">app_prod</span><span class="p">;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="n">appuser</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">appuser</span><span class="p">;</span>
+<p>Someone usually needs both. The easiest way is to give access to an AD group, then manage people in AD.</p>
+<h2 id="give-access">Give Access<a class="headerlink" href="#give-access" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">DOMAIN</span><span class="o">&gt;</span><span class="err">\</span><span class="o">&lt;</span><span class="k">group</span><span class="o">&gt;</span><span class="p">]</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">WINDOWS</span><span class="p">;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">USE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">];</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">DOMAIN</span><span class="o">&gt;</span><span class="err">\</span><span class="o">&lt;</span><span class="k">group</span><span class="o">&gt;</span><span class="p">]</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">DOMAIN</span><span class="o">&gt;</span><span class="err">\</span><span class="o">&lt;</span><span class="k">group</span><span class="o">&gt;</span><span class="p">];</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">db_datareader</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="n">MEMBER</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">DOMAIN</span><span class="o">&gt;</span><span class="err">\</span><span class="o">&lt;</span><span class="k">group</span><span class="o">&gt;</span><span class="p">];</span>
 </code></pre></div>
-<h2 id="server-level-roles">Server-Level Roles<a class="headerlink" href="#server-level-roles" title="Permanent link">&para;</a></h2>
+<p>For an app, make a role with exactly what it needs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">USE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">];</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">app_role</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">SCHEMA</span><span class="p">::</span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">app_role</span><span class="p">;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">EXECUTE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">SCHEMA</span><span class="p">::</span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">app_role</span><span class="p">;</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">app_role</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="n">MEMBER</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="n">app_user</span><span class="o">&gt;</span><span class="p">];</span>
+</code></pre></div>
+<h2 id="roles-to-be-careful-with">Roles to Be Careful With<a class="headerlink" href="#roles-to-be-careful-with" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Permissions</th>
+<th>Role or right</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>sysadmin</code></td>
-<td>Full control; equivalent to root — restrict tightly</td>
-</tr>
-<tr>
-<td><code>dbcreator</code></td>
-<td>Create, alter, drop databases</td>
+<td>Full control of the server. No <code>DENY</code> can limit it</td>
 </tr>
 <tr>
 <td><code>securityadmin</code></td>
-<td>Manage logins and permissions</td>
+<td>Can give out rights, so treat it like <code>sysadmin</code></td>
 </tr>
 <tr>
-<td><code>serveradmin</code></td>
-<td>Server config only</td>
+<td><code>CONTROL SERVER</code></td>
+<td>Almost the same as <code>sysadmin</code></td>
 </tr>
-<tr>
-<td><code>bulkadmin</code></td>
-<td>BULK INSERT operations</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">SERVER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">dbcreator</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="n">MEMBER</span><span class="w"> </span><span class="n">dba_user</span><span class="p">;</span>
-</code></pre></div>
-<h2 id="database-level-roles">Database-Level Roles<a class="headerlink" href="#database-level-roles" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Permissions</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td><code>db_owner</code></td>
-<td>Full control over database</td>
+<td>Full control of a database. It can even delete it</td>
 </tr>
 <tr>
 <td><code>db_datareader</code></td>
-<td>SELECT on all tables</td>
-</tr>
-<tr>
-<td><code>db_datawriter</code></td>
-<td>INSERT, UPDATE, DELETE on all tables</td>
-</tr>
-<tr>
-<td><code>db_ddladmin</code></td>
-<td>CREATE/ALTER/DROP objects; no data access</td>
-</tr>
-<tr>
-<td><code>db_securityadmin</code></td>
-<td>Manage roles and permissions</td>
+<td>Can read <strong>every</strong> table, including new ones</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">USE</span><span class="w"> </span><span class="n">app_prod</span><span class="p">;</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">db_datareader</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="n">MEMBER</span><span class="w"> </span><span class="n">appuser</span><span class="p">;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">db_datawriter</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="n">MEMBER</span><span class="w"> </span><span class="n">appuser</span><span class="p">;</span>
+<p>An app shouldn't have any of the first four.</p>
+<p><code>DENY</code> beats <code>GRANT</code>, but not for <code>sysadmin</code> or the object's owner. A stored procedure can also still read a table that the user is denied, if both have the same owner.</p>
+<h2 id="see-who-has-what">See Who Has What<a class="headerlink" href="#see-who-has-what" title="Permanent link">&para;</a></h2>
+<p>Server roles:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">role_name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">member_name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">type_desc</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">is_disabled</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_role_members</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rm</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">role_principal_id</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">member_principal_id</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="fine-grained-grant-deny">Fine-Grained GRANT / DENY<a class="headerlink" href="#fine-grained-grant-deny" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- Grant execute on a specific stored procedure</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">EXECUTE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">usp_ProcessOrder</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">appuser</span><span class="p">;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">-- Deny direct table access (force through stored procedures)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">DENY</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">CreditCards</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">appuser</span><span class="p">;</span>
+<p>Roles in one database:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">USE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">];</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">role_name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">member_name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">type_desc</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">database_role_members</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rm</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">database_principals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">role_principal_id</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">database_principals</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">member_principal_id</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="auditing-permissions">Auditing Permissions<a class="headerlink" href="#auditing-permissions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Server-level role memberships</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">role</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">member</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_role_members</span><span class="w"> </span><span class="n">rm</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">role_principal_id</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">server_principals</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rm</span><span class="p">.</span><span class="n">member_principal_id</span><span class="p">;</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1">-- Database permissions</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">principal</span><span class="p">,</span><span class="w"> </span><span class="n">pe</span><span class="p">.</span><span class="n">class_desc</span><span class="p">,</span><span class="w"> </span><span class="n">pe</span><span class="p">.</span><span class="n">permission_name</span><span class="p">,</span><span class="w"> </span><span class="n">pe</span><span class="p">.</span><span class="n">state_desc</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">database_permissions</span><span class="w"> </span><span class="n">pe</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">database_principals</span><span class="w"> </span><span class="n">pr</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">pr</span><span class="p">.</span><span class="n">principal_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pe</span><span class="p">.</span><span class="n">grantee_principal_id</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">principal</span><span class="p">,</span><span class="w"> </span><span class="n">permission_name</span><span class="p">;</span>
+<p>These show AD groups, not the people in them. Check the group's members in AD too. Some rights are given without a role, so also look in <code>sys.server_permissions</code> and <code>sys.database_permissions</code>.</p>
+<h2 id="remove-access">Remove Access<a class="headerlink" href="#remove-access" title="Permanent link">&para;</a></h2>
+<ol>
+<li>For a person who has access through a group, remove them from the AD group. They must log in to Windows again before it takes full effect</li>
+<li>
+<p>For a login, disable it first, and wait to see if anything breaks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="n">login</span><span class="o">&gt;</span><span class="p">]</span><span class="w"> </span><span class="n">DISABLE</span><span class="p">;</span>
 </code></pre></div>
-<hr />
+</li>
+<li>
+<p>Existing sessions stay connected. Find them in <code>sys.dm_exec_sessions</code></p>
+</li>
+<li>
+<p>Check that the login doesn't own databases or jobs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">owner_sid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SUSER_SID</span><span class="p">(</span><span class="n">N</span><span class="s1">'&lt;login&gt;'</span><span class="p">);</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">msdb</span><span class="p">.</span><span class="n">dbo</span><span class="p">.</span><span class="n">sysjobs</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">owner_sid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SUSER_SID</span><span class="p">(</span><span class="n">N</span><span class="s1">'&lt;login&gt;'</span><span class="p">);</span>
+</code></pre></div>
+</li>
+<li>
+<p>Remove the user from each database, then remove the login. Removing the login alone leaves the users behind</p>
+</li>
+</ol>
+<h2 id="fix-a-user-after-a-restore">Fix a User after a Restore<a class="headerlink" href="#fix-a-user-after-a-restore" title="Permanent link">&para;</a></h2>
+<p>After you restore a database on another server, a SQL login may not work, because its ID is different there:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">USE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">];</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">user</span><span class="o">&gt;</span><span class="p">]</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="n">login</span><span class="o">&gt;</span><span class="p">];</span>
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Log in as the account. It can do its job, and nothing more</li>
+<li>Only names you expect are in <code>sysadmin</code></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Sql Server — Authentication</a></li>
-<li><a href="../hardening/">Sql Server — Hardening</a></li>
-<li><a href="../encryption/">Sql Server — Encryption</a></li>
+<li><a href="../authentication/">SQL Server — Authentication</a></li>
+<li><a href="../hardening/">SQL Server — Hardening</a></li>
+<li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/database-level-roles">Database roles (microsoft.com)</a></li>
 </ul>
 
 
@@ -8114,7 +8137,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 06:15:03 UTC"><span class="timeago" datetime="2026-11-29T06:15:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 06:15:03 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:01:06 UTC"><span class="timeago" datetime="2026-12-29T07:01:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:01:06 UTC">2026-12-29</span>
   </span>
 
     

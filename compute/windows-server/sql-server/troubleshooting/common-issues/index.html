@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SQL Server troubleshooting: AG synchronization failures, blocking queries, msdb database corruption, failed jobs, and disk I/O pressure diagnosis.">
+        <meta name="description" content="Fix common SQL Server problems: no connection, failed logins, slow queries, blocking, a full log, replicas out of sync and damaged data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Common Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SQL Server troubleshooting: AG synchronization failures, blocking queries, msdb database corruption, failed jobs, and disk I/O pressure diagnosis.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Common Issues", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common SQL Server problems: no connection, failed logins, slow queries, blocking, a full log, replicas out of sync and damaged data.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Common Issues - Chris KB" />
-<meta property="og:description" content="SQL Server troubleshooting: AG synchronization failures, blocking queries, msdb database corruption, failed jobs, and disk I/O pressure diagnosis." />
+<meta property="og:description" content="Fix common SQL Server problems: no connection, failed logins, slow queries, blocking, a full log, replicas out of sync and damaged data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Common Issues - Chris KB" />
-<meta property="twitter:description" content="SQL Server troubleshooting: AG synchronization failures, blocking queries, msdb database corruption, failed jobs, and disk I/O pressure diagnosis." />
+<meta property="twitter:description" content="Fix common SQL Server problems: no connection, failed logins, slow queries, blocking, a full log, replicas out of sync and damaged data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/troubleshooting/common-issues.png" />
 </head>
   
@@ -3072,17 +3072,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3094,10 +3083,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#database-performance-troubleshooting" class="md-nav__link">
+  <a href="#you-cant-connect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database — Performance Troubleshooting
+        You Can't Connect
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logins-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logins Fail
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#queries-are-slow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queries Are Slow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-log-is-full" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Log Is Full
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replicas-arent-in-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replicas Aren't in Sync
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deadlocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deadlocks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#damaged-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Damaged Data
       
     </span>
   </a>
@@ -7951,97 +8006,188 @@
 
 <h1 id="sql-server-common-issues">SQL Server — Common Issues<a class="headerlink" href="#sql-server-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SQL Server troubleshooting: AG synchronization failures, blocking queries, <code>msdb</code> database corruption, failed jobs, and disk I/O pressure diagnosis.</p>
-<p><em>Applies to: Windows Server 2019 / 2022</em></p>
+<p>Common SQL Server problems, how to find the cause, and the safe first step for each one.</p>
+<p><em>Applies to: SQL Server 2019, 2022 and 2025 on Windows Server</em></p>
 </div>
-<p><img alt="SQL Server — Common Issues" src="../../../../../assets/compute-windows-server-sql-server-troubleshooting-common-iss.svg" /></p>
-<p><img alt="SQL Server — Common Issues diagram: Diagnostic Flow, Database — Performance Troubleshooting, Verify resolution" src="kroki-generated-739d2965-0e48-3503-ab0a-4681b0e8503f.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="SQL Server — Common Issues diagram: What is wrong?, Check the service and its log, Read the state in the error log, Look for blocking, Find what holds the log" src="kroki-generated-00e52981-6e8c-3a12-aca2-c06c118f976e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/sql/sql-server/">Microsoft's SQL Server documentation</a>. Nothing here was run on a production server.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Local Administrator or Domain Admin on target hosts</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> <code>sysadmin</code> in SQL Server, and local administrator on the server</li>
+<li><strong>Changes:</strong> read first. <strong>Save the log and the exact error</strong> before you restart anything</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="database-performance-troubleshooting">Database — Performance Troubleshooting<a class="headerlink" href="#database-performance-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># OS resource view</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>top<span class="w"> </span>-b<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">        </span><span class="c1"># check wa (I/O wait) column</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">    </span><span class="c1"># %util, await, r/s, w/s on DB disk</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>free<span class="w"> </span>-h<span class="w">           </span><span class="c1"># check swap usage — DB paging = critical</span>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the old flowchart</p>
+<p>An older version of this page had a flowchart with missing labels. <strong>Don't use saved or printed copies.</strong></p>
+</div>
+<h2 id="you-cant-connect">You Can't Connect<a class="headerlink" href="#you-cant-connect" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>On the server, check the service:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Service</span> <span class="s1">'MSSQL*'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span>
 </code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Currently executing requests sorted by CPU</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">cpu_time</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">total_elapsed_time</span><span class="o">/</span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">elapsed_sec</span><span class="p">,</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="k">LEFT</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="nb">text</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query_text</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="n">r</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">CROSS</span><span class="w"> </span><span class="n">APPLY</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_sql_text</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">sql_handle</span><span class="p">)</span><span class="w"> </span><span class="n">t</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s1">'background'</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">cpu_time</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">-- Top queries by total CPU (Query Store — SQL Server 2016+)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="n">qt</span><span class="p">.</span><span class="n">query_sql_text</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">avg_cpu_time</span><span class="o">/</span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_cpu_ms</span><span class="p">,</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">avg_logical_io_reads</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">count_executions</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_query_text</span><span class="w"> </span><span class="n">qt</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_query</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">qt</span><span class="p">.</span><span class="n">query_text_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">query_text_id</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_plan</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">query_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">query_id</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_runtime_stats</span><span class="w"> </span><span class="n">rs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">plan_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">plan_id</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">avg_cpu_time</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1">-- Missing index recommendations</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">equality_columns</span><span class="p">,</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">inequality_columns</span><span class="p">,</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">included_columns</span><span class="p">,</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">       </span><span class="n">mid</span><span class="p">.</span><span class="k">statement</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="n">migs</span><span class="p">.</span><span class="n">avg_user_impact</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_missing_index_details</span><span class="w"> </span><span class="n">mid</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_missing_index_groups</span><span class="w"> </span><span class="n">mig</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">mid</span><span class="p">.</span><span class="n">index_handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">index_handle</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_missing_index_group_stats</span><span class="w"> </span><span class="n">migs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">index_group_handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">migs</span><span class="p">.</span><span class="n">group_handle</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">migs</span><span class="p">.</span><span class="n">avg_user_impact</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="c1">-- Blocking chains</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">wait_time</span><span class="o">/</span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">wait_sec</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</li>
+<li>
+<p>From the other computer, check the port:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">1433</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- PostgreSQL: cache hit ratio (target &gt; 99%)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">heap_blks_hit</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="k">sum</span><span class="p">(</span><span class="n">heap_blks_hit</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">heap_blks_read</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">cache_hit_pct</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_statio_user_tables</span><span class="p">;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1">-- MySQL: InnoDB buffer pool hit ratio</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">STATUS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'Innodb_buffer_pool_read%'</span><span class="p">;</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">-- Formula: (read_requests - disk_reads) / read_requests * 100</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1">-- SQL Server: page life expectancy (target &gt; 300s per 4GB RAM)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">object_name</span><span class="p">,</span><span class="w"> </span><span class="n">counter_name</span><span class="p">,</span><span class="w"> </span><span class="n">cntr_value</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_os_performance_counters</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">counter_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Page life expectancy'</span><span class="p">;</span>
+</li>
+<li>
+<p>If the service is stopped, read the newest <code>ERRORLOG</code> file in SQL Server's <code>Log</code> folder, and the Windows Application log</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The service won't start</td>
+<td>The disk is full, a file or folder is missing, or the service account's password changed</td>
+</tr>
+<tr>
+<td>It stopped after a certificate change</td>
+<td>The service account <a href="../../security/encryption/#encrypt-connections">can't read the private key</a></td>
+</tr>
+<tr>
+<td>The port is closed</td>
+<td>The firewall, or TCP/IP is turned off</td>
+</tr>
+<tr>
+<td>Only a named instance fails</td>
+<td>SQL Server Browser, UDP 1434, or a port that changed</td>
+</tr>
+<tr>
+<td>"Certificate chain ... not trusted"</td>
+<td>Newer drivers encrypt by default. <a href="../../security/encryption/#encrypt-connections">Install a trusted certificate</a></td>
+</tr>
+</tbody>
+</table>
+<p>After a crash, a database may show <code>RECOVERING</code> for a while. <strong>Don't restart again.</strong> The error log shows how far it is.</p>
+<h2 id="logins-fail">Logins Fail<a class="headerlink" href="#logins-fail" title="Permanent link">&para;</a></h2>
+<p>Read the state number in the error log. See <a href="../../security/authentication/#find-out-why-a-login-failed">Find out why a login failed</a>.</p>
+<p>"Cannot generate SSPI context" is about Kerberos. See <a href="../../security/authentication/#check-kerberos">Check Kerberos</a>.</p>
+<h2 id="queries-are-slow">Queries Are Slow<a class="headerlink" href="#queries-are-slow" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look for <a href="../../operations/procedures/#end-a-blocking-session">blocking</a></li>
+<li>Check the server for high CPU use, low memory and slow disks</li>
+<li>Ask what changed: an update, a new app version, or much more data</li>
+<li>
+<p>Find the queries that use the most CPU:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">total_worker_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total_cpu_ms</span><span class="p">,</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">execution_count</span><span class="p">,</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">       </span><span class="n">qs</span><span class="p">.</span><span class="n">total_worker_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">execution_count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_cpu_ms</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">       </span><span class="k">LEFT</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="nb">text</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_query_stats</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">qs</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">CROSS</span><span class="w"> </span><span class="n">APPLY</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_sql_text</span><span class="p">(</span><span class="n">qs</span><span class="p">.</span><span class="n">sql_handle</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">t</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">qs</span><span class="p">.</span><span class="n">total_worker_time</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Too many connections exhausting max_connections (PostgreSQL)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT count(*), state FROM pg_stat_activity GROUP BY state;"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW max_connections;"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># MySQL threads_connected approaching max_connections</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW STATUS LIKE 'Threads_connected';"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW VARIABLES LIKE 'max_connections';"</span>
-</code></pre></div></p>
-<p><img alt="SQL Server — Common Issues — Diagram" src="../../../../../assets/compute-windows-server-sql-server-troubleshooting-common-issues-diagram.svg" /></p>
-<hr />
+</li>
+<li>
+<p>If Query Store is on, open <strong>Regressed Queries</strong> in Management Studio. It shows queries that got slower</p>
+</li>
+</ol>
+<p>SQL Server may suggest missing indexes. <strong>Don't create them all.</strong> Each one makes writes slower, and many overlap. Test one at a time.</p>
+<p>SQL Server using most of the memory is normal. It keeps data there on purpose.</p>
+<h2 id="the-log-is-full">The Log Is Full<a class="headerlink" href="#the-log-is-full" title="Permanent link">&para;</a></h2>
+<p>Error 9002 means that the database can be read, but not changed. <strong>Never delete the log file.</strong></p>
+<p>Find out what holds the log:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">recovery_model_desc</span><span class="p">,</span><span class="w"> </span><span class="n">log_reuse_wait_desc</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="s1">'&lt;database&gt;'</span><span class="p">;</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOG_BACKUP</code></td>
+<td>Take a log backup, then find out why the scheduled ones stopped</td>
+</tr>
+<tr>
+<td><code>ACTIVE_TRANSACTION</code></td>
+<td>Find the old transaction with <code>DBCC OPENTRAN;</code> in that database, and ask its owner</td>
+</tr>
+<tr>
+<td><code>AVAILABILITY_REPLICA</code></td>
+<td>A <a href="#replicas-arent-in-sync">replica is behind</a></td>
+</tr>
+<tr>
+<td><code>REPLICATION</code></td>
+<td>Check the replication or CDC jobs</td>
+</tr>
+</tbody>
+</table>
+<p>If the disk is full, make room for the log to grow, or add a second log file on another disk for now.</p>
+<p>Don't switch to the simple recovery model to empty the log. <strong>It breaks the log backups</strong>, so you can't go back to a point in time until the next full or differential backup.</p>
+<h2 id="replicas-arent-in-sync">Replicas Aren't in Sync<a class="headerlink" href="#replicas-arent-in-sync" title="Permanent link">&para;</a></h2>
+<p>Run the <a href="../../operations/health-checks/#run-this-routine">availability group check</a> on the primary.</p>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DISCONNECTED</code></td>
+<td>Check that server, its network and port 5022</td>
+</tr>
+<tr>
+<td>Suspended</td>
+<td>Read the error log for the reason. Fix it, then resume</td>
+</tr>
+<tr>
+<td>The send queue is growing</td>
+<td>The network or the replica's disks are too slow</td>
+</tr>
+<tr>
+<td>The redo queue is growing</td>
+<td>The replica can't apply changes fast enough. Look for long reports on it</td>
+</tr>
+</tbody>
+</table>
+<p>Resume a database on the replica where it's suspended:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="p">[</span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">]</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">HADR</span><span class="w"> </span><span class="n">RESUME</span><span class="p">;</span>
+</code></pre></div>
+<p>While a replica is behind, the log on the primary keeps growing.</p>
+<h2 id="deadlocks">Deadlocks<a class="headerlink" href="#deadlocks" title="Permanent link">&para;</a></h2>
+<p>SQL Server ends one of the transactions with error 1205. The app should try again. SQL Server keeps recent deadlocks in the <code>system_health</code> session: in Management Studio, look under <strong>Management</strong>, then <strong>Extended Events</strong>. The lasting fix is to change tables in the same order everywhere.</p>
+<h2 id="damaged-data">Damaged Data<a class="headerlink" href="#damaged-data" title="Permanent link">&para;</a></h2>
+<p>Watch for errors 823, 824 and 825, a database that shows <code>SUSPECT</code>, or errors from <code>DBCC CHECKDB</code>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Don't repair first</p>
+<p><code>REPAIR_ALLOW_DATA_LOSS</code> <strong>deletes data</strong> to make the errors go away. Microsoft says to restore from a good backup instead. Don't detach a <code>SUSPECT</code> database either, because you may not be able to attach it again.</p>
+</div>
+<ol>
+<li>Stop the jobs that delete old backups</li>
+<li>Save the full output of <code>DBCC CHECKDB</code></li>
+<li>Take a log backup, if you can</li>
+<li>Restore the last good backup under a new name, and check it with <code>DBCC CHECKDB</code></li>
+<li>Get help from Microsoft before you do anything else to the damaged database</li>
+</ol>
+<p>Find out why it happened. The cause is usually storage, and it will happen again.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The app works, and its owner agrees</li>
+<li>The error log has no new errors</li>
+<li>The <a href="../../operations/health-checks/">health check</a> passes</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Sql Server — Diagnostics</a></li>
-<li><a href="../escalation/">Sql Server — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Sql Server — Health Checks</a></li>
+<li><a href="../diagnostics/">SQL Server — Diagnostics</a></li>
+<li><a href="../escalation/">SQL Server — Escalation</a></li>
+<li><a href="../../operations/health-checks/">SQL Server — Health checks</a></li>
 </ul>
 
 
@@ -8065,7 +8211,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 07:01:06 UTC"><span class="timeago" datetime="2026-12-29T07:01:06+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 07:01:06 UTC">2026-12-29</span>
   </span>
 
     
