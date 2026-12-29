@@ -2,93 +2,66 @@
 tags:
   - architecture
   - dell
-description: "Integrations reference covering Windows HBA Integration, Linux DM-Multipath Comparison, VMware VAAI Integration (PowerPath/VE), AIX MPIO Coexistence..."
+description: "How PowerPath works beside Windows MPIO, Linux multipath, VMware, AIX and monitoring tools."
 ---
 # PowerPath — Integrations
 
 <div class="kb-summary">
-Integrations reference covering Windows HBA Integration, Linux DM-Multipath Comparison, VMware VAAI Integration (PowerPath/VE), AIX MPIO Coexistence, Monitoring Integration.
+How PowerPath works beside Windows, Linux, VMware, AIX and monitoring tools.
 
 *Applies to: PowerPath*
 </div>
-![PowerPath — Integrations](../../../../../assets/storage-dell-powerpath-architecture-integrations.svg)
 
-## Windows HBA Integration
+**Only one tool should manage the paths to each disk.** Most problems here come from two tools doing the same job.
 
-On Windows Server, PowerPath installs as a filter driver that intercepts SCSI I/O before it reaches the Windows disk layer. PowerPath pseudo devices appear as standard disks in Disk Management and Device Manager.
+```d2
+direction: down
+d: "Disk on a Dell array"
+q: "Which tool manages it?" {shape: diamond}
+p: "PowerPath only"
+n: "The system's own tool only"
+b: "Both: errors, wrong device names" {shape: hexagon}
+d -> q
+q -> p: "good"
+q -> n: "good"
+q -> b: "bad"
+```
 
-Key considerations for Windows:
-- Disable the Windows built-in MPIO (MPIO DSM) for Dell/EMC devices that will be managed by PowerPath — running both causes path conflicts
-- PowerPath installs its own Dell DSM in Windows MPIO framework; confirm via `mpclaim.exe -s -d` that Dell devices are claimed by the PowerPath DSM, not the default DSM
-- After any HBA driver update on Windows, run `powermt config` and `powermt display dev=all` to confirm path rediscovery
-- PowerPath on Windows integrates with Windows Server Failover Clustering (WSFC); verify the shared disk path counts from both cluster nodes after any fabric change
+## Linux
 
-## Linux DM-Multipath Comparison
-
-![Linux DM-Multipath Comparison](../../../../../assets/storage-dell-powerpath-architecture-integrations-mermaid-svg.svg)
-
-PowerPath and DM-Multipath (`multipathd`) both manage multipath devices on Linux but must not manage the same device simultaneously.
-
-| Feature | PowerPath | DM-Multipath |
+| | PowerPath | Linux multipath |
 |---|---|---|
-| Array-aware policies | Per class: co (Unity/VNX/CLARiiON), so (Symmetrix), ad (PowerMax/PowerStore/VPLEX) | Vendor-specific via `device` stanza |
-| License requirement | Yes (per host) | Free (kernel built-in) |
-| Device naming | `/dev/emcpower<x>` | `/dev/mapper/<wwid>` |
-| AIX/HP-UX/Solaris support | Yes | No |
-| Configuration | `powermt` CLI + `/etc/powermt.custom` | `/etc/multipath.conf` |
+| Device names | `/dev/emcpowera` | `/dev/mapper/...` |
+| Settings | `powermt` | `/etc/multipath.conf` |
+| License | Needed | Part of Linux |
 
-To prevent conflicts on Linux, blacklist all Dell/EMC array WWIDs in `/etc/multipath.conf`:
+Dell's Linux guide has you turn off Linux multipath, rebuild the startup image and restart. Do this **before** the server holds data. On a live server, plan downtime. See [Two multipath tools](../troubleshooting/common-issues.md#two-multipath-tools).
 
-```bash
-# /etc/multipath.conf — blacklist Dell/EMC devices from DM-Multipath
-blacklist {
-    device {
-        vendor "DGC"
-        product ".*"
-    }
-    device {
-        vendor "EMC"
-        product "SYMMETRIX"
-    }
-}
-```
+## Windows
 
-After modifying `multipath.conf`, reload: `systemctl reload multipathd`
+- Check which tool manages each disk with `mpclaim -s -d` and `powermt display dev=all`. The first command only lists disks.
+- After an adapter driver update, compare every path with your list.
+- In a cluster, check **every** node, not only the active one.
 
-## VMware VAAI Integration (PowerPath/VE)
+## VMware
 
-PowerPath/VE is the ESXi-specific edition. It integrates with VMware vStorage APIs for Array Integration (VAAI) to offload operations such as full copy, block zeroing, and hardware-assisted locking to the array.
+PowerPath/VE is the version for ESXi. Before each ESXi update, check in Dell's E-Lab Navigator that your PowerPath/VE version supports it. After zoning work, check the paths on **every** host in the cluster.
 
-- PowerPath/VE is installed as a VIB (vSphere Installation Bundle) on each ESXi host
-- Managed via vSphere CLI (`esxcli`) or the vSphere Client plug-in
-- PowerPath/VE uses the same per-class policies on ESXi
-- After any zoning change or LUN masking change, rescan HBAs in vSphere and run `esxcli storage core adapter rescan --all`; then verify path counts in vSphere Client → Storage Adapters
+## AIX
 
-## AIX MPIO Coexistence
+PowerPath disks are called `hdiskpower`, not `emcpower`. Use Dell's guide for AIX, because the setup and saved settings work differently.
 
-On IBM AIX, native AIX MPIO and PowerPath can both exist on the system but must not manage the same LUNs. Configure the ODM (Object Data Manager) to assign Dell/EMC LUNs to PowerPath and not to AIX MPIO:
+## Monitoring
 
-- Dell/EMC provides an ODM update package (`EMC.CLARiiON.fcp.rte` or equivalent) that configures correct device attributes for PowerPath-managed devices
-- After installing PowerPath on AIX, run `powermt config` and confirm devices appear as `emcpower` type, not `hdisk` under MPIO
-- Validate with `lsdev -Cc disk | grep emcpower` to confirm PowerPath device visibility
+Your monitoring should alert on:
 
-## Monitoring Integration
+- A dead path
+- A device or path that's on your list but **missing** from the output
+- A check that **failed** or returned nothing
 
-PowerPath does not have a native SNMP agent, but path state changes are logged to the OS syslog. Feed these into your monitoring platform:
-
-```bash
-# Linux — watch for PowerPath path events in syslog
-journalctl -f | grep -i "emcp\|PowerPath\|dead path"
-
-# Generate an alert if any device has fewer than expected paths
-powermt display dev=all | awk '/Pseudo name=/{dev=$3} /dead/{print "DEAD PATH on " dev}' 
-```
-
-Integrate the path health check script from the scripts section into your monitoring platform (Nagios, Zabbix, Prometheus textfile collector) to alert on degraded path counts.
-
----
+Test all three before you trust it. See [If you write your own checks](../operations/scripts.md#if-you-write-your-own-checks).
 
 ## See also
 
-- [Powerpath — How It Works](../how-it-works/)
-- [Powerpath — Design Standards](../design-standards/)
+- [How it works](how-it-works.md)
+- [Design standards](design-standards.md)

@@ -2,12 +2,12 @@
 tags:
   - dell
   - operations
-description: "PowerPath — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more."
+description: "PowerPath — Operations reference: Health Checks, Procedures, First Response, CLI Reference, and 3 more."
 ---
 # PowerPath — Operations
 
 <div class="kb-summary">
-PowerPath — Operations reference: Health Checks, Procedures, Common Issues, CLI Reference, and 3 more.
+PowerPath — Operations reference: Health Checks, Procedures, First Response, CLI Reference, and 3 more.
 
 *Applies to: PowerPath*
 </div>
@@ -15,7 +15,7 @@ PowerPath — Operations reference: Health Checks, Procedures, Common Issues, CL
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Routine checks, service validation, and status verification.</span></a>
 <a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Day-to-day operational tasks and how-to guides.</span></a>
-<a class="kb-card" href="common-issues/"><strong>Common Issues</strong><span>Quick reference for common problems and resolutions.</span></a>
+<a class="kb-card" href="common-issues/"><strong>First Response</strong><span>What to do when a server loses paths or disks.</span></a>
 <a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Commands, syntax, and quick reference.</span></a>
 <a class="kb-card" href="install-upgrade/"><strong>Install & Upgrade</strong><span>Installation, upgrade, patching, and decommission.</span></a>
 <a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Automation scripts and reusable code.</span></a>

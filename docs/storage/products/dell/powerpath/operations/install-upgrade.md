@@ -1,100 +1,99 @@
 ---
-title: PowerPath — Install & Upgrade
 tags:
   - dell
   - operations
-description: "Install & Upgrade reference covering Version and Release Matrix, Upgrade and Update Paths, EOL and Renewal Tracking, Replacement and Decommission Planning."
+description: "Plan a PowerPath upgrade: check support, save settings, stop what uses the disks, upgrade and compare every path."
 ---
-
-# PowerPath — Install & Upgrade
+# PowerPath — Install and Upgrade
 
 <div class="kb-summary">
-Install & Upgrade reference covering Version and Release Matrix, Upgrade and Update Paths, EOL and Renewal Tracking, Replacement and Decommission Planning.
+Plan a PowerPath upgrade without losing disks: what to check, save, stop and compare.
 
-*Applies to: PowerPath*
+*Applies to: PowerPath on Linux; other systems differ*
 </div>
 
-!!! danger "Don't run `powermt restore` based on this page"
-    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+```d2
+direction: down
+s: "Dell supports this exact mix?" {shape: diamond}
+n: "Stop"
+b: "Save settings, license and path list"
+a: "Stop apps, unmount disks"
+u: "Upgrade"
+c: "Same devices, all paths alive?" {shape: diamond}
+r: "Start the apps"
+x: "Go back with Dell's steps" {shape: hexagon}
+s -> n: "no"
+s -> b: "yes"
+b -> a -> u -> c
+c -> r: "yes"
+c -> x: "no"
+```
 
-    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+!!! danger "`powermt restore` is a change, not a check"
+    It tests paths and **changes their state**. If a working path fails its test, PowerPath **marks it dead**, and may mark other paths on the same adapter and port dead too. It also tries to bring back dead storage devices. If they died because of write errors, more writes could make the damage worse. It **doesn't bring back saved settings**.
 
-![PowerPath — Install & Upgrade](../../../../../assets/storage-dell-powerpath-operations-install-upgrade.svg)
+    **Never run it automatically at startup.** Find and fix the cause first. Then use it only in an approved change, with Dell's guide for your version.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with `sudo` or Administrator rights only when you need them
+- **Guide:** have Dell's PowerPath guide for your **exact** version and operating system
+- **List:** have a trusted list of the devices and paths this server should have
+- **Testing:** the commands match Dell's PowerPath guides, but **weren't run on a real system**. The older guides we checked cover Linux and versions 5.2 and 5.3, so check your own version
 
----
+## Find the right version
 
-## Version and Release Matrix
+Don't trust version lists on this or any other site. Check these before **every** PowerPath, kernel, driver or array upgrade:
 
-| PowerPath Version | Supported Platforms | Key Changes | Support Status |
-|---|---|---|---|
-| PowerPath 6.2.x | RHEL 7/8, SLES 12/15, Windows Server 2016/2019, AIX 7.1/7.2 | Kernel 4.x support, RHEL 8 GA | End of Life |
-| PowerPath 6.3.x | RHEL 7/8/9, SLES 12/15, Windows Server 2019/2022 | RHEL 9 support, NVMe/FC | Active |
-| PowerPath 6.4.x | RHEL 8/9, SLES 15, Windows Server 2022, AIX 7.2/7.3 | RHEL 9.x kernels, extended NVMe-oF | Active (Current) |
+1. **Dell's E-Lab Navigator** (`https://elabnavigator.dell.com`): does Dell support your PowerPath version with your exact system, kernel, adapter and array?
+2. **The release notes** for the new version: known bugs, the versions you can upgrade from, and whether you need a restart.
 
-Always verify the specific OS and kernel version against the Dell PowerPath E-Lab Interoperability Navigator before upgrading the host OS or PowerPath. Support matrix is at: [https://elabnavigator.dell.com](https://elabnavigator.dell.com)
+**Check PowerPath before a kernel update too.** If the new kernel isn't supported, the server may start without its PowerPath disks.
 
-## Upgrade and Update Paths
+## Before the upgrade (Linux)
 
-PowerPath upgrades on Linux require stopping applications or quiescing I/O if the kernel module must be reloaded (check the release notes for the target version).
+1. Plan downtime. Dell's Linux guide has you stop everything that uses the disks.
+2. Have a tested backup of the **data**.
+3. Run the [health check](health-checks.md). **Don't upgrade with dead or missing paths.**
+4. [Back up the settings](backup-restore.md#back-up), the license file and the path list to another system.
+5. Save the settings with `powermt save`. The guide says that unsaved settings aren't carried over.
+6. Stop the apps. Unmount the file systems on PowerPath disks, and turn off their volume groups.
+7. Check that nothing still uses the disks. `lsof` shows open files and devices.
 
-**Pre-upgrade steps:**
-1. Run `powermt display dev=all > pre-upgrade-baseline.txt` and save
-2. Run `powermt display options > pre-upgrade-options.txt` and save
-3. Run `powermt save` to persist current configuration
-4. Verify the target PowerPath version supports the current OS and kernel: check E-Lab Navigator
-5. Check array firmware is within the supported range for the target PowerPath version
+**If the server starts from a SAN disk, use Dell's separate steps for that.** The normal steps can leave it unable to start.
 
-**Upgrade procedure (Linux RPM):**
+## Upgrade (Linux)
+
+Get the package from Dell's support site and check its checksum. Then:
+
 ```bash
-# Check current version
 powermt version
-
-# Install new package (non-disruptive if no kernel module reload required)
-rpm -Uvh PowerPath-<version>-<platform>.rpm
-
-# After installation, verify registration
-powermt check_registration
-
-# Verify path state
-powermt display dev=all
+rpm -Uvh <package-file>.rpm
 ```
 
-**Post-upgrade validation:** Compare path count and policy output against pre-upgrade baseline; run `powermt restore` if any paths show `dead`.
+```text title="Expected output"
+Output varies by version. Follow any message about a restart.
+```
 
-## EOL and Renewal Tracking
+Then follow Dell's guide to start PowerPath. If your own settings are missing, load them with `powermt load`.
 
-| Tracked Item | Where to Find | Action Trigger |
-|---|---|---|
-| PowerPath version EOS date | Dell Product Support Lifecycle page | Begin upgrade planning 6 months before EOS |
-| OS kernel compatibility | E-Lab Interoperability Navigator | Check before any OS kernel update |
-| PowerPath license expiry | `powermt check_registration` output | Renew with Dell account team before expiry |
-| Support contract (covers PowerPath) | Dell Support portal → Contracts | Renew 90 days before expiry |
+## After the upgrade
 
-## Replacement and Decommission Planning
+1. Check the version and the license.
+2. Compare **every** device ID, name and path with your list.
+3. Mount the disks, start the apps, and have their owners check the data.
+4. Restart the server once **in the same window**, and check again.
 
-- PowerPath does not run on dedicated hardware; it is a host-side software component — "replacement" means version upgrades or platform migration
-- When migrating a host from PowerPath to native DM-Multipath (Linux), the transition requires stopping I/O to all affected devices, removing PowerPath, configuring DM-Multipath, and validating device access — plan this as a maintenance window event
-- When decommissioning a host, remove LUN masking at the array before removing PowerPath to avoid orphaned device entries
-- When upgrading the underlying array (e.g., PowerMax to a new model), verify the new array model is in the PowerPath support matrix; some array firmware versions require a corresponding PowerPath update
+## Go back
 
----
+Have these steps ready **before** you start. The guide says that removing PowerPath keeps its settings in `/etc/emc/archive`. Use the steps for your version, because the new version may have changed those files.
 
-## Verify
+## Remove PowerPath from a server
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+This changes how the server sees its disks. Plan downtime, and use Dell's steps to move to another multipath tool.
 
 ## See also
 
-- [Powerpath — Procedures](../procedures/)
-- [Powerpath — Health Checks](../health-checks/)
+- [Procedures](procedures.md)
+- [Backup and restore](backup-restore.md)
+- [Release notes](../release-notes.md)

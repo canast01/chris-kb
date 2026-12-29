@@ -4,295 +4,98 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "How to escalate Dell EMC PowerPath multipath issues to Dell Technologies support: what data to collect, how to capture path state and system logs..."
+description: "When to call Dell about PowerPath, what to collect first, and what not to touch while you wait."
 ---
 # PowerPath — Escalation
 
 <div class="kb-summary">
-How to escalate Dell EMC PowerPath multipath issues to Dell Technologies support: what data to collect, how to capture path state and system logs, step-by-step case creation on dell.com/support, and the escalation path when progress stalls.
+When to call Dell Support, what to send, and what not to touch while you wait.
 
-*Applies to: PowerPath for Linux / Windows; PowerPath/VE for ESXi*
+*Applies to: PowerPath*
 </div>
-![PowerPath — Escalation](../../../../../assets/storage-dell-powerpath-troubleshooting-escalation.svg)
-
-
-
-
----
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-preescalation_selfcheck: "Pre-Escalation Self-Check" {shape: rectangle}
-stepbystep_data_collection: "Step-by-Step Data Collection" {shape: rectangle}
-how_to_open_the_case_on_dellcomsuppo: "How to Open the Case on dell.com/support" {shape: rectangle}
-escalation_path: "Escalation Path" {shape: rectangle}
-what_not_to_do: "What NOT to Do" {shape: rectangle}
-useful_commands_for_case_updates: "Useful Commands for Case Updates" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> preescalation_selfcheck: investigate
-symptom -> stepbystep_data_collection: investigate
-symptom -> how_to_open_the_case_on_dellcomsuppo: investigate
-symptom -> escalation_path: investigate
-symptom -> what_not_to_do: investigate
-symptom -> useful_commands_for_case_updates: investigate
-preescalation_selfcheck -> resolution
-stepbystep_data_collection -> resolution
-how_to_open_the_case_on_dellcomsuppo -> resolution
-escalation_path -> resolution
-what_not_to_do -> resolution
-useful_commands_for_case_updates -> resolution
+q: "Has an app lost its disk?" {shape: diamond}
+n: "Call Dell and the incident lead NOW" {shape: hexagon}
+l: "Is there only one path left?" {shape: diamond}
+u: "Call today, as urgent"
+o: "Collect the facts, open a case"
+q -> n: "yes"
+q -> l: "no"
+l -> u: "yes"
+l -> o: "no"
 ```
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
 ## Before you begin
 
-- **Access required:** Root or Administrator access on the affected host; `powermt` command available (in PATH); Dell support account at dell.com/support linked to a valid PowerPath support contract
-- **Check the E-Lab Navigator first:** for path count or compatibility questions after an OS or kernel upgrade, check `elabnavigator.dell.com` — the compatibility matrix may resolve the issue without a support case
-- **Do NOT restart the PowerPath service** during an active I/O outage without Dell guidance — restarting the daemon resets path tables and can cause brief additional I/O disruption
-- **Do NOT unclaim paths** (`powermt set dev=... unclaim`) without Dell guidance — unclaiming paths removes them from PowerPath management, leaving the device with no I/O path
+- **Access:** use your own account, with `sudo` or Administrator rights only when you need them
+- **Guide:** have Dell's PowerPath guide for your **exact** version and operating system
+- **List:** have a trusted list of the devices and paths this server should have
+- **Testing:** the commands match Dell's PowerPath guides, but **weren't run on a real system**. The older guides we checked cover Linux and versions 5.2 and 5.3, so check your own version
 
----
+## How urgent is it?
 
-## Pre-Escalation Self-Check
+| What's happening | What to do |
+|---|---|
+| Apps have lost their disks | **Phone Dell now**, at the highest level. Don't wait to collect files |
+| Only one path is left, or paths keep failing | Phone Dell today |
+| One path is dead, and the rest work | Open a case, and find the cause |
+| A question or a planned upgrade | Check the release notes and E-Lab Navigator first |
 
-Run these before opening the case.
+Dell sets the final level. Your contract says how fast Dell must answer, so check it there.
 
-| Check | Command | Expected result |
-|---|---|---|
-| PowerPath version | `powermt version` | Note full version string |
-| License status | `powermt check_registration` | License valid for this host |
-| All device paths | `powermt display dev=all` | All paths show `alive` state |
-| Dead paths | `powermt display dev=all \| grep -i dead` | Empty output (no dead paths) |
-| HBA port status | `powermt display ports class=all` | All ports show `alive` |
-| Path count per device | `powermt display dev=all \| grep paths` | Expected count (4+ paths per device) |
-| Kernel messages | `dmesg \| grep -i "emcp\|powerpath" \| tail -20` | No recent I/O errors |
-| E-Lab check | elabnavigator.dell.com | OS/kernel/PP version combination is supported |
+## What to send
 
----
+1. **What happened:** when it started, which servers and apps, and what users see
+2. **What changed** in the day before, on the server, switch or array
+3. **PowerPath output:** use the script in [Diagnostics](diagnostics.md#save-it-all-for-dell-support)
+4. **Versions:** the system, kernel, adapter driver and firmware, and the array
+5. **What you've tried**, with times
 
-## Step-by-Step Data Collection
-
-### 1. Get the PowerPath version and license state
-
-```bash
-# PowerPath version (include full string in case description)
-powermt version
-
-# License registration status (must be valid for support)
-powermt check_registration
-
-# On Linux — OS and kernel version
-uname -r
-cat /etc/os-release
-```
-
-```powershell
-# On Windows — PowerShell
-powermt version
-Get-ComputerInfo | Select-Object OsName, OsVersion, OsBuildNumber
-```
-
-### 2. Capture all device and path states
-
-```bash
-# Full device table with all path states — the most important output for Dell
-powermt display dev=all > /tmp/pp-dev-all-$(date +%Y%m%d%H%M).txt
-
-# HBA and target port states
-powermt display ports class=all >> /tmp/pp-dev-all-$(date +%Y%m%d%H%M).txt
-
-# Load balancing policy and options
-powermt display options >> /tmp/pp-dev-all-$(date +%Y%m%d%H%M).txt
-
-# Save the current PowerPath configuration (state snapshot)
-powermt save
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Cannot open /etc/powerpath/powerpath.cfg for writing` | Ensure `/etc/powerpath/` is writable by the user running the command (use sudo) and that the filesystem is not mounted read-only. |
-
-### 3. Capture kernel and system log messages
-
-```bash
-# Linux — kernel ring buffer for PowerPath and SCSI errors
-dmesg | grep -i "emcp\|PowerPath\|scsi\|hba" > /tmp/pp-dmesg-$(date +%Y%m%d).txt
-
-# Linux — journal from the systemd perspective (last 2 hours)
-journalctl -k --since "2 hours ago" | grep -i "emcp\|powerpath" >> /tmp/pp-dmesg-$(date +%Y%m%d).txt
-
-# Linux — system messages around the time of the issue
-grep -i "emcp\|scsi\|hba\|powerpath" /var/log/messages 2>/dev/null | tail -200 >> /tmp/pp-dmesg-$(date +%Y%m%d).txt
-```
-
-```powershell
-# Windows — PowerPath driver event log entries
-Get-EventLog -LogName System -Source "*powerpath*" -Newest 100 | Export-Csv /tmp/pp-events.csv
-```
-
-### 4. Capture HBA driver information
-
-```bash
-# Linux Fibre Channel HBA driver and firmware version
-systool -c fc_host -v 2>/dev/null | grep -E "driver_version|firmware_version|port_name|port_state"
-
-# Or for each HBA port
-cat /sys/class/fc_host/host*/symbolic_name
-cat /sys/class/fc_host/host*/port_state
-cat /sys/class/fc_host/host*/driver_version 2>/dev/null
-
-# iSCSI initiator (if applicable)
-cat /etc/iscsi/initiatorname.iscsi
-iscsiadm -m session 2>/dev/null
-```
-
-### 5. Write the timeline
+For example:
 
 ```text
-Host: db-prod-01.corp.local (RHEL 9.2, kernel 5.14.0-284.el9.x86_64)
-PowerPath version: 6.4.0.1 (Linux)
-Storage arrays connected: Unity XT 480F (2 paths via FC), PowerMax 8500 (4 paths via FC)
-Fabric: Brocade 32G; 2 fabrics; 2 HBAs (QLogic QLE2772)
-Issue first observed: 2026-06-15 09:00 UTC
-Last confirmed healthy: 2026-06-15 08:00 UTC
-Changes in 24h before the issue:
-  - 08:00: QLogic HBA firmware upgraded from 9.03.xx to 9.08.xx
-  - 09:00: powermt display dev=all: 8 devices show 0 alive paths; I/O stopping on db-prod-01
-  - 09:05: dmesg: "emcp: dev=sdb, path dead (HBA qla2xxx port XXXXXXXX)"
-E-Lab Navigator check: QLogic 9.08.xx firmware NOT in compatibility matrix for PowerPath 6.4.0.1 + RHEL 9.2
-Steps already taken:
-  - Did NOT restart the PowerPath service
-  - Did NOT unclaim any paths
-  - Confirmed fabric switch zoning is unchanged; other hosts on same fabric show live paths
-Blast radius: db-prod-01 has lost all PowerPath-managed paths; all database LUNs inaccessible; Oracle DB halted
+Server: db-01 (example), Linux, 2 adapters, 2 fabrics
+Started: 09:00 UTC. Last known good: 08:00 UTC
+Changed: adapter firmware update at 08:00
+Now: 8 disks, every path through adapter 2 is dead. Adapter 1 works
+Effect: the database runs, but has no spare path
+Tried: nothing changed yet
 ```
 
----
+!!! danger "Check for secrets before you share anything"
+    Logs and command output can contain passwords, keys, customer data and details about your systems. Check **all** of it, get approval, and use only Dell's official upload. If you find a secret, **don't send the file. Contact the security team.**
 
-## How to Open the Case on dell.com/support
+## Open the case
 
-1. Go to **dell.com/support** and sign in with your Dell account.
+1. Sign in at Dell's support site (`https://www.dell.com/support`), or use the phone number in your contract.
+2. Give the product, version and how urgent it is.
+3. For an outage, **phone as well**. Don't rely on the web form.
+4. Give the case number to the incident lead.
 
-2. Click **My Cases** → **Create New Case**.
+## Don't do this while you wait
 
-3. Under **Product**, select **Dell EMC PowerPath** and specify the variant:
-   - **PowerPath for Linux** — RedHat, SUSE, Oracle Linux, etc.
-   - **PowerPath for Windows** — Server 2019/2022
-   - **PowerPath/VE** — VMware ESXi
+| Don't | Why |
+|---|---|
+| Restart the server or PowerPath | The disks may not come back, and you lose evidence |
+| Use the `restore`, `check` or `remove` commands without Dell | They can change or remove paths |
+| Reset an adapter | It can cut paths that still work |
+| Rescan or remove disks | It can hide the cause |
+| Upgrade or switch to another multipath tool | It adds a second problem |
 
-4. Under **Severity**, select:
-   - **Severity 1 — Production Down**: All paths to one or more production LUNs are dead; I/O has stopped; application is down; no workaround
-   - **Severity 2 — Degraded**: Some paths are dead but I/O continues via remaining paths; risk of failover if another path fails; ALUA trespass not working correctly
-   - **Severity 3 — Non-Critical**: Unexpected path count (not minimum path loss); ghost paths; policy displaying incorrectly; license warning; workaround exists
-   - **Severity 4 — General**: Compatibility question (also check E-Lab Navigator first), how-to, upgrade planning
+## If it's stuck
 
-5. In the **Summary** field: host + symptom. Example: `PowerPath 6.4.0.1 on RHEL 9.2 — all paths dead after QLogic HBA firmware upgrade 9.08.xx, Oracle DB halted on db-prod-01`.
+Ask for the duty manager. Say what the business has lost, and ask for the next step and a time. Ask the switch and array vendors to join the **same** call.
 
-6. In the **Description** field, paste:
-   - PowerPath version and OS/kernel version from Step 1
-   - `powermt display dev=all` output (or excerpt showing the dead paths) from Step 2
-   - HBA driver and firmware version from Step 4
-   - Any E-Lab Navigator compatibility finding
-   - The timeline from Step 5
+## Before you close the case
 
-7. Under **Attachments**, upload:
-   - The `pp-dev-all-*.txt` file from Step 2
-   - The kernel log from Step 3
-
-8. Click **Submit**. You receive a case number immediately.
-
-9. **Severity 1 only:** call Dell support after submission:
-    - North America: +1 800 945 3355 (24×7 for production-down)
-    - State "Severity 1 — PowerPath all paths dead on production host, application halted, case XXXXXXXX" at the start of the call.
-
----
-
-## Escalation Path
-
-![PowerPath — Escalation — Diagram](../../../../../assets/storage-dell-powerpath-troubleshooting-escalation-diagram.svg)
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Restart the PowerPath service during active I/O loss | Restarting resets path tables; on a partially recovered system this can re-trigger the I/O error state | Let Dell assess the current path state before any daemon restart |
-| Unclaim paths without Dell guidance | Unclaiming removes paths from PowerPath management; if the underlying issue is the array side, unclaiming may leave the device with no managed path | Confirm with Dell which paths need to be unclaimed and in what sequence |
-| Remove and re-add storage devices at the OS level | Force-removing and re-scanning SCSI devices can corrupt the PowerPath device table and cause device ID mismatches | Only rescan with Dell's explicit instruction and specific `powermt check` command sequence |
-| Upgrade the HBA driver or firmware during an incident | Adding a new driver version to an already-broken path state creates an additional variable and may delay root cause identification | Freeze all HBA and driver changes until Dell confirms the path issue is resolved |
-| Upgrade PowerPath without E-Lab Navigator confirmation | Installing a PowerPath version that is not validated for the current OS/kernel/HBA combination will reproduce the issue | Check elabnavigator.dell.com before any PowerPath upgrade to confirm the combination is supported |
-| Disable or bypass PowerPath to use native multipath | Switching to native multipath mid-incident changes the device naming and LUN presentation, risking filesystem corruption if the switchover is not done cleanly | Only switch to native multipath with Dell's documented migration procedure |
-
----
-
-## Useful Commands for Case Updates
-
-```bash
-# SSH to affected host as root — check for secrets first, then use the secure upload
-
-# PowerPath version
-powermt version
-
-# All device and path states (most important)
-powermt display dev=all | head -80
-
-# Dead paths count
-powermt display dev=all | grep -i dead
-
-# HBA port states
-powermt display ports class=all
-
-# Recent kernel errors
-dmesg | grep -i "emcp\|powerpath" | tail -20
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `[13046.102938] qla2xxx [0000:0e:00.0]-5008: Link Down detected` | Check the cable, SFP and switch port. Check that the other paths work. **Don't reload the adapter driver on a live host.** It could disconnect every adapter that uses it. Contact Support. |
-
----
-
-## Support SLA Reference
-
-| Tier | Severity | Definition | Initial Response SLA |
-|---|---|---|---|
-| ProSupport Plus | P1 — Production Down | All paths dead; I/O stopped; application halted | < 2 hours (24×7) |
-| ProSupport Plus | P2 — Degraded | Some paths dead; I/O continuing via reduced paths; elevated risk | < 4 hours (24×7) |
-| ProSupport Plus | P3 — Non-Critical | Ghost paths; unexpected path count; license warning | Next business day |
-| ProSupport Plus | P4 — General | Compatibility question, how-to, planning | Next business day |
-| ProSupport | P1 | As above | < 4 hours (24×7) |
-
----
+- Every disk and path matches your list, and every path is `alive`
+- You know the cause, and what stops it from happening again
+- The app owners have checked their data
 
 ## See also
 
-- [PowerPath — Diagnostics](../diagnostics/)
-- [PowerPath — Common Issues](../common-issues/)
-
----
-
-## Verify resolution
-
-- Run `powermt display dev=all` and confirm all paths for all devices show `alive` state
-- Run `powermt display dev=all | grep -i dead` and confirm empty output (no dead paths)
-- Run `powermt display ports class=all` and confirm all HBA ports are alive
-- Confirm application I/O has resumed: check application logs and confirm no SCSI errors in `dmesg`
-- Use PowerPath's display commands to check that every device has all its expected paths. Don't use `powermt check`, because it can remove paths
-- Run `powermt save` to persist the current verified configuration
-- Monitor `dmesg | grep -i emcp` for 15 minutes to confirm no new I/O errors appear
+- [Diagnostics](diagnostics.md)
+- [Common issues](common-issues.md)
+- [First response](../operations/common-issues.md)

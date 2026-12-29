@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — PowerPath: fifteen pages rewritten or corrected
+
+- **Unsafe advice removed:** many pages said to run `powermt restore` to bring back saved settings, or after every change. It tests paths, and **can mark working ones dead**. `powermt load` brings back settings. See [Backup and restore](storage/products/dell/powerpath/operations/backup-restore.md).
+- **Commands that don't exist removed:** the [command reference](storage/products/dell/powerpath/operations/cli-reference.md) now shows which commands only read and which can stop paths.
+- **New [first response page](storage/products/dell/powerpath/operations/common-issues.md)** for a server that has lost its disks.
+- **Simpler [common issues](storage/products/dell/powerpath/troubleshooting/common-issues.md) and [diagnostics](storage/products/dell/powerpath/troubleshooting/diagnostics.md):** find out whether the problem is in the server, the switch or the array.
+- The commands were checked against copies of Dell's guides, some of them old. They weren't run on a real system.
+
 ### 2026-12-28 — Dell storage: real diagrams on 38 pages
 
 - **SRDF:** sixteen pages all had the same drawing. Each page now has its own, such as [what happens when a link fails](storage/products/dell/srdf-s/architecture/design-standards.md) and [what "Consistent" can hide](storage/products/dell/srdf-a/troubleshooting/known-issues.md). The text and its safety steps are the same.

@@ -2,374 +2,82 @@
 tags:
   - dell
   - operations
-description: "Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths Not Recovering After SAN Maintenance, Device Not Visible After LUN..."
+description: "What to do in the first minutes when a server loses paths or disks: who to call, what to save, and what not to touch."
 ---
-# PowerPath — Known Issues
+# PowerPath — First Response
 
 <div class="kb-summary">
-Known Issues reference covering Incident Triage, Dead Paths After Reboot, Paths Not Recovering After SAN Maintenance, Device Not Visible After LUN Provisioning, Unlicensed Paths (unlic State) and 5 more sections.
+What to do in the first minutes when a server loses paths or disks.
 
 *Applies to: PowerPath*
 </div>
 
-!!! danger "Don't run `powermt restore` based on this page"
-    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+```d2
+direction: down
+q: "Can the apps still use their disks?" {shape: diamond}
+n: "Call the incident lead and Dell NOW" {shape: hexagon}
+y: "Protection is lower. Act today"
+o: "Other servers too?" {shape: diamond}
+sw: "Look at the switch or the array"
+h: "Look at this server's adapter or cable"
+q -> n: "no"
+q -> y: "yes"
+n -> o
+y -> o
+o -> sw: "yes"
+o -> h: "no"
+```
 
-    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+!!! danger "`powermt restore` is a change, not a check"
+    It tests paths and **changes their state**. If a working path fails its test, PowerPath **marks it dead**, and may mark other paths on the same adapter and port dead too. It also tries to bring back dead storage devices. If they died because of write errors, more writes could make the damage worse. It **doesn't bring back saved settings**.
 
-![PowerPath — Known Issues](../../../../../assets/storage-dell-powerpath-operations-common-issues.svg)
+    **Never run it automatically at startup.** Find and fix the cause first. Then use it only in an approved change, with Dell's guide for your version.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with `sudo` or Administrator rights only when you need them
+- **Guide:** have Dell's PowerPath guide for your **exact** version and operating system
+- **List:** have a trusted list of the devices and paths this server should have
+- **Testing:** the commands match Dell's PowerPath guides, but **weren't run on a real system**. The older guides we checked cover Linux and versions 5.2 and 5.3, so check your own version
 
----
+## If the apps have lost their disks
 
-## Incident Triage
+1. **Call** the incident lead, the app owners, the storage and SAN teams, and Dell Support. Don't finish the checks first.
+2. **Don't restart** the server, PowerPath or the adapters. Don't format, repair or write to any disk. The data may still be there.
+3. Stop any planned work on the SAN, the array and this server.
+4. Save the facts (below), but only if that doesn't delay the call.
+5. Before an app starts again, have its owner check the data.
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+## If the apps still work
 
-When a host reports I/O errors, elevated latency, or a block device is inaccessible, contact your incident lead and Dell Support first. Don't delay that call to work through the checks below.
+1. **Stop all planned work** on the paths that are left. They now carry everything.
+2. Save the facts.
+3. Find what the dead paths have in common: the same adapter, switch or array port.
+4. Go to [Common issues](../troubleshooting/common-issues.md).
 
-- [ ] Run `powermt display dev=all` on the affected host immediately — identify which pseudo devices have dead paths and how many paths remain alive for each
-- [ ] Check the PowerPath policy: `powermt display options` — if policy shows `BasicFailover`, PowerPath may be unlicensed (bf is the unlicensed default for Dell arrays); investigate license and run `powermt config`
-- [ ] Run `powermt restore` to instruct PowerPath to retry all paths currently marked dead — this alone resolves transient path losses caused by brief fabric events
-- [ ] Check HBA port states: `powermt display ports class=all` — a port in `dead` state indicates the HBA itself has lost fabric connectivity, not just individual paths
-- [ ] Review host OS logs for the path failure timestamp: `grep -i "powermt\|path\|dead" /var/log/messages` — correlate with fabric switch events
-- [ ] Check the SAN fabric switch: confirm the affected HBA WWN and storage array port are still zoned and active; look for CRC errors or port login/logout events on the switch
-- [ ] If paths are dead and `powermt restore` does not recover them, confirm the array-side LUN masking is intact — check the masking view or storage view on the array
-- [ ] Run `powermt check_registration` if paths show `unlic` state — a license issue will cause PowerPath to drop management of devices after a license check failure
+## Save the facts
 
-| Question | Answer |
-|---|---|
-| Which pseudo devices have dead paths? | |
-| How many paths remain alive per device? | |
-| What is the current load balancing policy? | |
-| Are any HBA ports in dead state? | |
-| Did powermt restore recover any dead paths? | |
-
----
-
-## Dead Paths After Reboot
-
-**Symptom:** One or more paths show `dead` immediately after a host reboots, even though the SAN fabric was not changed.
-
-**Cause:** On some Linux kernels and HBA driver combinations, the HBA ports finish logging into the fabric after the PowerPath daemon has already performed its initial path check. PowerPath marks paths dead if the LIP (Loop Initialization Protocol) or PLOGI has not yet completed at scan time.
-
-**Resolution:**
+These commands only read:
 
 ```bash
-# 1. Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt display
 powermt display dev=all
-
-# 2. Attempt path restore — usually resolves this immediately
-powermt restore
-
-# 3. Check every device and path by hand. Don't count lines: a failed check also counts as zero
-powermt display dev=all
-
-# 4. If paths remain dead, check HBA port login state
-systool -c fc_host -v | grep -E "port_name|port_state|speed"
-
-# 5. If HBA ports show 'Online', check fabric zoning is still intact
-# (Brocade)
-switchshow
-
-# 6. Once resolved, save to persist state
-powermt save
+powermt display ports
+powermt check_registration
 ```
-
 
 ```text title="Expected output"
 Output varies by version. A blank result isn't a pass.
 ```
 
-**Prevention:** Don't run `powermt restore` automatically at startup. If a script already does this, **don't restart the host**. Get help from the storage team and Dell support to turn it off safely. If paths are often missing after a restart, find the cause with them.
-
----
-
-## Paths Not Recovering After SAN Maintenance
-
-**Symptom:** SAN maintenance (switch port replacement, cable swap, or array port maintenance) is complete but paths remain in `dead` state on affected hosts.
-
-**Cause:** PowerPath marks a path `dead` when it fails I/O tests. Once marked dead, PowerPath retries dead paths on a timer, but this timer may not have fired yet. `powermt restore` forces an immediate retry.
-
-**Resolution:**
-
-!!! danger "Don't reset adapters to find storage or fix lost paths"
-    Red Hat says an LIP (`issue_lip`) is **essentially a bus reset that adds and removes
-    devices**. If you reset every adapter, **the host could lose all its storage**. The
-    command can also finish **before the scan does**. It can be needed for a **new** Fibre
-    Channel target. Only use it with the vendor's steps and approval. See [Red Hat's RHEL 7
-    guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/storage_administration_guide/scanning-storage-interconnects), and the guide for your version.
-
-1. Check each affected disk, its WWN and **every** path on the host. Find out which paths
-   **still work**. An empty result isn't healthy, because the command may have failed.
-2. Save the host, PowerPath and switch logs. Compare the times with the SAN work.
-3. With the SAN and storage teams, check one failed path **all the way through**: the
-   adapter, cable, switch ports, zoning, array port, login and masking. **Don't change a
-   working path.**
-4. Check the steps in Dell's PowerPath guide for your exact version. Get approval before
-   you change or restore anything.
-5. Work on **one path at a time**. Before you start, make sure the host and its apps can run
-   on the paths that are left. **Stop if another path fails.**
-6. Check every path and app before you move to the next one.
-
-If paths still do not recover after the above steps, escalate to the SAN team to confirm the switch port and array FA port are fully online and zoned correctly.
-
----
-
-## Device Not Visible After LUN Provisioning
-
-**Symptom:** A new LUN has been provisioned and masked to the host on the array, but it does not appear in `powermt display dev=all`.
-
-**Cause:** PowerPath only discovers devices that are visible to the OS HBA layer. If the OS has not rescanned for new devices, PowerPath cannot discover them.
-
-**Resolution:**
-
-```bash
-# 1. Force an HBA-level rescan on Linux (Fibre Channel)
-# Repeat for each HBA host adapter index (host0, host1, host2, etc.)
-echo "- - -" > /sys/class/scsi_host/host0/scan
-echo "- - -" > /sys/class/scsi_host/host1/scan
-
-# On RHEL/OEL systems, use the rescan-scsi-bus utility if available
-/usr/bin/rescan-scsi-bus.sh
-
-# 2. Run powermt config to discover newly visible devices
-powermt config
-
-# 3. Confirm the new device appears
-powermt display dev=all
-
-# 4. Set the correct policy on newly discovered devices
-powermt set policy=co class=unity
-
-# 5. Persist configuration
-powermt save
-```
-
-
-```text title="Expected output"
-(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
-```
-
-If the device still does not appear after the above, verify at the array that:
-- The LUN is fully created and not in a provisioning or error state
-- The host initiator (HBA WWN or iSCSI IQN) is correctly registered in the host group
-- The LUN masking view includes the newly provisioned LUN
-
----
-
-## Unlicensed Paths (unlic State)
-
-**Symptom:** `powermt display dev=all` shows paths in `unlic` state. I/O is not sent over these paths.
-
-**Cause:** The PowerPath license has expired, is not applied to this host, or the license check failed after an OS upgrade or kernel update.
-
-**Resolution:**
-
-```bash
-# 1. Check license state
-powermt check_registration
-
-# Expected output when valid:
-# PowerPath Registration: Licensed
-# Expiration date: 2026-12-31
-
-# 2. If expired or not licensed, apply the license key
-# (Obtain the registration key from the Dell support portal
-#  or your Dell account team)
-powermt register <registration_key>
-
-# 3. Re-run powermt config to re-evaluate all paths under the new license
-powermt config
-
-# 4. Confirm paths are no longer in unlic state
-powermt display dev=all | grep unlic
-
-# 5. Set policy and save
-powermt set policy=co class=unity
-powermt save
-```
-
-
-```text title="Expected output"
-(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
-```
-
-**Note:** Paths in `unlic` state are not managed by PowerPath — I/O may still flow over them via native OS multipath if DM-Multipath is active, but PowerPath provides no failover or load balancing for these paths.
-
----
-
-## Wrong Load Balancing Policy
-
-**Symptom:** `powermt display options` or `powermt display dev=all` shows a policy other than the class default (CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix).
-
-**Cause:** The policy was not set or persisted after installation; or `powermt restore` was run without a saved configuration; or a default policy was applied after a PowerPath upgrade.
-
-**Resolution:**
-
-```bash
-# 1. Check current policy
-powermt display options
-
-# 2. Check per-device policy
-powermt display dev=all | grep -i policy
-
-# 3. Set Unity devices back to their default (co); PowerMax and PowerStore default to ad, Symmetrix to so
-powermt set policy=co class=unity
-
-# For symmetrix/PowerMax class specifically
-powermt set policy=so class=symm
-
-# 4. Confirm the change
-powermt display options
-
-# 5. Persist — critical step
-powermt save
-```
-
-
-```text title="Expected output"
-(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Cannot set policy — devices in use` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-**Impact of wrong policy:** `RoundRobin` sends I/O over all paths regardless of ALUA state. On active/passive arrays, this causes I/O to be sent over non-optimised paths (the standby storage processor), which the array then re-routes internally — causing latency and additional array-side CPU overhead.
-
----
-
-## Path Flapping (Intermittent Dead/Alive Cycling)
-
-**Symptom:** Paths alternate between `alive` and `dead` repeatedly. Host OS logs show frequent path error and restore events. Application sees intermittent latency spikes.
-
-**Cause:** Physical layer issue — marginal SFP, damaged FC cable, dirty connector, or an oversubscribed or error-prone switch port. The path passes enough tests to be marked `alive`, then fails again.
-
-**Diagnosis:**
-
-```bash
-# 1. Identify which specific paths are flapping — check for repeated events in syslog
-grep -i "emcp\|path\|dead\|restored" /var/log/messages | tail -100
-
-# 2. Identify the HBA and switch port for the affected path
-powermt display dev=all
-# Note the HBA port ID and the target (array) port for the flapping path
-
-# 3. Check the FC switch for error counters on the suspected port
-# Brocade:
-portshow <port_number>
-# Look for: LIP, Loss of Signal, Loss of Sync, CRC errors
-
-# Cisco MDS:
-show interface fc1/1
-# Look for: link_failures, sync_loss, signal_loss, credit_loss
-
-# 4. On the host, check HBA error counters
-cat /sys/class/fc_host/host0/statistics/error_frames
-cat /sys/class/fc_host/host0/statistics/link_failure_count
-cat /sys/class/fc_host/host0/statistics/loss_of_signal_count
-```
-
-**Resolution:** Replace the suspect SFP or cable. Clean dirty connectors. If the switch port is oversubscribed or showing persistent CRC errors, relocate the connection to a clean port. After physical repair, run `powermt restore` and monitor for 30 minutes to confirm the path has stabilised.
-
----
-
-## DM-Multipath Conflict
-
-**Symptom:** PowerPath pseudo devices (`/dev/emcpower*`) appear but also show as `dm-*` devices. I/O errors may occur. `multipathd` is running alongside PowerPath.
-
-**Cause:** Both PowerPath and DM-Multipath (`multipathd`) are claiming the same underlying SCSI devices. This causes conflicting I/O routing and can result in I/O errors or data inconsistency.
-
-**Resolution:**
-
-```bash
-# 1. Confirm multipathd is running
-systemctl status multipathd
-
-# 2. Check if Dell/EMC devices are being claimed by DM-Multipath
-multipath -ll | grep -iE "DGC|EMC|SYMMETRIX"
-
-# 3. Add a blacklist entry in /etc/multipath.conf for Dell/EMC devices
-# Edit /etc/multipath.conf and add:
-#
-# blacklist {
-#     device {
-#         vendor "DGC"
-#         product ".*"
-#     }
-#     device {
-#         vendor "EMC"
-#         product "SYMMETRIX"
-#     }
-# }
-
-# 4. Reload multipathd to apply the blacklist
-systemctl reload multipathd
-
-# 5. Confirm Dell/EMC devices no longer appear in multipath -ll output
-multipath -ll | grep -iE "DGC|EMC|SYMMETRIX"
-
-# 6. If multipathd is not needed on this host at all, disable it
-systemctl disable --now multipathd
-
-# 7. Validate PowerPath devices are clean
-powermt display dev=all
-```
-
----
-
-## PowerPath Service Not Starting After Reboot
-
-**Symptom:** After a host reboot, `powermt display dev=all` returns an error or shows no devices. The PowerPath pseudo devices (`/dev/emcpower*`) are not present.
-
-**Resolution:**
-
-
-!!! danger "Commands to start PowerPath, restart it or load its driver removed"
-    They could interrupt access to storage. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, from this page. **If the host can't reach some of its storage, don't restart the host either.** Keep the logs, check the host, switch and array without changing anything, and contact the storage team and Dell support. This is a general safety rule, not a Dell procedure.
-
-**Common cause after OS/kernel update:** A kernel update replaces the running kernel but does not rebuild the PowerPath kernel module for the new kernel. The PowerPath DKMS package should rebuild automatically, but if DKMS is not configured or fails, the module will be missing after reboot. Check `dmesg` for module load errors.
-
----
-
-## Common Issues Reference
-
-| Symptom | Likely Cause | Action |
-|---|---|---|
-| Dead paths after reboot | HBA login timing; module not rebuilt | `powermt restore`; check HBA port state |
-| Paths not recovering after SAN maintenance | The cause isn't known yet | **Don't trigger a LIP**, because it can disrupt other paths. Check the host, switch and array, then contact the storage team and Dell support |
-| New LUN not visible | HBA not rescanned | Rescan SCSI bus; `powermt config` |
-| `unlic` paths | License expired or not applied | `powermt check_registration`; re-register |
-| Wrong policy (RoundRobin, BasicFailover) | Not set or not persisted | `powermt set policy=co class=unity`; `powermt save` |
-| Path flapping | Marginal SFP, cable, or switch port | Check switch port error counters; replace hardware |
-| DM-Multipath conflict | `multipathd` claiming PowerPath devices | Blacklist Dell/EMC devices in `multipath.conf` |
-| PowerPath service not starting | Module not loaded; kernel update | **Stop. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, to clear this error.** Hosts could lose access to their storage. Keep the logs, check the paths without changing anything, and contact Dell support. |
-| Configuration not persisted after reboot | `powermt save` not run | Run `powermt save` after every change |
-| All paths dead to a device | Array-side masking change; fabric failure | Verify LUN masking at array; check fabric |
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+Write down:
+
+- When it started, and what changed before that
+- Which disks have dead paths, and how many paths still work
+- Whether other servers have the same problem
 
 ## See also
 
-- [PowerPath — Backup & Restore](backup-restore.md)
-- [PowerPath — CLI Reference](cli-reference.md)
-- [PowerPath — Health Checks](health-checks.md)
-- [PowerPath — Operations](index.md)
-- [PowerPath — Architecture](../../architecture/)
-- [PowerPath — Security](../../security/)
-- [PowerPath — Troubleshooting](../../troubleshooting/)
+- [Common issues](../troubleshooting/common-issues.md)
+- [Diagnostics](../troubleshooting/diagnostics.md)
+- [Escalation](../troubleshooting/escalation.md)

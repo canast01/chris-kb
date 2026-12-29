@@ -1,77 +1,64 @@
 ---
 tags:
+  - dell
   - troubleshooting
   - powerpath
-  - dell
   - known-issues
-description: "Catalog of known PowerPath bugs, error codes, and workarounds covering path management, installation, and PPMA."
+description: "PowerPath behavior that can mislead you, and where to find the real bug list for your exact version."
 ---
-# Dell PowerPath — Known Issues and Error Codes
+# Dell PowerPath — Known Issues
 
 <div class="kb-summary">
-Catalog of known PowerPath bugs, error codes, and workarounds covering path management, installation, and PPMA.
+Behavior that can mislead you, and where to find real bugs for your exact version.
 
-*Applies to: PowerPath/VE, PowerPath for Linux/Windows 6.x*
+*Applies to: PowerPath*
 </div>
-
-!!! danger "Don't run `powermt restore` based on this page"
-    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
-
-    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
-
-![Dell PowerPath — Known Issues and Error Codes](../../../../../assets/storage-dell-powerpath-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-path_management: "Path Management" {shape: rectangle}
-installation_and_licensing: "Installation and Licensing" {shape: rectangle}
-ppma_powerpath_management_appliance: "PPMA (PowerPath Management Appliance)" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> path_management: investigate
-symptom -> installation_and_licensing: investigate
-symptom -> ppma_powerpath_management_appliance: investigate
-path_management -> resolution
-installation_and_licensing -> resolution
-ppma_powerpath_management_appliance -> resolution
+w: "Command shows no dead paths"
+q: "Is every device on your list there?" {shape: diamond}
+g: "Good"
+m: "A missing path isn't shown as dead"
+e: "The command may have failed"
+w -> q
+q -> g: "yes"
+q -> m: "some are missing"
+q -> e: "no output"
 ```
 
 ## Before you begin
 
-- PowerPath is a kernel-level multipath driver — issues often appear as host I/O errors, not PowerPath messages.
-- Linux: `powermt display dev=all` shows path state; `powermt check_registration` verifies license.
-- Windows: `powermt display dev=all` from PowerPath Management Console or CLI.
+- **Access:** use your own account, with `sudo` or Administrator rights only when you need them
+- **Guide:** have Dell's PowerPath guide for your **exact** version and operating system
+- **List:** have a trusted list of the devices and paths this server should have
+- **Testing:** the commands match Dell's PowerPath guides, but **weren't run on a real system**. The older guides we checked cover Linux and versions 5.2 and 5.3, so check your own version
 
-## Path Management
+## Where to find real bugs
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Device shows `dead` path(s) | PowerPath 6.x | FC port or iSCSI session failure | Check HBA/NIC connectivity; rescan: `powermt restore` | N/A |
-| All paths `dead` — device inaccessible | PowerPath 6.x | SAN fabric or storage array issue; or PowerPath license expired | Verify SAN health; check license: `powermt check_registration` | N/A |
-| PowerPath not claiming new LUN | PowerPath 6.x | PowerPath auto-claim disabled or device blocked | Run `powermt config` to claim new devices | N/A |
+**This page doesn't list bugs by number.** The old list here had no Dell source, so we removed it. Look in:
 
-## Installation and Licensing
+1. **The release notes** for your exact PowerPath version, under known problems and limits
+2. **Dell's E-Lab Navigator**, to see if Dell supports your mix of system, kernel, adapter and array
+3. **Dell Support**, if you still aren't sure
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `powermt: command not found` after install | Linux | PATH not updated for PowerPath binaries | Add `/sbin` or `/usr/sbin` to PATH; or run `powermt` with full path | N/A |
-| `License expired` — paths still active | PowerPath 6.x | Evaluation/trial license expired; permanent license not applied | Add the permanent license key with `emcpreg -add <key>` (or `emcpreg -install`), then check it with `powermt check_registration` | N/A |
-| PowerPath upgrade fails with `driver conflict` | Linux | Old PowerPath kernel module not removed | Run `rpm -qa | grep EMCpower.LINUX`, then `rpm -ev` with that package name; reboot; reinstall new version | N/A |
+## Things that can mislead you
 
-## PPMA (PowerPath Management Appliance)
+| What you see | What it really means |
+|---|---|
+| No `dead` paths | A **missing** path isn't listed at all. Compare with your list |
+| Four paths, all `alive` | They could all use **one** adapter. Look at the `###` column |
+| `powermt check` sounds like a test | It offers to **remove** dead paths |
+| `powermt restore` sounds like a backup command | It tests paths. `powermt load` brings back settings |
+| A path is dead after `powermt disable hba` | That's normal. The command turned it off |
+| The same disk has different names on two servers | That can happen. Compare the **Logical device ID** |
+| The apps work | The disk may be on its **last** path |
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| PPMA not discovering hosts | PPMA | Agents on hosts not pointing to PPMA IP | Update PowerPath agent config on hosts to point to new PPMA IP | N/A |
+## After a system update
+
+A new kernel can leave PowerPath unable to start. Check Dell's support list **before** you update. See [Install and upgrade](../operations/install-upgrade.md).
 
 ## See also
 
-- [Dell PowerPath — Common Issues](../common-issues/)
-- [Dell PowerStore — Known Issues](../../powerstore/troubleshooting/known-issues.md)
-- [Dell PowerMax — Known Issues](../../powermax/troubleshooting/known-issues.md)
+- [Common issues](common-issues.md)
+- [Release notes](../release-notes.md)

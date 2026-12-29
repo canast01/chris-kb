@@ -2,275 +2,104 @@
 tags:
   - dell
   - operations
-description: "Backup & Restore reference covering Overview, Configuration File Location, Configuration Backup, Configuration Restore, Post-Restore Validation and 3 more..."
+description: "Save PowerPath settings, keep a dated copy, and bring them back with powermt load after a problem or rebuild."
 ---
-# PowerPath — Backup & Restore
+# PowerPath — Backup and Restore
 
 <div class="kb-summary">
-Backup & Restore reference covering Overview, Configuration File Location, Configuration Backup, Configuration Restore, Post-Restore Validation and 3 more sections.
+Save PowerPath settings, keep a dated copy, and bring them back after a problem or a rebuild.
 
-*Applies to: PowerPath*
+*Applies to: PowerPath on Linux; other systems differ*
 </div>
 
-!!! danger "Don't run `powermt restore` based on this page"
-    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+**This doesn't back up your data.** It saves only PowerPath's settings, such as the policy and device names.
 
-    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+```d2
+direction: right
+c: "Settings in use"
+f: "Saved settings file" {shape: cylinder}
+k: "Dated copy on another system" {shape: cylinder}
+c -> f: "save"
+f -> c: "load"
+f -> k: "copy"
+```
 
-![PowerPath — Backup & Restore](../../../../../assets/storage-dell-powerpath-operations-backup-restore.svg)
+!!! danger "`powermt restore` is a change, not a check"
+    It tests paths and **changes their state**. If a working path fails its test, PowerPath **marks it dead**, and may mark other paths on the same adapter and port dead too. It also tries to bring back dead storage devices. If they died because of write errors, more writes could make the damage worse. It **doesn't bring back saved settings**.
+
+    **Never run it automatically at startup.** Find and fix the cause first. Then use it only in an approved change, with Dell's guide for your version.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** use your own account, with `sudo` or Administrator rights only when you need them
+- **Guide:** have Dell's PowerPath guide for your **exact** version and operating system
+- **List:** have a trusted list of the devices and paths this server should have
+- **Testing:** the commands match Dell's PowerPath guides, but **weren't run on a real system**. The older guides we checked cover Linux and versions 5.2 and 5.3, so check your own version
 
----
+## What to keep
 
-## Overview
-
-![Overview](../../../../../assets/storage-dell-powerpath-operations-backup-restore-mermaid-svg.svg)
-
-PowerPath does not store data — it manages the path layer between host and storage array. "Backup" in the PowerPath context means preserving three things:
-
-1. **Active configuration** — the policies, device registrations, and options written to disk by `powermt save`
-2. **Baseline state snapshots** — dated text captures of `powermt display dev=all` output used to validate path count after changes
-3. **License registration** — the registration key file that licenses PowerPath on the host
-
-Losing PowerPath configuration after a reboot is the most common operational failure. The root cause is always the same: `powermt save` was not run after the last configuration change.
-
----
-
-## Configuration File Location
-
-PowerPath persists its configuration to a file on disk. The location depends on the platform:
-
-| Platform | Configuration File |
+| Item | Why |
 |---|---|
-| Linux | `/etc/powermt.custom` |
-| Windows | `C:\Program Files\EMC\PowerPath\powermt.custom` |
-| AIX | `/etc/powermt.custom` |
-| HP-UX | `/etc/powermt.custom` |
-| Solaris | `/etc/powermt.custom` |
+| Saved settings: `/etc/powermt.custom` or `/etc/powermt_custom.xml` on Linux | Policies, priorities and device names |
+| License file: `/etc/emcp_registration` on Linux | To register PowerPath again. **Keep it private** |
+| Output of `powermt display dev=all` | Shows which device name belongs to which disk |
+| Output of `powermt display options` | The options |
 
-This file is written by `powermt save` and read by the PowerPath daemon on startup. If this file does not exist or contains stale data, PowerPath applies default settings (which may not include the correct load balancing policy).
+Keep copies on **another system**. The file name depends on the version.
 
----
+## Back up
 
-## Configuration Backup
-
-### Save Live Configuration to Disk
+Do this before a change and after it, but only when every path is right:
 
 ```bash
-# Save current PowerPath configuration to the powermt.custom file
-powermt save
+powermt display dev=all > "$(hostname -s)-paths-$(date +%F).txt"
+powermt display options > "$(hostname -s)-options-$(date +%F).txt"
+powermt save file=/root/powermt-$(date +%F)
 ```
-
-
-```text title="Expected output"
-Output varies by version.
-```
-
-Run `powermt save` after every configuration change. This includes:
-- After changing the load balancing policy (`powermt set policy=...`)
-- After running `powermt config` to discover new devices
-- After an approved change by the storage team, once every path has been checked
-- Before any OS upgrade, kernel update, or PowerPath upgrade
-- Before any SAN fabric maintenance that will change path count
-
-### Capture a Dated Baseline Snapshot
-
-The baseline snapshot is a plain-text record of the full path state at a known-good point in time. Store this in the change record, runbook, or a shared team directory.
-
-```bash
-# Capture full path state and policy to a dated file
-HOSTNAME=$(hostname -s)
-DATE=$(date +%Y-%m-%d)
-OUTFILE="${HOSTNAME}-powermt-baseline-${DATE}.txt"
-
-{
-  echo "=== PowerPath Baseline: ${HOSTNAME} — ${DATE} ==="
-  echo ""
-  echo "--- Version ---"
-  powermt version
-
-  echo ""
-  echo "--- Registration ---"
-  powermt check_registration
-
-  echo ""
-  echo "--- Options ---"
-  powermt display options
-
-  echo ""
-  echo "--- All Devices and Paths ---"
-  powermt display dev=all
-
-  echo ""
-  echo "--- HBA Port States ---"
-  powermt display ports class=all
-} > "${OUTFILE}"
-
-echo "Baseline written to: ${OUTFILE}"
-```
-
-Store these baseline files in a location accessible to your team:
-- Change management ticket attachments
-- A shared `baselines/` directory under the host's runbook
-- Configuration management repository (e.g., Git)
-
-### Backup the Configuration File Directly
-
-In addition to the baseline snapshot, take a copy of the raw configuration file before any upgrade or significant change:
-
-```bash
-# Linux — copy the powermt.custom file with a date stamp
-cp /etc/powermt.custom /etc/powermt.custom.bak-$(date +%Y-%m-%d)
-
-# Confirm the backup exists
-ls -lh /etc/powermt.custom*
-```
-
----
-
-## Configuration Restore
-
-### Restore from Saved Configuration
-
-`powermt restore` reloads configuration from the last saved `powermt.custom` file and instructs PowerPath to retry all paths currently marked dead. It serves double duty: restoring saved settings and attempting path recovery.
-
-```bash
-# Restore PowerPath configuration from the saved powermt.custom file
-powermt restore
-
-# Verify that the policy was restored correctly
-powermt display options
-
-# Verify all paths are alive after restore
-powermt display dev=all
-
-# Check every device and path by hand. Don't count lines: a failed check also counts as zero
-powermt display dev=all
-```
-
 
 ```text title="Expected output"
 Output varies by version. A blank result isn't a pass.
 ```
 
-### When to Run powermt restore
+Open the files and check that they aren't blank. To also save the settings for the next restart, run `powermt save`. It **overwrites** the last saved settings.
 
-| Situation | Action |
-|---|---|
-| After a reboot where paths are not fully recovered | Run `powermt restore` once the OS is fully up and all HBAs have logged in |
-| After SAN fabric maintenance completes | Run `powermt restore` to bring returned paths back to `alive` |
-| After resolving a dead HBA or cable | Run `powermt restore` after the physical fix; do not just wait for the daemon |
-| After a PowerPath upgrade | Run `powermt restore` to confirm path state is consistent with saved config |
-| Policy shows incorrect value after reboot | Run `powermt restore` then `powermt display options` to confirm |
+## Bring settings back
 
-### Manually Restore from a Configuration File Backup
+Do this in an approved change:
 
-If `powermt.custom` was corrupted or accidentally deleted, restore from the backup:
-
-
-!!! danger "Commands to start PowerPath, restart it or load its driver removed"
-    They could interrupt access to storage. Don't start, stop, restart or reload PowerPath or `multipathd`, or load drivers, from this page. **If the host can't reach some of its storage, don't restart the host either.** Keep the logs, check the host, switch and array without changing anything, and contact the storage team and Dell support. This is a general safety rule, not a Dell procedure.
-
----
-
-## Post-Restore Validation
-
-After any restore operation, verify the following:
+1. Save the current settings to a **different** file first.
+2. Check that the backup belongs to **this** server.
+3. Load it, then compare every device with your list:
 
 ```bash
-# 1. Confirm each array class has its default policy
-powermt display options
-# Expected: CLAROpt for Unity/VNX/CLARiiON, ADaptive for PowerMax/PowerStore, SymmOpt for Symmetrix
-
-# 2. Confirm all paths are alive
-powermt display dev=all | grep -E "^Pseudo|alive|dead"
-
-# 3. Check every device and path by hand. Don't count lines: a failed check also counts as zero
+powermt load file=/root/powermt-2026-12-28
 powermt display dev=all
-
-# 4. Check HBA port states
-powermt display ports class=all
-
-# 5. Confirm license is still valid
-powermt check_registration
-
-# 6. Compare path count per device against the baseline snapshot
-# Open the baseline file and compare device-by-device
 ```
-
 
 ```text title="Expected output"
-(The output depends on your PowerPath version and arrays. See Dell's PowerPath CLI reference for your version.)
+Output varies by version. A blank result isn't a pass.
 ```
 
-### Post-Restore Checklist
+4. If everything is right, run `powermt save`. If not, **don't save**. Contact Dell Support.
 
-- [ ] `powermt display options` — policy matches the pre-change baseline (each class's default)
-- [ ] `powermt display dev=all` — all pseudo devices visible; no unexpected additions or removals
-- [ ] Every expected device and path is listed and `alive`. A blank result or a count of zero **isn't** proof
-- [ ] `powermt display ports class=all` — all HBA ports are in `alive` state
-- [ ] `powermt check_registration` — license valid, not expired
-- [ ] Path count per device matches the baseline snapshot — compare device-by-device
-- [ ] `powermt save` run after validation — persist the confirmed-good state
+## After a server rebuild
 
----
+1. Install a PowerPath version that supports the new system.
+2. Register the license. See the [license commands](cli-reference.md#license-commands).
+3. With the storage team, check that the server can see only **its own** disks.
+4. Add the disks with `powermt config`. Match **every** disk ID with your list.
+5. Load the saved settings. Device names can change, so check what each app and `/etc/fstab` uses **before** you mount anything.
 
-## Backup Frequency and Retention
+If the saved settings name disks that no longer exist, **stop**. Don't remove anything. Contact Dell Support.
 
-| Event | Backup Action |
-|---|---|
-| After every configuration change | `powermt save` |
-| Before every maintenance window | Capture dated baseline snapshot |
-| Before PowerPath upgrade | Copy `powermt.custom` + capture baseline snapshot |
-| Before OS kernel upgrade | Capture dated baseline snapshot |
-| Quarterly (routine) | Capture dated baseline snapshot; store in runbook |
+## Check that it worked
 
-Retain baseline snapshots for a minimum of 12 months. Path count baselines are the primary evidence used to validate that SAN changes have been fully reversed.
-
----
-
-## Disaster Recovery Consideration
-
-PowerPath configuration is host-bound — the `powermt.custom` file is not replicated between hosts. In a disaster recovery scenario where a protected host is rebuilt:
-
-1. Re-install PowerPath using the same version that was running on the source host (or a supported upgrade version)
-2. Re-apply the license registration key
-3. Restore the `powermt.custom` from the most recent backup
-4. Run `powermt config` to discover all LUNs presented to the rebuilt host
-5. Run `powermt restore` to apply saved policy and attempt path recovery
-6. Validate with `powermt display dev=all` — confirm all expected devices and paths are present
-
-If the restored `powermt.custom` refers to devices or paths that no longer exist, **stop, and don't remove anything or save the configuration**. Keep the backup, check which devices and paths should be there, and contact Dell support.
-
----
-
-## Backup Checklist
-
-- [ ] `powermt save` run after every policy change, device discovery, or path removal
-- [ ] Dated baseline snapshot (`powermt display dev=all` + `powermt display options`) captured before every maintenance window and stored in the change record
-- [ ] Raw `powermt.custom` file backed up before PowerPath upgrades and OS kernel updates
-- [ ] License registration key stored outside the host (support portal, password manager, or team runbook) — required to re-license a rebuilt host
-- [ ] Post-restore validation completed after every restore operation: policy, path count, dead paths, and license all checked
-- [ ] Baseline snapshots retained for at least 12 months and accessible to the storage team
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Each device name still points to the same disk ID
+- Every path is `alive`, and the policy is right
+- After the next planned restart, the settings are still there
 
 ## See also
 
-- [Powerpath — Procedures](../procedures/)
-- [Powerpath — Health Checks](../health-checks/)
-- [Powerpath — Common Issues](../../troubleshooting/common-issues/)
+- [Procedures](procedures.md)
+- [Install and upgrade](install-upgrade.md)
+- [Health checks](health-checks.md)

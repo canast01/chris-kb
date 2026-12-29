@@ -12,10 +12,10 @@ How It Works reference covering Overview, Host-Side MPIO Stack, Path States, Loa
 *Applies to: PowerPath*
 </div>
 
-!!! danger "Don't run `powermt restore` based on this page"
-    This page still needs a full review. Dell's *PowerPath 8.x CLI and System Messages Reference* says that `powermt restore` **tests paths and can change them**. If a working path fails its test, the command **marks it dead**. Other paths on the same HBA and port may be marked dead too. It also tries to bring back dead storage devices. Some may be dead because of write errors that could damage data, and more writes could make that worse. On Unity, VNX and CLARiiON, it also moves LUNs to their default storage processor. It **doesn't reload saved settings**: the guide lists `powermt load` for that.
+!!! danger "`powermt restore` is a change, not a check"
+    It tests paths and **changes their state**. If a working path fails its test, PowerPath **marks it dead**, and may mark other paths on the same adapter and port dead too. It also tries to bring back dead storage devices. If they died because of write errors, more writes could make the damage worse. It **doesn't bring back saved settings**.
 
-    **Don't run `restore`, `load`, `config` or `save` from this page, or run `restore` automatically at startup.** Find the cause first, and check every path and device without changing anything. Then contact the storage team and Dell support, and use Dell's guide for your version. Other versions weren't checked.
+    **Never run it automatically at startup.** Find and fix the cause first. Then use it only in an approved change, with Dell's guide for your version.
 
 ![PowerPath — How It Works](../../../../../assets/storage-dell-powerpath-architecture-how-it-works.svg)
 
@@ -39,7 +39,7 @@ PA -> ARR: FC frame
 ARR --> PA: Response
 PA --> PP: I/O complete
 
-note over PP,PD: On path failure —\nauto failover to next\nactive path in <1s
+note over PP,PD: On path failure —\nPowerPath uses the\npaths that still work
 @enduml
 ```
 
@@ -87,7 +87,7 @@ Keep the array class's default policy: co for Unity, VNX and CLARiiON; so for Sy
 
 ## Failover and Recovery
 
-On path failure, PowerPath automatically marks the path `dead` and re-routes I/O to remaining `alive` paths within milliseconds. Path restoration is automatic — when a failed path recovers, `powermt restore` (run periodically by the daemon or manually) retests dead paths and promotes them back to `alive`.
+When a path fails, PowerPath marks it `dead` and sends the data over the paths that still work. It tests dead paths from time to time, so a repaired path often comes back by itself.
 
 ## Supported Platforms
 
@@ -100,11 +100,16 @@ On path failure, PowerPath automatically marks the path `dead` and re-routes I/O
 
 ## Key Commands
 
+These commands only read:
+
 ```bash
-powermt display              # show all pseudo devices and path states
-powermt display dev=all      # verbose path detail per device
-powermt restore              # retest dead paths and restore alive
-powermt check_registration   # verify PowerPath license is registered
+powermt display              # one line for each adapter, with its dead paths
+powermt display dev=all      # every device and every path
+powermt check_registration   # is the license valid?
+```
+
+```text title="Expected output"
+Output varies by version. A blank result isn't a pass.
 ```
 
 ---
