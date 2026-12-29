@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="SANnav diagnostic commands: check service health with sannavcc and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB...">
+        <meta name="description" content="Check SANnav with its own troubleshooting menu: status, disk space, SNMP, Syslog, telemetry and support files.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Diagnostics", "url": "https://chrisanastasiadis.com/san/brocade/sannav/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "SANnav diagnostic commands: check service health with sannavcc and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Diagnostics", "url": "https://chrisanastasiadis.com/san/brocade/sannav/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check SANnav with its own troubleshooting menu: status, disk space, SNMP, Syslog, telemetry and support files.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Diagnostics - Chris KB" />
-<meta property="og:description" content="SANnav diagnostic commands: check service health with sannavcc and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB..." />
+<meta property="og:description" content="Check SANnav with its own troubleshooting menu: status, disk space, SNMP, Syslog, telemetry and support files." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="SANnav diagnostic commands: check service health with sannavcc and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB..." />
+<meta property="twitter:description" content="Check SANnav with its own troubleshooting menu: status, disk space, SNMP, Syslog, telemetry and support files." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2379,10 +2379,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-sannav-service-health" class="md-nav__link">
+  <a href="#step-1-the-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check SANnav service health
+        Step 1: The Server
       
     </span>
   </a>
@@ -2390,10 +2390,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-database-health" class="md-nav__link">
+  <a href="#step-2-sannav-status" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check database health
+        Step 2: SANnav Status
       
     </span>
   </a>
@@ -2401,10 +2401,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-diagnose-switch-discovery-failures" class="md-nav__link">
+  <a href="#step-3-ports-and-switch-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Diagnose switch discovery failures
+        Step 3: Ports and Switch Access
       
     </span>
   </a>
@@ -2412,10 +2412,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-check-snmp-trap-reception" class="md-nav__link">
+  <a href="#step-4-alerts-and-performance-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Check SNMP trap reception
+        Step 4: Alerts and Performance Data
       
     </span>
   </a>
@@ -2423,43 +2423,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-check-sannav-host-system-performance" class="md-nav__link">
+  <a href="#step-5-support-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Check SANnav host system performance
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-6-collect-support-bundle-for-broadcom-tac" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 6 — Collect support bundle for Broadcom TAC
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        Step 5: Support Files
       
     </span>
   </a>
@@ -2471,6 +2438,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -7580,169 +7558,98 @@
 
 <h1 id="brocade-sannav-diagnostics">Brocade SANnav — Diagnostics<a class="headerlink" href="#brocade-sannav-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>SANnav diagnostic commands: check service health with sannavcc and journalctl, test the REST API health endpoint, check PostgreSQL and InfluxDB database status, diagnose switch discovery failures, verify SNMP trap reception, and export the SANnav support bundle for Broadcom TAC cases.</p>
-<p><em>Applies to: Brocade SANnav 2.x</em></p>
+<p>Check SANnav with its own menu: status, disk space, alerts, performance data and support files.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0</em></p>
 </div>
-<p><img alt="Brocade SANnav — Diagnostics" src="../../../../../assets/san-brocade-sannav-troubleshooting-diagnostics.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Brocade SANnav — Diagnostics diagram: 1. Server space and memory, 2. SANnav status, 3. Ports and switch access, 4. SNMP, Syslog and Telemetry tests" src="kroki-generated-fa72a43f-0c32-398c-a34c-28b725487d64.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.0 and 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
 </div>
-<p><img alt="Brocade SANnav — Diagnostics diagram: Step 1 — Check SANnav service health, Step 2 — Check database health, Step 3 — Diagnose switch discovery failures" src="kroki-generated-121f5715-bd73-3570-a8c4-11f97a436f34.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to the SANnav VM as <code>admin</code>; SANnav web UI admin credentials; Brocade switch CLI access via SSH</li>
-<li><strong>Gather first:</strong> the symptom (switch missing, alert missing, UI error, performance data gap), the affected switch IP or fabric name, and whether any changes were made recently (firmware update, IP change, credential rotation)</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one switch, one fabric, or all of SANnav</li>
+<li><strong>Access:</strong> a SANnav login, and the <code>sannavmgr</code> account on the server</li>
+<li><strong>Gather first:</strong> the time it started, the switches affected, and any change to passwords, certificates, firewalls or versions</li>
+<li><strong>Good to know:</strong> SANnav manages the switches. <strong>If it's down, storage traffic normally keeps going</strong></li>
 </ul>
-<hr />
-<h2 id="step-1-check-sannav-service-health">Step 1 — Check SANnav service health<a class="headerlink" href="#step-1-check-sannav-service-health" title="Permanent link">&para;</a></h2>
-<p>Check every service in the <code>sannavcc</code> menu as <code>sannavmgr</code>, then check the server:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./sannavcc
+<h2 id="step-1-the-server">Step 1: The Server<a class="headerlink" href="#step-1-the-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>df<span class="w"> </span>-h
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>free<span class="w"> </span>-h
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uptime
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>timedatectl
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>free<span class="w"> </span>-h
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>df<span class="w"> </span>-h
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>uptime
+<p>A full disk can stop SANnav. <strong>Don't delete its files yourself</strong>, because the database is there too.</p>
+<h2 id="step-2-sannav-status">Step 2: SANnav Status<a class="headerlink" href="#step-2-sannav-status" title="Permanent link">&para;</a></h2>
+<p>As <code>sannavmgr</code>, start the SANnav menu and choose <strong>8) Monitor and Troubleshoot SANnav</strong>. In 3.0.0, the menu command also needs an option, so follow the guide for your version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./sannavcc
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
-<h2 id="step-2-check-database-health">Step 2 — Check database health<a class="headerlink" href="#step-2-check-database-health" title="Permanent link">&para;</a></h2>
-<p>Check the service status in the <code>sannavcc</code> menu. Don't restart, change or delete database files yourself: collect support data and contact Broadcom support. Check the free space:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>df<span class="w"> </span>-h
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal-installation-and-migration/3-0-1x/managing-the-sannav-server---sannav-command-center.html
-</code></pre></div>
-<hr />
-<h2 id="step-3-diagnose-switch-discovery-failures">Step 3 — Diagnose switch discovery failures<a class="headerlink" href="#step-3-diagnose-switch-discovery-failures" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># From the SANnav server: check that the switch's HTTPS port is reachable</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;switch-ip&gt;<span class="w"> </span><span class="m">443</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://man7.org/linux/man-pages/man1/ncat.1.html
-</code></pre></div>
-<p>If it's reachable, check the switch's login details in SANnav, and its certificate. Don't send a password with <code>curl -k</code>: that skips the check that you're talking to the right switch.</p>
-<hr />
-<h2 id="step-4-check-snmp-trap-reception">Step 4 — Check SNMP trap reception<a class="headerlink" href="#step-4-check-snmp-trap-reception" title="Permanent link">&para;</a></h2>
-<p>SANnav relies on SNMP traps from switches for real-time alerts. If traps are not arriving, alerts appear with a delay or not at all.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Verify UDP 162 is listening on the SANnav VM</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ss<span class="w"> </span>-tulnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">162</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Expected: udp UNCONN with port 162 listening</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Capture SNMP traps arriving at the SANnav VM (run for 60 seconds then Ctrl-C)</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>sudo<span class="w"> </span>tcpdump<span class="w"> </span>-i<span class="w"> </span>eth0<span class="w"> </span>-n<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">162</span><span class="w"> </span>-c<span class="w"> </span><span class="m">20</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Expected: packets with source IP = switch management IP arriving at :162</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># No packets: switch is not sending traps, or firewall is blocking UDP 162</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Check SNMP configuration on the switch (run on the switch via SSH)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>snmpconfig<span class="w"> </span>--show<span class="w"> </span>snmpv3
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Verify: SANnav IP is listed as a trap recipient</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># If traps arrive but SANnav does not show alerts:</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1"># The trap source IP must match the discovered switch IP in SANnav</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># Traps from an IP not in the SANnav inventory are silently discarded</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># Check: SANnav UI → Discover → Inventory → switch → IP address shown</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Restart SANnav event engine only (without full restart, if traps are arriving but not processed)</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>sannav-event-engine
-</code></pre></div>
-<hr />
-<h2 id="step-5-check-sannav-host-system-performance">Step 5 — Check SANnav host system performance<a class="headerlink" href="#step-5-check-sannav-host-system-performance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># CPU — identify which SANnav process is consuming the most CPU</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ps<span class="w"> </span>aux<span class="w"> </span>--sort<span class="o">=</span>-%cpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-15
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Memory — check for near-OOM conditions</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>free<span class="w"> </span>-h
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># If available memory &lt; 2 GB: SANnav processes may be swapping; consider increasing VM RAM</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Disk I/O — check if slow storage is causing SANnav latency</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>iostat<span class="w"> </span>-x<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># High %util on the SANnav datastore disk = storage bottleneck</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># Network — check for dropped packets on the management NIC</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>ip<span class="w"> </span>-s<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>eth0
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># RX errors or drops = network issue, not SANnav</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># Response time of the login page (no password needed).</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="c1"># Compare it with normal. For a private CA, add --cacert &lt;file&gt;.</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code} %{time_total}s\n"</span><span class="w"> </span>https://&lt;sannav-ip&gt;/
-</code></pre></div>
-<hr />
-<h2 id="step-6-collect-support-bundle-for-broadcom-tac">Step 6 — Collect support bundle for Broadcom TAC<a class="headerlink" href="#step-6-collect-support-bundle-for-broadcom-tac" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Via SANnav GUI (recommended — includes all service logs and DB state)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Navigate to: Administration → Support → Export Support Bundle</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Wait for download (5–15 minutes)</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># If SANnav is down, use the sannavcc menu as sannavmgr</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># (cd &lt;install_home&gt;/bin &amp;&amp; ./sannavcc). Don't run this during a backup.</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Also collect supportsave from each affected Brocade switch (run on each switch via SSH)</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>supportsave
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Saves to the switch; download via FTP/SCP from the switch</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1"># Required for TAC cases involving switch-SANnav interoperability</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># Include in the Broadcom/SANnav TAC case:</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="c1"># - SANnav support bundle</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="c1"># - switch supportsave files for each affected fabric</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># - Timeline of the issue and any recent changes</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># - SANnav version: GUI → Administration → System → Version</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.broadcom.com/doc/sannav-management-portal-v3.0.1-release-notes
-</code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Path</th>
-<th>What to look for</th>
+<th>Choice</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SANnav service</td>
-<td><code>journalctl -u sannav --since "1h ago"</code></td>
-<td>Service start/stop, fatal errors</td>
+<td><strong>2</strong></td>
+<td>Shows SANnav's status</td>
 </tr>
 <tr>
-<td>Discovery</td>
-<td><code>/opt/sannav/logs/discovery.log</code></td>
-<td>Switch discovery connection and auth errors</td>
+<td><strong>4</strong></td>
+<td>Shows disk use</td>
 </tr>
 <tr>
-<td>Event engine</td>
-<td><code>/opt/sannav/logs/event-engine.log</code></td>
-<td>Trap processing, event rule matching</td>
+<td><strong>5</strong></td>
+<td>Shows the license</td>
 </tr>
 <tr>
-<td>Application</td>
-<td><code>/opt/sannav/logs/application.log</code></td>
-<td>General application errors</td>
+<td><strong>7</strong></td>
+<td>Tests SNMP and Syslog</td>
 </tr>
 <tr>
-<td>Services</td>
-<td><code>sannavcc</code> menu</td>
-<td>Database health and replication</td>
+<td><strong>8</strong></td>
+<td>Tests Telemetry, the performance data</td>
+</tr>
+<tr>
+<td><strong>10</strong></td>
+<td>Collects support files</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>The menu before this one can also <strong>stop, restart and uninstall</strong> SANnav. Read each choice before you press Enter.</p>
+<h2 id="step-3-ports-and-switch-access">Step 3: Ports and Switch Access<a class="headerlink" href="#step-3-ports-and-switch-access" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ss<span class="w"> </span>-tuln
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;switch-ip&gt;<span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;switch-ip&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Compare the open ports with <a href="../../architecture/ports/">SANnav ports</a>. The delay to each switch must be 100 ms or less.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't put passwords in commands</p>
+<p>Some guides test a switch with <code>curl -k</code> and a password. <strong>Don't.</strong> The password can be seen by others on the server, and <code>-k</code> skips the check that it's really your switch.</p>
+</div>
+<h2 id="step-4-alerts-and-performance-data">Step 4: Alerts and Performance Data<a class="headerlink" href="#step-4-alerts-and-performance-data" title="Permanent link">&para;</a></h2>
+<p>Use choice <strong>7</strong> for missing alerts, and <strong>8</strong> for empty charts. Each test shows PASS or FAIL, and the screen says where the report was saved. Fix what failed, then run it again. See <a href="../common-issues/">Common Issues</a>.</p>
+<h2 id="step-5-support-files">Step 5: Support Files<a class="headerlink" href="#step-5-support-files" title="Permanent link">&para;</a></h2>
+<p>Collect these <strong>as soon as the problem happens</strong>. See <a href="../escalation/">Escalation</a>.</p>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>SANnav's status is good, and every test shows PASS</li>
+<li>The switches show as reachable</li>
+<li>New alerts and new chart data arrive</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">SANnav — Common Issues</a></li>
 <li><a href="../escalation/">SANnav — Escalation</a></li>
 <li><a href="../../operations/health-checks/">SANnav — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>sannavcc</code> shows every service running</li>
-<li>The SANnav login page loads without a certificate warning</li>
-<li>The previously missing switch appears in SANnav UI → Inventory with a green health icon</li>
-<li>SNMP trap test: trigger a manual MAPS alert on the switch and confirm it appears in SANnav Alerts within 60 seconds</li>
-<li>Performance charts show current data</li>
 </ul>
 
 
@@ -7766,7 +7673,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:08:20 UTC"><span class="timeago" datetime="2026-12-29T04:08:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:08:20 UTC">2026-12-29</span>
   </span>
 
     

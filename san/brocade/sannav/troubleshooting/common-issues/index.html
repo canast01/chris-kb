@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Fix common SANnav problems: switches that cannot be reached, missing alerts, empty charts, login failures and firmware jobs that fail.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Troubleshooting Common Issues", "url": "https://chrisanastasiadis.com/san/brocade/sannav/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade SANnav — Troubleshooting Common Issues", "url": "https://chrisanastasiadis.com/san/brocade/sannav/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common SANnav problems: switches that cannot be reached, missing alerts, empty charts, login failures and firmware jobs that fail.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade SANnav — Troubleshooting Common Issues - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Fix common SANnav problems: switches that cannot be reached, missing alerts, empty charts, login failures and firmware jobs that fail." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/sannav/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade SANnav — Troubleshooting Common Issues - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Fix common SANnav problems: switches that cannot be reached, missing alerts, empty charts, login failures and firmware jobs that fail." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/sannav/troubleshooting/common-issues.png" />
 </head>
   
@@ -2340,10 +2340,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagnostic Flow
+        Before you begin
       
     </span>
   </a>
@@ -2351,10 +2351,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#sannav-cant-find-or-reach-a-switch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        SANnav Can't Find or Reach a Switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alerts-dont-arrive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alerts Don't Arrive
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#charts-are-empty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Charts Are Empty
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#people-cant-log-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        People Can't Log In
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#firmware-or-support-file-jobs-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Firmware or Support File Jobs Fail
       
     </span>
   </a>
@@ -7513,94 +7557,159 @@
 
 
 <h1 id="brocade-sannav-troubleshooting-common-issues">Brocade SANnav — Troubleshooting Common Issues<a class="headerlink" href="#brocade-sannav-troubleshooting-common-issues" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Brocade FOS 9.x</em>
-<img alt="Brocade SANnav — Troubleshooting Common Issues" src="../../../../../assets/san-brocade-sannav-troubleshooting-common-issues.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Step 1: Confirm SANnav IP is the trap destination on the switch (FOS CLI)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snmpconfig<span class="w"> </span>--show<span class="w"> </span>trapdest
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Should list SANnav management IP on port 162</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Step 2: Confirm UDP 162 is not blocked between switch and SANnav</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># From a host with tcpdump on the SANnav management network:</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>sudo<span class="w"> </span>tcpdump<span class="w"> </span>-i<span class="w"> </span>eth0<span class="w"> </span>-n<span class="w"> </span>udp<span class="w"> </span>port<span class="w"> </span><span class="m">162</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Trigger a test trap from the switch</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>snmptraps<span class="w"> </span>--send<span class="w"> </span><span class="m">1</span><span class="w">  </span><span class="c1"># sends a test trap</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Step 3: Confirm SANnav event engine is processing traps</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>tail<span class="w"> </span>-f<span class="w"> </span>/opt/sannav/logs/event-engine.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"trap\|SNMP"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Step 4: If traps arrive but are discarded, check community/credential mismatch</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Ensure SNMPv3 credentials on switch match what SANnav has configured</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Test LDAP connectivity from SANnav appliance</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>ldap.corp.example.com:636<span class="w"> </span>-brief
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Expected: CONNECTED with no certificate errors</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Test bind with the service account</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://ldap.corp.example.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"CN=sannav-svc,OU=Service Accounts,DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>-w<span class="w"> </span>&lt;bind-password&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="s2">"(sAMAccountName=testuser)"</span><span class="w"> </span>sAMAccountName<span class="w"> </span>mail
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Expected: returns the test user's attributes</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On the switch (FOS CLI)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>firmwareshow
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Shows current and backup partition firmware</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># If the switch is in firmware download state, check progress:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>firmwaredownload<span class="w"> </span>--status
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># If upgrade is stuck, check system logs on the switch</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>errdump
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Verify switch firmware from SANnav after reconnect</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Inventory &gt; Switches &gt; [Switch] &gt; Details</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># If firmware matches target, mark the upgrade as complete in SANnav</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test SCP connectivity from SANnav to backup server</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>admin@sannav-dc1.corp.example.com
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>scp<span class="w"> </span>/tmp/testfile.txt<span class="w"> </span>sannav-bkp@backup-server.corp.example.com:/backups/sannav/
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># If this fails, investigate:</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># - SSH key or password authentication to backup server</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># - Firewall between SANnav and backup server (TCP 22)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># - Write permissions on the remote backup directory</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Check SANnav backup logs</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"backup\|transfer\|ERROR"</span><span class="w"> </span>/opt/sannav/logs/server.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>df<span class="w"> </span>-h<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>backup
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># If not mounted: sudo mount -a</span>
-</code></pre></div>
-<p><img alt="Brocade SANnav — Troubleshooting Common Issues diagram: Diagnostic Flow, Verify resolution" src="kroki-generated-8cd1f7b1-908b-34d7-8145-9f3c4dc09996.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<div class="kb-summary">
+<p>Fix common SANnav problems: switches it can't reach, missing alerts, empty charts, failed logins and failed firmware jobs.</p>
+<p><em>Applies to: Brocade SANnav Management Portal 3.0</em></p>
 </div>
-<hr />
+<p><img alt="Brocade SANnav — Troubleshooting Common Issues diagram: Does the login page open?, Check SANnav&#x27;s status and disk space, Can SANnav reach the switch?" src="kroki-generated-07dbf99f-f2c9-3a7c-9115-d5521d2f6df8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's SANnav Management Portal 3.0.0 and 3.0.1 guides. Menus can differ in other versions. Nothing here was run on a real SANnav server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> a SANnav login, and the <code>sannavmgr</code> account on the server</li>
+<li><strong>Gather first:</strong> the time it started, the switches affected, and any change to passwords, certificates, firewalls or versions</li>
+<li><strong>Good to know:</strong> SANnav manages the switches. <strong>If it's down, storage traffic normally keeps going</strong></li>
 </ul>
-<hr />
-<hr />
+<p><strong>Start with the firewall.</strong> Broadcom says that closed ports are the most common cause of problems. See <a href="../../architecture/ports/">SANnav ports</a>.</p>
+<h2 id="sannav-cant-find-or-reach-a-switch">SANnav Can't Find or Reach a Switch<a class="headerlink" href="#sannav-cant-find-or-reach-a-switch" title="Permanent link">&para;</a></h2>
+<ol>
+<li>From the SANnav server, test the switch's HTTPS port:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;switch-ip&gt;<span class="w"> </span><span class="m">443</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li>On the switch, run <code>ipfilter --show</code>. The filter must allow SANnav's address</li>
+<li>Check that SANnav and the switch use the same choice of HTTP or HTTPS</li>
+<li>Check the login that SANnav has for the switch. It can't use <code>root</code> or <code>maintenance</code></li>
+<li>Check that SANnav supports the switch's version</li>
+<li>Check the delay with <code>ping</code>. It must be <strong>100 ms or less</strong></li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Message or event</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fabric already discovered</strong></td>
+<td>An old entry may still be there. Find out what it is before you delete it</td>
+</tr>
+<tr>
+<td><strong><code>SSMP-DISC-3013</code></strong></td>
+<td>SANnav can't reach the seed switch, the one it uses to read the fabric</td>
+</tr>
+<tr>
+<td><strong><code>SSMP-DISC-3009</code></strong></td>
+<td>SANnav is moving to another seed switch</td>
+</tr>
+<tr>
+<td>Only one switch appears</td>
+<td>The seed may be in Access Gateway mode. Use a different switch</td>
+</tr>
+</tbody>
+</table>
+<h2 id="alerts-dont-arrive">Alerts Don't Arrive<a class="headerlink" href="#alerts-dont-arrive" title="Permanent link">&para;</a></h2>
+<p>As <code>sannavmgr</code>, start the SANnav menu and choose <strong>8) Monitor and Troubleshoot SANnav</strong>. In 3.0.0, the menu command also needs an option, so follow the guide for your version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;install_home&gt;/bin
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./sannavcc
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Then choose <strong>7) Troubleshoot SNMP and Syslog</strong>. It tests the ports, the SNMP login and the alert address for the switches you name.</p>
+<table>
+<thead>
+<tr>
+<th>Port into SANnav</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>162</strong> UDP</td>
+<td>SNMP alerts</td>
+</tr>
+<tr>
+<td><strong>514</strong></td>
+<td>Syslog</td>
+</tr>
+<tr>
+<td><strong>6514</strong></td>
+<td>Secure Syslog</td>
+</tr>
+</tbody>
+</table>
+<p>To send test alerts, run <code>snmptraps --send</code> on the switch. <strong>It sends every kind of alert to every receiver</strong>, so tell the monitoring team first. To send only one, add <code>-trap_name &lt;name&gt;</code>.</p>
+<h2 id="charts-are-empty">Charts Are Empty<a class="headerlink" href="#charts-are-empty" title="Permanent link">&para;</a></h2>
+<p>Use the same menu, and choose <strong>8) Troubleshoot Telemetry</strong>. The switches send this data <strong>to</strong> SANnav, so these ports must be open in that direction:</p>
+<table>
+<thead>
+<tr>
+<th>Port into SANnav</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>18082</strong> TCP</td>
+<td>Describes the data</td>
+</tr>
+<tr>
+<td><strong>19094</strong> TCP</td>
+<td>The data, from switches with IPv4</td>
+</tr>
+<tr>
+<td><strong>19095</strong> TCP</td>
+<td>The data, from switches with IPv6</td>
+</tr>
+</tbody>
+</table>
+<p>Also check the clocks. SANnav can fail to save data if the times differ by <strong>more than 10 seconds</strong>.</p>
+<h2 id="people-cant-log-in">People Can't Log In<a class="headerlink" href="#people-cant-log-in" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>This external user does not have a role/AOR assigned</strong></td>
+<td>The person needs a role and an area of responsibility (AOR) in SANnav</td>
+</tr>
+<tr>
+<td><strong>Invalid username or password</strong>, with Active Directory</td>
+<td>With SSL/TLS, use <code>name@domain</code>. Without it, use just <code>name</code></td>
+</tr>
+<tr>
+<td>The page keeps loading after login</td>
+<td>The browser may no longer trust the certificate. Close it, open it again, and <strong>check the certificate is really yours</strong> before you accept it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="firmware-or-support-file-jobs-fail">Firmware or Support File Jobs Fail<a class="headerlink" href="#firmware-or-support-file-jobs-fail" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Check port <strong>2222</strong>, which SANnav uses for file transfers</li>
+<li>Check for an SSH settings mismatch. Broadcom's fix resets the switch's SSH ciphers to the defaults. <strong>That also undoes your security hardening and drops open sessions</strong>, so ask the security team first</li>
+<li>For a stuck firmware job, run <code>firmwaredownloadstatus</code> on the switch. <strong>Don't restart it halfway through</strong></li>
+</ul>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The switch shows as reachable</li>
+<li>A test alert arrives</li>
+<li>Charts have new data</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Sannav — Diagnostics</a></li>
-<li><a href="../escalation/">Sannav — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Sannav — Health Checks</a></li>
+<li><a href="../diagnostics/">SANnav — Diagnostics</a></li>
+<li><a href="../escalation/">SANnav — Escalation</a></li>
+<li><a href="../../../fabric-os/troubleshooting/common-issues/">Fabric OS — Common Issues</a></li>
 </ul>
 
 
@@ -7624,7 +7733,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:08:20 UTC"><span class="timeago" datetime="2026-12-29T04:08:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:08:20 UTC">2026-12-29</span>
   </span>
 
     

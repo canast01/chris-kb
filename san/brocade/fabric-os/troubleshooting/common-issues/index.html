@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="FabricOS troubleshooting: porterrshow, portlogdump, errshow, ISL link bounce causes, zone merge conflicts, and escalation to Brocade TAC.">
+        <meta name="description" content="Fix common Brocade Fabric OS problems: a host that cannot see storage, ports with errors, split fabrics, slow devices and health alerts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Common Issues", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS troubleshooting: porterrshow, portlogdump, errshow, ISL link bounce causes, zone merge conflicts, and escalation to Brocade TAC.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Common Issues", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Brocade Fabric OS problems: a host that cannot see storage, ports with errors, split fabrics, slow devices and health alerts.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FabricOS — Common Issues - Chris KB" />
-<meta property="og:description" content="FabricOS troubleshooting: porterrshow, portlogdump, errshow, ISL link bounce causes, zone merge conflicts, and escalation to Brocade TAC." />
+<meta property="og:description" content="Fix common Brocade Fabric OS problems: a host that cannot see storage, ports with errors, split fabrics, slow devices and health alerts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/fabric-os/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FabricOS — Common Issues - Chris KB" />
-<meta property="twitter:description" content="FabricOS troubleshooting: porterrshow, portlogdump, errshow, ISL link bounce causes, zone merge conflicts, and escalation to Brocade TAC." />
+<meta property="twitter:description" content="Fix common Brocade Fabric OS problems: a host that cannot see storage, ports with errors, split fabrics, slow devices and health alerts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/troubleshooting/common-issues.png" />
 </head>
   
@@ -2266,17 +2266,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2288,10 +2277,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#incident-triage-decision-tree" class="md-nav__link">
+  <a href="#a-host-cant-see-its-storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Incident Triage Decision Tree
+        A Host Can't See Its Storage
       
     </span>
   </a>
@@ -2299,10 +2288,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#host-cannot-see-storage-lun-access-failure" class="md-nav__link">
+  <a href="#port-is-down-or-has-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Host Cannot See Storage (LUN Access Failure)
+        Port Is Down or Has Errors
       
     </span>
   </a>
@@ -2310,10 +2299,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#port-flapping-high-error-counts" class="md-nav__link">
+  <a href="#the-fabric-has-split" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Port Flapping / High Error Counts
+        The Fabric Has Split
       
     </span>
   </a>
@@ -2321,10 +2310,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fabric-segmentation" class="md-nav__link">
+  <a href="#the-main-switch-changed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fabric Segmentation
+        The Main Switch Changed
       
     </span>
   </a>
@@ -2332,10 +2321,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#principal-switch-changed-unexpectedly" class="md-nav__link">
+  <a href="#a-slow-device-is-holding-up-others" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Principal Switch Changed Unexpectedly
+        A Slow Device Is Holding Up Others
       
     </span>
   </a>
@@ -2343,10 +2332,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#zone-change-not-persisting-after-reboot" class="md-nav__link">
+  <a href="#the-switch-isnt-healthy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Zone Change Not Persisting After Reboot
+        The Switch Isn't Healthy
       
     </span>
   </a>
@@ -2354,43 +2343,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#maps-alert-firing" class="md-nav__link">
+  <a href="#zoning-changes-are-missing-after-a-restart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MAPS Alert Firing
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#slow-drain-device-detection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Slow Drain Device Detection
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#switch-showing-marginal-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Switch Showing MARGINAL Status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#known-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Known Issues
+        Zoning Changes Are Missing After a Restart
       
     </span>
   </a>
@@ -2442,7 +2398,7 @@
   <span class="md-ellipsis">
     
   
-    FabricOS — Diagnostics
+    Brocade Fabric OS — Diagnostics
   
 
     
@@ -7590,7 +7546,7 @@
 
     
     <a href="../diagnostics/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">FabricOS — Diagnostics</span>
+      <span class="kb-topnav__title">Brocade Fabric OS — Diagnostics</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7624,388 +7580,197 @@
 
 <h1 id="fabricos-common-issues">FabricOS — Common Issues<a class="headerlink" href="#fabricos-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>FabricOS troubleshooting: <code>porterrshow</code>, <code>portlogdump</code>, <code>errshow</code>, ISL link bounce causes, zone merge conflicts, and escalation to Brocade TAC.</p>
-<p><em>Applies to: Brocade FOS 9.x</em></p>
+<p>Fix common Brocade problems: a host that can't see its storage, ports with errors, split fabrics, slow devices and health alerts.</p>
+<p><em>Applies to: Brocade Fabric OS 9.x</em></p>
 </div>
-<p><img alt="FabricOS — Common Issues" src="../../../../../assets/san-brocade-fabric-os-troubleshooting-common-issues.svg" /></p>
-<hr />
-<p><img alt="FabricOS — Common Issues diagram: Diagnostic Flow, Incident Triage Decision Tree, Host Cannot See Storage (LUN Access Failure)" src="kroki-generated-bf0a87fc-52ed-3f05-adae-fc9b91ad1d96.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="FabricOS — Common Issues diagram: Does the port show Online?, Is the host in the name server?, Is it in the active zoning?, Check the cable, SFP and port" src="kroki-generated-e7c82978-a4f9-3f00-9351-01141a4f8a5d.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>Commands were checked against Broadcom's Fabric OS 9.2.x command reference. Nothing here was run on a real switch. Command names and options can differ in other versions, so check yours with <code>help &lt;command&gt;</code>. On a director, <code>&lt;port&gt;</code> means slot and port, such as <code>3/12</code>.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> a switch login that can only read is enough for the checks</li>
+<li><strong>Gather first:</strong> the time it started, the switch and port, and what changed just before</li>
+<li><strong>Changes:</strong> get approval before you change a port or zoning</li>
 </ul>
-<hr />
-<h2 id="incident-triage-decision-tree">Incident Triage Decision Tree<a class="headerlink" href="#incident-triage-decision-tree" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<div class="admonition warning">
+<p class="admonition-title">Check the other fabric first</p>
+<p>Before you turn off a port, reseat a part or change zoning, make sure every affected host has <strong>working paths through the other fabric</strong>. Otherwise you could cut off its storage.</p>
 </div>
-<p><strong>Resolution steps:</strong></p>
-<ol>
-<li>Confirm SFP is fully seated — remove and re-seat if in doubt.</li>
-<li>Check the cable at both ends — particularly if the port was recently cabled.</li>
-<li>For <code>No_Light</code>: no optical signal is reaching the switch. Check the remote end — HBA or storage controller — is powered and the port is enabled.</li>
-<li>For <code>Offline (Admin)</code>: the port was administratively disabled. Enable it:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>portpersistentenable<span class="w"> </span>&lt;slot/port&gt;<span class="w">   </span><span class="c1"># persistent enable (survives reboot)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>portenable<span class="w"> </span>&lt;slot/port&gt;<span class="w">             </span><span class="c1"># temporary enable only</span>
-</code></pre></div></li>
-<li>If the SFP shows <code>Alarm</code> or <code>Warning</code> on receive power, the SFP or cable is degraded — replace SFP first.</li>
-<li>If the port still does not come online after re-seating SFP and verifying cable, run a port diagnostic:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>portdisable<span class="w"> </span>&lt;slot/port&gt;
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>porttest<span class="w"> </span>&lt;slot/port&gt;<span class="w">    </span><span class="c1"># internal loopback test — pass = switch port hardware is OK</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>portenable<span class="w"> </span>&lt;slot/port&gt;
-</code></pre></div></li>
-</ol>
-<hr />
-<h2 id="host-cannot-see-storage-lun-access-failure">Host Cannot See Storage (LUN Access Failure)<a class="headerlink" href="#host-cannot-see-storage-lun-access-failure" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> A host HBA is logged into the fabric (visible in <code>nsshow</code>) but cannot see any LUNs on the storage array. Host multipath shows 0 paths.</p>
-<p><strong>Triage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Confirm host HBA WWPN is logged into the name server</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nsshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;partial-wwpn&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>nsallshow<span class="w">               </span><span class="c1"># Check across all domains in the fabric</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Check the zone the host is in</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>zoneshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;alias-or-wwpn&gt;
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Confirm the zone is in the active configuration</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>cfgshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;zone-name&gt;
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Check that alias WWPNs match actual logged-in WWPNs</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>alishow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;alias-name&gt;
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>nsshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;expected-wwpn&gt;
+<h2 id="a-host-cant-see-its-storage">A Host Can't See Its Storage<a class="headerlink" href="#a-host-cant-see-its-storage" title="Permanent link">&para;</a></h2>
+<p>Follow the diagram. These only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>switchshow
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nodefind<span class="w"> </span>&lt;host-wwn&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>cfgactvshow
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cfgtransshow
 </code></pre></div>
-<p><strong>Common causes and fixes:</strong></p>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Cause</th>
-<th>Fix</th>
+<th>What you see</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host WWPN not in any zone</td>
-<td>Create alias and zone; <code>cfgenable</code></td>
+<td>The port isn't <code>Online</code></td>
+<td>See <a href="#port-is-down-or-has-errors">Port Is Down or Has Errors</a></td>
 </tr>
 <tr>
-<td>Zone not in active zone set</td>
-<td><code>cfgadd &lt;cfgname&gt; &lt;zone&gt;; cfgenable &lt;cfgname&gt;; cfgsave</code></td>
+<td><code>No device found</code></td>
+<td>The host hasn't logged in to the fabric. Check its adapter, driver and cable</td>
 </tr>
 <tr>
-<td>Alias WWPN does not match actual host WWPN</td>
-<td>Delete alias, recreate with correct WWPN from <code>nsshow</code></td>
+<td>The host is in the fabric but not in the active zoning</td>
+<td>Compare the zoning with your approved design, then fix it through a change</td>
 </tr>
 <tr>
-<td>Wrong zone set active</td>
-<td><code>cfgenable &lt;correct-zoneset&gt;; cfgsave</code></td>
+<td>The zoning is right</td>
+<td>Check that the array gives this host access to the volumes</td>
 </tr>
 <tr>
-<td>FLOGI not completed</td>
-<td>Check HBA driver and port state; <code>portlogshow</code> for FLOGI events</td>
-</tr>
-<tr>
-<td>Zoning is correct but array has not presented LUNs</td>
-<td>Check array-side masking (Unisphere, Pure, ONTAP)</td>
+<td><code>cfgtransshow</code> shows an open change</td>
+<td>Someone is changing the zoning. <strong>Find out who first</strong></td>
 </tr>
 </tbody>
 </table>
-<p>If the host WWPN is missing from <code>nsshow</code>, the issue is at the physical or login layer — not a zoning problem. Check the port the HBA is connected to:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>switchshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;slot/port&gt;<span class="w">     </span><span class="c1"># confirm port is Online</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>portshow<span class="w"> </span>&lt;slot/port&gt;<span class="w">              </span><span class="c1"># confirm logged-in WWN matches host HBA</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>portlogshow<span class="w"> </span>&lt;slot/port&gt;<span class="w">           </span><span class="c1"># look for FLOGI, PLOGI events</span>
+<p><code>cfgenable</code> replaces the active zoning on the <strong>whole fabric</strong>. Save a backup and compare it with the approved zoning before you run it.</p>
+<h2 id="port-is-down-or-has-errors">Port Is Down or Has Errors<a class="headerlink" href="#port-is-down-or-has-errors" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>portshow<span class="w"> </span>&lt;port&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sfpshow<span class="w"> </span>&lt;port&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>porterrshow
 </code></pre></div>
-<hr />
-<h2 id="port-flapping-high-error-counts">Port Flapping / High Error Counts<a class="headerlink" href="#port-flapping-high-error-counts" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> A port repeatedly toggles between <code>Online</code> and <code>No_Light</code> or <code>No_Sync</code>. <code>porterrshow</code> shows incrementing <code>loss_sync</code>, <code>loss_sig</code>, or <code>enc_in</code> counters.</p>
-<p><strong>Triage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check error counters — note which counters are incrementing</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>porterrshow
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>portstatsshow<span class="w"> </span>&lt;slot/port&gt;
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Check SFP optical levels — Tx and Rx power</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>sfpshow<span class="w"> </span>&lt;slot/port&gt;
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Check port event log — timestamps of link events</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>portlogshow<span class="w"> </span>&lt;slot/port&gt;
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Check port configuration</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>portcfgshow<span class="w"> </span>&lt;slot/port&gt;
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<p><strong>Resolution steps:</strong></p>
-<ol>
-<li>Replace the SFP on the switch port first — SFPs are the most common cause of signal quality errors.</li>
-<li>If the error rate does not drop after SFP replacement, replace the cable.</li>
-<li>If the remote end is a storage array or server, check the HBA SFP and the host port is configured for the correct speed (do not mix auto-negotiate with fixed speed on ISLs).</li>
-<li>Clean fibre connectors with appropriate fibre cleaning kit — dust contamination causes intermittent errors.</li>
-<li>If errors continue after SFP and cable replacement, disable the port and run <code>porttest</code> to verify switch hardware:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>portdisable<span class="w"> </span>&lt;slot/port&gt;
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>porttest<span class="w"> </span>&lt;slot/port&gt;
-</code></pre></div></li>
-<li>If <code>porttest</code> fails, the switch port itself may be faulty — escalate to Broadcom TAC and open a hardware SR.</li>
-</ol>
-<hr />
-<h2 id="fabric-segmentation">Fabric Segmentation<a class="headerlink" href="#fabric-segmentation" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> <code>fabricshow</code> shows fewer switches than expected. One or more switches are missing. Some hosts or storage targets are unreachable.</p>
-<p><strong>Triage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check for segmented domains</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>fabricshow<span class="w">            </span><span class="c1"># Missing domain IDs indicate segmentation</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check ISL state</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>islshow<span class="w">               </span><span class="c1"># Is the ISL between the affected switch and the fabric down?</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Confirm ISL port state</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>switchshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>E_Port
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Check for domain ID conflict — duplicate domain IDs cause segmentation</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>fabricshow<span class="w">            </span><span class="c1"># Look for two entries with the same domain ID</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>switchshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Domain
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Check for E_Port isolation</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>portshow<span class="w"> </span>&lt;isl-port&gt;<span class="w">   </span><span class="c1"># Look for "Disabled (Incompatible)" or "E_Port Isolated"</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>portlogshow<span class="w"> </span>&lt;isl-port&gt;
-</code></pre></div>
-<p><strong>Common causes and fixes:</strong></p>
+<p>Run <code>porterrshow</code> twice, a few minutes apart. <strong>Old errors don't matter. Numbers that keep going up do.</strong></p>
 <table>
 <thead>
 <tr>
-<th>Cause</th>
-<th>Fix</th>
+<th>Counter</th>
+<th>What it counts</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ISL cable disconnected or SFP failed</td>
-<td>Restore physical connection; check SFP</td>
+<td><strong>crc err</strong></td>
+<td>Frames that arrived damaged</td>
 </tr>
 <tr>
-<td>Domain ID conflict</td>
-<td>Change one switch's domain ID (<code>configure</code>), reconnect ISL</td>
+<td><strong>crc g_eof</strong></td>
+<td>Damaged frames that nobody had marked as bad yet. <strong>This points to the link where the damage started</strong></td>
 </tr>
 <tr>
-<td>Fabric parameters mismatch (BB credit, trunking)</td>
-<td>Match fabric parameters on both switches</td>
+<td><strong>enc in</strong>, <strong>enc out</strong></td>
+<td>Signal errors inside or between frames. Often a cable, SFP or dirty connector</td>
 </tr>
 <tr>
-<td>Zone database conflict</td>
-<td>Run <code>cfgtransabort</code> on both switches, then re-merge</td>
-</tr>
-<tr>
-<td>Secure Fabric OS policy rejection</td>
-<td>Check <code>secpolicyshow SCC_POLICY</code> — new switch may be blocked</td>
+<td><strong>disc c3</strong></td>
+<td>Frames that were thrown away. Often a slow device or too much traffic</td>
 </tr>
 </tbody>
 </table>
-<p>If a switch is isolated with domain ID conflict:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># On the isolated switch — set a unique domain ID before reconnecting</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>configure
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># At "Fabric parameters" prompt: set insistDomainId = 1</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># At "Domain:" prompt: enter the unique domain ID assigned in the SAN design register</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Reconnect the ISL cable — the switch should re-join</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>fabricshow<span class="w">    </span><span class="c1"># Confirm the switch appears with the new domain ID</span>
-</code></pre></div>
-<hr />
-<h2 id="principal-switch-changed-unexpectedly">Principal Switch Changed Unexpectedly<a class="headerlink" href="#principal-switch-changed-unexpectedly" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> <code>fabricshow</code> shows a different switch has been elected as principal. This may be accompanied by a brief fabric disruption and re-registration of devices.</p>
-<p><strong>Triage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Identify current principal switch (marked with &gt;)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>fabricshow
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Check domain priority on all switches</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>switchshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Priority
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Review fabric event log</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>rasshow<span class="w"> </span>-l<span class="w"> </span><span class="m">100</span>
-</code></pre></div>
-<p><strong>Cause:</strong> The previous principal switch went offline (reboot, power loss, ISL failure), triggering a new principal election. The switch with the highest priority (lowest priority value) or lowest WWN becomes the new principal.</p>
-<p><strong>Resolution:</strong></p>
 <ol>
-<li>Identify which switch should be the permanent principal — typically the core director.</li>
-<li>Set the principal priority explicitly:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>fabricprincipal<span class="w"> </span>--priority<span class="w"> </span><span class="m">1</span><span class="w"> </span>--enable<span class="w">   </span><span class="c1"># run on the intended principal switch</span>
-</code></pre></div></li>
-<li>To force a re-election (requires brief fabric disruption), disable and re-enable the E_Ports on the current unwanted principal.</li>
-<li>Document the intended principal switch in the SAN design register.</li>
+<li>Compare the light levels in <code>sfpshow</code> with the limits for <strong>that</strong> SFP model</li>
+<li>Clean and reseat the connectors, one end at a time</li>
+<li>Replace the cable or SFP, <strong>one part at a time</strong>, so you know which one fixed it</li>
+<li>Watch the counters again</li>
 </ol>
-<hr />
-<h2 id="zone-change-not-persisting-after-reboot">Zone Change Not Persisting After Reboot<a class="headerlink" href="#zone-change-not-persisting-after-reboot" title="Permanent link">&para;</a></h2>
-<p><strong>Symptom:</strong> Zoning changes made during a maintenance window are missing after a switch reboot.</p>
-<p><strong>Possible causes:</strong> the change was never committed, another switch's zoning transaction cancelled it, or zoning changed when fabrics merged or a configuration was restored. <code>cfgenable</code> commits the change and updates flash itself, so a missing <code>cfgsave</code> after it doesn't explain the loss. See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgEnable.html">cfgEnable</a>.</p>
-<p><strong>Fix:</strong> find out what changed first. Don't enable a configuration until you've compared it with your approved zoning, because it replaces the active zoning across the fabric.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Compare the saved and active zoning with your approved configuration</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>cfgshow
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>cfgactvshow
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Check for open zoning changes on this switch and others</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>cfgtransshow
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>cfgtransshow<span class="w"> </span>--opentrans
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># Look for zoning, merge and restart messages</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>errdump
+<p>To turn a port back on, use <code>portenable &lt;port&gt;</code>. If it was turned off with <code>portcfgpersistentdisable</code>, use <code>portcfgpersistentenable &lt;port&gt;</code>. <strong>Find out who turned it off, and why, first.</strong></p>
+<h2 id="the-fabric-has-split">The Fabric Has Split<a class="headerlink" href="#the-fabric-has-split" title="Permanent link">&para;</a></h2>
+<p>Some switches are missing from <code>fabricshow</code>, or a link shows <code>segmented</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>fabricshow
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>switchshow
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>islshow
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>errdump
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgEnable.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<p><code>cfgsave</code> saves changes without enabling them. After <code>cfgenable</code>, check <code>cfgactvshow</code> and the hosts' paths before you close the change.</p>
-<hr />
-<h2 id="maps-alert-firing">MAPS Alert Firing<a class="headerlink" href="#maps-alert-firing" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> SANnav or SNMP trap shows a MAPS threshold alert — typically for port errors, ISL utilization, or switch health.</p>
-<p><strong>Triage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Show current MAPS dashboard</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>mapsdashboard<span class="w"> </span>--show
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Show recent MAPS alerts and which rule triggered</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>mapsdb<span class="w"> </span>--show
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Show MAPS policy in use</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>mapspolicy<span class="w"> </span>--show
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Show MAPS rule thresholds</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>mapsrule<span class="w"> </span>--show
-</code></pre></div>
-<p><strong>Common MAPS alerts and actions:</strong></p>
+<p><code>switchshow</code> gives the reason next to the port:</p>
 <table>
 <thead>
 <tr>
-<th>Alert</th>
-<th>Meaning</th>
-<th>Action</th>
+<th>Reason</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CRC error threshold</td>
-<td>CRC errors on a port exceeded policy limit</td>
-<td><code>sfpshow</code>; replace SFP or cable</td>
+<td><strong>Zone conflict: cfg mismatch</strong></td>
+<td>Both sides have zoning turned on, and it's different</td>
 </tr>
 <tr>
-<td>ITW (Invalid Transmission Word)</td>
-<td>Signal quality errors</td>
-<td>Replace SFP; check cable integrity</td>
+<td><strong>Zone conflict: content mismatch</strong></td>
+<td>The same name has different members. <strong>Even a different order counts</strong></td>
 </tr>
 <tr>
-<td>State change (port flap)</td>
-<td>Port toggled online/offline multiple times</td>
-<td>Investigate SFP and cable</td>
+<td><strong>Zone conflict: type mismatch</strong></td>
+<td>The same name is used for two kinds of thing, such as a zone and an alias</td>
 </tr>
 <tr>
-<td>BB credit zero</td>
-<td>Buffer-to-buffer credits exhausted (slow drain)</td>
-<td>Identify slow drain device; check <code>portbufshow</code></td>
+<td><strong>Domain overlap</strong></td>
+<td>Both switches have the same fixed domain ID</td>
 </tr>
 <tr>
-<td>ISL utilization</td>
-<td>ISL above configured bandwidth threshold</td>
-<td>Add ISL capacity; check for slow drain</td>
-</tr>
-<tr>
-<td>Fan / PSU / temperature</td>
-<td>Environmental failure</td>
-<td>Physical investigation; replacement if failed</td>
+<td><strong>Authentication failure</strong>, or a security policy</td>
+<td>One side doesn't accept the other</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="slow-drain-device-detection">Slow Drain Device Detection<a class="headerlink" href="#slow-drain-device-detection" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> High I/O latency reported by hosts. <code>islshow</code> shows ISL utilization is high. Some ports show C3 discards (<code>disc_c3</code> in <code>portstatsshow</code>).</p>
-<p>A slow drain device is a host or storage port that is not consuming FC frames fast enough, causing buffer credit starvation upstream. This can cascade across the fabric.</p>
-<p><strong>Triage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Check C3 discards — indicates congestion (frames dropped waiting for credits)</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>porterrshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>disc_c3
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Check BB credit status on suspect ports</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>portbufshow<span class="w"> </span>&lt;slot/port&gt;
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Identify bottleneck — which port is generating zero-credit conditions</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>bottleneckmon<span class="w"> </span>--show
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Check ISL utilization</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>islshow
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>portperfshow
+<div class="admonition danger">
+<p class="admonition-title">Don't clear zoning to make the switches join</p>
+<p><code>cfgclear</code> and <code>cfgdisable</code> can remove or turn off zoning, and <strong>cut hosts off from storage</strong>. Aborting an open change with <code>cfgtransabort</code> doesn't fix a zone conflict. Decide which zoning is right, back up both sides, and get a second person to check it. Changing a domain ID also interrupts the switch.</p>
+</div>
+<h2 id="the-main-switch-changed">The Main Switch Changed<a class="headerlink" href="#the-main-switch-changed" title="Permanent link">&para;</a></h2>
+<p>One switch in each fabric is the <strong>principal</strong> switch. A new one can be chosen when links fail or switches restart. Check what happened first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>fabricshow
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>fabricprincipal<span class="w"> </span>--show
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>errdump
 </code></pre></div>
-<p><strong>Resolution:</strong></p>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>This is often harmless once the fabric is stable. <strong>Don't force it back during the day:</strong> <code>fabricprincipal --enable -force</code> rebuilds the fabric. Even then, Broadcom doesn't guarantee which switch will be chosen.</p>
+<h2 id="a-slow-device-is-holding-up-others">A Slow Device Is Holding Up Others<a class="headerlink" href="#a-slow-device-is-holding-up-others" title="Permanent link">&para;</a></h2>
+<p>If one device takes frames too slowly, other hosts on the same links slow down too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>mapsdb<span class="w"> </span>--show<span class="w"> </span>congestion
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sddquarantine<span class="w"> </span>--show
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>porterrshow
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>portperfshow<span class="w"> </span>-t<span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
 <ol>
-<li>Identify the specific port showing zero BB credits or highest C3 discards.</li>
-<li>The device connected to that port is likely the slow drain device.</li>
-<li>Disable the slow drain device's port temporarily if it is causing fabric-wide impact:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>portdisable<span class="w"> </span>&lt;slot/port&gt;<span class="w">    </span><span class="c1"># isolate the problematic port</span>
-</code></pre></div></li>
-<li>Check the slow drain device (HBA, storage controller) — look for driver issues, queue depth misconfiguration, or resource exhaustion.</li>
-<li>Enable MAPS slow drain policy to automatically detect and quarantine future slow drain events.</li>
+<li>Find the port that MAPS names, and the device on it</li>
+<li>Check that device: load, driver, firmware and link speed</li>
+<li>If it hurts many hosts, agree with its owner what to do next. <strong>Turning off its port cuts it off from storage on this fabric</strong></li>
 </ol>
-<hr />
-<h2 id="switch-showing-marginal-status">Switch Showing MARGINAL Status<a class="headerlink" href="#switch-showing-marginal-status" title="Permanent link">&para;</a></h2>
-<p><strong>Symptoms:</strong> <code>switchstatusshow</code> returns <code>MARGINAL</code> instead of <code>HEALTHY</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Show why the switch is marginal</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>switchstatusshow<span class="w">      </span><span class="c1"># Check which component is in warning state</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>errshow<span class="w">               </span><span class="c1"># Review error log for hardware events</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>sensorshow<span class="w">            </span><span class="c1"># Check all environmental sensors</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>fanshow<span class="w">               </span><span class="c1"># Fan status</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>psshow<span class="w">                </span><span class="c1"># Power supply status</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>tempshow<span class="w">              </span><span class="c1"># Temperature thresholds</span>
+<p>MAPS can move a slow device's traffic to a lower priority. This is called quarantine (SDDQ).</p>
+<h2 id="the-switch-isnt-healthy">The Switch Isn't Healthy<a class="headerlink" href="#the-switch-isnt-healthy" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>mapsdb<span class="w"> </span>--show
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sensorshow
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>psshow
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>fanshow
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>tempshow
 </code></pre></div>
-<p><strong>Common causes:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Cause</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Fan failure</td>
-<td>Replace fan module; escalate if dual redundant fans fail</td>
-</tr>
-<tr>
-<td>PSU failure</td>
-<td>Check power input to PSU; replace if faulty</td>
-</tr>
-<tr>
-<td>High temperature</td>
-<td>Check data centre cooling; verify airflow around chassis</td>
-</tr>
-<tr>
-<td>Port in Faulty state</td>
-<td><code>porttest</code> to isolate; replace blade if hardware fault confirmed</td>
-</tr>
-<tr>
-<td>SFP alarm</td>
-<td>Replace affected SFP</td>
-</tr>
-</tbody>
-</table>
-<p>A <code>MARGINAL</code> status should not be left unresolved. Escalate to Broadcom TAC if hardware replacement is required.</p>
-<hr />
-<h2 id="known-issues">Known Issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
-<p>Document operational known issues here as they are encountered. Include:</p>
-<ul>
-<li>FOS version affected</li>
-<li>Symptom and trigger</li>
-<li>Brocade Field Notice or defect reference</li>
-<li>Workaround and resolution path</li>
-</ul>
-<hr />
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p><code>mapsdb --show</code> gives the overall state, and the rules behind it. Replace failed fans and power supplies soon, because a second failure could stop the switch.</p>
+<h2 id="zoning-changes-are-missing-after-a-restart">Zoning Changes Are Missing After a Restart<a class="headerlink" href="#zoning-changes-are-missing-after-a-restart" title="Permanent link">&para;</a></h2>
+<p>Compare <code>cfgshow</code> and <code>cfgactvshow</code> with your approved zoning, and look in <code>errdump</code> for merges and restores. <strong>Don't enable a configuration until you know what changed.</strong> <code>cfgsave</code> saves without turning zoning on. <code>cfgenable</code> does both.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The error counters have stopped going up</li>
+<li><code>fabricshow</code> lists every switch</li>
+<li>Each host has <strong>all</strong> its paths, not just one</li>
+<li>It stays that way through a busy period</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Fabric Os — Diagnostics</a></li>
-<li><a href="../escalation/">Fabric Os — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Fabric Os — Health Checks</a></li>
+<li><a href="../diagnostics/">Fabric OS — Diagnostics</a></li>
+<li><a href="../escalation/">Fabric OS — Escalation</a></li>
+<li><a href="../../../../../storage/troubleshooting/storage-latency/">Storage Latency</a></li>
 </ul>
 
 
@@ -8029,7 +7794,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:08:20 UTC"><span class="timeago" datetime="2026-12-29T04:08:20+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:08:20 UTC">2026-12-29</span>
   </span>
 
     
@@ -8077,7 +7842,7 @@
 
     
     <a href="../diagnostics/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">FabricOS — Diagnostics</span>
+      <span class="kb-topnav__title">Brocade Fabric OS — Diagnostics</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8096,7 +7861,7 @@
     </a>
 
     
-    <a href="../diagnostics/" class="kb-mobile-nav__btn" title="Next: FabricOS — Diagnostics">
+    <a href="../diagnostics/" class="kb-mobile-nav__btn" title="Next: Brocade Fabric OS — Diagnostics">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8141,13 +7906,13 @@
         
         
           
-          <a href="../diagnostics/" class="md-footer__link md-footer__link--next" aria-label="Next: FabricOS — Diagnostics">
+          <a href="../diagnostics/" class="md-footer__link md-footer__link--next" aria-label="Next: Brocade Fabric OS — Diagnostics">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                FabricOS — Diagnostics
+                Brocade Fabric OS — Diagnostics
               </div>
             </div>
             <div class="md-footer__button md-icon">
