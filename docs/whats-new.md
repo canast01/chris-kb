@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-28 — Ceph: ten pages rewritten, and security updates
+
+- **Squid has ended.** Ceph released its last version, 19.2.9, on 28 December. It fixes a bug that could **damage data in erasure-coded pools**. Update, then plan the move to a newer release. The [upgrade page](storage/products/ceph/operations/install-upgrade/index.md) has the new versions and the security holes that they fix.
+- **Check your disks:** the [encryption](storage/products/ceph/security/encryption/index.md) page used options that don't exist. If you followed it, check whether your disks are really encrypted.
+- Rewritten in plain English, with real diagrams: [design](storage/products/ceph/architecture/design-standards/index.md), [deploy](storage/products/ceph/deploy/index.md), [learning path](storage/products/ceph/learning-path/index.md), [health checks](storage/products/ceph/operations/health-checks/index.md), [upgrades](storage/products/ceph/operations/install-upgrade/index.md), [encryption](storage/products/ceph/security/encryption/index.md), [hardening](storage/products/ceph/security/hardening/index.md), [common issues](storage/products/ceph/troubleshooting/common-issues/index.md), [diagnostics](storage/products/ceph/troubleshooting/diagnostics/index.md) and [known issues](storage/products/ceph/troubleshooting/known-issues.md).
+- **Corrected:** the command to read logs didn't exist, the dashboard example put a password in the command, and the settings for "almost full" did nothing on an existing cluster.
+- Checked against Ceph's own guides, release notes and source code. The commands weren't run on a real cluster.
+
 ### 2026-12-28 — Security, networking, Linux, automation and backup: the last placeholder pages
 
 - Eleven pages had an empty "Component A, B, C" diagram and loose commands without explanation. They are rewritten in plain English, each with a real diagram: [data encryption](security/data-protection/data-encryption/index.md), [key management](security/data-protection/key-management/index.md), [data classification](security/data-protection/data-classification/index.md), [switching and routing](networking/switching-routing/index.md), [Linux directory integration](compute/linux/directory-integration/index.md), and the integration pages for [Venafi](security/products/venafi/architecture/integrations/index.md), [Terraform](automation/terraform/architecture/integrations/index.md), [Ansible](automation/ansible/architecture/integrations/index.md), [GitHub Actions](automation/github-actions/architecture/integrations/index.md), [Commvault](backup/products/commvault/architecture/integrations/index.md) and [Veeam](backup/products/veeam/architecture/integrations/index.md).

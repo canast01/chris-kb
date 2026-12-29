@@ -5,7 +5,7 @@ description: "Version history and release notes for Ceph."
 ---
 # Ceph — Release Notes
 
-*Applies to: Ceph 18.x (Reef)*
+*Applies to: Ceph Squid (19.2), Tentacle (20.2) and Umbrella (21.2)*
 
 <div class="kb-summary">
 Version history and release notes for Ceph.
@@ -15,8 +15,8 @@ Version history and release notes for Ceph.
 
 ## Version History
 
-!!! danger "Security: upgrade to 20.2.4 or 19.2.6, or a later update in the same release"
-    **Every earlier version of Ceph is affected**, and Ceph says to upgrade immediately:
+!!! danger "Security: upgrade to 21.2.2 or 20.2.6. Squid users: 19.2.9, then plan a newer release"
+    **Versions before 19.2.6, 20.2.4 and 21.2.0 have the holes below**, and Ceph says to upgrade immediately. The December updates fix one more: with Swift TempURLs, a user could read files of another user.
 
     - [CVE-2025-30156](https://docs.ceph.com/en/latest/security/CVE-2025-30156/): an attacker with a basic login and network access can become an admin.
     - [CVE-2026-50152](https://docs.ceph.com/en/latest/security/CVE-2026-50152/): anyone with `mon allow r` can read **disk encryption
@@ -31,9 +31,9 @@ Version history and release notes for Ceph.
 
 | Version | Released | Summary | Notes |
 |---------|----------|---------|-------|
-| 21.2.0 Umbrella | 2026-10-28 | Active. Estimated end of life: 2028-06-01 | [Release notes](https://docs.ceph.com/en/latest/releases/umbrella/) |
-| 20.2.5 Tentacle | 2026-11-02 | Active. Estimated end of life: 2027-06-01 | [Release notes](https://docs.ceph.com/en/latest/releases/tentacle/) |
-| 19.2.7 Squid | See notes | **Estimated end of life: 2026-12-02** | [Release notes](https://docs.ceph.com/en/latest/releases/squid/) |
+| 21.2.2 Umbrella | 2026-12-21 | Active. Estimated end of life: 2028-06-01 | [Release notes](https://docs.ceph.com/en/latest/releases/umbrella/) |
+| 20.2.6 Tentacle | 2026-12-21 | Active. Estimated end of life: 2027-06-01 | [Release notes](https://docs.ceph.com/en/latest/releases/tentacle/) |
+| 19.2.9 Squid | 2026-12-28 | **The last version. No more updates, also no security fixes** | [Release notes](https://docs.ceph.com/en/latest/releases/squid/) |
 | 18.2 Reef and older | See notes | No longer supported | [All releases](https://docs.ceph.com/en/latest/releases/) |
 
 ## Key Terminology

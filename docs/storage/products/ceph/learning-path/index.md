@@ -2,105 +2,73 @@
 tags:
   - ceph
   - learning-path
-description: "Recommended reading order for Ceph distributed storage. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Ceph in five steps: the words, how data is spread, a small test cluster, daily work, and what to do when something breaks."
 ---
 # Ceph Distributed Storage — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Ceph distributed storage. Follow these stages in order to build a complete mental model before working with it in production.
+New to Ceph? Read the pages in this order, and try each step on a test cluster.
 
-*Applies to: Red Hat Ceph Storage · Upstream Ceph*
+*Applies to: Ceph with cephadm*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
+a: "1. Learn the words"
+b: "2. Build a small\ntest cluster"
+c: "3. Look at it every day"
+d: "4. Break it on purpose\nand repair it"
+e: "5. Make it secure"
+f: "Ready to help\nwith a real cluster"
 
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
 ```
 
-## Stage 1 — Architecture
+## The words you need
 
-**Goal**: Understand RADOS as the foundation, how CRUSH maps data to OSDs, and how the three storage interfaces (RBD, CephFS, RGW) sit on top of it.
+| Word | What it is |
+|---|---|
+| **OSD** | The program that looks after one disk |
+| **Monitor (MON)** | Knows the state of the cluster. More than half of the monitors must be up |
+| **Manager (MGR)** | Runs the dashboard and extra functions |
+| **Pool** | A group of data with its own rules, for example "3 copies" |
+| **PG** | A small part of a pool. Ceph moves and repairs data per PG |
+| **CRUSH** | The rules that decide on which disks the data goes |
+| **RBD, CephFS, RGW** | Block storage, file storage, and S3 storage |
 
-**Read in this order**:
+## The five steps
 
-- [How It Works](../architecture/how-it-works/) — RADOS object store, OSD (BlueStore on-disk format), MON quorum and cluster map, MGR active/standby roles, placement groups (PGs) and their replication pipeline
-- [Design Standards](../architecture/design-standards/) — CRUSH rule design, failure domain selection (host/rack/DC), PG count formula, replication vs erasure coding trade-offs, and NVMe vs HDD OSD ratios
-- [Integrations](../architecture/integrations/) — RBD for block (Kubernetes CSI, VM disks), CephFS for shared file (NFS-Ganesha gateway), RGW for S3/Swift object, and cephadm orchestration model
+**1. Learn how it works.** Read [How It Works](../architecture/how-it-works/index.md), then [Design Standards](../architecture/design-standards/index.md).
 
-**Why first**: Ceph's CRUSH algorithm determines data placement and resilience. Operators who skip this stage misinterpret HEALTH_WARN states and make CRUSH rule changes that cause unnecessary rebalancing.
+- [ ] You can explain why 3 copies need at least 3 servers
+- [ ] You know what happens at 85%, 90% and 95% full
 
----
+**2. Build a test cluster.** Use three small VMs with an extra empty disk each. Follow [Deploy](../deploy/index.md).
 
-## Stage 2 — Deployment
+- [ ] `ceph -s` says `HEALTH_OK`
+- [ ] You can write a file and read it back
 
-**Goal**: Understand cephadm-based deployment, bootstrap sequence, and how to add OSDs and services to an existing cluster.
+**3. Look at it every day.** Use [Health Checks](../operations/health-checks/index.md) and the [CLI Reference](../operations/cli-reference/index.md).
 
-**Read**:
+- [ ] You can say what `up`, `down`, `in` and `out` mean
+- [ ] You can find the fullest OSD
 
-- [Deploy](../deploy/) — cephadm bootstrap, SSH key distribution, initial MON/MGR placement, OSD spec files, and enabling RBD/CephFS/RGW services
-- [Install & Upgrade](../operations/install-upgrade/) — cephadm upgrade path, upgrading one daemon type at a time, monitoring upgrade progress with `ceph versions`, and rollback considerations
+**4. Break it on purpose, only on the test cluster.** Turn a VM off. See what `ceph -s` says, then turn it on again. Replace an OSD with the steps in [Procedures](../operations/procedures/index.md). Read [Common Issues](../troubleshooting/common-issues/index.md) and [Diagnostics](../troubleshooting/diagnostics/index.md).
 
-**Why second**: cephadm replaces ceph-deploy and ansible-based workflows. Understanding the orchestration model prevents manual daemon management that fights cephadm's reconciliation loop.
+- [ ] You know why you never "force" the removal of an OSD
+- [ ] You know when to stop and ask for help
 
----
+**5. Make it secure.** Read [Authentication](../security/authentication/index.md), [Access Control](../security/access-control/index.md), [Encryption](../security/encryption/index.md) and [Hardening](../security/hardening/index.md).
 
-## Stage 3 — Operations
+- [ ] Each app has its own account, and no app uses the admin key
 
-**Goal**: Maintain cluster health day-to-day — interpret health states, manage PG rebalancing, and protect data through snapshots and backup.
+## After that
 
-**Read in this order**:
-
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; covers `ceph status`, OSD in/out/up/down states, HEALTH_OK/WARN/ERR transitions, and PG stuck detection
-- [CLI Reference](../operations/cli-reference/) — `ceph`, `rbd`, `radosgw-admin`, and `ceph fs` command reference for pool management, OSD operations, and quota enforcement
-- [Procedures](../operations/procedures/) — OSD replacement workflow, reweight-by-utilization, pool creation and quota setting, RGW user management, and CephFS snapshot policies
-- [Backup & Restore](../operations/backup-restore/) — RBD snapshot export, CephFS snapshot-based backup, RGW bucket replication, and point-in-time restore procedures
-- [Scripts](../operations/scripts/) — automation for PG health polling, OSD utilisation reporting, and RGW bucket stats collection
-
-**Why third**: PG rebalancing and OSD replacement are the most frequent operational tasks. Mishandling them — marking OSDs out prematurely or ignoring HEALTH_WARN — leads to data unavailability.
-
----
-
-## Stage 4 — Security
-
-**Goal**: Secure cluster communication with CephX authentication, enforce access controls per pool, and encrypt data at rest on OSDs.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — CephX capability model, per-pool client key scoping, and MGR module permission restrictions
-- [Authentication](../security/authentication/) — CephX key generation and rotation, RGW IAM user/bucket policies, and CephFS client authentication via MDS caps
-- [Encryption](../security/encryption/) — BlueStore OSD-level encryption at rest (dm-crypt), RGW SSE-S3 and SSE-KMS, and in-transit TLS for messenger v2
-- [Hardening](../security/hardening/) — network segmentation (public vs cluster network), MON bind address isolation, and disabling unused RGW endpoints
-
-**Why fourth**: CephX is non-negotiable in production — an uncapped client key can wipe a pool. Understand the capability syntax before issuing keys to application teams.
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose HEALTH_WARN/ERR states, slow ops, and daemon crashes systematically before escalating.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — slow ops and blocked requests, full/nearfull OSDs, flapping MONs, PG inconsistency, and RGW 503 errors
-- [Diagnostics](../troubleshooting/diagnostics/) — `ceph health detail`, OSD log analysis, `ceph osd perf`, PG query, and MON election trace interpretation
-- [Escalation](../troubleshooting/escalation/) — Red Hat / Ceph upstream support, log collection (`ceph report`), and severity triage for data-at-risk states
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state — what healthy PG counts look like, which HEALTH_WARN states are benign, and what slow op thresholds are expected.
-
----
-
-## See also
-
-- [Ceph — Deploy](../deploy/)
-- [Ceph — Procedures](../operations/procedures/)
-- [Ceph — Common Issues](../troubleshooting/common-issues/)
+- [Install and upgrade](../operations/install-upgrade/index.md): practice an upgrade on the test cluster
+- [Backup and restore](../operations/backup-restore/index.md): **copies in Ceph aren't a backup.** If someone deletes a file, all copies are gone
+- [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation/index.md)

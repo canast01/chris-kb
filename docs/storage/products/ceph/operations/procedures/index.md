@@ -67,7 +67,7 @@ Before you start, check that the other OSDs have enough space for the data that 
 
 1. Match the OSD to the right host and disk **by serial number**. Device names like `/dev/sdb` can change.
 2. An OSD service spec can **automatically reuse an erased disk**. Set it to `unmanaged: true` first if you don't want that.
-3. Schedule the removal. **It starts straight away, without asking you to confirm.** `--replace` keeps the OSD ID for the new disk:
+3. Schedule the removal. **It starts straight away, without asking you to confirm.** `--replace` keeps the OSD ID for the new disk. **In some versions it also erases the old disk** (the release notes list the fix in 21.2.1), so don't count on that disk as a spare copy:
 
 ```bash
 ceph health detail
@@ -218,25 +218,23 @@ ceph osd tree
 
 ## Maintenance Mode
 
+Use this before you restart or repair a server. Do **one server at a time**, and start only when the cluster is healthy.
+
 ```bash
-# Before maintenance on an OSD node:
-ceph osd set noout        # prevent OSDs from being marked out during maintenance
+ceph health detail
+ceph orch host ok-to-stop <hostname>
+ceph orch host maintenance enter <hostname>
 
-# Perform maintenance (patch, reboot, hardware work)
+# ... do the work, restart the server ...
 
-# Verify OSDs come back up after reboot
-ceph osd stat             # all OSDs should be up+in
-
-# Remove noout flag
-ceph osd unset noout
-
-# Flags reference:
-# noout      = don't mark OSDs out when they disconnect (maintenance safety)
-# noin       = don't mark OSDs in when they reconnect
-# norecover  = suspend recovery
-# nobackfill = suspend backfill
-# norebalance= suspend rebalancing
+ceph orch host maintenance exit <hostname>
+ceph osd tree
+ceph health detail
 ```
+
+This stops all Ceph parts on the server. It also [sets `noout` for its OSDs](https://docs.ceph.com/en/latest/cephadm/host-management/), so Ceph doesn't start to move data. `exit` puts that back. **Wait for `HEALTH_OK` before the next server.**
+
+If `enter` refuses, find out why. Don't add `--yes-i-really-mean-it`: it can stop the whole cluster.
 
 ---
 

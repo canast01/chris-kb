@@ -2,269 +2,134 @@
 tags:
   - ceph
   - operations
-description: "Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback..."
+description: "Which Ceph releases still get updates, and how to upgrade a cluster with cephadm: check, start, follow, pause and verify."
 ---
 # Ceph — Lifecycle & Upgrades
 
 <div class="kb-summary">
-Ceph cluster upgrades with cephadm: version compatibility, upgrade sequence (MON → MGR → OSD → MDS → RGW), monitoring upgrade progress, and rollback considerations.
+Which release do you need, and how do you upgrade without stopping your users?
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-plan: "Plan" {shape: oval}
-version_compatibility: "Version Compatibility" {shape: rectangle}
-preupgrade_checklist: "Pre-Upgrade Checklist" {shape: rectangle}
-upgrade_with_cephadm: "Upgrade with cephadm" {shape: rectangle}
-rolling_upgrade_behaviour: "Rolling Upgrade Behaviour" {shape: rectangle}
-majorversion_upgrade_requirements: "Major-Version Upgrade Requirements" {shape: rectangle}
-postupgrade_validation: "Post-Upgrade Validation" {shape: rectangle}
-validate: "Validate" {shape: oval}
+a: "Read the release notes.\nCheck the processor\nand the clients"
+b: "HEALTH_OK and\n2 managers?" {shape: diamond}
+c: "Repair that first"
+d: "Start the upgrade"
+e: "Is it still\ngoing well?" {shape: diamond}
+f: "Pause. Read\nceph health detail"
+g: "All parts on the\nnew version: check"
 
-plan -> version_compatibility
-version_compatibility -> preupgrade_checklist
-preupgrade_checklist -> upgrade_with_cephadm
-upgrade_with_cephadm -> rolling_upgrade_behaviour
-rolling_upgrade_behaviour -> majorversion_upgrade_requirements
-majorversion_upgrade_requirements -> postupgrade_validation
-postupgrade_validation -> validate
+a -> b
+b -> c: no
+c -> b
+b -> d: yes
+d -> e
+e -> f: no
+f -> e: "repaired, resume"
+e -> g: finished
 ```
+
+## Which release?
+
+From [Ceph's list](https://docs.ceph.com/en/latest/releases/), checked on 2026-12-28:
+
+| Release | Newest version | Gets updates until (estimate) |
+|---|---|---|
+| Umbrella | 21.2.2 (2026-12-21) | 2028-06-01 |
+| Tentacle | 20.2.6 (2026-12-21) | 2027-06-01 |
+| Squid | 19.2.9 (2026-12-28) | **Ended. This was the last version** |
+| Reef and older | - | Ended |
+
+!!! danger "Update now: older versions have serious security holes"
+    Use at least **21.2.2** or **20.2.6**. On Squid, use 19.2.9 and plan the move to a newer release: [it gets no more security fixes](https://docs.ceph.com/en/latest/releases/squid/).
+
+    - [CVE-2025-30156](https://docs.ceph.com/en/latest/security/CVE-2025-30156/): someone with a simple account can become an admin
+    - [CVE-2026-50152](https://docs.ceph.com/en/latest/security/CVE-2026-50152/): any Ceph account can read the **disk encryption keys and the SSH key of cephadm**. Ceph strongly recommends replacing that SSH key
+    - [CVE-2026-54330](https://docs.ceph.com/en/latest/security/CVE-2026-54330/) and [CVE-2026-39944](https://docs.ceph.com/en/latest/security/CVE-2026-39944/): S3 users can get more access than they should
+    - **New in December:** with Swift TempURLs, a user could [read files of another user](https://docs.ceph.com/en/latest/releases/tentacle/)
+
+    The first group was fixed in 19.2.6, 20.2.4 and 21.2.0. **Read the steps in each notice first.** You must replace the keys of your clients yourself. Red Hat and others use their own version numbers.
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Version Compatibility
-
-!!! danger "Security: upgrade to 20.2.4 or 19.2.6, or a later update in the same release"
-    **Every earlier version of Ceph is affected**, and Ceph says to upgrade immediately:
-
-    - [CVE-2025-30156](https://docs.ceph.com/en/latest/security/CVE-2025-30156/): an attacker with a basic login and network access can become an admin.
-    - [CVE-2026-50152](https://docs.ceph.com/en/latest/security/CVE-2026-50152/): anyone with `mon allow r` can read **disk encryption
-      passphrases and cephadm's SSH key**, which can give them root access to your hosts.
-      Ceph strongly recommends **replacing cephadm's SSH key**.
-    - [CVE-2026-54330](https://docs.ceph.com/en/latest/security/CVE-2026-54330/): a presigned upload link can be misused to read or change
-      objects. The fix blocks some badly signed requests, so **test your S3 apps first**.
-
-    **Read each notice's upgrade steps first.** New health warnings about login keys are
-    normal. cephadm replaces the cluster's own keys, but **you must replace client keys**.
-    Red Hat and other vendors use different version numbers, so check their notices.
-
-These dates come from [Ceph Releases](https://docs.ceph.com/en/latest/releases/) (checked 2026-11-29). Check again before you upgrade:
-
-| Release | Latest version | Status | Estimated end of life |
-|---|---|---|---|
-| Umbrella | 21.2.0 (2026-10-28) | Active | 2028-06-01 |
-| Tentacle | 20.2.5 | Active | 2027-06-01 |
-| Squid | 19.2.7 | Active, **ending soon** | **2026-12-02** |
-| Reef, Quincy, Pacific and older | - | **No longer supported** | Ended |
-
-**Rules:**
-
-- Follow the release notes for the version you're upgrading **to**, because they list the versions you can upgrade from. For example, you can upgrade to [Reef](https://docs.ceph.com/en/latest/releases/reef/) from Pacific or Quincy, to [Squid](https://docs.ceph.com/en/latest/releases/squid/) from Quincy or Reef, and to [Tentacle](https://docs.ceph.com/en/latest/releases/tentacle/) from Reef or Squid.
-- **You can't go back to an earlier major release.**
-- Check that your Linux kernel and other clients work with the new version before you upgrade.
-
-## Pre-Upgrade Checklist
-
-| Check | Command | Required State |
-|---|---|---|
-| Cluster health | `ceph health` | `HEALTH_OK` |
-| OSD in/out ratio | `ceph osd stat` | All OSDs `up` and `in` |
-| PG states | `ceph pg stat` | All PGs `active+clean` |
-| Recovery | `ceph -s \| grep recover` | 0 bytes recovering |
-| Scrub activity | `ceph pg dump \| grep -c scrubbing` | 0 (pause if active) |
-| Client compatibility | check kernel/client versions | Above minimum for target release |
+- **You can't go back to an earlier release.** Practice on a test cluster first
+- Read the release notes of the version that you go **to**. They say from which releases you can come. Tentacle needs [Reef or Squid first](https://docs.ceph.com/en/latest/releases/tentacle/)
+- **Umbrella needs a processor with `x86-64-v3`.** Check every server:
 
 ```bash
-# 1. Verify cluster is healthy — do not upgrade a degraded cluster
-ceph health
-# Must be HEALTH_OK
+/lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v3      # must say "supported"
+```
 
-# 2. Verify all OSDs are up and in
+- Check that your clients (VMware, Kubernetes, Linux kernels, S3 apps) work with the new version
+- Plan a quiet time. CephFS can stop for a moment during its part of the upgrade
+- [Save the settings and keys](../backup-restore/index.md), and test that you can restore your data
+
+## 1. Check the cluster
+
+These only read:
+
+```bash
+ceph health detail
+ceph versions
 ceph osd stat
-# Expected: X osds: X up, X in
-
-# 3. Check for active recovery (must be zero)
-ceph -s | grep recovering
-# Should show 0 bytes/objects recovering
-
-# 4. Pause scrubs to reduce I/O contention during upgrade
-ceph osd set noscrub
-ceph osd set nodeep-scrub
-
-# 5. Back up cluster configuration and auth keys
-# These files contain secrets: use ceph-config-export.sh on the Backup and Restore page.
-
-# 6. Check current version and what require-osd-release is set to
-ceph version
-ceph osd dump | grep require_osd_release
-# Don't change this just to make them match. cephadm updates it after a major upgrade,
-# and it can't be lowered again.
-
-# 7. Check manager module health
-ceph mgr module ls | grep -E "enabled_modules|disabled_modules"
+ceph orch host ls                       # no server offline or in maintenance
+ceph orch ps --daemon-type mgr          # you need at least 2
+ceph orch upgrade status                # nothing running already
 ```
 
+Go on only if the status is `HEALTH_OK`. A server that is offline or in maintenance [blocks the upgrade](https://docs.ceph.com/en/latest/cephadm/upgrade/).
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
-```
+You don't need to turn off the PG autoscaler: cephadm pauses it during the upgrade.
 
-## Upgrade with cephadm
-
-### Step 1 — Update cephadm itself
-
-Check both versions: `cephadm version` shows the tool on this host, and `ceph versions` shows what the cluster is running. Update the tool from the same source you used to install it. See [Installing cephadm](https://docs.ceph.com/en/latest/cephadm/install/).
-
-Don't turn off the `cephadm` manager module to update the tool. Ceph needs it to run the upgrade.
-
-### Step 2 — Start the rolling upgrade
+## 2. Start
 
 ```bash
-# Specify the exact version or a container image tag
-# quay.io/ceph/ceph:vX.Y.Z is the canonical source
-ceph orch upgrade start --ceph-version <version>   # read its release notes first
-# Or specify image directly:
-# ceph orch upgrade start --image quay.io/ceph/ceph:v<version>
-
-# Upgrade daemon order (automatic, orchestrated by cephadm):
-#   1. MGR daemons — active MGR fails over; standby becomes active
-#   2. MON daemons — one at a time; quorum maintained throughout
-#   3. OSD daemons — one at a time; cephadm sets noout automatically
-#   4. MDS daemons — active MDS fails over to standby before upgrade
-#   5. RGW daemons — rolling restart, gateway remains available
+ceph orch upgrade start --ceph-version <version>
 ```
 
+Always give an exact version, for example `20.2.6`. cephadm works in this order: managers, monitors, OSDs, MDS, RGW, then the rest. It restarts a part only when Ceph says that the data stays available.
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
-```
-
-### Step 3 — Monitor upgrade progress
+## 3. Follow it
 
 ```bash
-# Watch upgrade status — refreshes every 10 s
-watch -n 10 ceph orch upgrade status
-# Output shows:
-#   target_image, progress (%), current daemon type being upgraded
-
-# Secondary view — watch cluster health during upgrade
-watch -n 5 "ceph -s | head -20"
-
-# Inspect which daemons are still on the old version
-ceph versions
-# Example mid-upgrade output:
-# {
-#   "mon": {"ceph version 18.2.2": 3},
-#   "mgr": {"ceph version 18.2.4": 2},
-#   "osd": {"ceph version 18.2.2": 9, "ceph version 18.2.4": 3},
-#   ...
-# }
-
-# Typical duration: 30–120 min depending on OSD count and rebalancing speed
-```
-
-### Step 4 — Pause and resume if needed
-
-```bash
-# Pause upgrade (e.g., unexpected HEALTH_WARN during OSD upgrades)
-ceph orch upgrade pause
-
-# Check cluster health while paused
-ceph health detail
+ceph orch upgrade status
 ceph -s
-
-# Resume when cluster is stable
-ceph orch upgrade resume
-
-# Stop upgrade entirely (reverts plan but does not downgrade already-upgraded daemons)
-ceph orch upgrade stop
-```
-
-## Rolling Upgrade Behaviour
-
-- cephadm pulls the new container image on each host before restarting the daemon.
-- OSDs: cephadm waits for in-flight I/O to drain before killing the OSD process; the `noout` flag is set cluster-wide automatically and unset after all OSDs are upgraded.
-- MONs: Ceph requires a quorum of MONs at all times; cephadm never restarts more than one MON simultaneously.
-- If a daemon fails to come back after upgrade, cephadm halts and waits; the operator must investigate before the upgrade continues.
-
-## Major-Version Upgrade Requirements
-
-1. Check that `ceph versions` shows the new version for **every** daemon, and that the upgrade has finished.
-2. Check `ceph health detail`, and follow the release notes to fix any warnings about login keys.
-3. cephadm updates `require_osd_release` for you. **It can't be lowered again**, so you don't need to change it yourself. See [Upgrading Ceph](https://docs.ceph.com/en/latest/cephadm/upgrade/).
-4. Don't change the oldest client version allowed (`require-min-compat-client`) unless you need to. Check **every** client first, because older ones could lose access.
-5. If you turned off scrubbing or the PG autoscaler for the upgrade, turn them back on.
-
-## Post-Upgrade Validation
-
-| Check | Command | Expected Result |
-|---|---|---|
-| All daemons on new version | `ceph versions` | Single version entry per daemon type |
-| Cluster health | `ceph health` | `HEALTH_OK` |
-| PG states | `ceph pg stat` | All PGs `active+clean` |
-| OSD feature flags | `ceph osd features` | New release features present |
-| Dashboard | `ceph mgr services` | Dashboard URL resolves, shows new version |
-
-```bash
-# Verify all daemons report the new version
 ceph versions
-# All entries must show target version only
-# Example: {"mon": {"ceph version 18.2.4": 3}, "osd": {"ceph version 18.2.4": 12}, ...}
-
-# Run full health check
-ceph health detail
-# Expected: HEALTH_OK
-
-# Confirm PG states recovered
-ceph pg stat
-# All PGs should be active+clean
-
-# Test I/O — write and read benchmark
-rbd create --size 5G rbd/upgrade-test
-rbd bench --io-type write --io-size 4K --io-threads 16 --io-total 512M rbd/upgrade-test
-rbd bench --io-type read  --io-size 4K --io-threads 16 --io-total 512M rbd/upgrade-test
-rbd rm rbd/upgrade-test
-
-# Verify OSD feature flags reflect new release
-ceph osd features
-# New features should be listed for the target codename
-
-# Check dashboard is accessible and shows correct cluster version
-ceph mgr services | grep dashboard
 ```
 
-## Rollback Considerations
+A warning during the upgrade is normal. Different versions next to each other are normal too, **but not for days**.
 
-Ceph does **not** support automatic rollback. Key points:
+| Problem | Do this |
+|---|---|
+| You don't trust it | `ceph orch upgrade pause`, then read `ceph health detail` |
+| It can go on | `ceph orch upgrade resume` |
+| `UPGRADE_OFFLINE_HOST` | Bring the server back, then `resume`. It doesn't go on by itself |
+| `UPGRADE_NO_STANDBY_MGR` | Start a second manager |
+| `UPGRADE_FAILED_PULL` | Check the version number, and if the server can reach the registry |
 
-- Daemons that have already been upgraded to the new image cannot be automatically reverted without manual intervention.
-- If the upgrade is paused or stopped mid-way, the cluster will run a mixed-version state, which is stable for short periods but should be resolved promptly.
-- Don't move one daemon back to an older version. **Ceph doesn't support going back to an earlier major release.** Pause the upgrade and get help.
-
-See [Upgrading Ceph](https://docs.ceph.com/en/latest/cephadm/upgrade/) for how to pause, resume or stop an upgrade. Stopping doesn't undo the changes already made.
-
-- Major version rollback (e.g., Reef → Quincy) is not supported. After `require_osd_release` is raised, OSDs from the earlier release can no longer start.
-
----
-
-## See also
-
-- [Ceph — Health Checks](../health-checks/)
-- [Ceph — Common Issues](../../troubleshooting/common-issues/)
-- [Ceph — Procedures](../procedures/)
+`ceph orch upgrade stop` ends the upgrade. **It doesn't undo anything.** Parts that are new stay new. Don't try to put them back; ask for help.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+ceph versions                               # one version for everything
+ceph health detail
+ceph osd dump | grep require_osd_release    # only look, don't change it
+```
+
+- [ ] All parts have the new version
+- [ ] New warnings about keys: follow the security notices above
+- [ ] Clients can read and write: test block, files and S3
+- [ ] The dashboard and the alerts work
+- [ ] Everything you turned off, such as scrubbing, is on again
+
+cephadm changes `require_osd_release` by itself after a large upgrade. You can't lower it again.
+
+## See also
+
+- [Known Issues](../../troubleshooting/known-issues.md): read this before you choose a version
+- [Health Checks](../health-checks/index.md)

@@ -20,7 +20,7 @@ Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and h
 
 - Ceph uses two networks: **public** (client-facing, MON, OSD client I/O) and **cluster** (OSD replication and heartbeat, ideally a separate NIC)
 - If the cluster network is on separate NICs with no firewall between OSD nodes, no rules are needed there — only open ports on the public network boundary
-- The OSD port range (6800–7300) is large because each OSD daemon uses 3 consecutive ports (check `ss -tlnp | grep ceph-osd` to see actual allocations)
+- The OSD port range (6800–7568) is large because each OSD uses several ports (check `ss -tlnp | grep ceph-osd` to see actual allocations)
 - Firewall rules between cluster nodes on the cluster network should be absent — add only on the boundary to the client/admin zone
 
 ---
@@ -40,14 +40,14 @@ MON must be reachable on these ports from all cluster daemons (OSDs, MDSs, RGWs)
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 6800–7300 | TCP | Clients, MON, other OSDs | OSD data and heartbeat — each OSD uses 3 consecutive ports from this range |
+| 6800–7568 | TCP | Clients, MON, other OSDs | OSD data and heartbeat. Each OSD uses several ports from this range |
 
-Each OSD daemon binds to 3 ports:
+Each OSD uses ports for:
 - **front**: client I/O (reads/writes) — on public network
 - **back**: replication/heartbeat — on cluster network (if separate) or same range
 - **v2**: msgr2 port for modern clients
 
-With 30 OSDs on a node, that node uses ports 6800–6889 (example). Actual assignments visible via `ceph osd find <id>`.
+You can see the real ports via `ceph osd find <id>`.
 
 ---
 
@@ -55,7 +55,7 @@ With 30 OSDs on a node, that node uses ports 6800–6889 (example). Actual assig
 
 | Port | Protocol | Between | Purpose |
 |---|---|---|---|
-| 6800–7300 | TCP | OSD ↔ OSD | Replication data, PG recovery, scrub |
+| 6800–7568 | TCP | OSD ↔ OSD | Replication data, PG recovery, scrub |
 
 If a dedicated cluster network is used (recommended), no external firewall exists here. If OSDs share the public network, the same port range handles both client I/O and replication.
 
@@ -65,7 +65,7 @@ If a dedicated cluster network is used (recommended), no external firewall exist
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 6800–7300 | TCP | CephFS clients, other MDSs | MDS client sessions and MDS-to-MDS communication |
+| 6800–7568 | TCP | CephFS clients, other MDSs | MDS client sessions and MDS-to-MDS communication |
 
 ---
 
@@ -128,8 +128,8 @@ cephadm uses SSH to deploy and manage daemons on cluster nodes.
 |---|---|---|---|
 | All cluster daemons | MON nodes | 3300, 6789 | MON must be reachable from all nodes |
 | Admin clients | MON nodes | 3300, 6789 | For CLI and RADOS clients |
-| Clients (block/file/object) | OSD nodes | 6800-7300 | Public network boundary |
-| OSD nodes | OSD nodes (cluster net) | 6800-7300 | Replication — no firewall if dedicated NIC |
+| Clients (block/file/object) | OSD nodes | 6800-7568 | Public network boundary |
+| OSD nodes | OSD nodes (cluster net) | 6800-7568 | Replication — no firewall if dedicated NIC |
 | S3/RGW clients | RGW nodes | 7480 or 443 | Object API |
 | NFS clients | Ganesha nodes | 2049, 111 | CephFS NFS export (if enabled) |
 | Admin workstations | MGR node | 8443 | Dashboard |

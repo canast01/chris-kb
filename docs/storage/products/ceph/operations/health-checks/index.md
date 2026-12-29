@@ -2,215 +2,130 @@
 tags:
   - ceph
   - operations
-description: "Ceph health check routine: cluster status, OSD up/in counts, PG state verification, MON quorum, capacity thresholds, and recovery progress monitoring."
+description: "A daily Ceph check, what the common warnings mean, how full the disks are, and how to follow a recovery."
 ---
 # Ceph — Health Checks
 
 <div class="kb-summary">
-Ceph health check routine: cluster status, OSD up/in counts, PG state verification, MON quorum, capacity thresholds, and recovery progress monitoring.
+Is the cluster healthy? Three commands every day, and what to do with a warning.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
 ```d2
-direction: right
+direction: down
 
-begin_checks: "Begin Checks" {shape: oval}
-run_this_routine: "Run This Routine" {shape: rectangle}
-comprehensive_manual_checks: "Comprehensive Manual Checks" {shape: rectangle}
-healthwarn_triage: "HEALTH_WARN Triage" {shape: rectangle}
-osdspecific_checks: "OSD-Specific Checks" {shape: rectangle}
-recovery_monitoring: "Recovery Monitoring" {shape: rectangle}
-capacity_thresholds: "Capacity Thresholds" {shape: rectangle}
-generate_report: "Generate Report" {shape: oval}
+a: "ceph health detail" {shape: diamond}
+b: "Done"
+c: "Is any data\nunavailable or\nan OSD full?" {shape: diamond}
+d: "Urgent: call now.\nDon't restart or\ndelete anything"
+e: "Look up the warning\nin the table"
 
-begin_checks -> run_this_routine
-run_this_routine -> comprehensive_manual_checks
-comprehensive_manual_checks -> healthwarn_triage
-healthwarn_triage -> osdspecific_checks
-osdspecific_checks -> recovery_monitoring
-recovery_monitoring -> capacity_thresholds
-capacity_thresholds -> generate_report
+a -> b: "HEALTH_OK"
+a -> c: "anything else"
+c -> d: yes
+c -> e: no
 ```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- You need a server with the `ceph` command, or run `cephadm shell` first
+- All checks on this page only read, except in the part about [slowing down recovery](#slow-down-or-speed-up-recovery)
+- `HEALTH_OK (muted: ...)` isn't fully healthy: someone has hidden a warning
 
 ## Run This Routine
 
-Run `ceph-health-check.sh` from the [Scripts](../scripts/#ceph-health-checksh) page. Alert on exit codes 2 (problem or muted alert) and 3 (UNKNOWN). **The old check always passed its monitor check**, even if it couldn't reach the cluster.
-
-## Comprehensive Manual Checks
-
 ```bash
-# 1. Overall cluster health — always start here
-ceph -s
 ceph health detail
-
-# 2. OSD status — all should be up and in
-ceph osd stat
-ceph osd tree | grep -E "down|out"
-# Any "down" or "out" entry requires immediate investigation
-
-# 3. PG summary — look for non active+clean states
-ceph pg stat
-ceph pg dump_stuck | head -20    # show stuck PGs (inactive/unclean/undersized)
-ceph pg dump_stuck inactive      # detail on PGs that cannot service I/O
-ceph pg dump_stuck unclean       # PGs with incorrect replica count
-
-# 4. MON quorum — all MONs must be in quorum
-ceph mon stat
-ceph quorum_status --format json | python3 -m json.tool | \
-  grep -E "quorum_leader_name|quorum\b"
-
-# 5. Capacity — check per-pool and per-OSD utilisation
-ceph df
-ceph df detail                              # per-pool usage with quota info
-ceph osd df tree | sort -k8 -rn | head -10 # top OSDs by usage %
-
-# 6. Recovery progress (if any)
-ceph -s | grep -i recover
-watch -n5 "ceph -s | grep -E 'health|pgs|recover'"
-
-# 7. Recent errors in cluster log
-ceph log last 20 | grep -iE "error|warn|failed"
+ceph -s
+ceph osd df tree
 ```
 
-## HEALTH_WARN Triage
+| Look at | Good |
+|---|---|
+| Health | `HEALTH_OK`, and nothing muted |
+| Monitors | All in `quorum` |
+| OSDs | The same number for total, `up` and `in` |
+| PGs | All `active+clean`. `scrubbing` is normal too |
+| Fullest OSD | Below 85% |
 
-| Warning Code | Cause | Remediation |
+To run it automatically, use [`ceph-health-check.sh`](../scripts/index.md#ceph-health-checksh). Let it alert on exit code 2 **and** 3: code 3 means that the check itself failed.
+
+## What a warning means
+
+| Code | Meaning | Do this first |
 |---|---|---|
-| `OSD_NEARFULL` | OSD disk > 85% used | Add OSDs; or `ceph osd reweight-by-utilization` |
-| `OSD_FULL` | OSD disk > 95% used | Stop writes, add OSDs immediately |
-| `CLOCK_SKEW_DETECTED` | NTP drift > 0.05 s between hosts | `chronyc makestep` on offending host; verify with `ceph time-sync-status` |
-| `TOO_FEW_PGS` / `TOO_MANY_PGS` | Pool PG count not optimised | `ceph osd pool set <pool> pg_autoscale_mode on` |
-| `LARGE_OMAP_OBJECTS` | RGW/RBD index objects oversized | Run `radosgw-admin bucket check` and compact with `radosgw-admin gc process` |
-| `MON_DISK_LOW` | MON host disk < 30% free | Expand disk or clean old logs under `/var/lib/ceph/mon/` |
-| `POOL_NO_REDUNDANCY` | Pool replicated with size=1 | `ceph osd pool set <pool> size 3` |
-| `SLOW_OPS` | OSD or MON slow request latency | Check OSD disk health; see OSD-specific checks below |
-| `PG_NOT_SCRUBBED` | PG has not been scrubbed in >2 weeks | Find out why: check for `noscrub` flags, OSD health and load |
-| `AUTH_INSECURE_GLOBAL_ID_RECLAIM` | Clients using old auth protocol | Upgrade clients; then `ceph config set mon auth_allow_insecure_global_id_reclaim false` |
+| `PG_AVAILABILITY` | **Some data can't be reached** | Urgent. Find the OSDs that are down. Don't delete anything |
+| `OSD_FULL` | **Writing has stopped** | Urgent. See [OSD full](../../troubleshooting/common-issues/index.md#an-osd-is-full) |
+| `MON_DOWN` | A monitor is down | Bring it back before another one fails |
+| `OSD_DOWN` | An OSD is down | See [OSD down](../../troubleshooting/common-issues/index.md#an-osd-is-down) |
+| `PG_DEGRADED` | Some data has too few copies | Normal while Ceph recovers. Check that the number goes down |
+| `PG_DAMAGED`, `OSD_SCRUB_ERRORS` | Copies aren't the same | Find out why [before you repair](../procedures/index.md#repair-an-inconsistent-pg) |
+| `OSD_NEARFULL` | An OSD is over 85% | Plan more disks. Check if one OSD is much fuller than the rest |
+| `POOL_NO_REDUNDANCY` | A pool has **only 1 copy** | Ask the owner. One failed disk loses this data |
+| `SLOW_OPS` | Requests wait too long | See [Slow](../../troubleshooting/common-issues/index.md#the-cluster-is-slow) |
+| `MON_CLOCK_SKEW` | Clocks differ | Repair the time synchronization |
+| `MON_DISK_LOW` | A monitor has less than 30% free disk space | Find what fills the disk. **Don't delete files under `/var/lib/ceph`** |
+| `OSDMAP_FLAGS`, `OSD_FLAGS` | Someone turned something off, such as `noout` or `noscrub` | Ask who did it. Turn it on again when the work is done |
+| `PG_NOT_SCRUBBED`, `PG_NOT_DEEP_SCRUBBED` | Ceph is late with checking the data | Look for `noscrub`, for OSDs that are down, and for a heavy load |
+| `LARGE_OMAP_OBJECTS` | One very large index, often of an S3 bucket | Find the bucket in the log. More PGs [don't solve this](https://docs.ceph.com/en/latest/rados/operations/health-checks/) |
+| `RECENT_CRASH` | A part of Ceph has crashed | `ceph crash ls`, then `ceph crash info <id>` |
 
-## OSD-Specific Checks
+Ceph has a [full list of all codes](https://docs.ceph.com/en/latest/rados/operations/health-checks/).
 
-```bash
-# Check slow ops — OSD latency issues
-# Sort by commit latency (column 3); highest values = slowest OSDs
-ceph osd perf | sort -k3 -rn | head -10
-
-# Dump in-flight ops on a specific OSD (useful when SLOW_OPS warning is active)
-ceph daemon osd.<id> dump_ops_in_flight
-# Look for ops with age > 30 s; indicates slow disk or network
-
-# Check OSD configuration at runtime
-ceph daemon osd.<id> config show | grep -E "osd_op_timeout|osd_disk_threads"
-
-# Check OSD disk device health (if smartmontools installed)
-ceph device get-health-metrics <device-id>
-ceph device ls    # list device IDs known to the cluster
-
-# To replace an OSD, follow the steps on the Procedures page. Don't force it.
-```
-
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EBUSY: osd.<id> is still in use` | **Don't force it.** Find out why Ceph still needs the OSD. See [Procedures](../procedures/). |
-
-## Recovery Monitoring
+## How full is it?
 
 ```bash
-# Live recovery progress — updates every 5 s
-watch -n5 "ceph -s | grep -E 'health|pgs|recover|backfill'"
-
-# Detailed stuck PG information
-ceph pg dump_stuck degraded
-ceph pg dump_stuck unclean
-ceph pg dump_stuck inactive
-
-# Don't set nobackfill to speed up recovery: it PAUSES backfill.
-
-# Throttle recovery if impacting client I/O
-ceph tell osd.* injectargs '--osd-max-backfills 1'
-ceph tell osd.* injectargs '--osd-recovery-max-active 1'
-
-# Watch bytes remaining
-watch -n10 "ceph -s | grep -E 'misplaced|degraded|recovering'"
+ceph df                          # per pool. MAX AVAIL is what you can still write
+ceph osd df tree                 # per disk
+ceph osd dump | grep ratio       # the limits
 ```
 
+| Limit | Default | What happens |
+|---|---|---|
+| nearfull | 85% | Warning |
+| backfillfull | 90% | No more data is moved to this OSD |
+| full | 95% | **Writing stops** |
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
-```
+**The fullest OSD counts, not the average.** Don't lower the full limit to get an earlier warning: it could stop writing straight away.
 
-## Capacity Thresholds
-
-| Threshold | Default % | Flag Name | Effect |
-|---|---|---|---|
-| Nearfull | 85% | `osd_nearfull_ratio` | `HEALTH_WARN OSD_NEARFULL`; writes continue |
-| Backfillfull | 90% | `osd_backfillfull_ratio` | New backfill operations blocked to this OSD |
-| Full | 95% | `osd_full_ratio` | `HEALTH_ERR OSD_FULL`; writes to this OSD stopped |
+## Follow a recovery
 
 ```bash
-# Check current threshold settings
-ceph osd dump | grep -E "nearfull|full_ratio|backfillfull"
-
-# Don't lower the full ratio just to get earlier warnings. Writes stop when an OSD
-# goes over it, so this could stop writes straight away.
-
-# View per-OSD utilisation sorted by % used
-ceph osd df | sort -k7 -rn | head -20
-# Column 7 = % used; top entries are the fullest OSDs
+ceph -s
+ceph pg dump_stuck
+watch -n 10 ceph -s
 ```
 
+The numbers of `degraded` and `misplaced` objects must go down. If they don't move for an hour, read `ceph health detail` again.
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/operations/health-checks/
-```
+- **degraded:** too few copies. This is the risk
+- **misplaced:** enough copies, but not in the right place yet. This is only work
 
-## Manual Spot Checks
+## Slow down or speed up recovery
+
+New versions of Ceph manage this with a [profile](https://docs.ceph.com/en/latest/rados/configuration/mclock-config-ref/):
+
+| Profile | Use it when |
+|---|---|
+| `balanced` | Default |
+| `high_client_ops` | Users notice that it's slow |
+| `high_recovery_ops` | You want the copies back quickly, for example at night |
 
 ```bash
-# Cluster I/O rates — real-time read/write throughput
-ceph -s | grep "client:"
-
-# Slow OSD requests (> 30 s default threshold)
-ceph health detail | grep -i slow
-
-# Clock skew check
-ceph time-sync-status
-
-# Scrub progress (background data integrity check)
-ceph pg dump | grep -c scrubbing
-ceph osd scrub osd.5    # trigger scrub on specific OSD
-ceph osd deep-scrub osd.5   # trigger deep scrub (checksums)
-
-# Backfill/recovery progress
-ceph -s | grep -E "degraded|recovering|backfilling"
-ceph pg dump_stuck degraded   # show degraded PG details
+ceph config get osd osd_mclock_profile
+ceph config set osd osd_mclock_profile high_client_ops
+ceph config rm osd osd_mclock_profile      # back to the default
 ```
 
----
-
-## See also
-
-- [Ceph — Common Issues](../../troubleshooting/common-issues/)
-- [Ceph — Procedures](../procedures/)
-- [Ceph — CLI Reference](../cli-reference/)
+An older version of this page changed `osd-max-backfills`. With the profiles, [Ceph puts that back](https://docs.ceph.com/en/latest/rados/configuration/mclock-config-ref/) by itself.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The status is `HEALTH_OK`, or every warning has an owner and a ticket
+- You saved the output if something was wrong
+
+## See also
+
+- [Common Issues](../../troubleshooting/common-issues/index.md)
+- [Procedures](../procedures/index.md)

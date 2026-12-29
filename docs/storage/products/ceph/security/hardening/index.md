@@ -2,260 +2,152 @@
 tags:
   - ceph
   - security
-description: "Ceph security hardening: network isolation, msgr2 encryption, cephx least-privilege, OSD encryption, RGW HTTPS, dashboard TLS, audit logging, and..."
+description: "Make a Ceph cluster safer: update, limit the network, protect the admin key and the dashboard, and keep an audit log."
 ---
 # Ceph — Hardening
 
 <div class="kb-summary">
-Ceph security hardening: network isolation, msgr2 encryption, cephx least-privilege, OSD encryption, RGW HTTPS, dashboard TLS, audit logging, and CIS-aligned controls.
+The most important steps to protect a Ceph cluster, in order.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
-
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
 ```d2
 direction: down
 
-network_isolation: "Network Isolation" {shape: rectangle}
-firewall_rules: "Firewall Rules" {shape: rectangle}
-disable_insecure_msgr1: "Plan msgr2 changes" {shape: rectangle}
-dashboard_security: "Dashboard Security" {shape: rectangle}
-disable_unnecessary_mgr_modules: "Disable Unnecessary MGR Modules" {shape: rectangle}
-audit_logging: "Audit Logging" {shape: rectangle}
+a: "1. Update Ceph"
+b: "2. Close the network"
+c: "3. Protect the admin key"
+d: "4. Give each app\nits own account"
+e: "5. Protect the dashboard"
+f: "6. Send logs\nto another server"
 
-network_isolation -> firewall_rules: hardens
-firewall_rules -> disable_insecure_msgr1: hardens
-disable_insecure_msgr1 -> dashboard_security: hardens
-dashboard_security -> disable_unnecessary_mgr_modules: hardens
-disable_unnecessary_mgr_modules -> audit_logging: hardens
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
 ```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- Write down the settings before you change them, and change one thing at a time
+- Test on a test cluster. A wrong firewall rule can stop the whole cluster
+- Keep a second session open on a server while you change the firewall or SSH
 
----
+## 1. Update Ceph
 
-## Network Isolation
+Older versions let a simple account become an admin. **Do this first.** See [which release](../../operations/install-upgrade/index.md#which-release).
 
-```bash
-# Verify cluster network is configured (OSD replication stays on dedicated network)
-ceph config get osd cluster_network
-ceph config get osd public_network
+## 2. Close the network
 
-# Set if not configured
-ceph config set global cluster_network 10.0.1.0/24
-ceph config set global public_network 10.0.0.0/24
+Nobody on the internet or the office network should reach the Ceph servers directly.
 
-# Verify separation took effect on a running OSD
-ceph daemon osd.0 config show | grep -E "cluster_network|public_network"
-```
-
-## Firewall Rules
-
-| Port | Protocol | From | To | Purpose |
-|---|---|---|---|---|
-| 6789 | TCP | Client hosts | MON nodes | MON msgr1 (legacy) |
-| 3300 | TCP | All Ceph nodes + clients | MON nodes | MON msgr2 |
-| 6800–7300 | TCP | Ceph nodes only | OSD nodes | OSD replication + client I/O |
-| 8080 | TCP | Admin hosts | MGR node | Dashboard HTTP (disable; use 8443) |
-| 8443 | TCP | Admin hosts | MGR node | Dashboard HTTPS |
-| 9283 | TCP | Prometheus host | MGR node | Prometheus metrics exporter |
-| 7480 | TCP | Client hosts | RGW nodes | RGW HTTP default (prefer 443) |
-| 443 | TCP | Client hosts | RGW nodes | RGW HTTPS |
-
-```bash
-# firewalld example for OSD nodes (cluster network must be internal-only)
-firewall-cmd --permanent --zone=internal --add-source=10.0.1.0/24  # cluster network CIDR
-firewall-cmd --permanent --zone=internal --add-port=6800-7300/tcp
-
-# Public network (client access to MON and OSD)
-firewall-cmd --permanent --zone=public --add-source=10.0.0.0/24
-firewall-cmd --permanent --zone=public --add-port=3300/tcp          # MON msgr2
-firewall-cmd --permanent --zone=public --add-port=6800-7300/tcp     # OSD client I/O
-firewall-cmd --reload
-# Block all other inbound on cluster network from outside Ceph nodes
-```
-
-## Plan msgr2 changes
-
-
-!!! danger "Commands that turned off msgr1 first removed"
-    The old block **turned off the older connection method (msgr1) before changing the secure connection settings**. Older apps and services could lose access straight away. If anyone used it, check cluster health, **every app and service**, and all the connection settings. **Don't keep switching the settings, or restart monitors or storage services.** Keep the logs, and contact your Ceph support provider. Before any change, find everything that connects to the cluster, and check each one using the guide for its version. Test one change at a time, and agree how to undo it. **Don't turn off msgr1 until you've confirmed that nothing uses it.** Follow the [safe steps](../authentication/#change-encryption-and-connection-settings-safely). This is general safety guidance. Use the guide for your exact Ceph version.
-
-```bash
-# Show some connection settings (these don't prove that every connection is secure)
-ceph config get mon ms_cluster_mode
-ceph config get osd ms_service_mode
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-## Dashboard Security
-
-```bash
-# Change default admin password
-ceph dashboard ac-user-set-password admin --password-policy-check-enabled NewSecurePassword123!
-
-# Enable HTTPS with a signed certificate
-ceph dashboard set-ssl-certificate -i /etc/ceph/dashboard.crt
-ceph dashboard set-ssl-certificate-key -i /etc/ceph/dashboard.key
-ceph config set mgr mgr/dashboard/ssl true
-
-# Create self-signed cert for internal use (testing only)
-ceph dashboard create-self-signed-cert
-
-# Verify HTTPS is active
-ceph mgr services | grep dashboard   # URL should show https://
-
-# Create read-only monitoring user (never use admin account for monitoring)
-ceph dashboard ac-user-create monitoring --roles=read-only
-
-# List available roles
-# administrator, read-only, block-manager, rgw-manager, cluster-manager, pool-manager, cephfs-manager
-
-# Disable dashboard entirely if not needed
-ceph mgr module disable dashboard
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: User [monitoring] already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-
-## Disable Unnecessary MGR Modules
-
-```bash
-# List enabled modules
-ceph mgr module ls | grep enabled
-
-# Disable modules not in use
-ceph mgr module disable telemetry      # anonymous usage data sent to Ceph project
-ceph mgr module disable insights       # workload analytics
-ceph mgr module disable rbd_support    # RBD monitoring hooks (if not using)
-
-# Review pg_autoscaler (disable for manual PG control in production)
-ceph mgr module disable pg_autoscaler
-
-# List currently exposed services
-ceph mgr services
-```
-
-## Audit Logging
-
-```bash
-# Enable auth debug logging for incident investigation
-# WARNING: verbose — disable after investigation; not for permanent production use
-ceph config set global auth_debug true
-
-# Log slow ops (threshold in seconds — log ops slower than this)
-ceph config set osd osd_op_log_threshold 5
-
-# Enable cluster-level audit log (records all config changes and auth events)
-ceph config set global log_to_file true
-ceph config set global log_file /var/log/ceph/ceph.log
-
-# Verify audit log is capturing events
-tail -f /var/log/ceph/ceph.log | grep -E "auth|audit"
-
-# Reset debug logging after investigation
-ceph config rm global auth_debug
-```
-
-## Least Privilege: Key Hygiene
-
-
-!!! danger "Commands that returned keys and gave false results removed"
-    The old block created accounts, which returned their **keys**. Its check could say **"absent" when it failed**, so an admin key could still be there. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Check each server again. If a check fails, record **UNKNOWN**. **Don't delete a key file until the Ceph and security teams confirm it isn't needed.** See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
-
-## CIS Hardening Controls
-
-| Control | Implementation | Command |
+| Port | For | Who may connect |
 |---|---|---|
-| Network separation | Dedicated cluster network, firewall OSD ports | `ceph config set global cluster_network 10.0.1.0/24` |
-| In-transit encryption | Plan and test msgr2 secure mode. **Don't turn off msgr1 until you've confirmed that nothing uses it** | [Safe steps](../authentication/#change-encryption-and-connection-settings-safely) |
-| Authentication | CephX enabled (default). Each app has its own account, with only the access it needs | Approved review. [Some commands show keys](../authentication/#commands-that-show-keys) |
-| At-rest encryption | OSD dm-crypt enabled at creation | `ceph orch apply osd ... --data-encrypt` |
-| Dashboard access | HTTPS only, non-admin roles for monitoring | `ceph config set mgr mgr/dashboard/ssl true` |
-| Audit logging | Ceph audit log + OS audit (auditd) | `ceph config set global log_to_file true` |
-| SSH hardening | Disable password auth; cephadm SSH key only | `/etc/ssh/sshd_config: PasswordAuthentication no` |
-| NTP enforced | Clock skew > 50 ms causes MON warnings | `systemctl enable --now chronyd` |
-| Prometheus auth | mTLS or basic auth on scrape endpoint | `ceph dashboard set-prometheus-credentials` |
-| Unused modules | Disable telemetry, insights, rbd_support | `ceph mgr module disable telemetry` |
+| 3300, 6789 | Monitors | Ceph servers and storage clients |
+| 6800–7568 | OSD, manager, MDS | Ceph servers and storage clients |
+| 443 | S3 | Your apps, through the load balancer |
+| 8443 | Dashboard | Admins only |
+| 9283 | Metrics | **Only the Prometheus server. It has no password** |
+| 22 | SSH | Admins and the Ceph servers |
 
-## Prometheus Exporter Hardening
-
-The MGR Prometheus exporter (port 9283) exposes detailed cluster metrics. Restrict access and enable authentication to prevent information disclosure.
+If you have a separate network for the OSDs, it should [not be reachable](https://docs.ceph.com/en/latest/rados/configuration/network-config-ref/) from other networks.
 
 ```bash
-# Restrict Prometheus scrape to specific IP (use firewall zone or Prometheus credentials)
-firewall-cmd --permanent --zone=internal --add-source=<prometheus-host-ip>
-firewall-cmd --permanent --zone=internal --add-port=9283/tcp
+# Look first
+firewall-cmd --get-active-zones
+firewall-cmd --list-all
+ss -tlnp
+
+# Example: only the Prometheus server may read the metrics
+firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.0.5.20/32" port port="9283" protocol="tcp" accept'
 firewall-cmd --reload
-
-# Enable basic auth for Prometheus endpoint
-ceph dashboard set-prometheus-credentials <username> <password>
-
-# Verify exporter is only listening on expected interface
-ss -tlnp | grep 9283
 ```
 
-## Admin Socket Permissions
+This rule only helps if port 9283 isn't already open for everyone. Look for it in `--list-all`.
 
-Each Ceph daemon creates a Unix domain socket for runtime queries. Restrict these to prevent local privilege escalation.
+## 3. Protect the admin key
+
+The file `ceph.client.admin.keyring` gives full access, also to delete everything.
 
 ```bash
-# Admin sockets are located at /var/run/ceph/
-ls -la /var/run/ceph/
+# Which servers get a copy? Look for the label _admin
+ceph orch host ls
 
-# Verify sockets are owned by ceph user only (no world-readable sockets)
-find /var/run/ceph -name "*.asok" -exec ls -la {} \;
-# Expected: srwxr-x--- (owner: ceph, group: ceph or cephadm)
-
-# Set socket permissions explicitly if incorrect
-ceph config set global admin_socket_mode 0660
+# Only root may read it
+ls -l /etc/ceph/ceph.client.admin.keyring
 ```
 
-## Hardening Verification Commands
+- Keep the `_admin` label on as few servers as possible
+- Never copy this key to a client, a script or a ticket
+- cephadm logs in to all servers with SSH. [After the security update, replace that SSH key](https://docs.ceph.com/en/latest/security/CVE-2026-50152/)
 
-Run these after applying hardening controls to confirm the state matches intent.
+## 4. Give each app its own account
+
+An app gets only the pool that it needs. See [Access Control](../access-control/index.md). Some commands [show keys on the screen](../authentication/index.md#commands-that-show-keys), so read that part first.
+
+Don't turn off the old connection method (msgr1) before you know that nothing uses it. Follow the [safe steps](../authentication/index.md#change-encryption-and-connection-settings-safely).
+
+## 5. Protect the dashboard
 
 ```bash
-# Verify msgr2 secure mode
-ceph config get mon ms_cluster_mode    # expect: secure
-ceph config get osd ms_service_mode    # expect: secure
+# Use your own certificate
+ceph dashboard set-ssl-certificate -i dashboard.crt
+ceph dashboard set-ssl-certificate-key -i dashboard.key
 
-# Verify network config
-ceph config get osd public_network
-ceph config get osd cluster_network
+# A user that can only look. Put the password in a file, not in the command
+(umask 077; read -rs PW; printf '%s' "$PW" > pw.txt)      # type the password, then Enter
+ceph dashboard ac-user-create monitoring -i pw.txt read-only
+rm pw.txt
 
-# Verify dashboard TLS
-ceph mgr services | grep dashboard     # URL must be https://
-
-# Verify OSD encryption in spec
-ceph orch ls --service-type osd -f yaml | grep -i encrypt
-
-# Verify NTP on all nodes
-for host in $(ceph orch host ls -f json | python3 -c \
-  "import sys,json; [print(h['hostname']) for h in json.load(sys.stdin)]"); do
-  echo -n "$host: "; ssh "$host" chronyc tracking | grep "System time"
-done
+# Who has access, and where is it?
+ceph dashboard ac-user-show
+ceph mgr services                                        # must say https://
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: entity name 'client.admin' does not have caps` | **Stop. Don't create a new admin key or guess at permissions.** Keep the logs, and contact your Ceph support provider. |
+- Give each admin a personal account
+- Not used? Turn it off: `ceph mgr module disable dashboard`
+
+**An older version of this page put the password in the command.** If you did that, change the password: it may be in the history of the shell.
+
+## 6. Keep an audit log
+
+Ceph writes down which admin commands were run:
+
+```bash
+ceph log last 50 info audit
+```
+
+To [write logs to files](https://docs.ceph.com/en/latest/cephadm/operations/), so you can send them to your log server:
+
+```bash
+ceph config set global log_to_file true
+ceph config set global mon_cluster_log_to_file true
+```
+
+They are in `/var/log/ceph/<cluster id>/`. Watch the free space. Keep a copy on another server: an attacker can delete local logs.
+
+## Other points
+
+| Point | How |
+|---|---|
+| Data sent to the Ceph project | Off unless you turn it on. Check with `ceph telemetry status`. Stop it with `ceph telemetry off` |
+| Disks that leave the building | Use [encrypted OSDs](../encryption/index.md) |
+| Clocks | All servers use the same time servers |
+| Linux | Install security updates, one server at a time, in [maintenance mode](../../operations/procedures/index.md#maintenance-mode) |
+
+**Don't try to turn off `rbd_support` or `pg_autoscaler`**, as the old page said. Ceph needs these modules and [refuses to disable them](https://docs.ceph.com/en/latest/mgr/administrator/).
+
+## Verify
+
+- [ ] A normal office computer can't reach ports 3300, 8443 and 9283
+- [ ] `ceph health detail` shows no new warnings, and all clients still work
+- [ ] The dashboard uses a trusted certificate
+- [ ] The audit log arrives on the log server
+- [ ] No app uses `client.admin`
 
 ## See also
 
-- [Ceph — Access Control](../access-control/)
-- [Ceph — Authentication](../authentication/)
-- [Ceph — Health Checks](../../operations/health-checks/)
+- [Authentication](../authentication/index.md)
+- [Encryption](../encryption/index.md)

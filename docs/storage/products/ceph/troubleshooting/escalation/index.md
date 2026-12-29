@@ -107,8 +107,9 @@ ceph crash ls >> /tmp/ceph-status.txt
 ceph crash info $(ceph crash ls | awk '{print $1}') > /tmp/crash-dumps.txt
 
 # 4. Affected daemon logs (last 2000 lines per daemon)
-ceph orch daemon logs osd.5 > /tmp/osd5.log
-journalctl -u ceph-mon@$(hostname) -n 2000 --no-pager > /tmp/mon.log
+# Run these on the server where the daemon runs
+cephadm logs --name osd.5 -- -n 2000 > /tmp/osd5.log
+cephadm logs --name mon.<name> -- -n 2000 > /tmp/mon.log
 
 # 5. sos reports from ALL MON hosts and affected OSD hosts
 sos report -e ceph -k ceph.all=true --batch --label ceph
@@ -251,7 +252,7 @@ When filing any Ceph support case, always include the following regardless of se
 | Timeline of events | Manual: when did the issue start, what changed |
 | sos reports | `sos report -e ceph -k ceph.all=true` from all MON hosts |
 | Crash dumps | `ceph crash ls && ceph crash info <id>` |
-| Affected daemon logs | `ceph orch daemon logs osd.<id>` |
+| Affected daemon logs | `cephadm logs --name osd.<id>` on the server where it runs |
 
 ---
 

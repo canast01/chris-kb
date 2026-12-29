@@ -4,268 +4,172 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump review, network and latency diagnostics, PG deep dives, and gathering data..."
+description: "Collect facts about a Ceph problem: daemon logs, crashes, slow requests, network tests, damaged PGs, and a safe support package."
 ---
 # Ceph — Diagnostics
 
 <div class="kb-summary">
-Diagnostic tools for Ceph: health code reference, OSD log analysis, crash dump review, network and latency diagnostics, PG deep dives, and gathering data for support cases.
+Collect the facts about a Ceph problem without making it worse.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down
 
-symptom: Identify Symptom {shape: diamond}
-health_code_reference: "Health Code Reference" {shape: rectangle}
-crash_collection: "Crash Collection" {shape: rectangle}
-osd_daemon_diagnostics: "OSD Daemon Diagnostics" {shape: rectangle}
-osd_log_analysis: "OSD Log Analysis" {shape: rectangle}
-log_levels_debugging: "Log Levels (Debugging)" {shape: rectangle}
-crash_dump_analysis: "Crash Dump Analysis" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
+a: "ceph health detail"
+q: "What is it about?" {shape: diamond}
+b: "Read its log"
+c: "ceph crash ls"
+d: "Slow requests:\nceph tell osd.N"
+e: "Network test"
+f: "ceph pg query"
+g: "Save everything.\nRemove secrets"
 
-symptom -> health_code_reference: investigate
-symptom -> crash_collection: investigate
-symptom -> osd_daemon_diagnostics: investigate
-symptom -> osd_log_analysis: investigate
-symptom -> log_levels_debugging: investigate
-symptom -> crash_dump_analysis: investigate
-health_code_reference -> resolution
-crash_collection -> resolution
-osd_daemon_diagnostics -> resolution
-osd_log_analysis -> resolution
-log_levels_debugging -> resolution
-crash_dump_analysis -> resolution
+a -> q
+q -> b: "one OSD or\nmonitor"
+q -> c: "it crashed"
+q -> d: "slow"
+q -> e: "OSDs go up\nand down"
+q -> f: "a PG"
+b -> g
+c -> g
+d -> g
+e -> g
+f -> g
 ```
 
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- Save the output of `ceph health detail` before you change anything
+- Do these commands not answer? Then most monitors are down. Go to [Monitors are down](../common-issues/index.md#most-monitors-are-down)
+- **Stop and get help** if data is unavailable, if more than one disk failed, or if you want to use a word like `force`, `zap` or `lost`
+- The commands here only read, except in [more details in the log](#more-details-in-the-log)
 
----
+## Read a log
 
-## Health Code Reference
+With cephadm, the logs are [on the server where the part runs](https://docs.ceph.com/en/latest/cephadm/troubleshooting/), in the journal:
 
 ```bash
-# Get full health detail with error codes
-ceph health detail
+# Where does it run?
+ceph orch ps | grep osd.5
 
-# Common health codes and meanings:
-# OSD_DOWN           = OSD not responding; check disk and daemon log
-# OSD_OUT            = OSD marked out manually; data migrating
-# OSD_NEARFULL       = OSD disk > nearfull ratio (per-OSD)
-# OSD_FULL           = All writes blocked; free space immediately
-# PG_DEGRADED        = PG has fewer than desired replicas
-# PG_INACTIVE        = PG can't serve I/O; check which OSD primary is down
-# PG_BACKFILL_TOOFULL= OSD too full to receive backfill; add capacity
-# SLOW_OPS           = Ops queued > 30s; check disk I/O or network
-# CLOCK_SKEW         = MON node NTP drift > 50ms; fix NTP
-# MON_DOWN           = MON daemon down; quorum may be at risk
-# POOL_NEAR_FULL     = Pool quota nearly exceeded
-# AUTH_INSECURE_GLOBAL_ID_RECLAIM = msgr2 security issue; patch required
+# On that server
+cephadm logs --name osd.5 -- -n 200
+cephadm logs --name osd.5 -- --since "1 hour ago"
+
+# The same with journalctl
+journalctl -u ceph-<cluster id>@osd.5 --since "1 hour ago"
 ```
 
-## Crash Collection
+`ceph fsid` shows the cluster ID. **An older version of this page used `ceph orch daemon logs`. That command doesn't exist.**
+
+Messages from the whole cluster and from cephadm:
 
 ```bash
-ceph crash ls                          # list crashes with timestamp and ID
-ceph crash info <crash-id>             # full crash detail: backtrace, daemon version, message
-ceph crash archive <crash-id>          # acknowledge crash after review
-ceph crash archive-all                 # acknowledge all pending crashes
+ceph log last 100
+ceph log last 100 info cephadm
+```
 
-# Crash minidumps stored on disk at:
-ls /var/lib/ceph/crash/
-# Each crash directory contains: metadata JSON, backtrace, and OSD log at time of crash
+| In the log of an OSD | Meaning |
+|---|---|
+| `slow request` | The disk, the network or another OSD is slow |
+| `heartbeat_check: no reply from` | It can't reach another OSD. Often the network |
+| `wrongly marked me down` | It was running, but others couldn't reach it. Often the network or a heavy load |
+| `FAILED ceph_assert` | It crashed. Look at `ceph crash ls` |
 
-# Count crashes by daemon type
+## Crashes
+
+```bash
+ceph crash ls
+ceph crash info "$CRASH_ID"      # an ID from the list above
 ceph crash stat
 ```
 
-## OSD Daemon Diagnostics
+Compare the text with the [Known Issues](../known-issues.md) and the [Ceph bug list](https://tracker.ceph.com/). When you have saved it, `ceph crash archive <crash-id>` hides the warning. It doesn't solve the problem.
+
+## Slow requests
+
+You can run these from any server with the `ceph` command:
 
 ```bash
-# Performance counters (all metrics the OSD tracks internally)
-ceph daemon osd.<id> perf dump
-
-# Show active configuration for messaging and OSD parameters
-ceph daemon osd.<id> config show | grep -E "ms_|osd_max"
-
-# Recent slow ops — shows ops that exceeded slow_op threshold
-ceph daemon osd.<id> dump_historic_ops
-
-# Current in-flight ops — shows what is actively being processed
-ceph daemon osd.<id> dump_ops_in_flight
-
-# BlueStore internal stats (fragmentation, read/write latency breakdown)
-ceph daemon osd.<id> perf dump | python3 -m json.tool | grep -A5 "bluestore"
-
-# Cache stats for BlueStore buffer cache
-ceph daemon osd.<id> perf dump | python3 -m json.tool | grep -E "cache_|throttle"
+ceph osd perf
+ceph tell osd.5 dump_ops_in_flight       # what it is doing now
+ceph tell osd.5 dump_historic_ops        # the slowest ones of the last minutes
+ceph tell osd.5 perf dump                # all counters
+ceph device ls-by-daemon osd.5           # which disk is it?
 ```
 
-## OSD Log Analysis
+In `dump_historic_ops`, look at which step took the most time.
+
+## Test the network
 
 ```bash
-# Ceph OSD logs (cephadm-managed clusters use container logs)
-ceph orch daemon logs osd.5            # recent container logs
-ceph orch daemon logs osd.5 --follow   # live tail
+OTHER_SERVER=10.0.1.11      # change this
 
-# On OSD node directly
-journalctl -u ceph-osd@5 -n 200 --no-pager
+# Large packets, if you use MTU 9000. Test both networks and both directions
+ping -M do -s 8972 -c 20 "$OTHER_SERVER"
+ip -s link show <interface>              # errors and dropped packets
 
-# Common OSD log messages and their meaning:
-# "slow request"                       → latency issue (disk or network)
-# "wrongly marked me down"             → network partition between OSD and MON
-# "bluestore osd ... fsck failed"      → disk corruption; run: ceph-osd --osd-id 5 --repair
-# "FAILED assert" followed by crash    → OSD bug or disk error
-# "heartbeat_check: no reply from osd.X" → OSD-to-OSD network issue
-
-# Get OSD perf dump (runtime metrics)
-ceph daemon osd.5 perf dump | python3 -m json.tool | grep -A3 "commit_latency\|apply_latency"
+# Speed. Start "iperf3 -s" on the other server first
+iperf3 -c "$OTHER_SERVER" -t 10
 ```
 
-## Log Levels (Debugging)
+- **If the large ping fails but a normal ping works, the MTU is wrong somewhere.** OSDs then go up and down in strange ways
+- iperf3 fills the network. Don't run it when the cluster is busy
+
+## A damaged or stuck PG
 
 ```bash
-# Increase OSD log verbosity for debugging (reset after use — very verbose)
-ceph config set osd debug_osd 10       # verbose OSD log
-ceph config set osd debug_ms 1         # message layer debug
-ceph config set osd debug_bluestore 10 # BlueStore internals
-
-# Reset after debugging (do not leave elevated in production)
-ceph config rm osd debug_osd
-ceph config rm osd debug_ms
-ceph config rm osd debug_bluestore
-
-# Via cephadm orchestrator log tailing
-ceph orch daemon logs osd.<id>         # tail daemon log via orchestrator
-
-# Journald query on OSD host
-journalctl -u ceph-osd@<id> --since "1 hour ago"
-```
-
-## Crash Dump Analysis
-
-```bash
-# View specific crash detail
-ceph crash info <crash-id>   # shows backtrace, OSD version, message
-
-# Archive crash (acknowledge it after review)
-ceph crash archive <crash-id>
-ceph crash archive-all       # archive all
-
-# Crash logs on disk: one directory per crash
-ls /var/lib/ceph/crash/
-# Each crash has: metadata, backtrace, and log at time of crash
-```
-
-## Network Diagnostics
-
-```bash
-# Test cluster network bandwidth between OSD nodes
-# Node 1 (receiver):
-iperf3 -s
-
-# Node 2 (sender):
-iperf3 -c 10.0.1.11 -t 30 -P 4 -i 5
-# Expected: near line rate (9+ Gbps for 10 GbE, 23+ Gbps for 25 GbE)
-
-# Check OSD heartbeat timeouts (indicates network issues)
-ceph config show-with-defaults osd.0 | grep -E "heartbeat|timeout"
-
-# Measure round-trip latency between OSD nodes
-ping -c 20 10.0.1.11   # cluster network; expected < 0.5 ms
-# Check for packet loss (can cause OSD down events)
-mtr --report --report-cycles 100 10.0.1.11
-```
-
-## PG Inconsistency Deep Dive
-
-```bash
-# Full PG state JSON (useful for support cases)
-ceph pg <pgid> query | python3 -m json.tool
-
-# Find which pools have inconsistent PGs
+ceph pg dump_stuck
+ceph pg <pg id> query > pg-query.json
 rados list-inconsistent-pg <pool>
-
-# Find which objects are inconsistent within a specific PG
-rados list-inconsistent-obj <pgid> --format=json-pretty
-
-# Don't repair it yet: "ceph pg repair" can keep the damaged copy. See Procedures.
-
-# Check PG states across all pools
-ceph pg dump_stuck inconsistent
-ceph pg dump | awk '$1 ~ /^[0-9]+\.[0-9a-f]+/ && $9 != "active+clean" {print $1, $9}'
+rados list-inconsistent-obj <pg id> --format=json-pretty
 ```
 
+`dump_stuck` accepts only `inactive`, `unclean`, `stale`, `undersized` and `degraded`. For damaged PGs, use `rados list-inconsistent-pg`.
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
-```
+**Don't run `ceph pg repair` yet.** It can keep the damaged copy. Read [Repair an Inconsistent PG](../../operations/procedures/index.md#repair-an-inconsistent-pg).
 
-## sosreport for Red Hat Ceph Storage
+If the log says that an OSD's own database is damaged, don't start a repair tool. If the other copies are healthy, it's safer to [replace the OSD](../../operations/procedures/index.md#replace-a-failed-osd).
+
+## More details in the log
+
+Use this only for a short time. It can fill the disk of the server and make the OSD slow.
 
 ```bash
-# Collect sos report on any RHCS node (includes all Ceph-specific diagnostics)
-sos report -e ceph -k ceph.all=true
+ceph config set osd.5 debug_osd 10
+ceph config set osd.5 debug_ms 1
 
-# Output tarball written to:
-ls /var/tmp/sosreport-*.tar.xz
-
-# Collect on all MON hosts and affected OSD hosts before opening a case
-# Transfer to admin workstation for upload to access.redhat.com
+# Make the problem happen again, save the log, then put it back:
+ceph config rm osd.5 debug_osd
+ceph config rm osd.5 debug_ms
 ```
 
-## Gather Support Data
+Do it for **one** OSD, not for all of them.
+
+## Collect everything for support
 
 ```bash
-# 1. Full cluster status
-ceph status > /tmp/ceph-status.txt
-ceph health detail >> /tmp/ceph-status.txt
-ceph -s >> /tmp/ceph-status.txt
-
-# 2. OSD map and tree
-ceph osd dump > /tmp/osd-dump.txt
-ceph osd tree > /tmp/osd-tree.txt
-ceph osd df > /tmp/osd-df.txt
-
-# 3. PG dump
-ceph pg dump > /tmp/pg-dump.txt
-ceph pg dump_stuck > /tmp/pg-stuck.txt
-
-# 4. Config
-ceph config dump > /tmp/ceph-config.txt
-
-# 5. MON logs (last 1000 lines per MON)
-for mon in $(ceph mon dump | awk '/^[0-9]/{print $3}' | cut -d: -f1); do
-  ssh $mon "journalctl -u ceph-mon@$(hostname) -n 1000 --no-pager" > /tmp/mon-${mon}.log
+D=$(mktemp -d ~/ceph-case-XXXXXX)
+for c in "versions" "-s" "health detail" "osd tree" "osd df tree" "osd dump" \
+         "pg dump_stuck" "df detail" "crash ls" "orch ps" "orch host ls"; do
+  ceph $c > "$D/ceph-$(echo "$c" | tr ' ' '-').txt" 2>&1 || echo "FAILED: ceph $c"
 done
-
-# 6. OSD logs from affected OSDs
-ceph orch daemon logs osd.5 > /tmp/osd5.log
-
-# Compress all for upload
-tar czf ceph-support-$(date +%F).tar.gz /tmp/ceph-*.txt /tmp/osd*.log /tmp/mon-*.log
+ls -l "$D"
 ```
 
----
+Add the logs of the parts that have a problem. For Red Hat Ceph Storage, also make an `sos report` on the monitor servers and the servers with a problem.
 
-## See also
-
-- [Ceph — Common Issues](../common-issues/)
-- [Ceph — Escalation](../escalation/)
+!!! warning "Look for secrets before you send it"
+    Logs and settings can hold passwords, keys, names and IP addresses. Read the files, remove what support doesn't need, and use only the upload page of your support company.
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- The debug settings are gone: `ceph config dump | grep debug` shows nothing that you added
+- You wrote down the time of the problem, what changed before it, and what you did
+
+## See also
+
+- [Escalation](../escalation/index.md)
+- [Common Issues](../common-issues/index.md)

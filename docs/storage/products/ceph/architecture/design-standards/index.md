@@ -2,290 +2,149 @@
 tags:
   - architecture
   - ceph
-description: "Ceph cluster design: node and disk sizing, OSD-to-MON-to-MGR ratios, network separation (public vs cluster), CRUSH hierarchy for fault domains, and..."
+description: "Plan a Ceph cluster: number of servers, hardware, copies or erasure coding, failure domains, placement groups, network and free space."
 ---
 # Ceph — Design Standards
 
 <div class="kb-summary">
-Ceph cluster design: node and disk sizing, OSD-to-MON-to-MGR ratios, network separation (public vs cluster), CRUSH hierarchy for fault domains, and capacity planning rules.
+How many servers, disks and copies do you need, and how much space must stay free?
 
-*Applies to: Red Hat Ceph Storage · Upstream Ceph*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
-
-```d2
-direction: right
-
-TIERS: "Cluster Storage Tiers" {shape: rectangle}
-NVMe: "All-NVMe\nLatency-sensitive workloads\nVM boot disks, databases\nHighest cost per TB" {shape: rectangle}
-HYB: "Hybrid — NVMe cache + HDD capacity\nMixed workloads\nNVMe BlueStore WAL/DB\nHDD object data" {shape: rectangle}
-HDD: "All-HDD\nCold / bulk storage\nArchive, backup targets\nLowest cost per TB" {shape: rectangle}
-EC: "Erasure Coded\nCost-efficient bulk\nk=4 m=2 → 1.5x overhead\nNo RBD overwrite support" {shape: rectangle}
-
-TIERS -> NVMe
-TIERS -> HYB
-TIERS -> HDD
-TIERS -> EC
-```
 
 ```d2
 direction: down
 
-cluster_sizing: "Cluster Sizing" {shape: rectangle}
-node_hardware_recommendations: "Node Hardware Recommendations" {shape: rectangle}
-replication_vs_erasure_coding: "Replication vs Erasure Coding" {shape: rectangle}
-crush_map_design: "CRUSH Map Design" {shape: rectangle}
-pg_count_formula: "PG Count Formula" {shape: rectangle}
-network_design: "Network Design" {shape: rectangle}
+q: "What do you store?" {shape: diamond}
+r: "3 copies\n(replicated)"
+e: "Erasure coding\nfor example 4+2"
+h: "At least 3 servers.\n4 is better"
+k: "At least 6 servers.\n7 is better"
 
-cluster_sizing -> node_hardware_recommendations: hardens
-node_hardware_recommendations -> replication_vs_erasure_coding: hardens
-replication_vs_erasure_coding -> crush_map_design: hardens
-crush_map_design -> pg_count_formula: hardens
-pg_count_formula -> network_design: hardens
+q -> r: "VM disks,\ndatabases"
+q -> e: "backups,\nlarge files"
+r -> h
+e -> k
 ```
 
-## Cluster Sizing
+## Number of servers
 
-| Scale | OSD Nodes | Total OSDs | MONs | MGRs | Notes |
-|---|---|---|---|---|---|
-| Small | 3 | 10–30 | 3 | 2 | All daemons may share nodes; separate MON/OSD recommended |
-| Medium | 6–10 | 60–120 | 3–5 | 2 | Dedicated MON/MGR nodes; rack-level failure domain |
-| Large | 12+ | 200+ | 5 | 2 | Dedicated MON/MGR nodes mandatory; consider multi-site |
+Ceph spreads the copies over **different servers**. If a server fails, Ceph makes new copies on the others. That only works if there is another server left.
 
-**MON/MGR placement rules:**
-- Small clusters (≤ 5 nodes): MON and MGR may share OSD nodes.
-- Medium+ clusters: dedicate at least 3 nodes for MON + MGR to prevent MON quorum loss during OSD node failure.
-- Never place more than 1 MON on the same physical host (violates quorum fault tolerance).
-- MGR active/standby must be on different hosts. Both must be running at all times.
-
-## Node Hardware Recommendations
-
-| Role | vCPU | RAM | NIC | Disk |
-|---|---|---|---|---|
-| MON / MGR node | 4+ | 32 GB | 1× 10 GbE (public) | 100 GB OS + 100 GB MON DB SSD |
-| OSD node (HDD) | 2 per OSD | 4–6 GB per OSD + 16 GB base | 2× 25 GbE (public + cluster) | 1× NVMe WAL/DB per 4–6 HDDs; HDDs for data |
-| OSD node (NVMe) | 4 per OSD | 4 GB per OSD + 16 GB base | 2× 25 GbE or 1× 100 GbE | 1 NVMe per OSD; no separate WAL/DB device needed |
-| MDS node | 8+ | 64 GB+ | 1× 10 GbE | 100 GB OS SSD |
-| RGW node | 8+ | 32 GB | 2× 10 GbE | 100 GB OS SSD |
-
-## Replication vs Erasure Coding
-
-| Property | Replicated (size=3) | Erasure Coded (k=4, m=2) |
-|---|---|---|
-| Raw overhead | 3× | 1.5× |
-| Minimum OSDs | 3 | k+m = 6 |
-| Write IOPS impact | Low | Higher (encoding CPU cost) |
-| Read IOPS | Full random read from any replica | Decode overhead on partial reads |
-| RBD support | Full (including overwrites) | Partial (requires BlueStore + EC overwrites enabled) |
-| CephFS support | Yes | Data pool only (metadata pool must be replicated) |
-| Recovery cost | Copy full objects | Rebuild from k shards — less data transferred |
-| Use case | VM disks, databases, latency-sensitive | Cold storage, backups, bulk object store |
-
-## CRUSH Map Design
-
-**Failure domain selection:**
-
-| Cluster size | Recommended failure domain | Rationale |
-|---|---|---|
-| 3 nodes | `host` | Only 3 failure domains available |
-| 6–12 nodes (2–4 per rack) | `rack` | Rack power/switch failure isolated |
-| 12+ nodes, multi-AZ | `datacenter` | AZ-level fault tolerance |
-
-```bash
-# Create rack-level CRUSH rule
-ceph osd crush rule create-replicated rack_replicated default rack firstn
-
-# Assign pool to rack rule
-ceph osd pool set rbd-pool crush_rule rack_replicated
-
-# Mixed media — separate CRUSH roots for SSD and HDD pools
-# Add SSD OSDs to a separate root
-ceph osd crush add-bucket ssd-root root
-ceph osd crush set-bucket-item ssd-root ssd-host1
-ceph osd crush rule create-replicated ssd_rule ssd-root host firstn
-
-# Assign weight (in TB) to each OSD
-ceph osd crush reweight osd.5 3.64      # 4 TB HDD = 3.64 usable TB
-
-# View full CRUSH tree with weights
-ceph osd crush tree --show-shadow
-ceph osd df tree
-```
-
-## PG Count Formula
-
-```text
-PGs per pool = (Total OSDs × 100) / pool_size
-```
-
-Round the result up to the next power of 2. Keep total PGs per OSD ≤ 250 across all pools.
-
-| OSDs | Pool size | Raw result | Rounded (power of 2) |
+| Method | You need | Better | 1 TB of data uses |
 |---|---|---|---|
-| 30 | 3 | 1000 | 1024 |
-| 60 | 3 | 2000 | 2048 |
-| 120 | 3 | 4000 | 4096 |
-| 30 | 2 | 1500 | 2048 |
+| 3 copies | 3 servers | 4 | 3 TB |
+| Erasure coding 4+2 | 6 servers | 7 | 1.5 TB |
+| Erasure coding 8+3 | 11 servers | 12 | 1.4 TB |
 
-**PG autoscaler** (default on in Octopus+) handles PG count automatically:
+Ceph advises [one server more than the minimum](https://docs.ceph.com/en/latest/rados/operations/erasure-code/) for erasure coding. **Many small servers are safer than a few very large ones**, because less data has to move when one fails.
 
-```bash
-# Check autoscaler status
-ceph osd pool autoscale-status
+**Never use 1 copy. Avoid 2 copies.** With 2, one failure during maintenance can lose data.
 
-# Enable autoscaler on a specific pool
-ceph osd pool set rbd-pool pg_autoscale_mode on
+## Hardware
 
-# Set target ratio (autoscaler calculates PGs based on % of cluster)
-ceph osd pool set rbd-pool target_size_ratio 0.4   # 40% of cluster capacity
+These are Ceph's [minimums](https://docs.ceph.com/en/latest/start/minimum-hardware/) and [advice](https://docs.ceph.com/en/latest/start/hardware-cpu-memory/). An OSD is the program that looks after one disk.
 
-# Disable autoscaler globally (use manual PG counts)
-ceph config set global osd_pool_default_pg_autoscale_mode off
-```
+| Part | CPU | Memory |
+|---|---|---|
+| OSD on a hard disk | 1 thread, better 3 | At least 4 GB. 6 GB helps |
+| OSD on NVMe | 4 threads, better 6 | At least 4 GB |
+| Monitor and manager server | 2 cores | 32 GB for a very small cluster, 64 GB for up to about 300 OSDs, 128 GB above that |
+| MDS (for CephFS) | 2 fast cores | At least 8 GB |
 
-## Network Design
+- Buy more memory than the sum. Ceph advises **twice** the number of OSDs × 4 GB
+- Give the operating system its own disk, preferably mirrored
+- Use **SSDs for the monitors**
+- Use SSDs for data centers, not for desktops
+- With hard disks, put the metadata (WAL and DB) on an SSD: [at most 5 hard disks per SATA or SAS SSD, or 15 per fast NVMe](https://docs.ceph.com/en/latest/start/hardware-storage-devices/). If that SSD fails, **all OSDs that use it fail too**
 
-```text
-Two networks required:
-  Public network:   10.0.1.0/24   → client-to-OSD traffic (reads, writes)
-  Cluster network:  10.0.2.0/24   → OSD-to-OSD replication and recovery
+**Monitors:** use 3, or 5 for a larger cluster, each on another server. More than half must be up, or the whole cluster stops. **Managers:** use 2.
 
-Why separate?
-  Without a cluster network, recovery/replication traffic consumes client I/O bandwidth.
-  Recovery after a disk failure can generate 100–500 Mbps per OSD.
+## Copies or erasure coding
 
-Bandwidth guidelines:
-  Public:  10 GbE minimum per OSD node; 25 GbE for NVMe-heavy clusters
-  Cluster: 25 GbE minimum; 100 GbE for dense NVMe nodes (50+ OSDs per node)
-```
+| | 3 copies | Erasure coding |
+|---|---|---|
+| Speed for small writes | Better | Slower |
+| Space | Uses a lot | Uses much less |
+| VM disks (RBD) and CephFS | Yes | [Yes, for the data only](https://docs.ceph.com/en/latest/rados/operations/erasure-code/). The metadata needs a pool with copies |
 
-| Network | Minimum | Recommended | Notes |
-|---|---|---|---|
-| Public (client I/O) | 10 GbE | 25 GbE | Carries client reads/writes to OSDs |
-| Cluster (replication) | 10 GbE | 25 GbE; 100 GbE for NVMe nodes | Carries OSD-to-OSD replication; no client traffic |
-| MTU | 1500 | 9000 (jumbo frames) | Enable jumbo frames on cluster network for replication throughput |
-| Bonding | Optional | Recommended (LACP) | 2× NICs bonded for redundancy on both networks |
+To use an erasure-coded pool for RBD or CephFS, turn this on:
 
 ```bash
-# Verify Ceph is using separate networks (from ceph.conf or cephadm config)
-ceph config get osd public_network
-ceph config get osd cluster_network
-
-# Set cluster network (if not already configured)
-ceph config set global public_network 10.0.1.0/24
-ceph config set global cluster_network 10.0.2.0/24
+ceph osd pool set <ec-pool> allow_ec_overwrites true
 ```
 
-## Capacity Planning
+!!! danger "Squid (19.2): data could be damaged in erasure-coded pools"
+    [Version 19.2.9](https://docs.ceph.com/en/latest/releases/squid/) fixes a bug that could damage data when one request both writes and truncates. If you still use Squid with erasure coding, update soon, then plan the move to a newer release. **19.2.9 is the last Squid version.**
 
-```text
-Replicated pool (size=3):
-  Raw capacity needed = usable × 3
-  Safety threshold: never exceed 85% full (ceph warns at nearfull ratio)
-  Full threshold: cluster stops writes at 95% (full ratio)
+## Which disks and which servers (CRUSH rules)
 
-Erasure-coded pool (k=4, m=2):
-  Raw capacity needed = usable × 1.5
-  Better efficiency but slightly more complex recovery
-
-OSD count formula:
-  OSDs = Usable capacity target (TB) × replication factor / disk size (TB)
-  Example: 100 TB usable, replica=3, 8 TB disks: (100 × 3) / 8 = 37.5 → 40 OSDs
-
-PG count formula:
-  PGs per pool = (Total OSDs × 100) / pool size (round to power of 2)
-  Total PGs across all pools: aim for 100–200 per OSD
-```
+A rule says over **what** Ceph spreads the copies (servers, racks) and on **which kind** of disk. You don't need a separate tree for SSDs: Ceph [knows the kind of each disk](https://docs.ceph.com/en/latest/rados/operations/crush-map/).
 
 ```bash
-# Check cluster capacity and usage
-ceph df
-ceph df detail
-
-# Check per-OSD usage
-ceph osd df
-
-# Adjust nearfull and full thresholds
-ceph config set global mon_osd_nearfull_ratio 0.80
-ceph config set global mon_osd_full_ratio 0.90
-ceph config set global mon_osd_backfillfull_ratio 0.85
-```
-
-## CRUSH Hierarchy Design
-
-```bash
-# Standard CRUSH hierarchy: datacenter → room → rack → host → OSD
-# Minimum failure domain: host (3 hosts = 3 failure domains for replica=3)
-
-# Example CRUSH rule for host-level failure domain
-ceph osd crush rule create-replicated replicated_rule default host firstn
-
-# Rack-level failure domain (better fault isolation)
-ceph osd crush rule create-replicated rack_rule default rack firstn
-
-# Assign pool to rack-level rule
-ceph osd pool set rbd-pool crush_rule rack_rule
-
-# Verify OSD placement
+# Look first
 ceph osd crush tree
-ceph osd df tree
+ceph osd crush class ls
+
+# name, root, spread over, kind of disk
+ceph osd crush rule create-replicated ssd-by-host default host ssd
+ceph osd crush rule create-replicated by-rack default rack
 ```
 
-## Upgrade and Maintenance Standards
+Spread over racks only if you have **at least as many racks as copies**, and the racks are in the CRUSH tree. Otherwise Ceph can't place all copies.
+
+!!! warning "Changing the rule of a pool moves its data"
+    `ceph osd pool set <pool> crush_rule <rule>` can move most of the pool. Check the free space, and plan it for a quiet time.
+
+## Placement groups (PGs)
+
+Ceph divides each pool into PGs. **Let the autoscaler choose the number.**
 
 ```bash
-# Check cluster compatibility before upgrade
-ceph versions                     # lists all daemon versions in cluster
-ceph osd dump | grep require_osd_release   # only check it: it can't be lowered again
-
-# Drain OSDs on a node before maintenance (graceful)
-ceph osd set noout               # prevent OSDs from being marked out during maint
-# --- perform maintenance ---
-ceph osd unset noout             # re-enable after returning node to service
-
-# Full set of maintenance flags
-ceph osd set norecover           # pause all recovery
-ceph osd set norebalance         # pause rebalancing
-ceph osd set nobackfill          # pause backfill
-ceph osd unset norecover
-ceph osd unset norebalance
-ceph osd unset nobackfill
+ceph osd pool autoscale-status
+ceph osd pool set <pool> pg_autoscale_mode on
 ```
 
+For a large pool, tell Ceph at the start that it will be large. That avoids moving data later:
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
+```bash
+ceph osd pool set <pool> bulk true
 ```
 
-| Flag | Effect | When to use |
+Ceph's default goal is 100 PGs per OSD. Its guide [recommends 200](https://docs.ceph.com/en/latest/rados/operations/placement-groups/) for all but the smallest clusters. Changing it moves data.
+
+## Network
+
+- At least [10 Gb/s, and 25 Gb/s for a busy cluster](https://docs.ceph.com/en/latest/start/hardware-networks/)
+- Connect each server to two switches
+- A second network for traffic between the OSDs is [optional](https://docs.ceph.com/en/latest/rados/configuration/network-config-ref/). **If you have one, both networks must work**: an OSD that can't be reached on one of them is reported as down
+- Use large packets (MTU 9000) only if **every** device on the path supports it
+
+| To copy again after a failure | 1 Gb/s | 10 Gb/s |
 |---|---|---|
-| `noout` | Prevents OSDs from being marked out | Node maintenance, short outages |
-| `norecover` | Stops recovery operations | Prevents I/O saturation during maintenance |
-| `norebalance` | Stops rebalancing after OSD addition | Adding multiple OSDs in a batch |
-| `nobackfill` | Stops backfill to new OSDs | Controlled rollout of new nodes |
-| `pause` | Pauses all client I/O | Emergency cluster freeze |
+| 1 TB | 3 hours | 20 minutes |
+| 10 TB | 30 hours | 3 hours |
 
-## cephadm Orchestration Commands
+## Free space
+
+| OSD is this full | What happens |
+|---|---|
+| 85% | Warning (nearfull) |
+| 90% | Ceph moves no more data to it (backfillfull) |
+| 95% | **Writing stops** (full) |
+
+**Plan for a failed server.** With 4 equal servers, the other 3 must hold everything. If you want to stay below 85% then, don't fill the cluster above about **63%** (85% × 3 ÷ 4).
 
 ```bash
-# View all running daemons
-ceph orch ps
-
-# Deploy additional MON
-ceph orch apply mon --placement="host1,host2,host3"
-
-# Add OSDs from a specific host/device
-ceph orch daemon add osd host1:/dev/sdb
-
-# Remove an OSD gracefully (marks out, waits for clean, then removes)
-ceph orch osd rm osd.12 --replace
-
-# Check orchestrator status
-ceph orch status
-ceph orch ls
+ceph df
+ceph osd df tree
+ceph osd dump | grep ratio
 ```
+
+To get an earlier warning, change it with the [`ceph osd set-nearfull-ratio`](https://docs.ceph.com/en/latest/rados/operations/health-checks/) command. **An older version of this page changed the wrong settings**, which do nothing on a cluster that already exists.
 
 ## See also
 
-- [Ceph — How It Works](../how-it-works/)
-- [Ceph — Deploy](../../deploy/)
+- [How It Works](../how-it-works/index.md)
+- [Deploy](../../deploy/index.md)
+- [Ports](../ports.md)
