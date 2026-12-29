@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL install and upgrade procedures — major version upgrade path, in-place upgrade steps, upgrade checker tool, and post-upgrade validation.">
+        <meta name="description" content="Upgrade MySQL: which versions you can move between, the MySQL Shell upgrade checker, in-place upgrades, replicas and how to go back.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MySQL / MariaDB — Install & Upgrade - Chris KB</title>
+        <title>MySQL — Install & Upgrade - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/linux/mysql/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL install and upgrade procedures — major version upgrade path, in-place upgrade steps, upgrade checker tool, and post-upgrade validation.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/compute/linux/mysql/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade MySQL: which versions you can move between, the MySQL Shell upgrade checker, in-place upgrades, replicas and how to go back.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MySQL / MariaDB — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="MySQL install and upgrade procedures — major version upgrade path, in-place upgrade steps, upgrade checker tool, and post-upgrade validation." />
+<meta property="og:title" content="MySQL — Install &amp; Upgrade - Chris KB" />
+<meta property="og:description" content="Upgrade MySQL: which versions you can move between, the MySQL Shell upgrade checker, in-place upgrades, replicas and how to go back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MySQL / MariaDB — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="MySQL install and upgrade procedures — major version upgrade path, in-place upgrade steps, upgrade checker tool, and post-upgrade validation." />
+<meta property="twitter:title" content="MySQL — Install &amp; Upgrade - Chris KB" />
+<meta property="twitter:description" content="Upgrade MySQL: which versions you can move between, the MySQL Shell upgrade checker, in-place upgrades, replicas and how to go back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/operations/install-upgrade.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mysql-mariadb-install-upgrade" class="md-skip">
+        <a href="#mysql-install-upgrade" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MySQL / MariaDB — Install &amp; Upgrade
+              MySQL — Install &amp; Upgrade
             
           </span>
         </div>
@@ -2611,7 +2611,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — CLI Reference
+    MySQL — CLI Reference
   
 
     
@@ -2704,7 +2704,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Install &amp; Upgrade
+    MySQL — Install &amp; Upgrade
   
 
     
@@ -2722,7 +2722,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Install &amp; Upgrade
+    MySQL — Install &amp; Upgrade
   
 
     
@@ -2759,10 +2759,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#version-upgrade-path" class="md-nav__link">
+  <a href="#which-versions-you-can-move-between" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Version Upgrade Path
+        Which Versions You Can Move Between
       
     </span>
   </a>
@@ -2770,10 +2770,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-upgrade-checklist" class="md-nav__link">
+  <a href="#get-ready" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Upgrade Checklist
+        Get Ready
       
     </span>
   </a>
@@ -2781,10 +2781,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#in-place-upgrade-rhel-rocky" class="md-nav__link">
+  <a href="#upgrade-in-place" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In-Place Upgrade (RHEL / Rocky)
+        Upgrade in Place
       
     </span>
   </a>
@@ -2792,10 +2792,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#in-place-upgrade-ubuntu" class="md-nav__link">
+  <a href="#upgrade-servers-with-replicas" class="md-nav__link">
     <span class="md-ellipsis">
       
-        In-Place Upgrade (Ubuntu)
+        Upgrade Servers with Replicas
       
     </span>
   </a>
@@ -2803,21 +2803,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-upgrade-validation" class="md-nav__link">
+  <a href="#go-back" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Upgrade Validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rolling-upgrade-replicated-setup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rolling Upgrade (Replicated Setup)
+        Go Back
       
     </span>
   </a>
@@ -2897,7 +2886,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Scripts
+    MySQL — Scripts
   
 
     
@@ -8141,85 +8130,109 @@
   
 
 
-<h1 id="mysql-mariadb-install-upgrade">MySQL / MariaDB — Install &amp; Upgrade<a class="headerlink" href="#mysql-mariadb-install-upgrade" title="Permanent link">&para;</a></h1>
+<h1 id="mysql-install-upgrade">MySQL — Install &amp; Upgrade<a class="headerlink" href="#mysql-install-upgrade" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL install and upgrade procedures — major version upgrade path, in-place upgrade steps, upgrade checker tool, and post-upgrade validation.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Install an update, or move from MySQL 8.0 to 8.4 to 9.7, with a tested way back.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Install &amp; Upgrade" src="../../../../../assets/compute-linux-mysql-operations-install-upgrade.svg" /></p>
+<p><img alt="MySQL — Install &amp; Upgrade diagram: 8.4 LTS, 9.7 LTS" src="kroki-generated-77803fb5-c3fa-35ad-b84e-1fd43e4ab0ce.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root on the server and a MySQL admin account</li>
+<li><strong>Changes:</strong> get approval, agree on a time, and check that you have a tested backup</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="version-upgrade-path">Version Upgrade Path<a class="headerlink" href="#version-upgrade-path" title="Permanent link">&para;</a></h2>
-<p>Always upgrade one major version at a time: <code>5.7 → 8.0 → 8.4</code></p>
-<p>Never skip major versions. Minor versions (8.0.x → 8.0.y) are in-place.</p>
-<h2 id="pre-upgrade-checklist">Pre-Upgrade Checklist<a class="headerlink" href="#pre-upgrade-checklist" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Run upgrade compatibility check (MySQL 8.0+)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mysqlcheck<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>--all-databases<span class="w"> </span>--check-upgrade
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># MySQL Shell upgrade checker (8.0 → 8.4)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>mysqlsh<span class="w"> </span>--<span class="w"> </span>util<span class="w"> </span>checkForServerUpgrade<span class="w"> </span>root@localhost:3306
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Backup before any upgrade</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>mysqldump<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>--single-transaction<span class="w"> </span>--all-databases<span class="w"> </span>&gt;<span class="w"> </span>pre-upgrade-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.sql
-</code></pre></div>
-<h2 id="in-place-upgrade-rhel-rocky">In-Place Upgrade (RHEL / Rocky)<a class="headerlink" href="#in-place-upgrade-rhel-rocky" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Stop MySQL</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>mysqld
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Upgrade package</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>upgrade<span class="w"> </span>mysql-community-server
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Start and run upgrade</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>mysqld
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># MySQL 8.0.16 and later upgrades its system tables at startup</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT version();"</span>
-</code></pre></div>
-<h2 id="in-place-upgrade-ubuntu">In-Place Upgrade (Ubuntu)<a class="headerlink" href="#in-place-upgrade-ubuntu" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>mysql
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>mysql-server<span class="w">   </span><span class="c1"># upgrades to latest in configured repo</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>mysql
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># MySQL 8.0.16 and later upgrades its system tables at startup</span>
-</code></pre></div>
-<h2 id="post-upgrade-validation">Post-Upgrade Validation<a class="headerlink" href="#post-upgrade-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check error log for upgrade warnings</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysqld.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'error\|warn'</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Verify replication still running</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW REPLICA STATUS\G"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'Running|Error|Lag'</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Check slow query log still active</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW VARIABLES LIKE 'slow_query%';"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Run a representative query plan and compare EXPLAIN output</span>
-</code></pre></div>
-<h2 id="rolling-upgrade-replicated-setup">Rolling Upgrade (Replicated Setup)<a class="headerlink" href="#rolling-upgrade-replicated-setup" title="Permanent link">&para;</a></h2>
+<h2 id="which-versions-you-can-move-between">Which Versions You Can Move Between<a class="headerlink" href="#which-versions-you-can-move-between" title="Permanent link">&para;</a></h2>
+<p><strong>You can't skip a long-term (LTS) version.</strong> From 8.0, go to 8.4 first, and then to 9.7. From 5.7, start with 8.0.</p>
+<table>
+<thead>
+<tr>
+<th>Move</th>
+<th>Can you do it in place?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8.4.x to a newer 8.4.x</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>8.0 to 8.4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>8.4 to 9.7</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>8.0 to 9.7</td>
+<td><strong>No.</strong> Do it in two steps</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="../../release-notes/">Version history</a> for the current releases.</p>
+<h2 id="get-ready">Get Ready<a class="headerlink" href="#get-ready" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Upgrade replica(s) first; validate replication resumes</li>
-<li>Promote a replica to primary (failover)</li>
-<li>Upgrade former primary (now replica)</li>
-<li>Failover back if needed</li>
+<li>Practice the whole upgrade on a copy of the server, and time it</li>
+<li>Check that your apps and drivers support the new version</li>
+<li>
+<p>Run MySQL Shell's upgrade checker. Use a MySQL Shell that's at least as new as the version you're going to:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mysqlsh<span class="w"> </span>--<span class="w"> </span>util<span class="w"> </span>check-for-server-upgrade<span class="w"> </span>&lt;user&gt;@&lt;host&gt;:3306<span class="w"> </span>--target-version<span class="o">=</span><span class="m">8</span>.4.0
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+</li>
+<li>
+<p>Fix every error it reports, and read the warnings</p>
+</li>
+<li>
+<p>Find accounts that still use the old login method. It's off by default in 8.4, and <strong>gone from 9.0</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">plugin</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">plugin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'mysql_native_password'</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Take a full backup, and test it</p>
+</li>
 </ol>
-<hr />
+<h2 id="upgrade-in-place">Upgrade in Place<a class="headerlink" href="#upgrade-in-place" title="Permanent link">&para;</a></h2>
+<p>This is for RHEL with MySQL's own packages. First point the package source at the version you want.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>mysqld
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>upgrade<span class="w"> </span><span class="s1">'mysql-community-*'</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>mysqld
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/mysqld.log
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>On Ubuntu, the service is called <code>mysql</code>, and the log is usually <code>/var/log/mysql/error.log</code>.</p>
+<p>MySQL upgrades its own system tables when it starts. <strong>Don't stop it while that's running.</strong> Wait for <code>ready for connections</code> in the log.</p>
+<h2 id="upgrade-servers-with-replicas">Upgrade Servers with Replicas<a class="headerlink" href="#upgrade-servers-with-replicas" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Upgrade the replicas first, one at a time. A newer replica can follow an older source, but not the other way round</li>
+<li>Check that each one is replicating again</li>
+<li>Switch the apps to an upgraded replica. See <a href="../procedures/#fail-over-to-a-replica">Fail over</a></li>
+<li>Upgrade the old source, and bring it back as a replica</li>
+</ol>
+<h2 id="go-back">Go Back<a class="headerlink" href="#go-back" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Within 8.4 or within 9.7:</strong> you can install the older package again</li>
+<li><strong>From 9.7 to 8.4, or 8.4 to 8.0:</strong> the data files can't be reused. Restore the backup you took before the upgrade, or load a dump into the old version</li>
+</ul>
+<p>A restored backup doesn't have anything written after the upgrade. Agree with the owner on how long you can still go back.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>SELECT VERSION();</code> shows the new version</li>
+<li>The error log has no new errors, and the apps work</li>
+<li>Replicas are running, and a new full backup finished</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Mysql — Procedures</a></li>
-<li><a href="../health-checks/">Mysql — Health Checks</a></li>
-<li><a href="../../deploy/">Mysql — Deploy</a></li>
+<li><a href="../backup-restore/">MySQL — Backup and restore</a></li>
+<li><a href="../../deploy/">MySQL — Deploy</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/9.7/en/upgrade-paths.html">Upgrade paths (mysql.com)</a></li>
 </ul>
 
 
@@ -8243,7 +8256,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     

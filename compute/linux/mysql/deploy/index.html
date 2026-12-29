@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL initial deployment — installation on RHEL/Ubuntu, post-install hardening, root password setup, firewall rules, and first-connection validation.">
+        <meta name="description" content="Install MySQL 8.4 or 9.7 LTS on RHEL or Ubuntu, secure it, set the memory, open the firewall, create an app account and test it.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MySQL / MariaDB — Initial Deployment - Chris KB</title>
+        <title>MySQL — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/linux/mysql/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL initial deployment — installation on RHEL/Ubuntu, post-install hardening, root password setup, firewall rules, and first-connection validation.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Initial Deployment", "url": "https://chrisanastasiadis.com/compute/linux/mysql/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install MySQL 8.4 or 9.7 LTS on RHEL or Ubuntu, secure it, set the memory, open the firewall, create an app account and test it.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MySQL / MariaDB — Initial Deployment - Chris KB" />
-<meta property="og:description" content="MySQL initial deployment — installation on RHEL/Ubuntu, post-install hardening, root password setup, firewall rules, and first-connection validation." />
+<meta property="og:title" content="MySQL — Initial Deployment - Chris KB" />
+<meta property="og:description" content="Install MySQL 8.4 or 9.7 LTS on RHEL or Ubuntu, secure it, set the memory, open the firewall, create an app account and test it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MySQL / MariaDB — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="MySQL initial deployment — installation on RHEL/Ubuntu, post-install hardening, root password setup, firewall rules, and first-connection validation." />
+<meta property="twitter:title" content="MySQL — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="Install MySQL 8.4 or 9.7 LTS on RHEL or Ubuntu, secure it, set the memory, open the firewall, create an app account and test it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mysql-mariadb-initial-deployment" class="md-skip">
+        <a href="#mysql-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MySQL / MariaDB — Initial Deployment
+              MySQL — Initial Deployment
             
           </span>
         </div>
@@ -7794,77 +7794,124 @@
   
 
 
-<h1 id="mysql-mariadb-initial-deployment">MySQL / MariaDB — Initial Deployment<a class="headerlink" href="#mysql-mariadb-initial-deployment" title="Permanent link">&para;</a></h1>
+<h1 id="mysql-initial-deployment">MySQL — Initial Deployment<a class="headerlink" href="#mysql-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL initial deployment — installation on RHEL/Ubuntu, post-install hardening, root password setup, firewall rules, and first-connection validation.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Install MySQL on RHEL or Ubuntu, set it up safely, and prove that the app can connect.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Initial Deployment diagram: Plan, Install on RHEL / Rocky, Install on Ubuntu / Debian, Post-Install Hardening" src="kroki-generated-c347122a-14f2-33c7-b4b2-3e8af8aee198.svg" /></p>
+<p><img alt="MySQL — Initial Deployment diagram: Choose an LTS version, Install the packages, Secure the server, Set memory and network, Create the app&#x27;s account" src="kroki-generated-812ed47b-7638-31c5-9371-3feb9c01b50a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> root on a new server</li>
+<li><strong>Changes:</strong> get approval, and check that DNS and time sync work first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="install-on-rhel-rocky">Install on RHEL / Rocky<a class="headerlink" href="#install-on-rhel-rocky" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># MySQL 8.4 LTS from the official repo (RHEL 9)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>https://dev.mysql.com/get/mysql84-community-release-el9-4.noarch.rpm
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>mysql-community-server
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>mysqld
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Get temporary root password</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>sudo<span class="w"> </span>grep<span class="w"> </span><span class="s1">'temporary password'</span><span class="w"> </span>/var/log/mysqld.log
+<p>Use 9.7 LTS or 8.4 LTS, whichever your app supports. <strong>Don't start on 8.0</strong>, because it's out of support. See <a href="../release-notes/">Version history</a>.</p>
+<h2 id="install-on-rhel">Install on RHEL<a class="headerlink" href="#install-on-rhel" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Download the repository package for your RHEL version from <a href="https://dev.mysql.com/downloads/repo/yum/">MySQL's Yum page</a>, and compare its checksum with the one on the page</li>
+<li>
+<p>Install it, then check that only the version you want is turned on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>./&lt;downloaded_file&gt;.rpm
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dnf<span class="w"> </span>repolist<span class="w"> </span>enabled<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>mysql
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://dev.mysql.com/doc/refman/8.4/en/linux-installation-yum-repo.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<h2 id="install-on-ubuntu-debian">Install on Ubuntu / Debian<a class="headerlink" href="#install-on-ubuntu-debian" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>mysql-server
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>mysql
+</li>
+<li>
+<p>Install and start MySQL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>mysql-community-server
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>mysqld
 </code></pre></div>
-<h2 id="post-install-hardening">Post-Install Hardening<a class="headerlink" href="#post-install-hardening" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Run secure installation wizard</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>mysql_secure_installation
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Prompts: set root password, remove anonymous users, disallow remote root, remove test DB</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<h2 id="initial-configuration-etcmysqlmysqlconfdmysqldcnf">Initial Configuration (<code>/etc/mysql/mysql.conf.d/mysqld.cnf</code>)<a class="headerlink" href="#initial-configuration-etcmysqlmysqlconfdmysqldcnf" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[mysqld]</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">bind-address</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s">127.0.0.1</span><span class="w">   </span><span class="c1"># or specific IP; never 0.0.0.0 without firewall</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="na">max_connections</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s">200</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="na">innodb_buffer_pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2G</span><span class="w">          </span><span class="c1"># adjust to 70% of RAM</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="na">innodb_redo_log_capacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1G</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="na">slow_query_log</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="na">slow_query_log_file</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s">/var/log/mysql/slow.log</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="na">long_query_time</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s">2</span>
+</li>
+<li>
+<p>Find the temporary <code>root</code> password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>grep<span class="w"> </span><span class="s1">'temporary password'</span><span class="w"> </span>/var/log/mysqld.log
 </code></pre></div>
-<h2 id="firewall">Firewall<a class="headerlink" href="#firewall" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Allow MySQL only from app server subnet</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family=ipv4 source address=10.0.1.0/24 port port=3306 protocol=tcp accept'</span><span class="w"> </span>--permanent
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<h2 id="first-connection-validation">First-Connection Validation<a class="headerlink" href="#first-connection-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT version(); SHOW VARIABLES LIKE 'innodb_buffer_pool_size';"</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Expect: 8.x.x and configured value</span>
+</li>
+</ol>
+<p>If RHEL's own MySQL module gets in the way, run <code>sudo dnf module disable mysql</code>. RHEL 10 doesn't use modules for this.</p>
+<h2 id="install-on-ubuntu">Install on Ubuntu<a class="headerlink" href="#install-on-ubuntu" title="Permanent link">&para;</a></h2>
+<p>First check which version you would get:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>update
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>apt<span class="w"> </span>policy<span class="w"> </span>mysql-server
 </code></pre></div>
-<h2 id="create-application-user">Create Application User<a class="headerlink" href="#create-application-user" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'&lt;strong-password&gt;'</span><span class="p">;</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">app_prod</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">FLUSH</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="p">;</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
+<p>If it isn't the version you want, add <a href="https://dev.mysql.com/downloads/repo/apt/">MySQL's APT repository</a> first. Then install it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>mysql-server
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>The service is called <code>mysql</code>, and it starts by itself.</p>
+<h2 id="secure-the-server">Secure the Server<a class="headerlink" href="#secure-the-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sudo<span class="w"> </span>mysql_secure_installation
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Then go through <a href="../security/hardening/">Hardening</a>.</p>
+<h2 id="change-the-settings">Change the Settings<a class="headerlink" href="#change-the-settings" title="Permanent link">&para;</a></h2>
+<p>The file is <code>/etc/my.cnf</code> on RHEL, and <code>/etc/mysql/mysql.conf.d/mysqld.cnf</code> on Ubuntu. This example is for a server with 16 GB of memory that only runs MySQL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">[mysqld]</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="na">bind_address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">127.0.0.1,&lt;server_ip&gt;</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="na">innodb_buffer_pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">8G</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="na">max_connections</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">200</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="na">slow_query_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ON</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="na">long_query_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2</span>
+</code></pre></div>
+<ul>
+<li>Start with half of the memory for <code>innodb_buffer_pool_size</code>, and measure before you raise it</li>
+<li>Each connection uses extra memory</li>
+<li>The slow query log can contain real data, so protect it</li>
+</ul>
+<p>Check the file for mistakes, then restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>sudo<span class="w"> </span>mysqld<span class="w"> </span>--validate-config<span class="w"> </span>--user<span class="o">=</span>mysql
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>mysqld
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>(no output: the settings are valid)
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<h2 id="open-the-firewall">Open the Firewall<a class="headerlink" href="#open-the-firewall" title="Permanent link">&para;</a></h2>
+<p>On RHEL, for the app's network only:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family=ipv4 source address=10.0.1.0/24 port port=3306 protocol=tcp accept'</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>sudo<span class="w"> </span>firewall-cmd<span class="w"> </span>--reload
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<h2 id="create-the-apps-account">Create the App's Account<a class="headerlink" href="#create-the-apps-account" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">;</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">RANDOM</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="n">REQUIRE</span><span class="w"> </span><span class="n">SSL</span><span class="p">;</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
+</code></pre></div>
+<p>MySQL shows the password <strong>once</strong>. Put it straight into your password store.</p>
+<h2 id="set-up-backups">Set Up Backups<a class="headerlink" href="#set-up-backups" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> the app goes live. Follow <a href="../operations/backup-restore/">Backup and restore</a>, and test a restore.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service-name&gt;<span class="w">   </span><span class="c1"># Active: running</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>&lt;service-name&gt;<span class="w"> </span>-n<span class="w"> </span><span class="m">20</span><span class="w"> </span>--no-pager<span class="w">  </span><span class="c1"># no ERROR lines</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;port&gt;<span class="w">            </span><span class="c1"># service listening on expected port</span>
+<p>From the app server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>mysql<span class="w"> </span>--host<span class="o">=</span>&lt;host&gt;<span class="w"> </span>--user<span class="o">=</span>&lt;user&gt;<span class="w"> </span>--password<span class="w"> </span>--ssl-mode<span class="o">=</span>REQUIRED<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT 1 AS ok"</span>
 </code></pre></div>
-<hr />
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ul>
+<li>With a certificate from your CA, use <code>--ssl-mode=VERIFY_IDENTITY --ssl-ca=ca.pem</code> instead</li>
+<li>MySQL starts by itself after a reboot</li>
+<li>A login from an address that isn't allowed is refused</li>
+<li>A backup finished, and a test restore worked</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Mysql — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Mysql — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Mysql — How It Works</a></li>
+<li><a href="../operations/procedures/">MySQL — Procedures</a></li>
+<li><a href="../security/hardening/">MySQL — Hardening</a></li>
+<li><a href="../architecture/how-it-works/">MySQL — How it works</a></li>
 </ul>
 
 
@@ -7888,7 +7935,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     

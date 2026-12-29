@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about MySQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about MySQL versions, memory, binary logs, upgrades, replicas, connections, slow queries and backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/linux/mysql/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about MySQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/compute/linux/mysql/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about MySQL versions, memory, binary logs, upgrades, replicas, connections, slow queries and backups.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about MySQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about MySQL versions, memory, binary logs, upgrades, replicas, connections, slow queries and backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about MySQL operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about MySQL versions, memory, binary logs, upgrades, replicas, connections, slow queries and backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/operations/faq.png" />
 </head>
   
@@ -2611,7 +2611,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — CLI Reference
+    MySQL — CLI Reference
   
 
     
@@ -2750,7 +2750,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -2808,7 +2808,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Install &amp; Upgrade
+    MySQL — Install &amp; Upgrade
   
 
     
@@ -2864,7 +2864,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Scripts
+    MySQL — Scripts
   
 
     
@@ -8065,7 +8065,7 @@
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — CLI Reference</span>
+      <span class="kb-topnav__title">MySQL — CLI Reference</span>
     </a>
     
 
@@ -8116,40 +8116,46 @@
 
 
 <h1 id="mysql-frequently-asked-questions">MySQL — Frequently Asked Questions<a class="headerlink" href="#mysql-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Linux · MySQL 8.x</em></p>
 <div class="kb-summary">
-<p>Common questions about MySQL operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers about versions, memory, upgrades, replicas and backups.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL — Frequently Asked Questions" src="../../../../../assets/compute-linux-mysql-operations-faq.svg" /></p>
+<p><img alt="MySQL — Frequently Asked Questions diagram: Choose a supported version, Test your backups, Watch replicas and disk" src="kroki-generated-577454d3-2aab-3eab-86ce-c9baa4ca61aa.svg" /></p>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What MySQL version is recommended for new deployments?</strong>
-A: MySQL 8.0 LTS or 8.4 LTS (Innovation release). Avoid 5.7 — EOL October 2023. Check with <code>mysql --version</code> or <code>SELECT VERSION();</code> from the MySQL prompt.</p>
-<p><strong>Q: How do I check the current MySQL version?</strong>
-A: <code>mysql --version</code></p>
+<p><strong>Q: Which version should I use for a new server?</strong>
+A: A long-term (LTS) version that your app supports. In December 2026 those are 9.7 and 8.4. <strong>Don't start on 8.0</strong>, because its support ended in April 2026. See <a href="../../release-notes/">Version history</a>.</p>
+<p><strong>Q: How do I see which version is running?</strong>
+A: Run <code>SELECT VERSION();</code> on the server. <code>mysql --version</code> only shows the version of the client tool.</p>
+<p><strong>Q: Is MariaDB the same as MySQL?</strong>
+A: No. They started from the same code, but backups, replication and some commands are different now. Use MariaDB's own guides for MariaDB.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default InnoDB buffer pool size and when should it change?</strong>
-A: Default is 128 MB — far too small for production. Set to 70-80% of available RAM: <code>innodb_buffer_pool_size = 12G</code> in <code>my.cnf</code>. Restart MySQL after changing this parameter.</p>
-<p><strong>Q: How do I enable MySQL binary logging for replication or point-in-time recovery?</strong>
-A: Add <code>log_bin = /var/log/mysql/mysql-bin.log</code> and <code>server_id = 1</code> to <code>my.cnf</code>. Restart MySQL. Verify with <code>SHOW VARIABLES LIKE 'log_bin';</code>. Required for replication and PITR.</p>
+<p><strong>Q: How much memory should I give it?</strong>
+A: The default <code>innodb_buffer_pool_size</code> is only 128 MB. On a server that only runs MySQL, people often use 50 to 75% of the memory. You can change it <a href="../procedures/#change-the-memory-size">without a restart</a>.</p>
+<p><strong>Q: Do I need to turn on the binary log?</strong>
+A: No, it's on by default. Check with <code>SHOW VARIABLES LIKE 'log_bin';</code>. Replication and going back to a point in time both need it.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I perform a MySQL minor version upgrade without downtime?</strong>
-A: For replicated setups: upgrade the replica first, promote it, then upgrade the old primary. Use <code>CHANGE REPLICATION SOURCE TO</code> to re-establish replication. For standalone, schedule a maintenance window.</p>
-<p><strong>Q: What is the correct procedure to add a new MySQL replica?</strong>
-A: Take a consistent dump with <code>mysqldump --single-transaction --source-data=2</code>, restore to new host, then run <code>CHANGE REPLICATION SOURCE TO</code> with the binary log position. Verify with <code>SHOW REPLICA STATUS\G</code>.</p>
+<p><strong>Q: Can I go from 8.0 straight to 9.7?</strong>
+A: No. Go to 8.4 first. See <a href="../install-upgrade/">Install and upgrade</a>.</p>
+<p><strong>Q: How do I upgrade with very little downtime?</strong>
+A: Upgrade the replicas first, switch the apps to one of them, then upgrade the old source.</p>
+<p><strong>Q: How do I add a replica?</strong>
+A: See <a href="../procedures/#add-a-replica">Add a replica</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: MySQL shows 'Too many connections'. What does it mean?</strong>
-A: Active connections hit <code>max_connections</code> limit (default 151). Increase: <code>SET GLOBAL max_connections = 500;</code>. Also check for connection leaks in the application — use connection pooling (ProxySQL or application-level).</p>
-<p><strong>Q: Query performance degraded — where do I start?</strong>
-A: Enable the slow query log (<code>slow_query_log = 1</code>, <code>long_query_time = 1</code>). Use <code>EXPLAIN</code> on slow queries. Check <code>SHOW ENGINE INNODB STATUS</code> for lock waits. Review index usage with <code>sys.schema_unused_indexes</code>.</p>
+<p><strong>Q: What does "Too many connections" mean?</strong>
+A: Every connection is in use. The default limit is 151. Find the app that holds the most before you raise it, because each connection can use more memory.</p>
+<p><strong>Q: Queries got slow. Where do I start?</strong>
+A: Look for blocked sessions, then for slow queries. See <a href="../../troubleshooting/common-issues/#queries-are-slow">Common issues</a>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up MySQL?</strong>
-A: Full dump weekly (<code>mysqldump</code> or <code>xtrabackup</code>), binary log backups every 15-30 minutes for PITR. Test restores monthly. For critical databases, use MySQL Enterprise Backup or Percona XtraBackup for hot backups.</p>
-<p><strong>Q: Can I restore a single table without a full database restore?</strong>
-A: Yes — with <code>mysqldump</code>, restore the specific table: <code>mysql db_name &lt; table_dump.sql</code>. With InnoDB transportable tablespaces (<code>DISCARD TABLESPACE</code> / <code>IMPORT TABLESPACE</code>) for large tables.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Is a replica a backup?</strong>
+A: No. A bad <code>DELETE</code> is copied to the replica too. You need backups as well.</p>
+<p><strong>Q: How often should I back up?</strong>
+A: Ask the owner how much data they can afford to lose. Regular full backups, plus copies of the binary logs, let you go back to almost any moment.</p>
+<p><strong>Q: Can I restore just one table?</strong>
+A: Yes. Restore to a test server first, then copy the table. See <a href="../backup-restore/#get-back-one-table">Get back one table</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">MySQL Operations</a></li>
-<li><a href="../../../troubleshooting//">MySQL Troubleshooting</a></li>
+<li><a href="../">MySQL — Operations</a></li>
+<li><a href="../../troubleshooting/">MySQL — Troubleshooting</a></li>
 </ul>
 
 
@@ -8173,7 +8179,7 @@ A: Yes — with <code>mysqldump</code>, restore the specific table: <code>mysql 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 05:23:42 UTC"><span class="timeago" datetime="2026-11-29T05:23:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 05:23:42 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     
@@ -8210,7 +8216,7 @@ A: Yes — with <code>mysqldump</code>, restore the specific table: <code>mysql 
     
     <a href="../cli-reference/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — CLI Reference</span>
+      <span class="kb-topnav__title">MySQL — CLI Reference</span>
     </a>
     
 
@@ -8230,7 +8236,7 @@ A: Yes — with <code>mysqldump</code>, restore the specific table: <code>mysql 
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Previous: MySQL / MariaDB — CLI Reference">
+    <a href="../cli-reference/" class="kb-mobile-nav__btn" title="Previous: MySQL — CLI Reference">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8268,7 +8274,7 @@ A: Yes — with <code>mysqldump</code>, restore the specific table: <code>mysql 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../cli-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL / MariaDB — CLI Reference">
+          <a href="../cli-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL — CLI Reference">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8278,7 +8284,7 @@ A: Yes — with <code>mysqldump</code>, restore the specific table: <code>mysql 
                 Previous
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — CLI Reference
+                MySQL — CLI Reference
               </div>
             </div>
           </a>

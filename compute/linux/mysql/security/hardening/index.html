@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL hardening — removing defaults, binding to specific interfaces, disabling LOAD DATA LOCAL, audit plugin, and CIS benchmark key controls.">
+        <meta name="description" content="Harden MySQL: secure installation, limit network access and accounts, safe settings, file permissions, logging and updates.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MySQL / MariaDB — Hardening - Chris KB</title>
+        <title>MySQL — Hardening - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Hardening", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL hardening — removing defaults, binding to specific interfaces, disabling LOAD DATA LOCAL, audit plugin, and CIS benchmark key controls.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Hardening", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Harden MySQL: secure installation, limit network access and accounts, safe settings, file permissions, logging and updates.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MySQL / MariaDB — Hardening - Chris KB" />
-<meta property="og:description" content="MySQL hardening — removing defaults, binding to specific interfaces, disabling LOAD DATA LOCAL, audit plugin, and CIS benchmark key controls." />
+<meta property="og:title" content="MySQL — Hardening - Chris KB" />
+<meta property="og:description" content="Harden MySQL: secure installation, limit network access and accounts, safe settings, file permissions, logging and updates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MySQL / MariaDB — Hardening - Chris KB" />
-<meta property="twitter:description" content="MySQL hardening — removing defaults, binding to specific interfaces, disabling LOAD DATA LOCAL, audit plugin, and CIS benchmark key controls." />
+<meta property="twitter:title" content="MySQL — Hardening - Chris KB" />
+<meta property="twitter:description" content="Harden MySQL: secure installation, limit network access and accounts, safe settings, file permissions, logging and updates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/hardening.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mysql-mariadb-hardening" class="md-skip">
+        <a href="#mysql-hardening" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MySQL / MariaDB — Hardening
+              MySQL — Hardening
             
           </span>
         </div>
@@ -2651,7 +2651,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Access Control
+    MySQL — Access Control
   
 
     
@@ -2679,7 +2679,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Authentication
+    MySQL — Authentication
   
 
     
@@ -2707,7 +2707,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Encryption
+    MySQL — Encryption
   
 
     
@@ -2744,7 +2744,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Hardening
+    MySQL — Hardening
   
 
     
@@ -2762,7 +2762,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Hardening
+    MySQL — Hardening
   
 
     
@@ -2799,10 +2799,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-install-hardening-steps" class="md-nav__link">
+  <a href="#run-the-secure-installation-tool" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Install Hardening Steps
+        Run the Secure Installation Tool
       
     </span>
   </a>
@@ -2810,10 +2810,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-hardening-mysqldcnf" class="md-nav__link">
+  <a href="#limit-network-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration Hardening (mysqld.cnf)
+        Limit Network Access
       
     </span>
   </a>
@@ -2821,10 +2821,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#os-level-controls" class="md-nav__link">
+  <a href="#clean-up-the-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        OS-Level Controls
+        Clean Up the Accounts
       
     </span>
   </a>
@@ -2832,10 +2832,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#audit-logging" class="md-nav__link">
+  <a href="#check-the-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Audit Logging
+        Check the Settings
       
     </span>
   </a>
@@ -2843,10 +2843,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-cis-benchmark-controls" class="md-nav__link">
+  <a href="#protect-the-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key CIS Benchmark Controls
+        Protect the Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#record-who-does-what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Record Who Does What
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stay-up-to-date" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stay Up to Date
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7992,7 +8025,7 @@
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Encryption</span>
+      <span class="kb-topnav__title">MySQL — Encryption</span>
     </a>
     
 
@@ -8035,107 +8068,108 @@
   
 
 
-<h1 id="mysql-mariadb-hardening">MySQL / MariaDB — Hardening<a class="headerlink" href="#mysql-mariadb-hardening" title="Permanent link">&para;</a></h1>
+<h1 id="mysql-hardening">MySQL — Hardening<a class="headerlink" href="#mysql-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL hardening — removing defaults, binding to specific interfaces, disabling LOAD DATA LOCAL, audit plugin, and CIS benchmark key controls.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Close the common gaps in a MySQL server without locking out the people and apps that need it.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Hardening" src="../../../../../assets/compute-linux-mysql-security-hardening.svg" /></p>
+<p><img alt="MySQL — Hardening diagram: Install the latest update, Run the secure installation tool, Limit who can reach the server, Clean up the accounts, Require TLS" src="kroki-generated-0276964b-eff4-386d-b485-fc6f747ac964.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a MySQL account that can manage users and settings</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one admin session open</strong> until you have tested a new login</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="post-install-hardening-steps">Post-Install Hardening Steps<a class="headerlink" href="#post-install-hardening-steps" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Run secure installation wizard</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>mysql_secure_installation
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Sets root password, removes anonymous users, disables remote root, removes test DB</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2. Verify no anonymous users remain</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT user, host FROM mysql.user WHERE user='';"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 3. Verify no remote root access</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT user, host FROM mysql.user WHERE user='root' AND host != 'localhost';"</span>
+<h2 id="run-the-secure-installation-tool">Run the Secure Installation Tool<a class="headerlink" href="#run-the-secure-installation-tool" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>mysql_secure_installation
 </code></pre></div>
-<h2 id="configuration-hardening-mysqldcnf">Configuration Hardening (<code>mysqld.cnf</code>)<a class="headerlink" href="#configuration-hardening-mysqldcnf" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[mysqld]</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Bind to specific IP — never 0.0.0.0 in production</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">bind-address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">127.0.0.1</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Disable LOAD DATA LOCAL (file exfiltration risk)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="na">local_infile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">OFF</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Disable symbolic links</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="na">symbolic-links</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Restrict file operations to datadir</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="na">secure_file_priv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/var/lib/mysql-files/</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Disable general query log in production (contains all queries including passwords)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="na">general_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">OFF</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># Enable slow query log for tuning</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="na">slow_query_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ON</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="na">long_query_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<h2 id="os-level-controls">OS-Level Controls<a class="headerlink" href="#os-level-controls" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># MySQL process should run as mysql user</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>mysqld<span class="w">   </span><span class="c1"># uid should be mysql</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Datadir permissions</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ls<span class="w"> </span>-la<span class="w"> </span>/var/lib/mysql<span class="w">   </span><span class="c1"># should be mysql:mysql 750</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Restrict config file</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">640</span><span class="w"> </span>/etc/mysql/mysql.conf.d/mysqld.cnf
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>sudo<span class="w"> </span>chown<span class="w"> </span>root:mysql<span class="w"> </span>/etc/mysql/mysql.conf.d/mysqld.cnf
+<p>It can set password rules, remove accounts with no name, stop <code>root</code> from logging in over the network, and remove the test database. <strong>Read each question.</strong> Check that nobody uses the test database first.</p>
+<h2 id="limit-network-access">Limit Network Access<a class="headerlink" href="#limit-network-access" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Set <code>bind_address</code> to the address that apps use. This needs a restart</li>
+<li>Allow port 3306 in the firewall only from the app servers, replicas and admin computers</li>
+<li>Port 33060 (X Protocol) is on by default too. If nobody uses it, set <code>mysqlx = OFF</code></li>
+<li>Never make MySQL reachable from the internet</li>
+</ul>
+<h2 id="clean-up-the-accounts">Clean Up the Accounts<a class="headerlink" href="#clean-up-the-accounts" title="Permanent link">&para;</a></h2>
+<p>Every row in this list needs a reason:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">plugin</span><span class="p">,</span><span class="w"> </span><span class="n">account_locked</span><span class="p">,</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">       </span><span class="n">super_priv</span><span class="p">,</span><span class="w"> </span><span class="n">file_priv</span><span class="p">,</span><span class="w"> </span><span class="n">grant_priv</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">WHERE</span><span class="w"> </span><span class="k">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'%'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">super_priv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Y'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">file_priv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Y'</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">   </span><span class="k">OR</span><span class="w"> </span><span class="p">(</span><span class="k">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'root'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">host</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'localhost'</span><span class="p">,</span><span class="w"> </span><span class="s1">'127.0.0.1'</span><span class="p">,</span><span class="w"> </span><span class="s1">'::1'</span><span class="p">));</span>
 </code></pre></div>
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- MariaDB only. For MySQL, use MySQL Enterprise Audit (commercial).</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">INSTALL</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="n">server_audit</span><span class="w"> </span><span class="n">SONAME</span><span class="w"> </span><span class="s1">'server_audit.so'</span><span class="p">;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">server_audit_logging</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">server_audit_events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CONNECT,QUERY_DDL,QUERY_DML'</span><span class="p">;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">server_audit_file_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'/var/log/mysql/audit.log'</span><span class="p">;</span>
+<p>Ask the owner before you remove one. See <a href="../access-control/#remove-an-account">Remove an account</a>.</p>
+<h2 id="check-the-settings">Check the Settings<a class="headerlink" href="#check-the-settings" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">variable_name</span><span class="w"> </span><span class="k">IN</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="p">(</span><span class="s1">'local_infile'</span><span class="p">,</span><span class="w"> </span><span class="s1">'secure_file_priv'</span><span class="p">,</span><span class="w"> </span><span class="s1">'require_secure_transport'</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">   </span><span class="s1">'general_log'</span><span class="p">,</span><span class="w"> </span><span class="s1">'log_error'</span><span class="p">,</span><span class="w"> </span><span class="s1">'bind_address'</span><span class="p">);</span>
 </code></pre></div>
-<h2 id="key-cis-benchmark-controls">Key CIS Benchmark Controls<a class="headerlink" href="#key-cis-benchmark-controls" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Check</th>
+<th>Setting</th>
+<th>Safe value</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>No anonymous accounts</td>
-<td><code>SELECT user FROM mysql.user WHERE user=''</code> → 0 rows</td>
+<td><code>local_infile</code></td>
+<td><code>OFF</code></td>
+<td>Stops clients from loading their own files into MySQL</td>
 </tr>
 <tr>
-<td>No remote root</td>
-<td><code>SELECT host FROM mysql.user WHERE user='root' AND host != 'localhost'</code> → 0 rows</td>
+<td><code>secure_file_priv</code></td>
+<td>A folder, or <code>NULL</code></td>
+<td>An empty value lets <code>FILE</code> users write in many places</td>
 </tr>
 <tr>
-<td><code>local_infile = OFF</code></td>
-<td><code>SHOW VARIABLES LIKE 'local_infile'</code> → OFF</td>
+<td><code>require_secure_transport</code></td>
+<td><code>ON</code></td>
+<td>Refuses unencrypted logins. <a href="../encryption/#require-tls">Check the apps first</a></td>
 </tr>
 <tr>
-<td><code>log_error</code> set</td>
-<td><code>SHOW VARIABLES LIKE 'log_error'</code> → path set</td>
-</tr>
-<tr>
-<td>TLS in use</td>
-<td>Over TCP: <code>SHOW SESSION STATUS LIKE 'Ssl_cipher'</code> → not empty</td>
+<td><code>general_log</code></td>
+<td><code>OFF</code></td>
+<td>It records every query, and the data in them</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="protect-the-files">Protect the Files<a class="headerlink" href="#protect-the-files" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>stat<span class="w"> </span>-c<span class="w"> </span><span class="s1">'%a %U:%G %n'</span><span class="w"> </span>/var/lib/mysql
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ps<span class="w"> </span>-o<span class="w"> </span><span class="nv">user</span><span class="o">=</span><span class="w"> </span>-C<span class="w"> </span>mysqld
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Everything in the data folder should belong to <code>mysql</code>, and other users shouldn't be able to read it. MySQL should run as <code>mysql</code>, <strong>not as root</strong>. Files with passwords in them need mode <code>600</code>.</p>
+<h2 id="record-who-does-what">Record Who Does What<a class="headerlink" href="#record-who-does-what" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The error log shows failed logins if you set <code>log_error_verbosity = 3</code></li>
+<li>MySQL's own audit log needs a paid edition. Percona Server has a free one</li>
+<li>Audit plugins for MariaDB aren't made for MySQL, so don't load them</li>
+<li>Send the logs to another server, so an attacker can't delete them</li>
+</ul>
+<h2 id="stay-up-to-date">Stay Up to Date<a class="headerlink" href="#stay-up-to-date" title="Permanent link">&para;</a></h2>
+<p>Install updates for your LTS version soon after they come out, because they include security fixes. <strong>MySQL 8.0 is out of support.</strong> See <a href="../../operations/install-upgrade/">Install and upgrade</a>.</p>
+<p>The <a href="https://www.cisecurity.org/benchmark/oracle_mysql">CIS MySQL Benchmarks</a> have a longer list. Use the one for your version.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every app, replica and backup still works</li>
+<li><code>root</code> can't log in from another computer</li>
+<li>A login without TLS is refused</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Mysql — Authentication</a></li>
-<li><a href="../access-control/">Mysql — Access Control</a></li>
-<li><a href="../encryption/">Mysql — Encryption</a></li>
+<li><a href="../authentication/">MySQL — Authentication</a></li>
+<li><a href="../access-control/">MySQL — Access control</a></li>
+<li><a href="../encryption/">MySQL — Encryption</a></li>
 </ul>
 
 
@@ -8159,7 +8193,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     
@@ -8196,7 +8230,7 @@
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Encryption</span>
+      <span class="kb-topnav__title">MySQL — Encryption</span>
     </a>
     
 
@@ -8216,7 +8250,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: MySQL / MariaDB — Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Previous: MySQL — Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8254,7 +8288,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL / MariaDB — Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL — Encryption">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8264,7 +8298,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Encryption
+                MySQL — Encryption
               </div>
             </div>
           </a>

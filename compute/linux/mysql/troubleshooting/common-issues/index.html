@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL/MariaDB troubleshooting: replication broken, lock waits, Too many connections, table corruption, InnoDB crash recovery, and slow query log analysis.">
+        <meta name="description" content="Fix common MySQL problems: failed logins, too many connections, blocking, slow queries, full disks, broken replication and deadlocks.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Common Issues", "url": "https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL/MariaDB troubleshooting: replication broken, lock waits, Too many connections, table corruption, InnoDB crash recovery, and slow query log analysis.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Common Issues", "url": "https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common MySQL problems: failed logins, too many connections, blocking, slow queries, full disks, broken replication and deadlocks.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — Common Issues - Chris KB" />
-<meta property="og:description" content="MySQL/MariaDB troubleshooting: replication broken, lock waits, Too many connections, table corruption, InnoDB crash recovery, and slow query log analysis." />
+<meta property="og:description" content="Fix common MySQL problems: failed logins, too many connections, blocking, slow queries, full disks, broken replication and deadlocks." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — Common Issues - Chris KB" />
-<meta property="twitter:description" content="MySQL/MariaDB troubleshooting: replication broken, lock waits, Too many connections, table corruption, InnoDB crash recovery, and slow query log analysis." />
+<meta property="twitter:description" content="Fix common MySQL problems: failed logins, too many connections, blocking, slow queries, full disks, broken replication and deadlocks." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/troubleshooting/common-issues.png" />
 </head>
   
@@ -2772,17 +2772,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2794,10 +2783,87 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#database-performance-troubleshooting" class="md-nav__link">
+  <a href="#the-server-doesnt-answer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database — Performance Troubleshooting
+        The Server Doesn't Answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logins-fail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logins Fail
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#too-many-connections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Too Many Connections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#queries-are-slow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queries Are Slow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-disk-is-filling-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Disk Is Filling Up
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replication-stopped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replication Stopped
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deadlocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deadlocks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#signs-of-damaged-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Signs of Damaged Data
       
     </span>
   </a>
@@ -8015,97 +8081,158 @@
 
 <h1 id="mysql-mariadb-common-issues">MySQL / MariaDB — Common Issues<a class="headerlink" href="#mysql-mariadb-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL/MariaDB troubleshooting: replication broken, lock waits, <code>Too many connections</code>, table corruption, InnoDB crash recovery, and slow query log analysis.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Common MySQL problems, how to find the cause, and the safe first step for each one.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Common Issues" src="../../../../../assets/compute-linux-mysql-troubleshooting-common-issues.svg" /></p>
-<p><img alt="MySQL / MariaDB — Common Issues diagram: Diagnostic Flow, Database — Performance Troubleshooting, Verify resolution" src="kroki-generated-739d2965-0e48-3503-ab0a-4681b0e8503f.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="MySQL / MariaDB — Common Issues diagram: What is wrong?, Check the service and its log, Check the account and host, Look for blocking" src="kroki-generated-c5de16b7-3fd4-394f-b7cd-e5b58ebb8d43.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> a MySQL admin account, and root on the server</li>
+<li><strong>Changes:</strong> read first. <strong>Save the log and the exact error</strong> before you restart anything</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="database-performance-troubleshooting">Database — Performance Troubleshooting<a class="headerlink" href="#database-performance-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># OS resource view</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>top<span class="w"> </span>-b<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">        </span><span class="c1"># check wa (I/O wait) column</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">    </span><span class="c1"># %util, await, r/s, w/s on DB disk</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>free<span class="w"> </span>-h<span class="w">           </span><span class="c1"># check swap usage — DB paging = critical</span>
+<div class="admonition danger">
+<p class="admonition-title">Don't use the old flowchart</p>
+<p>An older version of this page had a flowchart with missing labels. <strong>Don't use saved or printed copies.</strong></p>
+</div>
+<h2 id="the-server-doesnt-answer">The Server Doesn't Answer<a class="headerlink" href="#the-server-doesnt-answer" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>systemctl<span class="w"> </span>status<span class="w"> </span>mysqld
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/mysqld.log
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>df<span class="w"> </span>-h<span class="w"> </span>&lt;data_folder&gt;
 </code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Currently executing requests sorted by CPU</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">cpu_time</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">total_elapsed_time</span><span class="o">/</span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">elapsed_sec</span><span class="p">,</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="k">LEFT</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="nb">text</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query_text</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="n">r</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">CROSS</span><span class="w"> </span><span class="n">APPLY</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_sql_text</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">sql_handle</span><span class="p">)</span><span class="w"> </span><span class="n">t</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s1">'background'</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">cpu_time</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">-- Top queries by total CPU (Query Store — SQL Server 2016+)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">TOP</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="n">qt</span><span class="p">.</span><span class="n">query_sql_text</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">avg_cpu_time</span><span class="o">/</span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_cpu_ms</span><span class="p">,</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">avg_logical_io_reads</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">count_executions</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_query_text</span><span class="w"> </span><span class="n">qt</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_query</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">qt</span><span class="p">.</span><span class="n">query_text_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">query_text_id</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_plan</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">query_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">query_id</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">query_store_runtime_stats</span><span class="w"> </span><span class="n">rs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">plan_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">plan_id</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">avg_cpu_time</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1">-- Missing index recommendations</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">equality_columns</span><span class="p">,</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">inequality_columns</span><span class="p">,</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">included_columns</span><span class="p">,</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">       </span><span class="n">mid</span><span class="p">.</span><span class="k">statement</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="n">migs</span><span class="p">.</span><span class="n">avg_user_impact</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_missing_index_details</span><span class="w"> </span><span class="n">mid</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_missing_index_groups</span><span class="w"> </span><span class="n">mig</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">mid</span><span class="p">.</span><span class="n">index_handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">index_handle</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_missing_index_group_stats</span><span class="w"> </span><span class="n">migs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">mig</span><span class="p">.</span><span class="n">index_group_handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">migs</span><span class="p">.</span><span class="n">group_handle</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">migs</span><span class="p">.</span><span class="n">avg_user_impact</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="c1">-- Blocking chains</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">wait_time</span><span class="o">/</span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">wait_sec</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- PostgreSQL: cache hit ratio (target &gt; 99%)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">heap_blks_hit</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="k">sum</span><span class="p">(</span><span class="n">heap_blks_hit</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">heap_blks_read</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">cache_hit_pct</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_statio_user_tables</span><span class="p">;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1">-- MySQL: InnoDB buffer pool hit ratio</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">STATUS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'Innodb_buffer_pool_read%'</span><span class="p">;</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1">-- Formula: (read_requests - disk_reads) / read_requests * 100</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1">-- SQL Server: page life expectancy (target &gt; 300s per 4GB RAM)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">object_name</span><span class="p">,</span><span class="w"> </span><span class="n">counter_name</span><span class="p">,</span><span class="w"> </span><span class="n">cntr_value</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_os_performance_counters</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">counter_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Page life expectancy'</span><span class="p">;</span>
+<p>On Ubuntu, the service is called <code>mysql</code>, and the log is usually <code>/var/log/mysql/error.log</code>. Common causes are a full disk, a mistake in a settings file and wrong file permissions.</p>
+<p>After a crash, MySQL repairs itself when it starts, and this can take a while. <strong>Don't stop it while it's doing that.</strong></p>
+<h2 id="logins-fail">Logins Fail<a class="headerlink" href="#logins-fail" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What it usually means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Access denied for user</code></td>
+<td>Wrong password, or no account for that user <strong>and host</strong></td>
+</tr>
+<tr>
+<td><code>Host is not allowed to connect</code></td>
+<td>No account matches the computer you're connecting from</td>
+</tr>
+<tr>
+<td><code>Authentication plugin ... cannot be loaded</code></td>
+<td>The app's driver is too old for <code>caching_sha2_password</code></td>
+</tr>
+<tr>
+<td><code>Can't connect to MySQL server</code></td>
+<td>MySQL is down, or the network or firewall blocks it</td>
+</tr>
+</tbody>
+</table>
+<p>In MySQL, <code>'app'@'10.0.1.5'</code> and <code>'app'@'%'</code> are <strong>two different accounts</strong>. See which ones exist:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">plugin</span><span class="p">,</span><span class="w"> </span><span class="n">account_locked</span><span class="p">,</span><span class="w"> </span><span class="n">password_expired</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Too many connections exhausting max_connections (PostgreSQL)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT count(*), state FROM pg_stat_activity GROUP BY state;"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW max_connections;"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># MySQL threads_connected approaching max_connections</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW STATUS LIKE 'Threads_connected';"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW VARIABLES LIKE 'max_connections';"</span>
-</code></pre></div></p>
-<p><img alt="MySQL / MariaDB — Common Issues — Diagram" src="../../../../../assets/compute-linux-mysql-troubleshooting-common-issues-diagram.svg" /></p>
-<hr />
+<p>Don't start MySQL with <code>--skip-grant-tables</code> to get in. It turns off all passwords and access rights.</p>
+<h2 id="too-many-connections">Too Many Connections<a class="headerlink" href="#too-many-connections" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="n">substring_index</span><span class="p">(</span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="s1">':'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">client</span><span class="p">,</span><span class="w"> </span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">processlist</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+<p>MySQL keeps one extra connection for administrators, so you can usually still get in. Ask the owner of the app at the top of the list to fix it. A higher <code>max_connections</code> uses more memory, so treat it as a short-term fix.</p>
+<h2 id="queries-are-slow">Queries Are Slow<a class="headerlink" href="#queries-are-slow" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look for <a href="../../operations/procedures/#end-a-stuck-session">blocked sessions</a></li>
+<li>
+<p>Check the server for high CPU use, swapping or slow disks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>free<span class="w"> </span>-h
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+</li>
+<li>
+<p>Find what uses the most time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">exec_count</span><span class="p">,</span><span class="w"> </span><span class="n">total_latency</span><span class="p">,</span><span class="w"> </span><span class="n">avg_latency</span><span class="p">,</span><span class="w"> </span><span class="n">rows_examined</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">statement_analysis</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Look at the plan with <code>EXPLAIN</code>. <strong><code>EXPLAIN ANALYZE</code> really runs the query</strong></p>
+</li>
+<li>If the plan's row counts are far off, run <code>ANALYZE TABLE &lt;table&gt;;</code> at a quiet time</li>
+</ol>
+<h2 id="the-disk-is-filling-up">The Disk Is Filling Up<a class="headerlink" href="#the-disk-is-filling-up" title="Permanent link">&para;</a></h2>
+<p><strong>Never delete MySQL's files by hand.</strong> You can lose the whole database.</p>
+<ol>
+<li>
+<p>See what's using the space:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>du<span class="w"> </span>-xh<span class="w"> </span>--max-depth<span class="o">=</span><span class="m">1</span><span class="w"> </span>&lt;data_folder&gt;
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+</li>
+<li>
+<p>If it's the binary logs, <a href="../../operations/procedures/#clean-up-binary-logs">clean them up safely</a></p>
+</li>
+<li>If <code>ibtmp1</code> is large, a query made a huge temporary table. Find the query first. The file shrinks when MySQL restarts</li>
+<li>If the <code>undo</code> files are large, look for a transaction that has been open for a long time</li>
+<li>Add disk space if you can. That's the safest fix</li>
+</ol>
+<p>Deleting rows doesn't free disk space. <code>OPTIMIZE TABLE</code> can, but it needs <strong>more</strong> space while it runs.</p>
+<h2 id="replication-stopped">Replication Stopped<a class="headerlink" href="#replication-stopped" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">REPLICA</span><span class="w"> </span><span class="n">STATUS</span><span class="err">\</span><span class="k">G</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Replica_IO_Running: Connecting</code></td>
+<td>Check the network, the login and the certificate</td>
+</tr>
+<tr>
+<td>Error 1236, and the log file is missing</td>
+<td>The source removed files the replica needed. Rebuild the replica</td>
+</tr>
+<tr>
+<td>Error 1062 or 1032</td>
+<td><strong>The data is different.</strong> Find out who wrote to the replica, then rebuild it</td>
+</tr>
+</tbody>
+</table>
+<p>Don't skip the error. Replication starts again, but the replica stays wrong. See <a href="../../operations/procedures/#add-a-replica">Add a replica</a>.</p>
+<h2 id="deadlocks">Deadlocks<a class="headerlink" href="#deadlocks" title="Permanent link">&para;</a></h2>
+<p>MySQL undoes one of the transactions by itself. <code>SHOW ENGINE INNODB STATUS\G</code> shows the last one. The app should try again, and the lasting fix is to change rows in the same order everywhere.</p>
+<h2 id="signs-of-damaged-data">Signs of Damaged Data<a class="headerlink" href="#signs-of-damaged-data" title="Permanent link">&para;</a></h2>
+<p>Watch for <code>Database page corruption</code> in the error log, or crashes that keep coming back.</p>
+<div class="admonition danger">
+<p class="admonition-title">Stop and get help</p>
+<p>Stop the apps, then stop MySQL and <strong>copy the whole data folder</strong> before you try anything. <code>innodb_force_recovery</code> can lose data at higher levels. Use it only to dump the data, on a copy, with expert help. A restore or a healthy replica is often the safest way back.</p>
+</div>
+<p>Find out why it happened. A failing disk will do it again.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The app works, and its owner agrees</li>
+<li>The error log has no new errors</li>
+<li>The <a href="../../operations/health-checks/">health check</a> passes</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Mysql — Diagnostics</a></li>
-<li><a href="../escalation/">Mysql — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Mysql — Health Checks</a></li>
+<li><a href="../diagnostics/">MySQL — Diagnostics</a></li>
+<li><a href="../escalation/">MySQL — Escalation</a></li>
+<li><a href="../../operations/health-checks/">MySQL — Health checks</a></li>
 </ul>
 
 
@@ -8129,7 +8256,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     

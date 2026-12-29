@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL/MariaDB procedures: schema changes with pt-online-schema-change, user and privilege management, failover promotion, and maintenance window tasks.">
+        <meta name="description" content="MySQL procedures: change big tables safely, end a stuck session, clean up binary logs, resize memory, add a replica and fail over.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Procedures", "url": "https://chrisanastasiadis.com/compute/linux/mysql/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL/MariaDB procedures: schema changes with pt-online-schema-change, user and privilege management, failover promotion, and maintenance window tasks.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Procedures", "url": "https://chrisanastasiadis.com/compute/linux/mysql/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL procedures: change big tables safely, end a stuck session, clean up binary logs, resize memory, add a replica and fail over.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — Procedures - Chris KB" />
-<meta property="og:description" content="MySQL/MariaDB procedures: schema changes with pt-online-schema-change, user and privilege management, failover promotion, and maintenance window tasks." />
+<meta property="og:description" content="MySQL procedures: change big tables safely, end a stuck session, clean up binary logs, resize memory, add a replica and fail over." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/operations/procedures.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — Procedures - Chris KB" />
-<meta property="twitter:description" content="MySQL/MariaDB procedures: schema changes with pt-online-schema-change, user and privilege management, failover promotion, and maintenance window tasks." />
+<meta property="twitter:description" content="MySQL procedures: change big tables safely, end a stuck session, clean up binary logs, resize memory, add a replica and fail over." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/operations/procedures.png" />
 </head>
   
@@ -2611,7 +2611,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — CLI Reference
+    MySQL — CLI Reference
   
 
     
@@ -2695,7 +2695,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Install &amp; Upgrade
+    MySQL — Install &amp; Upgrade
   
 
     
@@ -2787,10 +2787,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#database-maintenance-procedures" class="md-nav__link">
+  <a href="#change-a-big-table" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database — Maintenance Procedures
+        Change a Big Table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#end-a-stuck-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        End a Stuck Session
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#give-disk-space-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Give Disk Space Back
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clean-up-binary-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clean Up Binary Logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-memory-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change the Memory Size
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-a-replica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add a Replica
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fail-over-to-a-replica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fail Over to a Replica
       
     </span>
   </a>
@@ -2842,7 +2908,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Scripts
+    MySQL — Scripts
   
 
     
@@ -8043,7 +8109,7 @@
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">MySQL — Install &amp; Upgrade</span>
     </a>
     
 
@@ -8054,7 +8120,7 @@
 
     
     <a href="../scripts/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">MySQL / MariaDB — Scripts</span>
+      <span class="kb-topnav__title">MySQL — Scripts</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8088,149 +8154,143 @@
 
 <h1 id="mysql-mariadb-procedures">MySQL / MariaDB — Procedures<a class="headerlink" href="#mysql-mariadb-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL/MariaDB procedures: schema changes with <code>pt-online-schema-change</code>, user and privilege management, failover promotion, and maintenance window tasks.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Step-by-step MySQL jobs: change tables, clear blocked sessions, add a replica, and fail over safely.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Procedures diagram: Database — Maintenance Procedures, SQL Server Maintenance, Verify" src="kroki-generated-9a5c2649-fc01-34a3-a100-00f5aa041035.svg" /></p>
+<p><img alt="MySQL / MariaDB — Procedures diagram: The source is down, Make sure it can&#x27;t take writes, Is the replica up to date?, Promote the replica" src="kroki-generated-b643959d-121d-3ec2-9a9b-4cfa3a40df46.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a MySQL account with the rights for the job</li>
+<li><strong>Changes:</strong> get approval, agree on a time, and check that you have a tested backup</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="database-maintenance-procedures">Database — Maintenance Procedures<a class="headerlink" href="#database-maintenance-procedures" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Update statistics (can add load and change query plans; plan and test it first)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">ANALYZE</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">ANALYZE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">-- Vacuum dead tuples (non-blocking)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">VACUUM</span><span class="w"> </span><span class="k">ANALYZE</span><span class="p">;</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">VACUUM</span><span class="w"> </span><span class="k">ANALYZE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1">-- Full vacuum — blocks all reads and writes, and needs free space for a full table copy</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">VACUUM</span><span class="w"> </span><span class="k">FULL</span><span class="w"> </span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">-- Check autovacuum status per table</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">relname</span><span class="p">,</span><span class="w"> </span><span class="n">last_autovacuum</span><span class="p">,</span><span class="w"> </span><span class="n">last_autoanalyze</span><span class="p">,</span><span class="w"> </span><span class="n">n_dead_tup</span><span class="p">,</span><span class="w"> </span><span class="n">n_live_tup</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_user_tables</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">n_dead_tup</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1">-- Rebuild bloated indexes</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">REINDEX</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1">-- Allows reads and writes while it runs (PG12+); needs extra disk space</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">REINDEX</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CONCURRENTLY</span><span class="w"> </span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1">-- Check index bloat</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">indexrelname</span><span class="p">,</span><span class="w"> </span><span class="n">pg_size_pretty</span><span class="p">(</span><span class="n">pg_relation_size</span><span class="p">(</span><span class="n">indexrelid</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_size</span><span class="p">,</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">       </span><span class="n">idx_scan</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">scans</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="k">FROM</span><span class="w"> </span><span class="n">pg_stat_user_indexes</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">pg_relation_size</span><span class="p">(</span><span class="n">indexrelid</span><span class="p">)</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+<p>MySQL calls the main server the <strong>source</strong>. Older guides say "master" or "primary".</p>
+<h2 id="change-a-big-table">Change a Big Table<a class="headerlink" href="#change-a-big-table" title="Permanent link">&para;</a></h2>
+<p>Tell MySQL how much locking you accept. It then stops with an error instead of blocking people:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="o">&lt;</span><span class="k">column</span><span class="o">&gt;</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">ALGORITHM</span><span class="o">=</span><span class="n">INSTANT</span><span class="p">;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="o">&lt;</span><span class="k">index</span><span class="o">&gt;</span><span class="w"> </span><span class="p">(</span><span class="o">&lt;</span><span class="k">column</span><span class="o">&gt;</span><span class="p">),</span><span class="w"> </span><span class="n">ALGORITHM</span><span class="o">=</span><span class="n">INPLACE</span><span class="p">,</span><span class="w"> </span><span class="k">LOCK</span><span class="o">=</span><span class="k">NONE</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>## SQL Server Maintenance
+<ul>
+<li>If MySQL says it can't do it that way, <strong>don't just remove the option</strong>. Plan the change for a quiet time, or use <code>pt-online-schema-change</code></li>
+<li>Even a fast change waits for open transactions on the table, and new queries then wait behind it. Look for long transactions first</li>
+<li>Replicas run the same change afterwards, so they can fall behind</li>
+</ul>
+<h2 id="end-a-stuck-session">End a Stuck Session<a class="headerlink" href="#end-a-stuck-session" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Find out who is blocking whom:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">wait_age</span><span class="p">,</span><span class="w"> </span><span class="n">locked_table</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_pid</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_query</span><span class="p">,</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">       </span><span class="n">blocking_pid</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_query</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">innodb_lock_waits</span><span class="p">;</span>
 </code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Rebuild fragmented indexes (&gt; 30% fragmentation)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">OBJECT_NAME</span><span class="p">(</span><span class="n">ips</span><span class="p">.</span><span class="n">object_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_name</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">       </span><span class="n">ips</span><span class="p">.</span><span class="n">avg_fragmentation_in_percent</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_db_index_physical_stats</span><span class="p">(</span><span class="n">DB_ID</span><span class="p">(),</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">'LIMITED'</span><span class="p">)</span><span class="w"> </span><span class="n">ips</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">indexes</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ips</span><span class="p">.</span><span class="n">object_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">object_id</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">ips</span><span class="p">.</span><span class="n">index_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">index_id</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">ips</span><span class="p">.</span><span class="n">avg_fragmentation_in_percent</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">30</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">ips</span><span class="p">.</span><span class="n">avg_fragmentation_in_percent</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1">-- Rebuild index</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="p">[</span><span class="n">IX_TableName_Column</span><span class="p">]</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">TableName</span><span class="w"> </span><span class="n">REBUILD</span><span class="p">;</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1">-- Online rebuild (Enterprise edition)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">TableName</span><span class="w"> </span><span class="n">REBUILD</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="p">(</span><span class="n">ONLINE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">);</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1">-- Reorganise (&lt; 30% fragmentation — online, low-impact)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">TableName</span><span class="w"> </span><span class="n">REORGANIZE</span><span class="p">;</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1">-- Update statistics</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">UPDATE</span><span class="w"> </span><span class="k">STATISTICS</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">TableName</span><span class="p">;</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="k">UPDATE</span><span class="w"> </span><span class="k">STATISTICS</span><span class="w"> </span><span class="n">dbo</span><span class="p">.</span><span class="n">TableName</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">FULLSCAN</span><span class="p">;</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1">-- Shrink log file (use sparingly — only after log backup, not routine)</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">USE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">dbname</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">BACKUP</span><span class="w"> </span><span class="n">LOG</span><span class="w"> </span><span class="o">&lt;</span><span class="n">dbname</span><span class="o">&gt;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">DISK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'/backup/mssql/&lt;dbname&gt;_log.bak'</span><span class="p">;</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">SHRINKFILE</span><span class="w"> </span><span class="p">(</span><span class="o">&lt;</span><span class="n">dbname</span><span class="o">&gt;</span><span class="n">_log</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">);</span><span class="w">  </span><span class="c1">-- shrink to 256 MB</span>
+</li>
+<li>
+<p>If that's empty, look for sessions waiting for a table lock:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">object_schema</span><span class="p">,</span><span class="w"> </span><span class="n">object_name</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_pid</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_query</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_pid</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">schema_table_lock_waits</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- DBCC CHECKDB — run weekly on non-peak window; can take hours on large DBs</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">CHECKDB</span><span class="w"> </span><span class="p">(</span><span class="s1">'&lt;dbname&gt;'</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">NO_INFOMSGS</span><span class="p">,</span><span class="w"> </span><span class="n">ALL_ERRORMSGS</span><span class="p">;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">-- Faster: check allocation structures only</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">CHECKDB</span><span class="w"> </span><span class="p">(</span><span class="s1">'&lt;dbname&gt;'</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">PHYSICAL_ONLY</span><span class="p">,</span><span class="w"> </span><span class="n">NO_INFOMSGS</span><span class="p">;</span>
-</code></pre></div></p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Database — Failover Procedure</span>
+</li>
+<li>
+<p>Ask the owner of the session that's blocking</p>
+</li>
+<li>Try to stop only its query with <code>KILL QUERY &lt;id&gt;;</code></li>
+<li>If that isn't enough, use <code>KILL &lt;id&gt;;</code>. It disconnects the session and undoes its open transaction</li>
+</ol>
+<p>Undoing a big change can take a long time. <strong>Don't restart MySQL to speed it up.</strong> It carries on after the restart.</p>
+<h2 id="give-disk-space-back">Give Disk Space Back<a class="headerlink" href="#give-disk-space-back" title="Permanent link">&para;</a></h2>
+<p>After you delete many rows, the file stays the same size. This rebuilds the table:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">OPTIMIZE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># On STANDBY — check replication lag before promoting</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># WARNING: first make sure the old primary is stopped or can't accept writes (fenced).</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Two primaries can end up with different data. With Patroni or repmgr, use that tool instead.</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Promote standby to primary (run as the postgres user)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>pg_ctl<span class="w"> </span>promote<span class="w"> </span>-D<span class="w"> </span>/var/lib/postgresql/data
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># or: psql -U postgres -c "SELECT pg_promote();"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Verify promotion</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pg_is_in_recovery();"</span><span class="w">  </span><span class="c1"># should return 'f' (false)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT now() AS current_time;"</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Update application connection string / DNS to point at new primary</span>
-</code></pre></div></p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Automatic failover — check MHA status</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>masterha_check_repl<span class="w"> </span>--conf<span class="o">=</span>/etc/mha/app.conf
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Manual failover (only after you confirm the old primary is down and can't accept writes)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>masterha_master_switch<span class="w"> </span>--conf<span class="o">=</span>/etc/mha/app.conf<span class="w"> </span>--master_state<span class="o">=</span>dead<span class="w"> </span>--new_master_host<span class="o">=</span>&lt;replica-host&gt;
+<p>It needs free space for a second copy. People can usually keep working, but a table with a <code>FULLTEXT</code> index can't be changed while it's copied.</p>
+<h2 id="clean-up-binary-logs">Clean Up Binary Logs<a class="headerlink" href="#clean-up-binary-logs" title="Permanent link">&para;</a></h2>
+<p><strong>Never delete these files by hand.</strong> Set how long to keep them, in seconds:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">binlog_expire_logs_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">604800</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">-- Check AG health before failover</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">role_desc</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">synchronization_health_desc</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_availability_replica_states</span><span class="w"> </span><span class="n">rs</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_groups</span><span class="w"> </span><span class="n">ag</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">group_id</span><span class="p">;</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1">-- Manual failover to synchronous replica (no data loss)</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">AVAILABILITY</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="p">[</span><span class="n">AG_Name</span><span class="p">]</span><span class="w"> </span><span class="n">FAILOVER</span><span class="p">;</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1">-- Forced failover can LOSE DATA and is for disaster recovery only. It is left out on purpose.</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1">-- Get business and DBA approval, then follow Microsoft's steps:</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1">-- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/perform-a-forced-manual-failover-of-an-availability-group-sql-server</span>
+<p>If you need space sooner:</p>
+<ol>
+<li>Run <code>SHOW REPLICA STATUS\G</code> on <strong>every</strong> replica. Note the oldest <code>Source_Log_File</code></li>
+<li>Check that newer logs are backed up, and what your backups still need</li>
+<li>Remove the ones before it: <code>PURGE BINARY LOGS TO '&lt;oldest_file_needed&gt;';</code></li>
+</ol>
+<p>A replica that's offline can't tell you what it needs. If you remove its files, you'll have to rebuild it.</p>
+<h2 id="change-the-memory-size">Change the Memory Size<a class="headerlink" href="#change-the-memory-size" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">innodb_buffer_pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="n">bytes</span><span class="o">&gt;</span><span class="p">;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">STATUS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'Innodb_buffer_pool_resize_status'</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># Check cluster node status</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-ClusterNode</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c"># Move SQL Server resource group to another node</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">Move-ClusterGroup</span> <span class="n">-Name</span> <span class="s2">"SQL Server (MSSQLSERVER)"</span> <span class="n">-Node</span> <span class="p">&lt;</span><span class="n">target-node</span><span class="p">&gt;</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c"># Verify</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">Get-ClusterGroup</span> <span class="n">-Name</span> <span class="s2">"SQL Server (MSSQLSERVER)"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">OwnerNode</span><span class="p">,</span> <span class="n">State</span>
+<p>This doesn't need a restart, but queries can wait while it happens. Do it at a quiet time, and leave memory for connections and Linux.</p>
+<h2 id="add-a-replica">Add a Replica<a class="headerlink" href="#add-a-replica" title="Permanent link">&para;</a></h2>
+<p>This uses GTIDs, which give every transaction its own ID. Both servers need <code>gtid_mode=ON</code> and <code>enforce_gtid_consistency=ON</code>, and each needs a different <code>server_id</code>.</p>
+<ol>
+<li>
+<p>On the source, create the account:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;repl_user&gt;'</span><span class="o">@</span><span class="s1">'&lt;replica_ip&gt;'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'&lt;password&gt;'</span><span class="w"> </span><span class="n">REQUIRE</span><span class="w"> </span><span class="n">SSL</span><span class="p">;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="n">REPLICATION</span><span class="w"> </span><span class="n">SLAVE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'&lt;repl_user&gt;'</span><span class="o">@</span><span class="s1">'&lt;replica_ip&gt;'</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Verify new primary accepting writes</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>&lt;new-primary&gt;<span class="w"> </span>-U<span class="w"> </span>appuser<span class="w"> </span>-c<span class="w"> </span><span class="s2">"INSERT INTO health_check(ts) VALUES (now());"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>mysql<span class="w"> </span>-h<span class="w"> </span>&lt;new-primary&gt;<span class="w"> </span>-u<span class="w"> </span>appuser<span class="w"> </span>-e<span class="w"> </span><span class="s2">"INSERT INTO health_check(ts) VALUES(now());"</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Application connectivity</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>curl<span class="w"> </span>-sf<span class="w"> </span>https://&lt;app-endpoint&gt;/health<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"OK"</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Check for open transactions / locks</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># PostgreSQL</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pid, state, wait_event_type, query FROM pg_stat_activity WHERE state != 'idle';"</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># SQL Server</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>SELECT<span class="w"> </span>session_id,<span class="w"> </span>blocking_session_id,<span class="w"> </span>wait_type,<span class="w"> </span>wait_time<span class="w"> </span>FROM<span class="w"> </span>sys.dm_exec_requests<span class="w"> </span>WHERE<span class="w"> </span>blocking_session_id<span class="w"> </span>!<span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">;</span>
-</code></pre></div></p>
-<hr />
+</li>
+<li>
+<p>Copy the source with XtraBackup, and <a href="../backup-restore/#test-a-restore">restore it</a> on the new server. Then follow <a href="https://docs.percona.com/percona-xtrabackup/9.7/create-gtid-replica.html">Percona's guide</a> to set <code>gtid_purged</code> from the backup's <code>xtrabackup_binlog_info</code> file</p>
+</li>
+<li>
+<p>On the replica, connect it to the source:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">CHANGE</span><span class="w"> </span><span class="n">REPLICATION</span><span class="w"> </span><span class="k">SOURCE</span><span class="w"> </span><span class="k">TO</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="n">SOURCE_HOST</span><span class="o">=</span><span class="s1">'&lt;source&gt;'</span><span class="p">,</span><span class="w"> </span><span class="n">SOURCE_USER</span><span class="o">=</span><span class="s1">'&lt;repl_user&gt;'</span><span class="p">,</span><span class="w"> </span><span class="n">SOURCE_PASSWORD</span><span class="o">=</span><span class="s1">'&lt;password&gt;'</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="n">SOURCE_AUTO_POSITION</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="n">SOURCE_SSL</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">SOURCE_SSL_CA</span><span class="o">=</span><span class="s1">'&lt;ca_file&gt;'</span><span class="p">,</span><span class="w"> </span><span class="n">SOURCE_SSL_VERIFY_SERVER_CERT</span><span class="o">=</span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">START</span><span class="w"> </span><span class="n">REPLICA</span><span class="p">;</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">super_read_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Check it with <code>SHOW REPLICA STATUS\G</code></p>
+</li>
+</ol>
+<h2 id="fail-over-to-a-replica">Fail Over to a Replica<a class="headerlink" href="#fail-over-to-a-replica" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Two sources can lose data</p>
+<p>First make sure the old source is off, or can't accept writes, and <strong>can't come back by itself</strong>. If you use InnoDB Cluster, Orchestrator or a cloud service, use its own failover instead.</p>
+</div>
+<p>These steps are for one-way replication with GTIDs.</p>
+<ol>
+<li>Pick the replica that has received the most. Compare <code>Retrieved_Gtid_Set</code> and <code>Executed_Gtid_Set</code> in <code>SHOW REPLICA STATUS\G</code></li>
+<li>Wait until it has applied everything it received</li>
+<li>Changes it never received are lost. Tell the owner, and get approval</li>
+<li>
+<p>On that replica:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">STOP</span><span class="w"> </span><span class="n">REPLICA</span><span class="p">;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">RESET</span><span class="w"> </span><span class="n">REPLICA</span><span class="w"> </span><span class="k">ALL</span><span class="p">;</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">super_read_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">OFF</span><span class="p">;</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">read_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">OFF</span><span class="p">;</span>
+</code></pre></div>
+<p><strong><code>RESET REPLICA ALL</code> removes its connection settings.</strong> Save the output of <code>SHOW REPLICA STATUS\G</code> first</p>
+</li>
+<li>
+<p>Point the other replicas at it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">STOP</span><span class="w"> </span><span class="n">REPLICA</span><span class="p">;</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">CHANGE</span><span class="w"> </span><span class="n">REPLICATION</span><span class="w"> </span><span class="k">SOURCE</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">SOURCE_HOST</span><span class="o">=</span><span class="s1">'&lt;new_source&gt;'</span><span class="p">;</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="k">START</span><span class="w"> </span><span class="n">REPLICA</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Point the apps at the new source</p>
+</li>
+<li>Rebuild the old server as a replica. <strong>Don't just start it</strong></li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The change you made is there, and the apps work</li>
+<li>Both replication threads say <code>Yes</code> on every replica</li>
+<li>The error log has no new errors</li>
+<li>After a failover, a new full backup finished</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">Mysql — Health Checks</a></li>
-<li><a href="../cli-reference/">Mysql — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Mysql — Common Issues</a></li>
+<li><a href="../health-checks/">MySQL — Health checks</a></li>
+<li><a href="../cli-reference/">MySQL — CLI reference</a></li>
+<li><a href="../../troubleshooting/common-issues/">MySQL — Common issues</a></li>
 </ul>
 
 
@@ -8254,7 +8314,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     
@@ -8291,7 +8351,7 @@
     
     <a href="../install-upgrade/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Install &amp; Upgrade</span>
+      <span class="kb-topnav__title">MySQL — Install &amp; Upgrade</span>
     </a>
     
 
@@ -8302,7 +8362,7 @@
 
     
     <a href="../scripts/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">MySQL / MariaDB — Scripts</span>
+      <span class="kb-topnav__title">MySQL — Scripts</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8311,7 +8371,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Previous: MySQL / MariaDB — Install &amp; Upgrade">
+    <a href="../install-upgrade/" class="kb-mobile-nav__btn" title="Previous: MySQL — Install &amp; Upgrade">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8321,7 +8381,7 @@
     </a>
 
     
-    <a href="../scripts/" class="kb-mobile-nav__btn" title="Next: MySQL / MariaDB — Scripts">
+    <a href="../scripts/" class="kb-mobile-nav__btn" title="Next: MySQL — Scripts">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8349,7 +8409,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../install-upgrade/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL / MariaDB — Install &amp;amp; Upgrade">
+          <a href="../install-upgrade/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL — Install &amp;amp; Upgrade">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8359,20 +8419,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Install &amp; Upgrade
+                MySQL — Install &amp; Upgrade
               </div>
             </div>
           </a>
         
         
           
-          <a href="../scripts/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL / MariaDB — Scripts">
+          <a href="../scripts/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL — Scripts">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Scripts
+                MySQL — Scripts
               </div>
             </div>
             <div class="md-footer__button md-icon">

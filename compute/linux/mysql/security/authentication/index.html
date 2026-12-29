@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL authentication — auth plugins (caching_sha2, mysql_native_password, auth_socket), SSL/TLS client certs, and password policy configuration.">
+        <meta name="description" content="MySQL logins: caching_sha2_password, moving off mysql_native_password, password rules, dual passwords, lockouts and certificates.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MySQL / MariaDB — Authentication - Chris KB</title>
+        <title>MySQL — Authentication - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Authentication", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL authentication — auth plugins (caching_sha2, mysql_native_password, auth_socket), SSL/TLS client certs, and password policy configuration.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Authentication", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL logins: caching_sha2_password, moving off mysql_native_password, password rules, dual passwords, lockouts and certificates.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MySQL / MariaDB — Authentication - Chris KB" />
-<meta property="og:description" content="MySQL authentication — auth plugins (caching_sha2, mysql_native_password, auth_socket), SSL/TLS client certs, and password policy configuration." />
+<meta property="og:title" content="MySQL — Authentication - Chris KB" />
+<meta property="og:description" content="MySQL logins: caching_sha2_password, moving off mysql_native_password, password rules, dual passwords, lockouts and certificates." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MySQL / MariaDB — Authentication - Chris KB" />
-<meta property="twitter:description" content="MySQL authentication — auth plugins (caching_sha2, mysql_native_password, auth_socket), SSL/TLS client certs, and password policy configuration." />
+<meta property="twitter:title" content="MySQL — Authentication - Chris KB" />
+<meta property="twitter:description" content="MySQL logins: caching_sha2_password, moving off mysql_native_password, password rules, dual passwords, lockouts and certificates." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/authentication.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mysql-mariadb-authentication" class="md-skip">
+        <a href="#mysql-authentication" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MySQL / MariaDB — Authentication
+              MySQL — Authentication
             
           </span>
         </div>
@@ -2651,7 +2651,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Access Control
+    MySQL — Access Control
   
 
     
@@ -2688,7 +2688,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Authentication
+    MySQL — Authentication
   
 
     
@@ -2706,7 +2706,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Authentication
+    MySQL — Authentication
   
 
     
@@ -2743,10 +2743,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-plugins" class="md-nav__link">
+  <a href="#login-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Plugins
+        Login Methods
       
     </span>
   </a>
@@ -2754,10 +2754,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#password-policy" class="md-nav__link">
+  <a href="#move-off-the-old-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Password Policy
+        Move Off the Old Method
       
     </span>
   </a>
@@ -2765,10 +2765,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssltls-client-certificate-authentication" class="md-nav__link">
+  <a href="#change-a-password-without-downtime" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSL/TLS Client Certificate Authentication
+        Change a Password without Downtime
       
     </span>
   </a>
@@ -2776,10 +2776,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#account-locking" class="md-nav__link">
+  <a href="#set-password-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Account Locking
+        Set Password Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lock-out-repeated-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lock Out Repeated Failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-in-as-an-admin-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log In as an Admin on the Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#client-certificates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Client Certificates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -2820,7 +2864,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Encryption
+    MySQL — Encryption
   
 
     
@@ -2848,7 +2892,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Hardening
+    MySQL — Hardening
   
 
     
@@ -7981,7 +8025,7 @@
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Access Control</span>
+      <span class="kb-topnav__title">MySQL — Access Control</span>
     </a>
     
 
@@ -7992,7 +8036,7 @@
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">MySQL / MariaDB — Encryption</span>
+      <span class="kb-topnav__title">MySQL — Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8024,96 +8068,108 @@
   
 
 
-<h1 id="mysql-mariadb-authentication">MySQL / MariaDB — Authentication<a class="headerlink" href="#mysql-mariadb-authentication" title="Permanent link">&para;</a></h1>
+<h1 id="mysql-authentication">MySQL — Authentication<a class="headerlink" href="#mysql-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL authentication — auth plugins (caching_sha2, mysql_native_password, auth_socket), SSL/TLS client certs, and password policy configuration.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>How MySQL logins work, how to move off the old method, and how to change a password without downtime.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Authentication" src="../../../../../assets/compute-linux-mysql-security-authentication.svg" /></p>
+<p><img alt="MySQL — Authentication diagram: Add a second password, Change it in every app, Does everything work?, Remove the old password, Fix the app that fails, Yes" src="kroki-generated-8c712e62-f7c1-382b-b238-4428106472f2.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a MySQL account that can manage users and settings</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one admin session open</strong> until you have tested a new login</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="authentication-plugins">Authentication Plugins<a class="headerlink" href="#authentication-plugins" title="Permanent link">&para;</a></h2>
+<h2 id="login-methods">Login Methods<a class="headerlink" href="#login-methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Plugin</th>
-<th>MySQL version</th>
-<th>Notes</th>
+<th>Method</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>caching_sha2_password</code></td>
-<td>8.0+ default</td>
-<td>SHA-256 with RSA key exchange; requires SSL or RSA key</td>
-</tr>
-<tr>
-<td><code>mysql_native_password</code></td>
-<td>Legacy default</td>
-<td>SHA1; weaker; off by default in 8.4 and removed in 9.0</td>
+<td>Passwords. This is the default</td>
 </tr>
 <tr>
 <td><code>auth_socket</code></td>
-<td>Linux only</td>
-<td>Authenticates by OS socket user; no password; <code>root@localhost</code></td>
+<td>Admins on the server itself, matched to the Linux user</td>
+</tr>
+<tr>
+<td><code>mysql_native_password</code></td>
+<td>Nothing new. It's off by default in 8.4, and <strong>removed from 9.0</strong></td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Check which plugin a user uses</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">plugin</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- Move an account to the current default plugin (check that its clients support it)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">caching_sha2_password</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'&lt;new-password&gt;'</span><span class="p">;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1">-- Use socket auth for root (password-free from OS root)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'root'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">auth_socket</span><span class="p">;</span>
+<p><code>caching_sha2_password</code> needs a TLS connection, or an extra key exchange, the first time an account logs in. Use TLS.</p>
+<h2 id="move-off-the-old-method">Move Off the Old Method<a class="headerlink" href="#move-off-the-old-method" title="Permanent link">&para;</a></h2>
+<p>Do this <strong>before</strong> you upgrade from 8.4 to 9.7, or those accounts can't log in.</p>
+<ol>
+<li>
+<p>Find the accounts:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">plugin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'mysql_native_password'</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="password-policy">Password Policy<a class="headerlink" href="#password-policy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- View current policy</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'validate_password%'</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">-- Configure (MySQL 8.0+)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">validate_password</span><span class="p">.</span><span class="n">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MEDIUM</span><span class="p">;</span><span class="w">  </span><span class="c1">-- LOW / MEDIUM / STRONG</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">validate_password</span><span class="p">.</span><span class="k">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">validate_password</span><span class="p">.</span><span class="n">mixed_case_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">validate_password</span><span class="p">.</span><span class="n">number_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">validate_password</span><span class="p">.</span><span class="n">special_char_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</li>
+<li>
+<p>Check that each app's driver supports <code>caching_sha2_password</code></p>
+</li>
+<li>
+<p>Change one account at a time. It needs a new password, so plan it with the app's owner:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'&lt;host&gt;'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">caching_sha2_password</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'&lt;new_password&gt;'</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="ssltls-client-certificate-authentication">SSL/TLS Client Certificate Authentication<a class="headerlink" href="#ssltls-client-certificate-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Require SSL for a user</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'secure_user'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">REQUIRE</span><span class="w"> </span><span class="n">SSL</span><span class="p">;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">-- Require specific certificate CN</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'cert_user'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">REQUIRE</span><span class="w"> </span><span class="n">SUBJECT</span><span class="w"> </span><span class="s1">'/CN=app-server-01'</span><span class="p">;</span>
+</li>
+</ol>
+<h2 id="change-a-password-without-downtime">Change a Password without Downtime<a class="headerlink" href="#change-a-password-without-downtime" title="Permanent link">&para;</a></h2>
+<p>An account can have two passwords for a while:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'&lt;host&gt;'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'&lt;new_password&gt;'</span><span class="w"> </span><span class="n">RETAIN</span><span class="w"> </span><span class="k">CURRENT</span><span class="w"> </span><span class="n">PASSWORD</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Connect with client certificate</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>mysql<span class="w"> </span>-u<span class="w"> </span>cert_user<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--ssl-ca<span class="o">=</span>/etc/mysql/ca-cert.pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--ssl-cert<span class="o">=</span>/etc/mysql/client-cert.pem<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--ssl-key<span class="o">=</span>/etc/mysql/client-key.pem
+<p>Change the password in every app. When they all work, remove the old one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'&lt;host&gt;'</span><span class="w"> </span><span class="n">DISCARD</span><span class="w"> </span><span class="k">OLD</span><span class="w"> </span><span class="n">PASSWORD</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="account-locking">Account Locking<a class="headerlink" href="#account-locking" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Lock an account</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">ACCOUNT</span><span class="w"> </span><span class="k">LOCK</span><span class="p">;</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">-- Unlock</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">ACCOUNT</span><span class="w"> </span><span class="n">UNLOCK</span><span class="p">;</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1">-- Auto-lock after failed attempts (MySQL 8.0+)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">FAILED_LOGIN_ATTEMPTS</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="n">PASSWORD_LOCK_TIME</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<p>You can't use this while you change to a different login method.</p>
+<h2 id="set-password-rules">Set Password Rules<a class="headerlink" href="#set-password-rules" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">INSTALL</span><span class="w"> </span><span class="n">COMPONENT</span><span class="w"> </span><span class="s1">'file://component_validate_password'</span><span class="p">;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">validate_password</span><span class="p">.</span><span class="k">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">14</span><span class="p">;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">validate_password</span><span class="p">.</span><span class="n">policy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'MEDIUM'</span><span class="p">;</span>
 </code></pre></div>
-<hr />
+<p>If it says that the component is already installed, skip the first line. The rules only apply to new passwords.</p>
+<h2 id="lock-out-repeated-failures">Lock Out Repeated Failures<a class="headerlink" href="#lock-out-repeated-failures" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'&lt;host&gt;'</span><span class="w"> </span><span class="n">FAILED_LOGIN_ATTEMPTS</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="n">PASSWORD_LOCK_TIME</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+<p>This locks the account for <strong>1 day</strong> after 5 wrong passwords in a row. Be careful with app accounts, because someone could lock them on purpose. To unlock one, use <code>ACCOUNT UNLOCK</code>.</p>
+<h2 id="log-in-as-an-admin-on-the-server">Log In as an Admin on the Server<a class="headerlink" href="#log-in-as-an-admin-on-the-server" title="Permanent link">&para;</a></h2>
+<p>On Ubuntu, <code>sudo mysql</code> usually works without a password, because <code>root</code> uses <code>auth_socket</code>. On other systems, load the plugin first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">INSTALL</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="n">auth_socket</span><span class="w"> </span><span class="n">SONAME</span><span class="w"> </span><span class="s1">'auth_socket.so'</span><span class="p">;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;linux_user&gt;'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">auth_socket</span><span class="p">;</span>
+</code></pre></div>
+<p>Give it only the rights it needs. Don't change <code>root</code> until you've tested another admin account.</p>
+<h2 id="client-certificates">Client Certificates<a class="headerlink" href="#client-certificates" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'&lt;host&gt;'</span><span class="w"> </span><span class="n">REQUIRE</span><span class="w"> </span><span class="n">SUBJECT</span><span class="w"> </span><span class="s1">'&lt;full_certificate_subject&gt;'</span><span class="p">;</span>
+</code></pre></div>
+<p>The subject must match exactly. The account still needs its password too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>mysql<span class="w"> </span>--host<span class="o">=</span>&lt;host&gt;<span class="w"> </span>--user<span class="o">=</span>&lt;user&gt;<span class="w"> </span>--password<span class="w"> </span>--ssl-mode<span class="o">=</span>VERIFY_IDENTITY<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--ssl-ca<span class="o">=</span>ca.pem<span class="w"> </span>--ssl-cert<span class="o">=</span>client-cert.pem<span class="w"> </span>--ssl-key<span class="o">=</span>client-key.pem
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every app can log in</li>
+<li>No accounts use <code>mysql_native_password</code></li>
+<li>A weak test password is refused</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Mysql — Access Control</a></li>
-<li><a href="../hardening/">Mysql — Hardening</a></li>
-<li><a href="../encryption/">Mysql — Encryption</a></li>
+<li><a href="../access-control/">MySQL — Access control</a></li>
+<li><a href="../encryption/">MySQL — Encryption</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/9.7/en/password-management.html">Password management (mysql.com)</a></li>
 </ul>
 
 
@@ -8137,7 +8193,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     
@@ -8174,7 +8230,7 @@
     
     <a href="../access-control/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Access Control</span>
+      <span class="kb-topnav__title">MySQL — Access Control</span>
     </a>
     
 
@@ -8185,7 +8241,7 @@
 
     
     <a href="../encryption/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">MySQL / MariaDB — Encryption</span>
+      <span class="kb-topnav__title">MySQL — Encryption</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8194,7 +8250,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: MySQL / MariaDB — Access Control">
+    <a href="../access-control/" class="kb-mobile-nav__btn" title="Previous: MySQL — Access Control">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8204,7 +8260,7 @@
     </a>
 
     
-    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: MySQL / MariaDB — Encryption">
+    <a href="../encryption/" class="kb-mobile-nav__btn" title="Next: MySQL — Encryption">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8232,7 +8288,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL / MariaDB — Access Control">
+          <a href="../access-control/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL — Access Control">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8242,20 +8298,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Access Control
+                MySQL — Access Control
               </div>
             </div>
           </a>
         
         
           
-          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL / MariaDB — Encryption">
+          <a href="../encryption/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL — Encryption">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Encryption
+                MySQL — Encryption
               </div>
             </div>
             <div class="md-footer__button md-icon">

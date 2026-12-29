@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL encryption — InnoDB tablespace encryption (TDE), SSL/TLS for connections, encrypted backups, and keyring plugin configuration.">
+        <meta name="description" content="MySQL encryption: require TLS, renew certificates, set up a keyring, encrypt tables and binary logs, and protect backups.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MySQL / MariaDB — Encryption - Chris KB</title>
+        <title>MySQL — Encryption - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Encryption", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL encryption — InnoDB tablespace encryption (TDE), SSL/TLS for connections, encrypted backups, and keyring plugin configuration.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Encryption", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL encryption: require TLS, renew certificates, set up a keyring, encrypt tables and binary logs, and protect backups.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MySQL / MariaDB — Encryption - Chris KB" />
-<meta property="og:description" content="MySQL encryption — InnoDB tablespace encryption (TDE), SSL/TLS for connections, encrypted backups, and keyring plugin configuration." />
+<meta property="og:title" content="MySQL — Encryption - Chris KB" />
+<meta property="og:description" content="MySQL encryption: require TLS, renew certificates, set up a keyring, encrypt tables and binary logs, and protect backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MySQL / MariaDB — Encryption - Chris KB" />
-<meta property="twitter:description" content="MySQL encryption — InnoDB tablespace encryption (TDE), SSL/TLS for connections, encrypted backups, and keyring plugin configuration." />
+<meta property="twitter:title" content="MySQL — Encryption - Chris KB" />
+<meta property="twitter:description" content="MySQL encryption: require TLS, renew certificates, set up a keyring, encrypt tables and binary logs, and protect backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/encryption.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mysql-mariadb-encryption" class="md-skip">
+        <a href="#mysql-encryption" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MySQL / MariaDB — Encryption
+              MySQL — Encryption
             
           </span>
         </div>
@@ -2651,7 +2651,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Access Control
+    MySQL — Access Control
   
 
     
@@ -2679,7 +2679,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Authentication
+    MySQL — Authentication
   
 
     
@@ -2716,7 +2716,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Encryption
+    MySQL — Encryption
   
 
     
@@ -2734,7 +2734,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Encryption
+    MySQL — Encryption
   
 
     
@@ -2771,10 +2771,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#innodb-tablespace-encryption-tde" class="md-nav__link">
+  <a href="#require-tls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        InnoDB Tablespace Encryption (TDE)
+        Require TLS
       
     </span>
   </a>
@@ -2782,10 +2782,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssltls-for-client-connections" class="md-nav__link">
+  <a href="#install-or-renew-a-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSL/TLS for Client Connections
+        Install or Renew a Certificate
       
     </span>
   </a>
@@ -2793,10 +2793,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#binlog-encryption" class="md-nav__link">
+  <a href="#encrypt-the-tables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Binlog Encryption
+        Encrypt the Tables
       
     </span>
   </a>
@@ -2804,10 +2804,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#backup-encryption" class="md-nav__link">
+  <a href="#encrypt-the-binary-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backup Encryption
+        Encrypt the Binary Logs
       
     </span>
   </a>
@@ -2815,10 +2815,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-rotation" class="md-nav__link">
+  <a href="#change-the-key" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Rotation
+        Change the Key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protect-the-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protect the Backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -2859,7 +2881,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Hardening
+    MySQL — Hardening
   
 
     
@@ -7992,7 +8014,7 @@
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Authentication</span>
+      <span class="kb-topnav__title">MySQL — Authentication</span>
     </a>
     
 
@@ -8003,7 +8025,7 @@
 
     
     <a href="../hardening/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">MySQL / MariaDB — Hardening</span>
+      <span class="kb-topnav__title">MySQL — Hardening</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8035,84 +8057,108 @@
   
 
 
-<h1 id="mysql-mariadb-encryption">MySQL / MariaDB — Encryption<a class="headerlink" href="#mysql-mariadb-encryption" title="Permanent link">&para;</a></h1>
+<h1 id="mysql-encryption">MySQL — Encryption<a class="headerlink" href="#mysql-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL encryption — InnoDB tablespace encryption (TDE), SSL/TLS for connections, encrypted backups, and keyring plugin configuration.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Encrypt MySQL connections, tables and backups, and keep the keys safe.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Encryption" src="../../../../../assets/compute-linux-mysql-security-encryption.svg" /></p>
+<p><img alt="MySQL — Encryption diagram: App, MySQL, Encrypted tables, Keyring, Encrypted backup, TLS, Unlocks the tables" src="kroki-generated-55654fed-458c-3dd0-baf5-336f35d8ff8b.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a MySQL account that can manage users and settings</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one admin session open</strong> until you have tested a new login</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="innodb-tablespace-encryption-tde">InnoDB Tablespace Encryption (TDE)<a class="headerlink" href="#innodb-tablespace-encryption-tde" title="Permanent link">&para;</a></h2>
-<p>Requires a keyring component. MySQL 8.4 removed the <code>keyring_file</code> plugin, so use <code>component_keyring_file</code>. Back up the keyring separately: without it, encrypted tables can't be read. Follow <a href="https://dev.mysql.com/doc/refman/8.4/en/keyring-file-component.html">the component setup guide</a>, including when moving keys from the old plugin.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Enable encryption for a table</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">sensitive</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="w"> </span><span class="nb">INT</span><span class="p">,</span><span class="w"> </span><span class="k">data</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">255</span><span class="p">))</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="o">=</span><span class="s1">'Y'</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- Encrypt an existing table</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="o">=</span><span class="s1">'Y'</span><span class="p">;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1">-- Check which tables are encrypted</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="p">,</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">CREATE_OPTIONS</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">TABLES</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">CREATE_OPTIONS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%ENCRYPTION%'</span><span class="p">;</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">-- Enable default encryption for all new InnoDB tables</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">default_table_encryption</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
+<h2 id="require-tls">Require TLS<a class="headerlink" href="#require-tls" title="Permanent link">&para;</a></h2>
+<p>MySQL makes its own certificates the first time it starts, so TLS usually works already. Clients can't check who signed those, so use a certificate from your CA.</p>
+<ol>
+<li>
+<p>See which connections aren't encrypted:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">processlist_user</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">processlist_host</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">variable_value</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">cipher</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">status_by_thread</span><span class="w"> </span><span class="n">s</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">threads</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">thread_id</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">variable_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Ssl_cipher'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">variable_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="ssltls-for-client-connections">SSL/TLS for Client Connections<a class="headerlink" href="#ssltls-for-client-connections" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># MySQL creates missing certificates at startup by default (mysql_ssl_rsa_setup was removed in 8.4)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Confirm this connection is encrypted: the value must not be empty</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>mysql<span class="w"> </span>-h<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW SESSION STATUS LIKE 'Ssl_cipher';"</span>
+<p>Connections made on the server itself, through its socket file, also show up here. That's fine</p>
+</li>
+<li>
+<p>Fix those apps</p>
+</li>
+<li>
+<p>Require TLS for everyone:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">require_secure_transport</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Confirm active connection uses SSL</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">STATUS</span><span class="p">;</span><span class="w">   </span><span class="c1">-- look for "SSL: Cipher in use is ..."</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">-- Require SSL for all connections from a specific user</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">REQUIRE</span><span class="w"> </span><span class="n">SSL</span><span class="p">;</span>
+</li>
+</ol>
+<p>Tell clients to use <code>--ssl-mode=VERIFY_IDENTITY</code>. The default setting quietly falls back to <strong>no encryption</strong>, and <code>REQUIRED</code> doesn't check that it's the right server.</p>
+<h2 id="install-or-renew-a-certificate">Install or Renew a Certificate<a class="headerlink" href="#install-or-renew-a-certificate" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[mysqld]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="na">ssl_ca</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">ca.pem</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="na">ssl_cert</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">server-cert.pem</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="na">ssl_key</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">server-key.pem</span>
 </code></pre></div>
-<h2 id="binlog-encryption">Binlog Encryption<a class="headerlink" href="#binlog-encryption" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[mysqld]</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">binlog_encryption</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ON</span><span class="w">    </span><span class="c1"># MySQL 8.0.14+</span>
+<p>The first time, restart MySQL. To renew, replace the files and load them without a restart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">INSTANCE</span><span class="w"> </span><span class="n">RELOAD</span><span class="w"> </span><span class="n">TLS</span><span class="p">;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">STATUS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'Ssl_server_not_after'</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="backup-encryption">Backup Encryption<a class="headerlink" href="#backup-encryption" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Percona XtraBackup with AES256</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--encrypt<span class="o">=</span>AES256<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--encrypt-key-file<span class="o">=</span>/etc/xtrabackup.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--target-dir<span class="o">=</span>/backup/xb-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>xtrabackup: error: Target directory '/backup/xb-2024-04-15' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<p>Existing connections keep the old certificate until they reconnect.</p>
+<h2 id="encrypt-the-tables">Encrypt the Tables<a class="headerlink" href="#encrypt-the-tables" title="Permanent link">&para;</a></h2>
+<p>You need a <strong>keyring</strong> first. It holds the key that unlocks the tables.</p>
+<div class="admonition danger">
+<p class="admonition-title">If you lose the keyring, you lose the data</p>
+<p>Back it up separately from the database, and test a restore with it. After you change the key, back up the keyring again, and <strong>keep the old copy</strong> for as long as you keep the old backups.</p>
 </div>
-<h2 id="key-rotation">Key Rotation<a class="headerlink" href="#key-rotation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">-- Rotate the master key (re-encrypts all tablespace keys)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">INSTANCE</span><span class="w"> </span><span class="n">ROTATE</span><span class="w"> </span><span class="n">INNODB</span><span class="w"> </span><span class="n">MASTER</span><span class="w"> </span><span class="k">KEY</span><span class="p">;</span>
+<ol>
+<li>Set up a keyring component. Follow MySQL's <a href="https://dev.mysql.com/doc/refman/9.7/en/keyring.html">keyring guide</a>. The old <code>keyring_file</code> plugin was removed in 8.4</li>
+<li>
+<p>Check that it's working:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">keyring_component_status</span><span class="p">;</span>
 </code></pre></div>
-<hr />
+</li>
+<li>
+<p>Encrypt a table. This rebuilds it, so it needs time and disk space:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ENCRYPTION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Y'</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Encrypt new tables by default:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">default_table_encryption</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
+</code></pre></div>
+</li>
+</ol>
+<p><code>component_keyring_file</code> keeps the key in a file on the same server, so someone who steals the whole disk gets both. A key server is safer.</p>
+<p>See what's encrypted:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">encryption</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_tablespaces</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="encrypt-the-binary-logs">Encrypt the Binary Logs<a class="headerlink" href="#encrypt-the-binary-logs" title="Permanent link">&para;</a></h2>
+<p>They hold the same data as your tables:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">SET</span><span class="w"> </span><span class="n">PERSIST</span><span class="w"> </span><span class="n">binlog_encryption</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
+</code></pre></div>
+<p>This also needs the keyring. Files that already exist stay as they are.</p>
+<h2 id="change-the-key">Change the Key<a class="headerlink" href="#change-the-key" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">INSTANCE</span><span class="w"> </span><span class="n">ROTATE</span><span class="w"> </span><span class="n">INNODB</span><span class="w"> </span><span class="n">MASTER</span><span class="w"> </span><span class="k">KEY</span><span class="p">;</span>
+</code></pre></div>
+<p>This is quick, because it doesn't rewrite the tables. Do it on a schedule, and at once if someone may have copied the key.</p>
+<h2 id="protect-the-backups">Protect the Backups<a class="headerlink" href="#protect-the-backups" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A <code>mysqldump</code> file is <strong>plain text</strong>, even if the tables are encrypted. Put it on encrypted storage</li>
+<li>XtraBackup needs the keyring settings when it prepares and restores encrypted tables. See <a href="https://docs.percona.com/percona-xtrabackup/9.7/encrypted-innodb-tablespace-backups.html">Percona's guide</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A client with <code>--ssl-mode=DISABLED</code> is refused</li>
+<li><code>SHOW SESSION STATUS LIKE 'Ssl_cipher';</code> isn't empty over the network</li>
+<li>A test restore worked with the saved keyring</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Mysql — Hardening</a></li>
-<li><a href="../authentication/">Mysql — Authentication</a></li>
-<li><a href="../access-control/">Mysql — Access Control</a></li>
+<li><a href="../authentication/">MySQL — Authentication</a></li>
+<li><a href="../hardening/">MySQL — Hardening</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-data-encryption.html">InnoDB encryption (mysql.com)</a></li>
 </ul>
 
 
@@ -8136,7 +8182,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     
@@ -8173,7 +8219,7 @@
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">MySQL / MariaDB — Authentication</span>
+      <span class="kb-topnav__title">MySQL — Authentication</span>
     </a>
     
 
@@ -8184,7 +8230,7 @@
 
     
     <a href="../hardening/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">MySQL / MariaDB — Hardening</span>
+      <span class="kb-topnav__title">MySQL — Hardening</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8193,7 +8239,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../authentication/" class="kb-mobile-nav__btn" title="Previous: MySQL / MariaDB — Authentication">
+    <a href="../authentication/" class="kb-mobile-nav__btn" title="Previous: MySQL — Authentication">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -8203,7 +8249,7 @@
     </a>
 
     
-    <a href="../hardening/" class="kb-mobile-nav__btn" title="Next: MySQL / MariaDB — Hardening">
+    <a href="../hardening/" class="kb-mobile-nav__btn" title="Next: MySQL — Hardening">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8231,7 +8277,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../authentication/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL / MariaDB — Authentication">
+          <a href="../authentication/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MySQL — Authentication">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -8241,20 +8287,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Authentication
+                MySQL — Authentication
               </div>
             </div>
           </a>
         
         
           
-          <a href="../hardening/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL / MariaDB — Hardening">
+          <a href="../hardening/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL — Hardening">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Hardening
+                MySQL — Hardening
               </div>
             </div>
             <div class="md-footer__button md-icon">

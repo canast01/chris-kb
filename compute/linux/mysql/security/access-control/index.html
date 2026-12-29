@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL access control — user creation, GRANT/REVOKE, privilege hierarchy, role-based access, and auditing who has access to what.">
+        <meta name="description" content="MySQL access control: accounts and hosts, roles, rights for apps and reports, checking who has what, and removing an account safely.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MySQL / MariaDB — Access Control - Chris KB</title>
+        <title>MySQL — Access Control - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Access Control", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL access control — user creation, GRANT/REVOKE, privilege hierarchy, role-based access, and auditing who has access to what.", "dateModified": "2026-07-13", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Access Control", "url": "https://chrisanastasiadis.com/compute/linux/mysql/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL access control: accounts and hosts, roles, rights for apps and reports, checking who has what, and removing an account safely.", "dateModified": "2026-12-29", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MySQL / MariaDB — Access Control - Chris KB" />
-<meta property="og:description" content="MySQL access control — user creation, GRANT/REVOKE, privilege hierarchy, role-based access, and auditing who has access to what." />
+<meta property="og:title" content="MySQL — Access Control - Chris KB" />
+<meta property="og:description" content="MySQL access control: accounts and hosts, roles, rights for apps and reports, checking who has what, and removing an account safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MySQL / MariaDB — Access Control - Chris KB" />
-<meta property="twitter:description" content="MySQL access control — user creation, GRANT/REVOKE, privilege hierarchy, role-based access, and auditing who has access to what." />
+<meta property="twitter:title" content="MySQL — Access Control - Chris KB" />
+<meta property="twitter:description" content="MySQL access control: accounts and hosts, roles, rights for apps and reports, checking who has what, and removing an account safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/security/access-control.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mysql-mariadb-access-control" class="md-skip">
+        <a href="#mysql-access-control" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MySQL / MariaDB — Access Control
+              MySQL — Access Control
             
           </span>
         </div>
@@ -2660,7 +2660,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Access Control
+    MySQL — Access Control
   
 
     
@@ -2678,7 +2678,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Access Control
+    MySQL — Access Control
   
 
     
@@ -2715,10 +2715,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#user-management" class="md-nav__link">
+  <a href="#how-accounts-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        User Management
+        How Accounts Work
       
     </span>
   </a>
@@ -2726,10 +2726,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#grant-statements" class="md-nav__link">
+  <a href="#create-roles-and-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        GRANT Statements
+        Create Roles and Accounts
       
     </span>
   </a>
@@ -2737,10 +2737,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#roles-mysql-80" class="md-nav__link">
+  <a href="#rights-to-be-careful-with" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Roles (MySQL 8.0+)
+        Rights to Be Careful With
       
     </span>
   </a>
@@ -2748,10 +2748,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#auditing-privileges" class="md-nav__link">
+  <a href="#see-who-has-what" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Auditing Privileges
+        See Who Has What
       
     </span>
   </a>
@@ -2759,10 +2759,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#privilege-hierarchy" class="md-nav__link">
+  <a href="#remove-an-account" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Privilege Hierarchy
+        Remove an Account
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -2803,7 +2814,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Authentication
+    MySQL — Authentication
   
 
     
@@ -2831,7 +2842,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Encryption
+    MySQL — Encryption
   
 
     
@@ -2859,7 +2870,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL / MariaDB — Hardening
+    MySQL — Hardening
   
 
     
@@ -8003,7 +8014,7 @@
 
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">MySQL / MariaDB — Authentication</span>
+      <span class="kb-topnav__title">MySQL — Authentication</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8035,107 +8046,122 @@
   
 
 
-<h1 id="mysql-mariadb-access-control">MySQL / MariaDB — Access Control<a class="headerlink" href="#mysql-mariadb-access-control" title="Permanent link">&para;</a></h1>
+<h1 id="mysql-access-control">MySQL — Access Control<a class="headerlink" href="#mysql-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL access control — user creation, GRANT/REVOKE, privilege hierarchy, role-based access, and auditing who has access to what.</p>
-<p><em>Applies to: RHEL / Ubuntu LTS</em></p>
+<p>Give people and apps only the rights they need, check who has what, and remove an account safely.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — Access Control" src="../../../../../assets/compute-linux-mysql-security-access-control.svg" /></p>
+<p><img alt="MySQL — Access Control diagram: Account: user and host, Role, One database, Has, Has rights on" src="kroki-generated-9b1acbf7-aac5-31f3-b25b-5d9e1036da98.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://dev.mysql.com/doc/refman/9.7/en/">MySQL 9.7 manual</a> and Percona's guides. Nothing here was run on a production server. <strong>MariaDB is a different product now</strong>, and some of these commands don't work there.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or sudo-capable account on target hosts</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a MySQL account that can manage users and settings</li>
+<li><strong>Changes:</strong> get approval, and test on another server first. <strong>Keep one admin session open</strong> until you have tested a new login</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="user-management">User Management<a class="headerlink" href="#user-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Create user restricted to app server subnet</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'StrongPassword1!'</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">-- Create read-only reporting user</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'reporter'</span><span class="o">@</span><span class="s1">'10.0.2.10'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'ReportPass1!'</span><span class="p">;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1">-- Drop user</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">DROP</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'olduser'</span><span class="o">@</span><span class="s1">'%'</span><span class="p">;</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1">-- Change password</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'NewPass1!'</span><span class="p">;</span>
+<h2 id="how-accounts-work">How Accounts Work<a class="headerlink" href="#how-accounts-work" title="Permanent link">&para;</a></h2>
+<p>A MySQL account is a <strong>user and a host</strong> together. <code>'app'@'10.0.1.5'</code> only works from that computer. <code>'app'@'%'</code> works from anywhere, so avoid <code>%</code> when you can.</p>
+<h2 id="create-roles-and-accounts">Create Roles and Accounts<a class="headerlink" href="#create-roles-and-accounts" title="Permanent link">&para;</a></h2>
+<p>Give rights to a role, then give the role to people and apps:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="s1">'app_read'</span><span class="p">,</span><span class="w"> </span><span class="s1">'app_write'</span><span class="p">;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'app_read'</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">&lt;</span><span class="k">database</span><span class="o">&gt;</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'app_write'</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">RANDOM</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="n">REQUIRE</span><span class="w"> </span><span class="n">SSL</span><span class="p">;</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">GRANT</span><span class="w"> </span><span class="s1">'app_write'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">SET</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
 </code></pre></div>
-<h2 id="grant-statements">GRANT Statements<a class="headerlink" href="#grant-statements" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Application user: DML on one database</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">app_prod</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">-- Read-only access</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">reporting</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'reporter'</span><span class="o">@</span><span class="s1">'10.0.2.10'</span><span class="p">;</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">-- DBA user: all on all</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'dba'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="k">GRANT</span><span class="w"> </span><span class="k">OPTION</span><span class="p">;</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1">-- Apply changes</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">FLUSH</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="p">;</span>
-</code></pre></div>
-<h2 id="roles-mysql-80">Roles (MySQL 8.0+)<a class="headerlink" href="#roles-mysql-80" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Create a role</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="s1">'app_read'</span><span class="p">,</span><span class="w"> </span><span class="s1">'app_write'</span><span class="p">;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">app_prod</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'app_read'</span><span class="p">;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">app_prod</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'app_write'</span><span class="p">;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1">-- Assign role to user</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">GRANT</span><span class="w"> </span><span class="s1">'app_read'</span><span class="p">,</span><span class="w"> </span><span class="s1">'app_write'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">SET</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
-</code></pre></div>
-<h2 id="auditing-privileges">Auditing Privileges<a class="headerlink" href="#auditing-privileges" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- What can a specific user do?</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">GRANTS</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="s1">'appuser'</span><span class="o">@</span><span class="s1">'10.0.1.%'</span><span class="p">;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">-- All users and their hosts</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">authentication_string</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="p">;</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1">-- All grants across all users</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">USER_PRIVILEGES</span><span class="p">;</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1">-- Object-level grants</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">SCHEMA_PRIVILEGES</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">GRANTEE</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%appuser%'</span><span class="p">;</span>
-</code></pre></div>
-<h2 id="privilege-hierarchy">Privilege Hierarchy<a class="headerlink" href="#privilege-hierarchy" title="Permanent link">&para;</a></h2>
+<ul>
+<li>MySQL makes the password and shows it <strong>once</strong>. Put it straight into your password store</li>
+<li><strong>Don't forget <code>SET DEFAULT ROLE</code>.</strong> Without it, the role isn't active when the user logs in</li>
+<li>You don't need <code>FLUSH PRIVILEGES</code> after <code>GRANT</code> or <code>CREATE USER</code></li>
+</ul>
+<h2 id="rights-to-be-careful-with">Rights to Be Careful With<a class="headerlink" href="#rights-to-be-careful-with" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>Scope</th>
-<th>Example</th>
+<th>Right</th>
+<th>Why</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Global</td>
-<td>All databases</td>
-<td><code>GRANT ALL ON *.*</code></td>
+<td><code>ALL ON *.*</code></td>
+<td>Full control of the server</td>
 </tr>
 <tr>
-<td>Database</td>
-<td>One schema</td>
-<td><code>GRANT SELECT ON db.*</code></td>
+<td><code>GRANT OPTION</code></td>
+<td>Can pass its rights on to others</td>
 </tr>
 <tr>
-<td>Table</td>
-<td>One table</td>
-<td><code>GRANT SELECT ON db.table</code></td>
+<td><code>FILE</code></td>
+<td>Can read and write files on the server</td>
 </tr>
 <tr>
-<td>Column</td>
-<td>Specific columns</td>
-<td><code>GRANT SELECT (col1, col2) ON db.table</code></td>
+<td><code>PROCESS</code></td>
+<td>Can see other people's queries, and the data in them</td>
+</tr>
+<tr>
+<td><code>CREATE USER</code></td>
+<td>Can change other accounts</td>
+</tr>
+<tr>
+<td>Anything on the <code>mysql</code> database</td>
+<td>Can lead to full control</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>An app needs none of these.</p>
+<h2 id="see-who-has-what">See Who Has What<a class="headerlink" href="#see-who-has-what" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">account_locked</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="k">user</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="k">host</span><span class="p">;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">GRANTS</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'&lt;host&gt;'</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="s1">'app_write'</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">grantee</span><span class="p">,</span><span class="w"> </span><span class="n">privilege_type</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">user_privileges</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">privilege_type</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'USAGE'</span><span class="p">)</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</code></pre></div>
+<p>Without <code>USING</code>, <code>SHOW GRANTS</code> lists the role but not what the role can do.</p>
+<h2 id="remove-an-account">Remove an Account<a class="headerlink" href="#remove-an-account" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Lock it, and wait to see if anything breaks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="o">@</span><span class="s1">'&lt;host&gt;'</span><span class="w"> </span><span class="n">ACCOUNT</span><span class="w"> </span><span class="k">LOCK</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>People who are already connected stay connected. Find them in the process list</p>
+</li>
+<li>
+<p>Check whether views, routines or events run as this account:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">routine_schema</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="k">routine_name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="s1">'routine'</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">type</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">routines</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">definer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;user&gt;@&lt;host&gt;'</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">table_schema</span><span class="p">,</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="s1">'view'</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">views</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">definer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;user&gt;@&lt;host&gt;'</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">event_schema</span><span class="p">,</span><span class="w"> </span><span class="n">event_name</span><span class="p">,</span><span class="w"> </span><span class="s1">'event'</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">events</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">definer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;user&gt;@&lt;host&gt;'</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">trigger_schema</span><span class="p">,</span><span class="w"> </span><span class="k">trigger_name</span><span class="p">,</span><span class="w"> </span><span class="s1">'trigger'</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">triggers</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">definer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;user&gt;@&lt;host&gt;'</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>If any do, change them first, because they can stop working</p>
+</li>
+<li>Then run <code>DROP USER '&lt;user&gt;'@'&lt;host&gt;';</code></li>
+</ol>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Log in as the account. It can do its job, and nothing more</li>
+<li>Only names you expect have rights on the whole server</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Mysql — Authentication</a></li>
-<li><a href="../hardening/">Mysql — Hardening</a></li>
-<li><a href="../encryption/">Mysql — Encryption</a></li>
+<li><a href="../authentication/">MySQL — Authentication</a></li>
+<li><a href="../hardening/">MySQL — Hardening</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/9.7/en/roles.html">Using roles (mysql.com)</a></li>
 </ul>
 
 
@@ -8159,7 +8185,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 06:39:45 UTC"><span class="timeago" datetime="2026-12-29T06:39:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 06:39:45 UTC">2026-12-29</span>
   </span>
 
     
@@ -8207,7 +8233,7 @@
 
     
     <a href="../authentication/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">MySQL / MariaDB — Authentication</span>
+      <span class="kb-topnav__title">MySQL — Authentication</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8226,7 +8252,7 @@
     </a>
 
     
-    <a href="../authentication/" class="kb-mobile-nav__btn" title="Next: MySQL / MariaDB — Authentication">
+    <a href="../authentication/" class="kb-mobile-nav__btn" title="Next: MySQL — Authentication">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8271,13 +8297,13 @@
         
         
           
-          <a href="../authentication/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL / MariaDB — Authentication">
+          <a href="../authentication/" class="md-footer__link md-footer__link--next" aria-label="Next: MySQL — Authentication">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                MySQL / MariaDB — Authentication
+                MySQL — Authentication
               </div>
             </div>
             <div class="md-footer__button md-icon">
