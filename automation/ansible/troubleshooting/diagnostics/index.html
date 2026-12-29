@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run...">
+        <meta name="description" content="Find the cause of an Ansible problem step by step: settings, inventory, connection, sudo, variables, and logs of Ansible Automation Platform.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Diagnostics", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Diagnostics", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find the cause of an Ansible problem step by step: settings, inventory, connection, sudo, variables, and logs of Ansible Automation Platform.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Diagnostics - Chris KB" />
-<meta property="og:description" content="Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run..." />
+<meta property="og:description" content="Find the cause of an Ansible problem step by step: settings, inventory, connection, sudo, variables, and logs of Ansible Automation Platform." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run..." />
+<meta property="twitter:description" content="Find the cause of an Ansible problem step by step: settings, inventory, connection, sudo, variables, and logs of Ansible Automation Platform." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -7364,275 +7364,138 @@
 
 <h1 id="ansible-diagnostics">Ansible — Diagnostics<a class="headerlink" href="#ansible-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ansible diagnostic commands: progressively increase verbosity with -v to -vvvv, inspect variables with ansible.builtin.debug, test SSH connectivity, run ad-hoc modules, clear stale fact cache, query AWX/AAP job failures via REST API, and diagnose common module errors.</p>
+<p>Find the cause step by step, from the settings to the task.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Ansible — Diagnostics diagram: 1. Which Ansible and which settings?, 2. Which servers?, 3. Can it connect?, 4. Can it become root?" src="kroki-generated-c1b72529-b07e-3a26-a75f-7fb932e78ba3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
 </div>
-<p><img alt="Ansible — Diagnostics diagram: Step 1 — Validate playbook and inventory, Step 2 — Test connectivity, Step 3 — Increase verbosity" src="kroki-generated-53458c24-b3bf-3e9e-a010-99d2bf90897e.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH key or service account with sudo on managed hosts; Ansible control node access; AWX admin credentials if using AWX/AAP</li>
-<li><strong>Gather first:</strong> the exact error message (full FAILED output block, not just the summary), the affected host or group, the task name, and whether this worked previously</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one host, one task, one playbook, or all Ansible runs</li>
+<li><strong>Access:</strong> the control node, as the <strong>same user</strong> that runs the playbook</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. <code>inventory/prod</code> stands for your own inventory</li>
+<li><strong>Output can have secrets in it</strong>, above all with <code>-vvv</code> and <code>--diff</code>. Keep it private</li>
+<li><strong>A test in your own session can look better than the real run.</strong> A pipeline has another user, another key and another folder</li>
 </ul>
-<hr />
-<h2 id="step-1-validate-playbook-and-inventory">Step 1 — Validate playbook and inventory<a class="headerlink" href="#step-1-validate-playbook-and-inventory" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check YAML syntax without executing</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>--syntax-check
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: the playbook name and no ERROR; a syntax error is reported with file and line number</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Confirm which hosts would be targeted</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>--list-hosts
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Shows: the exact host list Ansible would connect to; check for typos or wrong groups</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Show all inventory hosts and groups in YAML format</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ansible-inventory<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>--list<span class="w"> </span>--yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-100
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Confirm ansible.cfg is being read (shows active config)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ansible<span class="w"> </span>--version
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Shows: config file location, python version, and module search path</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Check a single host's variable values</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>ansible<span class="w"> </span>web01<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span>debug<span class="w"> </span>-a<span class="w"> </span><span class="s2">"var=hostvars['web01']"</span>
+<h2 id="1-which-ansible-which-settings">1. Which Ansible, Which Settings?<a class="headerlink" href="#1-which-ansible-which-settings" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">type</span><span class="w"> </span>-a<span class="w"> </span>ansible
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ansible<span class="w"> </span>--version
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ansible-config<span class="w"> </span>dump<span class="w"> </span>--only-changed
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html and https://docs.ansible.com/ansible/latest/cli/ansible-inventory.html
+<p>Look at <code>config file</code>. If it says <code>None</code>, or shows another file, you're in the wrong folder. Ansible takes the <strong>first</strong> one that it finds:</p>
+<ol>
+<li>The file in <code>ANSIBLE_CONFIG</code></li>
+<li><code>ansible.cfg</code> in the current folder. <strong>It's ignored if everybody can write to this folder</strong></li>
+<li><code>~/.ansible.cfg</code></li>
+<li><code>/etc/ansible/ansible.cfg</code></li>
+</ol>
+<h2 id="2-which-servers">2. Which Servers?<a class="headerlink" href="#2-which-servers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ansible-inventory<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>--graph
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ansible-playbook<span class="w"> </span>playbooks/site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>--list-hosts
 </code></pre></div>
-<hr />
-<h2 id="step-2-test-connectivity">Step 2 — Test connectivity<a class="headerlink" href="#step-2-test-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Ping module — tests SSH, Python, and Ansible module execution</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ansible<span class="w"> </span>web01<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span>ping
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Expected: "pong"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Problem: UNREACHABLE or FAILED → proceed to SSH debug</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Test raw SSH as ansible user (bypasses Ansible entirely)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/ansible_ed25519<span class="w"> </span>-o<span class="w"> </span><span class="nv">BatchMode</span><span class="o">=</span>yes<span class="w"> </span>ansible@web01.example.com<span class="w"> </span><span class="s2">"echo OK"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Verbose SSH debug (look for key exchange and auth method)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ssh<span class="w"> </span>-vvv<span class="w"> </span>-i<span class="w"> </span>~/.ssh/ansible_ed25519<span class="w"> </span>ansible@web01.example.com
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Test Python on target (common issue on minimal installs)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>ansible<span class="w"> </span>web01<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span>raw<span class="w"> </span>-a<span class="w"> </span><span class="s2">"which python3; python3 --version"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Test sudo escalation works</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>ansible<span class="w"> </span>web01<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"id"</span><span class="w"> </span>--become
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># Expected: uid=0(root) or the become_user</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Test TCP 22 reachability</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>nc<span class="w"> </span>-zv<span class="w"> </span>web01.example.com<span class="w"> </span><span class="m">22</span>
+<p>A message such as <code>Unable to parse … as an inventory source</code> means that Ansible couldn't read the file. It then goes on <strong>with no servers, and ends with code 0</strong>.</p>
+<h2 id="3-can-it-connect">3. Can It Connect?<a class="headerlink" href="#3-can-it-connect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ansible<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.ping<span class="w"> </span>-vvv
 </code></pre></div>
-<hr />
-<h2 id="step-3-increase-verbosity">Step 3 — Increase verbosity<a class="headerlink" href="#step-3-increase-verbosity" title="Permanent link">&para;</a></h2>
-<p>Each level adds more detail:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># -v = task results (show returned values)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-v
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># -vv = show task input parameters</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-vv
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># -vvv = show SSH connection negotiation (use for connection failures)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-vvv
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># -vvvv = connection debugging ("connection debugging might require -vvvv" per ansible-playbook docs)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-vvvv
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Maximum debug (Ansible internal debug messages)</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nv">ANSIBLE_DEBUG</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>ansible-debug.txt
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Step through interactively (prompts before each task)</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>--step
-</code></pre></div>
-<hr />
-<h2 id="step-4-inspect-variables-and-facts">Step 4 — Inspect variables and facts<a class="headerlink" href="#step-4-inspect-variables-and-facts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Add this task inside the play to print a specific variable</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Debug variable value</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">ansible.builtin.debug</span><span class="p">:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">var</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx_port</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Print multiple variables together</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Debug connection context</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">ansible.builtin.debug</span><span class="p">:</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="nt">msg</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="no">Host: {{ inventory_hostname }}</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">      </span><span class="no">IP: {{ ansible_host }}</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">      </span><span class="no">User: {{ ansible_user }}</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="no">OS: {{ ansible_distribution }} {{ ansible_distribution_major_version }}</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">      </span><span class="no">Python: {{ ansible_python_interpreter }}</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Dump all variables for a host (very verbose)</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dump all variables</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span><span class="nt">ansible.builtin.debug</span><span class="p">:</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">    </span><span class="nt">var</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hostvars[inventory_hostname]</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># From command line — gather all OS facts for a host</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ansible<span class="w"> </span>web01<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.setup
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Filter facts by prefix</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ansible<span class="w"> </span>web01<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.setup<span class="w"> </span>-a<span class="w"> </span><span class="s2">"filter=ansible_network*"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ansible<span class="w"> </span>web01<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.setup<span class="w"> </span>-a<span class="w"> </span><span class="s2">"filter=ansible_os_family"</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Clear stale fact cache if using caching</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>rm<span class="w"> </span>-rf<span class="w"> </span>/tmp/ansible_facts/
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>--flush-cache
-</code></pre></div>
-<hr />
-<h2 id="step-5-dry-run-and-diff">Step 5 — Dry run and diff<a class="headerlink" href="#step-5-dry-run-and-diff" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Dry run — show what tasks would change without applying</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>--check
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Diff mode — show content changes (for file, template, copy tasks)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>--check<span class="w"> </span>--diff
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Limit to a subset of hosts for safe dry-run testing</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>--check<span class="w"> </span>--limit<span class="w"> </span>web01
-</code></pre></div>
-<hr />
-<h2 id="step-6-awx-aap-job-diagnostics">Step 6 — AWX / AAP job diagnostics<a class="headerlink" href="#step-6-awx-aap-job-diagnostics" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Get job stdout from AWX via REST API</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># (AAP 2.5+: use https://&lt;gateway&gt;/api/controller/v2/... instead of /api/v2/)</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">AWX_TOKEN</span><span class="o">=</span><span class="s2">"&lt;your-awx-api-token&gt;"</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">JOB_ID</span><span class="o">=</span><span class="m">1234</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$AWX_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="s2">"https://awx.example.com/api/v2/jobs/</span><span class="nv">$JOB_ID</span><span class="s2">/stdout/?format=txt"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Get per-task event log (most detailed — shows every task result)</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$AWX_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span><span class="s2">"https://awx.example.com/api/v2/jobs/</span><span class="nv">$JOB_ID</span><span class="s2">/job_events/?page_size=50"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="s2">import json,sys</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="s2">for e in json.load(sys.stdin).get('results', []):</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="s2">    if e.get('failed'):</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="s2">        print('FAILED task:', e.get('task',''), '|', e.get('host_name',''))</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="s2">        print('  msg:', str(e.get('event_data',{}).get('res',{}).get('msg',''))[:200])</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="s2">"</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="c1"># List recently failed AWX jobs</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$AWX_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">  </span><span class="s2">"https://awx.example.com/api/v2/jobs/?status=failed&amp;page_size=10"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="s2">import json,sys</span>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="s2">for j in json.load(sys.stdin).get('results', []):</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="s2">    print(j.get('id'), '|', j.get('name',''), '|', j.get('finished',''))</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="s2">"</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="c1"># AWX pod logs (for AWX issues, not playbook failures)</span>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span>-l<span class="w"> </span>app.kubernetes.io/name<span class="o">=</span>awx-task<span class="w"> </span>--tail<span class="o">=</span><span class="m">100</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>The line with <code>SSH: EXEC</code> shows the exact command: user, port and key. Try this command by hand.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td><code>UNREACHABLE</code></td>
+<td><a href="../common-issues/#unreachable">Connection problems</a></td>
+</tr>
+<tr>
+<td><code>The module interpreter … was not found</code></td>
+<td>Install Python on the server, or set <code>ansible_python_interpreter</code></td>
+</tr>
+<tr>
+<td><code>pong</code></td>
+<td>Step 4</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="step-7-collect-full-debug-output-for-escalation">Step 7 — Collect full debug output for escalation<a class="headerlink" href="#step-7-collect-full-debug-output-for-escalation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Capture everything — stdout, stderr, verbose output</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">ANSIBLE_DEBUG</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-l<span class="w"> </span>web01<span class="w"> </span>-vvvv<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>ansible-debug-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span>.txt
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Include ansible version and environment info</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>ansible<span class="w"> </span>--version<span class="w"> </span>&gt;&gt;<span class="w"> </span>ansible-debug-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span>.txt
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Confirm what's in ansible.cfg (mask any passwords before sharing)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>ansible-config<span class="w"> </span>dump<span class="w"> </span>--only-changed
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># For AWX/AAP: save the job stdout via the API (see Step 6: /api/v2/jobs/&lt;id&gt;/stdout/?format=txt;</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># /api/controller/v2/... on AAP 2.5+)</span>
+<h2 id="4-can-it-become-root">4. Can It Become Root?<a class="headerlink" href="#4-can-it-become-root" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ansible<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>-b<span class="w"> </span>--ask-become-pass<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.command<span class="w"> </span>-a<span class="w"> </span><span class="s2">"id -un"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/cli/ansible-config.html (setting names: https://docs.ansible.com/ansible/latest/reference_appendices/config.html)
+<p>The answer must be <code>root</code>.</p>
+<h2 id="5-which-task-which-value">5. Which Task, Which Value?<a class="headerlink" href="#5-which-task-which-value" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ansible-playbook<span class="w"> </span>playbooks/site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>--limit<span class="w"> </span>&lt;server&gt;<span class="w"> </span>--list-tasks
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ansible-playbook<span class="w"> </span>playbooks/site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>--limit<span class="w"> </span>&lt;server&gt;<span class="w"> </span>--check<span class="w"> </span>--diff<span class="w"> </span>-v
 </code></pre></div>
-<hr />
-<h2 id="common-error-patterns">Common error patterns<a class="headerlink" href="#common-error-patterns" title="Permanent link">&para;</a></h2>
+<p>Read the <strong>first</strong> error. The later ones often come from it. Newer versions also show the file and the line.</p>
+<p>To see a value during the run, add a task for a short time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">What is the value?</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">ansible.builtin.debug</span><span class="p">:</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">msg</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">web_port</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">has</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">type</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">web_port</span><span class="nv"> </span><span class="s">|</span><span class="nv"> </span><span class="s">type_debug</span><span class="nv"> </span><span class="s">}}"</span>
+</code></pre></div>
+<p>With <code>strategy: debug</code> in the play, Ansible stops at the error, and you can look at values there. Type <code>p task_vars['web_port']</code>, and <code>q</code> to leave.</p>
+<h2 id="which-servers-had-a-problem">Which Servers Had a Problem?<a class="headerlink" href="#which-servers-had-a-problem" title="Permanent link">&para;</a></h2>
+<p>Read the summary at the end. It has one line for each server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>web01 : ok=12  changed=2  unreachable=0  failed=0  skipped=3  rescued=0  ignored=1
+</code></pre></div>
+<ul>
+<li><code>ignored</code> above 0: a task failed, and somebody chose to go on. Look at which one</li>
+<li><code>rescued</code> above 0: something failed, and the <code>rescue</code> part ran</li>
+<li><strong>Is a server missing?</strong> Then it wasn't in the inventory or in the pattern</li>
+</ul>
+<h2 id="ansible-automation-platform">Ansible Automation Platform<a class="headerlink" href="#ansible-automation-platform" title="Permanent link">&para;</a></h2>
+<p>First open the job. The output and the tab <strong>Details</strong> show most problems.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Likely Cause</th>
-<th>Fix</th>
+<th>The job</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>UNREACHABLE! Connection refused</code></td>
-<td>SSH not running on target</td>
-<td>Start sshd; check firewall rule for TCP 22</td>
+<td>Stays <em>pending</em></td>
+<td>Is there free capacity under <strong>Automation Execution &gt; Infrastructure &gt; Instances</strong>? Does the same job already run?</td>
 </tr>
 <tr>
-<td><code>FAILED! Permission denied (publickey)</code></td>
-<td>SSH key not deployed</td>
-<td>Deploy public key to <code>authorized_keys</code></td>
+<td>Stays <em>waiting</em></td>
+<td>Can the controller reach the execution node on port 27199?</td>
 </tr>
 <tr>
-<td><code>MODULE FAILURE — python not found</code></td>
-<td>No Python on target</td>
-<td><code>ansible -m raw -a "dnf install -y python3"</code></td>
+<td>Fails at once with an image error</td>
+<td>Can the node reach the registry? Is the credential for it right?</td>
 </tr>
 <tr>
-<td><code>[WARNING] No inventory was parsed</code></td>
-<td>Wrong inventory path</td>
-<td>Check <code>-i</code> flag or <code>inventory</code> in ansible.cfg</td>
+<td><em>Error</em>, without output</td>
+<td>The logs below</td>
 </tr>
 <tr>
-<td><code>Timeout waiting for privilege escalation</code></td>
-<td>sudo requires password</td>
-<td>Add <code>NOPASSWD</code> to sudoers for the ansible user</td>
-</tr>
-<tr>
-<td><code>Vault encrypted file, but no vault secret found</code></td>
-<td>Missing vault password</td>
-<td><code>--ask-vault-pass</code> or check <code>vault_password_file</code></td>
-</tr>
-<tr>
-<td><code>msg: Invalid/incorrect password</code></td>
-<td>Wrong become password</td>
-<td>Check <code>ansible_become_password</code> in host_vars</td>
-</tr>
-<tr>
-<td><code>conflicting action statements</code></td>
-<td>YAML parse error in task</td>
-<td>Check task indentation and key names</td>
+<td>Works by hand, but not here</td>
+<td>Other version, other collections: it's another execution environment</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Enable persistent Ansible logging (add to ansible.cfg)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># [defaults]</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># log_path = /var/log/ansible/ansible.log</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Grep for all failures across the log</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>grep<span class="w"> </span><span class="s2">"FAILED\|UNREACHABLE\|ERROR"</span><span class="w"> </span>/var/log/ansible/ansible.log
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># Count failures by host to find problematic targets</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>grep<span class="w"> </span><span class="s2">"FAILED"</span><span class="w"> </span>/var/log/ansible/ansible.log<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span>grep<span class="w"> </span>-oP<span class="w"> </span><span class="s1">'FAILED \[.*?\]'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
+<p>In containers, as the user who installed the platform:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>podman<span class="w"> </span>ps<span class="w"> </span>--all<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Names}} {{.Status}}"</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>journalctl<span class="w"> </span><span class="nv">CONTAINER_NAME</span><span class="o">=</span>automation-controller-task<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>journalctl<span class="w"> </span><span class="nv">CONTAINER_NAME</span><span class="o">=</span>automation-gateway<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>journalctl<span class="w"> </span><span class="nv">CONTAINER_NAME</span><span class="o">=</span>receptor<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>automation-controller-task
 </code></pre></div>
-<hr />
+<p>On OpenShift:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>--all-containers<span class="w"> </span>--since<span class="o">=</span>1h
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>oc<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp
+</code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Ansible — Common Issues</a></li>
-<li><a href="../escalation/">Ansible — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>ansible &lt;host&gt; -m ping</code> returns <code>pong</code> for all previously unreachable hosts</li>
-<li>Re-run the failing playbook with <code>--check --diff</code> — confirm the tasks that were failing now show expected changes or no-change</li>
-<li><code>GET /api/v2/jobs/?status=failed&amp;page_size=5</code> shows no new failures after the fix</li>
-<li>The workflow or schedule that was failing completes successfully with exit code 0</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
+<li><a href="../escalation/#what-to-collect">What to collect for support</a></li>
 </ul>
 
 
@@ -7656,7 +7519,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ansible troubleshooting: unreachable hosts, privilege escalation failures, variable precedence conflicts, vault decryption errors, and module...">
+        <meta name="description" content="Fix common Ansible problems: unreachable servers, sudo, variables, handlers, slow runs, vault, Windows, and jobs that never start.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Common Issues", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible troubleshooting: unreachable hosts, privilege escalation failures, variable precedence conflicts, vault decryption errors, and module...", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Common Issues", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Fix common Ansible problems: unreachable servers, sudo, variables, handlers, slow runs, vault, Windows, and jobs that never start.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Common Issues - Chris KB" />
-<meta property="og:description" content="Ansible troubleshooting: unreachable hosts, privilege escalation failures, variable precedence conflicts, vault decryption errors, and module..." />
+<meta property="og:description" content="Fix common Ansible problems: unreachable servers, sudo, variables, handlers, slow runs, vault, Windows, and jobs that never start." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/troubleshooting/common-issues/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Ansible troubleshooting: unreachable hosts, privilege escalation failures, variable precedence conflicts, vault decryption errors, and module..." />
+<meta property="twitter:description" content="Fix common Ansible problems: unreachable servers, sudo, variables, handlers, slow runs, vault, Windows, and jobs that never start." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/troubleshooting/common-issues/index.png" />
 </head>
   
@@ -7364,79 +7364,178 @@
 
 <h1 id="ansible-common-issues">Ansible — Common Issues<a class="headerlink" href="#ansible-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ansible troubleshooting: unreachable hosts, privilege escalation failures, variable precedence conflicts, vault decryption errors, and module compatibility issues.</p>
+<p>Find your problem, and fix the cause.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<hr />
-<p><img alt="Ansible — Common Issues diagram: Diagnostic Flow, Ansible Troubleshooting Decision Flow, Common Module Errors, Fact Gathering Issues, Verify resolution" src="kroki-generated-d335f579-d3ea-39fc-9b51-4c13d14f49bb.svg" /></p>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Ansible — Common Issues diagram: What do you see?, UNREACHABLE connection, FAILED task, sudo, variable, Green, but nothing changed" src="kroki-generated-fc1f1d5a-ca5e-3422-97e7-ac3f6c72e8c3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
 </div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH key or service account with sudo on managed hosts; Ansible control node</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> the control node, in the project folder</li>
+<li><strong>Changes:</strong> the checks only read. A fix can change servers: try it on one server</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. <code>inventory/prod</code> stands for your own inventory</li>
 </ul>
-<hr />
-<h2 id="ansible-troubleshooting-decision-flow">Ansible Troubleshooting Decision Flow<a class="headerlink" href="#ansible-troubleshooting-decision-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<h2 id="unreachable">UNREACHABLE<a class="headerlink" href="#unreachable" title="Permanent link">&para;</a></h2>
+<p>Ansible couldn't connect. Try the same thing without Ansible, <strong>from the control node and with the same user</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-vz<span class="w"> </span>-w<span class="w"> </span><span class="m">5</span><span class="w"> </span>&lt;server&gt;<span class="w"> </span><span class="m">22</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>-i<span class="w"> </span>&lt;key&gt;<span class="w"> </span>&lt;user&gt;@&lt;server&gt;<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Connection refused</code></td>
+<td>SSH doesn't run, or another port</td>
+<td>Start SSH on the console, or set <code>ansible_port</code></td>
+</tr>
+<tr>
+<td><code>Connection timed out</code></td>
+<td>Firewall, wrong address, server is off</td>
+<td>Check the <a href="../../architecture/ports/">ports</a></td>
+</tr>
+<tr>
+<td><code>Permission denied (publickey)</code></td>
+<td>Wrong key or user, or wrong rights on the files</td>
+<td>On the server: <code>~/.ssh</code> needs mode <code>700</code>, <code>authorized_keys</code> needs <code>600</code></td>
+</tr>
+<tr>
+<td><code>Host key verification failed</code></td>
+<td>New or changed host key</td>
+<td>See below</td>
+</tr>
+<tr>
+<td><code>Could not resolve hostname</code></td>
+<td>DNS, or a typing mistake</td>
+<td><code>ansible-inventory -i inventory/prod --graph</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Host key verification failed</p>
+<p><strong>Don't turn off the check.</strong> Was the server really installed again? Compare the key on its console with <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>. If it's right, run <code>ssh-keygen -R &lt;server&gt;</code>, connect once, and compare again. If nobody changed the server, <strong>tell the security team</strong>.</p>
 </div>
-<h2 id="common-module-errors">Common Module Errors<a class="headerlink" href="#common-module-errors" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Module not found / collection missing</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>community.general
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Verify collection is installed</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>list
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># "Temporary failure in name resolution" during package install</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Usually a DNS issue on the managed host — test with:</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ansible<span class="w"> </span>webservers<span class="w"> </span>-m<span class="w"> </span>shell<span class="w"> </span>-a<span class="w"> </span><span class="s2">"nslookup archive.ubuntu.com"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># "changed=0" but task should have changed — check idempotency logic</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>--check<span class="w"> </span>--diff
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Register output to inspect what a command returns</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>-<span class="w"> </span>name:<span class="w"> </span>Check<span class="w"> </span>service<span class="w"> </span>status
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>ansible.builtin.command:<span class="w"> </span>systemctl<span class="w"> </span>is-active<span class="w"> </span>nginx
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>register:<span class="w"> </span>svc_result
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>ignore_errors:<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>-<span class="w"> </span>name:<span class="w"> </span>Show<span class="w"> </span>result
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span>ansible.builtin.debug:
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span>var:<span class="w"> </span>svc_result
+<h2 id="sudo">Sudo<a class="headerlink" href="#sudo" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sudo: a password is required</code></td>
+<td>Add <code>--ask-become-pass</code>, or give the password from a vault</td>
+</tr>
+<tr>
+<td><code>Incorrect sudo password</code></td>
+<td>Check the password. Too many tries can lock the account</td>
+</tr>
+<tr>
+<td><code>... is not in the sudoers file</code></td>
+<td>The account has no sudo rule. See <a href="../../security/access-control/">Access Control</a></td>
+</tr>
+<tr>
+<td><code>Failed to set permissions on the temporary files</code></td>
+<td>You change from one normal user to another. Install the package <code>acl</code> on the server</td>
+</tr>
+</tbody>
+</table>
+<h2 id="variables">Variables<a class="headerlink" href="#variables" title="Permanent link">&para;</a></h2>
+<p><strong><code>'&lt;name&gt;' is undefined</code>:</strong> where do you set it, and is the server in this group?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ansible-inventory<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>--graph
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ansible<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.debug<span class="w"> </span>-a<span class="w"> </span><span class="s2">"var=&lt;name&gt;"</span>
 </code></pre></div>
-<h2 id="fact-gathering-issues">Fact Gathering Issues<a class="headerlink" href="#fact-gathering-issues" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Manually gather facts for a host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ansible<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>web01<span class="w"> </span>-m<span class="w"> </span>setup
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Filter facts</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ansible<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>web01<span class="w"> </span>-m<span class="w"> </span>setup<span class="w"> </span>-a<span class="w"> </span><span class="s2">"filter=ansible_distribution*"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Disable fact gathering to speed up playbooks that don't need them</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>-<span class="w"> </span>hosts:<span class="w"> </span>webservers
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>gather_facts:<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<p><strong>The value is wrong:</strong> another place wins. See <a href="../../architecture/how-it-works/#which-variable-wins">which variable wins</a>. Look for all places with <code>grep -rn '&lt;name&gt;' inventory roles playbooks</code>.</p>
+<p><strong><code>Recursive loop detected</code>:</strong> a variable uses itself, such as <code>app_version: "{{ app_version }}"</code>. Delete that line.</p>
+<p><strong><code>Conditionals must have a boolean result</code>:</strong> since 2.19, <code>when: name</code> works only for true or false. Write <code>when: name | length &gt; 0</code>, or <code>when: name | bool</code>.</p>
+<h2 id="its-green-but-nothing-changed">It's Green, but Nothing Changed<a class="headerlink" href="#its-green-but-nothing-changed" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look for <code>no hosts matched</code> or <code>Could not match supplied host pattern</code>. Ansible ends with code 0</li>
+<li>Is the tag right? With a tag that doesn't exist, no task runs, and the code is 0 too</li>
+<li>Look for <code>skipping</code>: a <code>when</code> was false</li>
+</ol>
+<h2 id="a-task-changes-something-every-time">A Task Changes Something Every Time<a class="headerlink" href="#a-task-changes-something-every-time" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li><code>command</code> and <code>shell</code> always say <code>changed</code>. For a command that only reads, add <code>changed_when: false</code></li>
+<li>A template with a date or a random value is different each time</li>
+<li>Two tasks change the same line, one after the other</li>
 </ul>
-<hr />
+<h2 id="a-handler-didnt-run">A Handler Didn't Run<a class="headerlink" href="#a-handler-didnt-run" title="Permanent link">&para;</a></h2>
+<p>Handlers run only after a change, and at the end of the play. If a task failed before that, they don't run, <strong>and the next run sees no change</strong>. The service then still uses the old settings. Restart it by hand, and add <code>meta: flush_handlers</code> after the change.</p>
+<h2 id="its-slow">It's Slow<a class="headerlink" href="#its-slow" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Do this</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gather_facts: false</code>, if you don't use facts</td>
+<td>Saves some seconds for each server</td>
+</tr>
+<tr>
+<td><code>forks = 20</code></td>
+<td>More servers at once. Watch the memory of the control node</td>
+</tr>
+<tr>
+<td><code>pipelining = True</code></td>
+<td>Fewer connections. Needs sudo without <code>requiretty</code></td>
+</tr>
+<tr>
+<td>Give a list of packages to <code>dnf</code>, not a loop</td>
+<td>One call and not twenty</td>
+</tr>
+</tbody>
+</table>
+<p>To see which tasks are slow: <code>ANSIBLE_CALLBACKS_ENABLED=ansible.posix.profile_tasks ansible-playbook …</code></p>
+<h2 id="vault">Vault<a class="headerlink" href="#vault" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Attempting to decrypt but no vault secrets found</code></td>
+<td>You didn't give a vault password</td>
+</tr>
+<tr>
+<td><code>Decryption failed (no vault secrets were found that could decrypt)</code></td>
+<td>Wrong password, or a <a href="../../security/encryption/#change-the-vault-password">password change that stopped halfway</a></td>
+</tr>
+<tr>
+<td><code>Input is not vault encrypted data</code></td>
+<td>The file isn't encrypted</td>
+</tr>
+</tbody>
+</table>
+<h2 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Does Kerberos work? <code>kinit &lt;user&gt;@&lt;REALM&gt;</code>, then <code>klist</code>. The realm is in <strong>capital letters</strong></li>
+<li>Do you use the full name of the server, not the IP address?</li>
+<li>Is the time the same on both sides? More than 5 minutes is too much</li>
+<li>On the server: <code>winrm enumerate winrm/config/Listener</code></li>
+</ol>
+<p><strong>Don't turn on Basic, and don't allow unencrypted messages.</strong> Use <a href="../../security/authentication/#windows">Kerberos or HTTPS</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Ansible — Diagnostics</a></li>
-<li><a href="../escalation/">Ansible — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Ansible — Health Checks</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7460,7 +7559,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

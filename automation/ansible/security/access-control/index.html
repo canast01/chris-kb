@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ansible access control: SSH key management, service account scoping, sudo privilege restriction, and RBAC controls for AWX/Automation Controller job...">
+        <meta name="description" content="Who can change what with Ansible: the service account, sudo, Git, the control node, and roles in Ansible Automation Platform.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Access Control", "url": "https://chrisanastasiadis.com/automation/ansible/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible access control: SSH key management, service account scoping, sudo privilege restriction, and RBAC controls for AWX/Automation Controller job...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Access Control", "url": "https://chrisanastasiadis.com/automation/ansible/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who can change what with Ansible: the service account, sudo, Git, the control node, and roles in Ansible Automation Platform.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Access Control - Chris KB" />
-<meta property="og:description" content="Ansible access control: SSH key management, service account scoping, sudo privilege restriction, and RBAC controls for AWX/Automation Controller job..." />
+<meta property="og:description" content="Who can change what with Ansible: the service account, sudo, Git, the control node, and roles in Ansible Automation Platform." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Access Control - Chris KB" />
-<meta property="twitter:description" content="Ansible access control: SSH key management, service account scoping, sudo privilege restriction, and RBAC controls for AWX/Automation Controller job..." />
+<meta property="twitter:description" content="Who can change what with Ansible: the service account, sudo, Git, the control node, and roles in Ansible Automation Platform." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/security/access-control/index.png" />
 </head>
   
@@ -7396,150 +7396,136 @@
 
 <h1 id="ansible-access-control">Ansible — Access Control<a class="headerlink" href="#ansible-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ansible access control: SSH key management, service account scoping, sudo privilege restriction, and RBAC controls for AWX/Automation Controller job templates.</p>
+<p>Who may run what, and why the Ansible account is as powerful as root.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
+</div>
+<p><img alt="Ansible — Access Control diagram: Git who may change playbooks, Control node or platform who may start them, Ansible account root on the servers, Servers" src="kroki-generated-1b5a4d3b-07c8-304b-9a4d-06a1adef2059.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH key or service account with sudo on managed hosts; Ansible control node</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the control node, and root on one test server</li>
+<li><strong>Changes:</strong> a mistake in sudo settings can lock you out. Keep a second root session open</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. <code>inventory/prod</code> stands for your own inventory</li>
 </ul>
-<hr />
-<h2 id="awx-aap-rbac-model">AWX / AAP RBAC Model<a class="headerlink" href="#awx-aap-rbac-model" title="Permanent link">&para;</a></h2>
-<p>Ansible Automation Platform enforces role-based access control at the organization, team, and object level.</p>
-<p><img alt="AWX / AAP RBAC Model diagram: Organization, Teams, Users, Credentials, Inventories, Projects, Job Templates, Role Assignment Admin / Execute / Use / Read" src="kroki-generated-50ef00fc-a0f0-3aab-8ab2-4cbf672bae65.svg" /></p>
-<h3 id="sudoers-scope-privilege-escalation">Sudoers — Scope Privilege Escalation<a class="headerlink" href="#sudoers-scope-privilege-escalation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># /etc/sudoers.d/ansible</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Allow ansible user to sudo only specific commands (preferred)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ansible<span class="w"> </span><span class="nv">ALL</span><span class="o">=(</span>root<span class="o">)</span><span class="w"> </span>NOPASSWD:<span class="w"> </span>/usr/bin/dnf,<span class="w"> </span>/usr/bin/yum,<span class="w"> </span>/usr/bin/apt-get,<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>/usr/bin/systemctl,<span class="w"> </span>/usr/sbin/service
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># If full sudo required, restrict to specific hosts only via sudoers</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Avoid: ansible ALL=(ALL) NOPASSWD: ALL</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Enforce become only on tasks that need it — not globally</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Install packages (needs root)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">ansible.builtin.package</span><span class="p">:</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">become</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check app status (no escalation needed)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">ansible.builtin.command</span><span class="p">:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">cmd</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/opt/app/bin/status</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="nt">become</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-</code></pre></div>
-<h2 id="inventory-access-controls">Inventory Access Controls<a class="headerlink" href="#inventory-access-controls" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Limit playbook runs to specific groups</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="l l-Scalar l-Scalar-Plain">ansible-playbook site.yml --limit webservers</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="l l-Scalar l-Scalar-Plain">ansible-playbook site.yml --limit "prod:&amp;webservers"</span><span class="w">   </span><span class="c1"># prod AND webservers</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="l l-Scalar l-Scalar-Plain">ansible-playbook site.yml --limit "all:!databases"</span><span class="w">     </span><span class="c1"># exclude databases</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># In AWX — set inventory source limits per job template</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Job Template → "Limit" field → "webservers"</span>
-</code></pre></div>
-<h2 id="credential-isolation">Credential Isolation<a class="headerlink" href="#credential-isolation" title="Permanent link">&para;</a></h2>
-<p>AWX never exposes credential values to job runs — the automation controller injects them as environment variables or files inside an isolated execution environment.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Bad — plaintext credential in vars</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">db_password</span><span class="p">:</span><span class="w"> </span><span class="s">"mysecret"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Good — credential injected by AAP at runtime</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># SSH credentials: injected as SSH_AUTH_SOCK / private key file</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Cloud credentials: injected as AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Custom credentials: injected per credential type input fields</span>
-</code></pre></div>
-<h3 id="custom-credential-types">Custom Credential Types<a class="headerlink" href="#custom-credential-types" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// Input configuration (what fields to collect)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"api_token"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"API Token"</span><span class="p">,</span><span class="w"> </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">},</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"api_url"</span><span class="p">,</span><span class="w">   </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"API URL"</span><span class="p">,</span><span class="w">   </span><span class="nt">"secret"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">}</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">}</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1">// Injector configuration (how to expose in job)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">{</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="nt">"MY_APP_TOKEN"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{{ api_token }}"</span><span class="p">,</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span><span class="nt">"MY_APP_URL"</span><span class="p">:</span><span class="w">   </span><span class="s2">"{{ api_url }}"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="audit-and-compliance">Audit and Compliance<a class="headerlink" href="#audit-and-compliance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># AWX activity stream — full audit log</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$AWX_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="s2">"https://awx.example.com/api/v2/activity_stream/?page_size=50"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Filter by user</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$AWX_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="s2">"https://awx.example.com/api/v2/activity_stream/?actor__username=jsmith"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Job history — who ran what, when, against which hosts</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$AWX_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="s2">"https://awx.example.com/api/v2/jobs/?created_by__username=jsmith&amp;page_size=20"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies; see https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html-single/automation_execution_api_overview/index (on AAP 2.5+ these endpoints are under /api/controller/v2/ via the platform gateway; AWX keeps /api/v2/)
-</code></pre></div>
+<h2 id="the-account-on-the-servers">The Account on the Servers<a class="headerlink" href="#the-account-on-the-servers" title="Permanent link">&para;</a></h2>
+<p><strong>If Ansible can use <code>sudo</code>, treat its key like the root password.</strong> Whoever has the key, or can change the playbooks, can do everything.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to awx.example.com port 443: Connection refused</code></td>
-<td>Confirm the AWX/AAP web service is running and verify the hostname/port in your curl command.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">A short list of allowed commands doesn't work</p>
+<p>Ansible copies a small program to the server and runs it with <code>sudo</code>. The file name is different each time. A sudo rule that allows only <code>dnf</code> or <code>systemctl</code> blocks Ansible's modules. It also protects less than it seems: with <code>dnf</code> or an editor, a person can become root. Ansible says it clearly: <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_privilege_escalation.html">you cannot limit privilege escalation to certain commands</a>.</p>
 </div>
+<p>Protect the account in other ways:</p>
 <table>
 <thead>
 <tr>
-<th>Audit Event</th>
-<th>AWX Log Location</th>
+<th>Rule</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Job launch</td>
-<td>Activity stream + job events</td>
+<td>One account only for Ansible</td>
+<td>No person uses it to sign in</td>
 </tr>
 <tr>
-<td>Credential use</td>
-<td>Activity stream</td>
+<td>Sign in only with a key or a certificate</td>
+<td>No password for SSH</td>
 </tr>
 <tr>
-<td>User login</td>
-<td>Activity stream + system logs</td>
+<td>Only from the control node</td>
+<td><code>from="&lt;control_node_ip&gt;"</code> before the key in <code>authorized_keys</code></td>
 </tr>
 <tr>
-<td>RBAC change</td>
-<td>Activity stream</td>
+<td>Different keys for test and production</td>
+<td>A stolen test key doesn't open production</td>
 </tr>
 <tr>
-<td>Inventory update</td>
-<td>Activity stream</td>
+<td>Write down what it does</td>
+<td>Send the sudo log to your log server</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="the-sudo-rule">The sudo Rule<a class="headerlink" href="#the-sudo-rule" title="Permanent link">&para;</a></h2>
+<p>With a password, which Ansible asks for (<code>--ask-become-pass</code>) or reads from a vault:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ansible ALL=(ALL) ALL
+</code></pre></div>
+<p>With <code>NOPASSWD: ALL</code>, the key alone is enough to become root. Many teams need this for automation. If you do, protect the key even better.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>visudo<span class="w"> </span>-cf<span class="w"> </span>&lt;new_rule_file&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>ansible
+</code></pre></div>
+<p>Check the file with <code>visudo -cf</code> <strong>before</strong> you copy it to <code>/etc/sudoers.d/</code>. In a playbook, use <code>validate</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Install the sudo rule</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">ansible.builtin.copy</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">src</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ansible.sudoers</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/sudoers.d/ansible</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">root</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">root</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0440"</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nt">validate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/usr/sbin/visudo -cf %s</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">become</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<h2 id="the-project-in-git">The Project in Git<a class="headerlink" href="#the-project-in-git" title="Permanent link">&para;</a></h2>
+<p>Whoever changes a playbook gets root on your servers with the next run. So:</p>
+<ul>
+<li>Protect the <code>main</code> branch, and ask for a review by a second person</li>
+<li>Run production only from <code>main</code></li>
+<li>Look at new collections and roles before you use them. They're code from other people</li>
+</ul>
+<h2 id="the-control-node">The Control Node<a class="headerlink" href="#the-control-node" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Only a few people should sign in there</li>
+<li>Nobody else should be able to read the key, the vault password file or the project. Check with <code>ls -l</code></li>
+<li><strong>Don't run Ansible in a folder that everybody can write to</strong>, such as <code>/tmp</code></li>
+</ul>
+<h2 id="ansible-automation-platform">Ansible Automation Platform<a class="headerlink" href="#ansible-automation-platform" title="Permanent link">&para;</a></h2>
+<p>The platform lets people start a job <strong>without</strong> seeing the key or the password. This is its biggest advantage for security.</p>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A person can only start one job</td>
+<td>Give a role to <em>execute</em> on that job template, nothing more</td>
+</tr>
+<tr>
+<td>A person can see everything, but change nothing</td>
+<td>Make the person an <em>auditor</em></td>
+</tr>
+<tr>
+<td>Teams don't see each other's work</td>
+<td>One <em>organization</em> for each team</td>
+</tr>
+<tr>
+<td>A second person must agree</td>
+<td>An <em>approval</em> step in a workflow</td>
+</tr>
+<tr>
+<td>Fewer accounts to manage</td>
+<td>Give roles to <strong>teams</strong>, and connect them to your directory</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Keep the number of administrators small.</strong> Look at the list every three months</li>
+<li>With <em>Prompt on launch</em> for variables, the person who starts the job can change <strong>any</strong> variable, because <code>-e</code> always wins. Use a <em>survey</em> with fixed choices</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The Ansible key works only from the control node</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A test user in the platform can start the job, but not see or change the credential</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Nobody can push to <code>main</code> without a review</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Ansible — Authentication</a></li>
-<li><a href="../hardening/">Ansible — Hardening</a></li>
-<li><a href="../encryption/">Ansible — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../encryption/">Encryption</a></li>
 </ul>
 
 
@@ -7563,7 +7549,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

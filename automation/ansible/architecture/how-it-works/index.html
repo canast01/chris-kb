@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ansible is an agentless IT automation engine that automates provisioning, configuration management, application deployment, orchestration, and many other...">
+        <meta name="description" content="How Ansible works: control node, inventory, playbooks, modules, variable order, facts, exit codes, and what happens when a server fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — How It Works", "url": "https://chrisanastasiadis.com/automation/ansible/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible is an agentless IT automation engine that automates provisioning, configuration management, application deployment, orchestration, and many other...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — How It Works", "url": "https://chrisanastasiadis.com/automation/ansible/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Ansible works: control node, inventory, playbooks, modules, variable order, facts, exit codes, and what happens when a server fails.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — How It Works - Chris KB" />
-<meta property="og:description" content="Ansible is an agentless IT automation engine that automates provisioning, configuration management, application deployment, orchestration, and many other..." />
+<meta property="og:description" content="How Ansible works: control node, inventory, playbooks, modules, variable order, facts, exit codes, and what happens when a server fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — How It Works - Chris KB" />
-<meta property="twitter:description" content="Ansible is an agentless IT automation engine that automates provisioning, configuration management, application deployment, orchestration, and many other..." />
+<meta property="twitter:description" content="How Ansible works: control node, inventory, playbooks, modules, variable order, facts, exit codes, and what happens when a server fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/architecture/how-it-works/index.png" />
 </head>
   
@@ -7364,195 +7364,148 @@
 
 <h1 id="ansible-how-it-works">Ansible — How It Works<a class="headerlink" href="#ansible-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ansible is an agentless IT automation engine that automates provisioning, configuration management, application deployment, orchestration, and many other IT processes.</p>
+<p>What happens when you run a playbook, and which variable wins.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<p>It uses SSH (or WinRM for Windows) to communicate with managed nodes, pushing small programs called modules to execute tasks, then removing them when complete. No agent daemon is required on any managed node.</p>
-<hr />
-<h2 id="the-agentless-model">The Agentless Model<a class="headerlink" href="#the-agentless-model" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Property</th>
-<th>Agentless (Ansible)</th>
-<th>Agent-Based (Puppet/Chef)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node prerequisite</td>
-<td>SSH + Python (or WinRM)</td>
-<td>Agent installed and running</td>
-</tr>
-<tr>
-<td>Control plane overhead</td>
-<td>Minimal</td>
-<td>Agent check-ins + CA infrastructure</td>
-</tr>
-<tr>
-<td>Network exposure</td>
-<td>Outbound SSH from control node</td>
-<td>Inbound from nodes to master</td>
-</tr>
-<tr>
-<td>Bootstrapping</td>
-<td>Works on fresh OS installs immediately</td>
-<td>Agent must be provisioned first</td>
-</tr>
-<tr>
-<td>Update surface</td>
-<td>Only the control node</td>
-<td>Every single managed node</td>
-</tr>
-<tr>
-<td>Latency per task</td>
-<td>SSH handshake per batch</td>
-<td>Persistent connection</td>
-</tr>
-</tbody>
-</table>
-<p><img alt="The Agentless Model diagram: Control node Ansible installed, Linux hosts, Network devices Cisco / Juniper, Windows hosts, Cloud APIs AWS / Azure / vSphere, SSH" src="kroki-generated-38220824-939f-35a8-9147-933f3220e61d.svg" /></p>
-<hr />
-<h2 id="module-execution">Module Execution<a class="headerlink" href="#module-execution" title="Permanent link">&para;</a></h2>
-<p>Ansible transfers a Python script (or PowerShell for Windows) to the managed node, executes it, collects the JSON output, and removes it.</p>
-<p><img alt="Module Execution diagram" src="kroki-generated-a889126b-eb0e-337a-97ce-15fb6e953fa0.svg" /></p>
-<hr />
-<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
-<p>Roles provide a structured, reusable packaging format bundling tasks, handlers, variables, templates, and files.</p>
-<p><img alt="Ansible — How It Works — Diagram" src="../../../../assets/automation-ansible-architecture-how-it-works-diagram.svg" /></p>
-<hr />
-<h2 id="collections">Collections<a class="headerlink" href="#collections" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Collection</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ansible.builtin</code></td>
-<td>Core modules shipped with ansible-core</td>
-</tr>
-<tr>
-<td><code>community.general</code></td>
-<td>Broad community module library</td>
-</tr>
-<tr>
-<td><code>ansible.posix</code></td>
-<td>POSIX-specific modules</td>
-</tr>
-<tr>
-<td><code>community.vmware</code></td>
-<td>VMware vSphere automation</td>
-</tr>
-<tr>
-<td><code>amazon.aws</code></td>
-<td>AWS resource management</td>
-</tr>
-<tr>
-<td><code>azure.azcollection</code></td>
-<td>Azure resource management</td>
-</tr>
-<tr>
-<td><code>kubernetes.core</code></td>
-<td>Kubernetes / OpenShift automation</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="execution-flow">Execution Flow<a class="headerlink" href="#execution-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Execution Flow diagram: ansible-playbook site.yml, Read the inventory and variables, Start a play Gather facts from its hosts, Run the next task on the hosts" src="kroki-generated-3cf5d4e0-c8d0-3142-8506-3451625405b1.svg" /></p>
-<hr />
-<h2 id="ansible-cli-vs-awx-vs-aap">Ansible CLI vs AWX vs AAP<a class="headerlink" href="#ansible-cli-vs-awx-vs-aap" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Ansible CLI</th>
-<th>AWX (open source)</th>
-<th>AAP (Red Hat)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Interface</td>
-<td>CLI only</td>
-<td>Web UI + REST API</td>
-<td>Web UI + REST API</td>
-</tr>
-<tr>
-<td>RBAC</td>
-<td>None</td>
-<td>Yes</td>
-<td>Yes — enterprise LDAP/SAML</td>
-</tr>
-<tr>
-<td>Scheduling</td>
-<td>External cron</td>
-<td>Built-in scheduler</td>
-<td>Built-in scheduler</td>
-</tr>
-<tr>
-<td>Credential storage</td>
-<td>Ansible Vault files</td>
-<td>Encrypted database</td>
-<td>Encrypted DB + EE isolation</td>
-</tr>
-<tr>
-<td>Audit log</td>
-<td>Local stdout/log</td>
-<td>Activity stream</td>
-<td>Activity stream + SIEM integration</td>
-</tr>
-<tr>
-<td>Execution Environments</td>
-<td>Via ansible-navigator</td>
-<td>Yes (AWX 21+)</td>
-<td>First-class EE support</td>
-</tr>
-<tr>
-<td>Certified content</td>
-<td>No</td>
-<td>No</td>
-<td>Red Hat certified collections</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="execution-environments">Execution Environments<a class="headerlink" href="#execution-environments" title="Permanent link">&para;</a></h2>
-<p>Since Ansible Automation Platform 2.0, Ansible runs inside container images called Execution Environments (EEs). EEs bundle ansible-core, Python dependencies, and collection dependencies into an immutable image.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ansible-navigator<span class="w"> </span>run<span class="w"> </span>site.yml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--eei<span class="w"> </span>registry.redhat.io/ansible-automation-platform-25/ee-supported-rhel9:latest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--mode<span class="w"> </span>stdout
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ansible-builder<span class="w"> </span>build<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--file<span class="w"> </span>execution-environment.yml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--tag<span class="w"> </span>my-org/custom-ee:1.0
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>EE file built with the wrong schema</td>
-<td>ansible-builder 3.x needs <code>version: 3</code> in execution-environment.yml; without it the file is read as version 1 (see https://ansible.readthedocs.io/projects/builder/en/latest/definition/).</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Ansible — How It Works diagram: Control node Ansible is installed here, Inventory the list of servers, Playbook what to do, Linux server SSH and Python" src="kroki-generated-23a299c7-68a6-376e-b273-cb4543a89736.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
 </div>
-<hr />
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You need to know what SSH and YAML are</li>
+<li>Nothing on this page changes anything</li>
+</ul>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Control node</strong></td>
+<td>The computer where Ansible is installed. Linux, macOS, or Windows with WSL</td>
+</tr>
+<tr>
+<td><strong>Managed node</strong></td>
+<td>A server that Ansible changes. It needs <strong>no agent</strong>. Linux needs SSH and Python, Windows needs PowerShell</td>
+</tr>
+<tr>
+<td><strong>Inventory</strong></td>
+<td>The list of servers, in groups. A file, or a plugin that asks vCenter or a cloud</td>
+</tr>
+<tr>
+<td><strong>Playbook</strong></td>
+<td>A YAML file with one or more <em>plays</em>. A play says: do these tasks on this group</td>
+</tr>
+<tr>
+<td><strong>Module</strong></td>
+<td>A ready-made tool for one job, such as <code>ansible.builtin.dnf</code></td>
+</tr>
+<tr>
+<td><strong>Role</strong></td>
+<td>A folder with tasks, templates and defaults that you can use again</td>
+</tr>
+<tr>
+<td><strong>Collection</strong></td>
+<td>A package of modules and roles, with a name such as <code>community.general</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-happens-in-a-run">What Happens in a Run<a class="headerlink" href="#what-happens-in-a-run" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Ansible reads the inventory and the playbook</li>
+<li>It collects <em>facts</em> about each server, such as the Linux version</li>
+<li>For each task, it copies a small program to the server, runs it, reads the answer, and deletes it</li>
+<li>It runs one task on <strong>all</strong> servers of the play, then the next task. By default, it works on <strong>5 servers at a time</strong> (<code>forks</code>)</li>
+<li>At the end of the play, it runs the <em>handlers</em>: tasks that run only if something changed, such as a restart</li>
+</ol>
+<p>A good task changes something only when it's needed. Run the playbook a second time: it should show <code>changed=0</code>.</p>
+<h2 id="which-variable-wins">Which Variable Wins<a class="headerlink" href="#which-variable-wins" title="Permanent link">&para;</a></h2>
+<p>From weak to strong, with the ones that you meet most:</p>
+<ol>
+<li>Role <code>defaults/</code></li>
+<li>Inventory: <code>group_vars/all</code>, then other groups, then <code>host_vars</code></li>
+<li>Facts</li>
+<li><code>vars</code> in the play, then <code>vars_files</code></li>
+<li>Role <code>vars/</code></li>
+<li><code>vars</code> on a block, then on a task</li>
+<li><code>include_vars</code></li>
+<li><code>set_fact</code> and <code>register</code></li>
+<li><strong><code>-e</code> on the command line. It always wins</strong></li>
+</ol>
+<p>The full list has <a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_variables.html">22 levels</a>. To avoid surprises, set each variable in <strong>one</strong> place.</p>
+<h2 id="when-a-server-fails">When a Server Fails<a class="headerlink" href="#when-a-server-fails" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>What it means</th>
+<th>What Ansible does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>failed</code></td>
+<td>The task ran, and it didn't work</td>
+<td>Stops for this server. The others go on</td>
+</tr>
+<tr>
+<td><code>unreachable</code></td>
+<td>No connection</td>
+<td>Drops this server. The others go on</td>
+</tr>
+<tr>
+<td><code>rescued</code></td>
+<td>It failed, and your <code>rescue</code> part handled it</td>
+<td>Goes on</td>
+</tr>
+<tr>
+<td><code>ignored</code></td>
+<td>It failed, and <code>ignore_errors</code> is set</td>
+<td>Goes on</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">An unreachable server doesn't stop a rolling update</p>
+<p>In our test with <code>serial</code>, both <code>max_fail_percentage: 0</code> and <code>any_errors_fatal: true</code> let the update <strong>go on to the next group</strong> when a server became unreachable. This matters if the update itself broke the server. Our <a href="../../operations/scripts/#rolling-update">rolling update</a> has an extra check for this.</p>
+</div>
+<h2 id="exit-codes">Exit Codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>No task failed. <strong>Also when no server matched</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>A task failed on at least one server</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A server was unreachable, or the playbook couldn't be read</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Code 0 doesn't prove that something ran.</strong> With an empty group, or a wrong inventory path, Ansible shows only a warning, and ends with 0 (tested). A pipeline is then green. Check the number of servers with <a href="../../operations/scripts/#check-all-servers">this playbook</a>.</p>
+<h2 id="facts">Facts<a class="headerlink" href="#facts" title="Permanent link">&para;</a></h2>
+<p>Write <code>ansible_facts['distribution']</code>, not <code>ansible_distribution</code>. The short form gives a warning now, and ansible-core 2.24 will remove it.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Ansible — Design Standards</a></li>
-<li><a href="../integrations/">Ansible — Integrations</a></li>
-<li><a href="../../deploy/">Ansible — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../integrations/">Integrations</a></li>
 </ul>
 
 
@@ -7576,7 +7529,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Upgrade ansible-core, collections and Ansible Automation Platform safely: new version next to the old one, tests first, and the way to 2.7.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/ansible/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/ansible/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Upgrade ansible-core, collections and Ansible Automation Platform safely: new version next to the old one, tests first, and the way to 2.7.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Upgrade ansible-core, collections and Ansible Automation Platform safely: new version next to the old one, tests first, and the way to 2.7." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Upgrade ansible-core, collections and Ansible Automation Platform safely: new version next to the old one, tests first, and the way to 2.7." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/operations/install-upgrade/index.png" />
 </head>
   
@@ -7543,163 +7543,117 @@
 
 
 <h1 id="ansible-install-upgrade">Ansible — Install &amp; Upgrade<a class="headerlink" href="#ansible-install-upgrade" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>epel-release
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>ansible-core<span class="w">    </span><span class="c1"># minimal, no bundled collections</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># or</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>ansible<span class="w">         </span><span class="c1"># full community package</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ansible<span class="w"> </span>--version
+<div class="kb-summary">
+<p>How to upgrade without breaking your playbooks, and how to get to platform version 2.7.</p>
+<p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
+</div>
+<p><img alt="Ansible — Install &amp; Upgrade diagram: Read the porting guide, Install next to the old one, Test with --check, Switch" src="kroki-generated-85b577be-ef49-33c3-b29d-3f871b33f750.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> the control node, or an administrator for the platform</li>
+<li><strong>Changes:</strong> an upgrade can break playbooks. Keep the old version until the new one is tested</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. <code>inventory/prod</code> stands for your own inventory</li>
+</ul>
+<h2 id="upgrade-ansible">Upgrade Ansible<a class="headerlink" href="#upgrade-ansible" title="Permanent link">&para;</a></h2>
+<p><strong>Python first:</strong> ansible-core 2.22 needs Python 3.13 or newer on the control node, and 3.9 or newer on the servers. An older server needs an older Ansible. See the <a href="../../release-notes/">Release Notes</a>.</p>
+<ol>
+<li>Read the <a href="https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.22.html">porting guide</a> of <strong>each</strong> version that you skip</li>
+<li>
+<p>Install the new version <strong>next to</strong> the old one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pipx<span class="w"> </span>install<span class="w"> </span>--suffix<span class="o">=</span>-new<span class="w"> </span>ansible-core<span class="o">==</span><span class="m">2</span>.22.1
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ansible-new<span class="w"> </span>--version
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/installation_guide/installation_distros.html (EPEL route for CentOS Stream / AlmaLinux / Rocky Linux)
+</li>
+<li>
+<p>Look for old code. This finds the most common cases:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>grep<span class="w"> </span>-rnE<span class="w"> </span><span class="s1">'ansible_(distribution|os_family|date_time|hostname|fqdn|default_ipv4)\b'</span><span class="w"> </span>playbooks<span class="w"> </span>roles
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ansible-lint
 </code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ansible-galaxy<span class="w"> </span>role<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Project-local (isolates from system installs)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml<span class="w"> </span>-p<span class="w"> </span>./collections/
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Force upgrade</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml<span class="w"> </span>--upgrade
+</li>
+<li>
+<p>Test with the test servers, first with <code>--check</code>, then for real. Look for <code>DEPRECATION WARNING</code></p>
+</li>
+<li>
+<p>Switch:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pipx<span class="w"> </span>install<span class="w"> </span>--force<span class="w"> </span>ansible-core<span class="o">==</span><span class="m">2</span>.22.1
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pipx<span class="w"> </span>uninstall<span class="w"> </span>ansible-core-new
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ansible<span class="w"> </span>--version
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># requirements.yml</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nn">---</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">collections</span><span class="p">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">community.vmware</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;=4.3.0"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">amazon.aws</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;=8.0.0"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">community.hashi_vault</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;=6.2.0"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ansible.posix</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;=1.5.4"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">servicenow.itsm</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;=2.5.0"</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nt">roles</span><span class="p">:</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">geerlingguy.docker</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">    </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"7.1.0"</span>
+</li>
+</ol>
+<p>To go back, install the old number again with <code>--force</code>. Packages that you added with <code>pipx inject</code> must be added again.</p>
+<h2 id="upgrade-collections">Upgrade Collections<a class="headerlink" href="#upgrade-collections" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Change the versions in <code>requirements.yml</code>, in a new branch</li>
+<li>Read the changelog of each collection. A new <strong>first</strong> number can break something</li>
+<li>
+<p>Install them in a new, empty folder, and test:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml<span class="w"> </span>-p<span class="w"> </span>collections-new
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">ANSIBLE_COLLECTIONS_PATH</span><span class="o">=</span>collections-new<span class="w"> </span>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/test<span class="w"> </span>--check
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check Python exists</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ansible<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>web01<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.raw<span class="w"> </span>-a<span class="w"> </span><span class="s2">"which python3"</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Install Python if missing (raw doesn't need Python)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ansible<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>web01<span class="w"> </span>-m<span class="w"> </span>ansible.builtin.raw<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>-a<span class="w"> </span><span class="s2">"dnf install -y python3"</span><span class="w"> </span>--become
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># On Windows target — enable WinRM</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c"># ConfigureRemotingForAnsible.ps1 is no longer in the ansible repo (URL returns 404).</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c"># Creates the HTTP listener on 5985; for HTTPS (5986) see</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Enable-PSRemoting</span> <span class="n">-Force</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span>pywinrm
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ansible<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>winhost<span class="w"> </span>-m<span class="w"> </span>ansible.windows.win_ping<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="s2">"ansible_connection=winrm ansible_winrm_transport=ntlm"</span>
-</code></pre></div></p>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html (current pywinrm on PyPI: 0.5.0)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Review release notes first</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># https://github.com/ansible/ansible/blob/devel/changelogs/</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Upgrade in venv</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">source</span><span class="w"> </span>/opt/ansible/bin/activate
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>ansible-core<span class="o">==</span><span class="m">2</span>.22.0<span class="w">   </span><span class="c1"># needs Python 3.13+</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Verify collections still compatible</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>list
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>ansible-playbook<span class="w"> </span>--syntax-check<span class="w"> </span>site.yml
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Check for deprecated syntax</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>ansible-lint<span class="w"> </span>site.yml
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1"># Test against staging first</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory/staging/<span class="w"> </span>site.yml<span class="w"> </span>--check
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory/staging/<span class="w"> </span>site.yml
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies; see https://docs.ansible.com/ansible/latest/porting_guides/porting_guides.html (review the porting guide for each core version you cross)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>grep<span class="w"> </span>-r<span class="w"> </span><span class="s2">"include:"</span><span class="w">          </span>playbooks/<span class="w"> </span>roles/<span class="w">   </span><span class="c1"># → include_tasks</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>grep<span class="w"> </span>-r<span class="w"> </span><span class="s2">"always_run:"</span><span class="w">       </span>playbooks/<span class="w"> </span>roles/<span class="w">   </span><span class="c1"># → check_mode: false</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>grep<span class="w"> </span>-r<span class="w"> </span><span class="s2">"sudo:"</span><span class="w">             </span>playbooks/<span class="w"> </span>roles/<span class="w">   </span><span class="c1"># → become</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>grep<span class="w"> </span>-rE<span class="w"> </span><span class="s2">"^\s+\w+:\s*\|"</span><span class="w">   </span>roles/<span class="w">              </span><span class="c1"># bare module names</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Install AWX Operator</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-k<span class="w"> </span>github.com/ansible/awx-operator/config/default?ref<span class="o">=</span><span class="m">2</span>.19.1
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Deploy AWX instance</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>cat<span class="w"> </span><span class="s">&lt;&lt;EOF | kubectl apply -f -</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="s">apiVersion: awx.ansible.com/v1beta1</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="s">kind: AWX</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="s">metadata:</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="s">  name: awx-prod</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="s">  namespace: awx</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="s">spec:</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="s">  service_type: LoadBalancer</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="s">  admin_email: ansible-admin@example.com</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="s">  projects_persistence: true</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="s">  projects_storage_size: 20Gi</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="s">EOF</span>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="c1"># Get admin password</span>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>awx-prod-admin-password<span class="w"> </span>-n<span class="w"> </span>awx<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s2">"{.data.password}"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+</li>
+</ol>
+<h2 id="upgrade-the-platform-to-27">Upgrade the Platform to 2.7<a class="headerlink" href="#upgrade-the-platform-to-27" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You have</th>
+<th>Way</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>error: the server doesn't have a resource type "awx" in group "awx.ansible.com"</code></td>
-<td>Ensure the AWX Operator CRD is fully deployed by waiting for the operator pod to be ready with <code>kubectl -n awx rollout status deployment/awx-operator-controller-manager</code> (config/default installs into namespace <code>awx</code>).</td>
+<td>2.6 in containers, or on OpenShift</td>
+<td>Upgrade</td>
+</tr>
+<tr>
+<td>2.5 in containers, or on OpenShift</td>
+<td>Red Hat's 2.7 guide allows the direct way. Other Red Hat pages say to go to 2.6 first. <strong>Ask Red Hat which one fits you</strong></td>
+</tr>
+<tr>
+<td>2.6 from <strong>RPM</strong></td>
+<td>First <strong>move</strong> to containers or OpenShift with 2.6, then upgrade</td>
+</tr>
+<tr>
+<td>2.4 or 2.5 from RPM</td>
+<td>Upgrade the RPM to 2.6, then move, then upgrade</td>
 </tr>
 </tbody>
 </table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Update operator version — instance CR stays unchanged</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-k<span class="w"> </span>github.com/ansible/awx-operator/config/default?ref<span class="o">=</span>&lt;new_version&gt;
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/awx-prod-web<span class="w"> </span>-n<span class="w"> </span>awx
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/awx-prod-task<span class="w"> </span>-n<span class="w"> </span>awx
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/upgrade/upgrading.md (back up first; upgrading the operator upgrades the AWX deployment)
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Create service account</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>useradd<span class="w"> </span>-r<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>-m<span class="w"> </span>-d<span class="w"> </span>/home/ansible<span class="w"> </span>ansible
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Generate key</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>sudo<span class="w"> </span>-u<span class="w"> </span>ansible<span class="w"> </span>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span>-C<span class="w"> </span><span class="s2">"ansible-control@</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span>-f<span class="w"> </span>/home/ansible/.ssh/ansible_ed25519<span class="w"> </span>-N<span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Distribute to managed nodes</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>inventory/<span class="w"> </span>-m<span class="w"> </span>ansible.posix.authorized_key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">  </span>-a<span class="w"> </span><span class="s2">"user=ansible key={{ lookup('file', '/home/ansible/.ssh/ansible_ed25519.pub') }}"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">  </span>--become<span class="w"> </span>--user<span class="w"> </span>root
-</code></pre></div>
-<p><img alt="Ansible — Install &amp; Upgrade diagram: Plan, Verify, Validate" src="kroki-generated-75d6777c-73c4-3f42-9964-0b77eba977db.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH key or service account with sudo on managed hosts; Ansible control node</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>You can move only between the <strong>same</strong> versions, for example 2.6 RPM to 2.6 containers. So moving and upgrading are always two steps</li>
+<li>In containers, 2.7 needs Red Hat Linux 9.6 or newer, or 10. One server needs at least 16 GB of memory, 4 CPUs and 60 GB of disk</li>
+<li><strong>Scripts that use the API must go through the gateway.</strong> <code>https://&lt;gateway&gt;/api/controller/v2/</code> works. The old address of the controller, <code>/api/v2/</code>, gives an error 401 in 2.7. See <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/upgrade-con_upgrade_api_changes_27">Red Hat's list</a></li>
 </ul>
-<hr />
-<hr />
+<p>Before you start:</p>
+<ol>
+<li>Make a <a href="../backup-restore/">backup</a>, and test it</li>
+<li>Turn off schedules, and wait until no job runs</li>
+<li>Do it on a test platform first</li>
+<li>Follow <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/upgrade-con_upgrade_to_aap_2_7">Red Hat's guide</a> for your way</li>
+</ol>
+<h2 id="install-awx">Install AWX<a class="headerlink" href="#install-awx" title="Permanent link">&para;</a></h2>
+<p>The last release is from July 2024, and releases are paused. We don't describe a new installation here. If you have AWX, make backups, keep it off the internet, and plan where to go next.</p>
+<h2 id="remove-ansible">Remove Ansible<a class="headerlink" href="#remove-ansible" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Find everything that uses it: <code>crontab -l</code>, systemd timers, pipelines</li>
+<li>Remove the Ansible key and the sudo rule from <strong>each server</strong>. Do this last, but don't forget it</li>
+<li><code>pipx uninstall ansible</code></li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ansible --version</code> shows the new version, and the Python that you want</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The most important playbooks run on test, and a second run shows <code>changed=0</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> In the platform: one job works, schedules are on again, and people can sign in</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Ansible — Deploy</a></li>
+<li><a href="../../deploy/">Set up Ansible</a></li>
+<li><a href="../../troubleshooting/known-issues/">Known Issues</a></li>
 </ul>
 
 
@@ -7723,7 +7677,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform.">
+        <meta name="description" content="What to check daily, weekly and monthly for Ansible and Ansible Automation Platform, with a ready routine and what a good result looks like.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Health Checks", "url": "https://chrisanastasiadis.com/automation/ansible/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Health Checks", "url": "https://chrisanastasiadis.com/automation/ansible/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What to check daily, weekly and monthly for Ansible and Ansible Automation Platform, with a ready routine and what a good result looks like.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform." />
+<meta property="og:description" content="What to check daily, weekly and monthly for Ansible and Ansible Automation Platform, with a ready routine and what a good result looks like." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform." />
+<meta property="twitter:description" content="What to check daily, weekly and monthly for Ansible and Ansible Automation Platform, with a ready routine and what a good result looks like." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/operations/health-checks/index.png" />
 </head>
   
@@ -7544,316 +7544,124 @@
 
 <h1 id="ansible-health-checks">Ansible — Health Checks<a class="headerlink" href="#ansible-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Health Checks reference covering Inventory Health, Connectivity, Vault and Secrets, AWX / Automation Platform.</p>
+<p>A short routine that shows if Ansible still reaches everything and if your secrets are safe.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<p><img alt="Ansible — Health Checks diagram: Begin Checks, Run This Routine, Connectivity, Vault and Secrets, AWX / Automation Platform, Ansible Health Check Flow, Verify" src="kroki-generated-cf4e041b-977e-39c8-b260-11a266a90bdd.svg" /></p>
+<p><img alt="Ansible — Health Checks diagram: Daily servers and failed jobs, Weekly drift and disk, Monthly versions, keys, access" src="kroki-generated-a7e06c99-76cf-31b4-adc4-a95d1e38b042.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH key or service account with sudo on managed hosts; Ansible control node</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> the control node, in the project folder</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. <code>inventory/prod</code> stands for your own inventory</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Ansible version</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>&lt;project_folder&gt;
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ansible<span class="w"> </span>--version
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Inventory check — verify host count</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ansible-inventory<span class="w"> </span>--list<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"hosts"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 3. Connectivity test — should return empty (no failures)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>--one-line<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"SUCCESS"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 4. Vault status — test decrypt</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ansible-vault<span class="w"> </span>view<span class="w"> </span>&lt;encrypted-file&gt;<span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;vault-pass&gt;
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 5. Role syntax check</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>ansible-playbook<span class="w"> </span>--syntax-check<span class="w"> </span>&lt;playbook.yml&gt;
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 6. AWX/AAP job queue — review recent failures (if using Tower/AAP)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>awx<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failed<span class="w"> </span>--order_by<span class="o">=</span>-finished
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># 7. Facts gather test</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>ansible<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-m<span class="w"> </span>setup<span class="w"> </span>-a<span class="w"> </span><span class="s1">'filter=ansible_distribution'</span><span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># 8. Collection versions</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ansible-config<span class="w"> </span>dump<span class="w"> </span>--only-changed
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ansible-playbook<span class="w"> </span>playbooks/check-servers.yml<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>-e<span class="w"> </span><span class="nv">expected_hosts</span><span class="o">=</span>&lt;number&gt;<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"exit code: </span><span class="nv">$?</span><span class="s2">"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>./scripts/find-plain-secrets.sh<span class="w"> </span>inventory
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>git<span class="w"> </span>status<span class="w"> </span>--short
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see the per-command references: https://docs.ansible.com/ansible/latest/cli/ansible.html, https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html, https://github.com/ansible/awx/tree/devel/awxkit
-</code></pre></div>
-<p><strong>Count hosts per group</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ansible-inventory<span class="w"> </span>--list<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"hosts"</span>
-</code></pre></div>
-<p><strong>Validate inventory syntax</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ansible-inventory<span class="w"> </span>--list<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>--yaml
-</code></pre></div>
-<p><strong>Check for unreachable hosts in a dry run</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>--one-line<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"UNREACHABLE|FAILED"</span>
-</code></pre></div>
-<p><strong>Key health indicators</strong></p>
+<p>The two files are on the <a href="../scripts/">Scripts</a> page. Both were tested.</p>
 <table>
 <thead>
 <tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
+<th>Command</th>
+<th>Good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host count per group</td>
-<td>Matches expected</td>
-<td>Investigate additions or removals</td>
+<td><code>ansible --version</code></td>
+<td>The version of your team, and the right <code>config file</code></td>
 </tr>
 <tr>
-<td>No parse errors</td>
-<td>Clean <code>--list</code> output</td>
-<td>Fix syntax in inventory file</td>
+<td><code>ansible-config dump</code></td>
+<td>Only settings that you know</td>
 </tr>
 <tr>
-<td>Dynamic inventory plugin</td>
-<td>Returns current data</td>
-<td>Check plugin credentials and API connectivity</td>
+<td><code>check-servers.yml</code></td>
+<td><code>All &lt;number&gt; servers are fine</code>, and exit code 0</td>
 </tr>
 <tr>
-<td>Group variable files</td>
-<td>Present and readable</td>
-<td>Fix permissions or missing files</td>
+<td><code>find-plain-secrets.sh</code></td>
+<td><code>0 not encrypted</code></td>
+</tr>
+<tr>
+<td><code>git status</code></td>
+<td>Nothing. Changes that aren't in Git are a warning sign</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="connectivity">Connectivity<a class="headerlink" href="#connectivity" title="Permanent link">&para;</a></h2>
-<p>SSH connectivity must be confirmed before any playbook run. Unreachable hosts cause partial execution and can leave managed systems in an inconsistent state.</p>
-<p><strong>Ping all hosts</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping
-</code></pre></div>
-<p><strong>Ping a specific group</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ansible<span class="w"> </span>&lt;group&gt;<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping
-</code></pre></div>
-<p><strong>Test with verbose output to see SSH details</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>ping<span class="w"> </span>-vvv<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"SSH|ESTABLISH|FAILED"</span>
-</code></pre></div>
-<p><strong>Check SSH key and user</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"whoami"</span><span class="w"> </span>--become
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: [node1.prod]: FAILED! =&gt; {"msg": "Missing sudo password"}</code></td>
-<td>Add <code>-K</code> (<code>--ask-become-pass</code>) to prompt for the become password, or configure passwordless sudo with <code>NOPASSWD</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Verify Python interpreter on managed nodes</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span><span class="nb">command</span><span class="w"> </span>-a<span class="w"> </span><span class="s2">"python3 --version"</span>
-</code></pre></div>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ping response</td>
-<td><code>pong</code> for all hosts</td>
-<td>Check SSH keys, firewall, and host availability</td>
-</tr>
-<tr>
-<td>SSH key authentication</td>
-<td>No password prompts</td>
-<td>Add or rotate SSH keys</td>
-</tr>
-<tr>
-<td>Python interpreter</td>
-<td>Python 3.x present</td>
-<td>Install Python 3 on managed node</td>
-</tr>
-<tr>
-<td>Become (sudo)</td>
-<td>No privilege errors</td>
-<td>Check sudoers configuration on target</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vault-and-secrets">Vault and Secrets<a class="headerlink" href="#vault-and-secrets" title="Permanent link">&para;</a></h2>
-<p>Ansible Vault encrypts sensitive variables. Confirm that vault-encrypted files can be decrypted and that vault passwords are accessible to the automation process.</p>
-<p><strong>Test vault decryption</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ansible-vault<span class="w"> </span>view<span class="w"> </span>&lt;encrypted-file&gt;<span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;vault-pass&gt;
-</code></pre></div>
-<p><strong>Verify vault-encrypted variable is readable in a playbook context</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </span>&lt;inventory&gt;<span class="w"> </span>-m<span class="w"> </span>debug<span class="w"> </span>-a<span class="w"> </span><span class="s2">"var=&lt;vault_variable&gt;"</span><span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;vault-pass&gt;
-</code></pre></div>
-<p><strong>Re-key vault file (rotate vault password)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ansible-vault<span class="w"> </span>rekey<span class="w"> </span>&lt;encrypted-file&gt;<span class="w"> </span>--vault-password-file<span class="w"> </span>&lt;old-vault-pass&gt;<span class="w"> </span>--new-vault-password-file<span class="w"> </span>&lt;new-vault-pass&gt;
-</code></pre></div>
-<p><strong>List all vault-encrypted files in the project</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>grep<span class="w"> </span>-rl<span class="w"> </span><span class="s1">'\$ANSIBLE_VAULT'</span><span class="w"> </span>.<span class="w"> </span>--include<span class="o">=</span><span class="s2">"*.yml"</span><span class="w"> </span>--include<span class="o">=</span><span class="s2">"*.yaml"</span>
-</code></pre></div>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Vault decrypt</td>
-<td>No errors</td>
-<td>Check vault password file path and permissions</td>
-</tr>
-<tr>
-<td>Vault password file</td>
-<td>Readable by automation user</td>
-<td>Fix file permissions (<code>chmod 600</code>)</td>
-</tr>
-<tr>
-<td>Encrypted variables in playbook</td>
-<td>Resolve correctly at runtime</td>
-<td>Confirm <code>--vault-password-file</code> path or <code>ANSIBLE_VAULT_PASSWORD_FILE</code> env var</td>
-</tr>
-<tr>
-<td>Vault password rotation</td>
-<td>Completed on schedule</td>
-<td>Re-key all encrypted files after rotation</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="awx-automation-platform">AWX / Automation Platform<a class="headerlink" href="#awx-automation-platform" title="Permanent link">&para;</a></h2>
-<p>AWX (open source) and Red Hat Ansible Automation Platform (AAP) provide a centralised job scheduler, RBAC, and credential store. Health checks here focus on service availability and job queue status.</p>
-<p><strong>List recent failed jobs</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>awx<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>failed<span class="w"> </span>--order_by<span class="o">=</span>-finished
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: No such option: --status</code></td>
-<td>Verify AWX CLI version supports the <code>--status</code> flag; update with <code>pip install --upgrade awxkit</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>List running jobs</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>awx<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>list<span class="w"> </span>--status<span class="w"> </span>running
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
-</code></pre></div>
-<p><strong>Check AWX service pods (Kubernetes deployment)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>awx
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies; see https://github.com/ansible/awx-operator/blob/devel/docs/installation/basic-install.md (an AWX named awx runs deployments awx-web and awx-task, statefulset awx-postgres-15, and awx-operator-controller-manager)
-</code></pre></div>
-<p>All pods should show <code>Running</code> status. Pods in <code>CrashLoopBackOff</code> or <code>Error</code> state require immediate investigation.</p>
-<p><strong>Check AWX capacity (forks headroom)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>awx<span class="w"> </span>instances<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies; see https://github.com/ansible/awx/tree/devel/awxkit (default output format is JSON; use `-f human` for a table)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The server could not be reached</code></td>
-<td>Verify the AWX API endpoint is accessible and the AWX pods are running (<code>kubectl get pods -n awx</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Review the <code>capacity</code> and <code>consumed_capacity</code> fields. High consumption indicates a need to scale the instance group.</p>
-<p><strong>Review credential expiry</strong></p>
-<p>In the AWX/AAP UI, navigate to <strong>Resources → Credentials</strong> and check for credentials with upcoming expiry dates (API tokens, SSH keys, cloud credentials).</p>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Failed job rate</td>
-<td>&lt;5% over 7 days</td>
-<td>Investigate recurring failures</td>
-</tr>
-<tr>
-<td>AWX pods</td>
-<td>All <code>Running</code></td>
-<td>Restart failing pods; check logs</td>
-</tr>
-<tr>
-<td>Instance capacity</td>
-<td>&lt;80% consumed</td>
-<td>Scale instance group or reduce concurrent jobs</td>
-</tr>
-<tr>
-<td>Credential expiry</td>
-<td>&gt;30 days remaining</td>
-<td>Rotate and update credentials</td>
-</tr>
-<tr>
-<td>Job queue depth</td>
-<td>Low, clearing quickly</td>
-<td>Add capacity if queue persists</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="ansible-health-check-flow">Ansible Health Check Flow<a class="headerlink" href="#ansible-health-check-flow" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>Part of the <a href="../">Ansible Operations</a> reference.</p>
-</blockquote>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<p><strong>Take the number of servers from your own list, not from the inventory.</strong> If somebody deletes a server from the inventory, Ansible can't miss it.</p>
+<h2 id="daily">Daily<a class="headerlink" href="#daily" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No jobs failed since yesterday. If one did, find out why before you start it again</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All servers answer</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No job has been running much longer than normal</li>
 </ul>
-<hr />
+<h2 id="weekly">Weekly<a class="headerlink" href="#weekly" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Run your main playbook with <code>--check</code> against production. <strong><code>changed</code> should be 0.</strong> If not, somebody changed a server by hand, or a change was never rolled out</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Enough disk space on the control node: <code>df -h ~</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The backup worked</li>
+</ul>
+<p>Send the output of <code>--check</code> to a private place. With <code>--diff</code>, it can have secrets in it.</p>
+<h2 id="monthly">Monthly<a class="headerlink" href="#monthly" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Your version still <a href="../../release-notes/">gets security fixes</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New versions of the collections: read the changelogs</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The list of people with access to the control node, Git and the platform is right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificates don't end in the next 60 days</li>
+</ul>
+<h2 id="ansible-automation-platform">Ansible Automation Platform<a class="headerlink" href="#ansible-automation-platform" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>--fail<span class="w"> </span>https://&lt;gateway&gt;/api/gateway/v1/ping/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>--fail<span class="w"> </span>https://&lt;gateway&gt;/api/controller/v2/ping/
+</code></pre></div>
+<p>The second one shows the version, the servers of the platform, and when each one last answered.</p>
+<p>In containers, as the user who installed the platform:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>podman<span class="w"> </span>ps<span class="w"> </span>--all<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Names}} {{.Status}}"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>failed
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>df<span class="w"> </span>-h
+</code></pre></div>
+<p>On OpenShift:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>oc<span class="w"> </span>get<span class="w"> </span>ansibleautomationplatform<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Good</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Containers or pods</td>
+<td>All are <code>Up</code> or <code>Running</code></td>
+</tr>
+<tr>
+<td>Failed services</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Automation Execution &gt; Infrastructure &gt; Instances</strong></td>
+<td>All are ready, with free capacity</td>
+</tr>
+<tr>
+<td>Last sync of projects and inventories</td>
+<td>Successful</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Ansible — Procedures</a></li>
-<li><a href="../cli-reference/">Ansible — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Ansible — Common Issues</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
+<li><a href="../scripts/">Scripts</a></li>
 </ul>
 
 
@@ -7877,7 +7685,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

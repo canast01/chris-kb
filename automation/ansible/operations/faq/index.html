@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers to common questions about Ansible: versions, AWX, secrets, exit codes, Windows, tags and check mode.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/automation/ansible/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/automation/ansible/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers to common questions about Ansible: versions, AWX, secrets, exit codes, Windows, tags and check mode.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers to common questions about Ansible: versions, AWX, secrets, exit codes, Windows, tags and check mode." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers to common questions about Ansible: versions, AWX, secrets, exit codes, Windows, tags and check mode." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/operations/faq.png" />
 </head>
   
@@ -4481,10 +4481,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#general" class="md-nav__link">
+  <a href="#versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        General
+        Versions
       
     </span>
   </a>
@@ -4492,10 +4492,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
+  <a href="#running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration
+        Running
       
     </span>
   </a>
@@ -4503,10 +4503,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#operations" class="md-nav__link">
+  <a href="#secrets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Operations
+        Secrets
       
     </span>
   </a>
@@ -4514,21 +4514,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
+  <a href="#windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#backup-and-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup and Recovery
+        Windows
       
     </span>
   </a>
@@ -4539,7 +4528,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7631,40 +7620,45 @@
 
 
 <h1 id="ansible-frequently-asked-questions">Ansible — Frequently Asked Questions<a class="headerlink" href="#ansible-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 <div class="kb-summary">
-<p>Common questions about Ansible operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers to the questions that people ask most.</p>
+<p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<p><img alt="Ansible — Frequently Asked Questions" src="../../../../assets/automation-ansible-operations-faq.svg" /></p>
-<h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What version of Ansible is recommended for enterprise deployments?</strong>
-A: The latest ansible-core is 2.22 (released 2026-11-02); 2.20 and 2.21 are still maintained, while 2.15–2.17 are end of life (<a href="https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html">support matrix</a>). On Ansible Automation Platform 2.5–2.7 the platform default is ansible-core 2.16, with 2.18 execution environments available (and 2.20 on AAP 2.7) (<a href="https://access.redhat.com/support/policy/updates/ansible-automation-platform">AAP life cycle</a>). Run <code>ansible --version</code> to check.</p>
-<p><strong>Q: How do I check the current Ansible version?</strong>
-A: <code>ansible --version</code></p>
-<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default inventory format and when should it be changed?</strong>
-A: INI format is the default. Switch to YAML inventory when you need groups-of-groups, host vars inline, or dynamic inventory merging — YAML is easier to read at scale.</p>
-<p><strong>Q: How do I enable fact caching to speed up large playbooks?</strong>
-A: Set <code>fact_caching = jsonfile</code> and <code>fact_caching_connection = /tmp/ansible_facts</code> in <code>ansible.cfg</code>. Facts are cached per host for <code>fact_caching_timeout</code> seconds (default 86400).</p>
-<h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I perform a rolling upgrade without downtime?</strong>
-A: Use <code>serial: 1</code> (or a percentage like <code>serial: 20%</code>) in your play definition. Combined with <code>max_fail_percentage: 0</code>, this ensures Ansible aborts on the first host failure before continuing.</p>
-<p><strong>Q: What is the correct procedure to add a new managed host?</strong>
-A: Add the hostname to inventory, ensure SSH key is distributed (<code>ssh-copy-id</code>), then run <code>ansible hostname -m ping</code> to verify connectivity before including it in playbook runs.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: Ansible shows 'DEPRECATION WARNING: Distribution Ubuntu 20.04 on host X should use /usr/bin/python3'. What does it mean?</strong>
-A: The <code>ansible_python_interpreter</code> is not set explicitly. Add <code>ansible_python_interpreter=/usr/bin/python3</code> to host_vars or inventory group_vars to suppress and ensure correct interpreter.</p>
-<p><strong>Q: Performance is slow on large inventories — where do I start?</strong>
-A: Check <code>forks</code> in <code>ansible.cfg</code> (default 5, raise to 20-50). Enable pipelining (<code>pipelining = True</code>). Enable fact caching. Use <code>--limit</code> to scope runs. Profile with the <code>ansible.posix.profile_tasks</code> callback (<code>callbacks_enabled = ansible.posix.profile_tasks</code> in <code>[defaults]</code>).</p>
-<h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up Ansible inventory and playbooks?</strong>
-A: Store everything in Git. Commit after every change. For AWX/Tower, export job templates and credentials via <code>awx export</code> weekly and store in version control.</p>
-<p><strong>Q: Can I restore a single role without a full repository restore?</strong>
-A: Yes — use <code>git checkout &lt;commit&gt; -- roles/rolename/</code> to restore a specific role from history without touching other files.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="Ansible — Frequently Asked Questions diagram: Your question, Short answer here, Full page" src="kroki-generated-86f6e9b6-001d-3c7c-94a6-4e59ba8a5ee8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
+</div>
+<h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Should I install <code>ansible</code> or <code>ansible-core</code>?</strong>
+A: <code>ansible</code> has many collections in it and is easy to start with. <code>ansible-core</code> is small, and you choose the collections and their versions yourself. That's better for a team. See <a href="../../architecture/design-standards/#fixed-versions">Design Standards</a>.</p>
+<p><strong>Q: Which version should I use?</strong>
+A: One that still gets security fixes. In December 2026, that's ansible-core 2.22 or 2.21. See the <a href="../../release-notes/">Release Notes</a>.</p>
+<p><strong>Q: Should I start with AWX?</strong>
+A: Be careful. The last release is from July 2024, and releases are paused. Ansible Automation Platform is the product with support.</p>
+<h2 id="running">Running<a class="headerlink" href="#running" title="Permanent link">&para;</a></h2>
+<p><strong>Q: My pipeline is green, but nothing changed. Why?</strong>
+A: Maybe no server matched. Ansible then ends with code 0. Check the number of servers with <a href="../scripts/#check-all-servers">this playbook</a>.</p>
+<p><strong>Q: Is <code>--check</code> safe?</strong>
+A: Mostly. Modules then don't change anything. But a task with <code>check_mode: false</code> runs for real, and tasks that depend on earlier ones can fail or be skipped. <code>--diff</code> can also show secrets.</p>
+<p><strong>Q: How do I run on one server only?</strong>
+A: Use <code>--limit web01.example.com</code>. Add <code>--list-hosts</code> first, to see what it matches.</p>
+<p><strong>Q: Can I go on from the task that failed?</strong>
+A: <code>--start-at-task "&lt;name&gt;"</code> skips everything before it, also tasks that set variables. It's safer to write tasks that you can repeat, and to run it all again.</p>
+<p><strong>Q: Why did my handler not run?</strong>
+A: Handlers run only after a change, and at the end of the play. If a later task fails, they don't run. Use <code>--force-handlers</code>, or <code>meta: flush_handlers</code> at the right place.</p>
+<h2 id="secrets">Secrets<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Can I put passwords in Git?</strong>
+A: Only if they're encrypted with Ansible Vault, and the vault password is somewhere else. A secret manager is better. See <a href="../../security/encryption/">Encryption</a>.</p>
+<p><strong>Q: Can I give a password with <code>-e</code>?</strong>
+A: No. Others on the same computer can see it in the list of processes, and it stays in your shell history.</p>
+<h2 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Does Ansible work with Windows?</strong>
+A: Yes, for servers that it changes. The control node must be Linux, macOS or WSL. See <a href="../../security/authentication/#windows">Windows</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Ansible Operations</a></li>
-<li><a href="../../troubleshooting//">Ansible Troubleshooting</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
+<li><a href="../../architecture/how-it-works/">How It Works</a></li>
 </ul>
 
 
@@ -7688,7 +7682,7 @@ A: Yes — use <code>git checkout &lt;commit&gt; -- roles/rolename/</code> to re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

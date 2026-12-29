@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Ansible. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn Ansible step by step: first run, playbooks, roles, secrets, safe changes and repair, with a small exercise for each step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Learning Path", "url": "https://chrisanastasiadis.com/automation/ansible/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Ansible. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-11-29", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Learning Path", "url": "https://chrisanastasiadis.com/automation/ansible/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Ansible step by step: first run, playbooks, roles, secrets, safe changes and repair, with a small exercise for each step.", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Ansible. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn Ansible step by step: first run, playbooks, roles, secrets, safe changes and repair, with a small exercise for each step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Ansible. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn Ansible step by step: first run, playbooks, roles, secrets, safe changes and repair, with a small exercise for each step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/learning-path/index.png" />
 </head>
   
@@ -7119,86 +7119,84 @@
 
 <h1 id="ansible-learning-path">Ansible — Learning Path<a class="headerlink" href="#ansible-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Ansible. Follow these stages in order to build a complete mental model before working with it in production.</p>
+<p>Learn Ansible in six steps. Each step has something to do and a way to know that you can do it.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<p><img alt="Ansible — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Agentless model, inventory, playbook execution | 3–4 h |
-| 2 — Deployment | AWX/AAP setup, project sync, inventory sources | 2–3 h |
-| 3 — Operations | Job health, CLI, playbook lifecycle | ongoing |
-| 4 — Security | Vault, RBAC, credential types, signing | 2–3 h |
-| 5 — Troubleshooting | Verbosity, connectivity, idempotency debug | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand Ansible's agentless push model — how the control node, inventory, playbooks, and SSH/WinRM transport work together before writing a single task.</p>
-<p><strong>Read in this order</strong>:</p>
+<p><img alt="Ansible — Learning Path diagram: 1. First run, 2. Playbooks, 3. Roles, 4. Secrets, 5. Safe changes, 6. Repair" src="kroki-generated-19f224ac-20d1-3437-bce2-ef9c0c144cca.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — control node, managed nodes, SSH/WinRM transport, inventory evaluation order, variable precedence (22 levels), and the module execution model (copy → execute → fetch → cleanup)</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — inventory structure (static INI/YAML vs dynamic plugins), role directory layout (<code>tasks/</code>, <code>handlers/</code>, <code>defaults/</code>, <code>vars/</code>, <code>files/</code>, <code>templates/</code>), collection namespacing, and idempotency patterns</li>
-<li><a href="../architecture/integrations/">Integrations</a> — AWX/Ansible Automation Platform (AAP) as a GUI and API control plane, HashiCorp Vault for secrets injection via the Vault lookup plugin, and CI/CD pipeline triggering via AAP API or <code>ansible-playbook</code> in runners</li>
+<li>You need two or three <strong>test</strong> servers that may break. Virtual machines are fine</li>
+<li>You should be able to use the Linux command line, SSH and Git</li>
 </ul>
-<p><strong>Key concepts before moving on</strong>:</p>
+<h2 id="the-steps">The Steps<a class="headerlink" href="#the-steps" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Read</th>
+<th>Do</th>
+<th>You can do it if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="../architecture/how-it-works/">How It Works</a>, <a href="../deploy/">Setup</a></td>
+<td>Install Ansible, and ping your servers</td>
+<td>You can explain why no agent is needed</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../operations/cli-reference/">CLI Reference</a></td>
+<td>Write a playbook that installs and starts a web server</td>
+<td>The second run shows <code>changed=0</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../architecture/design-standards/">Design Standards</a></td>
+<td>Turn the playbook into a role, with a test and a prod inventory</td>
+<td>A run without <code>-i</code> goes to test</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../security/encryption/">Encryption</a>, <a href="../security/access-control/">Access Control</a></td>
+<td>Put a password in a vault, and use it in a template</td>
+<td>The password isn't in Git or in the output</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../operations/procedures/">Procedures</a>, <a href="../operations/scripts/">Scripts</a></td>
+<td>Run the rolling update on test servers. <strong>Turn one off in the middle</strong></td>
+<td>You can explain why the update stopped</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="../troubleshooting/diagnostics/">Diagnostics</a>, <a href="../troubleshooting/known-issues/">Known Issues</a></td>
+<td>Break the SSH key, the inventory path and a variable, and repair each</td>
+<td>You know the difference between <code>failed</code> and <code>unreachable</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="after-that">After That<a class="headerlink" href="#after-that" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Ansible is agentless — it connects over SSH (Linux) or WinRM/SSH (Windows) and runs modules on the target in a temporary Python environment</li>
-<li>Variable precedence is the most common source of bugs; <code>extra_vars</code> (highest) → playbook <code>vars</code> → inventory vars → role <code>defaults</code> (lowest)</li>
-<li>Idempotency means running a playbook twice produces the same end state — if a task changes on every run, it is broken</li>
-<li>Collections (<code>namespace.collection.module</code>) are the modern way to distribute and pin module versions</li>
+<li><strong>With a team:</strong> learn about <a href="../architecture/design-standards/#execution-environments">execution environments</a> and Ansible Automation Platform</li>
+<li><strong>With pipelines:</strong> see <a href="../architecture/integrations/">Integrations</a> and <a href="../../github-actions/">GitHub Actions</a></li>
+<li><strong>With Windows:</strong> see <a href="../security/authentication/#windows">Authentication</a></li>
 </ul>
-<p><strong>Why first</strong>: Ansible's apparent simplicity hides subtle ordering and scoping rules. Understanding the execution model prevents hard-to-debug variable precedence and connection failures before they appear in production.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Stand up AWX or AAP and structure your automation project correctly from the start.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — AWX installation via Kubernetes operator or AAP installer, project sync from Git, inventory source configuration (dynamic cloud inventory), and initial credential type setup</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Ansible version pinning in <code>requirements.txt</code>, collection updates via <code>ansible-galaxy collection install -r requirements.yml</code>, and AWX/AAP upgrade sequence</li>
-</ul>
-<p><strong>Deployment principles</strong>:</p>
-<ul>
-<li>Store all playbooks and roles in version control (Git) — AWX projects sync from a repository, not from local files</li>
-<li>Pin collection versions in <code>requirements.yml</code> to prevent unexpected behaviour after upstream updates</li>
-<li>Use separate AWX organisations for dev and production automation to enforce access boundaries</li>
-</ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Run, monitor, and maintain Ansible automation reliably across a managed fleet on every shift.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; AWX job template recent run status, failed hosts in the last 24 hours, unreachable inventory nodes, and Galaxy sync status</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>ansible</code>, <code>ansible-playbook</code>, <code>ansible-galaxy</code>, <code>ansible-vault</code>, <code>ansible-doc</code>, <code>ansible-inventory</code> command patterns for daily operations</li>
-<li><a href="../operations/procedures/">Procedures</a> — playbook promotion workflow (dev → test → prod), ad-hoc command approval process, inventory group restructuring, and scheduled job configuration in AWX</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — AWX PostgreSQL database backup procedure, project Git repository backup, and credential object export via AWX API</li>
-<li><a href="../operations/scripts/">Scripts</a> — dynamic inventory scripts for VMware and AWS, compliance check playbooks, scheduled maintenance playbooks, and AWX job launch wrappers</li>
-</ul>
-<p><strong>Daily rhythm</strong>: AWX dashboard for recent failures → unreachable hosts → scheduled job queue → project sync status.</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Protect secrets, restrict playbook execution scope, and audit all automation activity end to end.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — AWX RBAC model (organisations, teams, role assignments), limiting playbook scope with <code>--limit</code> and <code>tags</code>, and preventing privilege escalation via <code>become</code> controls</li>
-<li><a href="../security/authentication/">Authentication</a> — AWX credential types (machine, source control, vault, cloud), SSH key management with key rotation, and LDAP/SAML SSO integration for AAP access</li>
-<li><a href="../security/encryption/">Encryption</a> — Ansible Vault for encrypting <code>vars_files</code> and individual variable values, AWX credential storage (AES-256 in the database), and TLS for AWX API and UI</li>
-<li><a href="../security/hardening/">Hardening</a> — disabling fact caching on shared controllers, audit log forwarding to a SIEM, job isolation with container-based execution environments (EE), and approval-gated workflows in AWX</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Diagnose playbook failures, connectivity problems, and idempotency regressions without re-running blindly against production.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — SSH authentication failures (key permission, host key mismatch), module not found on target (Python version mismatch), variable undefined, task not idempotent on re-run</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>-vvv</code> verbosity output, <code>ANSIBLE_DEBUG=1</code> environment variable, AWX job stdout in full, <code>ansible -m ping</code> connectivity test, and <code>ansible --list-hosts</code> for inventory inspection</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — Red Hat support for AAP subscriptions, upstream GitHub issues for Ansible Core and collections, and community Ansible forum for unsubscribed environments</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you know how Ansible evaluates inventory, variables, and task order under normal execution — then deviations are obvious.</p>
-<hr />
+<h2 id="three-mistakes-that-everybody-makes">Three Mistakes That Everybody Makes<a class="headerlink" href="#three-mistakes-that-everybody-makes" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Too many places for one variable.</strong> Set it once</li>
+<li><strong><code>shell</code> for everything.</strong> Then Ansible can't know if a change is needed</li>
+<li><strong>Turning off host key checks</strong> to make a message go away. Fix the key instead</li>
+</ol>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Ansible — Deploy</a></li>
-<li><a href="../operations/procedures/">Ansible — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Ansible — Common Issues</a></li>
+<li><a href="../operations/faq/">FAQ</a></li>
+<li><a href="https://docs.ansible.com/projects/ansible/latest/getting_started/index.html">Ansible's own getting started guide</a></li>
 </ul>
 
 
@@ -7222,7 +7220,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

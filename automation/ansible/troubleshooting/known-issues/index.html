@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known Ansible Automation Platform bugs, error codes, and workarounds covering inventory, playbook execution, and Receptor mesh.">
+        <meta name="description" content="What Ansible error messages mean and how to fix them: connection, sudo, templates, modules, vault, version changes, and exit codes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible / AAP — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Ansible Automation Platform bugs, error codes, and workarounds covering inventory, playbook execution, and Receptor mesh.", "dateModified": "2026-11-29", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible / AAP — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/automation/ansible/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What Ansible error messages mean and how to fix them: connection, sudo, templates, modules, vault, version changes, and exit codes.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible / AAP — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known Ansible Automation Platform bugs, error codes, and workarounds covering inventory, playbook execution, and Receptor mesh." />
+<meta property="og:description" content="What Ansible error messages mean and how to fix them: connection, sudo, templates, modules, vault, version changes, and exit codes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible / AAP — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known Ansible Automation Platform bugs, error codes, and workarounds covering inventory, playbook execution, and Receptor mesh." />
+<meta property="twitter:description" content="What Ansible error messages mean and how to fix them: connection, sudo, templates, modules, vault, version changes, and exit codes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/troubleshooting/known-issues.png" />
 </head>
   
@@ -4628,10 +4628,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssh-connectivity" class="md-nav__link">
+  <a href="#silent-problems" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSH Connectivity
+        Silent Problems
       
     </span>
   </a>
@@ -4639,10 +4639,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#become-sudo" class="md-nav__link">
+  <a href="#connection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Become / Sudo
+        Connection
       
     </span>
   </a>
@@ -4650,10 +4650,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#execution-nodes-receptor" class="md-nav__link">
+  <a href="#sudo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Execution Nodes (Receptor)
+        Sudo
       
     </span>
   </a>
@@ -4661,10 +4661,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#winrm-windows" class="md-nav__link">
+  <a href="#playbook" class="md-nav__link">
     <span class="md-ellipsis">
       
-        WinRM (Windows)
+        Playbook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vault" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vault
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#after-an-upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        After an Upgrade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exit-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exit Codes
       
     </span>
   </a>
@@ -7459,140 +7492,240 @@
 
 <h1 id="ansible-aap-known-issues-and-error-codes">Ansible / AAP — Known Issues and Error Codes<a class="headerlink" href="#ansible-aap-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known Ansible Automation Platform bugs, error codes, and workarounds covering inventory, playbook execution, and Receptor mesh.</p>
+<p>Look up a message, and see what to do.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<p><img alt="Ansible / AAP — Known Issues and Error Codes" src="../../../../assets/automation-ansible-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Ansible / AAP — Known Issues and Error Codes diagram: SSH Connectivity, Become / Sudo, Execution Nodes (Receptor), WinRM (Windows)" src="kroki-generated-93adf747-172b-3abb-be66-c9032d136f09.svg" /></p>
+<p><img alt="Ansible / AAP — Known Issues and Error Codes diagram: Your message, Table on this page, Cause and fix" src="kroki-generated-fb124c39-a147-3173-8278-ed33f977386a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>AAP job errors appear in Automation Controller → Jobs — click the failed job for detailed output.</li>
-<li>Most playbook failures are SSH connectivity, become (sudo) config, or Python interpreter issues on targets.</li>
-<li>Verbose mode: run playbooks with <code>-vvv</code> to see connection details.</li>
+<li><strong>Access:</strong> the control node, in the project folder</li>
+<li><strong>Changes:</strong> a fix can change servers. Try it on one test server</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. <code>inventory/prod</code> stands for your own inventory
+Messages marked with <strong>T</strong> were seen in our tests with ansible-core 2.22.1. Older versions can say it in other words.</li>
 </ul>
-<h2 id="ssh-connectivity">SSH Connectivity<a class="headerlink" href="#ssh-connectivity" title="Permanent link">&para;</a></h2>
+<h2 id="silent-problems">Silent Problems<a class="headerlink" href="#silent-problems" title="Permanent link">&para;</a></h2>
+<p>These are the worst ones. There's no error, and the code is 0.</p>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>What you see</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>Could not match supplied host pattern, ignoring: …</code> <strong>T</strong></td>
+<td>The group doesn't exist. <strong>Nothing ran, and the code is 0</strong></td>
+</tr>
+<tr>
+<td><code>No inventory was parsed, only implicit localhost is available</code> <strong>T</strong></td>
+<td>Wrong path. <strong>Nothing ran, and the code is 0</strong></td>
+</tr>
+<tr>
+<td><code>skipping: no hosts matched</code> <strong>T</strong></td>
+<td>The group is empty</td>
+</tr>
+<tr>
+<td>An empty summary <strong>T</strong></td>
+<td>No task has this tag</td>
+</tr>
+<tr>
+<td><code>Ansible is being run in a world writable directory</code> <strong>T</strong></td>
+<td>Your <code>ansible.cfg</code> is <strong>ignored</strong></td>
+</tr>
+<tr>
+<td>A rolling update goes on after <code>UNREACHABLE</code> <strong>T</strong></td>
+<td><code>max_fail_percentage</code> and <code>any_errors_fatal</code> didn't stop it. <a href="../../operations/scripts/#rolling-update">Use an extra check</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="connection">Connection<a class="headerlink" href="#connection" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Failed to connect to the host via ssh: … Connection refused</code> <strong>T</strong></td>
+<td>SSH doesn't run, or the port is wrong</td>
+</tr>
+<tr>
+<td><code>Host key verification failed</code></td>
+<td><a href="../common-issues/#unreachable">Compare the key</a>. Don't turn off the check</td>
+</tr>
 <tr>
 <td><code>Permission denied (publickey)</code></td>
-<td>AAP 2.x</td>
-<td>SSH key not deployed to target or wrong user</td>
-<td>Verify machine credential in AAP has correct SSH private key; test: <code>ssh -i &lt;key&gt; user@host</code></td>
-<td>N/A</td>
+<td>Wrong key or user</td>
 </tr>
 <tr>
-<td><code>ssh: connect to host port 22: Connection refused</code></td>
-<td>AAP 2.x</td>
-<td>SSH not running on target or port blocked</td>
-<td>Check SSH service on target; verify TCP 22 from AAP execution node to target</td>
-<td>N/A</td>
+<td><code>The module interpreter '…' was not found</code> <strong>T</strong></td>
+<td>No Python there. Set <code>ansible_python_interpreter</code></td>
 </tr>
-<tr>
-<td><code>UNREACHABLE: Failed to connect to the host via ssh: Host key verification failed</code></td>
-<td>AAP 2.x</td>
-<td>SSH host key changed; known_hosts mismatch</td>
-<td>Set <code>host_key_checking = False</code> in <code>ansible.cfg</code> (lab only); or update known_hosts</td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<h2 id="become-sudo">Become / Sudo<a class="headerlink" href="#become-sudo" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>sudo: a password is required</code></td>
-<td>AAP 2.x</td>
-<td>Target requires sudo password; not in credential</td>
-<td>Add sudo password to machine credential in AAP; or configure passwordless sudo</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>Timeout waiting for privilege escalation</code></td>
-<td>AAP 2.x</td>
-<td>Sudo prompt not matched; or become_method mismatch</td>
-<td>Set <code>become_method: sudo</code>; increase <code>timeout</code> in <code>ansible.cfg</code></td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<h2 id="execution-nodes-receptor">Execution Nodes (Receptor)<a class="headerlink" href="#execution-nodes-receptor" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Execution node <code>Unavailable</code></td>
-<td>AAP 2.x</td>
-<td>Receptor mesh port 27199 blocked</td>
-<td>Verify TCP 27199 between controller and execution nodes</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>Jobs queued but not starting</td>
-<td>AAP 2.x</td>
-<td>No healthy execution nodes in instance group</td>
-<td>Check execution node health in AAP → Topology; restart receptor: <code>systemctl restart receptor</code></td>
-<td>N/A</td>
-</tr>
-</tbody>
-</table>
-<h2 id="winrm-windows">WinRM (Windows)<a class="headerlink" href="#winrm-windows" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td><code>winrm or requests is not installed</code></td>
-<td>AAP 2.x</td>
-<td>Python <code>pywinrm</code> missing from the execution environment the job uses</td>
-<td>Use an EE that contains <code>pywinrm</code> or add it to the EE <code>dependencies: python:</code> and rebuild with ansible-builder</td>
-<td>N/A</td>
+<td>On the control node: <code>pipx inject ansible pywinrm</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sudo">Sudo<a class="headerlink" href="#sudo" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Premature end of stream waiting for become success</code>, then <code>sudo: a password is required</code> <strong>T</strong></td>
+<td>Add <code>--ask-become-pass</code></td>
 </tr>
 <tr>
-<td><code>AuthenticationError: 401 Unauthorized</code></td>
-<td>AAP 2.x</td>
-<td>Windows credential type mismatch (basic vs Kerberos)</td>
-<td>Configure WinRM for Basic or NTLM auth; or set up Kerberos properly</td>
-<td>N/A</td>
+<td><code>Missing sudo password</code></td>
+<td>The same, in older versions</td>
+</tr>
+<tr>
+<td><code>Failed to set permissions on the temporary files</code></td>
+<td>Install the package <code>acl</code> on the server</td>
+</tr>
+</tbody>
+</table>
+<h2 id="playbook">Playbook<a class="headerlink" href="#playbook" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>couldn't resolve module/action '…'</code> <strong>T</strong></td>
+<td>Typing mistake, or the collection is missing: <code>ansible-galaxy collection install -r requirements.yml</code></td>
+</tr>
+<tr>
+<td><code>The role '…' was not found</code> <strong>T</strong></td>
+<td>Check <code>roles_path</code>, and that you're in the project folder</td>
+</tr>
+<tr>
+<td><code>YAML parsing failed</code> <strong>T</strong></td>
+<td>Wrong spaces. The mistake is often <strong>one line above</strong></td>
+</tr>
+<tr>
+<td><code>'…' is undefined</code> <strong>T</strong></td>
+<td><a href="../common-issues/#variables">Find where it's set</a></td>
+</tr>
+<tr>
+<td><code>object of type 'dict' has no attribute '…'</code> <strong>T</strong></td>
+<td>The value is there, but this part of it isn't</td>
+</tr>
+<tr>
+<td><code>Recursive loop detected in template</code> <strong>T</strong></td>
+<td>A variable uses itself</td>
+</tr>
+<tr>
+<td><code>Conditionals must have a boolean result</code> <strong>T</strong></td>
+<td>An error since 2.19. Write <code>\| length &gt; 0</code> or <code>\| bool</code></td>
+</tr>
+<tr>
+<td><code>Could not find or access '….j2'</code> <strong>T</strong></td>
+<td>The template must be in <code>templates/</code> of the role or next to the playbook</td>
+</tr>
+<tr>
+<td><code>Destination directory … does not exist</code> <strong>T</strong></td>
+<td>Make the folder first, with <code>ansible.builtin.file</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="vault">Vault<a class="headerlink" href="#vault" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Attempting to decrypt but no vault secrets found</code> <strong>T</strong></td>
+<td>Give the vault password: <code>--vault-id prod@prompt</code></td>
+</tr>
+<tr>
+<td><code>Decryption failed (no vault secrets were found that could decrypt)</code> <strong>T</strong></td>
+<td>Wrong password. After a password change, some files can still have the old one</td>
+</tr>
+<tr>
+<td><code>Failed to rekey '…': Input is not vault encrypted data</code> <strong>T</strong></td>
+<td><code>rekey</code> <strong>stopped here</strong>. <a href="../../security/encryption/#change-the-vault-password">Files before and after it have different passwords</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="after-an-upgrade">After an Upgrade<a class="headerlink" href="#after-an-upgrade" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INJECT_FACTS_AS_VARS default to True is deprecated</code> <strong>T</strong></td>
+<td>Write <code>ansible_facts['distribution']</code>, not <code>ansible_distribution</code>. It stops working in 2.24</td>
+</tr>
+<tr>
+<td><code>The '--one-line' argument is deprecated</code> <strong>T</strong></td>
+<td>Leave it out. It's gone in 2.23</td>
+</tr>
+<tr>
+<td><code>$REDACTED$</code> in the output <strong>T</strong></td>
+<td>Normal since 2.22. Ansible hides a secret. The real value is still used</td>
+</tr>
+<tr>
+<td>Error 401 from the controller's own address</td>
+<td>In platform 2.7, use the address of the gateway</td>
+</tr>
+</tbody>
+</table>
+<h2 id="exit-codes">Exit Codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>No task failed. <strong>Doesn't prove that something ran</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>General error, for example a playbook file that doesn't exist</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A task failed</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A server was unreachable, or the playbook couldn't be read</td>
 </tr>
 </tbody>
 </table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Ansible — Common Issues</a></li>
-<li><a href="../../../terraform/troubleshooting/known-issues/">Terraform — Known Issues</a></li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../../release-notes/">Release Notes</a></li>
 </ul>
 
 
@@ -7616,7 +7749,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     

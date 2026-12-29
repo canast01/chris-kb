@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ansible encryption: ansible-vault encrypt, encrypt_string, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings.">
+        <meta name="description" content="Protect secrets with Ansible Vault: encrypt files, vault passwords, change a vault password safely, no_log, and secret managers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Encryption", "url": "https://chrisanastasiadis.com/automation/ansible/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ansible encryption: ansible-vault encrypt, encrypt_string, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ansible — Encryption", "url": "https://chrisanastasiadis.com/automation/ansible/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Protect secrets with Ansible Vault: encrypt files, vault passwords, change a vault password safely, no_log, and secret managers.", "dateModified": "2026-12-29", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ansible — Encryption - Chris KB" />
-<meta property="og:description" content="Ansible encryption: ansible-vault encrypt, encrypt_string, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings." />
+<meta property="og:description" content="Protect secrets with Ansible Vault: encrypt files, vault passwords, change a vault password safely, no_log, and secret managers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/ansible/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ansible — Encryption - Chris KB" />
-<meta property="twitter:description" content="Ansible encryption: ansible-vault encrypt, encrypt_string, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings." />
+<meta property="twitter:description" content="Protect secrets with Ansible Vault: encrypt files, vault passwords, change a vault password safely, no_log, and secret managers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/ansible/security/encryption/index.png" />
 </head>
   
@@ -7396,176 +7396,152 @@
 
 <h1 id="ansible-encryption">Ansible — Encryption<a class="headerlink" href="#ansible-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ansible encryption: <code>ansible-vault encrypt</code>, <code>encrypt_string</code>, vault ID configuration, KMS-backed vault password files, and in-transit SSH encryption settings.</p>
+<p>How to keep passwords out of Git, out of logs and out of the process list.</p>
 <p><em>Applies to: ansible-core 2.16+ (latest 2.22, Nov 2026) · Ansible Automation Platform 2.5–2.7</em></p>
 </div>
-<p><img alt="Ansible — Encryption diagram: Ansible Vault, TLS Certificate Management, SSH Transport Encryption, Sensitive Task Output, Encryption Standards Summary" src="kroki-generated-88859e24-d6f3-364f-b0a8-3f53d1d80faa.svg" /></p>
+<p><img alt="Ansible — Encryption diagram: vault.yml encrypted, in Git, Vault password in a secret manager, ansible-playbook, Server gets the real value, nolog: true" src="kroki-generated-2cb81134-661a-38d2-bcf6-47fa2817f90a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Ansible and Red Hat documentation, read in December 2026. Commands and playbooks marked <strong>tested</strong> ran with ansible-core 2.22.1 on one computer, with made-up servers. <strong>Nothing was run on real servers, on Windows, or on Ansible Automation Platform.</strong> Try it on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH key or service account with sudo on managed hosts; Ansible control node</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> the project folder and the vault password</li>
+<li><strong>Changes:</strong> encrypting a file changes it. If you lose the vault password, <strong>nobody can open the file again</strong></li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value. <code>inventory/prod</code> stands for your own inventory</li>
 </ul>
-<hr />
-<h2 id="ansible-vault">Ansible Vault<a class="headerlink" href="#ansible-vault" title="Permanent link">&para;</a></h2>
-<p>Ansible Vault encrypts sensitive data at rest using AES256 (AES-CTR with an HMAC-SHA256 integrity check). Encrypted content lives alongside plaintext YAML in the same repository — safely committed to Git.</p>
-<p><img alt="Ansible Vault diagram: Secret in plain text, ansible-vault encryptstring, Encrypted variable file safe to keep in Git, Vault password never in Git" src="kroki-generated-1f413d4f-644b-392f-8abd-b5b34dfa8cac.svg" /></p>
-<h3 id="recommended-layout">Recommended Layout<a class="headerlink" href="#recommended-layout" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>group_vars/
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>└── prod/
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    ├── main.yml    # plaintext — references vault_ vars
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    └── vault.yml   # encrypted — actual secret values
+<h2 id="which-way">Which Way?<a class="headerlink" href="#which-way" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A secret manager</strong>, such as HashiCorp Vault</td>
+<td>Teams. You see who read what, and a change is easy. See <a href="../../architecture/integrations/#hashicorp-vault">Integrations</a></td>
+</tr>
+<tr>
+<td><strong>Ansible Vault</strong></td>
+<td>Small projects, and passwords that rarely change</td>
+</tr>
+</tbody>
+</table>
+<p>Ansible Vault protects the file <strong>on the disk and in Git</strong>. During a run, the values are open in memory, and a template writes them to the server as normal text.</p>
+<h2 id="encrypt-a-file">Encrypt a File<a class="headerlink" href="#encrypt-a-file" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ansible-vault<span class="w"> </span>create<span class="w"> </span>--vault-id<span class="w"> </span>prod@prompt<span class="w"> </span>inventory/prod/group_vars/db/vault.yml
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ansible-vault<span class="w"> </span>edit<span class="w">   </span>--vault-id<span class="w"> </span>prod@prompt<span class="w"> </span>inventory/prod/group_vars/db/vault.yml
 </code></pre></div>
+<p>Use two files, so that you can still search for the names:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># vault.yml (encrypted)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">vault_db_password</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;db-password&gt;"</span><span class="w">   </span><span class="c1"># placeholder: type real values only in the encrypted file</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">vault_api_key</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;api-key&gt;"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># main.yml (plaintext)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nt">db_password</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vault_db_password</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vault_api_key</span><span class="nv"> </span><span class="s">}}"</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">vault_db_password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">the-real-password</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># vars.yml (normal text)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">db_password</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vault_db_password</span><span class="nv"> </span><span class="s">}}"</span>
 </code></pre></div>
-<h3 id="multiple-vault-ids">Multiple Vault IDs<a class="headerlink" href="#multiple-vault-ids" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Encrypt per environment</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ansible-vault<span class="w"> </span>encrypt<span class="w"> </span>group_vars/prod/vault.yml<span class="w"> </span>--vault-id<span class="w"> </span>prod@~/.vault_pass_prod
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ansible-vault<span class="w"> </span>encrypt<span class="w"> </span>group_vars/staging/vault.yml<span class="w"> </span>--vault-id<span class="w"> </span>staging@~/.vault_pass_staging
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Run with multiple IDs</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>--vault-id<span class="w"> </span>prod@~/.vault_pass_prod<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>--vault-id<span class="w"> </span>staging@~/.vault_pass_staging
+<ul>
+<li><code>prod</code> is a label. With different labels and passwords for test and production, a mistake can't open the wrong file</li>
+<li>Your editor can leave copies behind, such as swap files. See <a href="https://docs.ansible.com/projects/ansible/latest/vault_guide/vault_encrypting_content.html">Ansible's tips</a></li>
+</ul>
+<h2 id="encrypt-one-value">Encrypt One Value<a class="headerlink" href="#encrypt-one-value" title="Permanent link">&para;</a></h2>
+<p>Let Ansible ask for it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ansible-vault<span class="w"> </span>encrypt_string<span class="w"> </span>--vault-id<span class="w"> </span>prod@prompt<span class="w"> </span>--prompt<span class="w"> </span>--name<span class="w"> </span>vault_db_password
 </code></pre></div>
-<h3 id="cicd-integration">CI/CD Integration<a class="headerlink" href="#cicd-integration" title="Permanent link">&para;</a></h3>
+<p><strong>Don't write the secret in the command.</strong> It stays in your shell history.</p>
+<h2 id="the-vault-password">The Vault Password<a class="headerlink" href="#the-vault-password" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>--vault-id<span class="w"> </span>prod@prompt
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ansible-playbook<span class="w"> </span>site.yml<span class="w"> </span>-i<span class="w"> </span>inventory/prod<span class="w"> </span>--vault-id<span class="w"> </span>prod@&lt;script&gt;-client
+</code></pre></div>
+<p>A script can ask your secret manager for the password. If its name ends in <code>-client</code>, Ansible also gives it the label. See <a href="https://docs.ansible.com/projects/ansible/latest/vault_guide/vault_managing_passwords.html">Ansible's page</a>.</p>
+<p>If you must use a file: mode <code>0600</code>, <strong>not</strong> in the project, and in <code>.gitignore</code>.</p>
+<h2 id="change-the-vault-password">Change the Vault Password<a class="headerlink" href="#change-the-vault-password" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">ansible-vault rekey can stop halfway</p>
+<p>It changes one file after the other. In our test, one file in the list wasn't encrypted. Ansible stopped there: the files before it had the <strong>new</strong> password, the files after it still had the <strong>old</strong> one. <strong>Keep both passwords until every file is checked.</strong></p>
+</div>
+<ol>
+<li>Commit everything, so that you can go back</li>
+<li>
+<p>Make the list, and check that <strong>every</strong> file opens with the old password. If the list has 0 files, something is wrong:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>grep<span class="w"> </span>-rl<span class="w"> </span><span class="s1">'^\$ANSIBLE_VAULT;'</span><span class="w"> </span>inventory<span class="w"> </span>roles<span class="w"> </span>&gt;<span class="w"> </span>vault-files.txt
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>wc<span class="w"> </span>-l<span class="w"> </span>vault-files.txt
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>f<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>ansible-vault<span class="w"> </span>view<span class="w"> </span>--vault-id<span class="w"> </span>prod@&lt;old_password_file&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"PROBLEM: </span><span class="nv">$f</span><span class="s2">"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>vault-files.txt
+</code></pre></div>
+</li>
+<li>
+<p>No problems? Change them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>f<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>ansible-vault<span class="w"> </span>rekey<span class="w"> </span>--vault-id<span class="w"> </span>prod@&lt;old_password_file&gt;<span class="w"> </span>--new-vault-id<span class="w"> </span>prod@&lt;new_password_file&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="o">||</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"STOPPED at </span><span class="nv">$f</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>vault-files.txt
+</code></pre></div>
+</li>
+<li>
+<p>Do step 2 again, with the <strong>new</strong> password file</p>
+</li>
+<li>Commit. Change the password in your pipeline. Keep the old password: <strong>older commits still need it</strong></li>
+</ol>
+<p>This list has only files that are encrypted as a whole. Single values from <code>encrypt_string</code> are inside normal files, and <code>rekey</code> can't change them. Find them with <code>grep -rl '!vault' inventory roles</code>, and make them again.</p>
+<p><strong>A new vault password doesn't help if the old one was stolen.</strong> The thief can open the old commits. Change the secrets themselves.</p>
+<h2 id="keep-secrets-out-of-the-output">Keep Secrets Out of the Output<a class="headerlink" href="#keep-secrets-out-of-the-output" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Write the settings with the password</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">ansible.builtin.template</span><span class="p">:</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">src</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app.conf.j2</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/app/app.conf</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">root</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"0640"</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="nt">no_log</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="nt">diff</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<ul>
+<li><code>diff: false</code> is important: <code>--diff</code> would show the content of the file</li>
+<li>Since ansible-core 2.22, Ansible also hides vault values by itself, as <code>$REDACTED$</code>. Keep <code>no_log</code>: a changed copy of the secret, or another tool's log, isn't covered</li>
+<li>Use a module that takes the password as an option, such as <code>community.mysql.mysql_user</code>. Don't build a command with the password in it</li>
+</ul>
+<h2 id="the-way-to-the-servers">The Way to the Servers<a class="headerlink" href="#the-way-to-the-servers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>How</th>
-<th>When</th>
+<th>Connection</th>
+<th>Encrypted?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>File on runner</td>
-<td>CI writes secret to temp file</td>
-<td>Simple pipelines</td>
+<td>SSH</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Environment variable</td>
-<td><code>ANSIBLE_VAULT_PASSWORD_FILE</code></td>
-<td>CI with secret masking</td>
+<td>WinRM over HTTPS</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Script</td>
-<td>Fetches password from secrets manager at runtime</td>
-<td>HashiCorp Vault / AWS Secrets Manager</td>
+<td>WinRM over HTTP with Kerberos</td>
+<td>Yes, the messages</td>
+</tr>
+<tr>
+<td>WinRM over HTTP with Basic</td>
+<td><strong>No. Don't use it</strong></td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># GitHub Actions</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Write vault password</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "${{ secrets.VAULT_PASSWORD }}" &gt; ~/.vault_pass &amp;&amp; chmod 600 ~/.vault_pass</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run playbook</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ansible-playbook -i inventory/ site.yml</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">env</span><span class="p">:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">ANSIBLE_VAULT_PASSWORD_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">~/.vault_pass</span>
-</code></pre></div>
-<h2 id="tls-certificate-management">TLS Certificate Management<a class="headerlink" href="#tls-certificate-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Generate ECC private key</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">community.crypto.openssl_privatekey</span><span class="p">:</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ssl/private/app.key</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ECC</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nt">curve</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secp384r1</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">'0640'</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Generate CSR</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nt">community.crypto.openssl_csr</span><span class="p">:</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ssl/csr/app.csr</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="nt">privatekey_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ssl/private/app.key</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="nt">common_name</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">ansible_fqdn</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span><span class="nt">subject_alt_name</span><span class="p">:</span><span class="w"> </span><span class="s">"DNS:{{</span><span class="nv"> </span><span class="s">ansible_fqdn</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deploy cert from HashiCorp Vault PKI</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span><span class="nt">community.hashi_vault.vault_write</span><span class="p">:</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pki/issue/web-role</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">    </span><span class="nt">data</span><span class="p">:</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">      </span><span class="nt">common_name</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">ansible_fqdn</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">      </span><span class="nt">ttl</span><span class="p">:</span><span class="w"> </span><span class="s">"720h"</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">  </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vault_cert</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">  </span><span class="nt">no_log</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Write certificate and key</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">  </span><span class="nt">ansible.builtin.copy</span><span class="p">:</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">    </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">item.content</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">    </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">item.dest</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">item.mode</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="w">  </span><span class="nt">loop</span><span class="p">:</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vault_cert.data.data.certificate</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="w">      </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ssl/certs/app.crt</span>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="w">      </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">'0644'</span>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">content</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vault_cert.data.data.private_key</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="w">      </span><span class="nt">dest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ssl/private/app.key</span>
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="w">      </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="s">'0640'</span>
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="w">  </span><span class="nt">no_log</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</code></pre></div>
-<h2 id="ssh-transport-encryption">SSH Transport Encryption<a class="headerlink" href="#ssh-transport-encryption" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># ansible.cfg — enforce strong ciphers</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">[ssh_connection]</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="na">ssh_args</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-C -o ControlMaster=auto -o ControlPersist=60s </span>\
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">           </span><span class="s">-o Ciphers=chacha20-poly1305@openssh.com,aes256-gcm@openssh.com </span>\
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">           </span><span class="s">-o MACs=hmac-sha2-256-etm@openssh.com </span>\
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">           </span><span class="s">-o KexAlgorithms=curve25519-sha256</span>
-</code></pre></div>
-<h2 id="sensitive-task-output">Sensitive Task Output<a class="headerlink" href="#sensitive-task-output" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Suppress output for tasks handling secrets</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set database password</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">ansible.builtin.command</span><span class="p">:</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">cmd</span><span class="p">:</span><span class="w"> </span><span class="s">"mysql</span><span class="nv"> </span><span class="s">-u</span><span class="nv"> </span><span class="s">root</span><span class="nv"> </span><span class="s">-e</span><span class="nv"> </span><span class="s">\"ALTER</span><span class="nv"> </span><span class="s">USER</span><span class="nv"> </span><span class="s">'app'@'%'</span><span class="nv"> </span><span class="s">IDENTIFIED</span><span class="nv"> </span><span class="s">BY</span><span class="nv"> </span><span class="s">'{{</span><span class="nv"> </span><span class="s">db_password</span><span class="nv"> </span><span class="s">}}';\""</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nt">no_log</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="nt">changed_when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</code></pre></div>
-<h2 id="encryption-standards-summary">Encryption Standards Summary<a class="headerlink" href="#encryption-standards-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Data Category</th>
-<th>Method</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Secrets at rest (vars files)</td>
-<td>Ansible Vault AES256 (AES-CTR + HMAC-SHA256)</td>
-</tr>
-<tr>
-<td>SSH transport</td>
-<td>Ed25519 keys + AES-256-GCM</td>
-</tr>
-<tr>
-<td>WinRM transport</td>
-<td>HTTPS TLS 1.2+</td>
-</tr>
-<tr>
-<td>TLS certificates</td>
-<td>ECC P-384 or RSA 4096</td>
-</tr>
-<tr>
-<td>AWX credential storage</td>
-<td>AES-256 (Django Fernet)</td>
-</tr>
-<tr>
-<td>HashiCorp Vault secrets</td>
-<td>AES-256-GCM (Transit engine)</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="ansible-automation-platform">Ansible Automation Platform<a class="headerlink" href="#ansible-automation-platform" title="Permanent link">&para;</a></h2>
+<p>The platform encrypts credentials in its database <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.6/secure-ref_aap_operational_secrets">with AES-256</a>. The key is the file <code>SECRET_KEY</code>. <strong>Without this key, a database backup can't give you the credentials back.</strong> See <a href="../../operations/backup-restore/">Backup</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../../operations/scripts/#find-secrets-that-are-not-encrypted">This script</a> finds no open files</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The vault password isn't in Git</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A run with <code>-v --diff</code> shows no secret</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Ansible — Hardening</a></li>
-<li><a href="../authentication/">Ansible — Authentication</a></li>
-<li><a href="../access-control/">Ansible — Access Control</a></li>
+<li><a href="../../operations/procedures/#change-a-password-in-an-app">Procedures: change a password</a></li>
+<li><a href="../hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7589,7 +7565,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:22:14 UTC"><span class="timeago" datetime="2026-12-29T12:22:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:22:14 UTC">2026-12-29</span>
   </span>
 
     
