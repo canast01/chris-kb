@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Catalog of known Git server bugs, error codes, and workarounds covering GitLab self-managed, Gitaly, and common Git operation failures.">
+        <meta name="description" content="Known problems and error messages in Git, GitLab and GitHub, with the reason, the fix and the source for each.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git / GitLab / GitHub — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/itsm/git/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Catalog of known Git server bugs, error codes, and workarounds covering GitLab self-managed, Gitaly, and common Git operation failures.", "dateModified": "2026-07-13", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git / GitLab / GitHub — Known Issues and Error Codes", "url": "https://chrisanastasiadis.com/itsm/git/troubleshooting/known-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Known problems and error messages in Git, GitLab and GitHub, with the reason, the fix and the source for each.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git / GitLab / GitHub — Known Issues and Error Codes - Chris KB" />
-<meta property="og:description" content="Catalog of known Git server bugs, error codes, and workarounds covering GitLab self-managed, Gitaly, and common Git operation failures." />
+<meta property="og:description" content="Known problems and error messages in Git, GitLab and GitHub, with the reason, the fix and the source for each." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/troubleshooting/known-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/troubleshooting/known-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git / GitLab / GitHub — Known Issues and Error Codes - Chris KB" />
-<meta property="twitter:description" content="Catalog of known Git server bugs, error codes, and workarounds covering GitLab self-managed, Gitaly, and common Git operation failures." />
+<meta property="twitter:description" content="Known problems and error messages in Git, GitLab and GitHub, with the reason, the fix and the source for each." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/troubleshooting/known-issues.png" />
 </head>
   
@@ -5732,10 +5732,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#push-clone-failures" class="md-nav__link">
+  <a href="#security-problems-in-git" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Push / Clone Failures
+        Security Problems in Git
       
     </span>
   </a>
@@ -5743,10 +5743,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#gitaly" class="md-nav__link">
+  <a href="#connections" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Gitaly
+        Connections
       
     </span>
   </a>
@@ -5754,10 +5754,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#gitlab-runner" class="md-nav__link">
+  <a href="#github-codes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        GitLab Runner
+        GitHub Codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gitlab-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitLab Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#behavior-that-looks-like-a-bug" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behavior That Looks Like a Bug
       
     </span>
   </a>
@@ -7462,105 +7484,182 @@
 
 <h1 id="git-gitlab-github-known-issues-and-error-codes">Git / GitLab / GitHub — Known Issues and Error Codes<a class="headerlink" href="#git-gitlab-github-known-issues-and-error-codes" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Catalog of known Git server bugs, error codes, and workarounds covering GitLab self-managed, Gitaly, and common Git operation failures.</p>
-<p><em>Applies to: GitLab 16.x / 17.x self-managed; GitHub Enterprise</em></p>
+<p>Error messages and known problems, with the reason and the fix.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<p><img alt="Git / GitLab / GitHub — Known Issues and Error Codes" src="../../../../assets/itsm-git-troubleshooting-known-issues.svg" /></p>
-<p><img alt="Git / GitLab / GitHub — Known Issues and Error Codes diagram: Push / Clone Failures, Gitaly, GitLab Runner" src="kroki-generated-200a52cc-e073-338d-b94b-b7ad89583867.svg" /></p>
+<p><img alt="Git / GitLab / GitHub — Known Issues and Error Codes diagram: Message, Find it in a table, Fix, Not here? Diagnostics" src="kroki-generated-c186ad6a-b76d-37b5-b561-b2250ca4bec6.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>GitLab errors appear in <code>Admin → Monitoring → Logs</code> or <code>gitlab-ctl tail gitaly</code>.</li>
-<li>Most push/clone failures are Gitaly, network, or disk space issues.</li>
-<li><code>gitlab-rake gitlab:check</code> runs health check for GitLab self-managed.</li>
+<li><strong>Access:</strong> your clone. For server fixes, admin</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>gitlab.example.com</code>, with your own values</li>
 </ul>
-<h2 id="push-clone-failures">Push / Clone Failures<a class="headerlink" href="#push-clone-failures" title="Permanent link">&para;</a></h2>
+<h2 id="security-problems-in-git">Security Problems in Git<a class="headerlink" href="#security-problems-in-git" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Problem</th>
+<th>Affected</th>
+<th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>fatal: repository not found</code></td>
-<td>GitLab 16.x</td>
-<td>Repository moved or Gitaly not serving it</td>
-<td>Check Gitaly storage: <code>gitlab-rake gitlab:gitaly:check</code></td>
-<td>N/A</td>
-</tr>
-<tr>
-<td><code>remote: error: pack-objects died with error</code></td>
-<td>GitLab 16.x</td>
-<td>Repository disk full or Gitaly memory exhaustion</td>
-<td>Free disk on Gitaly storage; check Gitaly pod memory</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>SSH push <code>Permission denied (publickey)</code></td>
-<td>All</td>
-<td>SSH key not added to user account or wrong key</td>
-<td>Verify key in User → SSH Keys; test: <code>ssh -T git@&lt;gitlab-host&gt;</code></td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>HTTPS clone prompting for password on CI</td>
-<td>GitLab 16.x</td>
-<td>CI job token not configured</td>
-<td>Use <code>CI_JOB_TOKEN</code>: <code>git clone https://gitlab-ci-token:$CI_JOB_TOKEN@&lt;repo&gt;</code></td>
-<td>N/A</td>
+<td>CVE-2026-111760: a clone with submodules can run code</td>
+<td>Git before the October 2026 fixes</td>
+<td><a href="../../release-notes/#git">Update</a> to 2.50.2, 2.51.3, 2.52.1, 2.53.1, 2.54.1, 2.55.1, 2.56.1 or later</td>
 </tr>
 </tbody>
 </table>
-<h2 id="gitaly">Gitaly<a class="headerlink" href="#gitaly" title="Permanent link">&para;</a></h2>
+<h2 id="connections">Connections<a class="headerlink" href="#connections" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Message</th>
+<th>Reason</th>
+<th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Gitaly not reachable</code> in GitLab health</td>
-<td>GitLab 16.x</td>
-<td>Gitaly service crashed or TCP 8075 blocked from Workhorse</td>
-<td>Restart: <code>gitlab-ctl restart gitaly</code>; verify TCP 8075 between GitLab and Gitaly</td>
-<td>N/A</td>
+<td><code>kex_exchange_identification: Connection closed by remote host</code></td>
+<td>The SSH server has too many new connections at once (<code>MaxStartups</code>), or a firewall closes them</td>
+<td>Look for <code>maxstartups</code> in the SSH log of the server. GitLab suggests <code>MaxStartups 100:30:200</code> in <code>/etc/ssh/sshd_config</code>. Test it with <code>sudo sshd -t</code> before the restart</td>
 </tr>
 <tr>
-<td>Gitaly RPC timeout on large repo operations</td>
-<td>GitLab 16.x</td>
-<td>Gitaly default gRPC timeout too short for large repos</td>
-<td>Increase Gitaly timeout in <code>gitlab.rb</code>: <code>gitaly['rpc_timeout'] = '120s'</code></td>
-<td>N/A</td>
+<td><code>curl 92 HTTP/2 stream 0 was not closed cleanly</code></td>
+<td>Slow or bad connection, or a proxy</td>
+<td>Try SSH. Or, for this repository: <code>git config http.version HTTP/1.1</code></td>
+</tr>
+<tr>
+<td><code>Broken pipe</code> during a push</td>
+<td>The connection was quiet for too long</td>
+<td>Add <code>ServerAliveInterval 60</code> to <code>~/.ssh/config</code></td>
+</tr>
+<tr>
+<td><code>RPC failed; HTTP 413</code></td>
+<td>A proxy before the server limits the size</td>
+<td>Raise the limit there, or push over SSH</td>
+</tr>
+<tr>
+<td><code>HTTP Basic: Access denied</code> (GitLab)</td>
+<td>Two-factor sign-in is on, and you used your password. Or the token ended</td>
+<td>Use a <a href="../../security/authentication/#which-one-to-use">token or SSH</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="gitlab-runner">GitLab Runner<a class="headerlink" href="#gitlab-runner" title="Permanent link">&para;</a></h2>
+<p>Source: <a href="https://docs.gitlab.com/topics/git/troubleshooting_git/">GitLab, Git troubleshooting</a>.</p>
+<h2 id="github-codes">GitHub Codes<a class="headerlink" href="#github-codes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error / Symptom</th>
-<th>Affected Versions</th>
-<th>Cause</th>
-<th>Workaround / Fix</th>
-<th>Fixed In</th>
+<th>Code</th>
+<th>Meaning</th>
+<th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Runner <code>offline</code> in GitLab</td>
-<td>GitLab 16.x</td>
-<td>Runner process stopped or TCP 443 to GitLab blocked</td>
-<td>Restart: <code>gitlab-runner restart</code>; verify TCP 443 from runner to GitLab</td>
-<td>N/A</td>
+<td><code>GH001</code></td>
+<td>A file is above 100 MiB</td>
+<td><a href="../common-issues/#the-server-refuses-the-push">Take it out of the commit</a>, or use Git LFS</td>
+</tr>
+<tr>
+<td><code>GH006</code></td>
+<td>Branch protection stops the push</td>
+<td>Use a branch and a pull request</td>
+</tr>
+<tr>
+<td><code>GH013</code></td>
+<td>A ruleset or the secret check stops the push</td>
+<td>Read the next lines of the message. They name the rule</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gitlab-server">GitLab Server<a class="headerlink" href="#gitlab-server" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Reason</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Error 502 after a restart</td>
+<td>Puma needs some minutes</td>
+<td>Wait. Then <a href="../diagnostics/#gitlab-server">look at the logs</a></td>
+</tr>
+<tr>
+<td>The upgrade stops, and names <em>batched background migrations</em></td>
+<td>The last upgrade wasn't finished</td>
+<td><a href="../../operations/install-upgrade/#gitlab-each-stop">Wait for them</a> in the old version</td>
+</tr>
+<tr>
+<td>Error 500 on settings or CI/CD variables after a restore</td>
+<td><code>gitlab-secrets.json</code> is missing or wrong</td>
+<td>Put the right file back, then <code>sudo gitlab-ctl reconfigure</code> and restart</td>
+</tr>
+<tr>
+<td><code>/-/readiness</code> gives 404</td>
+<td>Your computer isn't on the monitoring allowlist</td>
+<td><a href="../../operations/health-checks/#what-the-gitlab-addresses-really-test">Add it</a></td>
+</tr>
+<tr>
+<td><code>/-/health</code> is good, but nothing works</td>
+<td>This address doesn't test the database</td>
+<td>Use <code>/-/readiness?all=1</code></td>
+</tr>
+<tr>
+<td>A path like <code>group/project.git</code> doesn't exist on the disk</td>
+<td>GitLab uses hashed names</td>
+<td>Look at <strong>Admin &gt; Projects</strong>, <em>Relative path</em></td>
+</tr>
+<tr>
+<td>Many SAML users can't sign in since today</td>
+<td>The certificate of the sign-in service changed</td>
+<td>Put in the new fingerprint</td>
+</tr>
+</tbody>
+</table>
+<h2 id="behavior-that-looks-like-a-bug">Behavior That Looks Like a Bug<a class="headerlink" href="#behavior-that-looks-like-a-bug" title="Permanent link">&para;</a></h2>
+<p>All of these are normal (tested with Git 2.50.1):</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git bundle verify</code> says <em>okay</em> for a damaged file</td>
+<td>It reads only the list at the start. <a href="../../operations/backup-restore/">Test with a clone</a></td>
+</tr>
+<tr>
+<td><code>--force-with-lease</code> still overwrites a colleague</td>
+<td>Something fetched in the background. Add <code>--force-if-includes</code></td>
+</tr>
+<tr>
+<td><em>Already up to date</em>, but the work is missing</td>
+<td>The merge was reverted before</td>
+</tr>
+<tr>
+<td><code>git branch -d</code> refuses a branch that is merged</td>
+<td>It was merged with <em>squash</em></td>
+</tr>
+<tr>
+<td><code>git push --all --tags</code> fails</td>
+<td>You can't use the two together</td>
+</tr>
+<tr>
+<td><code>git log --show-signature</code> ends with 0 for unsigned commits</td>
+<td>Use <code>git verify-commit</code> in scripts</td>
 </tr>
 </tbody>
 </table>
@@ -7592,7 +7691,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access control in Git hosting platforms governs who can read, write, and administer repositories. Poor access control is the primary vector for insider...">
+        <meta name="description" content="Give the right role in GitLab and GitHub, protect the main branch and tags, use CODEOWNERS, and review access regularly.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Access Control", "url": "https://chrisanastasiadis.com/itsm/git/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access control in Git hosting platforms governs who can read, write, and administer repositories. Poor access control is the primary vector for insider...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Access Control", "url": "https://chrisanastasiadis.com/itsm/git/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Give the right role in GitLab and GitHub, protect the main branch and tags, use CODEOWNERS, and review access regularly.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — Access Control - Chris KB" />
-<meta property="og:description" content="Access control in Git hosting platforms governs who can read, write, and administer repositories. Poor access control is the primary vector for insider..." />
+<meta property="og:description" content="Give the right role in GitLab and GitHub, protect the main branch and tags, use CODEOWNERS, and review access regularly." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access control in Git hosting platforms governs who can read, write, and administer repositories. Poor access control is the primary vector for insider..." />
+<meta property="twitter:description" content="Give the right role in GitLab and GitHub, protect the main branch and tags, use CODEOWNERS, and review access regularly." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/security/access-control/index.png" />
 </head>
   
@@ -7396,341 +7396,206 @@
 
 <h1 id="git-access-control">Git — Access Control<a class="headerlink" href="#git-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Access control in Git hosting platforms governs who can read, write, and administer repositories. Poor access control is the primary vector for insider threats and supply-chain attacks in software development.</p>
-<p><em>Applies to: Git 2.x</em></p>
+<p>Who may do what, and how to protect the main branch.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<hr />
+<p><img alt="Git — Access Control diagram: Person, Group or team, Role, Protected branch review needed, limits a push" src="kroki-generated-952db583-5bfd-3eee-8251-c01f1845855a.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> Maintainer or Owner (GitLab), admin (GitHub)</li>
+<li><strong>Changes:</strong> a protected branch stops direct pushes at once. Tell the team first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>gitlab.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="access-control-model-overview">Access Control Model Overview<a class="headerlink" href="#access-control-model-overview" title="Permanent link">&para;</a></h2>
-<p>Git platforms implement access control at multiple layers:</p>
-<hr />
-<h2 id="branch-protection-rules">Branch Protection Rules<a class="headerlink" href="#branch-protection-rules" title="Permanent link">&para;</a></h2>
-<p>Branch protection prevents direct pushes to critical branches (main, release/*) and enforces review requirements.</p>
-<h3 id="github-branch-protection-configuration">GitHub Branch Protection Configuration<a class="headerlink" href="#github-branch-protection-configuration" title="Permanent link">&para;</a></h3>
-<p>Navigate to: Repository → Settings → Branches → Add rule</p>
-<p><strong>Recommended settings for <code>main</code>:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Require pull request before merging</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Required approvals</td>
-<td>2 (1 minimum)</td>
-</tr>
-<tr>
-<td>Dismiss stale pull request approvals</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Require review from code owners</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Require status checks to pass</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Require branches to be up to date</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Require signed commits</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Include administrators</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Restrict who can push to matching branches</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>Allow force pushes</td>
-<td>Disabled</td>
-</tr>
-<tr>
-<td>Allow deletions</td>
-<td>Disabled</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Configure branch protection via API</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>/repos/<span class="o">{</span>org<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/branches/main/protection<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--input<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="s">{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s">  "required_status_checks": {</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s">    "strict": true,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s">    "contexts": ["ci/build", "security/sast"]</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s">  },</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s">  "enforce_admins": true,</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s">  "required_pull_request_reviews": {</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s">    "dismiss_stale_reviews": true,</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s">    "require_code_owner_reviews": true,</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="s">    "required_approving_review_count": 2</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s">  },</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="s">  "restrictions": null,</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="s">  "required_linear_history": true,</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="s">  "required_conversation_resolution": true,</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s">  "required_signatures": true</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s">}</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s">EOF</span>
-</code></pre></div>
-<h3 id="gitlab-protected-branches">GitLab Protected Branches<a class="headerlink" href="#gitlab-protected-branches" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Protect a branch via GitLab API</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>--request<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--header<span class="w"> </span><span class="s2">"PRIVATE-TOKEN: </span><span class="nv">$GITLAB_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s2">"https://gitlab.corp.example.com/api/v4/projects/{id}/protected_branches"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--data<span class="w"> </span><span class="s2">"name=main&amp;push_access_level=0&amp;merge_access_level=40&amp;allow_force_push=false"</span>
-</code></pre></div>
-<p>Access levels: 0=No access, 30=Developer, 40=Maintainer, 60=Admin.</p>
-<hr />
-<h2 id="codeowners">CODEOWNERS<a class="headerlink" href="#codeowners" title="Permanent link">&para;</a></h2>
-<p><code>CODEOWNERS</code> defines file-level ownership. When a PR modifies owned files, the listed owners must approve.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Location options (checked in order)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># CODEOWNERS</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># .github/CODEOWNERS</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># docs/CODEOWNERS</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>cat<span class="w"> </span>.github/CODEOWNERS
-</code></pre></div>
-<p><strong>Example CODEOWNERS file:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Default owner for everything</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>*<span class="w">                          </span>@org/platform-team
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Infrastructure code requires infra team review</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>/terraform/<span class="w">                </span>@org/infra-team
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>/ansible/<span class="w">                  </span>@org/infra-team
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Security-sensitive files require security team</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>/.github/workflows/<span class="w">        </span>@org/security-team
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>/scripts/deploy.sh<span class="w">         </span>@org/security-team<span class="w"> </span>@org/infra-team
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Documentation</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>/docs/<span class="w">                     </span>@org/docs-team
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Specific file — multiple owners</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>/config/production.yaml<span class="w">    </span>@alice<span class="w"> </span>@bob<span class="w"> </span>@org/infra-team
-</code></pre></div>
-<p><strong>Rules:</strong>
-- Last matching pattern wins.
-- At least one owner from each required team must approve.
-- Combine with "Require review from code owners" branch protection.</p>
-<hr />
-<h2 id="repository-visibility">Repository Visibility<a class="headerlink" href="#repository-visibility" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Visibility</th>
-<th>Access</th>
-<th>When to Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Private</td>
-<td>Invited members only</td>
-<td>Default for all internal repos</td>
-</tr>
-<tr>
-<td>Internal (GitHub Enterprise)</td>
-<td>All org members</td>
-<td>Shared libraries, inner-source</td>
-</tr>
-<tr>
-<td>Public</td>
-<td>Everyone</td>
-<td>Open-source releases only</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Audit all public repos in an org</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/orgs/<span class="o">{</span>org<span class="o">}</span>/repos<span class="w"> </span>--paginate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--jq<span class="w"> </span><span class="s1">'.[] | select(.private == false) | .full_name'</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Make a repo private</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>PATCH<span class="w"> </span>/repos/<span class="o">{</span>org<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">private</span><span class="o">=</span><span class="nb">true</span>
-</code></pre></div>
-<hr />
-<h2 id="deploy-key-access-control">Deploy Key Access Control<a class="headerlink" href="#deploy-key-access-control" title="Permanent link">&para;</a></h2>
-<p>Deploy keys grant per-repository SSH access to automation systems.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List deploy keys on a repo</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/repos/<span class="o">{</span>org<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/keys
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Add a deploy key (read-only)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>POST<span class="w"> </span>/repos/<span class="o">{</span>org<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/keys<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>-f<span class="w"> </span><span class="nv">title</span><span class="o">=</span><span class="s2">"CI Deploy Key - </span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>-f<span class="w"> </span><span class="nv">key</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>deploy_key.pub<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span>-f<span class="w"> </span><span class="nv">read_only</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Remove a deploy key by ID</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>DELETE<span class="w"> </span>/repos/<span class="o">{</span>org<span class="o">}</span>/<span class="o">{</span>repo<span class="o">}</span>/keys/<span class="o">{</span>key_id<span class="o">}</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HTTP 422: Validation Failed - Key is already in use</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Controls:</strong>
-- One deploy key per pipeline/environment — never share keys across repos.
-- Grant read-only unless the pipeline explicitly needs to push.
-- Rotate annually or on personnel change.</p>
-<hr />
-<h2 id="github-actions-permissions">GitHub Actions Permissions<a class="headerlink" href="#github-actions-permissions" title="Permanent link">&para;</a></h2>
-<p>Constrain what GitHub Actions workflows can do by limiting the default token permissions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Organisation or repository default: restrict to read-only</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Settings → Actions → General → Workflow permissions → Read repository contents</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Per-workflow explicit permissions (principle of least privilege)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nt">permissions</span><span class="p">:</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="nt">pull-requests</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="nt">issues</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="nt">id-token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span><span class="w">     </span><span class="c1"># Required for OIDC cloud auth</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">  </span><span class="nt">build</span><span class="p">:</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">    </span><span class="nt">permissions</span><span class="p">:</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">      </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span><span class="w">  </span><span class="c1"># Override at job level — even more restrictive</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Verify org-level workflow permissions via API</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/orgs/<span class="o">{</span>org<span class="o">}</span>/actions/permissions/workflow<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--jq<span class="w"> </span><span class="s1">'.default_workflow_permissions'</span>
-</code></pre></div>
-<hr />
-<h2 id="gitlab-group-and-project-permissions">GitLab Group and Project Permissions<a class="headerlink" href="#gitlab-group-and-project-permissions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Instance level
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  └── Group (namespace)
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>        └── Subgroup
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>              └── Project (repository)
-</code></pre></div>
+<h2 id="gitlab-roles">GitLab Roles<a class="headerlink" href="#gitlab-roles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>View code</th>
-<th>Push</th>
-<th>Merge</th>
-<th>Manage members</th>
-<th>Admin</th>
+<th>Can</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Guest</td>
-<td>No</td>
-<td>No</td>
-<td>No</td>
-<td>No</td>
-<td>No</td>
+<td><strong>Guest</strong></td>
+<td>See issues. <strong>Not the code</strong> of a private or internal project</td>
 </tr>
 <tr>
-<td>Reporter</td>
-<td>Yes</td>
-<td>No</td>
-<td>No</td>
-<td>No</td>
-<td>No</td>
+<td><strong>Planner</strong></td>
+<td>Work with issues and plans</td>
 </tr>
 <tr>
-<td>Developer</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No</td>
-<td>No</td>
+<td><strong>Reporter</strong></td>
+<td>Read the code</td>
 </tr>
 <tr>
-<td>Maintainer</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No</td>
+<td><strong>Developer</strong></td>
+<td>Push to branches that aren't protected, and make merge requests</td>
 </tr>
 <tr>
-<td>Owner</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Yes</td>
+<td><strong>Maintainer</strong></td>
+<td>Push to protected branches, and change most settings</td>
+</tr>
+<tr>
+<td><strong>Owner</strong></td>
+<td>Everything, also delete</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># List project members</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>curl<span class="w"> </span>--header<span class="w"> </span><span class="s2">"PRIVATE-TOKEN: </span><span class="nv">$GITLAB_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="s2">"https://gitlab.corp.example.com/api/v4/projects/{id}/members/all"</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Remove a member from a project</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>curl<span class="w"> </span>--request<span class="w"> </span>DELETE<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span>--header<span class="w"> </span><span class="s2">"PRIVATE-TOKEN: </span><span class="nv">$GITLAB_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span><span class="s2">"https://gitlab.corp.example.com/api/v4/projects/{id}/members/{user_id}"</span>
-</code></pre></div>
-<hr />
-<h2 id="access-review-process">Access Review Process<a class="headerlink" href="#access-review-process" title="Permanent link">&para;</a></h2>
-<p>Conduct quarterly access reviews for all repositories.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Audit org members and their repo access</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nv">ORG</span><span class="o">=</span><span class="s2">"your-org"</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Export all repo collaborators to CSV</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>gh<span class="w"> </span>api<span class="w"> </span>/orgs/<span class="nv">$ORG</span>/repos<span class="w"> </span>--paginate<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.[].name'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>repo<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span>gh<span class="w"> </span>api<span class="w"> </span><span class="s2">"/repos/</span><span class="nv">$ORG</span><span class="s2">/</span><span class="nv">$repo</span><span class="s2">/collaborators"</span><span class="w"> </span>--paginate<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span>--jq<span class="w"> </span><span class="s2">".[] | [\"</span><span class="nv">$repo</span><span class="s2">\", .login, .permissions.admin, .permissions.push] | @csv"</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="k">done</span><span class="w"> </span>&gt;<span class="w"> </span>repo_access_audit.csv
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Audit written to repo_access_audit.csv"</span>
-</code></pre></div>
-<p><strong>Review checklist:</strong></p>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remove access for departed employees immediately on offboarding</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review and reduce outside collaborator access quarterly</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Verify no personal repos have org code cloned</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Audit tokens and deploy keys — remove unused</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm branch protection is enabled on all default branches</li>
-</ul>
-<hr />
-<h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
+<p><a href="https://docs.gitlab.com/user/permissions/">All rights</a>. A role in a group counts for all projects in it. In a project, someone can get a higher role, but <strong>not a lower one</strong>.</p>
+<h2 id="github-roles">GitHub Roles<a class="headerlink" href="#github-roles" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Read</strong></td>
+<td>Read, and open issues</td>
+</tr>
+<tr>
+<td><strong>Triage</strong></td>
+<td>Sort issues and pull requests</td>
+</tr>
+<tr>
+<td><strong>Write</strong></td>
+<td>Push</td>
+</tr>
+<tr>
+<td><strong>Maintain</strong></td>
+<td>Manage, but not the dangerous settings</td>
+</tr>
+<tr>
+<td><strong>Admin</strong></td>
+<td>Everything</td>
+</tr>
+</tbody>
+</table>
+<p>Give roles to teams, not to people. Set the <em>base permission</em> of the organization to <strong>Read</strong> or <strong>None</strong>.</p>
+<h2 id="protect-the-main-branch">Protect the Main Branch<a class="headerlink" href="#protect-the-main-branch" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">GitLab</label><label for="__tabbed_1_2">GitHub</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p><strong>Settings &gt; Repository &gt; Branch rules</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Our choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allowed to merge</td>
+<td>Maintainers, or Developers and Maintainers</td>
+</tr>
+<tr>
+<td>Allowed to push and merge</td>
+<td><strong>No one</strong></td>
+</tr>
+<tr>
+<td>Allowed to force push</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Require approval from code owners (Premium)</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+<p>Also: <strong>Settings &gt; Merge requests &gt; Pipelines must succeed</strong></p>
+</div>
+<div class="tabbed-block">
+<p><strong>Settings &gt; Rules &gt; Rulesets &gt; New branch ruleset</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Our choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enforcement status</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>Target branches</td>
+<td>Default branch</td>
+</tr>
+<tr>
+<td>Bypass list</td>
+<td>Empty, or one emergency team</td>
+</tr>
+<tr>
+<td>Require a pull request before merging</td>
+<td>On, with 1 approval or more</td>
+</tr>
+<tr>
+<td>Require status checks to pass</td>
+<td>On, with your tests</td>
+</tr>
+<tr>
+<td>Block force pushes, Restrict deletions</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Two traps</p>
 <ul>
-<li><a href="../authentication/">Git — Authentication</a></li>
-<li><a href="../encryption/">Git — Encryption</a></li>
-<li><a href="../hardening/">Git — Hardening</a></li>
+<li><strong>GitHub:</strong> the older <em>branch protection rules</em> <strong>don't apply to admins</strong> by default. Turn on <em>Do not allow bypassing the above settings</em></li>
+<li><strong>GitLab:</strong> if two rules match the same branch, the <strong>less strict</strong> one normally wins. Look for a rule such as <code>*</code></li>
 </ul>
-<hr />
+</div>
+<p><strong>Protect tags too.</strong> If a tag like <code>v*</code> starts a release, anyone who can make this tag can release. GitLab: <strong>Settings &gt; Repository &gt; Protected tags</strong>. GitHub: a <em>tag ruleset</em>.</p>
+<h2 id="codeowners">CODEOWNERS<a class="headerlink" href="#codeowners" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># Later lines win
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>*                    @infra-team
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>/network/            @network-team
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>/.github/            @security-team
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>/CODEOWNERS          @security-team
+</code></pre></div>
+<p>The file alone only <strong>suggests</strong> reviewers on GitHub. You must also turn on <em>Require review from Code Owners</em>. In GitLab, it needs Premium. Protect the file itself: the last line does that.</p>
+<h2 id="outside-people-and-machines">Outside People and Machines<a class="headerlink" href="#outside-people-and-machines" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give outside people access to single projects, with an end date (GitLab has a field for it)</li>
+<li>Deploy keys: read-only, unless it must write. <strong>A key with write access can stay after its owner leaves</strong></li>
+<li>Look at the list of installed apps and webhooks too. They have access as well</li>
+</ul>
+<h2 id="review-access-every-three-months">Review Access Every Three Months<a class="headerlink" href="#review-access-every-three-months" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Who is Owner or Admin? Two or three people are enough</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is anyone here who left the team?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Which deploy keys and tokens did nobody use lately?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is the main branch of each important project still protected?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is any private project public by mistake?</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># GitHub: who has access, and what</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gh<span class="w"> </span>api<span class="w"> </span>--paginate<span class="w"> </span>repos/&lt;owner&gt;/&lt;repository&gt;/collaborators<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.[] | [.login, .role_name] | @tsv'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># GitHub: deploy keys, and if they only read</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>gh<span class="w"> </span>api<span class="w"> </span>--paginate<span class="w"> </span>repos/&lt;owner&gt;/&lt;repository&gt;/keys<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.[] | [.title, .read_only, .last_used] | @tsv'</span>
+</code></pre></div>
+<p><code>--paginate</code> is important. Without it, you see only the first page.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Use a normal account, not an admin. In a test repository with the same rules:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>switch<span class="w"> </span>main<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>--allow-empty<span class="w"> </span>-m<span class="w"> </span><span class="s2">"test"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push
+</code></pre></div>
+<p>The server must refuse. Then remove the test commit: <code>git reset --keep origin/main</code>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Git — Authentication</a></li>
-<li><a href="../hardening/">Git — Hardening</a></li>
-<li><a href="../encryption/">Git — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../architecture/design-standards/">Standards</a></li>
 </ul>
 
 
@@ -7754,7 +7619,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

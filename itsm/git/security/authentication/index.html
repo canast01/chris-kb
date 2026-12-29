@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Sign in to GitLab and GitHub with SSH keys or tokens, store passwords safely, use short-lived job tokens, and enforce two-factor sign-in.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Authentication", "url": "https://chrisanastasiadis.com/itsm/git/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Authentication", "url": "https://chrisanastasiadis.com/itsm/git/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Sign in to GitLab and GitHub with SSH keys or tokens, store passwords safely, use short-lived job tokens, and enforce two-factor sign-in.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — Authentication - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Sign in to GitLab and GitHub with SSH keys or tokens, store passwords safely, use short-lived job tokens, and enforce two-factor sign-in." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — Authentication - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Sign in to GitLab and GitHub with SSH keys or tokens, store passwords safely, use short-lived job tokens, and enforce two-factor sign-in." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/security/authentication/index.png" />
 </head>
   
@@ -7395,105 +7395,160 @@
 
 
 <h1 id="git-authentication">Git — Authentication<a class="headerlink" href="#git-authentication" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Generate Ed25519 key (preferred)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"user@corp.example.com"</span><span class="w"> </span>-f<span class="w"> </span>~/.ssh/id_ed25519_git
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Generate RSA 4096 (fallback for legacy systems)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>rsa<span class="w"> </span>-b<span class="w"> </span><span class="m">4096</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"user@corp.example.com"</span><span class="w"> </span>-f<span class="w"> </span>~/.ssh/id_rsa_git
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Verify key fingerprint before uploading</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ssh-keygen<span class="w"> </span>-lf<span class="w"> </span>~/.ssh/id_ed25519_git.pub
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Display public key for upload to GitHub/GitLab/Bitbucket</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cat<span class="w"> </span>~/.ssh/id_ed25519_git.pub
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Test connection</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ssh<span class="w"> </span>-T<span class="w"> </span>git@github.com
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ssh<span class="w"> </span>-T<span class="w"> </span>git@gitlab.corp.example.com
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Generate a deploy key (no passphrase — stored securely in CI)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"deploy-key-repo-name"</span><span class="w"> </span>-f<span class="w"> </span>~/.ssh/deploy_key_reponame<span class="w"> </span>-N<span class="w"> </span><span class="s2">""</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Store a PAT securely using Git credential helper</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>credential.helper<span class="w"> </span>osxkeychain<span class="w">          </span><span class="c1"># macOS</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>credential.helper<span class="w"> </span>manager<span class="w">              </span><span class="c1"># Windows (Git Credential Manager)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>credential.helper<span class="w"> </span>libsecret<span class="w">            </span><span class="c1"># Linux GNOME keyring</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Verify stored credential</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>git<span class="w"> </span>credential<span class="w"> </span>fill<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="s">protocol=https</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="s">host=github.com</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="s">EOF</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Token expiry: 90 days maximum (enforce via org policy)
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Repository access: Selected repositories only
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Permissions: Contents: Read and write, Metadata: Read
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Generate a GPG key (RSA 4096 or Ed25519)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>gpg<span class="w"> </span>--full-generate-key
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Choose: (1) RSA and RSA, 4096 bits, 2y expiry</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># List keys and get key ID</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>gpg<span class="w"> </span>--list-secret-keys<span class="w"> </span>--keyid-format<span class="o">=</span>long
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Configure Git to use the key</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.signingkey<span class="w"> </span>&lt;KEY_ID&gt;
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>commit.gpgsign<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>tag.gpgsign<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Export public key for upload to GitHub/GitLab</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>gpg<span class="w"> </span>--armor<span class="w"> </span>--export<span class="w"> </span>&lt;KEY_ID&gt;
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify a specific commit</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>git<span class="w"> </span>verify-commit<span class="w"> </span>HEAD
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Show signature status in log</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>git<span class="w"> </span>log<span class="w"> </span>--show-signature<span class="w"> </span>-5
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Verify a signed tag</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>git<span class="w"> </span>verify-tag<span class="w"> </span>v1.2.3
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Sign a user key with an SSH CA (on the CA host)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ssh-keygen<span class="w"> </span>-s<span class="w"> </span>/etc/ssh/ca_key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-I<span class="w"> </span><span class="s2">"user@corp.example.com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>-n<span class="w"> </span>git<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>-V<span class="w"> </span>+8h<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>~/.ssh/id_ed25519_git.pub
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># The resulting certificate is id_ed25519_git-cert.pub</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Configure SSH to present it automatically</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># ~/.ssh/config</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Host<span class="w"> </span>gitlab.corp.example.com
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span>CertificateFile<span class="w"> </span>~/.ssh/id_ed25519_git-cert.pub
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span>IdentityFile<span class="w"> </span>~/.ssh/id_ed25519_git
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List all SSH keys registered on GitHub via API</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>gh<span class="w"> </span>api<span class="w"> </span>/user/keys<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.[].title'</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># List all PATs (GitHub)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>gh<span class="w"> </span>api<span class="w"> </span>/user/tokens<span class="w"> </span>--paginate
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Revoke a PAT by ID</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>gh<span class="w"> </span>api<span class="w"> </span>--method<span class="w"> </span>DELETE<span class="w"> </span>/user/tokens/&lt;token_id&gt;
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Find hardcoded credentials in repo history (use truffleHog)</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>trufflehog<span class="w"> </span>git<span class="w"> </span>https://github.com/org/repo.git<span class="w"> </span>--only-verified
-</code></pre></div>
-<p><img alt="Git — Authentication diagram: User / Service, Authentication, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-81186e01-4459-3a96-aa38-edf4de0b7302.svg" /></p>
+<div class="kb-summary">
+<p>Which sign-in to use for people, pipelines and scripts, and how to keep it safe.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
+</div>
+<p><img alt="Git — Authentication diagram: Who signs in?, A person SSH key, A pipeline the job&#x27;s own token, A script deploy key or project token" src="kroki-generated-f5ed08f7-b3ce-3d05-800a-81ccacbc8cdc.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> your own account. For server rules, admin</li>
+<li><strong>Changes:</strong> a wrong change to sign-in can lock people out. Keep one session open while you test</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>gitlab.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
+<h2 id="which-one-to-use">Which One to Use<a class="headerlink" href="#which-one-to-use" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Use</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A person</td>
+<td>SSH key with a passphrase</td>
+<td>Nothing secret goes to the server</td>
+</tr>
+<tr>
+<td>A person without SSH access</td>
+<td>Token, saved by a credential helper</td>
+<td>Git over HTTPS doesn't take a normal password when two-factor sign-in is on</td>
+</tr>
+<tr>
+<td>A GitLab pipeline</td>
+<td><code>CI_JOB_TOKEN</code></td>
+<td>It works only while the job runs</td>
+</tr>
+<tr>
+<td>GitHub Actions</td>
+<td><code>GITHUB_TOKEN</code></td>
+<td>The same</td>
+</tr>
+<tr>
+<td>A server that reads one repository</td>
+<td>Read-only deploy key</td>
+<td>It opens nothing else</td>
+</tr>
+<tr>
+<td>A script that uses the API</td>
+<td>Project or group token, with an end date</td>
+<td>It doesn't belong to a person who may leave</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Never use a person's token for a shared script.</strong> It can do everything that person can do.</p>
+<h2 id="ssh-keys">SSH Keys<a class="headerlink" href="#ssh-keys" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh-keygen<span class="w"> </span>-t<span class="w"> </span>ed25519<span class="w"> </span>-C<span class="w"> </span><span class="s2">"&lt;name&gt;@&lt;computer&gt;"</span>
+</code></pre></div>
+<ul>
+<li>One key for each computer. If you lose the computer, you delete only that key</li>
+<li>Always set a passphrase. <code>ssh-add</code> remembers it for the session. On a Mac: <code>ssh-add --apple-use-keychain ~/.ssh/id_ed25519</code></li>
+<li>Need RSA for an old system? Use at least 4096 bits: <code>ssh-keygen -t rsa -b 4096</code></li>
+<li>For more safety, use a key on a USB security key: <code>ssh-keygen -t ed25519-sk</code></li>
+</ul>
+<h3 id="two-accounts-on-one-computer">Two Accounts on One Computer<a class="headerlink" href="#two-accounts-on-one-computer" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># ~/.ssh/config
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Host github-work
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    HostName github.com
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    User git
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    IdentityFile ~/.ssh/id_ed25519_work
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    IdentitiesOnly yes
+</code></pre></div>
+<p>Then clone with <code>git clone git@github-work:&lt;organization&gt;/&lt;repository&gt;.git</code>. Without <code>IdentitiesOnly yes</code>, SSH may offer the wrong key first.</p>
+<h3 id="the-first-connection">The First Connection<a class="headerlink" href="#the-first-connection" title="Permanent link">&para;</a></h3>
+<p>SSH shows a fingerprint. Compare it with the official one <strong>before</strong> you type <code>yes</code>. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints">GitHub</a> publishes its own. For your GitLab, the admin can show it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>ssh-keygen<span class="w"> </span>-lf<span class="w"> </span>/etc/ssh/ssh_host_ed25519_key.pub
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title"><code>ssh-keyscan</code> doesn't check anything</p>
+<p>It saves whatever key answers, even one from an attacker. If a script needs it, compare the fingerprint first: <code>ssh-keyscan -t ed25519 &lt;server&gt; | ssh-keygen -lf -</code>.</p>
+</div>
+<h2 id="tokens">Tokens<a class="headerlink" href="#tokens" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Good to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GitLab</strong></td>
+<td>An end date is normal: at most 365 days by default. Tokens end at <strong>midnight UTC</strong></td>
+</tr>
+<tr>
+<td><strong>GitHub</strong></td>
+<td>Use <em>fine-grained</em> tokens: you choose the repositories and the rights. GitHub deletes tokens that nobody used for a year</td>
+</tr>
+</tbody>
+</table>
+<p>Give each token the smallest rights, an end date, and a name that says what uses it. Put the end date in your calendar.</p>
+<p><strong>Don't put a token in an address</strong> like <code>https://user:token@…</code>. It stays in <code>.git/config</code>, and <code>git remote -v</code> shows it. Look for it with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>config<span class="w"> </span>--get-regexp<span class="w"> </span><span class="s1">'^remote\..*url$'</span>
+</code></pre></div>
+<p>If you find one, <strong>replace the token</strong>, then clean the address: <code>git remote set-url origin &lt;address_without_token&gt;</code>.</p>
+<h2 id="save-a-password-or-token">Save a Password or Token<a class="headerlink" href="#save-a-password-or-token" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Computer</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>git config --global credential.helper manager</code> (Git for Windows has it)</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>git config --global credential.helper osxkeychain</code></td>
+</tr>
+<tr>
+<td>Linux with a desktop</td>
+<td>Git Credential Manager, or <code>libsecret</code></td>
+</tr>
+<tr>
+<td>Linux without one</td>
+<td><code>git config --global credential.helper 'cache --timeout=3600'</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Don't use <code>store</code>.</strong> It writes the password into <code>~/.git-credentials</code> as plain text.</p>
+<h2 id="two-factor-sign-in">Two-Factor Sign-In<a class="headerlink" href="#two-factor-sign-in" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>GitLab:</strong> <strong>Admin &gt; Settings &gt; General &gt; Sign-in restrictions</strong>. Give people some days to set it up</li>
+<li><strong>GitHub:</strong> <strong>Settings &gt; Authentication security</strong> in the organization. Look first who doesn't have it</li>
+</ul>
+<p>Everyone should save the recovery codes in a password manager. With two-factor sign-in, Git over HTTPS needs a token. SSH works as before.</p>
+<h2 id="ldap-and-saml">LDAP and SAML<a class="headerlink" href="#ldap-and-saml" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../architecture/integrations/#ldap-for-gitlab">Integrations</a>. If someone leaves, turn off the account in your directory <strong>and</strong> check for SSH keys, tokens and deploy keys that they made.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ssh<span class="w"> </span>-T<span class="w"> </span>git@gitlab.example.com<span class="w">                 </span><span class="c1"># greets you by name</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ssh<span class="w"> </span>-vT<span class="w"> </span>git@gitlab.example.com<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'Offering|Accepted|accepts'</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>git<span class="w"> </span>ls-remote<span class="w"> </span>&lt;address&gt;<span class="w"> </span>HEAD<span class="w">                  </span><span class="c1"># works without a clone</span>
+</code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Git — Access Control</a></li>
-<li><a href="../hardening/">Git — Hardening</a></li>
-<li><a href="../encryption/">Git — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../deploy/">Environment Setup</a></li>
 </ul>
 
 
@@ -7517,7 +7572,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

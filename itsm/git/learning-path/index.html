@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Recommended reading order for Git version control. Follow these stages in order to build a complete mental model before working with it in production.">
+        <meta name="description" content="Learn Git in six steps, from the first commit to running a Git server, with something to do in each step.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Learning Path", "url": "https://chrisanastasiadis.com/itsm/git/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Recommended reading order for Git version control. Follow these stages in order to build a complete mental model before working with it in production.", "dateModified": "2026-07-13", "datePublished": "2026-06-13"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Learning Path", "url": "https://chrisanastasiadis.com/itsm/git/learning-path/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Learn Git in six steps, from the first commit to running a Git server, with something to do in each step.", "dateModified": "2026-12-29", "datePublished": "2026-06-13"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — Learning Path - Chris KB" />
-<meta property="og:description" content="Recommended reading order for Git version control. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="og:description" content="Learn Git in six steps, from the first commit to running a Git server, with something to do in each step." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/learning-path/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/learning-path/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — Learning Path - Chris KB" />
-<meta property="twitter:description" content="Recommended reading order for Git version control. Follow these stages in order to build a complete mental model before working with it in production." />
+<meta property="twitter:description" content="Learn Git in six steps, from the first commit to running a Git server, with something to do in each step." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/learning-path/index.png" />
 </head>
   
@@ -7119,86 +7119,42 @@
 
 <h1 id="git-learning-path">Git — Learning Path<a class="headerlink" href="#git-learning-path" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Recommended reading order for Git version control. Follow these stages in order to build a complete mental model before working with it in production.</p>
-<p><em>Applies to: Git 2.x</em></p>
+<p>Six steps, from the first commit to running a server. Each step has something to do.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<p><img alt="Git — Learning Path diagram: Architecture, Deploy, Operations, Security, Troubleshoot" src="kroki-generated-af923e00-2ea7-31af-98a4-8446d06ae574.svg" />
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | DAG object model, refs, branching strategy | 3–4 h |
-| 2 — Deployment | Hosted service config, branch protection, signing | 1–2 h |
-| 3 — Operations | PR workflow, tags, submodules, hook management | ongoing |
-| 4 — Security | Signed commits, secret scanning, force-push protection | 2 h |
-| 5 — Troubleshooting | Reflog recovery, conflict resolution, fsck | as needed |</p>
-<hr />
-<h2 id="stage-1-architecture">Stage 1 — Architecture<a class="headerlink" href="#stage-1-architecture" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Understand Git's directed acyclic graph (DAG) object model — blobs, trees, commits, and refs — before using branching strategies on shared team projects.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../architecture/how-it-works/">How It Works</a> — object store (blob for file content, tree for directory snapshot, commit for DAG node, tag for named commit), ref model (branches are mutable pointers, tags are immutable, HEAD points to current branch), the index (staging area between working tree and repository), and the three-way merge algorithm</li>
-<li><a href="../architecture/design-standards/">Design Standards</a> — branching strategy selection criteria (trunk-based development vs Gitflow vs GitHub Flow), commit message conventions (Conventional Commits format), <code>.gitignore</code> standards by language/framework, and monorepo vs multi-repo trade-offs for an infra team</li>
-<li><a href="../architecture/integrations/">Integrations</a> — GitHub/GitLab/Bitbucket hosting, pull request workflow as the primary collaboration mechanism, CI/CD triggered on <code>push</code> and <code>pull_request</code> events, pre-receive hooks for policy enforcement on the server side, and Git submodule patterns for shared code</li>
-</ul>
-<p><strong>Key concepts before moving on</strong>:</p>
-<ul>
-<li>A branch is just a named pointer to a commit — creating a branch is instant and costs nothing</li>
-<li><code>git rebase</code> rewrites commit history (new SHA hashes); <code>git merge</code> preserves history with a merge commit — choose based on your team's history policy</li>
-<li><code>git reflog</code> records every change to HEAD — it is the recovery tool for accidentally deleted branches and lost commits</li>
-<li>Never rewrite history (force push) on shared branches that others have already pulled — it requires everyone to hard-reset their local copy</li>
-</ul>
-<p><strong>Why first</strong>: Git's mental model (the DAG) is non-obvious. Engineers who skip this stage routinely create problems — force pushes to main, lost commits, broken histories — that are difficult to recover from.</p>
-<hr />
-<h2 id="stage-2-deployment">Stage 2 — Deployment<a class="headerlink" href="#stage-2-deployment" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Configure a Git hosting service with protected branches, required reviews, and signing requirements before teams start committing to shared repositories.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../deploy/">Deploy</a> — repository initialisation, <code>git remote add origin</code> setup, branch protection rules (require PR reviews, status checks, no force push), CODEOWNERS file, and initial <code>.gitignore</code> and <code>.gitattributes</code> configuration</li>
-<li><a href="../operations/install-upgrade/">Install &amp; Upgrade</a> — Git version management, global <code>~/.gitconfig</code> configuration (user.name, user.email, core.editor, pull.rebase), credential helper setup (keychain/libsecret), and SSH key provisioning for GitHub/GitLab</li>
-</ul>
-<p><strong>Deployment principles</strong>:</p>
-<ul>
-<li>Enable branch protection on <code>main</code>/<code>master</code> immediately — require at least one reviewer and passing CI before merging</li>
-<li>Add a <code>CODEOWNERS</code> file to assign automatic review requests to the right team when specific paths change</li>
-<li>Configure <code>.gitattributes</code> for line ending normalisation (<code>text=auto</code>) to prevent Windows/Linux line-ending conflicts in mixed teams</li>
-</ul>
-<hr />
-<h2 id="stage-3-operations">Stage 3 — Operations<a class="headerlink" href="#stage-3-operations" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Keep repositories clean, manage contributions safely, and recover from common mistakes without rewriting shared history.</p>
-<p><strong>Read in this order</strong>:</p>
-<ul>
-<li><a href="../operations/health-checks/">Health Checks</a> — run the routine first on every shift; remote reachability (<code>git fetch --dry-run</code>), branch protection rule status on GitHub/GitLab, CI pipeline health for main branch, and repository disk size for self-hosted Git servers</li>
-<li><a href="../operations/cli-reference/">CLI Reference</a> — <code>git log --oneline --graph</code>, <code>git diff</code>, <code>git stash</code>, <code>git rebase -i</code>, <code>git cherry-pick</code>, <code>git bisect</code>, <code>git reflog</code>, <code>git shortlog</code> — the commands needed beyond basic commit/push/pull</li>
-<li><a href="../operations/procedures/">Procedures</a> — pull request workflow (branch → PR → review → squash-and-merge or merge commit), tag and release creation (<code>git tag -s v1.0.0</code>), submodule update (<code>git submodule update --remote</code>), and <code>.gitignore</code> maintenance</li>
-<li><a href="../operations/backup-restore/">Backup &amp; Restore</a> — bare repository backup with <code>git bundle create repo.bundle --all</code>, mirroring to a secondary remote with <code>git push --mirror</code>, and commit recovery via <code>git reflog</code> and <code>git cherry-pick</code></li>
-<li><a href="../operations/scripts/">Scripts</a> — pre-commit hooks for code linting and secret scanning (<code>detect-secrets</code>), commit-msg hooks for Conventional Commits enforcement, and repository health reporting scripts using GitHub/GitLab APIs</li>
-</ul>
-<p><strong>Daily rhythm</strong>: Main branch CI status → open PRs awaiting review → stale feature branches → repository disk usage (self-hosted).</p>
-<hr />
-<h2 id="stage-4-security">Stage 4 — Security<a class="headerlink" href="#stage-4-security" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Prevent sensitive data from entering history, enforce signed commits, and restrict force pushes on all protected branches.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../security/access-control/">Access Control</a> — branch protection rules (required status checks, required reviewers, dismiss stale reviews), CODEOWNERS for automatic reviewer assignment, and repository-level access controls (read/triage/write/maintain/admin roles)</li>
-<li><a href="../security/authentication/">Authentication</a> — SSH key vs HTTPS token authentication best practices, deploy keys for read-only CI access, fine-grained personal access tokens (scoped to specific repos and permissions), and GitHub Apps tokens for organisation-level automation</li>
-<li><a href="../security/encryption/">Encryption</a> — GPG or SSH commit signing (<code>git config --global commit.gpgsign true</code>), signed tag creation (<code>git tag -s</code>), signature verification in GitHub/GitLab, TLS for all HTTPS remote operations, and <code>git-crypt</code> for encrypting specific files checked into the repository</li>
-<li><a href="../security/hardening/">Hardening</a> — scanning history for secrets with <code>trufflehog</code> or <code>gitleaks</code>, <code>git-secrets</code> pre-commit hook to prevent future secret commits, disabling force push to <code>main</code> and release branches, and enabling signed pushes via pre-receive hooks on self-hosted servers</li>
-</ul>
-<hr />
-<h2 id="stage-5-troubleshooting">Stage 5 — Troubleshooting<a class="headerlink" href="#stage-5-troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Goal</strong>: Recover from merge conflicts, detached HEAD states, and accidental commits of sensitive data without losing work.</p>
-<p><strong>Read</strong>:</p>
-<ul>
-<li><a href="../troubleshooting/common-issues/">Common Issues</a> — merge conflict resolution strategy (ours vs theirs vs manual), detached HEAD recovery (<code>git checkout -b recovery-branch</code>), accidental commit to wrong branch (<code>git cherry-pick</code> + <code>git reset</code>), undoing a pushed commit (<code>git revert</code>), and submodule pointer mismatch (<code>git submodule update --init</code>)</li>
-<li><a href="../troubleshooting/diagnostics/">Diagnostics</a> — <code>git reflog</code> for finding lost commits and branch tips, <code>git fsck --lost-found</code> for dangling objects, <code>git log --graph --all --oneline</code> for full history visualisation, and <code>git bisect run &lt;test-script&gt;</code> for automated regression hunting</li>
-<li><a href="../troubleshooting/escalation/">Escalation</a> — GitHub/GitLab Support for hosting-side issues (repository corruption, access failures), <code>git gc --aggressive</code> and <code>git repack</code> for local repository performance, and data recovery specialists for catastrophic history loss on self-hosted servers</li>
-</ul>
-<p><strong>Why last</strong>: Troubleshooting makes most sense once you can visualise the DAG and understand how reflog, stash, and the index interact with the working tree.</p>
-<hr />
+<p><img alt="Git — Learning Path diagram: 1. Basics, 2. Branches, 3. Repair, 4. Security, 5. Server, 6. Emergency" src="kroki-generated-2426410e-3054-3b68-b7f9-621110f39250.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
+</div>
+<p>Steps 1 to 4 are for everyone. Steps 5 and 6 are for people who run a Git server.</p>
+<h2 id="step-1-basics">Step 1: Basics<a class="headerlink" href="#step-1-basics" title="Permanent link">&para;</a></h2>
+<p>Read <a href="../architecture/how-it-works/">How It Works</a> and <a href="../deploy/">Environment Setup</a>.</p>
+<p><strong>Do:</strong> make a repository in a test folder, and make three commits. Look at them with <code>git log --oneline</code>.</p>
+<p><strong>You're ready when</strong> you can say what <code>git fetch</code> changes, and what <code>git pull</code> changes.</p>
+<h2 id="step-2-branches-and-reviews">Step 2: Branches and Reviews<a class="headerlink" href="#step-2-branches-and-reviews" title="Permanent link">&para;</a></h2>
+<p>Read <a href="../architecture/design-standards/">Standards</a> and <a href="../operations/procedures/">Tasks</a>.</p>
+<p><strong>Do:</strong> change the same line in two branches, merge them, and solve the conflict.</p>
+<p><strong>You're ready when</strong> you can explain why you don't rebase a branch that others use.</p>
+<h2 id="step-3-repair">Step 3: Repair<a class="headerlink" href="#step-3-repair" title="Permanent link">&para;</a></h2>
+<p>Read <a href="../operations/procedures/#recover-lost-work">Recover lost work</a>.</p>
+<p><strong>Do:</strong> in your test folder, delete a branch that you didn't merge, and get it back. Then drop a stash, and get that back too.</p>
+<p><strong>You're ready when</strong> you know what Git can't bring back: changes that you never staged or committed.</p>
+<h2 id="step-4-security">Step 4: Security<a class="headerlink" href="#step-4-security" title="Permanent link">&para;</a></h2>
+<p>Read <a href="../security/authentication/">Authentication</a> and <a href="../security/hardening/">Hardening</a>.</p>
+<p><strong>Do:</strong> sign a commit with your SSH key, and check it.</p>
+<p><strong>You're ready when</strong> you know the <em>first</em> thing to do after a password got into a repository. (Replace the password. Cleaning the history comes later, if at all.)</p>
+<h2 id="step-5-run-a-server">Step 5: Run a Server<a class="headerlink" href="#step-5-run-a-server" title="Permanent link">&para;</a></h2>
+<p>Read <a href="../operations/health-checks/">Health Checks</a>, <a href="../operations/backup-restore/">Backup and Restore</a> and <a href="../operations/install-upgrade/">Install and Upgrade</a>.</p>
+<p><strong>Do:</strong> restore a backup on a separate test server.</p>
+<p><strong>You're ready when</strong> you can name the two files that the GitLab backup leaves out.</p>
+<h2 id="step-6-emergency">Step 6: Emergency<a class="headerlink" href="#step-6-emergency" title="Permanent link">&para;</a></h2>
+<p>Read <a href="../troubleshooting/diagnostics/">Diagnostics</a> and <a href="../troubleshooting/escalation/">Escalation</a>.</p>
+<p><strong>Do:</strong> write down who to call, and where the backups are. Print it: during an outage, you may not be able to open it.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../deploy/">Git — Deploy</a></li>
-<li><a href="../operations/procedures/">Git — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Git — Common Issues</a></li>
+<li><a href="../troubleshooting/common-issues/">Common Issues</a></li>
+<li><a href="../operations/faq/">FAQ</a></li>
 </ul>
 
 
@@ -7222,7 +7178,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

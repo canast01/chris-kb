@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Git is a distributed version control system where every working copy is a full repository with complete history.">
+        <meta name="description" content="How Git works: commits, branches, the three places your work can be, what a server does with a push, and how long lost work stays.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — How It Works", "url": "https://chrisanastasiadis.com/itsm/git/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Git is a distributed version control system where every working copy is a full repository with complete history.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — How It Works", "url": "https://chrisanastasiadis.com/itsm/git/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Git works: commits, branches, the three places your work can be, what a server does with a push, and how long lost work stays.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — How It Works - Chris KB" />
-<meta property="og:description" content="Git is a distributed version control system where every working copy is a full repository with complete history." />
+<meta property="og:description" content="How Git works: commits, branches, the three places your work can be, what a server does with a push, and how long lost work stays." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — How It Works - Chris KB" />
-<meta property="twitter:description" content="Git is a distributed version control system where every working copy is a full repository with complete history." />
+<meta property="twitter:description" content="How Git works: commits, branches, the three places your work can be, what a server does with a push, and how long lost work stays." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/architecture/how-it-works/index.png" />
 </head>
   
@@ -7364,97 +7364,166 @@
 
 <h1 id="git-how-it-works">Git — How It Works<a class="headerlink" href="#git-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Git is a distributed version control system where every working copy is a full repository with complete history.</p>
-<p><em>Applies to: Git 2.x</em></p>
+<p>Where your work is, what a branch really is, and what happens when you push.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<hr />
-<h2 id="distributed-model">Distributed Model<a class="headerlink" href="#distributed-model" title="Permanent link">&para;</a></h2>
-<p>Unlike centralised VCS tools, every Git clone contains the entire repository history. By convention teams designate one remote (GitHub, GitLab, Bitbucket) as the integration point.</p>
-<p><img alt="Distributed Model" src="../../../../assets/itsm-git-architecture-how-it-works-mermaid-svg.svg" /></p>
-<hr />
-<h2 id="refs-and-branches">Refs and Branches<a class="headerlink" href="#refs-and-branches" title="Permanent link">&para;</a></h2>
-<p><img alt="Git — How It Works — Diagram" src="../../../../assets/itsm-git-architecture-how-it-works-diagram.svg" /></p>
+<p><img alt="Git — How It Works diagram: Your files, Staging area, Your repository the full history, Server GitLab or GitHub, git add, git commit, git push, git fetch" src="kroki-generated-bcc8bf20-f7cb-300c-a310-7f13513e25f0.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You don't need to know Git. Nothing on this page changes anything</li>
+</ul>
+<h2 id="the-words">The Words<a class="headerlink" href="#the-words" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Ref</th>
-<th>Purpose</th>
+<th>Word</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>HEAD</code></td>
-<td>Currently checked-out commit or branch pointer</td>
+<td><strong>Commit</strong></td>
+<td>A saved picture of all files, with an author, a date and a message. Its ID is a hash, such as <code>e23f734</code></td>
 </tr>
 <tr>
-<td><code>ORIG_HEAD</code></td>
-<td>Previous HEAD before a merge/rebase/reset</td>
+<td><strong>Branch</strong></td>
+<td>A name that points to one commit. It moves when you commit. Creating one costs nothing</td>
 </tr>
 <tr>
-<td><code>MERGE_HEAD</code></td>
-<td>The commit being merged in</td>
+<td><strong>Tag</strong></td>
+<td>A name for one commit that normally doesn't move, such as <code>v2.3.0</code></td>
 </tr>
 <tr>
-<td><code>FETCH_HEAD</code></td>
-<td>Last fetched commit from a remote</td>
+<td><strong>HEAD</strong></td>
+<td>What you have open now. Normally a branch</td>
+</tr>
+<tr>
+<td><strong>Detached HEAD</strong></td>
+<td>You opened a commit and not a branch. New commits there belong to no branch</td>
+</tr>
+<tr>
+<td><strong>Remote</strong></td>
+<td>Another copy, normally on a server. The usual name is <code>origin</code></td>
+</tr>
+<tr>
+<td><strong>Clone</strong></td>
+<td>A full copy, with the history</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="github-enterprise-gitlab-self-managed-architecture">GitHub Enterprise / GitLab Self-Managed Architecture<a class="headerlink" href="#github-enterprise-gitlab-self-managed-architecture" title="Permanent link">&para;</a></h2>
-<h3 id="github-enterprise-server-ghes">GitHub Enterprise Server (GHES)<a class="headerlink" href="#github-enterprise-server-ghes" title="Permanent link">&para;</a></h3>
-<p><img alt="GitHub Enterprise Server (GHES)" src="../../../../assets/itsm-git-architecture-how-it-works-mermaid-svg-1.svg" /></p>
-<h3 id="key-server-components">Key Server Components<a class="headerlink" href="#key-server-components" title="Permanent link">&para;</a></h3>
+<h2 id="what-git-stores">What Git Stores<a class="headerlink" href="#what-git-stores" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
+<th>Object</th>
+<th>Contains</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Gitaly</strong></td>
-<td>gRPC service that owns all Git repository access</td>
+<td><strong>Blob</strong></td>
+<td>The content of one file</td>
 </tr>
 <tr>
-<td><strong>Puma / Rails</strong></td>
-<td>Web application, API, and business logic</td>
+<td><strong>Tree</strong></td>
+<td>One folder: names, and the blobs and trees behind them</td>
+</tr>
+<tr>
+<td><strong>Commit</strong></td>
+<td>One tree, the commit before it, the author and the message</td>
+</tr>
+<tr>
+<td><strong>Annotated tag</strong></td>
+<td>A name, a message and a date for a commit</td>
+</tr>
+</tbody>
+</table>
+<p>A commit ID depends on everything in it, and on the commits before it. So you can't change an old commit: you can only make a <strong>new</strong> one. That's why a rebase changes all the IDs after it.</p>
+<h2 id="three-things-that-surprise-people">Three Things That Surprise People<a class="headerlink" href="#three-things-that-surprise-people" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong><code>git fetch</code> doesn't change your files.</strong> <code>git pull</code> does: it's a fetch, and then a merge or a rebase</li>
+<li><strong>Your copy of <code>origin/main</code> is a memory.</strong> It shows the server at your last fetch</li>
+<li><strong>A deleted branch isn't gone at once.</strong> Only the name is removed. The commits stay for a while</li>
+</ol>
+<h2 id="how-long-lost-work-stays">How Long Lost Work Stays<a class="headerlink" href="#how-long-lost-work-stays" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Default time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reflog entry of a commit that is still in a branch</td>
+<td>90 days</td>
+</tr>
+<tr>
+<td>Reflog entry of a commit that isn't in any branch</td>
+<td>30 days</td>
+</tr>
+<tr>
+<td>An object that nothing points to</td>
+<td>2 weeks, then a clean-up can remove it</td>
+</tr>
+<tr>
+<td>Changes that you never staged or committed</td>
+<td><strong>Gone at once</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The reflog is on <strong>your</strong> computer only. A new clone has an empty one. How to get work back: <a href="../../operations/procedures/#recover-lost-work">Recover lost work</a>.</p>
+<h2 id="what-a-gitlab-server-does-with-a-push">What a GitLab Server Does with a Push<a class="headerlink" href="#what-a-gitlab-server-does-with-a-push" title="Permanent link">&para;</a></h2>
+<p><img alt="What a GitLab Server Does with a Push diagram: Your computer git push, Workhorse or GitLab Shell HTTPS or SSH, Rails may this user push here?" src="kroki-generated-5674fd2c-7fed-3e42-add6-58d61e64cb7f.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Part of GitLab</th>
+<th>Its job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NGINX, Workhorse</strong></td>
+<td>Receive web and HTTPS traffic</td>
+</tr>
+<tr>
+<td><strong>GitLab Shell</strong></td>
+<td>Receives Git over SSH</td>
+</tr>
+<tr>
+<td><strong>Puma (Rails)</strong></td>
+<td>Website, API and permissions</td>
+</tr>
+<tr>
+<td><strong>Gitaly</strong></td>
+<td>The only part that touches the repositories on disk</td>
 </tr>
 <tr>
 <td><strong>Sidekiq</strong></td>
-<td>Asynchronous job processing (webhooks, emails, CI scheduling)</td>
-</tr>
-<tr>
-<td><strong>Workhorse</strong></td>
-<td>Reverse proxy for large payloads (git push/pull, uploads)</td>
+<td>Background jobs: email, webhooks, pipelines</td>
 </tr>
 <tr>
 <td><strong>PostgreSQL</strong></td>
-<td>Relational metadata (users, projects, MRs, CI records)</td>
+<td>Users, issues, merge requests, settings</td>
 </tr>
 <tr>
 <td><strong>Redis</strong></td>
-<td>Session cache, queues, rate limiting, ActionCable</td>
-</tr>
-<tr>
-<td><strong>MinIO / S3</strong></td>
-<td>Object storage for LFS, CI artifacts, container registry layers</td>
+<td>Cache and job queues</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="data-flow-git-push">Data Flow — git push<a class="headerlink" href="#data-flow-git-push" title="Permanent link">&para;</a></h2>
-<p><img alt="Data Flow — git push diagram" src="kroki-generated-184ca287-28bb-35f9-a2a3-58793db60e29.svg" /></p>
-<hr />
-<h2 id="storage-layout">Storage Layout<a class="headerlink" href="#storage-layout" title="Permanent link">&para;</a></h2>
-<p><img alt="Git — How It Works — Diagram" src="../../../../assets/itsm-git-architecture-how-it-works-d2.svg" /></p>
-<hr />
+<p>GitHub Enterprise Server is a closed appliance: one virtual machine that you manage with a web console and <code>ghe-</code> commands. Its parts aren't the same as those of GitLab.</p>
+<p>GitLab stores a repository in a folder with a <strong>hashed</strong> name, such as <code>@hashed/b1/7e/b17e….git</code>, not <code>group/project.git</code>. The real path is in <strong>Admin &gt; Projects</strong>, as <em>Relative path</em>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Git — Design Standards</a></li>
-<li><a href="../integrations/">Git — Integrations</a></li>
-<li><a href="../../deploy/">Git — Deploy</a></li>
+<li><a href="../design-standards/">Standards</a></li>
+<li><a href="../ports/">Ports</a></li>
+<li><a href="../../operations/cli-reference/">Common Commands</a></li>
 </ul>
 
 
@@ -7478,7 +7547,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

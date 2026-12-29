@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Escalation paths for Git platform incidents, support ticket procedures, data collection requirements, emergency repository recovery, and SLA commitments.">
+        <meta name="description" content="When and how to call for help with GitLab or GitHub: status pages, support portals, what to send, and what not to change first.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Escalation", "url": "https://chrisanastasiadis.com/itsm/git/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Escalation paths for Git platform incidents, support ticket procedures, data collection requirements, emergency repository recovery, and SLA commitments.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Escalation", "url": "https://chrisanastasiadis.com/itsm/git/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "When and how to call for help with GitLab or GitHub: status pages, support portals, what to send, and what not to change first.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — Escalation - Chris KB" />
-<meta property="og:description" content="Escalation paths for Git platform incidents, support ticket procedures, data collection requirements, emergency repository recovery, and SLA commitments." />
+<meta property="og:description" content="When and how to call for help with GitLab or GitHub: status pages, support portals, what to send, and what not to change first." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — Escalation - Chris KB" />
-<meta property="twitter:description" content="Escalation paths for Git platform incidents, support ticket procedures, data collection requirements, emergency repository recovery, and SLA commitments." />
+<meta property="twitter:description" content="When and how to call for help with GitLab or GitHub: status pages, support portals, what to send, and what not to change first." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/troubleshooting/escalation/index.png" />
 </head>
   
@@ -7364,277 +7364,101 @@
 
 <h1 id="git-escalation">Git — Escalation<a class="headerlink" href="#git-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Escalation paths for Git platform incidents, support ticket procedures, data collection requirements, emergency repository recovery, and SLA commitments.</p>
-<p><em>Applies to: Git 2.x</em></p>
+<p>When to call for help, who to call, and what to send.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<hr />
-<p><img alt="Git — Escalation diagram: On-Call Engineer, Escalation System, Vendor Support" src="kroki-generated-68e9f381-c340-3700-98e8-d0f95b22fdbc.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
+<p><img alt="Git — Escalation diagram: Status page, Save the facts, Your Git admin, GitLab or GitHub support" src="kroki-generated-eb1f72e9-a183-365b-b855-4d33913deb46.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> for a support ticket, a paid plan, and a person who is registered as a contact</li>
+<li><strong>Changes:</strong> a support file can have names, addresses and server details in it. Look at it before you send it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>gitlab.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="escalation-matrix">Escalation Matrix<a class="headerlink" href="#escalation-matrix" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
-<h2 id="data-to-collect-before-escalating">Data to Collect Before Escalating<a class="headerlink" href="#data-to-collect-before-escalating" title="Permanent link">&para;</a></h2>
-<p>Collect this data immediately when a P1/P2 incident begins — do not wait until you open the ticket.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/usr/bin/env bash</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># collect-platform-diagnostics.sh — run on GitLab server</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Requires: sudo access to gitlab-ctl / gitlab-rake</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">OUT_DIR</span><span class="o">=</span><span class="s2">"/tmp/gitlab-diag-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M%S<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Collecting diagnostics to </span><span class="nv">$OUT_DIR</span><span class="s2"> ..."</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Service status</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>status<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/ctl-status.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Disk usage</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>df<span class="w"> </span>-h<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/disk-usage.txt"</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>du<span class="w"> </span>-sh<span class="w"> </span>/var/opt/gitlab/git-data<span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/disk-usage.txt"</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># Recent logs (last 500 lines each)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">for</span><span class="w"> </span>svc<span class="w"> </span><span class="k">in</span><span class="w"> </span>gitaly<span class="w"> </span>puma<span class="w"> </span>sidekiq<span class="w"> </span>postgresql<span class="w"> </span>nginx<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>tail<span class="w"> </span><span class="s2">"</span><span class="nv">$svc</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-500<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/log-</span><span class="si">${</span><span class="nv">svc</span><span class="si">}</span><span class="s2">.txt"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">done</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Rails check</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:check<span class="w"> </span><span class="nv">SANITIZE</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/gitlab-check.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Environment info</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:env:info<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/env-info.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="c1"># Geo status (if applicable)</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>geo:status<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/geo-status.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># Background migration status</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>sudo<span class="w"> </span>gitlab-rails<span class="w"> </span>runner<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="s2">  puts Gitlab::Database::BackgroundMigration::BatchedMigration</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="s2">         .where(status: [:active, :queued])</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="s2">         .count</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/bg-migrations.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="c1"># System resources</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>top<span class="w"> </span>-b<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/top.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>free<span class="w"> </span>-h<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/memory.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="c1"># Package version</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>dpkg<span class="w"> </span>-l<span class="w"> </span>gitlab-ee<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span>rpm<span class="w"> </span>-q<span class="w"> </span>gitlab-ee<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/version.txt"</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="c1"># Gitaly gRPC health</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>/opt/gitlab/embedded/bin/grpc_health_probe<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="w">  </span>-addr<span class="o">=</span>unix:///var/opt/gitlab/gitaly/gitaly.socket<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="w">  </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUT_DIR</span><span class="s2">/gitaly-health.txt"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>
-<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="c1"># Bundle and archive</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">OUT_DIR</span><span class="si">}</span><span class="s2">.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="nv">$OUT_DIR</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>basename<span class="w"> </span><span class="nv">$OUT_DIR</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>
-<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Diagnostics bundle: </span><span class="si">${</span><span class="nv">OUT_DIR</span><span class="si">}</span><span class="s2">.tar.gz"</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Review for secrets before uploading to vendor support portal."</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>grpc_health_probe: command not found</code></td>
-<td>Call it by full path if your GitLab bundle includes it (check with <code>ls /opt/gitlab/embedded/bin/ | grep grpc</code>); otherwise check Gitaly health with <code>sudo gitlab-ctl status gitaly</code> instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="data-collection-checklist">Data Collection Checklist<a class="headerlink" href="#data-collection-checklist" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>gitlab-ctl status</code> output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Last 500 lines: <code>gitaly.log</code>, <code>production.log</code>, <code>sidekiq.log</code>, <code>postgresql/current</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>gitlab-rake gitlab:check</code> output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>gitlab-rake gitlab:env:info</code> (version, config summary)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>df -h</code> and <code>du -sh /var/opt/gitlab/git-data</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>free -h</code> and <code>top</code> snapshot</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Prometheus metrics snapshot (if available)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>git fsck</code> output for affected repositories</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup logs from the day of the incident</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Timeline of events (what changed, when alerts triggered)</li>
-</ul>
-<hr />
-<h2 id="emergency-repository-recovery-procedure">Emergency Repository Recovery Procedure<a class="headerlink" href="#emergency-repository-recovery-procedure" title="Permanent link">&para;</a></h2>
-<p>Use this procedure when a repository has confirmed object corruption or a critical branch has been accidentally destroyed.</p>
-<h3 id="step-1-contain">Step 1 — Contain<a class="headerlink" href="#step-1-contain" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Put GitLab in maintenance mode to prevent further writes</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>gitlab-rails<span class="w"> </span>runner<span class="w"> </span><span class="s2">"Gitlab::CurrentSettings.update!(maintenance_mode: true)"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Or via UI: Admin Area → Settings → General → Maintenance mode</span>
-</code></pre></div>
-<h3 id="step-2-assess-damage">Step 2 — Assess Damage<a class="headerlink" href="#step-2-assess-damage" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Identify which objects are missing/corrupt</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">REPO_PATH</span><span class="o">=</span><span class="s2">"/var/opt/gitlab/git-data/repositories/group/project.git"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PATH</span><span class="s2">"</span><span class="w"> </span>fsck<span class="w"> </span>--full<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>/tmp/fsck-report.txt
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Count severity</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"missing"</span><span class="w"> </span>/tmp/fsck-report.txt
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"error"</span><span class="w"> </span>/tmp/fsck-report.txt
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Check if any branches are still accessible</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PATH</span><span class="s2">"</span><span class="w"> </span>branch<span class="w"> </span>-a
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PATH</span><span class="s2">"</span><span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-10<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"HEAD not accessible"</span>
-</code></pre></div>
-<h3 id="step-3-recover-from-mirrorbackup">Step 3 — Recover from Mirror/Backup<a class="headerlink" href="#step-3-recover-from-mirrorbackup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Option A: Recover from a mirror backup repo</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">MIRROR</span><span class="o">=</span><span class="s2">"/backup/git/project.git"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">DEST</span><span class="o">=</span><span class="s2">"/var/opt/gitlab/git-data/repositories/group/project.git"</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Copy missing objects from mirror</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>rsync<span class="w"> </span>-av<span class="w"> </span>--ignore-existing<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$MIRROR</span><span class="s2">/objects/"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="s2">"</span><span class="nv">$DEST</span><span class="s2">/objects/"</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Re-verify</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$DEST</span><span class="s2">"</span><span class="w"> </span>fsck<span class="w"> </span>--full
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Option B: Re-clone from mirror into a fresh path, then switch</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nv">NEW_REPO</span><span class="o">=</span><span class="s2">"/var/opt/gitlab/git-data/repositories/group/project-recovered.git"</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>--mirror<span class="w"> </span><span class="s2">"</span><span class="nv">$MIRROR</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$NEW_REPO</span><span class="s2">"</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW_REPO</span><span class="s2">"</span><span class="w"> </span>fsck<span class="w"> </span>--full
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Swap (stop services first, then rename directories)</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop<span class="w"> </span>puma<span class="w"> </span>sidekiq
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>sudo<span class="w"> </span>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$DEST</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">DEST</span><span class="si">}</span><span class="s2">.corrupt-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>sudo<span class="w"> </span>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW_REPO</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$DEST</span><span class="s2">"</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>git:git<span class="w"> </span><span class="s2">"</span><span class="nv">$DEST</span><span class="s2">"</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>start<span class="w"> </span>puma<span class="w"> </span>sidekiq
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: destination path '/var/opt/gitlab/git-data/repositories/group/project-recovered.git' already exists and is not an empty directory</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="step-4-recover-a-deleted-branch-no-corruption">Step 4 — Recover a Deleted Branch (No Corruption)<a class="headerlink" href="#step-4-recover-a-deleted-branch-no-corruption" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On the GitLab server — check Gitaly reflog</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PATH</span><span class="s2">"</span><span class="w"> </span>reflog<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;branch-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Recreate branch at the found SHA</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>sudo<span class="w"> </span>gitlab-rails<span class="w"> </span>runner<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s2">  project = Project.find_by_full_path('group/project')</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s2">  repository = project.repository</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s2">  repository.raw.write_ref('refs/heads/recovered-branch', '&lt;sha-from-reflog&gt;')</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s2">  puts 'Branch created'</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s2">"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Or via API (if GitLab is accessible)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span>--header<span class="w"> </span><span class="s2">"PRIVATE-TOKEN: </span><span class="nv">$ADMIN_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">  </span><span class="s2">"https://gitlab.example.com/api/v4/projects/:id/repository/branches"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span>--data<span class="w"> </span><span class="s2">"branch=recovered-branch&amp;ref=&lt;sha&gt;"</span>
-</code></pre></div>
-<h3 id="step-5-restore-from-gitlab-backup">Step 5 — Restore from GitLab Backup<a class="headerlink" href="#step-5-restore-from-gitlab-backup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Last resort — full restore from gitlab-backup archive</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># This OVERWRITES the current data. Use the same GitLab version and edition as the backup.</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Restore the matching secrets FIRST, and keep a copy of the current file.</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>sudo<span class="w"> </span>cp<span class="w"> </span>-a<span class="w"> </span>/etc/gitlab/gitlab-secrets.json<span class="w"> </span><span class="s2">"/etc/gitlab/gitlab-secrets.json.before-restore.</span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/secure/gitlab-secrets.json<span class="w"> </span>/etc/gitlab/
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>reconfigure
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop<span class="w"> </span>puma
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop<span class="w"> </span>sidekiq
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># BACKUP is the file name without "_gitlab_backup.tar"</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>restore<span class="w"> </span><span class="nv">BACKUP</span><span class="o">=</span>&lt;timestamp_and_version&gt;
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>reconfigure
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>restart
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:check<span class="w"> </span><span class="nv">SANITIZE</span><span class="o">=</span><span class="nb">true</span>
-</code></pre></div>
-<h3 id="step-6-post-recovery-validation">Step 6 — Post-Recovery Validation<a class="headerlink" href="#step-6-post-recovery-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify the recovered repository</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PATH</span><span class="s2">"</span><span class="w"> </span>fsck<span class="w"> </span>--full
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PATH</span><span class="s2">"</span><span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-20
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>sudo<span class="w"> </span>-u<span class="w"> </span>git<span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PATH</span><span class="s2">"</span><span class="w"> </span>show-ref<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Verify via API</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>curl<span class="w"> </span>-sf<span class="w"> </span>--header<span class="w"> </span><span class="s2">"PRIVATE-TOKEN: </span><span class="nv">$GITLAB_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="s2">"https://gitlab.example.com/api/v4/projects/:id/repository/commits?per_page=5"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.[].title'</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Test a real clone</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>git<span class="w"> </span>clone<span class="w"> </span>git@gitlab.example.com:group/project.git<span class="w"> </span>/tmp/verify-clone
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>git<span class="w"> </span>-C<span class="w"> </span>/tmp/verify-clone<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-10
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>git<span class="w"> </span>-C<span class="w"> </span>/tmp/verify-clone<span class="w"> </span>fsck
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># Disable maintenance mode</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>sudo<span class="w"> </span>gitlab-rails<span class="w"> </span>runner<span class="w"> </span><span class="s2">"Gitlab::CurrentSettings.update!(maintenance_mode: false)"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="recovery-decision-tree">Recovery Decision Tree<a class="headerlink" href="#recovery-decision-tree" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<h2 id="is-it-a-known-outage">Is It a Known Outage?<a class="headerlink" href="#is-it-a-known-outage" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>GitHub: <a href="https://www.githubstatus.com/">githubstatus.com</a></li>
+<li>GitLab.com: <a href="https://status.gitlab.com/">status.gitlab.com</a></li>
 </ul>
-<hr />
+<p>If it's there, wait and tell your team. Everybody can still commit: only the push must wait.</p>
+<h2 id="how-urgent">How Urgent?<a class="headerlink" href="#how-urgent" title="Permanent link">&para;</a></h2>
+<p>These levels are our proposal. The contract of your support has its own.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Example</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Nobody can work, or <strong>data is lost</strong></td>
+<td>Call at once, day or night</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Pushes or pipelines fail for many</td>
+<td>Within one hour</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>One project, or a slow server</td>
+<td>The same day</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>A question</td>
+<td>Ticket</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A leaked secret isn't a support case.</strong> <a href="../../security/hardening/#a-secret-is-in-the-repository">Replace it first</a>, and call your security team.</p>
+<h2 id="before-you-call-dont">Before You Call, Don't<a class="headerlink" href="#before-you-call-dont" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Don't run <code>git gc</code>, <code>prune</code> or <code>repack</code> on a damaged repository</li>
+<li>Don't install an older version over a new one</li>
+<li>Don't delete logs to make space. Move them to another disk</li>
+<li>Don't restore over the server before you save its present state</li>
+</ul>
+<h2 id="save-the-facts-first">Save the Facts First<a class="headerlink" href="#save-the-facts-first" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>date<span class="w"> </span>-u
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>--version
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>ls-remote<span class="w"> </span>&lt;address&gt;<span class="w"> </span>HEAD
+</code></pre></div>
+<p>Write down: the exact message, the time <strong>with time zone</strong>, who and what is affected, what changed last, the version of the server, and the <code>correlation_id</code> or <code>X-Request-Id</code>.</p>
+<h2 id="gitlab-support">GitLab Support<a class="headerlink" href="#gitlab-support" title="Permanent link">&para;</a></h2>
+<p>Portal: <a href="https://support.gitlab.com/">support.gitlab.com</a>. You need Premium or Ultimate. With the Free version, ask in the <a href="https://forum.gitlab.com/">GitLab forum</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:env:info
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>gitlabsos
+</code></pre></div>
+<p><code>gitlabsos</code> collects logs and the state of the server in one file. GitLab has it built in since 18.3. For older versions, get it from the <a href="https://gitlab.com/gitlab-com/support/toolbox/gitlabsos">GitLab project</a>.</p>
+<p>Never send <code>gitlab-secrets.json</code>.</p>
+<h2 id="github-support">GitHub Support<a class="headerlink" href="#github-support" title="Permanent link">&para;</a></h2>
+<p>Portal: <a href="https://support.github.com/">support.github.com</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">122</span><span class="w"> </span>admin@&lt;server&gt;<span class="w"> </span>--<span class="w"> </span><span class="s1">'ghe-support-bundle -o'</span><span class="w"> </span>&gt;<span class="w"> </span>support-bundle.tgz
+</code></pre></div>
+<p>It has the logs of the last two days. For a cluster, use <code>ghe-cluster-support-bundle</code>. GitHub removes known tokens and keys from these logs, but look at your own scripts and hooks.</p>
+<h2 id="text-for-a-ticket">Text for a Ticket<a class="headerlink" href="#text-for-a-ticket" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Problem:   Push fails with "&lt;message&gt;" for all users of &lt;group&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Since:     2026-12-20 14:05 UTC
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Affected:  About 40 people, 12 projects. Clone still works
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Version:   GitLab 19.6.4 EE, one server, Ubuntu 24.04
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Changed:   Update from 19.5.11 on 2026-12-20 at 13:00 UTC
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Tried:     gitlab-ctl status: all run. Disk 61% full
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Request:   &lt;correlation_id&gt;
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Attached:  gitlabsos file
+</code></pre></div>
+<h2 id="after-its-solved">After It's Solved<a class="headerlink" href="#after-its-solved" title="Permanent link">&para;</a></h2>
+<p>Write down the reason, the fix, and how you would see it earlier. Add it to <a href="../common-issues/">Common Issues</a> if it can come back.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../diagnostics/">Git — Diagnostics</a></li>
-<li><a href="../common-issues/">Git — Common Issues</a></li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../../operations/backup-restore/">Backup and Restore</a></li>
 </ul>
 
 
@@ -7658,7 +7482,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

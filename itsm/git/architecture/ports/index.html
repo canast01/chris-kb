@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Center). Covers web/API, SSH Git operations, CI/CD runner connections, and...">
+        <meta name="description" content="Network ports for GitLab Self-Managed and GitHub Enterprise Server: users, runners, admins, Gitaly, replicas, and how to test them.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git (Self-Hosted) — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/git/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Center). Covers web/API, SSH Git operations, CI/CD runner connections, and...", "dateModified": "2026-12-22", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git (Self-Hosted) — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/itsm/git/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Network ports for GitLab Self-Managed and GitHub Enterprise Server: users, runners, admins, Gitaly, replicas, and how to test them.", "dateModified": "2026-12-29", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git (Self-Hosted) — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Center). Covers web/API, SSH Git operations, CI/CD runner connections, and..." />
+<meta property="og:description" content="Network ports for GitLab Self-Managed and GitHub Enterprise Server: users, runners, admins, Gitaly, replicas, and how to test them." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git (Self-Hosted) — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Center). Covers web/API, SSH Git operations, CI/CD runner connections, and..." />
+<meta property="twitter:description" content="Network ports for GitLab Self-Managed and GitHub Enterprise Server: users, runners, admins, Gitaly, replicas, and how to test them." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/architecture/ports.png" />
 </head>
   
@@ -5391,10 +5391,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-access" class="md-nav__link">
+  <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client Access
+        Before you begin
       
     </span>
   </a>
@@ -5402,10 +5402,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cicd-runner-to-gitlabbitbucket" class="md-nav__link">
+  <a href="#users-and-runners" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CI/CD Runner to GitLab/Bitbucket
+        Users and Runners
       
     </span>
   </a>
@@ -5413,10 +5413,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#database" class="md-nav__link">
+  <a href="#gitlab-between-its-own-servers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Database
+        GitLab, Between Its Own Servers
       
     </span>
   </a>
@@ -5424,10 +5424,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#gitlab-cluster-gitaly-praefect" class="md-nav__link">
+  <a href="#github-enterprise-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        GitLab Cluster (Gitaly, Praefect)
+        GitHub Enterprise Server
       
     </span>
   </a>
@@ -5435,21 +5435,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-server-to-external" class="md-nav__link">
+  <a href="#from-the-server-to-others" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — Server to External
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        From the Server to Others
       
     </span>
   </a>
@@ -7495,235 +7484,188 @@
 
 <h1 id="git-self-hosted-ports-and-network-requirements">Git (Self-Hosted) — Ports and Network Requirements<a class="headerlink" href="#git-self-hosted-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for self-hosted Git platforms (GitLab, Bitbucket Data Center). Covers web/API, SSH Git operations, CI/CD runner connections, and webhook delivery.</p>
-<p><em>Applies to: GitLab CE/EE 16.x / Bitbucket Data Center 8.x</em></p>
+<p>Which ports to open for GitLab and GitHub Enterprise Server, and how to test them.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<p><img alt="Git (Self-Hosted) — Ports and Network Requirements" src="../../../../assets/itsm-git-architecture-ports.svg" /></p>
-<h2 id="inbound-client-access">Inbound — Client Access<a class="headerlink" href="#inbound-client-access" title="Permanent link">&para;</a></h2>
+<p><img alt="Git (Self-Hosted) — Ports and Network Requirements diagram: Users and runners, Git server, Admins, LDAP, email, webhooks, 443 and 22, admin ports" src="kroki-generated-9215d9cc-6c5c-3ea6-b462-bb5020ceffca.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> to change a firewall, the network team</li>
+<li><strong>Changes:</strong> open only what you use, and only from the networks that need it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>gitlab.example.com</code>, with your own values</li>
+</ul>
+<h2 id="users-and-runners">Users and Runners<a class="headerlink" href="#users-and-runners" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>Developers, CI/CD pipelines, API clients</td>
-<td>HTTPS — web UI, REST API, HTTPS Git clone/push/pull</td>
+<td><strong>443</strong></td>
+<td>Website, API, Git over HTTPS, runners</td>
+</tr>
+<tr>
+<td><strong>22</strong></td>
+<td>Git over SSH</td>
 </tr>
 <tr>
 <td>80</td>
-<td>TCP</td>
-<td>Clients</td>
-<td>HTTP — redirects to 443</td>
-</tr>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Developers, CI/CD runners</td>
-<td>SSH — Git clone/push/pull via SSH protocol</td>
+<td>Sends people on to 443</td>
 </tr>
 </tbody>
 </table>
-<h2 id="cicd-runner-to-gitlabbitbucket">CI/CD Runner to GitLab/Bitbucket<a class="headerlink" href="#cicd-runner-to-gitlabbitbucket" title="Permanent link">&para;</a></h2>
+<p>A runner connects <strong>to</strong> the server. The server doesn't connect to the runner.</p>
+<h2 id="gitlab-between-its-own-servers">GitLab, Between Its Own Servers<a class="headerlink" href="#gitlab-between-its-own-servers" title="Permanent link">&para;</a></h2>
+<p>On one server, most parts talk over local sockets, so you don't open these ports. You need them if you put the parts on different servers.</p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>Part</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>GitLab Runner / Bamboo</td>
-<td>GitLab / Bitbucket server</td>
-<td>Job polling, artifact upload</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>GitLab / Bitbucket</td>
-<td>Deployment targets (via webhook)</td>
-<td>Webhook delivery to external services</td>
-</tr>
-</tbody>
-</table>
-<h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5432</td>
-<td>TCP</td>
-<td>PostgreSQL</td>
-<td>GitLab primary database</td>
-</tr>
-<tr>
-<td>6379</td>
-<td>TCP</td>
-<td>Redis</td>
-<td>GitLab Sidekiq job queue, caching</td>
-</tr>
-</tbody>
-</table>
-<h2 id="gitlab-cluster-gitaly-praefect">GitLab Cluster (Gitaly, Praefect)<a class="headerlink" href="#gitlab-cluster-gitaly-praefect" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8075</td>
-<td>TCP</td>
-<td>GitLab app → Gitaly</td>
-<td>Gitaly gRPC — Git repository operations</td>
-</tr>
-<tr>
-<td>2305</td>
-<td>TCP</td>
-<td>Praefect nodes ↔ Praefect nodes</td>
-<td>Praefect cluster (HA Gitaly)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="outbound-server-to-external">Outbound — Server to External<a class="headerlink" href="#outbound-server-to-external" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>25</td>
-<td>TCP</td>
-<td>SMTP relay</td>
-<td>Email notifications (MR, pipeline, issue alerts)</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>External webhook receivers, Slack, Jira</td>
-<td>Outbound webhooks and integrations</td>
-</tr>
-<tr>
-<td>443</td>
-<td>TCP</td>
-<td>Container registry (gcr.io, DockerHub)</td>
-<td>Pipeline image pulls (if no local registry)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Developers</td>
-<td>Git server</td>
-<td>443, 22</td>
-<td>HTTPS and SSH Git</td>
-</tr>
-<tr>
-<td>CI/CD runners</td>
-<td>Git server</td>
-<td>443</td>
-<td>Job coordination</td>
-</tr>
-<tr>
-<td>Git server</td>
-<td>PostgreSQL</td>
-<td>5432</td>
-<td>Database</td>
-</tr>
-<tr>
-<td>Git server</td>
-<td>Redis</td>
-<td>6379</td>
-<td>Queue and cache</td>
-</tr>
-<tr>
-<td>Git app</td>
+<td>8075, or <strong>9999 with TLS</strong></td>
 <td>Gitaly</td>
-<td>8075</td>
-<td>Git operations</td>
 </tr>
 <tr>
-<td>Git server</td>
-<td>SMTP</td>
+<td>2305, or <strong>3305 with TLS</strong></td>
+<td>Praefect (Gitaly Cluster)</td>
+</tr>
+<tr>
+<td>5432</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>6432</td>
+<td>PgBouncer</td>
+</tr>
+<tr>
+<td>6379</td>
+<td>Redis</td>
+</tr>
+<tr>
+<td>26379</td>
+<td>Redis Sentinel</td>
+</tr>
+<tr>
+<td>8300, 8301 (TCP and UDP), 8500, 8600</td>
+<td>Consul</td>
+</tr>
+<tr>
+<td>8008</td>
+<td>Patroni</td>
+</tr>
+<tr>
+<td>5050</td>
+<td>Container registry, if it has its own port</td>
+</tr>
+<tr>
+<td>9090, 9100, 9168</td>
+<td>Monitoring. Never open these to users</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://docs.gitlab.com/administration/package_information/defaults/">GitLab list</a> has all of them.</p>
+<h2 id="github-enterprise-server">GitHub Enterprise Server<a class="headerlink" href="#github-enterprise-server" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>For</th>
+<th>Open to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>443, 80, 22</td>
+<td>Users</td>
+<td>Users</td>
+</tr>
+<tr>
+<td><strong>8443</strong></td>
+<td>Management Console</td>
+<td>Admins only</td>
+</tr>
+<tr>
+<td><strong>122</strong></td>
+<td>Admin SSH</td>
+<td>Admins, and the other nodes</td>
+</tr>
+<tr>
+<td><strong>1194/UDP</strong></td>
+<td>Replica (VPN)</td>
+<td>The other nodes</td>
+</tr>
+<tr>
+<td>123/UDP</td>
+<td>Time</td>
+<td></td>
+</tr>
+<tr>
+<td>161/UDP</td>
+<td>SNMP</td>
+<td>Monitoring</td>
+</tr>
+<tr>
 <td>25</td>
-<td>Email notifications</td>
+<td>Email replies</td>
+<td>Mail server</td>
+</tr>
+<tr>
+<td>9418</td>
+<td>Unencrypted Git</td>
+<td><strong>Leave closed</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://docs.github.com/en/enterprise-server@3.23/admin/configuring-settings/configuring-network-settings/network-ports">GitHub Enterprise Server ports</a>.</p>
+<h2 id="from-the-server-to-others">From the Server to Others<a class="headerlink" href="#from-the-server-to-others" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>636</td>
+<td>LDAP with TLS</td>
+</tr>
+<tr>
+<td>465 or 587</td>
+<td>Mail server</td>
+</tr>
+<tr>
+<td>443</td>
+<td>Webhooks, Jira, SAML, updates</td>
 </tr>
 </tbody>
 </table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Uses the system's trusted CAs. Never skip the certificate check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From developer workstation — test HTTPS clone</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>clone<span class="w"> </span>https://&lt;gitlab-host&gt;/test/repo.git<span class="w"> </span>/tmp/test-clone
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From developer workstation — test SSH</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ssh<span class="w"> </span>-T<span class="w"> </span>git@&lt;gitlab-host&gt;
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># From CI runner — test API connectivity</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;gitlab-host&gt;/api/v4/projects
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># From GitLab app server — test Gitaly</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;gitaly-host&gt;<span class="w"> </span><span class="m">8075</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Website and API</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://gitlab.example.com/users/sign_in
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Git over SSH. It should greet you by name</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ssh<span class="w"> </span>-T<span class="w"> </span>git@gitlab.example.com
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># From the GitLab server to Gitaly on another server</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;gitaly_server&gt;<span class="w"> </span><span class="m">9999</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: unable to access 'https://&lt;gitlab-host&gt;/test/repo.git/': SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and add it the way this tool's guide says. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code>200</code> means that the website answers. A certificate error is a real problem: ask the owner of the server, and don't switch the check off.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Git — Architecture</a></li>
-<li><a href="../../operations/">Git — Operations</a></li>
-<li><a href="../../../jira/architecture/ports/">Jira — Ports</a></li>
+<li><a href="../integrations/">Integrations</a></li>
+<li><a href="../../troubleshooting/diagnostics/">Diagnostics</a></li>
 <li><a href="../../../../automation/github-actions/architecture/ports/">GitHub Actions — Ports</a></li>
 </ul>
 
@@ -7748,7 +7690,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

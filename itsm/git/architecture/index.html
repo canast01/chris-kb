@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Git is a distributed version control system where every clone is a complete repository. Enterprise deployments use GitHub Enterprise Server or GitLab...">
+        <meta name="description" content="How Git, GitLab and GitHub Enterprise Server fit together: clones, the server, pipelines and backup.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Architecture", "url": "https://chrisanastasiadis.com/itsm/git/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Git is a distributed version control system where every clone is a complete repository. Enterprise deployments use GitHub Enterprise Server or GitLab...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Architecture", "url": "https://chrisanastasiadis.com/itsm/git/architecture/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Git, GitLab and GitHub Enterprise Server fit together: clones, the server, pipelines and backup.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — Architecture - Chris KB" />
-<meta property="og:description" content="Git is a distributed version control system where every clone is a complete repository. Enterprise deployments use GitHub Enterprise Server or GitLab..." />
+<meta property="og:description" content="How Git, GitLab and GitHub Enterprise Server fit together: clones, the server, pipelines and backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/architecture/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/architecture/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — Architecture - Chris KB" />
-<meta property="twitter:description" content="Git is a distributed version control system where every clone is a complete repository. Enterprise deployments use GitHub Enterprise Server or GitLab..." />
+<meta property="twitter:description" content="How Git, GitLab and GitHub Enterprise Server fit together: clones, the server, pipelines and backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/architecture/index.png" />
 </head>
   
@@ -7332,47 +7332,50 @@
 
 <h1 id="git-architecture">Git — Architecture<a class="headerlink" href="#git-architecture" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Git is a distributed version control system where every clone is a complete repository. Enterprise deployments use GitHub Enterprise Server or GitLab Self-Managed as the integration point, with Gitaly handling all repository I/O.</p>
-<p><em>Applies to: Git 2.x</em></p>
+<p>The parts of a Git setup, and how they work together.</p>
 </div>
-<p><img alt="Git — Architecture — Diagram" src="../../../assets/itsm-git-architecture-diagram.svg" />
-<img alt="Git Architecture" src="../../../assets/git-architecture-overview.svg" /></p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Object model, ref system, GHES/GitLab topology, and git push data flow.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with other platforms and external systems.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Branching standards, repository conventions, and best practices.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Commits and branches, how long lost work stays, and what happens in a push.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Pipelines, Jira, webhooks, LDAP and SAML.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Our rules for branches, messages, tags and files.</span></a>
 </div>
 
 <hr />
-<h2 id="object-model-summary">Object Model Summary<a class="headerlink" href="#object-model-summary" title="Permanent link">&para;</a></h2>
+<h2 id="how-the-parts-fit-together">How the Parts Fit Together<a class="headerlink" href="#how-the-parts-fit-together" title="Permanent link">&para;</a></h2>
+<p><img alt="How the Parts Fit Together diagram: Your computer a full copy, GitLab or GitHub the shared copy, Pipeline tests and releases, Backup on other storage, push" src="kroki-generated-325aed43-d5f9-3a81-bdf9-eda8552e69dc.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Object</th>
-<th>Description</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>blob</strong></td>
-<td>Raw file content</td>
+<td>Your clone</td>
+<td>Has the files and the history. You can work without a network</td>
 </tr>
 <tr>
-<td><strong>tree</strong></td>
-<td>Directory listing mapping names to blob/tree SHAs</td>
+<td>Server</td>
+<td>Shared copy, reviews, tickets and permissions</td>
 </tr>
 <tr>
-<td><strong>commit</strong></td>
-<td>Points to a tree; records author, message, parent commits</td>
+<td>Pipeline</td>
+<td>Tests each change</td>
 </tr>
 <tr>
-<td><strong>tag</strong></td>
-<td>Annotated reference to another object</td>
+<td>Backup</td>
+<td>A dated copy. A clone isn't enough</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="distributed-architecture">Distributed Architecture<a class="headerlink" href="#distributed-architecture" title="Permanent link">&para;</a></h2>
+<p>More: <a href="how-it-works/">How it works</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="ports/">Ports</a></li>
+<li><a href="../deploy/">Environment Setup</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
+</ul>
 
 
 
@@ -7395,7 +7398,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Back up Git repositories, GitLab and GitHub Enterprise Server, know what each backup leaves out, and test the restore.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Backup and Restore", "url": "https://chrisanastasiadis.com/itsm/git/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Backup and Restore", "url": "https://chrisanastasiadis.com/itsm/git/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up Git repositories, GitLab and GitHub Enterprise Server, know what each backup leaves out, and test the restore.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Back up Git repositories, GitLab and GitHub Enterprise Server, know what each backup leaves out, and test the restore." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Back up Git repositories, GitLab and GitHub Enterprise Server, know what each backup leaves out, and test the restore." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/operations/backup-restore/index.png" />
 </head>
   
@@ -7543,240 +7543,171 @@
 
 
 <h1 id="git-backup-and-restore">Git — Backup and Restore<a class="headerlink" href="#git-backup-and-restore" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Initial mirror clone</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>clone<span class="w"> </span>--mirror<span class="w"> </span>https://github.com/org/repo.git<span class="w"> </span>/backup/repo.git
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Update an existing mirror (run on schedule)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># WARNING: this copies force-pushes and deleted branches too. Keep separate dated copies</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># (such as git bundles), because a mirror alone can't undo them.</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">cd</span><span class="w"> </span>/backup/repo.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>remote<span class="w"> </span>update<span class="w"> </span>--prune
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Verify the mirror is complete</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>git<span class="w"> </span>fsck<span class="w"> </span>--full
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>git<span class="w"> </span>count-objects<span class="w"> </span>-vH
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: destination path '/backup/repo.git' already exists and is not an empty directory</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>How to back up repositories and servers, what each backup leaves out, and how to test it.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create a full backup (stops writes briefly for consistency)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>create
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Backup to a custom directory</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>create<span class="w"> </span><span class="nv">BACKUP</span><span class="o">=</span>custom_label<span class="w"> </span><span class="nv">STRATEGY</span><span class="o">=</span>copy
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Backup output location (Omnibus default)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/opt/gitlab/backups/
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Example: 1715000000_2024_05_06_16.11.0_gitlab_backup.tar</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># WARNING: anything skipped is NOT in this backup (here: LFS files, uploads and more).</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Use this only if those are backed up another way.</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>create<span class="w"> </span><span class="nv">SKIP</span><span class="o">=</span>artifacts,lfs,uploads,registry
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Always backup configuration separately — it contains secrets</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>tar<span class="w"> </span>-czf<span class="w"> </span>/secure/gitlab-config-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>/etc/gitlab/gitlab.rb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>/etc/gitlab/gitlab-secrets.json
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># /etc/cron.d/gitlab-backup</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="m">0</span><span class="w"> </span><span class="m">2</span><span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>root<span class="w"> </span>/opt/gitlab/bin/gitlab-backup<span class="w"> </span>create<span class="w"> </span><span class="nv">CRON</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/gitlab-backup.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Cleanup old backups (keep 7 days)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># /etc/gitlab/gitlab.rb:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># gitlab_rails['backup_keep_time'] = 604800   # seconds = 7 days</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># /etc/gitlab/gitlab.rb</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">gitlab_rails</span><span class="o">[</span><span class="s1">'backup_upload_connection'</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="s1">'provider'</span><span class="w">              </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'AWS'</span><span class="p">,</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="s1">'region'</span><span class="w">               </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'eu-west-1'</span><span class="p">,</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="s1">'aws_access_key_id'</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="no">ENV</span><span class="o">[</span><span class="s1">'AWS_ACCESS_KEY_ID'</span><span class="o">]</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="s1">'aws_secret_access_key'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="no">ENV</span><span class="o">[</span><span class="s1">'AWS_SECRET_ACCESS_KEY'</span><span class="o">]</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">}</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">gitlab_rails</span><span class="o">[</span><span class="s1">'backup_upload_remote_directory'</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'my-gitlab-backups'</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">gitlab_rails</span><span class="o">[</span><span class="s1">'backup_multipart_chunk_size'</span><span class="o">]</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mi">104857600</span><span class="w">   </span><span class="c1"># 100 MB</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Request an archive (GitHub generates a tarball of source at HEAD)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl<span class="w"> </span>-L<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$GITHUB_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Accept: application/vnd.github+json"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="s2">"https://api.github.com/repos/ORG/REPO/tarball/main"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>-o<span class="w"> </span>repo-backup.tar.gz
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Full git history — use mirror clone instead</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>git<span class="w"> </span>clone<span class="w"> </span>--mirror<span class="w"> </span>git@github.com:ORG/REPO.git<span class="w"> </span>repo.git
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Install</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/github/backup-utils.git<span class="w"> </span>/opt/github-backup-utils
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>cp<span class="w"> </span>/opt/github-backup-utils/backup.config-example<span class="w"> </span>/etc/github-backup/backup.config
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># /etc/github-backup/backup.config</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">GHE_HOSTNAME</span><span class="o">=</span><span class="s2">"github.example.com"</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nv">GHE_DATA_DIR</span><span class="o">=</span><span class="s2">"/backup/ghes"</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nv">GHE_EXTRA_USER_DISK_REQUIRED_PERCENTAGE</span><span class="o">=</span><span class="m">50</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Run backup</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>/opt/github-backup-utils/bin/ghe-backup
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># Verify backup</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>/opt/github-backup-utils/bin/ghe-backup-verify
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: destination path '/opt/github-backup-utils' already exists and is not an empty directory</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Git — Backup and Restore diagram: Git server, Backup other storage, Secrets kept apart, Test server restore each month" src="kroki-generated-bc171128-94e7-3e41-9052-7baf60d9f4e5.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># /etc/cron.d/ghes-backup</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="m">0</span><span class="w"> </span>*/4<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>root<span class="w"> </span>/opt/github-backup-utils/bin/ghe-backup<span class="w"> </span>&gt;&gt;<span class="w"> </span>/var/log/ghes-backup.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Option 1: Push mirror to a new remote</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># WARNING: --mirror overwrites and DELETES branches and tags in the target.</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Only use it with a new, empty repository, and check the URL first.</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">cd</span><span class="w"> </span>/backup/repo.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>--mirror<span class="w"> </span>https://github.com/org/new-empty-repo.git
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Option 2: Clone from the mirror locally</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>git<span class="w"> </span>clone<span class="w"> </span>/backup/repo.git<span class="w"> </span>~/restored-repo
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: destination path '/root/restored-repo' already exists and is not an empty directory</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="admonition danger">
-<p class="admonition-title">Restoring can overwrite the target server</p>
-<p>A restore or rollback can erase everything added since the backup or snapshot was taken. Before any restore below, protect the target's current data and settings, then get approval from the data owner. Check the server name with a second person. If you can, restore to a separate, isolated server first. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 1. Ensure GitLab version matches the backup version</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:env:info<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"GitLab information"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1">#    (the exact version AND the same edition, CE or EE)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># 2. Restore the matching gitlab-secrets.json and gitlab.rb FIRST.</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1">#    Without the right secrets, encrypted data (such as CI/CD variables and 2FA) can't be read.</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1">#    Keep a copy of the current files, and check gitlab.rb is right for this server.</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>sudo<span class="w"> </span>cp<span class="w"> </span>-a<span class="w"> </span>/etc/gitlab<span class="w"> </span><span class="s2">"/etc/gitlab.before-restore.</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M%S<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>sudo<span class="w"> </span>tar<span class="w"> </span>-xzf<span class="w"> </span>/secure/gitlab-config-20240506.tar.gz<span class="w"> </span>-C<span class="w"> </span>/
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>reconfigure
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># 3. Stop services that use the database</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop<span class="w"> </span>puma
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop<span class="w"> </span>sidekiq
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="c1"># 4. Restore. This OVERWRITES the current GitLab data.</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="c1">#    https://docs.gitlab.com/administration/backup_restore/restore_gitlab/</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>restore<span class="w"> </span><span class="nv">BACKUP</span><span class="o">=</span>1715000000_2024_05_06_16.11.0
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="c1"># 5. Restart</span>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>reconfigure
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>restart
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="c1"># 6. Verify</span>
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:check<span class="w"> </span><span class="nv">SANITIZE</span><span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:doctor:secrets
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Restore to a fresh GHES appliance (same version)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>/opt/github-backup-utils/bin/ghe-restore<span class="w"> </span>github-new.example.com
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Restore specific snapshot</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>/opt/github-backup-utils/bin/ghe-restore<span class="w"> </span>-s<span class="w"> </span>/backup/ghes/20240506T020000<span class="w"> </span>github-new.example.com
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Create bare backup</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>git<span class="w"> </span>clone<span class="w"> </span>--bare<span class="w"> </span>https://github.com/org/repo.git<span class="w"> </span>/backup/repo.git
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Bundle into a single file (portable, can be sent via email/SCP)</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>git<span class="w"> </span>-C<span class="w"> </span>/backup/repo.git<span class="w"> </span>bundle<span class="w"> </span>create<span class="w"> </span>/backup/repo.bundle<span class="w"> </span>--all
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Verify the bundle</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>git<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w"> </span>/backup/repo.bundle
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Clone from bundle</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>git<span class="w"> </span>clone<span class="w"> </span>/backup/repo.bundle<span class="w"> </span>~/restored-repo
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>git<span class="w"> </span>-C<span class="w"> </span>~/restored-repo<span class="w"> </span>remote<span class="w"> </span>set-url<span class="w"> </span>origin<span class="w"> </span>https://github.com/org/repo.git
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>git<span class="w"> </span>-C<span class="w"> </span>~/restored-repo<span class="w"> </span>fetch<span class="w"> </span>origin
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="ch">#!/usr/bin/env bash</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># verify-backup.sh</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nv">BACKUP_PATH</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">1</span><span class="p">:?Usage: </span><span class="nv">$0</span><span class="p"> &lt;path-to-repo.git&gt;</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[1/4] Checking object database integrity..."</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_PATH</span><span class="s2">"</span><span class="w"> </span>fsck<span class="w"> </span>--full<span class="w"> </span>--strict
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[2/4] Counting objects..."</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_PATH</span><span class="s2">"</span><span class="w"> </span>count-objects<span class="w"> </span>-vH
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[3/4] Verifying pack files..."</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="k">for</span><span class="w"> </span>pack<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_PATH</span><span class="s2">"</span>/objects/pack/*.idx<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="w">  </span><span class="o">[</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$pack</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span><span class="w">   </span><span class="c1"># no pack files</span>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="w">  </span><span class="c1"># Not "command &amp;&amp; echo": set -e ignores a failure there</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="w">  </span>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_PATH</span><span class="s2">"</span><span class="w"> </span>verify-pack<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$pack</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"OK: </span><span class="nv">$pack</span><span class="s2">"</span>
-<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="k">done</span>
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"[4/4] Listing refs..."</span>
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>git<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP_PATH</span><span class="s2">"</span><span class="w"> </span>for-each-ref<span class="w"> </span>--count<span class="o">=</span><span class="m">20</span>
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Verification complete for: </span><span class="nv">$BACKUP_PATH</span><span class="s2">"</span>
-</code></pre></div>
-<p><img alt="Git — Backup and Restore diagram: Source (Backup Restore), Backup Engine, Target / Vault" src="kroki-generated-2d45d0bb-27af-3aa2-8296-f2c2d58e3a31.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> admin on the server</li>
+<li><strong>Changes:</strong> a restore replaces everything on the target. Use a separate server for tests</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>gitlab.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title"><code>git bundle verify</code> doesn't find a damaged backup</p>
+<p>We changed one byte in a bundle, and we cut the end off another one. <strong>Both times, <code>git bundle verify</code> said that it's okay, with exit code 0.</strong> The clone failed. It checks only the list at the start, not the data. <strong>Only a test restore proves a backup.</strong> Our <a href="../scripts/#back-up-repositories">script</a> does one each time.</p>
+</div>
+<h2 id="a-clone-or-a-mirror-isnt-a-backup">A Clone or a Mirror Isn't a Backup<a class="headerlink" href="#a-clone-or-a-mirror-isnt-a-backup" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>A mirror with <code>--prune</code> also copies <strong>deletions</strong>. A branch that someone deletes on the server is gone from the mirror after the next run (tested)</li>
+<li>A normal clone has only your own branches, and no issues or merge requests</li>
+<li>Neither has Git LFS files</li>
 </ul>
-<hr />
+<p>Make <strong>dated</strong> copies, and keep several.</p>
+<h2 id="one-repository">One Repository<a class="headerlink" href="#one-repository" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--mirror<span class="w"> </span>&lt;address&gt;<span class="w"> </span>repo.git
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>-C<span class="w"> </span>repo.git<span class="w"> </span>bundle<span class="w"> </span>create<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/repo-</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">.bundle"</span><span class="w"> </span>--all
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>clone<span class="w"> </span>--mirror<span class="w"> </span><span class="s2">"repo-</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">.bundle"</span><span class="w"> </span>test.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>-C<span class="w"> </span>test.git<span class="w"> </span>fsck<span class="w"> </span>--full
+</code></pre></div>
+<p>If the last line gives no error, the backup works. To get your files from it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>repo-&lt;date&gt;.bundle<span class="w"> </span>restored
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git<span class="w"> </span>-C<span class="w"> </span>restored<span class="w"> </span>remote<span class="w"> </span>set-url<span class="w"> </span>origin<span class="w"> </span>&lt;address&gt;
+</code></pre></div>
+<p>If the project uses LFS: <code>git -C repo.git lfs fetch --all</code>, and keep the folder <code>repo.git/lfs</code> too.</p>
+<h2 id="gitlab">GitLab<a class="headerlink" href="#gitlab" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>create
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span>/var/opt/gitlab/backups/
+</code></pre></div>
+<p>If it stops with <em>file changed as we read it</em>, use <code>sudo gitlab-backup create STRATEGY=copy</code>. It needs up to twice the space.</p>
+<h3 id="what-this-backup-leaves-out">What This Backup Leaves Out<a class="headerlink" href="#what-this-backup-leaves-out" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Missing</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>/etc/gitlab/gitlab-secrets.json</code></strong></td>
+<td>Without it, CI/CD variables and two-factor sign-in are lost</td>
+</tr>
+<tr>
+<td><strong><code>/etc/gitlab/gitlab.rb</code></strong></td>
+<td>Your settings</td>
+</tr>
+<tr>
+<td>Certificates in <code>/etc/gitlab/ssl</code> and <code>trusted-certs</code>, and the SSH host keys</td>
+<td>Save them too</td>
+</tr>
+<tr>
+<td>Files in object storage (S3 and similar)</td>
+<td>Use the backup of the storage</td>
+</tr>
+<tr>
+<td>Server hooks</td>
+<td>Copy them</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>backup-etc<span class="w"> </span>--backup-path<span class="w"> </span>/secure/gitlab-config
+</code></pre></div>
+<p><strong>Keep this copy in another place than the data backup</strong>, and protect it. Whoever has both can read all your secrets.</p>
+<h3 id="each-night">Each Night<a class="headerlink" href="#each-night" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># /etc/cron.d/gitlab-backup
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>0 2 * * * root /opt/gitlab/bin/gitlab-backup create CRON=1
+</code></pre></div>
+<p><code>CRON=1</code> shows only errors, and cron sends them by email. Then copy the file to <strong>another</strong> server or storage. To delete old local ones, set <code>gitlab_rails['backup_keep_time'] = 604800</code> (7 days) in <code>gitlab.rb</code>. This doesn't work if you give the backup your own name with <code>BACKUP=</code>.</p>
+<p>Above 100 GB of database or about 400 GB of repositories, this command gets too slow. See <a href="https://docs.gitlab.com/administration/backup_restore/backup_large_reference_architectures/">large servers</a>.</p>
+<h2 id="restore-gitlab">Restore GitLab<a class="headerlink" href="#restore-gitlab" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">A restore erases the database of the target</p>
+<p>Use a <strong>new, empty</strong> GitLab. If a repository with the same name exists, the restore fails. Get approval before you restore over a production server, and save its current state first.</p>
+</div>
+<p>You need:</p>
+<ul>
+<li><strong>Exactly</strong> the same version and edition (CE or EE) as the backup</li>
+<li>Free space of at least <strong>three times</strong> the size of the backup file</li>
+<li><code>gitlab-secrets.json</code> from the old server</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 1. Put the saved secrets and settings in /etc/gitlab. Then:</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>reconfigure
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># 2. Put the backup in place</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sudo<span class="w"> </span>cp<span class="w"> </span>&lt;id&gt;_gitlab_backup.tar<span class="w"> </span>/var/opt/gitlab/backups/
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>sudo<span class="w"> </span>chown<span class="w"> </span>git:git<span class="w"> </span>/var/opt/gitlab/backups/&lt;id&gt;_gitlab_backup.tar
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># 3. Stop the parts that use the database</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop<span class="w"> </span>puma
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>stop<span class="w"> </span>sidekiq
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>status
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># 4. Restore. &lt;id&gt; is the file name without _gitlab_backup.tar</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>sudo<span class="w"> </span>gitlab-backup<span class="w"> </span>restore<span class="w"> </span><span class="nv">BACKUP</span><span class="o">=</span>&lt;id&gt;
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># 5. Start, and check</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>reconfigure
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>start
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:check<span class="w"> </span><span class="nv">SANITIZE</span><span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:doctor:secrets
+</code></pre></div>
+<p>A test server with real data can send <strong>real emails, webhooks and deployments</strong>. Block its way out in the firewall before you start it.</p>
+<h2 id="github-enterprise-server">GitHub Enterprise Server<a class="headerlink" href="#github-enterprise-server" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Your version</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>3.20 and later</strong></td>
+<td>The built-in <strong>Backup Service</strong> in the Management Console</td>
+</tr>
+<tr>
+<td>3.21 and earlier</td>
+<td>The old <em>Backup Utilities</em> on a separate server still work</td>
+</tr>
+<tr>
+<td><strong>3.22 and later</strong></td>
+<td><strong>Only</strong> the built-in service. The old tool is retired</td>
+</tr>
+</tbody>
+</table>
+<p>It needs its own storage volume. For a backup before maintenance:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">122</span><span class="w"> </span>admin@&lt;server&gt;
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ghe-backup
+</code></pre></div>
+<p><strong>Restore</strong>, on a <strong>new</strong> server. It replaces everything there:</p>
+<ol>
+<li>The backup can be at most two feature versions older than the server, and never newer</li>
+<li>If the target was a replica, run <code>ghe-repl-teardown</code>. Stopping the replication isn't enough</li>
+<li>Turn on maintenance mode, and attach the backup volume</li>
+<li>Run <code>ghe-restore -s &lt;timestamp&gt;</code>. Add <code>-c</code> to take over the settings, certificates and license too</li>
+<li>In the Management Console, check all settings and select <strong>Save settings</strong>. Until then, it isn't ready</li>
+<li>Register your own runners again</li>
+</ol>
+<p>Source: <a href="https://docs.github.com/en/enterprise-server@3.23/admin/backing-up-and-restoring-your-instance/restoring-from-a-backup">Restoring from a backup</a>. A replica isn't a backup: it copies mistakes too.</p>
+<h2 id="test-the-restore">Test the Restore<a class="headerlink" href="#test-the-restore" title="Permanent link">&para;</a></h2>
+<p>Each month, on a separate server. Write down the date, the version and the time it took. Then check:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can sign in, also with two-factor sign-in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A clone works, and <code>git fsck</code> finds nothing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The last commit is as new as you expect</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A pipeline can read its variables (GitLab: <code>gitlab:doctor:secrets</code>)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> LFS files and attachments open</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Git — Procedures</a></li>
-<li><a href="../health-checks/">Git — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Git — Common Issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../install-upgrade/">Install and Upgrade</a></li>
+<li><a href="../../troubleshooting/escalation/">Escalation</a></li>
 </ul>
 
 
@@ -7800,7 +7731,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     

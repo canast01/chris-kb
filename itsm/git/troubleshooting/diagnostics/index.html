@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-level debug output, verify remote URLs and connectivity with git ls-remote...">
+        <meta name="description" content="Find out why Git is slow or fails: trace commands, GitLab logs and checks, damaged repositories, and GitHub Enterprise Server tools.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/git/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-level debug output, verify remote URLs and connectivity with git ls-remote...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Git — Diagnostics", "url": "https://chrisanastasiadis.com/itsm/git/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out why Git is slow or fails: trace commands, GitLab logs and checks, damaged repositories, and GitHub Enterprise Server tools.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Git — Diagnostics - Chris KB" />
-<meta property="og:description" content="Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-level debug output, verify remote URLs and connectivity with git ls-remote..." />
+<meta property="og:description" content="Find out why Git is slow or fails: trace commands, GitLab logs and checks, damaged repositories, and GitHub Enterprise Server tools." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/troubleshooting/diagnostics/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/itsm/git/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Git — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-level debug output, verify remote URLs and connectivity with git ls-remote..." />
+<meta property="twitter:description" content="Find out why Git is slow or fails: trace commands, GitLab logs and checks, damaged repositories, and GitHub Enterprise Server tools." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/itsm/git/troubleshooting/diagnostics/index.png" />
 </head>
   
@@ -7364,377 +7364,157 @@
 
 <h1 id="git-diagnostics">Git — Diagnostics<a class="headerlink" href="#git-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Git diagnostic techniques: enable GIT_TRACE environment variables for protocol-level debug output, verify remote URLs and connectivity with git ls-remote, use ssh -vvvT to diagnose SSH key and host verification failures, check git config for proxy and credential settings, recover lost commits and branches with git reflog, and collect a sanitised diagnostic bundle for escalation.</p>
-<p><em>Applies to: Git 2.x</em></p>
+<p>How to find the reason: your computer, the network, or the server.</p>
+<p><em>Applies to: Git 2.50+ (latest 2.98, Dec 2026) · GitLab Self-Managed 19.5–19.7 · GitHub Enterprise Server 3.20–3.23</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
+<p><img alt="Git — Diagnostics diagram: Who has the problem?, Only you your computer, One repository size or damage, Everyone server or network" src="kroki-generated-7ed1c675-84e0-37b0-9b47-7858265790b3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the Git, GitLab and GitHub documentation, read in December 2026. Git commands and scripts marked <strong>tested</strong> ran with Git 2.50.1 on one Mac, in throwaway repositories. <strong>Nothing was run on a real GitLab or GitHub server.</strong> Try it on a test server first.</p>
 </div>
-<p><img alt="Git — Diagnostics diagram: Step 1 — Enable trace logging, Step 2 — Verify remote connectivity, Step 3 — Inspect git configuration" src="kroki-generated-638565b0-386d-3059-ba6b-2bf1b0f68ceb.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> terminal access on the affected workstation; SSH key files in <code>~/.ssh/</code>; git config at <code>~/.gitconfig</code>; admin access to the remote Git platform (GitHub, GitLab, Bitbucket) to verify key registration and permissions</li>
-<li><strong>Gather first:</strong> the exact error message text, the git command that failed, the remote URL (<code>git remote -v</code>), the transport being used (SSH or HTTPS), and whether the issue is repository-specific or affects all repos</li>
-<li><strong>Scope:</strong> confirm whether the issue is: one command on one repo, all git operations, a specific remote, or a specific user — this determines whether it is a credential, network, or repository-integrity issue</li>
-<li><strong>Safety:</strong> <code>GIT_TRACE_CURL</code> may expose authorization headers; always redact before sharing outputs with support teams</li>
+<li><strong>Access:</strong> your clone. For the server, admin</li>
+<li><strong>Changes:</strong> the commands here only read, unless a warning says something else</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code>, and <code>gitlab.example.com</code>, with your own values</li>
 </ul>
-<hr />
-<h2 id="step-1-enable-trace-logging">Step 1 — Enable trace logging<a class="headerlink" href="#step-1-enable-trace-logging" title="Permanent link">&para;</a></h2>
-<p>Git environment variables activate protocol-level debug output without modifying config files.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Basic command trace — shows every git operation step</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">GIT_TRACE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>git<span class="w"> </span>fetch<span class="w"> </span>origin
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Redirect trace output to a log file (useful for long operations)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">GIT_TRACE</span><span class="o">=</span>/tmp/git-trace.log<span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>main
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>cat<span class="w"> </span>/tmp/git-trace.log
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Enable multiple traces simultaneously</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nv">GIT_TRACE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">GIT_TRACE_PERFORMANCE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">GIT_TRACE_SETUP</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>git<span class="w"> </span>status
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Performance profiling — identify slow operations</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">GIT_TRACE_PERFORMANCE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>git<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-100<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"performance"</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Pack protocol trace — for clone/fetch/push object negotiation</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nv">GIT_TRACE_PACKET</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>git<span class="w"> </span>fetch<span class="w"> </span>origin<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-80
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># HTTP/HTTPS header trace</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nv">GIT_CURL_VERBOSE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>git<span class="w"> </span>fetch<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-60
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Full curl trace including auth headers (redact before sharing)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nv">GIT_TRACE_CURL</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>git<span class="w"> </span>fetch<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s/Authorization: Basic .*/Authorization: Basic &lt;REDACTED&gt;/'</span>
+<h2 id="start-here">Start Here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Does it fail for one person, one repository, or everyone?</li>
+<li>When did it work last? What changed: password, network, update?</li>
+<li>Does <code>git ls-remote &lt;address&gt; HEAD</code> work? Then sign-in and network are fine</li>
+<li>Is there a <a href="../escalation/#is-it-a-known-outage">known outage</a>?</li>
+</ol>
+<h2 id="on-your-computer">On Your Computer<a class="headerlink" href="#on-your-computer" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>--version
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>config<span class="w"> </span>--list<span class="w"> </span>--show-origin
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>remote<span class="w"> </span>-v
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ssh<span class="w"> </span>-vT<span class="w"> </span>git@&lt;server&gt;
 </code></pre></div>
-<hr />
-<h2 id="step-2-verify-remote-connectivity">Step 2 — Verify remote connectivity<a class="headerlink" href="#step-2-verify-remote-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Show all remotes with fetch and push URLs</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git<span class="w"> </span>remote<span class="w"> </span>-v
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># origin  git@github.com:org/repo.git (fetch)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># origin  git@github.com:org/repo.git (push)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Show full remote configuration</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>git<span class="w"> </span>remote<span class="w"> </span>show<span class="w"> </span>origin
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Test that the remote is reachable and list its refs (confirms auth + connectivity)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>git<span class="w"> </span>ls-remote<span class="w"> </span>origin
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Check if a specific ref exists on the remote</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>git<span class="w"> </span>ls-remote<span class="w"> </span>origin<span class="w"> </span>refs/heads/main
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>git<span class="w"> </span>ls-remote<span class="w"> </span>origin<span class="w"> </span>refs/tags/v1.0.0
-</code></pre></div>
-<p><code>git ls-remote origin</code> is the fastest test — it authenticates and fetches the remote ref list. If this succeeds, the auth and network path are working. If it fails, the error message narrows the problem to DNS, firewall, auth, or permissions.</p>
-<hr />
-<h2 id="step-3-inspect-git-configuration">Step 3 — Inspect git configuration<a class="headerlink" href="#step-3-inspect-git-configuration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all effective config (merged: system → global → local → worktree)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>config<span class="w"> </span>--list
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Show config with source file for each key</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>git<span class="w"> </span>config<span class="w"> </span>--list<span class="w"> </span>--show-origin
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Show only local repo config</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>git<span class="w"> </span>config<span class="w"> </span>--local<span class="w"> </span>--list
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Show only global user config</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>--list
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Get a specific key</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>git<span class="w"> </span>config<span class="w"> </span>user.email
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>git<span class="w"> </span>config<span class="w"> </span>--get<span class="w"> </span>remote.origin.url
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>git<span class="w"> </span>config<span class="w"> </span>--get<span class="w"> </span>core.sshCommand
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Key config items to verify during troubleshooting</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>git<span class="w"> </span>config<span class="w"> </span>user.name
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>git<span class="w"> </span>config<span class="w"> </span>user.email
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>git<span class="w"> </span>config<span class="w"> </span>core.autocrlf
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>git<span class="w"> </span>config<span class="w"> </span>http.proxy
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>git<span class="w"> </span>config<span class="w"> </span>http.sslVerify
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>git<span class="w"> </span>config<span class="w"> </span>credential.helper
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>git<span class="w"> </span>config<span class="w"> </span>core.sshCommand
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="c1"># Safe config dump — redact secrets before sharing</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>git<span class="w"> </span>config<span class="w"> </span>--list<span class="w"> </span>--show-origin<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>-i<span class="w"> </span><span class="s2">"password\|secret\|token\|key"</span>
-</code></pre></div>
-<hr />
-<h2 id="step-4-diagnose-ssh-authentication">Step 4 — Diagnose SSH authentication<a class="headerlink" href="#step-4-diagnose-ssh-authentication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Basic verbose SSH test to GitHub</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ssh<span class="w"> </span>-vT<span class="w"> </span>git@github.com
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Triple-verbose for full protocol trace</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ssh<span class="w"> </span>-vvvT<span class="w"> </span>git@github.com
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Test to GitLab</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ssh<span class="w"> </span>-vvvT<span class="w"> </span>git@gitlab.example.com
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Test to GitLab on a non-standard port</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ssh<span class="w"> </span>-vvvT<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>git@gitlab.example.com
-</code></pre></div>
-<p>Key signatures in <code>ssh -vvvT</code> output:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Key being offered</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">debug1: Offering public key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/Users/user/.ssh/id_ed25519 ED25519</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Platform's response to the offered key:</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nt">debug1: Authentications that can continue</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">publickey</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Successful auth:</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nt">debug1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Authentication succeeded (publickey).</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Common failure signatures:</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># "Permission denied (publickey)" — key not registered on remote</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># "No supported authentication methods available" — server config issue</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># "Host key verification failed" — known_hosts mismatch</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># "Connection refused" — wrong host/port or firewall block</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># "Connection timed out" — firewall or network routing issue</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check the SSH config being applied</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ssh<span class="w"> </span>-G<span class="w"> </span>git@github.com<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^(hostname|user|port|identityfile|identitiesonly)"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List keys currently loaded in the SSH agent</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ssh-add<span class="w"> </span>-l
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># If no agent is running or no keys loaded:</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>ssh-agent<span class="w"> </span>-s<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ssh-add<span class="w"> </span>~/.ssh/id_ed25519
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Test with explicit key (bypass agent)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>ssh<span class="w"> </span>-i<span class="w"> </span>~/.ssh/id_ed25519<span class="w"> </span>-vT<span class="w"> </span>git@github.com
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># Check known_hosts</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>ssh-keygen<span class="w"> </span>-F<span class="w"> </span>github.com
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>ssh-keygen<span class="w"> </span>-F<span class="w"> </span>gitlab.example.com
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="c1"># Regenerate known_hosts entry if server key changed (after verifying legitimacy)</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>ssh-keygen<span class="w"> </span>-R<span class="w"> </span>github.com
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>ssh-keyscan<span class="w"> </span>-H<span class="w"> </span>github.com<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.ssh/known_hosts
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="c1"># Use custom SSH flags for a single git command</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="nv">GIT_SSH_COMMAND</span><span class="o">=</span><span class="s2">"ssh -vvv -i ~/.ssh/id_ed25519"</span><span class="w"> </span>git<span class="w"> </span>fetch<span class="w"> </span>origin
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="c1"># Set permanently in repo config for troubleshooting session</span>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>git<span class="w"> </span>config<span class="w"> </span>core.sshCommand<span class="w"> </span><span class="s2">"ssh -vvv -i ~/.ssh/id_ed25519"</span>
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="c1"># Remember to unset when done</span>
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>git<span class="w"> </span>config<span class="w"> </span>--unset<span class="w"> </span>core.sshCommand
-</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>To see</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What Git does</td>
+<td><code>GIT_TRACE=1 git &lt;command&gt;</code></td>
+</tr>
+<tr>
+<td>Which step is slow</td>
+<td><code>GIT_TRACE2_PERF=1 git &lt;command&gt;</code></td>
+</tr>
+<tr>
+<td>Problems with HTTPS</td>
+<td><code>GIT_TRACE_CURL=1 git &lt;command&gt;</code></td>
+</tr>
+<tr>
+<td>Problems with SSH</td>
+<td><code>GIT_SSH_COMMAND="ssh -vvv" git &lt;command&gt;</code></td>
+</tr>
+<tr>
+<td>What Git and the server say</td>
+<td><code>GIT_TRACE_PACKET=1 git &lt;command&gt;</code></td>
+</tr>
+</tbody>
+</table>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Host key verification failed.</code></td>
-<td>Run <code>ssh-keyscan -H github.com &gt;&gt; ~/.ssh/known_hosts</code> to add the host key, after verifying the fingerprint against GitHub's published SSH key fingerprints.</td>
-</tr>
-</tbody>
-</table>
+<p class="admonition-title">Read a trace before you send it</p>
+<p><code>GIT_TRACE_CURL</code> hides the sign-in header by default. But GitLab warns that such traces may contain passwords, and an address with a token in it shows too.</p>
 </div>
-<hr />
-<h2 id="step-5-diagnose-https-authentication-and-proxy">Step 5 — Diagnose HTTPS authentication and proxy<a class="headerlink" href="#step-5-diagnose-https-authentication-and-proxy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show HTTP credential helper in use</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>git<span class="w"> </span>config<span class="w"> </span>credential.helper
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Test HTTPS connectivity with full header trace</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">GIT_TRACE_CURL</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>git<span class="w"> </span>ls-remote<span class="w"> </span>origin<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^&gt; |^&lt; HTTP"</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Check if a proxy is set (relevant in corporate environments)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>git<span class="w"> </span>config<span class="w"> </span>http.proxy
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$http_proxy</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$https_proxy</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Test HTTPS through a proxy explicitly</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>git<span class="w"> </span>config<span class="w"> </span>http.proxy<span class="w"> </span>http://proxy.corp.example.com:8080
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>git<span class="w"> </span>ls-remote<span class="w"> </span>origin<span class="w">   </span><span class="c1"># test</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>git<span class="w"> </span>config<span class="w"> </span>--unset<span class="w"> </span>http.proxy<span class="w">   </span><span class="c1"># revert</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># SSL verification</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>git<span class="w"> </span>config<span class="w"> </span>http.sslVerify<span class="w">       </span><span class="c1"># should be true</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>git<span class="w"> </span>config<span class="w"> </span>http.sslCAInfo<span class="w">       </span><span class="c1"># custom CA bundle path if set</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># Disable SSL verify temporarily to test if cert is the issue (TESTING ONLY — revert immediately)</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>git<span class="w"> </span>-c<span class="w"> </span>http.sslVerify<span class="o">=</span><span class="nb">false</span><span class="w"> </span>ls-remote<span class="w"> </span>origin
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># Refresh GitHub PAT credential</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>git<span class="w"> </span>credential<span class="w"> </span>reject<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
-<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="s">protocol=https</span>
-<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="s">host=github.com</span>
-<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="s">EOF</span>
-<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="c1"># Next git operation will prompt for new credentials</span>
+<h2 id="a-slow-repository">A Slow Repository<a class="headerlink" href="#a-slow-repository" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>count-objects<span class="w"> </span>-vH
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git<span class="w"> </span>rev-list<span class="w"> </span>--objects<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>git<span class="w"> </span>cat-file<span class="w"> </span>--batch-check<span class="o">=</span><span class="s1">'%(objecttype) %(objectsize) %(rest)'</span><span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>awk<span class="w"> </span><span class="s1">'$1=="blob"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k2<span class="w"> </span>-nr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
 </code></pre></div>
-<hr />
-<h2 id="step-6-recover-lost-work">Step 6 — Recover lost work<a class="headerlink" href="#step-6-recover-lost-work" title="Permanent link">&para;</a></h2>
-<h3 id="recover-a-lost-commit">Recover a lost commit<a class="headerlink" href="#recover-a-lost-commit" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># See what HEAD was before the reset</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>git<span class="w"> </span>reflog<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># abc1234 HEAD@{0}: reset: moving to HEAD~1</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># def5678 HEAD@{1}: commit: Add important feature   &lt;-- this is the lost commit</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Show reflog with timestamps</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>git<span class="w"> </span>reflog<span class="w"> </span>--format<span class="o">=</span><span class="s1">'%C(auto)%h %gd %gs %cr%Creset'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Restore it</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>git<span class="w"> </span>cherry-pick<span class="w"> </span>def5678
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># or create a branch at that point</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>git<span class="w"> </span>branch<span class="w"> </span>recover/lost-commit<span class="w"> </span>def5678
-</code></pre></div>
-<h3 id="recover-a-deleted-branch">Recover a deleted branch<a class="headerlink" href="#recover-a-deleted-branch" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Find the commit the branch pointed to</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>git<span class="w"> </span>reflog<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"checkout: moving from deleted-branch"</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># or search by branch name</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>git<span class="w"> </span>reflog<span class="w"> </span>--all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>deleted-branch<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-5
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Recreate the branch</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>git<span class="w"> </span>branch<span class="w"> </span>recovered-branch<span class="w"> </span>&lt;sha-from-reflog&gt;
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>git<span class="w"> </span>switch<span class="w"> </span>recovered-branch
-</code></pre></div>
-<h3 id="recover-a-dropped-stash">Recover a dropped stash<a class="headerlink" href="#recover-a-dropped-stash" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># List unreachable commits (includes dropped stashes)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>git<span class="w"> </span>fsck<span class="w"> </span>--unreachable<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>commit<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $3}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>xargs<span class="w"> </span>git<span class="w"> </span>log<span class="w"> </span>--merges<span class="w"> </span>--no-walk<span class="w"> </span>--oneline
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Apply a recovered stash by SHA</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>git<span class="w"> </span>stash<span class="w"> </span>apply<span class="w"> </span>&lt;sha&gt;
-</code></pre></div>
-<h3 id="recover-staged-content-discarded-by-checkout">Recover staged content discarded by checkout<a class="headerlink" href="#recover-staged-content-discarded-by-checkout" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># If content was staged (git add) before checkout:</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>fsck<span class="w"> </span>--lost-found
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>ls<span class="w"> </span>.git/lost-found/other/<span class="w">   </span><span class="c1"># blobs that were staged but not committed</span>
-</code></pre></div>
-<hr />
-<h2 id="step-7-collect-diagnostic-bundle">Step 7 — Collect diagnostic bundle<a class="headerlink" href="#step-7-collect-diagnostic-bundle" title="Permanent link">&para;</a></h2>
-<p>Run this script from within the affected repository. Review the output before sharing — it sanitises secrets but verify manually.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="ch">#!/usr/bin/env bash</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># collect-git-diagnostics.sh — run from within the affected repository</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">OUTPUT_FILE</span><span class="o">=</span><span class="s2">"git-diagnostics-</span><span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M%S<span class="k">)</span><span class="s2">.txt"</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="o">{</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Git Diagnostics ==="</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Collected: </span><span class="k">$(</span>date<span class="w"> </span>-u<span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Git Version ---"</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">  </span>git<span class="w"> </span>version
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Config (sanitized) ---"</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="w">  </span>git<span class="w"> </span>config<span class="w"> </span>--list<span class="w"> </span>--show-origin<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"password|secret|token|key"</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Remote URLs ---"</span>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="w">  </span>git<span class="w"> </span>remote<span class="w"> </span>-v
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Branch Status ---"</span>
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a><span class="w">  </span>git<span class="w"> </span>branch<span class="w"> </span>-vv
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Last 10 Reflog Entries ---"</span>
-<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a><span class="w">  </span>git<span class="w"> </span>reflog<span class="w"> </span>-10
-<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a>
-<a id="__codelineno-11-29" name="__codelineno-11-29" href="#__codelineno-11-29"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-30" name="__codelineno-11-30" href="#__codelineno-11-30"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Object Count ---"</span>
-<a id="__codelineno-11-31" name="__codelineno-11-31" href="#__codelineno-11-31"></a><span class="w">  </span>git<span class="w"> </span>count-objects<span class="w"> </span>-vH
-<a id="__codelineno-11-32" name="__codelineno-11-32" href="#__codelineno-11-32"></a>
-<a id="__codelineno-11-33" name="__codelineno-11-33" href="#__codelineno-11-33"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-34" name="__codelineno-11-34" href="#__codelineno-11-34"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- SSH Config ---"</span>
-<a id="__codelineno-11-35" name="__codelineno-11-35" href="#__codelineno-11-35"></a><span class="w">  </span>ssh<span class="w"> </span>-G<span class="w"> </span>git@github.com<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"^(hostname|user|port|identityfile)"</span>
-<a id="__codelineno-11-36" name="__codelineno-11-36" href="#__codelineno-11-36"></a>
-<a id="__codelineno-11-37" name="__codelineno-11-37" href="#__codelineno-11-37"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-38" name="__codelineno-11-38" href="#__codelineno-11-38"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- SSH Keys in Agent ---"</span>
-<a id="__codelineno-11-39" name="__codelineno-11-39" href="#__codelineno-11-39"></a><span class="w">  </span>ssh-add<span class="w"> </span>-l<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-11-40" name="__codelineno-11-40" href="#__codelineno-11-40"></a>
-<a id="__codelineno-11-41" name="__codelineno-11-41" href="#__codelineno-11-41"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">""</span>
-<a id="__codelineno-11-42" name="__codelineno-11-42" href="#__codelineno-11-42"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"--- Network: github.com ---"</span>
-<a id="__codelineno-11-43" name="__codelineno-11-43" href="#__codelineno-11-43"></a><span class="w">  </span>curl<span class="w"> </span>-sv<span class="w"> </span>--max-time<span class="w"> </span><span class="m">10</span><span class="w"> </span>https://github.com<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
-<a id="__codelineno-11-44" name="__codelineno-11-44" href="#__codelineno-11-44"></a>
-<a id="__codelineno-11-45" name="__codelineno-11-45" href="#__codelineno-11-45"></a><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$OUTPUT_FILE</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
-<a id="__codelineno-11-46" name="__codelineno-11-46" href="#__codelineno-11-46"></a>
-<a id="__codelineno-11-47" name="__codelineno-11-47" href="#__codelineno-11-47"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Diagnostics written to: </span><span class="nv">$OUTPUT_FILE</span><span class="s2">"</span>
-<a id="__codelineno-11-48" name="__codelineno-11-48" href="#__codelineno-11-48"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Review before sharing to ensure no secrets are present."</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>fatal: not a git repository (or any of the parent directories): .git</code></td>
-<td>Ensure the script is run from inside the repository's working tree (<code>cd</code> into the repo first), or pass the path with <code>git -C &lt;repo-path&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
+<p><code>size-pack</code> is the real size. The second command shows the 20 largest files in the whole history, in bytes. For a clean-up, run <code>git maintenance run</code>. It's safe, but wait with it if you still want to <a href="../../operations/procedures/#recover-lost-work">recover something</a>.</p>
+<h2 id="damaged-repository">Damaged Repository<a class="headerlink" href="#damaged-repository" title="Permanent link">&para;</a></h2>
+<p><code>git fsck --full</code> says <code>missing</code>, <code>broken link</code> or <code>corrupt</code>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Copy first. Don't repair the only copy</p>
+<p>Copy the whole folder, with <code>.git</code>. Don't run <code>git gc</code>, <code>git prune</code> or <code>git repack -d</code>: they can delete parts that you still need.</p>
 </div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
+<p><strong>On your computer:</strong></p>
+<ol>
+<li>Is your work on the server? Clone again into a <strong>new</strong> folder, and copy your changed files into it</li>
+<li>Commits that aren't pushed: in the old folder, try <code>git push origin &lt;branch&gt;</code>, or <code>git format-patch origin/main</code></li>
+<li>A missing object may exist in another clone: <code>git cat-file -e &lt;object_id&gt;</code> there ends with 0 if it has it</li>
+</ol>
+<p><strong>Check the disk too.</strong> Damage often comes from a bad disk, a full disk, or a crash. A <code>.git</code> folder in OneDrive, Dropbox or on a network share is another usual reason.</p>
+<p><strong>On a GitLab server:</strong> stop writing to this project, and don't copy files into the folder by hand. <strong>Restore from a backup, or push from a good clone to a new project.</strong> If neither works, <a href="../escalation/">call support</a>.</p>
+<h2 id="gitlab-server">GitLab Server<a class="headerlink" href="#gitlab-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>status
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>gitlab-rake<span class="w"> </span>gitlab:check<span class="w"> </span><span class="nv">SANITIZE</span><span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>gitlab-ctl<span class="w"> </span>tail<span class="w"> </span>gitaly
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>df<span class="w"> </span>-h<span class="p">;</span><span class="w"> </span>df<span class="w"> </span>-i<span class="p">;</span><span class="w"> </span>free<span class="w"> </span>-h
+</code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Source</th>
-<th>Path / Command</th>
-<th>What to look for</th>
+<th>Problem</th>
+<th>Log in <code>/var/log/gitlab/</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Trace log</td>
-<td><code>GIT_TRACE=/tmp/git-trace.log git &lt;cmd&gt;</code></td>
-<td>Internal operation sequence, timing</td>
+<td>Error page 500</td>
+<td><code>gitlab-rails/production_json.log</code></td>
 </tr>
 <tr>
-<td>Curl trace</td>
-<td><code>GIT_TRACE_CURL=1 git fetch 2&gt;&amp;1</code></td>
-<td>HTTP status codes, auth headers</td>
+<td>API</td>
+<td><code>gitlab-rails/api_json.log</code></td>
 </tr>
 <tr>
-<td>SSH trace</td>
-<td><code>ssh -vvvT git@host 2&gt;&amp;1</code></td>
-<td>Key offered, auth method, host key</td>
+<td>Git over SSH</td>
+<td><code>gitlab-shell/gitlab-shell.log</code></td>
 </tr>
 <tr>
-<td>Pack protocol</td>
-<td><code>GIT_TRACE_PACKET=1 git fetch 2&gt;&amp;1</code></td>
-<td>Object negotiation, pack statistics</td>
+<td>Repository on disk</td>
+<td><code>gitaly/current</code></td>
 </tr>
 <tr>
-<td>Reflog</td>
-<td><code>git reflog</code></td>
-<td>History of all ref movements including lost commits</td>
+<td>Webhooks and email</td>
+<td><code>sidekiq/current</code></td>
 </tr>
 <tr>
-<td>Object store</td>
-<td><code>git fsck --full</code></td>
-<td>Missing objects, dangling refs, corrupt packs</td>
+<td>Jira and other tools</td>
+<td><code>gitlab-rails/integrations_json.log</code></td>
 </tr>
 <tr>
-<td>Config</td>
-<td><code>git config --list --show-origin</code></td>
-<td>Proxy, SSL, credential, SSH settings</td>
+<td>Repository check</td>
+<td><code>gitlab-rails/repocheck.log</code></td>
 </tr>
 <tr>
-<td>Diagnostic bundle</td>
-<td><code>collect-git-diagnostics.sh</code></td>
-<td>All-in-one — attach to support ticket</td>
+<td>Error 502</td>
+<td><code>nginx/gitlab_error.log</code>, <code>puma/current</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p><strong>Follow one request:</strong> each answer has an <code>X-Request-Id</code>. GitLab calls it <code>correlation_id</code>, and all logs have it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-sSI<span class="w"> </span>https://gitlab.example.com/&lt;group&gt;/&lt;project&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>x-request-id
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>grep<span class="w"> </span>-rh<span class="w"> </span><span class="s1">'&lt;request_id&gt;'</span><span class="w"> </span>/var/log/gitlab/<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
+</code></pre></div>
+<p><strong>Slow requests:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-5000<span class="w"> </span>/var/log/gitlab/gitlab-rails/production_json.log<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'select(.duration_s &gt; 5) | [.time, .duration_s, .path] | @tsv'</span>
+</code></pre></div>
+<p>After a start, error 502 for some minutes is normal. If it stays, look at the memory: <code>dmesg -T | grep -i 'out of memory'</code>.</p>
+<h2 id="github-enterprise-server">GitHub Enterprise Server<a class="headerlink" href="#github-enterprise-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">122</span><span class="w"> </span>admin@&lt;server&gt;<span class="w"> </span>--<span class="w"> </span>ghe-version
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">122</span><span class="w"> </span>admin@&lt;server&gt;<span class="w"> </span>--<span class="w"> </span>ghe-check-disk-usage
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">122</span><span class="w"> </span>admin@&lt;server&gt;<span class="w"> </span>--<span class="w"> </span>ghe-diagnostics<span class="w"> </span>&gt;<span class="w"> </span>diagnostics.txt
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">122</span><span class="w"> </span>admin@&lt;server&gt;<span class="w"> </span>--<span class="w"> </span>ghe-repl-status<span class="w"> </span>-v
+</code></pre></div>
+<p>Look also at <strong>Monitor</strong> in the Management Console, on port 8443.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">Git — Common Issues</a></li>
-<li><a href="../escalation/">Git — Escalation</a></li>
-<li><a href="../../operations/health-checks/">Git — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>git ls-remote origin</code> succeeds and returns the current ref list with no errors</li>
-<li><code>ssh -vT git@github.com</code> returns <code>Hi &lt;user&gt;! You've successfully authenticated</code> (GitHub) or equivalent</li>
-<li>The git command that was failing now completes successfully: <code>git fetch origin</code>, <code>git push origin main</code></li>
-<li><code>git fsck --full</code> shows no missing or corrupt objects</li>
-<li><code>git config --get remote.origin.url</code> shows the correct remote URL for the repository</li>
+<li><a href="../common-issues/">Common Issues</a></li>
+<li><a href="../escalation/">Escalation</a></li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
 </ul>
 
 
@@ -7758,7 +7538,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 12:47:53 UTC"><span class="timeago" datetime="2026-12-29T12:47:53+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 12:47:53 UTC">2026-12-29</span>
   </span>
 
     
