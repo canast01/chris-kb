@@ -47,10 +47,6 @@ firmwareshow
 license --show
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 MAPS is the part of Fabric OS that watches health. Each area shows one of these:
 
 | State | Meaning |
@@ -69,10 +65,6 @@ portstatsshow <port>
 porterrshow
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Write down the counters before you clear anything. `portstatsclear` **wipes the evidence**, and support may need it. For what the counters mean, see [Port Is Down or Has Errors](common-issues.md#port-is-down-or-has-errors).
 
 Light levels depend on the SFP model. Use that model's limits, not a general number.
@@ -88,10 +80,6 @@ islshow
 trunkshow
 topologyshow
 urouteshow
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Check that every switch is listed, and that each link has the speed you expect.
@@ -112,10 +100,6 @@ cfgtransshow
 defzone --show
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `cfgactvshow` is the zoning **in use now**. `cfgshow` also lists what's saved. If they differ, find out why before you change anything.
 
 ## Step 5: Logs
@@ -133,10 +117,6 @@ On a director with two control processors (CPs), `errshow` and `auditdump` show 
 
 ```bash
 supportsave
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 It asks where to send the files, and it can take several minutes. Don't put the password in the command. **Run it before you restart anything.** See [Escalation](escalation.md).

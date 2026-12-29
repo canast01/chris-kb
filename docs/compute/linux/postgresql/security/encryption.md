@@ -44,10 +44,6 @@ PostgreSQL doesn't create a certificate for you. Some Linux packages, such as Ub
     sudo chmod 600 <data_folder>/server.key
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 3. Change the settings:
 
     ```ini
@@ -83,10 +79,6 @@ openssl s_client -starttls postgres -connect <host>:5432 </dev/null 2>/dev/null 
 ```text title="Expected output"
 subject=CN = db.example.com
 notAfter=Jun 30 12:00:00 2027 GMT
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 A new certificate only needs a reload, not a restart.

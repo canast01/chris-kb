@@ -2,240 +2,100 @@
 tags:
   - linux
   - operations
-description: "Quick reference for common problems and resolutions. Structured approach to diagnosing common Linux server issues."
+description: "Dated changes in RHEL and Ubuntu that can break something: support dates, SSH settings order, iptables, SHA-1 and Ubuntu SSH sockets."
 ---
 # Linux — Known Issues
 
 <div class="kb-summary">
-Quick reference for common problems and resolutions. Structured approach to diagnosing common Linux server issues.
+Dated changes in Linux that can break something, and what to do about each one.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
 
-Quick reference for common problems and resolutions.
-
-Structured approach to diagnosing common Linux server issues.
-
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-triage_order: "Triage Order" {shape: rectangle}
-high_disk_io_or_latency: "High Disk I/O or Latency" {shape: rectangle}
-network_connectivity_issues: "Network Connectivity Issues" {shape: rectangle}
-service_not_starting: "Service Not Starting" {shape: rectangle}
-ssh_access_denied: "SSH Access Denied" {shape: rectangle}
-disk_full_emergency: "Disk Full — Emergency" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> triage_order: investigate
-symptom -> high_disk_io_or_latency: investigate
-symptom -> network_connectivity_issues: investigate
-symptom -> service_not_starting: investigate
-symptom -> ssh_access_denied: investigate
-symptom -> disk_full_emergency: investigate
-triage_order -> resolution
-high_disk_io_or_latency -> resolution
-network_connectivity_issues -> resolution
-service_not_starting -> resolution
-ssh_access_denied -> resolution
-disk_full_emergency -> resolution
+direction: right
+a: "Read the list"
+b: "Find the servers it affects"
+c: "Test the fix"
+d: "Plan the change"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** most steps only read. Get approval, and agree on a time, before you change anything
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+Something broken right now? Go to [Common issues](../../troubleshooting/common-issues/index.md).
 
-## Triage Order
+## Support Dates
 
-1. **Is the host reachable?** — ping, SSH, IPMI/iDRAC console
-2. **Is it a hardware or OS issue?** — dmesg errors, IPMI SEL
-3. **What changed recently?** — yum/dnf history, git log, cron, deployments
-4. **What is the resource state?** — CPU, memory, disk, network
-5. **Which services/processes are involved?** — systemctl, ps, journalctl
+| Version | Main support ends | Security fixes end |
+|---|---|---|
+| RHEL 8 | Ended 31 May 2024 | 31 May 2029 |
+| RHEL 9 | **31 May 2027** | 31 May 2032 |
+| RHEL 10 | 31 May 2030 | 31 May 2035 |
+| Ubuntu 22.04 LTS | **May 2027** | May 2032, with Ubuntu Pro |
+| Ubuntu 24.04 LTS | May 2029 | May 2034, with Ubuntu Pro |
+| Ubuntu 26.04 LTS | May 2031 | May 2036, with Ubuntu Pro |
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+RHEL 7 ended on 30 June 2024, and Ubuntu 20.04 in May 2025. Both now need a paid or Pro plan to get fixes. Dates can change, so check [Red Hat](https://access.redhat.com/support/policy/updates/errata) and [Ubuntu](https://ubuntu.com/about/release-cycle).
 
-## High Disk I/O or Latency
+For the steps, see [Install and upgrade](../install-upgrade/index.md).
 
-```bash
-# Which device is busy?
-iostat -xz 1 5
-# %util > 80% = saturated; await > 20ms = high latency
+## An SSH Setting Is Ignored
 
-# Which process is doing the I/O?
-iotop -o -P
+**Affects:** RHEL 9 and later, and Ubuntu.
 
-# Filesystem fill causing ENOSPC errors
-df -h | awk '$5+0 > 85'
-dmesg | grep -i "ENOSPC\|no space left\|filesystem full"
+SSH uses the **first** value it finds. Files in `/etc/ssh/sshd_config.d/` are read before most of the main file, in alphabetical order. So a line at the end of `sshd_config`, or in a file called `99-…`, can lose.
 
-# Large temp files
-find /tmp /var/tmp -size +100M 2>/dev/null
-
-# Growing log files
-du -sh /var/log/* | sort -h | tail -10
-```
-
-## Network Connectivity Issues
+See what SSH really uses:
 
 ```bash
-# Step 1 — Is the interface up?
-ip link show | grep -E "state UP|state DOWN"
-
-# Step 2 — Does the IP and route exist?
-ip addr show
-ip route show
-
-# Step 3 — Can we reach the gateway?
-ping -c 4 $(ip route show default | awk '{print $3}')
-
-# Step 4 — Can we reach DNS?
-dig +short google.com @8.8.8.8
-
-# Step 5 — Is the local port open?
-ss -tulnp | grep <port>
-
-# Step 6 — Is firewall blocking?
-firewall-cmd --list-all          # RHEL
-ufw status verbose               # Ubuntu
-iptables -L -n -v | grep DROP    # Direct iptables
-
-# Step 7 — Packet capture to confirm traffic flow
-tcpdump -i eth0 host <remote-ip> and port <port> -c 50
+sshd -T | grep -i <setting>
+grep -ri <setting> /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
 ```
 
-## Service Not Starting
+**Fix:** put your settings in a file that sorts first, such as `/etc/ssh/sshd_config.d/00-local.conf`. See [Authentication](../../security/authentication/index.md).
+
+## A New SSH Port Doesn't Work on Ubuntu
+
+**Affects:** Ubuntu 24.04 and later.
+
+`ssh.socket` listens for SSH, and gets the port when systemd reloads. Changing the setting and reloading SSH isn't enough:
 
 ```bash
-# Check the exact error
-systemctl status <service> -l
-journalctl -u <service> -n 50 --no-pager
-
-# Check dependencies
-systemctl list-dependencies <service> | grep failed
-
-# Validate unit file
-systemd-analyze verify /etc/systemd/system/<service>.service
-
-# Check if port is already in use
-ss -tulnp | grep <port>
-
-# Test the command manually
-sudo -u <service-user> <ExecStart-command> --dry-run
+sshd -t && systemctl daemon-reload && systemctl restart ssh.socket
+ss -tlnp | grep ssh
 ```
 
-## SSH Access Denied
+Keep a session open, and open the new port in the firewall first.
 
-```bash
-# Check sshd is running
-systemctl status sshd
+## Old Systems Can't Connect
 
-# Check sshd config for auth method restrictions
-grep -E "PasswordAuth|PubkeyAuth|AllowUsers|DenyUsers|MaxAuthTries" /etc/ssh/sshd_config
+**Affects:** RHEL 9 and later.
 
-# Check PAM for account restrictions
-journalctl _SYSTEMD_UNIT=sshd.service | grep "Failed\|error\|pam" | tail -20
+RHEL 9 doesn't allow TLS older than 1.2. Its default policy also refuses SHA-1 signatures, so old certificates and old SSH clients may fail.
 
-# Check if account is locked
-passwd -S <username>   # L = locked
-faillock --user <username>    # Check failed login counter
-faillock --user <username> --reset    # Reset counter
+**Fix:** update the old system. The `LEGACY` policy weakens **every** service on the server, so use it only for a short time and with approval. See [Encryption](../../security/encryption/index.md).
 
-# Check /etc/hosts.allow and hosts.deny (tcpwrappers)
-cat /etc/hosts.deny
-cat /etc/hosts.allow
+## Undoing an Update Fails
 
-# SELinux blocking SSH (non-standard port)
-ausearch -m avc -c sshd --start recent | tail -10
-```
+`dnf history undo` tries to put older packages back. Red Hat [doesn't support that](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/managing_software_with_the_dnf_tool/index) for system packages, above all the kernel, glibc and SELinux ones. It also fails if the old package is gone from the repository.
 
-## Disk Full — Emergency
-
-```bash
-# Find the full filesystem
-df -h | awk '$5+0 > 90'
-
-# Largest directories
-du -sh /* 2>/dev/null | sort -h | tail -10
-du -sh /var/* 2>/dev/null | sort -h | tail -10
-
-# Large log files
-find /var/log -size +100M -type f 2>/dev/null
-# Truncate (don't delete — running process may hold FD open)
-> /var/log/large-logfile.log
-
-# Open but deleted files still consuming space
-lsof | grep deleted | sort -k7 -rn | head -10
-# Restart the holding process to release inodes
-
-# Force journal vacuum
-journalctl --vacuum-size=500M
-```
-
-## System Crash / Reboot Analysis
-
-```bash
-# Recent reboots
-last reboot | head -10
-
-# Was it a kernel panic?
-journalctl -b -1 | tail -50   # Previous boot
-dmesg | grep -i "panic\|bug:\|BUG:\|Oops:"
-
-# kdump crash dump (if configured)
-ls /var/crash/
-
-# Hardware errors (memory, CPU, PCIe)
-mcelog --client 2>/dev/null
-dmesg | grep -iE "mce|machine check|uncorrect|hardware error"
-
-# Check IPMI SEL (system event log)
-ipmitool sel list | tail -20
-```
-
-## Useful One-Liners
-
-```bash
-# All errors in the last 10 minutes
-journalctl -p err --since "10 minutes ago"
-
-# Files recently modified in /etc
-find /etc -newer /etc/fstab -type f 2>/dev/null | sort
-
-# Which process has a file open
-lsof /path/to/file
-
-# Which process is listening on a port
-ss -tlnp | grep :8080
-
-# Strace a process for syscall-level debugging
-strace -p <PID> -s 200 -f 2>&1 | head -100
-
-# Check for time skew (NTP offset > 1s = problematic)
-chronyc tracking | grep "System time"
-```
-
----
+**Fix:** take a snapshot or a backup before you update. For a bad kernel, [start the older one](../install-upgrade/index.md#go-back-to-the-older-kernel).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- Every server runs a version that still gets security fixes
+- Servers that reach a date in the next 12 months have an upgrade plan
 
 ## See also
 
-- [Linux — Procedures](../procedures/)
-- [Linux — Health Checks](../health-checks/)
-- [Linux — CLI Reference](../cli-reference/)
-- [Linux — Scripts](../scripts/)
-- [Linux — Backup and Restore](../backup-restore/)
-- [Linux — Install and Upgrade](../install-upgrade/)
-- [Linux — Common Issues](../../troubleshooting/common-issues/)
+- [Install and upgrade](../install-upgrade/index.md)
+- [Common issues](../../troubleshooting/common-issues/index.md)
+- [Health checks](../health-checks/index.md)

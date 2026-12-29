@@ -59,20 +59,12 @@ free -h
 date
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 You can also see the status in the web page, under **Administration > DCNM Server**.
 
 If you have two servers for high availability:
 
 ```bash
 appmgr show ha-role
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 **Don't restart both servers at once.** Check which one is active first.
@@ -112,10 +104,6 @@ If DCNM and a switch disagree, **trust the switch**. Log in to it with SSH:
 show version
 show snmp user
 show logging last 100
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 

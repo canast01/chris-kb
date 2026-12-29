@@ -43,10 +43,6 @@ mysql_config_editor set --login-path=<name> --host=<host> --user=<user> --passwo
 mysql --login-path=<name>
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 The saved file hides the password from view, but **it isn't strongly protected**. Keep it readable only by you.
 
 Useful commands inside `mysql`:
@@ -69,10 +65,6 @@ mysqldump --login-path=<name> --single-transaction --routines --events \
 tail -1 <database>.sql
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 The last line should start with `-- Dump completed`. If it doesn't, the dump isn't complete.
 
 - `--single-transaction` lets people keep working, but only protects InnoDB tables. Don't change table structures while it runs
@@ -85,10 +77,6 @@ mysql --login-path=<name> -e "CREATE DATABASE <new_database>"
 mysql --login-path=<name> <new_database> < <database>.sql
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 !!! danger "A dump replaces tables"
     By default, a dump drops each table and makes it again. If you load it into the live database, **you lose the current data**. If a load stops with an error, don't use `--force`. Find the cause and start again in a new database.
 
@@ -97,10 +85,6 @@ Output varies by version. A blank result isn't a pass.
 ```bash
 mysqlbinlog --login-path=<name> --read-from-remote-server \
   --base64-output=DECODE-ROWS --verbose <binlog_file> | less
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 This only shows the changes. **Don't pipe it into a live server.** See [Go back to a point in time](backup-restore.md#go-back-to-a-point-in-time).

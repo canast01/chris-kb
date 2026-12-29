@@ -50,10 +50,6 @@ q3 -> tel: "Charts"
 nc -zv <switch-ip> 443
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 2. On the switch, run `ipfilter --show`. The filter must allow SANnav's address
 3. Check that SANnav and the switch use the same choice of HTTP or HTTPS
 4. Check the login that SANnav has for the switch. It can't use `root` or `maintenance`
@@ -74,10 +70,6 @@ As `sannavmgr`, start the SANnav menu and choose **8) Monitor and Troubleshoot S
 ```bash
 cd <install_home>/bin
 ./sannavcc
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Then choose **7) Troubleshoot SNMP and Syslog**. It tests the ports, the SNMP login and the alert address for the switches you name.

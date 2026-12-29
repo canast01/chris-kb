@@ -118,10 +118,6 @@ Follow [Access control](../security/access-control.md). Set the password with `\
       -D <data_folder> -X stream -P -R
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 4. Start PostgreSQL on the replica
 5. On the primary, check that `pg_stat_replication` shows it as `streaming`
 

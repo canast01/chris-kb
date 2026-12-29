@@ -66,10 +66,6 @@ powermt display ports
 powermt check_registration
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Write down:
 
 - When it started, and what changed before that

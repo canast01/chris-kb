@@ -70,10 +70,6 @@ cd <prerequisites_home>/bin
 ./sannavcc
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 **Don't turn off SELinux on the appliance.** Broadcom only supports the 3.0.1x OVA with it on.
 
 ## Show a Login Banner

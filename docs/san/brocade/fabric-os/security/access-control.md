@@ -55,10 +55,6 @@ userconfig --show -a
 roleconfig --show -all
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 
 ## IP Filter
 
@@ -66,10 +62,6 @@ The IP filter is the switch's own firewall for management. It doesn't affect sto
 
 ```bash
 ipfilter --show
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Switches with 9.2's default settings allow SSH (22), HTTPS (443), SNMP (161) and time (123), and block Telnet (23) and HTTP (80). **They allow them from any address.** To limit that to your management network, use your own policy.
@@ -101,10 +93,6 @@ The SCC policy lists the switches that can join.
 ```bash
 secpolicyshow
 fddcfg --showall
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 `fddcfg --showall` shows if the policy is the same across the fabric. **Strict** mode makes every switch use the same list.

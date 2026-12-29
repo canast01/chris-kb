@@ -55,10 +55,6 @@ sudo -u postgres pgbackrest --stanza=<stanza> info
 sudo -u postgres pgbackrest --stanza=<stanza> check
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `info` lists the backups. `check` proves that WAL files reach the backup storage. **Neither one proves that a restore works.**
 
 Check archiving on the primary too:
@@ -81,10 +77,6 @@ pg_verifybackup <empty_folder>
 backup successfully verified
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `pg_verifybackup` finds missing or changed files. PostgreSQL's guide says you should still do test restores.
 
 ## Test a Restore
@@ -100,10 +92,6 @@ Use a **separate test server** with the same major version and nothing you need 
     sudo -u postgres pgbackrest --stanza=<stanza> --archive-mode=off restore
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 4. Start PostgreSQL. Compare the tables, row counts and newest records with what you expect
 5. Write down the date and how long it took. That's your real recovery time
 
@@ -116,10 +104,6 @@ Do this on a new server, not on top of the damaged one.
 ```bash
 sudo -u postgres pgbackrest --stanza=<stanza> --archive-mode=off \
   --type=time "--target=2026-12-20 23:38:56+00" --target-action=pause restore
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 - Pick a time **just before** the mistake, and include the time zone

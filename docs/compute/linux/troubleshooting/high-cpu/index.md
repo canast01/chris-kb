@@ -4,288 +4,153 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "High CPU Troubleshooting reference covering Overview, CPU Threshold Reference, Diagnostic Flowchart, Windows CPU Diagnosis, VMware ESXi: esxtop CPU..."
+description: "Find out why a Linux server has high CPU or high load: which program, which thread, or a slow disk, and calm it down safely."
 ---
 # High CPU Troubleshooting
 
 <div class="kb-summary">
-High CPU Troubleshooting reference covering Overview, CPU Threshold Reference, Diagnostic Flowchart, Windows CPU Diagnosis, VMware ESXi: esxtop CPU Analysis and 4 more sections.
+Find out what keeps the processor busy, and calm it down safely.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
+
+```d2
+direction: down
+a: "Run vmstat"
+q: "What is high?" {shape: diamond}
+b: "Find the program"
+c: "Check the disks"
+d: "Ask the host team"
+a -> q
+q -> b: "us or sy"
+q -> c: "wa or b"
+q -> d: "st"
+```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** finding the cause only reads. Stopping a program affects users, so ask its owner first
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+For other systems, see [Windows Server](../../../windows-server/troubleshooting/common-issues/index.md), [MySQL](../../mysql/troubleshooting/common-issues.md) and [PostgreSQL](../../postgresql/troubleshooting/common-issues.md).
 
-## Overview
-
-High CPU utilization causes application latency, request queuing, and service instability. Effective diagnosis requires platform-specific tools to distinguish user-space runaway processes, kernel-level contention, JVM thread saturation, and hypervisor-level CPU ready time — each with different remediation paths.
-
----
-
-## CPU Threshold Reference
-
-| Platform | Metric | Warning | Critical | Action |
-|---|---|---|---|---|
-| Linux | Overall CPU % (top) | >70% sustained 5 min | >90% sustained 2 min | Identify top process; check recent deploy |
-| Linux | Load average vs vCPU count | Load > vCPU count | Load > 2x vCPU count | Check for blocked I/O or CPU-bound tasks |
-| Windows | CPU % (Task Manager) | >80% sustained | >95% sustained | perfmon; process tree analysis |
-| VMware ESXi host | Overall host CPU % | >70% | >85% | Check VM density; DRS balancing |
-| VMware VM | %RDY (CPU Ready) | >5% | >10% | Reduce vCPU count; migrate VM; DRS |
-| VMware VM | %CSTP (Co-Stop) | >3% | >5% | Reduce vCPU count on SMP VMs |
-| JVM | GC CPU overhead | >10% of CPU | >25% of CPU | Heap analysis; GC tuning |
-| Database | CPU during query | Spikes >80% | Sustained >90% | Slow query log; missing indexes |
-
----
-
-## Diagnostic Flowchart
-
-```d2
-direction: right
-
-A: "High CPU Alert" {shape: rectangle}
-C: "top / htop — identify PID\nps aux --sort=-%cpu" {shape: rectangle}
-E: "perf top — identify kernel function\nCheck for storage I/O wait driving ksoftirqd" {shape: rectangle}
-G: "Identify process\nCheck parent: pstree -p PID" {shape: rectangle}
-I: "kill -15 PID\nMonitor recovery" {shape: rectangle}
-J: "Notify app owner\nCapture thread dump first" {shape: rectangle}
-K: "Check if same binary\nPossibly fork bomb or worker threads" {shape: rectangle}
-L: "Get-Process sort CPU\nperfmon counter: % Processor Time" {shape: rectangle}
-N: "Check service dependencies\nEvent log for errors" {shape: rectangle}
-O: "Capture process dump\nDebug or rollback" {shape: rectangle}
-P: "esxtop — check %RDY %CSTP\nFilter: G for group, H for host" {shape: rectangle}
-R: "Host overcommitted\nDRS / migrate VM / reduce vCPU" {shape: rectangle}
-S: "CPU issue is inside guest\nFollow Linux or Windows path" {shape: rectangle}
-T: "jstack PID — thread dump\nCheck for BLOCKED threads" {shape: rectangle}
-V: "jstat -gcutil PID 1000\nAnalyze heap usage" {shape: rectangle}
-W: "Find CPU-burning thread\nCorrelate thread ID hex to jstack output" {shape: rectangle}
-
-```
-
-### perf — Deeper Kernel Analysis
+## 1. Is It Really the Processor?
 
 ```bash
-# Record 30 seconds of CPU activity
-perf record -g -a sleep 30
-
-# Generate report
-perf report --stdio | head -40
-
-# Flame graph approach
-perf script | stackcollapse-perf.pl | flamegraph.pl > cpu_flame.svg
+nproc
+uptime
+vmstat 1 5
 ```
 
-### Safe Process Termination
+Load counts programs that run **and** programs that wait for a disk. So a high load with a high `id` (idle) means slow storage, not a busy processor.
+
+| Column in `vmstat` | High means |
+|---|---|
+| `us` | A program is busy |
+| `sy` | The kernel is busy, often with the network, disks or many small tasks |
+| `wa` | Programs wait for a disk. See [Slow disks](../common-issues/index.md#slow-disks) |
+| `st` | The virtualization host gives this server too little time |
+
+A busy processor isn't always a problem. If users don't notice, it may just be working hard.
+
+## 2. Which Program?
 
 ```bash
-# Send SIGTERM first (graceful)
-kill -15 14321
-
-# Wait 10 seconds; if still running:
-kill -9 14321
-
-# For a runaway cgroup (containerised service):
-systemctl stop application-service
-
-# Throttle CPU via cgroup without killing (temporary relief)
-systemctl set-property application.service CPUQuota=50%
+top -b -n1 -o %CPU | head -20
+pidstat 1 5
 ```
 
----
-
-## Windows CPU Diagnosis
-
-```powershell
-# Top CPU consumers — snapshot
-Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 |
-    Select-Object Name, Id, CPU, WorkingSet, Description | Format-Table -AutoSize
-
-# Example output:
-# Name          Id      CPU WorkingSet Description
-# java        4512  48923.4  845557760 Java Platform SE
-# sqlservr    1024  12401.2 2147483648 SQL Server Windows NT
-
-# Per-core CPU utilization
-Get-WmiObject Win32_Processor | Select-Object Name, LoadPercentage
-
-# perfmon — collect CPU counter
-$query = "select PercentProcessorTime from Win32_PerfFormattedData_PerfOS_Processor where Name='_Total'"
-(Get-WmiObject -Query $query).PercentProcessorTime
-
-# Continuous monitoring via typeperf
-typeperf "\Processor(_Total)\% Processor Time" -si 5 -sc 12
-
-# Check CPU affinity for a process
-$proc = Get-Process -Id 4512
-$proc.ProcessorAffinity
-```
-
----
-
-## VMware ESXi: esxtop CPU Analysis
+In `top`, 100% is **one** processor, so a program can show 400%.
 
 ```bash
-# Connect via SSH to ESXi host or run esxtop from vCenter
-esxtop
-
-# In esxtop, press 'c' for CPU view
-# Key columns:
-# %USED — percentage of physical CPU used
-# %RDY  — CPU Ready: VM waiting for physical CPU (guest vCPUs scheduled but host busy)
-# %CSTP — Co-Stop: SMP VMs waiting for all vCPUs to be scheduled simultaneously
-# %MLMTD — Hard limit reached (resource pool limit)
-# %SWPWT — Swap wait: memory swapping causing CPU stall
-
-# Export esxtop batch data for analysis
-esxtop -b -d 2 -n 30 > /tmp/esxtop_$(date +%Y%m%d_%H%M).csv
-
-# Filter for specific VM by name (press 'f' then select GID)
+ps -o pid,ppid,user,lstart,etime,cmd -p <process_id>
+systemctl status <process_id>
 ```
 
-### CPU Ready Time Interpretation
+These show who started it, when, and which service it belongs to.
 
-| %RDY Value | Interpretation | Action |
-|---|---|---|
-| 0–5% | Healthy | No action required |
-| 5–10% | Warning — minor contention | Monitor; check host CPU utilization |
-| 10–20% | Significant contention | Reduce vCPU count; DRS migration |
-| >20% | Critical | Immediate VM migration; host overloaded |
-| >30% | Severe | Emergency: evacuate VMs; add capacity |
+If you don't know the program, stop and think of **malware**, above all if it runs from `/tmp` or `/dev/shm`. Don't kill it. Call the security team first.
 
-```powershell
-# PowerCLI: get CPU Ready for all VMs on a host
-Get-VM | Get-Stat -Stat cpu.ready.summation -MaxSamples 5 -Realtime |
-    Group-Object Entity |
-    Select-Object @{N='VM';E={$_.Name}},
-                  @{N='CPUReady_ms';E={($_.Group | Measure-Object Value -Average).Average}} |
-    Sort-Object CPUReady_ms -Descending | Select-Object -First 10
+## 3. What Is It Doing?
 
-# Convert ms to %: Ready% = (Ready_ms / (20000 * vCPU_count)) * 100
-```
-
----
-
-## Java/JVM High CPU Troubleshooting
+Which thread?
 
 ```bash
-# Identify which Java thread is consuming CPU
-# Step 1: get PID
-ps aux | grep java
-# PID = 14321
-
-# Step 2: get top threads within that PID (Linux)
-top -H -p 14321
-# Note the TID of the highest CPU thread (e.g., TID 14456)
-
-# Step 3: convert TID to hex
-printf '%x\n' 14456
-# Output: 3878
-
-# Step 4: capture thread dump
-jstack 14321 > /tmp/jstack_$(date +%H%M%S).txt
-
-# Step 5: find thread 0x3878 in jstack output
-grep -A 20 "nid=0x3878" /tmp/jstack_$(date +%H%M%S).txt
-
-# Step 6: check GC overhead
-jstat -gcutil 14321 1000 10
-# Output:
-#   S0     S1     E      O      M     CCS    YGC     YGCT    FGC    FGCT     GCT
-#  0.00  95.32  88.12  99.01  97.64  95.52    854  120.412   42  310.897  431.309
-# ^ FGC=42 Full GCs, FGCT=310s → GC overhead is very high → heap exhaustion
+top -H -b -n1 -p <process_id> | head -20
 ```
 
----
-
-## Database CPU Spikes
-
-### MySQL / MariaDB
-
-```sql
--- Show currently running queries
-SHOW FULL PROCESSLIST;
-
--- Find long-running queries
-SELECT id, user, host, db, command, time, state, info
-FROM information_schema.processlist
-WHERE time > 10
-ORDER BY time DESC;
-
--- Check slow query log
--- my.cnf: slow_query_log=1, long_query_time=2
-SHOW VARIABLES LIKE 'slow_query_log%';
-```
-
-### Microsoft SQL Server
-
-```sql
--- Find top CPU queries
-SELECT TOP 10
-    qs.total_worker_time/qs.execution_count AS avg_cpu_us,
-    qs.execution_count,
-    SUBSTRING(qt.text, qs.statement_start_offset/2,
-        (CASE qs.statement_end_offset WHEN -1 THEN LEN(CONVERT(nvarchar(max), qt.text)) * 2
-         ELSE qs.statement_end_offset END - qs.statement_start_offset)/2) AS query_text
-FROM sys.dm_exec_query_stats qs
-CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) qt
-ORDER BY avg_cpu_us DESC;
-
--- Check for blocking
-SELECT blocking_session_id, session_id, wait_type, wait_time, cpu_time
-FROM sys.dm_exec_requests
-WHERE blocking_session_id <> 0;
-```
-
----
-
-## Recent Change Correlation
+Which part of the program, or of the kernel?
 
 ```bash
-# Check for deployments, package installs, or cron jobs at time of spike
-grep "Install\|deploy\|update" /var/log/dpkg.log | tail -20   # Debian/Ubuntu
-grep "Install\|deploy\|update" /var/log/yum.log | tail -20    # RHEL
-
-# Check cron jobs that ran during the spike window
-grep "CMD" /var/log/cron | grep "08:00\|08:05\|08:10"
-
-# Check systemd service start times
-systemctl list-units --state=active --type=service |
-    xargs -I{} systemctl show {} --property=ActiveEnterTimestamp
+perf top -p <process_id>
 ```
 
----
+For **Java**, take three thread dumps, ten seconds apart:
 
-## Escalation Criteria
+```bash
+jcmd <process_id> Thread.print > /tmp/threads-1.txt
+```
 
-Escalate to application team, platform team, or vendor when:
+Look for the busy thread's number after `nid=`. Older Java versions show it in hexadecimal: `printf '%x\n' <thread_id>` converts it. If the garbage collector's threads are the busy ones, Java probably needs more memory.
 
-- CPU utilization sustained >90% for >15 minutes with no identified runaway process
-- %RDY >20% on multiple VMs across the same ESXi host simultaneously (capacity event)
-- JVM thread dump shows deadlock or all threads BLOCKED (application bug)
-- CPU spike correlates with a database query that cannot be killed without data risk
-- Kernel CPU (sy%) >50% indicating potential kernel bug or driver issue
-- CPU throttling via cgroup/resource pool is masking an unresolved application fault
-- Security scan or crypto mining suspected (unexpected processes, outbound connections)
-- Host hardware fault suspected: check `esxcli hardware cpu list` and IPMI/iLO SEL logs
+`strace` slows a program down a lot. Don't use it on a busy production service without asking.
 
----
+## 4. What Changed?
 
-## Verify resolution
+```bash
+journalctl --since "<start_time>" --until "<end_time>" -p warning
+systemctl list-timers --all
+dnf history | head
+```
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+Backups, virus scans and scheduled jobs are common causes. Is it at the same time each day?
+
+## 5. Calm It Down
+
+From the gentlest to the hardest:
+
+1. Give it less priority:
+
+    ```bash
+    renice -n 10 -p <process_id>
+    ```
+
+2. Limit a service, until the next restart of the server. `200%` means two processors:
+
+    ```bash
+    systemctl set-property --runtime <service> CPUQuota=200%
+    ```
+
+3. Restart the service. See [Service restart](../../operations/runbooks/service-restart.md). Save the thread dumps first, because a restart removes the evidence.
+4. Stop one program. `kill` lets it finish its work:
+
+    ```bash
+    kill <process_id>
+    ```
+
+Use `kill -9` only as the last step, and **never on a database**.
+
+## When to Escalate
+
+- You can't find the program
+- `sy` stays high with no clear cause. That can be a driver or a kernel problem
+- The service gets busy again after each restart
+- You think it's malware
+
+Collect the data first. See [Escalation](../escalation/index.md).
+
+## Verify
+
+- `vmstat 1 5` looks like a normal day again
+- Users say that it's fast
+- You removed any temporary limit: `systemctl show <service> -p CPUQuotaPerSecUSec` says `infinity`
 
 ## See also
 
-- [Linux — Common Issues](../common-issues/)
-- [Linux — Diagnostics](../diagnostics/)
-- [Linux — Escalation](../escalation/)
-- [Linux — Procedures](../../operations/procedures/)
+- [Common issues](../common-issues/index.md)
+- [Diagnostics](../diagnostics/index.md)
+- [Health checks](../../operations/health-checks/index.md)

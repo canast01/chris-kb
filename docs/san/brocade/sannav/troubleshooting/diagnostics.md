@@ -46,10 +46,6 @@ uptime
 timedatectl
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 A full disk can stop SANnav. **Don't delete its files yourself**, because the database is there too.
 
 ## Step 2: SANnav Status
@@ -59,10 +55,6 @@ As `sannavmgr`, start the SANnav menu and choose **8) Monitor and Troubleshoot S
 ```bash
 cd <install_home>/bin
 ./sannavcc
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 | Choice | What it does |
@@ -82,10 +74,6 @@ The menu before this one can also **stop, restart and uninstall** SANnav. Read e
 ss -tuln
 nc -zv <switch-ip> 443
 ping -c 5 <switch-ip>
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Compare the open ports with [SANnav ports](../architecture/ports.md). The delay to each switch must be 100 ms or less.

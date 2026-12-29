@@ -96,10 +96,6 @@ curl --cacert "$CA" -u '<read-only-user>' \
   'https://<management-address>/api/types/pool/instances?compact=true&fields=id,name'
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 If the certificate isn't trusted, **don't turn the check off**. Fix the certificate or the CA file.
 
 ## Verify

@@ -2,167 +2,104 @@
 tags:
   - linux
   - operations
-description: "How to reboot a Linux server in a controlled way, with checks before and after."
+description: "Restart a Linux server safely: checks before, the restart itself, checks after, and what to do if the server does not come back."
 ---
 # Server Reboot Runbook
 
-
 <div class="kb-summary">
-How to reboot a Linux server in a controlled way, with checks before and after.
+Restart a Linux server safely, with checks before and after.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
-![Server Reboot Runbook](../../../../assets/compute-linux-operations-runbooks-server-reboot.svg)
 
-
-| Field | Value |
-|---|---|
-| Risk | Medium |
-| Approval | Change ticket required; maintenance window recommended for production |
-| Estimated time | 15–30 minutes (excludes application validation) |
-| Impact | Server and hosted services unavailable during reboot |
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Linux System" as B
-participant "Dependent System" as C
-
-A -> B: Process Flow
-B --> A: OK
-A -> B: Step 3  Reboot
-B --> A: OK
-A -> B: Step 4  Post-Reboot Validation
-B --> A: OK
-A -> B: Step 5  Application Health Confirmation
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-A -> B: Checklist
-B --> A: OK
-
-@enduml
+```d2
+direction: down
+a: "Check before"
+b: "Restart"
+q: "Is it back?" {shape: diamond}
+c: "Check after"
+d: "Use the console"
+a -> b -> q
+q -> c: "Yes"
+q -> d: "No, after 10 minutes"
 ```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root, or an account that may use `sudo`, and **working console access**. Test it before you start
+- **Changes:** get approval, agree on a time, and tell the users
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
-
-## Process Flow
-
-
-**Windows:**
-```powershell
-Stop-Service <service> -Force
-Get-Service <service>    # confirm Stopped
-```
-
-## Step 3 — Reboot
-
-**Linux:**
-```bash
-sudo shutdown -r +1 "Rebooting for maintenance — <reason>"
-# or immediate:
-sudo reboot
-```
-
-**Windows:**
-```powershell
-Restart-Computer -Force
-# With delay:
-shutdown /r /t 60 /c "Rebooting for maintenance"
-```
-
-**VMware VM via PowerCLI:**
-```powershell
-Restart-VMGuest -VM <vmname>
-```
-
-## Step 4 — Post-Reboot Validation
+## 1. Check Before
 
 ```bash
-# Confirm online
-ping -c 4 <server_ip>
-
-# Boot time and uptime
-uptime
-who -b
-
-# Failed services
+who
 systemctl --failed
-
-# Critical service status
-systemctl status <service1> <service2>
-
-# Review boot errors
-journalctl -b -p err
+uptime
+findmnt --verify
+df -h /boot
 ```
 
-**Windows:**
-```powershell
-# Services set to Automatic but not running
-Get-Service | Where-Object { $_.Status -ne 'Running' -and $_.StartType -eq 'Automatic' }
+- **`findmnt --verify`** finds mistakes in `/etc/fstab`. A wrong line there can stop the server from starting
+- If a service has already failed, write it down. Otherwise it looks as if the restart broke it
+- Is it part of a **cluster**? Move the work to another node first, and restart one node at a time
+- Is there a recent backup?
 
-# Recent system errors since boot
-Get-EventLog -LogName System -EntryType Error -Newest 20
-```
-
-## Step 5 — Application Health Confirmation
-
-Confirm with the application owner or run the service's own health check before closing the ticket.
+Save what's running, so that you can compare later:
 
 ```bash
-curl -sf https://<app-host>/health && echo OK
+systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}' | sort > /root/before.txt
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+## 2. Restart
 
-## Rollback
+Stop the application first, if its owner says so. Then:
 
-A reboot is inherently non-reversible. If a service fails to start post-reboot:
+```bash
+shutdown -r +5 "Restart for maintenance. Please save your work"
+```
 
-1. Check `journalctl -u <service> -n 100` or Windows Event Viewer
-2. Restore from last known-good config backup if a config change caused the failure
-3. Escalate to application owner if service cannot be recovered within SLA
+Changed your mind? `shutdown -c` cancels it.
 
-## Checklist
+Don't use `reboot -f` or the power button unless the server is stuck. They don't let programs save their data.
 
-- [ ] Change approved and maintenance window confirmed
-- [ ] Active users notified and logged off
-- [ ] Active jobs confirmed clear
-- [ ] Application services stopped gracefully
-- [ ] Reboot initiated
-- [ ] Server responds to ping
-- [ ] All services running
-- [ ] Application health confirmed by owner
-- [ ] Monitoring alert cleared
-- [ ] Change ticket closed
+## 3. Check After
 
----
+```bash
+uptime
+uname -r
+systemctl --failed
+journalctl -b -p err --no-pager | tail -30
+systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}' | sort | diff /root/before.txt -
+```
+
+The last command shows services that ran before but not now (`<`), and the other way round (`>`). A service that ran before but not now may only have been started by hand. Turn it on for every start with `systemctl enable --now <service>`.
+
+## If It Doesn't Come Back
+
+Physical servers can take 10 minutes or more to start. After that, open the console:
+
+| You see | What to do |
+|---|---|
+| "You are in emergency mode" | Often a bad line in `/etc/fstab`. Log in as root, put `#` in front of the line, and restart |
+| A kernel panic | Restart, and choose the older kernel in the boot menu |
+| A login prompt, but no network | Check `ip -br address`, and the network settings |
+| Nothing at all | Check the power and the hardware, or the virtual machine's host |
+
+If you can't fix it in the agreed time, restore the snapshot or the backup.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- The server runs the kernel you expected
+- No new failed services
+- The application's owner has tested it
+- Monitoring is green, and the users know it's done
 
 ## See also
 
-- [Disk Space Cleanup Runbook](disk-space-cleanup.md)
-- [Service Restart Runbook](service-restart.md)
-- [Linux — Operational Runbooks](index.md)
-- [Linux — Architecture](../../../architecture/)
-- [Linux Server — Initial Deployment](../../../deploy/)
-- [Linux — Security](../../../security/)
-- [Linux — Troubleshooting](../../../troubleshooting/)
+- [Install and upgrade](../install-upgrade/index.md)
+- [Service restart](service-restart.md)
+- [Escalation](../../troubleshooting/escalation/index.md)

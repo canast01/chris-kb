@@ -77,10 +77,6 @@ get_group_state group=<group>
 get_events_log
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 **2. The logs:** in Unisphere for RecoverPoint, select **Admin > System Analysis Tools > Collect System Information**. Include both sites and the splitters. You may need `boxmgmt` rights to download the file.
 
 **3. What happened:**

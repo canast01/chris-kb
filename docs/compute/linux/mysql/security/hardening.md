@@ -42,10 +42,6 @@ e -> f
 sudo mysql_secure_installation
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 It can set password rules, remove accounts with no name, stop `root` from logging in over the network, and remove the test database. **Read each question.** Check that nobody uses the test database first.
 
 ## Limit Network Access
@@ -89,10 +85,6 @@ SHOW VARIABLES WHERE variable_name IN
 ```bash
 sudo stat -c '%a %U:%G %n' /var/lib/mysql
 ps -o user= -C mysqld
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Everything in the data folder should belong to `mysql`, and other users shouldn't be able to read it. MySQL should run as `mysql`, **not as root**. Files with passwords in them need mode `600`.

@@ -49,10 +49,6 @@ sudo tail -50 /var/log/mysqld.log
 df -h <data_folder>
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 On Ubuntu, the service is called `mysql`, and the log is usually `/var/log/mysql/error.log`. Common causes are a full disk, a mistake in a settings file and wrong file permissions.
 
 After a crash, MySQL repairs itself when it starts, and this can take a while. **Don't stop it while it's doing that.**
@@ -96,10 +92,6 @@ MySQL keeps one extra connection for administrators, so you can usually still ge
     free -h
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 3. Find what uses the most time:
 
     ```sql
@@ -118,10 +110,6 @@ MySQL keeps one extra connection for administrators, so you can usually still ge
 
     ```bash
     sudo du -xh --max-depth=1 <data_folder>
-    ```
-
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
     ```
 
 2. If it's the binary logs, [clean them up safely](../operations/procedures.md#clean-up-binary-logs)

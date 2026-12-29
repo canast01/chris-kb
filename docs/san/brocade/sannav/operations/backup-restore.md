@@ -94,10 +94,6 @@ cd <install_home>/bin
 ./sannavcc
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 3. Choose **6) Manage SANnav System Configurations**
 4. Choose **8) Restore SANnav Data**
 5. Enter the full path to the backup file, and wait for it to finish

@@ -39,10 +39,6 @@ show version
 show logging last 100
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Copy the **exact** message. Small differences in the wording matter.
 
 ## Port Messages

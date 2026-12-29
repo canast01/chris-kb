@@ -50,10 +50,6 @@ get_group_statistics group=<group>
 get_events_log
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Do this at **both** sites. Note the time and time zone. **If you can't reach a site, its state is unknown, not healthy.**
 
 ## Step 1: Splitter
@@ -80,10 +76,6 @@ get_group_state output_entity=link
 get_cluster_traffic_statistics
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 | You see | Likely cause |
 |---|---|
 | Every link is down | The network, a firewall rule or the VPN |
@@ -102,10 +94,6 @@ Give the network team the WAN addresses of both sites, the [ports](../architectu
 ```bash
 ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA cluster>"
 get_images group=<group> copy=<copy>
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 A full journal is normal. See [Common Issues](common-issues.md#a-full-journal-is-normal).

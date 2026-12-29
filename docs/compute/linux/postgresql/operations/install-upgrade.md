@@ -56,10 +56,6 @@ sudo systemctl restart postgresql-16
 sudo -u postgres psql -c "SELECT version();"
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 The restart disconnects everyone. Update the replicas first, then the primary. Some minor releases need an extra step, so read the release notes.
 
 ## Get Ready for a Major Upgrade
@@ -74,18 +70,10 @@ The restart disconnects everyone. Update the replicas first, then the primary. S
     sudo -u postgres psql -c "SHOW data_checksums;"
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 Both servers must match. From version 18, new servers have checksums **on**. If the old one says `off`, create the new one with them off:
 
 ```bash
 sudo PGSETUP_INITDB_OPTIONS="--no-data-checksums" /usr/pgsql-19/bin/postgresql-19-setup initdb
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 If it says `on`, leave that option out when you go to 18 or later. For 17 or earlier, use `--data-checksums`.
@@ -109,10 +97,6 @@ sudo -u postgres /usr/pgsql-19/bin/pg_upgrade --check \
 *Clusters are compatible*
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Always run the **new** version's `pg_upgrade`. Fix everything it reports, then check again.
 
 ## Upgrade
@@ -124,20 +108,12 @@ Always run the **new** version's `pg_upgrade`. Fix everything it reports, then c
     sudo systemctl stop postgresql-16 postgresql-19
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 3. Run the command from the check again, but without `--check`. Add `--jobs` and the number of CPU cores
 4. Start the new server, and stop the old one from starting by itself:
 
     ```bash
     sudo systemctl disable postgresql-16
     sudo systemctl enable --now postgresql-19
-    ```
-
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
     ```
 
 5. Run any scripts that `pg_upgrade` told you to run
@@ -151,10 +127,6 @@ Queries can be very slow until you do this. For version 18 and later:
 ```bash
 sudo -u postgres /usr/pgsql-19/bin/vacuumdb --all --analyze-in-stages --missing-stats-only
 sudo -u postgres /usr/pgsql-19/bin/vacuumdb --all --analyze-only
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 For version 17 and earlier, run `vacuumdb --all --analyze-in-stages`.

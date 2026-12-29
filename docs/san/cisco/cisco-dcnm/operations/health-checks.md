@@ -69,10 +69,6 @@ free -h
 date
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Write down how full each disk is. A number that grows every week matters more than one reading. If the clock is wrong, people may not be able to log in, and log times won't match the switches.
 
 **If you have two servers**, check that the **Native HA** status is **OK**.
@@ -83,10 +79,6 @@ DCNM can show old information. On one switch in each fabric, compare the active 
 
 ```bash
 show zoneset active vsan 10
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 `10` is an example VSAN. If they're different, trust the switch, then rediscover the fabric. See [Procedures](procedures.md#rediscover-a-fabric).

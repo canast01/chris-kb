@@ -2,205 +2,144 @@
 tags:
   - linux
   - operations
-description: "Commands, syntax, and quick reference. Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted."
+description: "Everyday Linux commands for RHEL, Rocky and Ubuntu, grouped by task, with a clear mark on commands that change something."
 ---
 # Linux — CLI Reference
 
 <div class="kb-summary">
-Commands, syntax, and quick reference. Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted.
+The everyday Linux commands, and which ones change something.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
 
-Commands, syntax, and quick reference.
+```d2
+direction: right
+a: "Look first"
+b: "Agree on the change"
+c: "Change one thing"
+d: "Check again"
+a -> b -> c -> d
+```
 
-Commonly used Linux administration commands, grouped by category. Applies to RHEL 8/9 and Ubuntu 22.04 unless noted.
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** the first part of this page only reads. The second part changes things, so get approval first
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Commands That Only Read
 
-## Command Categories
-
-![Command Categories](../../../../assets/compute-linux-operations-cli-reference-mermaid-svg.svg)
-
-## Process Management
+### The system
 
 ```bash
-ps aux                              # All processes
-ps aux --sort=-%cpu | head -15      # Top CPU consumers
-ps aux --sort=-%mem | head -15      # Top memory consumers
-ps -eLf | sort -k4 -rn | head -20  # Per-thread CPU
-kill -9 <PID>                       # Force kill
-pkill -f <process-name>             # Kill by name
-nohup <command> &                   # Run detached
-jobs                                # List background jobs
+cat /etc/os-release
+uname -r
+uptime
+hostnamectl
+timedatectl
 ```
 
-## Disk and Filesystem
+### Processor and memory
 
 ```bash
-lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE
-df -h                               # Filesystem usage
-df -i                               # Inode usage
-du -sh <path>                       # Directory size
-du -sh /* 2>/dev/null | sort -h     # Find large directories
-fdisk -l /dev/sdb                   # Partition table
-parted /dev/sdb print
-mount /dev/vg/lv /mnt/point
-umount /mnt/point
+nproc
+top -b -n1 | head -20
+ps aux --sort=-%cpu | head
+ps aux --sort=-%mem | head
+free -h
+vmstat 1 5
 ```
 
-## LVM
+In `free`, look at **available**, not **free**. Linux uses spare memory to speed up the disks, and gives it back when needed.
+
+### Disks
 
 ```bash
-pvs / pvdisplay                     # Physical volumes
-vgs / vgdisplay                     # Volume groups
-lvs / lvdisplay                     # Logical volumes
-pvcreate /dev/sdb
-vgcreate vg_name /dev/sdb
-lvcreate -L 50G -n lv_name vg_name
-lvextend -L +20G /dev/vg/lv
-xfs_growfs /mount/point             # Grow XFS online
-resize2fs /dev/vg/lv                # Grow ext4 online
+df -hT
+df -i
+lsblk -f
+findmnt
+pvs; vgs; lvs
+iostat -xz 1 5
 ```
 
-## Networking
+`iostat` is in the `sysstat` package.
+
+### Network
 
 ```bash
-ip -br addr                         # Interface summary
-ip addr show <iface>
-ip route show
-ip route get <destination>
-ip link set <iface> up/down
-ss -tulnp                           # Listening ports
-ss -tnp state established           # Active connections
-ss -s                               # Connection summary
-ethtool <iface>                     # Physical link info
-nmcli connection show
-nmcli device status
+ip -br address
+ip route
+ss -tulpn
+ip -s link
+nmcli device status      # RHEL and Rocky
+netplan status           # Ubuntu 24.04 and later
+resolvectl status        # Ubuntu
 ```
 
-## Logging (journalctl)
+### Services and logs
 
 ```bash
-journalctl -p err --since "1 hour ago"
-journalctl -u <service> -f          # Follow
-journalctl -u <service> -n 100      # Last 100 lines
-journalctl -b                       # This boot
-journalctl -b -1                    # Previous boot
-journalctl -k                       # Kernel messages only
-journalctl --disk-usage
-journalctl --vacuum-time=7d
+systemctl --failed
+systemctl status <service>
+systemctl list-unit-files --type=service --state=enabled
+journalctl -u <service> --since "1 hour ago"
+journalctl -b -1 -p err
+journalctl -k
 ```
 
-## User and Session Management
+`-b -1` shows the start before this one. It only works if the log is kept on disk.
 
+### Packages
 
-!!! danger "Commands that changed user accounts removed"
-    The old block showed users and sign-ins, but also created an account and included commands to **give it administrator access** and lock or unlock it. If anyone used it, check the account, its groups and the sign-in logs, and make sure another administrator can sign in. Use the guide for your Linux version, and make one approved change at a time. This is general safety guidance.
+| Task | RHEL and Rocky | Ubuntu |
+|---|---|---|
+| See updates | `dnf check-update` | `apt list --upgradable` |
+| Is it installed? | `rpm -q <package>` | `dpkg -l <package>` |
+| Which package owns a file? | `rpm -qf <file>` | `dpkg -S <file>` |
+| See past changes | `dnf history` | `/var/log/apt/history.log` |
+
+`apt list` uses the last list it downloaded. Run `apt update` first to refresh it.
+
+### Users and access
 
 ```bash
-# Show recent and failed sign-ins (the second may need administrator access)
-last
-lastb
-
-# Show who is signed in
-who
-
-# Show one user and their groups
 id <user>
 getent passwd <user>
+last -n 20
+sudo -l -U <user>
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-## Firewall
-
-
-!!! danger "Commands that could lock people out removed"
-    The old block mixed checks and changes for two types of Linux. It could turn on a firewall that only allowed SSH **from one network range**. **If someone used it, keep every working session open, even if sign-ins still work.** Contact the server and security teams, and check approved console access. From a **separate** session, test an allowed account, emergency access and important services. **Don't restart SSH or the system, turn off the firewall, or keep changing settings.** Keep the logs. If people or services have lost access, treat it as an outage. This is general safety guidance. It wasn't checked against a vendor guide.
+### Firewall
 
 ```bash
-# View or check only. Some commands only work on certain Linux versions
-sudo sshd -t
-sudo sshd -T
-sudo firewall-cmd --get-active-zones
-sudo firewall-cmd --list-all
-sudo ufw status verbose
+firewall-cmd --get-active-zones    # RHEL and Rocky
+firewall-cmd --list-all            # RHEL and Rocky
+ufw status verbose                 # Ubuntu
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+## Commands That Change Something
 
-**To change a firewall safely:**
+| Command | What to know |
+|---|---|
+| `systemctl restart <service>` | Users may lose their connection. `reload` is gentler, if the service supports it |
+| `kill <process_id>` | Asks the program to stop. Use `kill -9` only if that fails: it can't save its work |
+| `lvextend -r -L +<size>G <volume>` | Grows the volume **and** the file system. XFS can't be made smaller again |
+| `chronyc makestep` | The clock jumps. That can upset databases and clusters |
+| `systemctl mask <service>` | Nothing can start the service, until you `unmask` it |
+| `journalctl --vacuum-time=7d` | Deletes older logs for good |
 
-1. List every needed connection with its owner. Include admin access, DNS, time, monitoring, backups and apps. Check IPv4 **and** IPv6.
-2. Check which zone or profile each network connection uses, and find every existing rule. Save the settings.
-3. Keep a session open, and test approved console access and the plan for undoing the change.
-4. Get approval. On a test server, add the exact access rules **before** you block anything. Check that the rules are active, and test them from a **new** session.
-5. Make the block rule a separate, approved change. Test access that should work **and** access that should be blocked. **Don't open SSH or remote desktop to every network.**
-6. If anything is wrong, stop and use only the tested plan. Check that the rules are still right after the next approved restart.
-
-## Performance / Diagnostics
-
-```bash
-uptime                              # Load average
-top -b -n1 | head -25               # CPU/memory snapshot
-htop                                # Interactive process viewer
-vmstat 1 5                          # VM stats (CPU, swap, I/O)
-iostat -xz 1 5                      # Disk I/O per device
-mpstat -P ALL 1 3                   # Per-CPU usage
-free -h                             # Memory summary
-iotop -o -P                         # Processes doing I/O
-strace -p <PID>                     # Syscall trace
-lsof -p <PID>                       # Open files for a process
-lsof <file>                         # Which process has a file open
-```
-
-## File Operations
-
-```bash
-find /path -name "*.log" -mtime +30         # Files older than 30 days
-find /path -size +100M -type f 2>/dev/null  # Files larger than 100 MB
-find /etc -newer /etc/passwd -type f        # Recently modified in /etc
-tar -czf archive.tar.gz /path/to/dir        # Create archive
-tar -xzf archive.tar.gz -C /dest/           # Extract archive
-rsync -avz /src/ user@host:/dest/           # Sync files remotely
-chmod 750 /path
-chown user:group /path
-```
-
-## NTP / Time
-
-```bash
-timedatectl status
-timedatectl set-timezone Europe/Athens
-chronyc tracking
-chronyc sources -v
-chronyc makestep                    # Force immediate sync
-```
-
----
+To add users, change the network or grow a disk, follow the [procedures](../procedures/index.md).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+After any change, look again with the command you used before it. Then check the application itself.
 
 ## See also
 
-- [Linux — Procedures](../procedures/)
-- [Linux — Scripts](../scripts/)
-- [Linux — Health Checks](../health-checks/)
+- [Procedures](../procedures/index.md)
+- [Health checks](../health-checks/index.md)
+- [Scripts](../scripts/index.md)

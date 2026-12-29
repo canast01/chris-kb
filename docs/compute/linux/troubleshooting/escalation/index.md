@@ -65,7 +65,7 @@ Run these before opening the case.
 |---|---|---|
 | OS version | `cat /etc/os-release` | RHEL 8/9 or Ubuntu 22.04/24.04 |
 | Kernel version | `uname -r` | Note full kernel version + variant |
-| Subscription status (RHEL) | `subscription-manager status` | `Overall Status: Current` |
+| Subscription status (RHEL) | `subscription-manager identity` | A system identity and your organization |
 | Ubuntu Pro status | `pro status` | `SERVICE: esm-infra / esm-apps: enabled` |
 | Disk space | `df -h` | No partition at 100% |
 | Memory pressure | `free -h` | Some free RAM; or identify OOM situation |
@@ -281,17 +281,19 @@ ausearch -m AVC -ts recent 2>/dev/null | tail -20
 
 | Version | Full Support EOL | Maintenance Support EOL | ELS |
 |---|---|---|---|
+| RHEL 10 | May 2030 | May 2035 | Optional add-on |
 | RHEL 9 | May 2027 | May 2032 | Optional add-on |
 | RHEL 8 | May 2024 | May 2029 | Optional add-on |
-| RHEL 7 | August 2019 | June 2024 | Available until June 2028 |
+| RHEL 7 | August 2019 | June 2024 | Available until May 2029 |
 
 ### Ubuntu LTS
 
 | Version | Standard Support | Ubuntu Pro | Notes |
 |---|---|---|---|
-| Ubuntu 24.04 LTS | April 2029 | April 2034 | Current LTS |
-| Ubuntu 22.04 LTS | April 2027 | April 2032 | Active LTS |
-| Ubuntu 20.04 LTS | April 2025 | April 2030 | ESM only |
+| Ubuntu 26.04 LTS | May 2031 | May 2036 | Current LTS |
+| Ubuntu 24.04 LTS | May 2029 | May 2034 | Active LTS |
+| Ubuntu 22.04 LTS | May 2027 | May 2032 | Active LTS |
+| Ubuntu 20.04 LTS | May 2025 | May 2030 | ESM only |
 
 ---
 

@@ -52,10 +52,6 @@ cfgactvshow
 cfgtransshow
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 4. If `cfgtransshow` shows an open change, someone else is editing the zoning. SANnav **can't change it until they finish**. Find that person. Don't cancel their work
 5. If the zoning is right, scan for storage again on the host
 
@@ -68,10 +64,6 @@ Check the switch itself:
 ```bash
 firmwareshow
 firmwaredownloadstatus
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 If the switch has the new version, SANnav will catch up. It refreshes about every **15 minutes**. To do it now, go to **SANnav > SAN Monitoring > Fabric Discovery** and choose **Rediscover**.
@@ -94,10 +86,6 @@ SANnav's own certificates last **13 months**. Check which one you have:
 ```bash
 openssl s_client -connect <sannav-name>:443 -servername <sannav-name> </dev/null 2>/dev/null \
   | openssl x509 -noout -subject -issuer -dates
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 - If it has expired, or it's self-signed, [replace it](../security/encryption.md#replace-the-certificate)

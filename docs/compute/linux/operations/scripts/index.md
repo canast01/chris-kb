@@ -2,144 +2,148 @@
 tags:
   - linux
   - operations
-description: "Automation scripts and reusable code. Scripts stored in the team's Git repository. All are idempotent and safe to run on production systems. Output logged..."
+description: "Three small read-only Bash scripts: check disk space, report updates and restarts on many servers, and list who has access."
 ---
 # Linux — Scripts
 
 <div class="kb-summary">
-Automation scripts and reusable code. Scripts stored in the team's Git repository. All are idempotent and safe to run on production systems. Output logged to `/var/log/ops/` and forwarded to the central logging platform.
+Three read-only Bash scripts for checking your servers.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
-
-Automation scripts and reusable code.
-
-Scripts stored in the team's Git repository. All are idempotent and safe to run on production systems. Output logged to `/var/log/ops/` and forwarded to the central logging platform.
-
-## Before you begin
-
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
-
-## Script Deployment Flow
 
 ```d2
 direction: right
-
-gitRepo: "Git Repository\nscripts/linux/" {shape: rectangle}
-ansible: "Ansible Playbook\ndeploy-scripts.yml" {shape: rectangle}
-copy: "Copy to servers\n/usr/local/bin/" {shape: rectangle}
-cron: "Cron Schedule\ncrontab · systemd timer" {shape: rectangle}
-output: "Output\n/var/log/ops/ · logger" {shape: rectangle}
-siem: "SIEM / Log Platform\ncentralised logging" {shape: rectangle}
-
-gitRepo -> ansible
-ansible -> copy
-copy -> cron
-cron -> output
-output -> siem
+l: "servers.txt"
+s: "Script on your\nadmin computer"
+h: "Each server,\nover SSH"
+r: "Report"
+l -> s
+s -> h: "asks"
+h -> s: "answers"
+s -> r
 ```
 
-## patch-status-report.sh
+!!! note "What was checked"
+    The syntax and the logic were tested with sample data. The scripts weren't run on real servers, so try them on a test server first. They change nothing.
 
-Reports pending updates and last patch date:
+## Before you begin
+
+- **Access:** an SSH key for the servers. The second and third scripts need no root rights, but show more with them
+- **Changes:** none. These scripts only read
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## Check Disk Space
+
+Shows file systems that are at or over a limit. The exit code is `0` if all is well, `1` if one is too full, and `2` if the check itself failed.
 
 ```bash
-#!/bin/bash
-echo "=== Patch Status: $(hostname) at $(date) ==="
-
-# RHEL/CentOS
-if command -v dnf &>/dev/null; then
-    echo "Available updates:"
-    dnf check-update --quiet 2>/dev/null | grep -v "^$" | wc -l | xargs echo "  Packages:"
-    rpm -qa --last | head -5 | xargs echo "  Last installed:"
+#!/usr/bin/env bash
+# disk-check.sh [limit in percent]
+limit=${1:-80}
+if ! list=$(df -P -x tmpfs -x devtmpfs -x squashfs); then
+  echo "df failed" >&2
+  exit 2
 fi
+awk -v limit="$limit" '
+  NR > 1 && $5 + 0 >= limit { print $5, $6; bad = 1 }
+  END { exit bad + 0 }' <<< "$list"
+```
 
-# Ubuntu/Debian
-if command -v apt-get &>/dev/null; then
-    apt-get -q --just-print upgrade 2>/dev/null | grep "^Inst" | wc -l | xargs echo "  Packages pending:"
+`df` can hang if a network share is gone. If that happens, add `-l` to check only local disks.
+
+### Run it every hour
+
+A systemd timer keeps the result in the log. Save the script as `/usr/local/bin/disk-check.sh`, owned by root, and make these two files:
+
+```ini
+# /etc/systemd/system/disk-check.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/disk-check.sh 80
+```
+
+```ini
+# /etc/systemd/system/disk-check.timer
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+```bash
+chmod 755 /usr/local/bin/disk-check.sh
+systemctl daemon-reload
+systemctl enable --now disk-check.timer
+systemctl list-timers disk-check.timer
+```
+
+If a disk is too full, the service shows up in `systemctl --failed`, where your monitoring can see it.
+
+## Report Updates and Restarts
+
+Put one server name on each line of `servers.txt`.
+
+```bash
+#!/usr/bin/env bash
+# patch-report.sh servers.txt
+[ -r "$1" ] || { echo "usage: $0 servers.txt" >&2; exit 2; }
+echo "server,system,kernel,days_up,restart_needed,failed_services"
+while IFS= read -r host || [ -n "$host" ]; do
+  case $host in ''|\#*) continue ;; esac
+  ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" bash -s <<'REMOTE' || echo "$host,NO ANSWER,,,,"
+. /etc/os-release
+days=$(awk '{ print int($1 / 86400) }' /proc/uptime)
+if [ "$ID" = ubuntu ]; then
+  if [ -e /run/reboot-required ]; then restart=yes; else restart=no; fi
+else
+  out=$(dnf needs-restarting -r 2>&1 < /dev/null); code=$?
+  case "$code:$out" in
+    0:*) restart=no ;;
+    1:*"Reboot is required"*) restart=yes ;;
+    *) restart=unknown ;;
+  esac
 fi
+failed=$(systemctl --failed --no-legend --plain | wc -l)
+echo "$(hostname -s),$ID $VERSION_ID,$(uname -r),$days,$restart,$((failed))"
+REMOTE
+done < "$1"
 ```
 
-## user-audit.sh
+A server that doesn't answer shows `NO ANSWER`, so it isn't mistaken for a healthy one. `unknown` means that the restart check didn't work there.
 
-Lists local users, sudo group members, and last login dates:
+## List Who Has Access
 
-```bash
-#!/bin/bash
-echo "=== User Audit: $(hostname) at $(date) ==="
-echo "--- Local users with shell access ---"
-awk -F: '$7 !~ /nologin|false/ {print $1, $7}' /etc/passwd
-
-echo "--- Sudo group members ---"
-getent group sudo wheel 2>/dev/null
-
-echo "--- Last 10 logins ---"
-last -n 10 | head -10
-
-echo "--- Currently logged in ---"
-who
-```
-
-## disk-alert.sh
-
-Sends alert if any filesystem exceeds threshold — designed for cron:
+Run this on the server, as root.
 
 ```bash
-#!/bin/bash
-THRESHOLD=80
-ALERT_EMAIL="ops@corp.local"
-
-df -H | awk -v t=$THRESHOLD 'NR>1 && int($5) > t {
-    print "DISK ALERT on " ENVIRON["HOSTNAME"] ": " $6 " is " $5
-}' | while read -r line; do
-    echo "$line" | mail -s "[DISK ALERT] $(hostname)" "$ALERT_EMAIL"
-    logger "$line"
+#!/usr/bin/env bash
+# access-list.sh
+echo "== Accounts that can log in"
+getent passwd | awk -F: '$7 !~ /(nologin|false|sync|shutdown|halt)$/ { print $1, $7 }'
+echo "== Accounts with full root rights. Only root should be here"
+getent passwd | awk -F: '$3 == 0 { print $1 }'
+echo "== Members of the administrator groups"
+getent group wheel sudo
+echo "== Extra sudo rules"
+grep -rvE '^[[:space:]]*(#|$)' /etc/sudoers.d/
+echo "== SSH keys"
+getent passwd | while IFS=: read -r user _ _ _ _ home _; do
+  [ -s "$home/.ssh/authorized_keys" ] && echo "$user $(grep -cvE '^[[:space:]]*(#|$)' "$home/.ssh/authorized_keys")"
 done
 ```
 
-## Deployment
-
-Scripts are deployed and scheduled via Ansible:
-
-```yaml
-# tasks/deploy-scripts.yml
-- name: Copy operational scripts
-  copy:
-    src: "{{ item }}"
-    dest: /usr/local/bin/
-    mode: "0750"
-    owner: root
-    group: root
-  loop:
-    - system-health-check.sh
-    - disk-alert.sh
-
-- name: Schedule disk alert via cron
-  cron:
-    name: disk-alert
-    minute: "0"
-    hour: "*/4"
-    job: /usr/local/bin/disk-alert.sh
-    user: root
-```
-
----
+People from Active Directory may not be in the first list, because SSSD doesn't list everyone by default. Use `realm list` to see who may log in.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+1. Compare the result for one server with what you see when you check it by hand.
+2. Add a server name that doesn't exist. The report should say `NO ANSWER`.
 
 ## See also
 
-- [Linux — Procedures](../procedures/)
-- [Linux — CLI Reference](../cli-reference/)
-- [Linux — Health Checks](../health-checks/)
+- [Health checks](../health-checks/index.md)
+- [Procedures](../procedures/index.md)
+- [Access control](../../security/access-control/index.md)

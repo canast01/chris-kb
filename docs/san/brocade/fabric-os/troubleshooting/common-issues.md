@@ -54,10 +54,6 @@ cfgactvshow
 cfgtransshow
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 | What you see | What to do |
 |---|---|
 | The port isn't `Online` | See [Port Is Down or Has Errors](#port-is-down-or-has-errors) |
@@ -74,10 +70,6 @@ Output varies by version. A blank result isn't a pass.
 portshow <port>
 sfpshow <port>
 porterrshow
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Run `porterrshow` twice, a few minutes apart. **Old errors don't matter. Numbers that keep going up do.**
@@ -107,10 +99,6 @@ islshow
 errdump
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `switchshow` gives the reason next to the port:
 
 | Reason | What it means |
@@ -134,10 +122,6 @@ fabricprincipal --show
 errdump
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 This is often harmless once the fabric is stable. **Don't force it back during the day:** `fabricprincipal --enable -force` rebuilds the fabric. Even then, Broadcom doesn't guarantee which switch will be chosen.
 
 ## A Slow Device Is Holding Up Others
@@ -149,10 +133,6 @@ mapsdb --show congestion
 sddquarantine --show
 porterrshow
 portperfshow -t 10
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 1. Find the port that MAPS names, and the device on it
@@ -169,10 +149,6 @@ sensorshow
 psshow
 fanshow
 tempshow
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 `mapsdb --show` gives the overall state, and the rules behind it. Replace failed fans and power supplies soon, because a second failure could stop the switch.

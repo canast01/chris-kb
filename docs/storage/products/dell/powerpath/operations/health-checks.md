@@ -44,10 +44,6 @@ powermt display options
 powermt display dev=all
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 | Check | Good | Not good |
 |---|---|---|
 | `powermt display` | Every adapter is there, with 0 dead paths | A dead path or a missing adapter |

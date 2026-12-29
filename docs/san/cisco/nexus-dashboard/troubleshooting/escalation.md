@@ -51,10 +51,6 @@ acs show nodes
 acs ntp show
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Then collect a [tech support file](diagnostics.md#collect-tech-support). Also note:
 
 - The date and time of the problem. Cisco asks for this

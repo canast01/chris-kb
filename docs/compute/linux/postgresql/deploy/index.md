@@ -52,10 +52,6 @@ sudo /usr/pgsql-18/bin/postgresql-18-setup initdb
 sudo systemctl enable --now postgresql-18
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 For another release or processor, get the commands from [postgresql.org](https://www.postgresql.org/download/linux/redhat/).
 
 ## Install on Ubuntu
@@ -65,10 +61,6 @@ sudo apt install -y postgresql-common
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
 sudo apt install -y postgresql-18
 pg_lsclusters
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 The package creates and starts the server for you.
@@ -95,10 +87,6 @@ Restart PostgreSQL to use these settings:
 sudo systemctl restart postgresql-18
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 On Ubuntu, the service is `postgresql@18-main`.
 
 ## Set the Login Rules
@@ -118,10 +106,6 @@ On RHEL, for the app's network only:
 ```bash
 sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.0.1.0/24 port port=5432 protocol=tcp accept'
 sudo firewall-cmd --reload
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## Create the App's Database
@@ -153,10 +137,6 @@ psql "host=<host> dbname=<database> user=<app_role> sslmode=verify-full sslrootc
 ----
   1
 (1 row)
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 - PostgreSQL starts by itself after a reboot

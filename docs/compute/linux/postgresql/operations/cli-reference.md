@@ -42,10 +42,6 @@ psql -h <host> -U <user> -d <database>
 psql -h <host> -U <user> -d <database> -c "SELECT version();"
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Don't put a password in the command. `psql` asks for it, or reads it from a `~/.pgpass` file that only you can read (`chmod 600`).
 
 | Inside psql | What it does |
@@ -70,10 +66,6 @@ createdb -U <user> <new_database>
 pg_restore -U <user> -d <new_database> -j 4 <database>.dump
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 - `pg_dump` doesn't stop people from reading or writing
 - **Restore into a new, empty database.** Then check it before anyone uses it
 - `pg_dump` leaves out roles. Save them with `pg_dumpall --globals-only`. That file holds password hashes, so protect it
@@ -88,10 +80,6 @@ Output varies by version. A blank result isn't a pass.
 
 ```bash
 pg_basebackup -h <host> -U <replication_role> -D <empty_folder> -X stream -P
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Add `-R` only when you're building a replica. See [Backup and restore](backup-restore.md).

@@ -58,10 +58,6 @@ show fcns database vsan 10
 show zoneset active vsan 10
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 | Check | What it tells you |
 |---|---|
 | The port isn't up | A cable, SFP or port problem. See [A Port Is Down](#a-port-is-down) |
@@ -74,10 +70,6 @@ Output varies by version. A blank result isn't a pass.
 
 ```bash
 show interface fc1/4
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 The first line gives the reason:
@@ -117,10 +109,6 @@ show zoneset active vsan 10
 show logging logfile | include MERGE
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Run them on **both** switches, and compare.
 
 !!! danger "Don't guess which side to keep"
@@ -139,10 +127,6 @@ show zone pending-diff vsan 10
 show zoneset active vsan 10
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 - If the zone isn't in the active zoning, nobody activated it
 - In enhanced mode, changes wait until someone runs `zone commit`. It applies **every** waiting change, including other people's, so read `show zone pending-diff` first
 
@@ -152,10 +136,6 @@ Output varies by version. A blank result isn't a pass.
 show interface fc1/4 counters
 show interface fc1/4 txwait-history
 show logging onboard txwait
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 **TxWait** is time that the port had data to send but had to wait. A high value on a host or array port points to a **slow device**. On a link between switches, the slow device is usually further along, so follow it to the last switch.
@@ -168,10 +148,6 @@ It wasn't saved. Check what you're about to save, because it includes everyone's
 
 ```bash
 show running-config diff
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Then run `copy running-config startup-config`.

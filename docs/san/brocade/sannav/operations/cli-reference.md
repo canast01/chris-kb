@@ -50,10 +50,6 @@ cd <install_home>/bin
 ./sannavcc
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `<install_home>` is the folder where SANnav was installed. Its name looks like `Portal_<version>_bld<number>`. In 3.0.0, the command also needs an option, so follow the guide for your version.
 
 | Choice | What it does | Risk |
@@ -93,10 +89,6 @@ cd <user_home>/sannavmgr_group_bin
 ./sannavcc
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## Check the Server
 
 ```bash
@@ -105,10 +97,6 @@ free -h
 uptime
 timedatectl
 nc -zv <switch-ip> 443
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 **Don't delete SANnav's files to free up space.** Its database is there too.

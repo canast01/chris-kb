@@ -106,10 +106,6 @@ ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA clus
 get_group_state output_entity=link
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 3. Check that alerts, time and sign-in still work
 
 A port test from your own computer **proves little**: the RPA's own firewall may block you, but allow the other RPAs.

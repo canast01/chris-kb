@@ -83,10 +83,6 @@ ssh <cluster-mgmt-ip> -l admin   # or your own CLI user; the prompt is "RPA clus
 get_roles
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `add_role`, `modify_role` and `remove_role` **change** access and need the Security permission. Read the CLI guide first.
 
 ## Review every three months

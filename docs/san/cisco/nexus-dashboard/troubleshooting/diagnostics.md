@@ -51,10 +51,6 @@ acs show nodes
 acs ntp show
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 | Command | What it shows |
 |---|---|
 | `acs health` | Problems in the cluster |
@@ -81,10 +77,6 @@ kubectl get pods -A
 acs opensearch health
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Look for pods that aren't `Running` or `Completed`, or that keep restarting. **Only look.** Cisco documents only read-only `kubectl` commands, so don't delete, restart or change anything with it.
 
 ## Check the Network
@@ -93,10 +85,6 @@ From another computer on the management network:
 
 ```bash
 nc -zv <node-address> 443
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 This only shows that the port answers. If it fails, check the node's power, then the firewall.
@@ -113,10 +101,6 @@ If that fails, log in to **each node** as `rescue-user` and run:
 
 ```bash
 acs techsupport collect
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 

@@ -41,10 +41,6 @@ acs version
 acs health
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## Known Limits
 
 | Issue | What it means for you |

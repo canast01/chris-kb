@@ -108,10 +108,6 @@ powermt display dev=all      # every device and every path
 powermt check_registration   # is the license valid?
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ---
 
 ## See also

@@ -55,10 +55,6 @@ mapsdb --show
 errdump
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Then run `supportsave` on **every switch involved**, not just the one that shows the fault. It asks for the server, the login and the folder. It can use FTP, SCP or SFTP. **Use SCP or SFTP**, because FTP sends the password as plain text.
 
 With SCP, test it before you need it. It makes many connections, and Broadcom warns that it can be very slow if each one asks for a password.

@@ -49,10 +49,6 @@ sudo journalctl -u <service> -n 50 --no-pager
 df -h <data_folder>
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 The service is often `postgresql-<version>` on RHEL and `postgresql@<version>-main` on Ubuntu. PostgreSQL's own log usually gives the real reason. Common ones are a full disk, a mistake in a settings file and a port that's already in use.
 
 **Never delete `postmaster.pid`** unless you're sure that no PostgreSQL process uses that data folder.
@@ -97,10 +93,6 @@ Ask the owner of the app at the top of the list to fix it. A connection pooler h
     free -h
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 3. If `pg_stat_statements` is installed, find what uses the most time:
 
     ```sql
@@ -120,10 +112,6 @@ Ask the owner of the app at the top of the list to fix it. A connection pooler h
 
     ```bash
     sudo du -xh --max-depth=1 <data_folder>
-    ```
-
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
     ```
 
 2. If `pg_wal` is large, check [archiving and slots](../operations/health-checks.md#run-this-routine). One of them is usually broken

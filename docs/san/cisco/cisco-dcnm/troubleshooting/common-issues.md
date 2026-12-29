@@ -59,10 +59,6 @@ df -h
 free -h
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 - If a disk is full, find out what's using it. **Don't delete database files or logs that you don't recognize.** If it's a virtual machine, adding disk space is safer
 - If a service is down, save the logs **before** you restart anything. See [Collect the Logs](diagnostics.md#collect-the-logs)
 

@@ -122,10 +122,6 @@ psql "host=<host> dbname=<database> user=<role> sslmode=verify-full \
   sslcert=client.crt sslkey=client.key sslrootcert=ca.crt"
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## LDAP
 
 ```text

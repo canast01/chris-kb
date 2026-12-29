@@ -83,10 +83,6 @@ cd <prerequisites_home>/bin
 ./sannavcc
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 5. As `sannavmgr`, start SANnav again (choice **3**), and check that it's running
 6. In the **new** installation folder, open the menu and choose **1) Install SANnav**. It finds the old version and asks if you want to upgrade
 7. Read each question before you answer. **Don't restart anything while it's working**

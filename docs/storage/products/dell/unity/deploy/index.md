@@ -121,10 +121,6 @@ Example from Dell's guide (selected lines):
 sudo multipath -ll
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 You should see paths to **both** SPs. How many depends on your ports and zoning, so compare with your design.
 
 5. Write some test data

@@ -52,10 +52,6 @@ mysqladmin --login-path=<name> ping
 mysqld is alive
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 It also says this when the login is refused, so run the rest in `mysql`.
 
 **2. Is there room for more connections?**
@@ -96,10 +92,6 @@ SHOW BINARY LOGS;
 ```bash
 df -h <data_folder>
 df -i <data_folder>
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## What Good Looks Like

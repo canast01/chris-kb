@@ -57,10 +57,6 @@ powermt display options > "$(hostname -s)-options-$(date +%F).txt"
 powermt save file=/root/powermt-$(date +%F)
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Open the files and check that they aren't blank. To also save the settings for the next restart, run `powermt save`. It **overwrites** the last saved settings.
 
 ## Bring settings back
@@ -74,10 +70,6 @@ Do this in an approved change:
 ```bash
 powermt load file=/root/powermt-2026-12-28
 powermt display dev=all
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 4. If everything is right, run `powermt save`. If not, **don't save**. Contact Dell Support.

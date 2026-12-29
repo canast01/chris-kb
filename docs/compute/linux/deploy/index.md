@@ -4,370 +4,143 @@ tags:
   - linux
 search:
   boost: 1.5
-description: "Linux Server initial deployment: OS install, NTP, syslog forwarding, hardening baseline, optional domain join, and post-install validation."
+description: "Build a new Linux server: choose a version, plan the disks, install, set the network and time, register, secure it, and hand it over."
 ---
 # Linux Server — Initial Deployment
 
 <div class="kb-summary">
-Linux Server initial deployment: OS install, NTP, syslog forwarding, hardening baseline, optional domain join, and post-install validation.
+Build a new Linux server that is up to date, secure and ready to hand over.
 
-*Applies to: RHEL 9 / Rocky Linux 9 (Ubuntu equivalents noted)*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
 
-This guide covers deploying a new Linux server from OS install through hardening, NTP, syslog forwarding, and optional domain join. Steps apply to RHEL 9 / Rocky Linux 9; Ubuntu equivalents are noted where commands differ.
-
----
-
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-install_the_os: "Install the OS" {shape: rectangle}
-configure_network_static_ip: "Configure Network (Static IP)" {shape: rectangle}
-configure_ntp: "Configure NTP" {shape: rectangle}
-register_with_subscription_manager_r: "Register with Subscription Manager (RHEL)" {shape: rectangle}
-apply_security_baseline: "Apply Security Baseline" {shape: rectangle}
-configure_ssh_hardening: "Configure SSH Hardening" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> install_the_os
-install_the_os -> configure_network_static_ip
-configure_network_static_ip -> configure_ntp
-configure_ntp -> register_with_subscription_manager_r
-register_with_subscription_manager_r -> apply_security_baseline
-apply_security_baseline -> configure_ssh_hardening
-configure_ssh_hardening -> validate
+direction: down
+a: "Plan"
+b: "Install"
+c: "Network and time"
+d: "Register and update"
+e: "Secure it"
+f: "Join the directory"
+g: "Verify and hand over"
+a -> b -> c -> d -> e -> f -> g
 ```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+- **Access:** the console of the server or virtual machine, and a root password or an administrator account
+- **Changes:** the name, IP address and DNS record agreed, and firewall rules requested
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+Building more than a few servers? Use a template, Kickstart (RHEL) or autoinstall (Ubuntu), so that they're all the same.
 
-## Install the OS
+## 1. Plan
 
-Boot from the RHEL/Rocky/Ubuntu Server ISO. Select **Minimal Install** (no GUI) to reduce the attack surface.
+**Version.** Take the newest one that your application supports. Check the [support dates](../operations/common-issues/index.md#support-dates).
 
-**Disk partitioning — recommended layout:**
+RHEL 10 and Rocky 10 need a newer processor (x86-64-v3). On a virtual machine, an old CPU compatibility setting can hide it.
 
-| Mount Point | Minimum Size | Notes |
-|-------------|-------------|-------|
-| `/boot` | 1 GB | ext4 |
-| `/boot/efi` | 600 MB | EFI systems only |
-| `/` | 20 GB | xfs (RHEL) or ext4 (Ubuntu) |
-| `/var` | 20 GB | Logs and spool; xfs |
-| `/var/log` | 10 GB | Separate to prevent log flooding from filling `/` |
-| `/home` | 10 GB | User data |
-| `swap` | Equal to RAM (up to 8 GB) | |
+**Disks.** Use LVM, so that you can grow volumes later:
 
-Configure the network interface at install time if the installer supports it. Otherwise, configure it post-install as shown below.
+| Part | Size to start with |
+|---|---|
+| `/boot` | 1 GB on RHEL 9, 2 GB on RHEL 10 |
+| `/boot/efi` | About 600 MB |
+| `/` | 20 GB or more |
+| `/var` | Its own volume, so that logs can't fill `/` |
+| Application data | Its own disk |
+| Swap | The same as memory up to 8 GB, at least 4 GB above that. Ask your database vendor |
 
----
+Leave some space free in the volume group. XFS can grow, but not shrink.
 
-## Configure Network (Static IP)
+## 2. Install
 
-Use `nmcli` on RHEL/Rocky. On Ubuntu, edit `/etc/netplan/`.
+1. Download the image from the vendor, and check its checksum.
+2. Start from it, and choose **Minimal Install** (RHEL and Rocky) or **Ubuntu Server**.
+3. Set the disks, the time zone and the name.
+4. Make an administrator account. Leave root logins over SSH off.
+5. If you need disk encryption, choose it now. It's much harder later.
 
-**RHEL / Rocky:**
+## 3. Network and Time
 
-```bash
-nmcli con mod <interface> \
-    ipv4.addresses <IP>/<prefix> \
-    ipv4.gateway <GW> \
-    ipv4.dns "<DNS1> <DNS2>" \
-    ipv4.method manual
-
-nmcli con up <interface>
-```
-
-Verify:
+- [Set a fixed IP address](../operations/procedures/index.md#set-a-fixed-ip-address)
+- [Set the time servers](../operations/procedures/index.md#set-the-time-servers)
 
 ```bash
-ip addr show <interface>
-ip route
-ping -c 3 <GW>
-ping -c 3 8.8.8.8
+hostnamectl set-hostname <full_server_name>
+getent hosts <full_server_name>
+timedatectl
 ```
 
-**Ubuntu (Netplan):**
+## 4. Register and Update
 
-Edit `/etc/netplan/00-installer-config.yaml`:
-
-```yaml
-network:
-  version: 2
-  ethernets:
-    ens3:
-      addresses:
-        - <IP>/<prefix>
-      routes:
-        - to: default
-          via: <GW>
-      nameservers:
-        addresses: [<DNS1>, <DNS2>]
-      dhcp4: false
-```
-
-Apply:
+RHEL 8.8 and later:
 
 ```bash
-netplan apply
+rhc connect --activation-key <key_name> --organization <organization_id>
 ```
 
----
+If you use Red Hat Satellite, follow its own steps. You no longer attach a subscription: Red Hat ended that in 2025, so skip `--auto-attach` in old guides. Don't put your password on the command line, because it stays in the history.
 
-## Configure NTP
-
-Accurate time is required for Kerberos (domain join), log correlation, and certificate validity.
-
-**RHEL / Rocky:**
+RHEL and Rocky:
 
 ```bash
-dnf install chrony -y
-systemctl enable --now chronyd
+dnf upgrade
+reboot
 ```
 
-Edit `/etc/chrony.conf` — replace the default pool with your NTP server:
-
-```text
-server <NTP-server> iburst
-```
-
-Restart and verify:
+Ubuntu:
 
 ```bash
-systemctl restart chronyd
-chronyc sources -v
-chronyc tracking
+apt update
+apt full-upgrade
+reboot
 ```
 
-`Reference ID` should show your NTP server, and `System time` offset should be under 100ms.
+If you have Ubuntu Pro, connect it with `pro attach`.
 
-**Ubuntu:**
+## 5. Secure It
 
-```bash
-timedatectl set-ntp true
-timedatectl show-timesync
-```
+1. [Set up SSH keys](../operations/procedures/index.md#set-up-ssh-keys), and then [turn off password logins](../security/authentication/index.md#turn-off-password-logins).
+2. [Turn on the firewall](../security/hardening/index.md#turn-on-the-firewall).
+3. Check that SELinux says `Enforcing`, or that AppArmor is loaded.
+4. [Send the logs](../operations/procedures/index.md#send-logs-to-a-central-server) to the central server.
+5. [Measure it](../security/hardening/index.md#compare-with-a-benchmark) against the benchmark.
 
----
+## 6. Join the Directory
 
-## Register with Subscription Manager (RHEL)
+If people log in with company accounts, see [Directory integration](../directory-integration/index.md). Limit who can log in right after the join.
 
-If deploying RHEL (not Rocky/AlmaLinux), register with Red Hat Subscription Manager to enable package repos.
+## 7. Hand It Over
 
-```bash
-subscription-manager register \
-    --username <redhat-user> \
-    --password <redhat-password> \
-    --auto-attach
-```
-
-Verify attached subscriptions:
-
-```bash
-subscription-manager status
-subscription-manager list --consumed
-```
-
-For Rocky or AlmaLinux, repos are enabled by default — skip this step.
-
----
-
-## Apply Security Baseline
-
-Update all packages and install baseline security tooling.
-
-```bash
-# Full system update
-dnf update -y
-
-# Core security packages
-dnf install -y aide firewalld
-
-# Enable firewall
-systemctl enable --now firewalld
-
-# Verify SELinux is enforcing
-sestatus
-```
-
-If SELinux is in permissive mode, set it to enforcing:
-
-```bash
-setenforce 1
-sed -i 's/^SELINUX=permissive/SELINUX=enforcing/' /etc/selinux/config
-```
-
-Initialise AIDE (file integrity baseline) — this takes several minutes:
-
-```bash
-aide --init
-mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
-```
-
-Schedule a daily integrity check:
-
-```bash
-echo "0 3 * * * root /usr/sbin/aide --check" >> /etc/cron.d/aide
-```
-
----
-
-## Configure SSH Hardening
-
-Edit `/etc/ssh/sshd_config` to restrict SSH access:
-
-```bash
-# Disable root login
-PermitRootLogin no
-
-# Disable password authentication (key-based only)
-# First confirm key login works, run "sshd -t", and keep a session open
-PasswordAuthentication no
-
-# Restrict to specific users or groups
-AllowGroups sshusers wheel
-
-# Use only strong ciphers
-Ciphers aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr
-MACs hmac-sha2-512,hmac-sha2-256
-
-# Reduce idle timeout
-ClientAliveInterval 300
-ClientAliveCountMax 2
-
-# Disable X11 forwarding
-X11Forwarding no
-```
-
-**Only run this after testing every needed sign-in method, with a session open and approved console access checked.** `&&` stops the next command if the settings check fails. **Settings with no errors can still lock people out.** Straight afterwards, test each allowed account in a **new** session, including automation and emergency access:
-
-```bash
-sudo sshd -t && sudo systemctl reload sshd
-```
-
-Open the SSH port in the firewall:
-
-```bash
-firewall-cmd --permanent --add-service=ssh
-firewall-cmd --reload
-```
-
----
-
-## Configure Syslog Forwarding
-
-Forward logs to a central syslog server (e.g., a SIEM or syslog aggregator).
-
-```bash
-dnf install rsyslog -y
-systemctl enable --now rsyslog
-```
-
-Add a remote target to `/etc/rsyslog.conf`:
-
-```text
-# Forward all logs to central syslog server (TCP)
-*.* @@<syslog-server>:514
-```
-
-Restart and verify forwarding:
-
-```bash
-systemctl restart rsyslog
-logger -p local0.info "Test message from $(hostname)"
-```
-
-Confirm the test message appears on the syslog server.
-
----
-
-## Domain Join (if required)
-
-Join the server to Active Directory using `realmd` and `sssd`.
-
-```bash
-dnf install -y sssd realmd oddjob oddjob-mkhomedir adcli samba-common-tools
-
-# Discover the domain
-realm discover corp.local
-
-# Join the domain
-realm join --user=<domain-admin> corp.local
-```
-
-Verify join status:
-
-```bash
-realm list
-id <domain-user>@corp.local
-```
-
-Configure home directory creation on first login:
-
-```bash
-authselect select sssd with-mkhomedir --force
-systemctl enable --now oddjobd
-```
-
-Restrict SSH access to specific AD groups:
-
-```bash
-realm permit -g "Linux Admins"
-```
-
----
-
-## Validate the Deployment
-
-Run the following checks and confirm all pass before handing off the server.
-
-```bash
-# No failed services
-systemctl --failed
-
-# Network connectivity
-ping -c 3 <gateway>
-ping -c 3 <DNS-server>
-nslookup corp.local
-
-# NTP sync status
-timedatectl status
-chronyc tracking
-
-# SELinux enforcing
-sestatus
-
-# Firewall active
-firewall-cmd --state
-firewall-cmd --list-all
-
-# SSH hardening confirmed
-sshd -T | grep -E 'permitrootlogin|passwordauthentication'
-```
-
-Expected results: `systemctl --failed` returns empty, `sestatus` shows `SELinux status: enabled` and `Current mode: enforcing`, and SSH hardening settings match what was configured.
-
----
+- Install the backup and monitoring agents
+- Make a backup, and **restore a file from it**
+- Write down the owner, the purpose, and when it can be restarted
+- Add it to the inventory and to the update schedule
 
 ## Verify
 
+Restart once more, then:
+
 ```bash
-systemctl status <service-name>   # Active: running
-journalctl -u <service-name> -n 20 --no-pager  # no ERROR lines
-ss -tlnp | grep <port>            # service listening on expected port
+systemctl --failed
+findmnt --verify
+df -hT
+timedatectl
+ss -tulpn
+journalctl -b -p err --no-pager
 ```
 
----
+- No failed services, and the clock is in sync
+- Only the ports you expect are open
+- You can log in with a key, but not with a password or as root
+- Monitoring sees the server
 
 ## See also
 
-- [Linux — Procedures](../operations/procedures/)
-- [Linux — Common Issues](../troubleshooting/common-issues/)
-- [Linux — How It Works](../architecture/how-it-works/)
+- [Health checks](../operations/health-checks/index.md)
+- [Hardening](../security/hardening/index.md)
+- [Install and upgrade](../operations/install-upgrade/index.md)

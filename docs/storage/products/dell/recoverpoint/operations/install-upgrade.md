@@ -73,10 +73,6 @@ get_splitter_states
 get_groups
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 **Don't start if anything is unhealthy or missing.** An upgrade won't fix it.
 
 ## Upgrade
@@ -98,10 +94,6 @@ Only for RecoverPoint for VMs:
 
 ```bash
 esxcli software vib list | grep -i RP-Splitter
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 If a signature check fails, **don't skip it**. Check where the file came from and ask Dell.

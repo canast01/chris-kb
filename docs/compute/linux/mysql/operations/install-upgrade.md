@@ -55,10 +55,6 @@ See [Version history](../release-notes.md) for the current releases.
     mysqlsh -- util check-for-server-upgrade <user>@<host>:3306 --target-version=8.4.0
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 4. Fix every error it reports, and read the warnings
 5. Find accounts that still use the old login method. It's off by default in 8.4, and **gone from 9.0**:
 
@@ -77,10 +73,6 @@ sudo systemctl stop mysqld
 sudo dnf upgrade 'mysql-community-*'
 sudo systemctl start mysqld
 sudo tail -50 /var/log/mysqld.log
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 On Ubuntu, the service is called `mysql`, and the log is usually `/var/log/mysql/error.log`.

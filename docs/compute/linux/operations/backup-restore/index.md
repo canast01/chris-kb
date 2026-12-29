@@ -2,198 +2,181 @@
 tags:
   - linux
   - operations
+description: "Back up Linux files and settings with rsync, tar or Veeam Agent, restore them safely, and test that the backups work."
 ---
 # Linux — Backup & Restore
 
-```bash
-# Add the Veeam repository and install the agent by following:
-# https://helpcenter.veeam.com/docs/agentforlinux/userguide/installation_process.html
+<div class="kb-summary">
+Back up files and settings, get them back, and prove that the backup works.
 
-# Verify installation
-veeam --version
-veeamconfig ui   # Opens text-based configuration UI
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
+</div>
+
+```d2
+direction: down
+q: "What do you need back?" {shape: diamond}
+a: "Copy the files back"
+b: "Use the database's own restore"
+c: "Boot the recovery media"
+q -> a: "Files or settings"
+q -> b: "A database"
+q -> c: "The whole server"
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://helpcenter.veeam.com/docs/agentforlinux/userguide/installation_process.html
-```
-
-```bash
-# Start a backup job immediately
-veeamconfig job start --name "SERVER01-Daily"
-
-# Monitor job progress
-veeamconfig session list
-veeamconfig session info --id <session-id>
-
-# View logs for the last session
-veeamconfig session log --id <session-id>
-
-# Wait for job completion (useful in scripts)
-while [[ $(veeamconfig session info --id <session-id> | grep "State:" | awk '{print $2}') == "Running" ]]; do
-    sleep 30
-done
-echo "Backup complete"
-```
-
-```bash
-# List recent backup sessions
-veeamconfig session list
-
-# Show restore points available for a job
-veeamconfig restorepoint list --jobName "SERVER01-Daily"
-
-# Show session result (Success / Warning / Failed)
-veeamconfig session info --id <session-id> | grep "Result:"
-```
-
-```bash
-# List available restore points
-veeamconfig restorepoint list --jobName "SERVER01-Daily"
-
-# Mount a restore point (creates a read-only mount under /tmp/veeam/)
-veeamconfig recoverypoints mount --restorePointId <restore-point-id>
-
-# The mounted files will be available at a path like:
-ls /tmp/veeam/<uuid>/
-
-# Copy the needed files from the mount
-cp -a /tmp/veeam/<uuid>/var/www/html/config.php /var/www/html/config.php.restored
-
-# Unmount when done
-veeamconfig recoverypoints umount --restorePointId <restore-point-id>
-```
-
-!!! danger "This erases the whole target disk"
-    Choosing the wrong disk can **wipe the computer**. Check disk names, sizes and serial
-    numbers before and after you plug in the USB drive. Make sure it's the right drive, not
-    mounted, and has no data you need. Have a second person check it. **If you're not sure,
-    stop.** Never guess what to put in place of `/dev/sdX`. Device names can change, so check
-    again just before you run the command.
-
-```bash
-# Create Veeam Recovery Media (run on a working system)
-# Requires veeam-nosnap package
-veeam --create-recovery-media --output /tmp/veeam-recovery.iso
-# WARNING: dd overwrites the whole target. Confirm the USB device with lsblk first.
-dd if=/tmp/veeam-recovery.iso of=/dev/sdX bs=4M status=progress
-
-# Bare metal restore process (from Recovery Media boot):
-# 1. Boot from Veeam Recovery Media
-# 2. Select Restore Volumes or Restore Entire Machine
-# 3. Browse to repository (NFS/SMB/Veeam repository)
-# 4. Select restore point
-# 5. Map to target disk(s)
-# 6. Restore and reboot
-```
-
-```bash
-# Mount the restore point and export to an image
-veeamconfig recoverypoints export \
-  --restorePointId <restore-point-id> \
-  --targetDir /mnt/restore-output
-```
-
-```bash
-# Incremental backup to a remote host using rsync
-rsync -avz --delete --link-dest=/backup/last \
-  /data/ backupserver:/backup/$(date +%Y-%m-%d)/
-
-# Rotate: create a symlink to the latest backup
-ssh backupserver "ln -snf /backup/$(date +%Y-%m-%d) /backup/last"
-
-# Exclude specific paths
-rsync -avz --delete \
-  --exclude="/data/tmp/" \
-  --exclude="/data/cache/" \
-  /data/ backupserver:/backup/data/
-
-# Dry run first (shows what would be transferred)
-rsync -avzn /data/ backupserver:/backup/data/
-```
-
-```bash
-# Veeam — verify a restore point (checksum validation)
-veeamconfig recoverypoints verify --id <restore-point-id>
-
-# Manually verify an rsync backup by comparing checksums
-# On source:
-find /data -type f -exec md5sum {} \; | sort > /tmp/source-checksums.txt
-# On backup target:
-find /backup/data -type f -exec md5sum {} \; | sort > /tmp/backup-checksums.txt
-# Compare
-diff /tmp/source-checksums.txt /tmp/backup-checksums.txt
-```
-
-```bash
-# Mount the restore point and compare a sample of files
-veeamconfig recoverypoints mount --restorePointId <restore-point-id>
-
-# Verify key application files are intact
-diff /var/www/html/index.php /tmp/veeam/<uuid>/var/www/html/index.php && echo "Match OK"
-
-# Check database dump restorability
-mysql -u testuser -p testdb < /tmp/veeam/<uuid>/var/backups/mysql-latest.sql
-echo "DB restore test: $?"
-
-# Unmount
-veeamconfig recoverypoints umount --restorePointId <restore-point-id>
-```
-
-```bash
-# Check Veeam Agent service status
-systemctl status veeamservice veeamsnap
-
-# View Veeam Agent logs
-journalctl -u veeamservice -n 100
-tail -f /var/log/veeam/Veeam.Backup.AgentManager.log
-
-# Alert on failed backup sessions (add to monitoring/cron)
-FAILED=$(veeamconfig session list | grep Failed | wc -l)
-if [ "$FAILED" -gt 0 ]; then
-    echo "WARNING: $FAILED Veeam backup session(s) failed" | mail -s "Backup Alert" alerts@corp.local
-fi
-```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(Linux)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: Verify
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
-```
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** a restore can replace newer data. Restore to a new folder first
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Which tool?
 
----
+| You want to protect | Use |
+|---|---|
+| Files and settings | `rsync` or `tar`, or your backup product |
+| A database | Its own backup tool. A plain copy of a running database usually can't be restored. See [PostgreSQL](../../postgresql/operations/backup-restore.md) and [MySQL](../../mysql/operations/backup-restore.md) |
+| The whole server | A backup product that can rebuild the machine, such as Veeam Agent, or your hypervisor's backup |
+
+A virtual machine snapshot isn't a backup. It usually sits on the same storage as the server.
+
+## Copy Files with rsync
+
+Try it first. `-n` only shows what would be copied:
+
+```bash
+rsync -aHAXn --itemize-changes <source_folder>/ <backup_server>:<backup_folder>/
+```
+
+If the list is right, run it without `-n`:
+
+```bash
+rsync -aHAX <source_folder>/ <backup_server>:<backup_folder>/
+echo $?
+```
+
+The last line should be `0`. `-A` and `-X` keep access lists and SELinux labels.
+
+!!! danger "A mirror isn't a backup"
+    With `--delete`, rsync also removes files from the copy when they're gone from the server. A file deleted by mistake is then lost in both places. Keep dated copies as well.
+
+### Keep dated copies
+
+`--link-dest` makes a new folder each day. Files that didn't change share space with the last copy. Run this **on the backup server**:
+
+```bash
+today=<backup_folder>/$(date +%F)
+rsync -aHAX --link-dest=<backup_folder>/latest <server>:<source_folder>/ "$today"/ \
+  && ln -sfn "$today" <backup_folder>/latest
+```
+
+`latest` only moves if the copy worked.
+
+## Save the Settings
+
+```bash
+umask 077
+tar --acls --xattrs --selinux -czf <backup_folder>/etc-$(hostname -s)-$(date +%F).tar.gz /etc
+```
+
+This file holds password hashes and private keys. Encrypt it, and limit who can read it.
+
+Save the list of packages too:
+
+```bash
+rpm -qa | sort > <backup_folder>/packages.txt          # RHEL and Rocky
+dpkg --get-selections > <backup_folder>/packages.txt   # Ubuntu
+```
+
+## Restore Files
+
+1. Unpack to a **new** folder:
+
+    ```bash
+    mkdir <restore_folder>
+    tar --acls --xattrs --selinux -xzf <backup_file> -C <restore_folder>
+    ```
+
+2. Compare the restored file with the live one:
+
+    ```bash
+    diff <restore_folder>/etc/<file> /etc/<file>
+    ```
+
+3. Keep a copy of the live file, then put the restored file in its place.
+4. On RHEL and Rocky, set the SELinux label:
+
+    ```bash
+    restorecon -v /etc/<file>
+    ```
+
+5. Check the settings and restart the service.
+
+## Veeam Agent for Linux
+
+These commands are for a standalone agent. If a Veeam server manages the agent, use the Veeam console.
+
+```bash
+veeamconfig job list
+veeamconfig job start --name <job_name>
+veeamconfig session list
+veeamconfig session info --id <session_id>
+```
+
+`State` should end as `Success`. If it doesn't, read the log:
+
+```bash
+veeamconfig session log --id <session_id>
+```
+
+### Get files back
+
+1. Find the backup:
+
+    ```bash
+    veeamconfig backup list --all
+    ```
+
+2. Mount it in an empty folder:
+
+    ```bash
+    mkdir -p /mnt/backup
+    veeamconfig backup mount --id <backup_id> --mountdir /mnt/backup
+    ```
+
+3. Copy the files you need to a new folder.
+4. Unmount it. Use the session ID that the mount command showed:
+
+    ```bash
+    veeamconfig session stop --id <session_id>
+    ```
+
+To go back to an older day, [mount a restore point](https://helpcenter.veeam.com/docs/agentforlinux/userguide/files_restore_cmd_point.html) instead.
+
+### Rebuild a whole server
+
+You need the Veeam recovery media, so make it **before** you need it. If the server has special drivers, [make your own](https://helpcenter.veeam.com/docs/agentforlinux/userguide/recovery_media_create_cmd.html).
+
+An older version of this page used commands that Veeam doesn't document, such as `recoverypoints`. Don't use old copies.
+
+## Test the Backup
+
+A backup that was never restored is only a hope. At least every three months:
+
+1. Restore to a test server that can't reach production.
+2. Start the application, and ask its owner to check it.
+3. Write down how long it took.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The last backup finished without errors, and its date is right
+- There's a copy in another place that the server can't change or delete
+- The last restore test worked
 
 ## See also
 
-- [Linux — Procedures](../procedures/)
-- [Linux — Health Checks](../health-checks/)
-- [Linux — Common Issues](../../troubleshooting/common-issues/)
+- [Install and upgrade](../install-upgrade/index.md)
+- [Procedures](../procedures/index.md)
+- [Encryption](../../security/encryption/index.md)

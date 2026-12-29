@@ -2,165 +2,115 @@
 tags:
   - linux
   - operations
-description: "How to find what is filling a Linux disk and free space without deleting files that are still needed."
+description: "Find what fills a Linux disk, free space safely, and stop it from filling again, without deleting files that are still needed."
 ---
 # Disk Space Cleanup Runbook
 
-
 <div class="kb-summary">
-How to find what is filling a Linux disk and free space without deleting files that are still needed.
+Find what fills the disk, and free space without deleting something you need.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
-![Disk Space Cleanup Runbook](../../../../assets/compute-linux-operations-runbooks-disk-space-cleanup.svg)
 
-
-| Field | Value |
-|---|---|
-| Risk | Low–Medium |
-| Approval | Standard change; confirm with app owner before deleting unfamiliar files |
-| Estimated time | 20–45 minutes |
-| Impact | No downtime expected; log deletion may affect audit trails |
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Linux System" as B
-participant "Dependent System" as C
-
-A -> B: Process Flow
-B --> A: OK
-A -> B: Step 3  Package Cache
-B --> A: OK
-A -> B: Step 4  Old Kernels (Linux)
-B --> A: OK
-A -> B: Step 5  Temp Files and Core Dumps
-B --> A: OK
-A -> B: Windows Disk Cleanup
-B --> A: OK
-A -> B: Step 6  Validate
-B --> A: OK
-
-@enduml
+```d2
+direction: down
+a: "Which file system is full?"
+b: "What is using the space?"
+q: "Safe to remove?" {shape: diamond}
+c: "Clean it up"
+d: "Ask the owner,\nor grow the disk"
+a -> b -> q
+q -> c: "Yes"
+q -> d: "Not sure"
 ```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** cleaning up deletes data for good. Ask the owner about anything you don't recognize
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
-
-## Process Flow
-
-
-## Step 3 — Package Cache
+## 1. Find the Full File System
 
 ```bash
-# RHEL / CentOS / Rocky
-dnf clean all
-
-# Ubuntu / Debian
-apt-get clean
-apt-get autoremove --purge
+df -hT
+df -i
 ```
 
-## Step 4 — Old Kernels (Linux)
+If `df -i` shows 100%, there's space left but no room for more **files**. Look for a folder with a huge number of small files.
+
+## 2. Find What Uses the Space
+
+`-x` stays on one file system:
 
 ```bash
-# List installed kernels — always keep current + one previous
-rpm -q kernel                          # RHEL
-dpkg --list 'linux-image*'             # Ubuntu
-
-# Remove old kernels (keep 2)
-dnf remove --oldinstallonly --setopt installonly_limit=2 kernel    # RHEL
+du -xh --max-depth=1 <folder> | sort -h | tail
+find <folder> -xdev -type f -size +500M -exec ls -lh {} +
 ```
 
-## Step 5 — Temp Files and Core Dumps
+Go deeper into the largest folder each time.
+
+### Find deleted files that still use space
+
+If `df` shows much more than `du`, a program may hold a deleted file open:
 
 ```bash
-# Preview before deleting
-find /tmp -type f -mtime +7 -ls
-find /var/tmp -type f -mtime +30 -ls
-find /var/crash -type f -ls
-find / -name "core" -type f -mtime +7 -ls 2>/dev/null
-
-# Delete
-find /tmp -type f -mtime +7 -delete
-find /var/crash -type f -mtime +7 -delete
+lsof +L1
 ```
 
-## Windows Disk Cleanup
+The space comes back when that program restarts. See [Service restart](service-restart.md).
 
-```powershell
-# Show disk usage by volume
-Get-Volume | Select DriveLetter, FileSystemLabel,
-    @{N="SizeGB";E={[math]::Round($_.Size/1GB,1)}},
-    @{N="FreeGB";E={[math]::Round($_.SizeRemaining/1GB,1)}},
-    @{N="FreePct";E={[math]::Round($_.SizeRemaining/$_.Size*100,1)}}
+## 3. Free Space
 
-# Windows Update cache
-Stop-Service wuauserv
-Remove-Item C:\Windows\SoftwareDistribution\Download\* -Recurse -Force
-Start-Service wuauserv
+Start at the top. These are the safest first:
 
-# User temp files
-Remove-Item $env:TEMP\* -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item C:\Windows\Temp\* -Recurse -Force -ErrorAction SilentlyContinue
+| What | RHEL and Rocky | Ubuntu |
+|---|---|---|
+| Downloaded packages | `dnf clean packages` | `apt clean` |
+| Old kernels | `dnf remove --oldinstallonly` | `apt autoremove --purge` |
+| Old system logs | `journalctl --vacuum-size=500M` | The same |
 
-# IIS logs older than 30 days
-Get-ChildItem C:\inetpub\logs -Recurse -Include *.log |
-    Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } |
-    Remove-Item -Force
-```
+Read the list before you say yes. The kernel in use must stay, and keep one older kernel as a way back. On Ubuntu, check that `apt autoremove` doesn't remove something you need.
 
-## Step 6 — Validate
+Old system logs are gone for good. If you need them for an audit or an open problem, copy them first.
+
+### A log file that keeps growing
+
+Don't delete it: the program keeps writing to the deleted file. Copy it if you need it, then empty it:
 
 ```bash
-df -h                              # confirm free space improved
-ls -lt /var/log/ | head -20        # confirm logs still present and current
-systemctl --failed                 # confirm no services broken by cleanup
+cp -p <log_file> <other_disk>/
+truncate -s 0 <log_file>
 ```
 
-## Safety Rules
+Then find out why it grows, and set up `logrotate` for it.
 
-| Rule | Reason |
-|---|---|
-| Never delete files in `/proc`, `/sys`, `/dev` | Virtual filesystems — not real disk consumers |
-| Never delete active DB data files | Corruption risk |
-| Never `rm` a file held open by a running process | Use `truncate -s 0` instead |
-| Document everything removed | Audit trail and rollback reference |
+### Leave these alone
 
-## Checklist
+- **Database files**, such as those in `/var/lib/mysql` and `/var/lib/pgsql`. That includes their logs: deleting them can destroy the database
+- **`/var/crash`**, if there's an open support case
+- **`/tmp`** by hand. Linux cleans it by itself, usually after 10 days, and running programs may use files there
 
-- [ ] Filesystem usage confirmed high (> 85%)
-- [ ] Top consumers identified
-- [ ] App owner consulted if app data directories involved
-- [ ] Files to remove listed and reviewed
-- [ ] Cleanup performed by category
-- [ ] `df -h` confirms space recovered
-- [ ] Application still running and logging correctly
-- [ ] Ticket updated with what was removed and recovered space
+## 4. Still Not Enough?
 
----
+[Grow the file system](../procedures/index.md#grow-a-file-system). It can stay in use.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+df -hT <folder>
+systemctl --failed
+```
+
+- The file system is under 80%
+- The application still works. Some need a restart after a full disk
+- You know why it filled up, and wrote it down
 
 ## See also
 
-- [Server Reboot Runbook](server-reboot.md)
-- [Service Restart Runbook](service-restart.md)
-- [Linux — Operational Runbooks](index.md)
-- [Linux — Architecture](../../../architecture/)
-- [Linux Server — Initial Deployment](../../../deploy/)
-- [Linux — Security](../../../security/)
-- [Linux — Troubleshooting](../../../troubleshooting/)
+- [Scripts](../scripts/index.md#check-disk-space) warn you earlier
+- [Server reboot](server-reboot.md)
+- [Common issues](../../troubleshooting/common-issues/index.md)

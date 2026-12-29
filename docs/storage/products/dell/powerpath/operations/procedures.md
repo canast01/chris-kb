@@ -49,10 +49,6 @@ powermt display options
 powermt display dev=all
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 1. Save the output with the change record.
 2. Compare **every** device and path with your list. If one is missing or dead, **stop**.
 3. For every device, find a working path that **the work won't touch**. It must use a different adapter, and a different fabric if you have two. Counting the paths isn't enough.
@@ -88,10 +84,6 @@ First check with the storage team that this disk is **meant for this server**, a
     powermt display dev=all
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 3. Compare the **Logical device ID** with the one from the storage team. Check that every expected path is there and `alive`.
 4. Check the system log for new disk errors.
 5. If everything is right, save the settings (below).
@@ -115,10 +107,6 @@ powermt set policy=co class=unity
 powermt display dev=all
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Use the short code, not the full name. `co` works only for Unity, VNX and CLARiiON.
 
 ## Save the settings
@@ -128,10 +116,6 @@ Use the short code, not the full name. `co` works only for Unity, VNX and CLARii
 ```bash
 powermt save file=/root/powermt-2026-12-28
 powermt save
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 The settings are loaded again when the server starts. On AIX, an older Dell guide says that it always starts with the default settings, so check your version.

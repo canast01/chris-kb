@@ -53,10 +53,6 @@ free -h
 timedatectl
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 The clock must be synchronized. Charts can lose data if the clocks on SANnav and the switches don't match.
 
 **2. Check the services.** As `sannavmgr`, open the menu. Choose **8**, then **2**. For disk use, choose **4**:
@@ -64,10 +60,6 @@ The clock must be synchronized. Charts can lose data if the clocks on SANnav and
 ```bash
 cd <install_home>/bin
 ./sannavcc
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 If a service is down, wait up to **20 minutes**, because SANnav tries to start it again. If it's still down, see [Diagnostics](../troubleshooting/diagnostics.md).

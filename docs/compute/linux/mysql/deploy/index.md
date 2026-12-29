@@ -50,10 +50,6 @@ Use 9.7 LTS or 8.4 LTS, whichever your app supports. **Don't start on 8.0**, bec
     dnf repolist enabled | grep mysql
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 3. Install and start MySQL:
 
     ```bash
@@ -61,18 +57,10 @@ Use 9.7 LTS or 8.4 LTS, whichever your app supports. **Don't start on 8.0**, bec
     sudo systemctl enable --now mysqld
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 4. Find the temporary `root` password:
 
     ```bash
     sudo grep 'temporary password' /var/log/mysqld.log
-    ```
-
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
     ```
 
 If RHEL's own MySQL module gets in the way, run `sudo dnf module disable mysql`. RHEL 10 doesn't use modules for this.
@@ -86,18 +74,10 @@ sudo apt update
 apt policy mysql-server
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 If it isn't the version you want, add [MySQL's APT repository](https://dev.mysql.com/downloads/repo/apt/) first. Then install it:
 
 ```bash
 sudo apt install mysql-server
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 The service is called `mysql`, and it starts by itself.
@@ -106,10 +86,6 @@ The service is called `mysql`, and it starts by itself.
 
 ```bash
 sudo mysql_secure_installation
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Then go through [Hardening](../security/hardening.md).
@@ -142,10 +118,6 @@ sudo systemctl restart mysqld
 (no output: the settings are valid)
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## Open the Firewall
 
 On RHEL, for the app's network only:
@@ -153,10 +125,6 @@ On RHEL, for the app's network only:
 ```bash
 sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.0.1.0/24 port port=3306 protocol=tcp accept'
 sudo firewall-cmd --reload
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## Create the App's Account
@@ -179,10 +147,6 @@ From the app server:
 
 ```bash
 mysql --host=<host> --user=<user> --password --ssl-mode=REQUIRED -e "SELECT 1 AS ok"
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 - With a certificate from your CA, use `--ssl-mode=VERIFY_IDENTITY --ssl-ca=ca.pem` instead

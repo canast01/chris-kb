@@ -87,18 +87,10 @@ nc -vz esrs3-coredr.emc.com 443
 nc -vz esrs3-coredr.emc.com 8443
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Then, from the storage network:
 
 ```bash
 nc -vz <gateway> 9443
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 An open port doesn't prove that data arrives. Check the system's **Last Contact Time** in CloudIQ too.

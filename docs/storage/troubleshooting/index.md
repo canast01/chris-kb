@@ -61,10 +61,6 @@ sudo journalctl -k --since "1 hour ago" | grep -iE "i/o error|failed path|read-o
 iostat -xz 1 5                     # how long each request takes
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Compare the times with **what's normal for that server**. There isn't one limit that suits every system.
 
 If a file system is read-only, fix the storage path first. Then get the data owner's approval, and have a good backup, before any repair.
@@ -82,10 +78,6 @@ These only read:
 ```bash
 esxcli storage core path list | grep -E "Runtime Name:|State:"
 grep -iE "APD|PDL|permanently inaccessible" /var/log/vmkernel.log | tail -20
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 **After an APD:** fix the array or network first. Then rescan the storage, and check each virtual machine. Broadcom says there's no clean way to recover a host from this, and that affected hosts **may need a restart**.

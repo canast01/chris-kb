@@ -2,169 +2,114 @@
 tags:
   - linux
   - operations
-description: "How to restart a Linux service in a controlled way, with checks before and after."
+description: "Restart a Linux service safely: find out why it failed, check its settings, reload or restart it, and prove that it works."
 ---
 # Service Restart Runbook
 
-
 <div class="kb-summary">
-How to restart a Linux service in a controlled way, with checks before and after.
+Find out why a service failed, restart it safely, and prove that it works.
 
-*Applies to: RHEL / Ubuntu LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
-![Service Restart Runbook](../../../../assets/compute-linux-operations-runbooks-service-restart.svg)
 
-
-| Field | Value |
-|---|---|
-| Risk | Low–Medium |
-| Approval | Notify service owner; standard change for planned restarts |
-| Estimated time | 5–20 minutes |
-| Impact | Service unavailable during restart (seconds to minutes depending on startup time) |
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Linux System" as B
-participant "Dependent System" as C
-
-A -> B: Process Flow
-B --> A: OK
-A -> B: Step 2  Attempt Config Reload (preferred  no downt
-B --> A: OK
-A -> B: Step 3  Full Restart
-B --> A: OK
-A -> B: Step 4  Validate
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-A -> B: Common Issues
-B --> A: OK
-
-@enduml
+```d2
+direction: down
+a: "Read the log"
+b: "Check the settings"
+q: "Settings OK?" {shape: diamond}
+c: "Reload or restart"
+d: "Fix them first"
+e: "Test the application"
+a -> b -> q
+q -> c: "Yes"
+q -> d: "No"
+d -> b: "Check again"
+c -> e
 ```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** a restart can disconnect users. Ask the owner first, unless the service is already down
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## 1. Read the Log First
 
-## Process Flow
-
-
-**Stop here if** logs show a configuration error or missing dependency — fix the root cause before restarting, otherwise the service will fail again immediately.
-
-## Step 2 — Attempt Config Reload (preferred — no downtime)
+A restart can hide the cause.
 
 ```bash
-# If the service supports reload (nginx, apache, haproxy, etc.)
-systemctl reload <service>
 systemctl status <service>
+journalctl -u <service> -n 100 --no-pager
 ```
 
-Only proceed to a full restart if reload is not supported or did not resolve the issue.
-
-## Step 3 — Full Restart
+What else depends on it?
 
 ```bash
-# Preferred: explicit stop then start (cleaner than restart for some services)
-systemctl stop <service>
-sleep 2
-systemctl start <service>
+systemctl list-dependencies --reverse <service>
+```
 
-# Or combined
+## 2. Check the Settings
+
+If the settings are wrong, a running service won't come back after a restart. Many programs can check them:
+
+| Service | Check |
+|---|---|
+| SSH | `sshd -t` |
+| nginx | `nginx -t` |
+| Apache | `apachectl configtest` |
+| HAProxy | `haproxy -c -f /etc/haproxy/haproxy.cfg` |
+| rsyslog | `rsyslogd -N1` |
+| Samba | `testparm -s` |
+
+If the check fails, **don't restart**. Fix the settings first.
+
+## 3. Reload or Restart
+
+Reload reads the new settings and usually keeps the connections:
+
+```bash
+systemctl reload <service>
+```
+
+If the service can't reload, or that didn't help:
+
+```bash
 systemctl restart <service>
 ```
 
-**Windows:**
-```powershell
-Stop-Service <service> -Force
-Start-Service <service>
-# or
-Restart-Service <service>
-```
+For **databases**, follow the product's own page. A database can take minutes to stop, and stopping it by force means a longer repair at the next start.
 
-## Step 4 — Validate
+## 4. If It Doesn't Start
 
-```bash
-# Service status
-systemctl status <service>
+| The log says | Likely cause |
+|---|---|
+| `Address already in use` | Another program has the port. Find it with `ss -tlnp` |
+| `Permission denied` | File permissions, or SELinux. See [Fix an SELinux denial](../../security/access-control/index.md#fix-an-selinux-denial) |
+| `No space left on device` | [Clean up the disk](disk-space-cleanup.md) |
+| `Start request repeated too quickly` | It failed several times in a row. Fix the cause, then run `systemctl reset-failed <service>` and start it again |
+| `Unit <service> is masked` | Someone blocked it on purpose. Ask why before you `unmask` it |
 
-# Listening on expected port
-ss -tnlp | grep <port>
-
-# No errors in recent logs
-journalctl -u <service> -n 50 --no-pager --since "5 minutes ago"
-```
-
-**Application-level check:**
-```bash
-curl -sf https://<app-host>/health && echo OK
-nc -zv <host> <port>
-```
-
-**Windows:**
-```powershell
-Get-Service <service>    # should show: Running
-Get-EventLog -LogName System -Source 'Service Control Manager' -Newest 10
-```
-
-## Rollback
-
-If the restart made things worse (e.g., bad config loaded on start):
-
-```bash
-# Restore previous config from backup
-cp /etc/<service>/<service>.conf.bak /etc/<service>/<service>.conf
-
-# Validate config before starting
-<service> -t                  # nginx, apache
-systemctl start <service>
-```
-
-## Common Issues
-
-| Issue | Check | Action |
-|---|---|---|
-| Service won't stop cleanly | Active connections or hung threads | `systemctl kill -s SIGKILL <service>`; check for orphaned processes |
-| Service fails to start | Config error | `journalctl -u <service> -n 100`; validate config file |
-| Port not listening after start | Wrong port in config / bind error | Check config; confirm no other process holds the port (`ss -tnlp`) |
-| Restart loop (rapid crash) | Critical dependency missing | Check for missing files, certs, DB connections |
-
-## Checklist
-
-- [ ] Service owner notified
-- [ ] Current state and logs reviewed
-- [ ] Root cause identified (or confirmed transient)
-- [ ] Active connections drained
-- [ ] Reload attempted (if applicable)
-- [ ] Service restarted
-- [ ] Service shows Running
-- [ ] Port listening confirmed
-- [ ] Application health check passed
-- [ ] Monitoring alert cleared
-
----
+Did the settings change? Put back the last version that worked, check it, and start again.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+systemctl is-active <service>
+journalctl -u <service> --since "5 minutes ago" --no-pager
+ss -tlnp
+```
+
+- It says `active`, and still does after five minutes
+- It listens on the right port
+- The application works for a real user
+
+`active` alone isn't enough: a service can run and still not answer.
 
 ## See also
 
-- [Disk Space Cleanup Runbook](disk-space-cleanup.md)
-- [Server Reboot Runbook](server-reboot.md)
-- [Linux — Operational Runbooks](index.md)
-- [Linux — Architecture](../../../architecture/)
-- [Linux Server — Initial Deployment](../../../deploy/)
-- [Linux — Security](../../../security/)
-- [Linux — Troubleshooting](../../../troubleshooting/)
+- [Server reboot](server-reboot.md)
+- [Common issues](../../troubleshooting/common-issues/index.md)
+- [Add your own service](../procedures/index.md#add-your-own-service)

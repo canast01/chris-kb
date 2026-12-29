@@ -56,10 +56,6 @@ acs show masters
 acs ntp show
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `acs health` should say `All components are healthy`. If not, it lists the problem.
 
 !!! danger "Don't reset a node to fix a problem"
@@ -85,10 +81,6 @@ Nodes must be less than **1 second** apart, or the cluster becomes unreliable. E
 
 ```bash
 acs opensearch health
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Collect tech support and call Cisco. **Never delete database files or indexes to make space.** You could lose data for good.

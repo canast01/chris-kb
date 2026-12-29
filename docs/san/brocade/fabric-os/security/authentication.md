@@ -59,10 +59,6 @@ The diagram shows a switch that uses a login server **and** local accounts.
 aaaconfig --show
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 2. Add **two** servers with `aaaconfig --add <server> -conf radius`. Use `-conf ldap` or `-conf tacacs+` for the others. See Broadcom's [aaaConfig page](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/aaaConfig_922.html) for the options
 3. Protect the connection. For LDAP, use `-tls_mode`. For RADIUS, `peap-mschapv2` needs a certificate
 
@@ -84,10 +80,6 @@ userconfig --show -a
 passwdcfg --showall
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 A `*` next to a name means it **still has the default password**.
 
 **Account lockout:** switches shipped with 9.2's secure settings lock an account after **3** wrong passwords, for 5 minutes. On others, lockout for admin accounts is off by default. The console has its own setting.
@@ -98,10 +90,6 @@ A `*` next to a name means it **still has the default password**.
 sshutil showuser
 sshutil showpubkeys
 sshutil showhostkey
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 - `sshutil allowuser <name>` chooses who can manage keys
@@ -117,10 +105,6 @@ Logs and certificates need the right time.
 ```bash
 tsclockserver --show
 date
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Use at least two of your own time servers.

@@ -58,20 +58,12 @@ mysqldump --login-path=<name> --single-transaction --source-data=2 \
 tail -1 full.sql
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `--source-data=2` writes the binary log position into the file, near the top. You need it to go back to a point in time.
 
 With XtraBackup, run as a Linux user who can read the data folder:
 
 ```bash
 xtrabackup --backup --target-dir=<empty_folder>
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 The last line should say `completed OK!`. If tables are encrypted, **back up the keyring separately**. Without it, the backup can't be read.
@@ -91,20 +83,12 @@ For XtraBackup:
     xtrabackup --prepare --target-dir=<backup_folder>
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 3. Copy it back and fix the owner:
 
     ```bash
     hostname
     sudo xtrabackup --copy-back --target-dir=<backup_folder>
     sudo chown -R mysql:mysql <data_folder>
-    ```
-
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
     ```
 
 4. Start MySQL. Compare tables, row counts and the newest records with what you expect
@@ -125,20 +109,12 @@ Do this on a new server, not on top of the damaged one.
       --start-datetime="<just_before>" --stop-datetime="<just_after>" <binlog_file> | less
     ```
 
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
-    ```
-
 4. Note the position where the bad transaction starts
 5. Write the changes to a file, and read it before you use it:
 
     ```bash
     mysqlbinlog --start-position=<from_backup> --stop-position=<before_mistake> \
       <first_binlog> <last_binlog> > replay.sql
-    ```
-
-    ```text title="Expected output"
-    Output varies by version. A blank result isn't a pass.
     ```
 
 6. Load the file on the **new** server, then check the data

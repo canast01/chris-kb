@@ -69,10 +69,6 @@ get_groups
 get_group_state group=<group>
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## Change
 
 | Command | What it does | Check first |

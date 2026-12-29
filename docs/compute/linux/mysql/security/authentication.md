@@ -120,10 +120,6 @@ mysql --host=<host> --user=<user> --password --ssl-mode=VERIFY_IDENTITY \
   --ssl-ca=ca.pem --ssl-cert=client-cert.pem --ssl-key=client-key.pem
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## Verify
 
 - Every app can log in

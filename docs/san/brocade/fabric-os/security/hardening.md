@@ -68,10 +68,6 @@ auditcfg --show -filter
 auditdump --show
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `auditcfg --class` chooses what to record:
 
 | Number | What it covers |
@@ -101,10 +97,6 @@ The default zone applies when **no zoning is active**. Set it to **No Access**, 
 defzone --show
 cfgactvshow
 cfgtransshow
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 !!! danger "Check the active zoning first"

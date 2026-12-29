@@ -57,10 +57,6 @@ openssl s_client -connect <sannav-name>:443 -servername <sannav-name> </dev/null
   | openssl x509 -noout -subject -issuer -dates
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 The self-signed certificate from the installation lasts **13 months**. Broadcom recommends replacing it with one from your own certificate authority (CA).
 
 ## Prepare the New One
@@ -81,10 +77,6 @@ openssl req -newkey rsa:2048 -nodes -keyout sannav.key -out sannav.csr \
   -subj "/CN=<sannav-full-name>" -addext "subjectAltName=DNS:<sannav-full-name>"
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Send **only** `sannav.csr` to your CA. **Never send the key** by email, chat or ticket, and don't put it in `/tmp`.
 
 When the certificate comes back, check that it matches the key. The two results must be the same:
@@ -92,10 +84,6 @@ When the certificate comes back, check that it matches the key. The two results 
 ```bash
 openssl x509 -in sannav.crt -noout -pubkey | openssl sha256
 openssl pkey -in sannav.key -pubout | openssl sha256
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## Replace the Certificate
@@ -107,10 +95,6 @@ Output varies by version. A blank result isn't a pass.
 ```bash
 cd <install_home>/bin
 ./sannavcc
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 4. Choose **7) Manage SANnav Security Configurations**

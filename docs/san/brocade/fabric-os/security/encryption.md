@@ -53,18 +53,10 @@ seccryptocfg --show
 seccryptocfg --lstemplates
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Fabric OS has ready-made sets of settings. **`default_strong`** is the secure one. You can compare your switch with it, without changing anything:
 
 ```bash
 seccryptocfg --verify default_strong
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 !!! warning "Stronger settings can break old tools"
@@ -74,10 +66,6 @@ Output varies by version. A blank result isn't a pass.
 
 ```bash
 seccertmgmt show -cert https -verbose
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 To use your own certificate:
@@ -99,10 +87,6 @@ Then check it from another computer. This only reads:
 openssl s_client -connect <switch-name>:443 -servername <switch-name> </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Write down the end date, and set a reminder at least 30 days before.
 
 ## SNMPv3
@@ -111,10 +95,6 @@ Write down the end date, and set a reminder at least 30 days before.
 snmpconfig --show snmpv3
 snmpconfig --show snmpv1
 snmpconfig --show seclevel
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 - Use **SHA512** for the password and **AES256** for encryption, if your monitoring supports them. From 9.2.0, Broadcom has marked MD5 and SHA as outdated, and says **you must move to SHA512 before the next major version**

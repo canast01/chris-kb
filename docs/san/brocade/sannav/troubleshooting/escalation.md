@@ -53,10 +53,6 @@ cd <install_home>/bin
 ./sannavcc
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Broadcom says to use the menu **only when SANnav is down, or when support asks**. It can disrupt SANnav while it's running.
 
 If a switch is involved, also run `supportsave` on it. See [Fabric OS escalation](../../fabric-os/troubleshooting/escalation.md).

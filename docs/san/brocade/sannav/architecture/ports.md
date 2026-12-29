@@ -81,10 +81,6 @@ cd <prerequisites_home>/bin
 ./sannavcc
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 **From SANnav to a switch:**
 
 ```bash
@@ -92,19 +88,11 @@ nc -zv <switch-ip> 443
 nc -zv <switch-ip> 22
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 **From another computer to SANnav:**
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://<sannav-name>/
 nc -zv <sannav-name> 19094
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 If `curl` shows a certificate error, don't skip the check. See [the certificate warning](../operations/common-issues.md#the-browser-shows-a-certificate-warning).

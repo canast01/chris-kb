@@ -2,290 +2,186 @@
 tags:
   - linux
   - security
+description: "Control who can do what on Linux: file permissions, access lists, sudo, SELinux and AppArmor, and how to fix a denial safely."
 ---
 # Linux — Access Control
 
-```bash
-# View permissions
-ls -l /path/to/file
+<div class="kb-summary">
+Give people and programs only the access they need, and fix a denial safely.
 
-# Set owner and group
-chown jsmith:developers /opt/app/config.cfg
-
-# Set permissions — owner rw, group r, others none
-chmod 640 /opt/app/config.cfg
-
-# Set permissions recursively (files and directories)
-find /opt/app -type f -exec chmod 640 {} \;
-find /opt/app -type d -exec chmod 750 {} \;
-
-# Sticky bit on shared directories — only owner can delete their files
-chmod 1777 /tmp
-chmod 1775 /opt/shared
-
-# SGID on a directory — new files inherit group
-chmod 2775 /opt/projects
-```
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
+</div>
 
 ```d2
 direction: down
-
-p: "Process asks for access\nfor example httpd_t" {shape: rectangle}
-dq: "Do the normal file\npermissions allow it?" {shape: diamond}
-x: "Denied\nSELinux is not checked" {shape: rectangle}
-sq: "Does SELinux\npolicy allow it?" {shape: diamond}
-y: "Allowed" {shape: rectangle}
-l: "AVC denial is logged" {shape: rectangle}
-m: "SELinux mode?" {shape: diamond}
-e: "Denied" {shape: rectangle}
-
-p -> dq
-dq -> x: "No"
-dq -> sq: "Yes"
-sq -> y: "Yes"
-sq -> l: "No"
-l -> m
-m -> y: "permissive"
-m -> e: "enforcing"
-```
-```bash
-# Check current mode
-getenforce        # Enforcing / Permissive / Disabled
-sestatus          # Detailed status including policy type
-
-# Temporarily set to permissive (survives until reboot)
-setenforce 0
-
-# Permanently set mode in /etc/selinux/config
-# SELINUX=enforcing   (enforcing | permissive | disabled)
-# Requires reboot to take effect when changing disabled <-> enforcing
+p: "A program asks for a file"
+a: "Do the file\npermissions allow it?" {shape: diamond}
+b: "Do SELinux or\nAppArmor allow it?" {shape: diamond}
+y: "Allowed"
+n: "Denied"
+p -> a
+a -> b: "Yes"
+a -> n: "No"
+b -> y: "Yes"
+b -> n: "No"
 ```
 
-```bash
-# View file context
-ls -Z /var/www/html/
+Both must say yes.
 
-# View process context
-ps -eZ | grep httpd
-
-# View user context
-id -Z
-
-# Change file context
-chcon -t httpd_sys_content_t /opt/webapp/public/
-# Restore to policy default
-restorecon -Rv /opt/webapp/public/
-
-# Make a context change permanent (survives restorecon)
-semanage fcontext -a -t httpd_sys_content_t "/opt/webapp/public(/.*)?"
-restorecon -Rv /opt/webapp/public/
-```
-
-```bash
-# List all booleans
-getsebool -a
-
-# Common web server booleans
-getsebool httpd_can_network_connect
-setsebool -P httpd_can_network_connect on   # -P = persistent
-
-# Allow services to use NFS home directories
-setsebool -P use_nfs_home_dirs on
-
-# Allow SSSD to use LDAP
-setsebool -P sssd_use_ldap on
-```
-
-```bash
-# View recent AVC denials
-ausearch -m avc --start recent | audit2why
-
-# Generate a permissive policy module from denials (for testing)
-ausearch -m avc --start recent | audit2allow -M mypolicy
-semodule -i mypolicy.pp
-
-# Check SELinux denials in journal
-journalctl | grep "SELinux is preventing"
-
-# sealert (setroubleshoot-server package) — human-readable denial explanations
-sealert -a /var/log/audit/audit.log
-```
-```d2
-direction: down
-
-p: "Process asks for access\nfor example nginx" {shape: rectangle}
-q: "Is an AppArmor\nprofile loaded for it?" {shape: diamond}
-u: "AppArmor sets no limit\nFile permissions still apply" {shape: rectangle}
-a: "Does the profile\nallow it?" {shape: diamond}
-y: "Allowed" {shape: rectangle}
-m: "Profile mode?" {shape: diamond}
-c: "Allowed, and logged" {shape: rectangle}
-e: "Denied, and logged" {shape: rectangle}
-
-p -> q
-q -> u: "No"
-q -> a: "Yes"
-a -> y: "Yes"
-a -> m: "No"
-m -> c: "complain"
-m -> e: "enforce"
-```
-```bash
-# Check status
-aa-status
-
-# List loaded profiles and their modes
-aa-status 2>/dev/null | grep -E "enforce|complain"
-
-# Set a profile to enforce mode
-aa-enforce /etc/apparmor.d/usr.sbin.nginx
-
-# Set a profile to complain (audit only, no blocking)
-aa-complain /etc/apparmor.d/usr.sbin.nginx
-
-# Reload a profile after editing
-apparmor_parser -r /etc/apparmor.d/usr.sbin.nginx
-
-# View denials
-journalctl | grep "apparmor" | grep "DENIED" | tail -20
-dmesg | grep "apparmor=\"DENIED\""
-```
-
-```text
-# /etc/apparmor.d/usr.local.bin.myapp
-/usr/local/bin/myapp {
-  # Allow read on config directory
-  /etc/myapp/** r,
-  # Allow read/write on data directory
-  /var/lib/myapp/** rw,
-  # Allow write on log file
-  /var/log/myapp.log w,
-  # Allow network (TCP)
-  network tcp,
-  # Deny everything else implicitly
-}
-```
-
-```bash
-visudo   # Always use visudo — validates syntax on save
-```
-
-```text
-# WARNING: rsync and tar can run other commands, so as root they give full root access.
-# Prefer a root-owned wrapper script that takes no user-supplied options.
-%backupops  ALL=(root) /usr/bin/rsync, /usr/bin/tar
-
-# Developers — restart application services only
-%developers  ALL=(root) /usr/bin/systemctl restart app-*, /usr/bin/systemctl status app-*
-
-# Network team — only network-related commands
-%netops  ALL=(root) /usr/sbin/ip, /usr/sbin/ss, /usr/sbin/tcpdump
-
-# Do not use "ALL, !command" to block commands: users can copy or rename the command
-# to get around it. List only the commands that are allowed.
-jsmith  ALL=(root) /usr/bin/systemctl restart app.service
-```
-
-```bash
-# Audit who has sudo access
-grep -E "^[^#]" /etc/sudoers /etc/sudoers.d/* | grep -v "^Defaults"
-
-# Check a specific user's sudo permissions
-sudo -l -U jsmith
-```
-
-```bash
-# /etc/security/access.conf format:
-# permission : users/groups : origins
-# + = allow, - = deny
-
-# Allow root only from console and specific management host
-+ : root : LOCAL 10.10.10.5
-- : root : ALL
-
-# Allow domain admin group from anywhere on the corporate network
-+ : @linuxadmins : 10.0.0.0/8 .example.local
-+ : @linuxadmins : LOCAL
-
-# Allow all users from internal networks
-+ : ALL : 10.0.0.0/8 192.168.0.0/16
-
-# Deny all others
-- : ALL : ALL
-```
-
-```bash
-# /etc/pam.d/system-auth — enable pam_access
-account     required      pam_access.so
-```
-
-```bash
-# Make a file immutable
-chattr +i /etc/resolv.conf
-
-# Remove immutable flag
-chattr -i /etc/resolv.conf
-
-# Make a file append-only (useful for log files)
-chattr +a /var/log/secure
-
-# View attributes
-lsattr /etc/resolv.conf
-lsattr /var/log/
-```
-
-```bash
-# View capabilities on a binary
-getcap /usr/bin/ping
-getcap /usr/sbin/tcpdump
-
-# Grant a capability (instead of setuid root)
-setcap cap_net_raw+ep /usr/sbin/tcpdump
-
-# Remove all capabilities
-setcap -r /usr/sbin/tcpdump
-
-# View all binaries with capabilities
-find / -xdev -type f -exec getcap {} \; 2>/dev/null
-
-# View capabilities of a running process
-cat /proc/<pid>/status | grep Cap
-capsh --decode=<hex-value>
-```
-
-```bash
-# Find world-writable files outside /tmp (should be none)
-find / -xdev -type f -perm -0002 -not -path "/tmp/*" -not -path "/proc/*" 2>/dev/null
-
-# Find setuid binaries
-find / -xdev -type f -perm -4000 2>/dev/null
-
-# Find setgid binaries
-find / -xdev -type f -perm -2000 2>/dev/null
-
-# Find files with no owner (orphaned)
-find / -xdev -nouser -o -nogroup 2>/dev/null
-
-# Check /etc/passwd for accounts with UID 0 (should only be root)
-awk -F: '$3 == 0 { print $1 }' /etc/passwd
-
-# Check for accounts with empty passwords
-awk -F: '$2 == "" { print $1 }' /etc/shadow
-```
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** get approval, agree on a time, and check that you have a recent backup. Keep a second session open when you change `sudo`
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## File Permissions
 
----
+```bash
+ls -l <file>
+namei -l <full_path>
+```
+
+`namei` shows **every folder** on the way to the file. One closed folder is enough to block access.
+
+```bash
+chown <owner>:<group> <file>
+chmod 640 <file>
+```
+
+| Number | Means | Use for |
+|---|---|---|
+| `640` | Owner writes, group reads | Settings files |
+| `600` | Only the owner | Passwords and private keys |
+| `750` | Owner writes, group opens | Program folders |
+| `2770` | A shared folder. New files get the folder's group | Team folders |
+
+Never use `chmod 777`: any account on the server could then change the file. And don't run `chmod -R` or `chown -R` on `/`, `/etc`, `/usr` or `/var`. That can break the server.
+
+### Access for one more person
+
+```bash
+setfacl -m u:<user>:r <file>
+getfacl <file>
+```
+
+A `+` at the end of the permissions in `ls -l` means that the file has an access list.
+
+## sudo
+
+See who can do what:
+
+```bash
+getent group wheel sudo
+grep -rvE '^[[:space:]]*(#|$)' /etc/sudoers.d/
+sudo -l -U <user>
+```
+
+Good rules:
+
+- Give rights to **groups**, not to single people
+- List the allowed commands with their full path. Blocking commands with `!` doesn't work, because people can get around it
+- Don't allow programs that can start others as root: editors, `less`, `find`, `tar`, `rsync` and package managers
+- A script in a sudo rule must belong to root, and so must its folder. Otherwise the user can change what it does
+- Avoid `NOPASSWD`. If automation needs it, limit it to exact commands
+
+For the steps, see [Give administrator rights](../../operations/procedures/index.md#give-administrator-rights).
+
+## SELinux (RHEL and Rocky)
+
+SELinux limits what each program can touch, even as root. Leave it on:
+
+```bash
+getenforce
+```
+
+It should say `Enforcing`.
+
+### Fix an SELinux denial
+
+1. Repeat the problem, then look for the denial right away:
+
+    ```bash
+    ausearch -m AVC,USER_AVC,SELINUX_ERR,USER_SELINUX_ERR -ts recent
+    ausearch -m AVC -ts recent | audit2why
+    ```
+
+    No matches? Then it's probably not SELinux. Check the file permissions.
+
+2. **Wrong label?** This is the most common cause, often after files were moved. Look first, then fix:
+
+    ```bash
+    restorecon -Rvn <folder>
+    restorecon -Rv <folder>
+    ```
+
+3. **Files in an unusual place?** Tell SELinux what they are. This example is for a web server:
+
+    ```bash
+    semanage fcontext -a -t httpd_sys_content_t "<folder>(/.*)?"
+    restorecon -Rv <folder>
+    ```
+
+4. **An unusual port?** Allow it for that type of service:
+
+    ```bash
+    semanage port -l | grep http_port_t
+    semanage port -a -t http_port_t -p tcp <port>
+    ```
+
+5. **A feature that's off?** `audit2why` often names the setting. For example, to let a web server connect to other servers:
+
+    ```bash
+    setsebool -P httpd_can_network_connect on
+    ```
+
+Red Hat says **not to start with `audit2allow`**. It allows whatever was blocked, even if an attacker caused it.
+
+Need more time to find the cause? Let only that one program through, and take it back afterwards:
+
+```bash
+semanage permissive -a <type>
+semanage permissive -d <type>
+```
+
+Don't turn SELinux off for the whole server.
+
+## AppArmor (Ubuntu)
+
+```bash
+aa-status
+journalctl -k | grep 'apparmor="DENIED"'
+```
+
+If a program is blocked for no good reason, add the rule to its file in `/etc/apparmor.d/local/`, then load the profile again:
+
+```bash
+apparmor_parser -r /etc/apparmor.d/<profile>
+```
+
+To only log and not block for a while, use `aa-complain <profile>`. Go back with `aa-enforce <profile>`. Both are in `apparmor-utils`.
+
+## Verify
+
+Look for things that shouldn't be there:
+
+```bash
+awk -F: '$3 == 0 {print $1}' /etc/passwd
+awk -F: '$2 == "" {print $1}' /etc/shadow
+find / -xdev -type f -perm -0002 -ls
+find / -xdev -type f -perm -4000 -ls
+```
+
+- The first shows accounts with full root rights. Only `root` should be there
+- The second shows accounts without a password, and the third shows files that anyone can change. Both should be empty
+- The fourth shows programs that run as their owner, often root. Compare it with last time
+
+`-xdev` stays on one file system, so repeat the last two for `/home` and `/var` if they're separate.
 
 ## See also
 
-- [Linux — Authentication](../authentication/)
-- [Linux — Hardening](../hardening/)
-- [Linux — Encryption](../encryption/)
+- [Authentication](../authentication/index.md)
+- [Hardening](../hardening/index.md)
+- [Access list script](../../operations/scripts/index.md#list-who-has-access)

@@ -2,253 +2,191 @@
 tags:
   - linux
   - security
+description: "Encrypt Linux disks with LUKS, unlock them over the network with Tang, check TLS certificates, and set the system crypto policy."
 ---
 # Linux — Encryption
 
-```bash
-# Install cryptsetup
-dnf install -y cryptsetup   # RHEL
-apt install -y cryptsetup   # Ubuntu
+<div class="kb-summary">
+Encrypt disks and connections, and keep the keys safe.
 
-# IMPORTANT: This destroys all data on the device
-cryptsetup luksFormat --type luks2 --cipher aes-xts-plain64 --key-size 512 --hash sha512 /dev/sdb
-
-# Open (map) the encrypted device
-cryptsetup luksOpen /dev/sdb secure-data
-
-# Create a filesystem on the mapped device
-mkfs.xfs /dev/mapper/secure-data
-
-# Mount it
-mkdir /mnt/secure-data
-mount /dev/mapper/secure-data /mnt/secure-data
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Device /dev/mapper/secure-data is busy` | Unmount the filesystem with `umount /mnt/secure-data` and close the LUKS device with `cryptsetup luksClose secure-data`; if it is still busy, find the holder with `lsof +D /mnt/secure-data`. |
-
-```bash
-# Get the UUID of the LUKS device
-blkid /dev/sdb
-```
-
-```bash
-# /etc/crypttab — maps the encrypted device to a name at boot
-# Format: name  device-or-UUID  key-file  options
-secure-data  UUID=a1b2c3d4-e5f6-7890-abcd-ef1234567890  none  luks
-
-# If using a key file instead of interactive passphrase:
-secure-data  UUID=a1b2c3d4-e5f6-7890-abcd-ef1234567890  /root/keyfile  luks
-```
-
-```bash
-# /etc/fstab — mount the mapped device
-/dev/mapper/secure-data  /mnt/secure-data  xfs  defaults,_netdev  0 0
-```
-
-```bash
-# Test without rebooting
-systemctl daemon-reload
-systemctl start systemd-cryptsetup@secure-data
-mount /mnt/secure-data
-```
-
-```bash
-# Backup header to a secure location
-cryptsetup luksHeaderBackup /dev/sdb --header-backup-file /secure-backup/sdb-luks-header.bak
-
-# WARNING: restoring replaces every keyslot. Only passphrases in the backup will work after.
-# Check the device name and back up the current header first.
-cryptsetup luksHeaderRestore /dev/sdb --header-backup-file /secure-backup/sdb-luks-header.bak
-```
-
-```bash
-# Install Tang on the key escrow server
-dnf install -y tang
-
-# Enable and start the Tang socket
-systemctl enable --now tangd.socket
-
-# Tang keys are auto-generated in /var/db/tang/
-ls /var/db/tang/
-
-# Get the Tang server thumbprint (share with Clevis clients)
-tang-show-keys /var/db/tang/
-```
-
-```bash
-# Install Clevis on the server with the LUKS volume
-dnf install -y clevis clevis-luks clevis-dracut
-
-# Bind the LUKS device to a Tang server
-# Replace with your Tang server IP and thumbprint
-clevis luks bind -d /dev/sdb tang '{"url":"http://tang.example.local","thp":"<thumbprint>"}'
-
-# Verify binding
-clevis luks list -d /dev/sdb
-
-# Rebuild initramfs so Clevis runs at boot
-dracut -f
-```
-
-```bash
-# Bind to two Tang servers — unlock if either is reachable (threshold: 1 of 2)
-clevis luks bind -d /dev/sdb sss '{"t":1,"pins":{"tang":[{"url":"http://tang1.example.local","thp":"<thp1>"},{"url":"http://tang2.example.local","thp":"<thp2>"}]}}'
-```
-
-```bash
-# Manually test that Clevis can unlock the device
-clevis luks unlock -d /dev/sdb
-
-# Check that Tang is reachable
-curl http://tang.example.local/adv
-```
-
-```bash
-# Generate a private key (RSA 4096 or ECDSA P-256)
-openssl genrsa -out /etc/pki/tls/private/server.key 4096
-chmod 600 /etc/pki/tls/private/server.key
-
-# Generate a CSR
-openssl req -new -key /etc/pki/tls/private/server.key \
-  -out /etc/pki/tls/misc/server.csr \
-  -subj "/CN=server01.example.local/O=Corp/C=GB"
-
-# Self-signed certificate (for testing only)
-openssl req -x509 -newkey rsa:4096 -nodes \
-  -keyout /etc/pki/tls/private/server.key \
-  -out /etc/pki/tls/certs/server.crt \
-  -days 365 \
-  -subj "/CN=server01.example.local"
-
-# Verify a certificate
-openssl x509 -in /etc/pki/tls/certs/server.crt -text -noout | grep -E "Subject:|Issuer:|Not After"
-```
-
-```bash
-# Check certificate presented by a service
-openssl s_client -connect server01.example.local:443 -servername server01.example.local </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E "Subject:|Not After"
-
-# Test with specific TLS version
-openssl s_client -connect server01.example.local:443 -tls1_3
-
-# Check expiry date
-echo | openssl s_client -connect server01.example.local:443 2>/dev/null | openssl x509 -noout -dates
-```
-```nginx
-# /etc/nginx/conf.d/ssl.conf
-server {
-    listen 443 ssl;
-    server_name server01.example.local;
-
-    ssl_certificate     /etc/pki/tls/certs/server.crt;
-    ssl_certificate_key /etc/pki/tls/private/server.key;
-
-    # TLS 1.2 minimum; 1.3 preferred
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305';
-    ssl_prefer_server_ciphers on;
-
-    # HSTS — once enabled, browsers enforce HTTPS
-    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
-
-    # Session resumption
-    ssl_session_cache shared:SSL:10m;
-    ssl_session_timeout 1d;
-    ssl_session_tickets off;
-
-    # OCSP stapling
-    ssl_stapling on;
-    ssl_stapling_verify on;
-    resolver 8.8.8.8;
-}
-```
-```bash
-# View current policy
-update-crypto-policies --show
-
-# Set to DEFAULT (TLS 1.2+, SHA-1 deprecated)
-update-crypto-policies --set DEFAULT
-
-# Stricter: FUTURE policy (TLS 1.3 only, 3072-bit RSA minimum)
-update-crypto-policies --set FUTURE
-
-# Apply without reboot
-update-crypto-policies --set DEFAULT && systemctl restart sshd nginx
-```
-
-```bash
-# Configure encrypted swap in /etc/crypttab
-# Using random key — cleared on reboot, no data persistence needed
-# /etc/crypttab:
-swap  /dev/sda2  /dev/urandom  swap,cipher=aes-xts-plain64,size=512
-
-# /etc/fstab:
-/dev/mapper/swap  none  swap  sw  0 0
-```
-
-```bash
-# Encrypt a file for a recipient (using their public key)
-gpg --encrypt --recipient jsmith@corp.local --armor /path/to/sensitive.tar.gz
-
-# Decrypt
-gpg --decrypt sensitive.tar.gz.asc > sensitive.tar.gz
-
-# Symmetric encryption (passphrase only)
-gpg --symmetric --cipher-algo AES256 sensitive.tar.gz
-
-# Sign and encrypt
-gpg --sign --encrypt --recipient jsmith@corp.local document.pdf
-```
-
-```bash
-# Find unencrypted block devices (no LUKS signature)
-lsblk -o NAME,FSTYPE,MOUNTPOINT | grep -v crypto_LUKS
-
-# Check all LUKS devices on the system
-blkid | grep LUKS
-
-# Confirm TLS is used on sensitive ports
-ss -tlnp | grep -E ':443|:8443|:636|:9200'
-
-# Check SSH server for weak algorithms
-sshd -T | grep -E "ciphers|macs|kexalgorithms"
-
-# Check system crypto policy
-update-crypto-policies --show
-
-# Find private key files readable by non-root
-find /etc /home /opt -name "*.key" -o -name "*.pem" 2>/dev/null | xargs ls -la 2>/dev/null | grep -v "^-r.------"
-```
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
+</div>
 
 ```d2
-direction: down
-
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+direction: right
+d: "Data on disk"
+l: "LUKS"
+n: "Data on the network"
+t: "TLS and SSH"
+f: "One file to send"
+g: "GPG"
+d -> l
+n -> t
+f -> g
 ```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** encrypting a disk erases it. Check the disk name twice, and have a tested backup
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Encrypt a New Disk
 
----
+1. Find the disk, and check that it's empty. **Any output from `wipefs` means there's something on it, so stop:**
+
+    ```bash
+    lsblk -o NAME,SIZE,FSTYPE,SERIAL
+    wipefs -n /dev/<new_disk>
+    ```
+
+2. Encrypt it, and open it. Choose a name without a dash, because systemd changes dashes:
+
+    ```bash
+    cryptsetup luksFormat /dev/<new_disk>
+    cryptsetup open /dev/<new_disk> <name>
+    mkfs.xfs /dev/mapper/<name>
+    ```
+
+3. **Save the header now.** If it's damaged, nobody can read the disk, even with the password:
+
+    ```bash
+    cryptsetup luksHeaderBackup /dev/<new_disk> --header-backup-file <safe_place>/<server>-<name>.luks
+    ```
+
+    Keep this file and the password in two different safe places, and never on the same disk. An old header backup still opens with the **old** passwords.
+
+4. Open it at every start. Get the UUID with `cryptsetup luksUUID /dev/<new_disk>`, and add it to `/etc/crypttab`:
+
+    ```text
+    <name>  UUID=<uuid>  none
+    ```
+
+    And to `/etc/fstab`:
+
+    ```text
+    /dev/mapper/<name>  <folder>  xfs  defaults,nofail  0 0
+    ```
+
+5. Check it:
+
+    ```bash
+    systemctl daemon-reload
+    findmnt --verify
+    mount <folder>
+    cryptsetup status <name>
+    ```
+
+With `none`, someone must type the password on the console at every start.
+
+To encrypt a disk that already has data, follow [Red Hat's steps](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/encrypting-block-devices-using-luks_security-hardening). For the system disk, it's easiest to choose encryption when you install.
+
+## Unlock Over the Network
+
+With **Tang** and **Clevis**, the server opens its disk by itself, but only while it's on your network. A stolen disk stays closed.
+
+1. On the Tang server:
+
+    ```bash
+    dnf install tang
+    systemctl enable --now tangd.socket
+    tang-show-keys
+    ```
+
+2. On the server with the disk:
+
+    ```bash
+    dnf install clevis clevis-luks clevis-systemd
+    clevis luks bind -d /dev/<disk> tang '{"url":"http://<tang_server>"}'
+    clevis luks list -d /dev/<disk>
+    ```
+
+    Compare the key it shows with the one from `tang-show-keys` before you say yes.
+
+3. For a data disk, add `_netdev` to the options in **both** `/etc/crypttab` and `/etc/fstab`, and turn this on:
+
+    ```bash
+    systemctl enable clevis-luks-askpass.path
+    ```
+
+4. For the **system disk**, rebuild the start files instead:
+
+    ```bash
+    dnf install clevis-dracut
+    dracut -fv --regenerate-all --hostonly-cmdline
+    ```
+
+Keep the normal password as well. If Tang is down, it's the only way in. Use two Tang servers, and never put one on a disk that needs Tang to open.
+
+## Check a Certificate
+
+A file:
+
+```bash
+openssl x509 -in <certificate_file> -noout -subject -issuer -enddate
+```
+
+A running service:
+
+```bash
+openssl s_client -connect <server>:443 -servername <server> </dev/null | openssl x509 -noout -subject -enddate
+```
+
+To make a request for your certificate authority:
+
+```bash
+umask 077
+openssl req -new -newkey rsa:3072 -noenc -keyout <server>.key -out <server>.csr \
+  -subj "/CN=<server>" -addext "subjectAltName=DNS:<server>"
+```
+
+On OpenSSL 1.1.1 (RHEL 8), use `-nodes` instead of `-noenc`. Browsers read the name from `subjectAltName`, so don't leave it out.
+
+## Set the Rules for the Whole Server
+
+On RHEL and Rocky, one policy sets which encryption is allowed for almost everything:
+
+```bash
+update-crypto-policies --show
+```
+
+| Policy | What it does on RHEL 9 and 10 |
+|---|---|
+| `DEFAULT` | TLS 1.2 and 1.3. RSA keys from 2048 bits. Right for most servers |
+| `FUTURE` | Also TLS 1.2 and 1.3, but RSA keys from 3072 bits, and no 128-bit ciphers. Can break connections to others |
+| `LEGACY` | For very old systems. Weaker |
+| `FIPS` | Don't set this by hand. FIPS needs a full setup, best done during the install |
+
+An older version of this page said that `FUTURE` allows only TLS 1.3. That was wrong.
+
+To change it, test first, then restart the server so that every program uses it:
+
+```bash
+update-crypto-policies --set DEFAULT
+reboot
+```
+
+## Encrypt One File
+
+```bash
+gpg --symmetric --cipher-algo AES256 <file>
+gpg --output <file> --decrypt <file>.gpg
+```
+
+Send the password another way, for example by phone.
+
+## Verify
+
+- `lsblk -f` shows `crypto_LUKS` on the disks that should be encrypted
+- You **tested** the saved password: `cryptsetup open --test-passphrase /dev/<disk>`
+- The server starts with its disks open
+- No certificate ends within 30 days
 
 ## See also
 
-- [Linux — Hardening](../hardening/)
-- [Linux — Authentication](../authentication/)
-- [Linux — Access Control](../access-control/)
+- [Hardening](../hardening/index.md)
+- [Authentication](../authentication/index.md)
+- [Backup and restore](../../operations/backup-restore/index.md)

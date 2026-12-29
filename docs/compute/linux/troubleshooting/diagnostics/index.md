@@ -4,281 +4,152 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "Linux diagnostic commands: query journald for service errors, read dmesg for hardware and kernel events, search auditd for SELinux denials and auth..."
+description: "Collect facts about a Linux problem: logs, kernel messages, SELinux, performance history and an sos report for support."
 ---
 # Linux — Diagnostics
 
 <div class="kb-summary">
-Linux diagnostic commands: query journald for service errors, read dmesg for hardware and kernel events, search auditd for SELinux denials and auth failures, trace a process with strace and lsof, profile CPU and I/O with vmstat and sar, and collect a full diagnostic bundle for vendor escalation.
+Where to look, which command to use, and how to collect data for support.
 
-*Applies to: RHEL 8/9 · Ubuntu 22.04/24.04 LTS*
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-step_1_read_the_service_and_system_l: "Step 1 — Read the service and system log" {shape: rectangle}
-step_2_read_dmesg_for_kernel_and_har: "Step 2 — Read dmesg for kernel and hardware events" {shape: rectangle}
-step_3_search_audit_log_for_selinux_: "Step 3 — Search audit log for SELinux denials and\nauth event" {shape: rectangle}
-step_4_diagnose_authentication_and_s: "Step 4 — Diagnose authentication and SSH events" {shape: rectangle}
-step_5_trace_a_failing_process: "Step 5 — Trace a failing process" {shape: rectangle}
-step_6_profile_performance: "Step 6 — Profile performance" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> step_1_read_the_service_and_system_l: investigate
-symptom -> step_2_read_dmesg_for_kernel_and_har: investigate
-symptom -> step_3_search_audit_log_for_selinux_: investigate
-symptom -> step_4_diagnose_authentication_and_s: investigate
-symptom -> step_5_trace_a_failing_process: investigate
-symptom -> step_6_profile_performance: investigate
-step_1_read_the_service_and_system_l -> resolution
-step_2_read_dmesg_for_kernel_and_har -> resolution
-step_3_search_audit_log_for_selinux_ -> resolution
-step_4_diagnose_authentication_and_s -> resolution
-step_5_trace_a_failing_process -> resolution
-step_6_profile_performance -> resolution
+q: "What is wrong?" {shape: diamond}
+a: "Service log"
+b: "Kernel log"
+c: "Security log"
+d: "Performance tools"
+q -> a: "A service"
+q -> b: "Hardware or disk"
+q -> c: "Access denied"
+q -> d: "Slow"
 ```
+
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on the target host
-- **Gather first:** the service name or process that is failing, the exact error message, and the time the issue started
-- **Scope:** confirm whether the issue affects one process, one service, one host, or multiple hosts
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** these commands only read, but some slow the server down. The page says which ones
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+First write down the exact message, the time it started, and who sees it.
 
-## Step 1 — Read the service and system log
-
-```bash
-# All errors from the current boot
-journalctl -b -p err --no-pager | tail -50
-
-# All errors from a specific service since midnight
-journalctl -u nginx.service --since today -p err
-
-# Follow a service log in real time
-journalctl -u nginx.service -f
-
-# All logs 5 minutes around a known failure time
-journalctl --since "2026-06-01 14:25:00" --until "2026-06-01 14:35:00" -p warning
-
-# Check previous boot (for crash or reboot cause)
-journalctl -b -1 -p err | tail -100
-
-# Search all units for a specific string
-journalctl --since today | grep -i "out of memory\|SIGKILL\|timeout\|refused"
-
-# Disk usage of the journal
-journalctl --disk-usage
-# If > 2GB: vacuum to 7 days
-journalctl --vacuum-time=7d
-```
-
----
-
-## Step 2 — Read dmesg for kernel and hardware events
+## Logs
 
 ```bash
-# Timestamped kernel ring buffer (most recent last)
-dmesg -T | tail -100
-
-# Filter for hardware errors
-dmesg -T | grep -i "error\|fail\|warn\|ECC\|MCE\|SCSI\|NVMe\|OOM"
-
-# OOM kills (memory pressure killing processes)
-dmesg -T | grep -i "Out of memory\|Killed process"
-# Shows: killed process name, PID, and rss (resident memory in KB at time of kill)
-
-# Storage SCSI/NVMe errors
-dmesg -T | grep -i "SCSI\|timeout\|reset\|exception\|I/O error"
-# Shows: device name (sda/sdb), error type, and LBA address
-
-# NIC errors
-dmesg -T | grep -i "eth\|em\|bond\|link\|carrier\|reset"
-
-# MCE (Machine Check Exceptions — hardware faults)
-dmesg -T | grep -i "MCE\|DIMM\|memory controller"
+journalctl -u <service> --since "<start_time>" --until "<end_time>"
+journalctl -b -p err
+journalctl -b -1 -p err
 ```
 
----
-
-## Step 3 — Search audit log for SELinux denials and auth events
+`-b -1` is the start before this one. If it finds nothing, the log may not be kept on disk:
 
 ```bash
-# SELinux denials (most common reason for unexpected permission denied)
-ausearch -m avc --start recent
-# Shows: type=AVC avc: denied { action } for pid=X scontext=source tcontext=target
-
-# Summarize SELinux denials by type
-aureport --avc --start today
-
-# Failed login events today
-ausearch -m USER_AUTH --success no --start today
-# Shows: who tried to log in, from which terminal, and the auth result
-
-# Changes to sensitive files
-ausearch -f /etc/passwd --start today
-ausearch -f /etc/sudoers --start today
-
-# Commands run via sudo today
-ausearch -ua root --start today | grep EXECVE
-
-# Summary report of all audit events today
-aureport --summary --start today
-aureport --login --failed --start today
+journalctl --list-boots
+ls -d /var/log/journal
 ```
 
----
-
-## Step 4 — Diagnose authentication and SSH events
+To keep it, make that folder and restart the log service:
 
 ```bash
-# Failed SSH password attempts
-journalctl _SYSTEMD_UNIT=sshd.service | grep "Failed password" | tail -30
-
-# Successful SSH logins
-journalctl _SYSTEMD_UNIT=sshd.service | grep "Accepted" | tail -20
-
-# Account lockouts (pam_faillock)
-journalctl | grep "pam_faillock\|account locked\|pam_unix.*authentication failure" | tail -20
-
-# Check current pam_faillock lockout state (RHEL 8/9)
-faillock --user <username>
-# Reset a locked account
-faillock --user <username> --reset
-
-# Check sudo usage today
-journalctl --since today | grep sudo | tail -30
-
-# Recent su or su-l events (privilege escalation)
-journalctl --since today | grep -E "su\[|su-l"
+mkdir -p /var/log/journal
+systemctl restart systemd-journald
+journalctl --flush
 ```
 
----
+Other places to look:
 
-## Step 5 — Trace a failing process
-
-```bash
-# Attach strace to a running process (shows all system calls)
-strace -p <PID>
-# Press Ctrl-C to stop
-
-# Summarize syscall count and time (less verbose)
-strace -c -p <PID>
-# Shows table: calls, errors, total time, avg time, syscall name
-
-# Trace a new command from start with output
-strace -o /tmp/strace-out.txt <command>
-
-# List all open files and sockets for a process
-lsof -p <PID>
-
-# Count open file descriptors (check for fd leak)
-ls /proc/<PID>/fd | wc -l
-# Compare against ulimit -n (typically 1024 or 65536 soft limit)
-
-# Check per-process memory maps
-cat /proc/<PID>/status | grep -E "VmRSS|VmPeak|Threads"
-
-# Check what a process is waiting for (D = uninterruptible I/O wait)
-ps -eo pid,comm,stat,wchan | grep " D "
-# D state processes = waiting for I/O (storage or network filesystem)
-```
-
----
-
-## Step 6 — Profile performance
-
-```bash
-# Memory, swap, and I/O per second (run for 10 iterations)
-vmstat 1 10
-# Columns: r=run queue, b=blocked, swpd=swap, bi/bo=block I/O, wa=wait%
-
-# CPU utilization per second (10 samples)
-sar -u 1 10
-# %user, %system, %iowait — iowait > 20% = storage bottleneck
-
-# Disk I/O per device (1-second intervals)
-iostat -x 1 5
-# Key: await (avg wait ms); util% (device saturation); > 20ms await or > 80% util = issue
-
-# Top processes by CPU
-perf top --sort comm
-# Press Ctrl-C to stop
-
-# Flamegraph via perf (captures 30 seconds of CPU samples)
-perf record -ag -F 99 -- sleep 30
-perf report --stdio | head -50
-
-# Network I/O per interface
-sar -n DEV 1 5
-# rxkB/s and txkB/s per interface
-
-# Find large files or directories consuming disk
-du -sh /var/log/* 2>/dev/null | sort -h | tail -20
-df -h
-```
-
----
-
-## Step 7 — Collect diagnostic bundle for escalation
-
-```bash
-# RHEL — generate an sos report (full diagnostic bundle)
-sos report
-# Output: /var/tmp/sosreport-<hostname>-<date>.tar.xz
-# Prompts for a case number to embed in the filename
-
-# Include specific plugins for targeted analysis
-sos report --only-plugins=networking,storage,systemd
-
-# Ubuntu — generate support bundle
-ubuntu-advantage collect-logs 2>/dev/null || \
-  tar czf /tmp/linux-diag-$(date +%Y%m%d).tar.gz \
-    /var/log/syslog /var/log/auth.log \
-    /var/log/kern.log /var/log/messages 2>/dev/null
-
-# Manual log collection for any distro
-tar czf /tmp/linux-diag-$(date +%Y%m%d).tar.gz \
-  /var/log/messages /var/log/secure \
-  /etc/os-release /proc/cpuinfo
-
-# Always include:
-journalctl -b --no-pager > /tmp/journal-boot.txt
-dmesg -T > /tmp/dmesg.txt
-ps auxf > /tmp/ps-tree.txt
-free -h > /tmp/memory.txt
-df -h > /tmp/disk.txt
-```
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
+| What | RHEL and Rocky | Ubuntu |
 |---|---|---|
-| systemd journal | `journalctl -b -p err` | Service failures, crash events |
-| Kernel ring buffer | `dmesg -T` | Hardware errors, OOM kills, SCSI/storage |
-| Audit daemon | `ausearch -m avc` / `/var/log/audit/audit.log` | SELinux denials, auth failures |
-| Authentication | `journalctl _SYSTEMD_UNIT=sshd.service` | SSH login failures and successes |
-| Application logs | `/var/log/` (varies by app) | App-specific errors |
-| Core dumps | `/var/lib/systemd/coredump/` or `/tmp/core.*` | Process crash dumps |
+| Logins | `/var/log/secure` | `/var/log/auth.log` |
+| General | `/var/log/messages` | `/var/log/syslog` |
+| Package changes | `dnf history` | `/var/log/apt/history.log` |
+| Security | `/var/log/audit/audit.log` | `journalctl -k`, for AppArmor |
+| Kernel crashes | `/var/crash` | `/var/crash` |
 
----
+## Kernel and Hardware
+
+```bash
+dmesg -T --level=err,warn | tail -50
+smartctl -H /dev/<disk>
+```
+
+The times in `dmesg -T` can be wrong after a virtual machine was paused. Use `journalctl -k` for the right ones.
+
+`smartctl` works on local disks. On a virtual machine or a storage array, check the host or the array.
+
+## Access Denied
+
+```bash
+ausearch -m AVC,USER_AVC -ts recent -i     # RHEL and Rocky
+journalctl -k | grep 'apparmor="DENIED"'   # Ubuntu
+```
+
+Then see [Access control](../../security/access-control/index.md).
+
+## Performance
+
+| Question | Command |
+|---|---|
+| Processor, memory or disk? | `vmstat 1 5` |
+| Which program? | `pidstat 1 5`. Add `-d` for disks or `-r` for memory |
+| How slow are the disks? | `iostat -xz 1 5` |
+| Network errors? | `ip -s link` |
+| Lost packets? | `nstat -az TcpRetransSegs` |
+
+**What happened last night?** The `sysstat` package keeps history. Turn it on **before** you need it:
+
+```bash
+systemctl enable --now sysstat
+sar -u
+sar -d
+```
+
+For an older day, add the file: `/var/log/sa/sa<day>` on RHEL and Rocky, or `/var/log/sysstat/sa<day>` on Ubuntu, with `sar -u -f <file>`.
+
+## Look Inside a Program
+
+```bash
+ls /proc/<process_id>/fd | wc -l
+grep -E "open files|processes" /proc/<process_id>/limits
+lsof -p <process_id>
+```
+
+If the first number is close to the limit for open files, that's your problem.
+
+Programs in state `D` wait for a disk or a network share, and even `kill -9` can't stop them:
+
+```bash
+ps -eo pid,stat,wchan:30,cmd | awk '$2 ~ /^D/'
+```
+
+!!! warning "strace slows the program down a lot"
+    Use it for a few seconds, and ask first in production: `strace -f -p <process_id> -o /tmp/trace.txt`. The file can hold passwords and customer data.
+
+## Collect Data for Support
+
+`sos` gathers settings and logs in one file:
+
+```bash
+dnf install sos          # Ubuntu: apt install sosreport
+sos report --batch
+```
+
+It can take several minutes. The file is in `/var/tmp` on RHEL, and in `/tmp` on Ubuntu.
+
+It can hold secrets. `sos report --clean` hides host names, addresses and user names, but **not everything**. Check it before you send it. See [Escalation](../escalation/index.md).
+
+## Verify
+
+- You can name the cause, and show the line or number that proves it
+- After the fix, the same command shows that it's gone
 
 ## See also
 
-- [Linux — Common Issues](../common-issues/)
-- [Linux — Escalation](../escalation/)
-
-## Verify resolution
-
-- `journalctl -b -p err -u <service>` shows no new errors after the fix
-- `dmesg -T | grep -i error` shows no new hardware errors
-- `ausearch -m avc --start recent` shows no new SELinux denials
-- The service or process that was failing starts successfully and remains running for at least 10 minutes
-- Application-level health check (HTTP 200, successful test query) passes
+- [Common issues](../common-issues/index.md)
+- [High CPU](../high-cpu/index.md)
+- [Escalation](../escalation/index.md)

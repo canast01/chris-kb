@@ -53,10 +53,6 @@ get_groups
 get_events_log
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 1. **Is production working?** If not, that comes first
 2. Did it start after a change to the network, array, VPLEX or ESXi?
 3. Is it one group, one site, or everything?

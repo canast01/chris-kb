@@ -52,10 +52,6 @@ pg_isready -h <host> -p 5432
 <host>:5432 - accepting connections
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Run the rest in `psql`.
 
 **2. Is there room for more connections?**
@@ -104,10 +100,6 @@ FROM pg_replication_slots;
 ```bash
 df -h <data_folder>
 df -i <data_folder>
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## What Good Looks Like

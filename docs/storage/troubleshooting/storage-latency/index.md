@@ -64,10 +64,6 @@ sudo multipath -ll
 sudo journalctl -k --since "1 hour ago" | grep -iE "i/o error|failed path|reset|timeout"
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 | `iostat` column | What it means |
 |---|---|
 | `r_await`, `w_await` | Average time for a read or a write, in ms. **It includes waiting in the queue** |

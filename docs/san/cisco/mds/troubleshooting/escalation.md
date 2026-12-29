@@ -54,10 +54,6 @@ show interface brief
 show logging last 200
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `show inventory` has the serial number that Cisco needs.
 
 | Problem | What to run |

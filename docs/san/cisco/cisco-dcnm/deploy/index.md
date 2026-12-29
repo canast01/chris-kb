@@ -77,10 +77,6 @@ appmgr status all
 df -h
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 1. Log in to the web page
 2. Go to **Inventory > Discovery > SAN Switches**, and check that every fabric is **managedContinuously**
 3. Compare the zoning in DCNM with the switches

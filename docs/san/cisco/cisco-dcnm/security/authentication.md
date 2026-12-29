@@ -76,10 +76,6 @@ appmgr change_pwd ssh sysadmin
 appmgr start all
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 - **Leave the password off the command**, so that it isn't saved in the command history. Type it when you're asked
 - With two servers, set the **same** password on both. Follow the [restart order](../operations/cli-reference.md#restart-dcnm)
 - This stops DCNM for a while, so plan a time

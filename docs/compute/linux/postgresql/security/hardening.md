@@ -103,10 +103,6 @@ sudo -u postgres stat -c '%a %U %n' <data_folder>
 700 postgres /var/lib/pgsql/18/data
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `750` is also fine, if the server was set up for group access. On Ubuntu, the settings files are in `/etc/postgresql/<version>/main`.
 
 ## Remove What You Don't Need

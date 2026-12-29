@@ -56,10 +56,6 @@ powermt display ports
 powermt display dev=all
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 For each bad path, write down the disk ID, the adapter number (`###`) and the array port (`Interf.`). See [how to read the output](../operations/cli-reference.md#read-the-output).
 
 If `powermt` itself fails, **don't restart PowerPath or load its driver**. Save the message and contact Dell Support.

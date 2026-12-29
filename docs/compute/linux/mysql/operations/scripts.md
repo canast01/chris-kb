@@ -76,10 +76,6 @@ echo "OK: $FILE"
 OK: /backup/mysql/full-2026-12-29-0100.sql.gz
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 - To go back to a point in time, you also need copies of the [binary logs](backup-restore.md)
 - Copy the dumps to another place, and test a restore
 - Get an alert when the script fails **and** when it doesn't run at all
@@ -122,10 +118,6 @@ echo "OK: replication running"
 OK: replication running
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## Table Sizes
 
 ```sql
@@ -148,10 +140,6 @@ pt-query-digest --since 7d <copy_of_slow_log> > slow-report.txt
 
 ```text title="Expected output"
 (no output: the report is in slow-report.txt)
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 The report can contain real data from the queries, so protect it.
@@ -182,10 +170,6 @@ mysql --defaults-extra-file=/etc/mysql/monitor.cnf -Nse \
 
 ```text title="Expected output"
 (no output: one line is added to the file)
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## Verify

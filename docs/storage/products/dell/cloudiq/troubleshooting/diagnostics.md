@@ -73,18 +73,10 @@ nc -vz esrs3-core.emc.com 443
 nc -vz esrs3-core.emc.com 8443
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 From the storage network:
 
 ```bash
 nc -vz <gateway> 9443
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 If they work but data still doesn't arrive, ask whether a proxy or firewall is **decrypting** the traffic. The gateway doesn't allow that.

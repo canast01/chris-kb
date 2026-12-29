@@ -53,10 +53,6 @@ show system resources
 show logging last 100
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Look for modules that aren't `ok` or `active`, failed fans or power supplies, and errors at the time the problem started.
 
 ## A Port
@@ -65,10 +61,6 @@ Look for modules that aren't `ok` or `active`, failed fans or power supplies, an
 show interface fc1/4
 show interface fc1/4 counters detailed
 show interface fc1/4 transceiver details
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 The totals are **since they were last cleared**, so one reading proves nothing. Save it, wait 10 minutes, and compare.
@@ -94,10 +86,6 @@ show logging onboard txwait
 show accounting log
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `show accounting log` lists the commands that people ran, and when.
 
 ## Logins and Zoning
@@ -107,10 +95,6 @@ show flogi database
 show fcns database detail vsan 10
 show zone member pwwn <wwpn> vsan 10
 show zone analysis active vsan 10
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 - `show flogi database` lists devices on **this switch only**. `show fcns database` lists the whole VSAN
@@ -125,20 +109,12 @@ show port-channel summary
 show interface trunk vsan 10
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Every switch in the VSAN should have its own domain ID, and there should be one **Principal**.
 
 ## Hardware Tests
 
 ```bash
 show diagnostic result module 1 all
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 This shows past results. Starting new tests with `diagnostic start` is different, because some tests can affect traffic. **Ask Cisco first.**

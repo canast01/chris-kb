@@ -97,10 +97,6 @@ show logging server
 show user-account
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Then remove only the lines that point to the **old DCNM server**, and the account that **only** DCNM used:
 
 !!! danger "Check that nothing else uses them"

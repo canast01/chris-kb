@@ -2,748 +2,331 @@
 tags:
   - linux
   - operations
+description: "Step-by-step Linux tasks: add a user, give sudo rights, set the network, add a disk, grow a volume, set time servers, send logs and add a service."
 ---
 # Linux Operations — Procedures
 
-```bash
-# Confirm system is healthy before making changes
-uptime
-systemctl --failed
-df -h | awk '$5+0 > 85'
+<div class="kb-summary">
+Everyday Linux tasks, step by step, with a way to check each one.
 
-# Capture current state for comparison
-rpm -qa --qf "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n" | sort > /tmp/pre-change-packages.txt   # RHEL
-dpkg -l | awk 'NR>5' > /tmp/pre-change-packages.txt   # Ubuntu
+*Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
+</div>
 
-# Capture running kernel
-uname -r
-```
-
-```bash
-# Detailed memory breakdown
-cat /proc/meminfo
-
-# Check OOM (Out of Memory) killer events
-journalctl -k | grep -i "oom\|killed process"
-dmesg | grep -i "oom\|killed process"
-
-# Check which process the OOM killer targeted
-dmesg | grep -i "out of memory" | tail -10
-
-# Drop caches if available memory is low (safe on production — does not affect file data)
-echo 3 > /proc/sys/vm/drop_caches
-```
-
-```bash
-# Check interface state and IP addresses
-ip addr show
-ip link show
-
-# Check routing table
-ip route show
-ip route get <destination-ip>  # shows which interface and gateway would be used
-
-# Check listening ports and connections
-ss -tlnp   # TCP listeners
-ss -unlp   # UDP listeners
-ss -tnp    # established TCP connections with PID
-
-# Test connectivity
-ping -c 4 <host>
-traceroute <host>
-curl -v --max-time 5 http://<host>  # test HTTP reachability
-
-# Check DNS resolution
-dig <hostname>
-dig @<dns-server-ip> <hostname>
-nslookup <hostname> <dns-server-ip>
-
-# Check firewalld rules (RHEL)
-firewall-cmd --list-all
-firewall-cmd --list-services
-
-# Check iptables directly
-iptables -L -n -v
-```
-
-```bash
-# Search journal for a specific service over a time range
-journalctl -u sshd --since "2024-01-15 08:00" --until "2024-01-15 09:00" --no-pager
-
-# Follow logs in real time
-journalctl -f
-journalctl -f -u <service>
-
-# Check authentication log (failed/successful logins)
-journalctl -u sshd | grep -E "Failed|Accepted"
-cat /var/log/secure   # RHEL
-cat /var/log/auth.log # Ubuntu/Debian
-
-# Kernel messages (hardware errors, OOM, filesystem errors)
-dmesg -T | tail -50
-dmesg -T | grep -i "error\|warning\|fail"
-```
-
-```bash
-# List logged-in users
-who
-w
-
-# Recent login history
-last | head -20
-lastb | head -20   # failed logins
-
-# Check sudo access for a user
-sudo -l -U <username>
-
-# Lock / unlock a user account
-passwd -l <username>   # lock
-passwd -u <username>   # unlock
-
-# Check account expiry
-chage -l <username>
-
-# Check /etc/sudoers and sudoers.d
-visudo -c   # validate sudoers file
-ls -la /etc/sudoers.d/
-```
 ```d2
 direction: right
-
-hardwareInit: "hardware.target\ndevice enumeration" {shape: rectangle}
-sysInit: "sysinit.target\nfsck · mount · sysctl" {shape: rectangle}
-basic: "basic.target\ntimers · sockets · paths" {shape: rectangle}
-networkOnline: "network-online.target\ninterfaces configured" {shape: rectangle}
-multiUser: "multi-user.target\nall services ready" {shape: rectangle}
-sshd: "sshd.service" {shape: rectangle}
-chronyd: "chronyd.service" {shape: rectangle}
-rsyslog: "rsyslog.service" {shape: rectangle}
-auditd: "auditd.service" {shape: rectangle}
-
-hardwareInit -> sysInit
-sysInit -> basic
-basic -> networkOnline
-networkOnline -> multiUser
-basic -> sshd
-basic -> chronyd
-networkOnline -> rsyslog
-basic -> auditd
-```
-```bash
-# List all running services
-systemctl list-units --type=service --state=running
-
-# Start / stop / restart a service
-systemctl start <service>
-systemctl stop <service>
-systemctl restart <service>
-
-# Enable service to start at boot
-systemctl enable <service>
-
-# Check service status with recent log tail
-systemctl status <service>
-
-# View full service logs
-journalctl -u <service> -n 100 --no-pager
-journalctl -u <service> --since "1 hour ago"
+a: "Check the server"
+b: "Make one change"
+c: "Verify"
+d: "Write it down"
+a -> b -> c -> d
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Failed to get unit file state for <service>.service: No such file or directory` | Ensure the service name is spelled correctly and the unit is installed; list available units with `systemctl list-unit-files --type=service`. |
-
-```bash
-# All active services
-systemctl list-units --type=service --state=active
-
-# Failed services
-systemctl --failed
-
-# All services (active + inactive)
-systemctl list-units --type=service --all
-
-# Services that are enabled but not running
-systemctl list-units --type=service --state=inactive | grep enabled
-```
-
-```bash
-# What does a service depend on?
-systemctl list-dependencies <service>
-
-# What depends on this service?
-systemctl list-dependencies --reverse <service>
-
-# Show service unit file
-systemctl cat <service>
-
-# Show all properties
-systemctl show <service>
-```
-```ini
-# /etc/systemd/system/myapp.service
-[Unit]
-Description=My Application
-After=network.target
-
-[Service]
-Type=simple
-User=myapp
-WorkingDirectory=/opt/myapp
-ExecStart=/opt/myapp/bin/myapp --config /etc/myapp/config.yaml
-Restart=on-failure
-RestartSec=5
-StandardOutput=journal
-StandardError=journal
-SyslogIdentifier=myapp
-
-[Install]
-WantedBy=multi-user.target
-```
-```bash
-# Load and start the new unit
-systemctl daemon-reload
-systemctl enable --now myapp
-```
-
-```bash
-# Check current limits on a running service
-systemctl show <service> | grep -E "LimitNOFILE|LimitNPROC|MemoryMax|CPUQuota"
-
-# Set memory limit via drop-in
-mkdir -p /etc/systemd/system/<service>.service.d/
-cat > /etc/systemd/system/<service>.service.d/limits.conf <<EOF
-[Service]
-MemoryMax=2G
-LimitNOFILE=65536
-EOF
-systemctl daemon-reload
-systemctl restart <service>
-```
-
-```bash
-# Mask a service (prevents any start, even manual)
-systemctl mask <service>
-
-# Unmask
-systemctl unmask <service>
-
-# Services to disable on production servers (no UI needed)
-systemctl disable --now bluetooth cups avahi-daemon
-```
-
-```bash
-# 1. Check status for the error message
-systemctl status <service> -l
-
-# 2. Check journal for the unit
-journalctl -u <service> -n 50 --no-pager
-
-# 3. Check dependencies
-systemctl list-dependencies <service> | grep failed
-
-# 4. Validate unit file syntax
-systemd-analyze verify /etc/systemd/system/<service>.service
-
-# 5. Test ExecStart command manually as the service user
-sudo -u <service-user> /path/to/binary --args
-```
-```d2
-direction: down
-
-p: "Check the server first\nfailed services, disk space, backup" {shape: rectangle}
-s: "Record packages and\nrunning kernel" {shape: rectangle}
-a: "Install the updates\ndnf or apt" {shape: rectangle}
-q: "Reboot needed?" {shape: diamond}
-r: "Reboot in the window" {shape: rectangle}
-v: "Are services and the\napplication healthy?" {shape: diamond}
-z: "Close the change" {shape: rectangle}
-b: "Roll back\nolder kernel, package history\nor snapshot" {shape: rectangle}
-
-p -> s
-s -> a
-a -> q
-q -> r: "Yes"
-q -> v: "No"
-r -> v
-v -> z: "Yes"
-v -> b: "No"
-```
-```bash
-# 1. Confirm system is healthy before patching
-uptime
-systemctl --failed
-df -h | awk '$5+0 > 85'
-
-# 2. Capture current package versions (rollback reference)
-rpm -qa --qf "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n" | sort > /tmp/pre-patch-packages.txt   # RHEL
-dpkg -l | awk 'NR>5' > /tmp/pre-patch-packages.txt   # Ubuntu
-
-# 3. Capture running kernel
-uname -r
-
-# 4. Check available updates without applying
-dnf check-update   # RHEL
-apt list --upgradable 2>/dev/null   # Ubuntu
-```
-
-```bash
-# List available updates
-dnf check-update
-
-# Apply all updates (security + bug fix + enhancement)
-dnf update -y
-
-# Apply security updates only
-dnf update --security -y
-
-# Apply a specific advisory
-dnf update --advisory=RHSA-2026:1234 -y
-
-# Apply updates excluding the kernel (maintenance without reboot risk)
-dnf update --exclude=kernel* -y
-
-# List installed security advisories
-dnf updateinfo list security installed | head -20
-```
-
-```bash
-# List recent transactions
-yum history list | head -20
-
-# View what a transaction did
-yum history info <transaction-id>
-
-# Undo a specific transaction (rollback)
-yum history undo <transaction-id>
-```
-
-```bash
-# Refresh package index
-apt update
-
-# List upgradable packages
-apt list --upgradable 2>/dev/null
-
-# Apply all upgrades
-apt upgrade -y
-
-# Full upgrade (handles dependency changes)
-apt full-upgrade -y
-
-# Remove unused packages after upgrade
-apt autoremove -y
-```
-
-```bash
-# Check if a reboot is required (RHEL)
-needs-restarting -r
-# Exit code 1 = reboot required
-
-# Check if a reboot is required (Ubuntu)
-ls /var/run/reboot-required 2>/dev/null && echo "Reboot required" || echo "No reboot needed"
-```
-
-```bash
-# Confirm updated kernel is running (after reboot)
-uname -r
-
-# Confirm critical services are up
-systemctl is-active sshd chronyd auditd
-
-# Check for new failed services
-systemctl --failed
-
-# Compare package list to pre-patch snapshot
-rpm -qa --qf "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n" | sort > /tmp/post-patch-packages.txt
-diff /tmp/pre-patch-packages.txt /tmp/post-patch-packages.txt
-```
-
----
+!!! note "What was checked"
+    The facts come from the [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9) and [Ubuntu Server](https://documentation.ubuntu.com/server/) documentation. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** root or sudo-capable account on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** get approval, agree on a time, and check that you have a recent backup
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
+## Add a User
 
-## Add a User Account
+If the server uses Active Directory or LDAP, add the person **there**, not here. See [Directory integration](../../directory-integration/index.md).
 
-Create a new local user account, set a password, assign group membership, and ensure a home directory is created.
+1. Check that the name is free:
+
+    ```bash
+    getent passwd <user>
+    ```
+
+    No output means it's free.
+
+2. Make the account and set a first password:
+
+    ```bash
+    useradd -m -s /bin/bash -c "<full_name>" <user>
+    passwd <user>
+    ```
+
+3. Make the person choose a new password at the first login:
+
+    ```bash
+    chage -d 0 <user>
+    ```
+
+4. Check it:
+
+    ```bash
+    id <user>
+    ```
+
+### When someone leaves
+
+Lock the account **and** expire it. Locking only stops the password, so an SSH key would still work:
 
 ```bash
-# Create user with home directory
-useradd -m -s /bin/bash <username>
-
-# Set password
-passwd <username>
-
-# Add user to supplementary groups (e.g., wheel for sudo, docker, adm)
-usermod -aG wheel,adm <username>
-
-# Verify account and home directory
-id <username>
-ls -la /home/<username>
-
-# Confirm group membership
-groups <username>
+usermod -L -e 1 <user>
+pgrep -u <user> -a
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `useradd: user 'testuser' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
+The second command shows what still runs as that person. Keep their files until the owner agrees to delete them.
 
-Home directory is created automatically with `-m`; skeleton files from `/etc/skel` are copied in. On RHEL, `wheel` group members get sudo access by default.
+## Give Administrator Rights
 
----
-
-## Configure Sudo Access
-
-Grant a user or group elevated privileges using the `/etc/sudoers.d/` drop-in approach (preferred over editing `/etc/sudoers` directly).
+Members of `wheel` (RHEL and Rocky) or `sudo` (Ubuntu) can do everything:
 
 ```bash
-# Create a drop-in file for the user (preferred — avoids editing /etc/sudoers directly)
-visudo -f /etc/sudoers.d/<username>
+usermod -aG wheel <user>    # RHEL and Rocky
+usermod -aG sudo <user>     # Ubuntu
 ```
 
-Drop-in file contents:
+Don't forget `-a`. Without it, the person is **removed from all their other groups**.
+
+To allow only a few commands:
+
+1. Open a new file with `visudo`, which checks it for mistakes. Don't use a dot in the name, or sudo skips the file:
+
+    ```bash
+    visudo -f /etc/sudoers.d/<name>
+    ```
+
+2. List exactly what's allowed:
+
+    ```text
+    <user> ALL=(root) /usr/bin/systemctl restart <service>
+    ```
+
+3. Check it:
+
+    ```bash
+    visudo -c
+    sudo -l -U <user>
+    ```
+
+Some commands give full root rights in a hidden way: editors, `less`, `tar`, `rsync` and package managers. See [Access control](../../security/access-control/index.md).
+
+## Set a Fixed IP Address
+
+!!! danger "You can cut yourself off"
+    Use the console, not SSH, if you can.
+
+### RHEL and Rocky
+
 ```bash
-# Validate sudoers syntax before saving
-visudo -c
-
-# Validate a specific drop-in file
-visudo -c -f /etc/sudoers.d/<username>
-
-# List what a user can sudo
-sudo -l -U <username>
+nmcli connection show
+nmcli connection modify <connection> ipv4.method manual \
+  ipv4.addresses <address>/<prefix> ipv4.gateway <gateway> \
+  ipv4.dns "<dns1> <dns2>"
+nmcli connection up <connection>
 ```
 
-Drop-in files in `/etc/sudoers.d/` are included automatically. File names must not contain `.` or `~`. Set permissions to `0440`.
+Don't run `nmcli connection down` over SSH: you lose the session before `up` can run.
 
----
+### Ubuntu
 
-## Configure Network Interface (nmcli)
-
-Configure a static IP address, DNS, and gateway on a NetworkManager-managed interface.
+Edit the file in `/etc/netplan/`, then try it:
 
 ```bash
-# List all connections
-nmcli con show
+netplan try
+```
 
-# Show current connection details
-nmcli con show "<connection-name>"
+If you don't confirm within two minutes, Ubuntu goes back to the old settings.
 
-# Set static IP address (replace DHCP)
-nmcli con mod "<connection-name>" ipv4.method manual \
-    ipv4.addresses "192.168.1.100/24" \
-    ipv4.gateway "192.168.1.1" \
-    ipv4.dns "192.168.1.10,8.8.8.8"
+### Check it
 
-# Disable IPv6 if not required
-nmcli con mod "<connection-name>" ipv6.method ignore
+```bash
+ip -br address
+ip route
+getent hosts <server_name>
+```
 
-# Apply changes by restarting the connection
-nmcli con down "<connection-name>" && nmcli con up "<connection-name>"
+## Add a Disk
 
-# Verify the new configuration
-ip addr show
-ip route show
-cat /etc/resolv.conf
+1. Find the new disk. Compare the size and serial number with your request:
+
+    ```bash
+    lsblk -o NAME,SIZE,TYPE,FSTYPE,SERIAL,MOUNTPOINTS
+    ```
+
+    On RHEL 8, use `MOUNTPOINT`.
+
+2. Make sure it's empty. **Any output means there's something on it, so stop:**
+
+    ```bash
+    wipefs -n /dev/<new_disk>
+    ```
+
+3. Make a volume and a file system:
+
+    ```bash
+    pvcreate /dev/<new_disk>
+    vgcreate <group> /dev/<new_disk>
+    lvcreate -n <volume> -l 100%FREE <group>
+    mkfs.xfs /dev/<group>/<volume>
+    ```
+
+    If a command warns that it found an old signature or file system, answer **no** and check the disk again.
+
+4. Add it to `/etc/fstab`. With `nofail`, the server still starts if the disk is missing:
+
+    ```text
+    /dev/<group>/<volume>  <folder>  xfs  defaults,nofail  0 0
+    ```
+
+5. Check the file **before** the next restart, then mount it:
+
+    ```bash
+    mkdir -p <folder>
+    findmnt --verify
+    systemctl daemon-reload
+    mount <folder>
+    findmnt <folder>
+    ```
+
+For a network share, also add `_netdev`. For a plain disk without LVM, use its `UUID=` from `lsblk -f`, because names like `/dev/sdb` can change.
+
+## Grow a File System
+
+It can stay in use.
+
+1. Is there free space in the volume group? Look at `VFree`:
+
+    ```bash
+    vgs
+    ```
+
+2. If not, add a disk. Check that it's empty first, as above:
+
+    ```bash
+    pvcreate /dev/<new_disk>
+    vgextend <group> /dev/<new_disk>
+    ```
+
+3. Grow the volume and the file system together:
+
+    ```bash
+    lvextend -r -L +<size>G /dev/<group>/<volume>
+    df -hT <folder>
+    ```
+
+Without `-r`, only the volume grows and `df` shows the old size. XFS can't be made smaller again, so grow it in steps.
+
+If you made an existing virtual disk larger, Linux must see the new size first:
+
+```bash
+echo 1 > /sys/class/block/<disk>/device/rescan
+pvresize /dev/<disk>
+```
+
+If LVM is on a partition, make the partition larger before `pvresize`. `growpart` does that.
+
+## Set the Time Servers
+
+RHEL, Rocky and many Ubuntu servers use chrony. Ubuntu 24.04 and older use `systemd-timesyncd` by default. Check which one runs, and never run both:
+
+```bash
+systemctl is-active chronyd chrony systemd-timesyncd
+```
+
+For chrony, edit `/etc/chrony.conf` (Ubuntu: `/etc/chrony/chrony.conf`). Use at least three servers:
+
+```text
+server <time_server_1> iburst
+server <time_server_2> iburst
+server <time_server_3> iburst
 ```
 
 ```bash
-# Add a secondary DNS search domain
-nmcli con mod "<connection-name>" ipv4.dns-search "example.local,corp.local"
-
-# Verify NetworkManager applied the settings
-nmcli -p con show "<connection-name>" | grep -E "ipv4|ipv6"
-```
-
----
-
-## Mount a Filesystem Permanently
-
-Add a persistent mount entry to `/etc/fstab` so a filesystem mounts automatically at boot.
-
-```bash
-# Identify the device UUID (preferred over /dev/sdX — stable across reboots)
-blkid /dev/sdb1
-
-# Create the mount point directory
-mkdir -p /mnt/data
-
-# Test the fstab entry without rebooting
-mount -a
-
-# Verify the mount
-df -h /mnt/data
-mount | grep /mnt/data
-```
-
-Add entry to `/etc/fstab`:
-Common NFS mount options in `/etc/fstab`:
-The `_netdev` option tells systemd to wait for the network before mounting. Use `pass` value `0` for network filesystems and non-root local disks; use `2` for additional local disks; `1` is reserved for `/`.
-
----
-
-## Configure NTP (chrony)
-
-Configure chrony as the NTP client on RHEL/CentOS/AlmaLinux or configure systemd-timesyncd on Debian/Ubuntu.
-
-```bash
-# RHEL / AlmaLinux — edit chrony configuration
-vi /etc/chrony.conf
-```
-
-Key directives in `/etc/chrony.conf`:
-```bash
-# Restart and enable chrony
-systemctl enable --now chronyd
-
-# Verify time sources and synchronisation
-chronyc sources -v
+systemctl restart chronyd    # Ubuntu: chrony
+chronyc sources
 chronyc tracking
-
-# Check offset — should be < 1 second in normal operation
-chronyc tracking | grep "System time"
-
-# Force immediate sync
-chronyc makestep
-
-# Confirm system clock is synchronised
-timedatectl status
 ```
 
-Ubuntu/Debian — systemd-timesyncd alternative:
+The server in use has a `*` in front. A server in an Active Directory domain should use the domain's time.
 
-```ini
-# /etc/systemd/timesyncd.conf
-[Time]
-NTP=ntp1.example.local ntp2.example.local
-FallbackNTP=pool.ntp.org
-```
+!!! warning "Don't make the clock jump on a database or cluster server"
+    `chronyc makestep` fixes the time at once. Stop the application first, and ask its owner.
 
-```bash
-systemctl restart systemd-timesyncd
-timedatectl show-timesync --no-pager
-```
+## Send Logs to a Central Server
 
----
+1. Make `/etc/rsyslog.d/90-central.conf`. The queue keeps logs while the central server is away:
 
-## Extend an LVM Volume
+    ```text
+    *.* action(type="omfwd" target="<log_server>" port="514" protocol="tcp"
+               action.resumeRetryCount="-1" queue.type="LinkedList"
+               queue.filename="central" queue.maxDiskSpace="1g" queue.saveOnShutdown="on")
+    ```
 
-Grow a logical volume online and resize the filesystem to use the additional space.
+2. Check the file, restart, and send a test:
 
-```bash
-# 1. Confirm new disk or partition is visible
-lsblk
-fdisk -l /dev/sdb
+    ```bash
+    rsyslogd -N1
+    systemctl restart rsyslog
+    logger "log test from $(hostname)"
+    ```
 
-# 2. Initialise the disk as a Physical Volume
-pvcreate /dev/sdb
+3. Look for the test message on the central server.
 
-# 3. Extend the Volume Group with the new PV
-vgextend <vg-name> /dev/sdb
+This sends logs as plain text. Outside a trusted network, use [TLS](https://www.rsyslog.com/doc/tutorials/tls.html).
 
-# 4. Confirm free extents are available
-vgdisplay <vg-name> | grep "Free  PE"
+## Add Your Own Service
 
-# 5. Extend the Logical Volume (use all available space with -l +100%FREE)
-lvextend -l +100%FREE /dev/<vg-name>/<lv-name>
-# Or extend by a specific size:
-lvextend -L +20G /dev/<vg-name>/<lv-name>
+1. Make `/etc/systemd/system/<service>.service`:
 
-# 6. Resize the filesystem (online — no unmount required)
-# For XFS:
-xfs_growfs /mount/point
+    ```ini
+    [Unit]
+    Description=<what_it_does>
+    After=network-online.target
+    Wants=network-online.target
 
-# For ext4:
-resize2fs /dev/<vg-name>/<lv-name>
+    [Service]
+    User=<service_user>
+    ExecStart=<full_path_to_program>
+    Restart=on-failure
+    RestartSec=5
 
-# 7. Verify
-df -h /mount/point
-lvdisplay /dev/<vg-name>/<lv-name>
-```
+    [Install]
+    WantedBy=multi-user.target
+    ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Physical volume "/dev/sdb" already exists with uuid <uuid>` | **Stop.** The disk is already set up for LVM and could hold live data. Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Don't run `pvcreate` or `pvremove` until you know it's the right disk and its data can be lost. |
+2. Check and start it:
 
-XFS filesystems can only grow, not shrink. `resize2fs` works online for ext4 on kernels 3.8+.
+    ```bash
+    systemd-analyze verify /etc/systemd/system/<service>.service
+    systemctl daemon-reload
+    systemctl enable --now <service>
+    systemctl status <service>
+    ```
 
----
+Don't run it as root. To change a service that came with a package, use `systemctl edit <service>`, so that updates don't overwrite your change.
 
-## Configure syslog / rsyslog Forwarding
+## Set Up SSH Keys
 
-Forward all local syslog events to a central syslog server using rsyslog.
+1. On **your own computer**, make a key and protect it with a passphrase:
 
-```bash
-# Create a drop-in forwarding config
-vi /etc/rsyslog.d/90-remote.conf
-```
+    ```bash
+    ssh-keygen -t ed25519
+    ```
 
-Contents of `/etc/rsyslog.d/90-remote.conf`:
-```bash
-# Validate rsyslog configuration syntax
-rsyslogd -N1
+2. Copy the public part to the server:
 
-# Apply the new configuration
-systemctl restart rsyslog
+    ```bash
+    ssh-copy-id <user>@<server>
+    ```
 
-# Verify the TCP connection to the syslog server
-ss -tnp | grep :514
+3. Test it in a **new** window before you change anything else.
 
-# Send a test message and confirm it appears on the remote server
-logger -t TEST "rsyslog forwarding test from $(hostname)"
-```
-
-Use TLS encryption (`omfwd` with `StreamDriver="gtls"`) for forwarding across untrusted networks.
-
----
-
-## Manage systemd Services
-
-Enable, disable, start, stop, and monitor systemd services and their logs.
-
-```bash
-# Enable a service to start at boot (and start it immediately)
-systemctl enable --now <service>
-
-# Disable a service (and stop it immediately)
-systemctl disable --now <service>
-
-# Start / stop / restart
-systemctl start <service>
-systemctl stop <service>
-systemctl restart <service>
-
-# Reload configuration without full restart (if the service supports it)
-systemctl reload <service>
-
-# Check status — shows recent log lines
-systemctl status <service>
-```
-
-```bash
-# Follow service logs in real time
-journalctl -u <service> -f
-
-# View last 100 log lines
-journalctl -u <service> -n 100 --no-pager
-
-# Logs since a specific time
-journalctl -u <service> --since "1 hour ago"
-
-# Reload all unit files after editing a unit
-systemctl daemon-reload
-```
-
-```bash
-# Check all failed services
-systemctl --failed
-
-# List all services with their start type
-systemctl list-units --type=service --all
-
-# Mask a service to prevent it from being started by any means
-systemctl mask <service>
-```
-
----
-
-## Apply Security Updates
-
-Patch a Linux server with security-only updates and determine whether a reboot is required.
-
-```bash
-# RHEL / AlmaLinux / Rocky — check available security updates
-dnf check-update --security
-
-# Apply security updates only
-dnf update --security -y
-
-# Apply a specific advisory
-dnf update --advisory=RHSA-2026:1234 -y
-
-# Check if a reboot is required after patching
-needs-restarting -r
-# Exit code 0 = no reboot needed; 1 = reboot required
-
-# Check which services need restarting without a full reboot
-needs-restarting -s
-```
-
-```bash
-# Ubuntu / Debian — update package index and apply security upgrades
-apt update
-apt-get upgrade -y
-
-# Check if reboot is required (Ubuntu)
-ls /var/run/reboot-required 2>/dev/null && echo "Reboot required" || echo "No reboot needed"
-cat /var/run/reboot-required.pkgs 2>/dev/null
-```
-
-```bash
-# Post-patch: verify critical services are still running
-systemctl is-active sshd chronyd auditd rsyslog
-
-# Confirm running kernel after reboot
-uname -r
-```
-
----
-
-## Configure SSH Key Authentication
-
-Generate an SSH key pair, deploy the public key to a remote host, and harden the SSH daemon configuration.
-
-```bash
-# 1. Generate an Ed25519 key pair (recommended — smaller and more secure than RSA)
-ssh-keygen -t ed25519 -C "$(whoami)@$(hostname)-$(date +%Y%m%d)"
-# Default output: ~/.ssh/id_ed25519 (private) and ~/.ssh/id_ed25519.pub (public)
-
-# For RSA (use when Ed25519 is not supported)
-ssh-keygen -t rsa -b 4096 -C "$(whoami)@$(hostname)"
-
-# 2. Copy the public key to the remote host
-ssh-copy-id -i ~/.ssh/id_ed25519.pub <user>@<remote-host>
-# This appends the key to ~/.ssh/authorized_keys on the remote host
-
-# 3. Verify key-based login works before disabling password auth
-ssh -i ~/.ssh/id_ed25519 <user>@<remote-host>
-```
-
-```bash
-# Manually add a public key (when ssh-copy-id is not available)
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-echo "ssh-ed25519 AAAA... comment" >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-```
-
-Check `/etc/ssh/sshd_config`. **Only run this after testing every needed sign-in method, with a session open and approved console access checked.** `&&` stops the next command if the settings check fails. **Settings with no errors can still lock people out.** Straight afterwards, test each allowed account in a **new** session, including automation and emergency access:
-```bash
-# Reload only if the settings check passes
-sudo sshd -t && sudo systemctl reload sshd
-```
-
----
+To turn off passwords after that, see [Authentication](../../security/authentication/index.md#turn-off-password-logins).
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- The check at the end of each task gave the right answer
+- The change still works after the next restart
+- The application's owner is happy, and the change is written down
 
 ## See also
 
-- [Linux — Health Checks](../health-checks/)
-- [Linux — CLI Reference](../cli-reference/)
-- [Linux — Common Issues](../../troubleshooting/common-issues/)
+- [Runbooks](../runbooks/index.md)
+- [Health checks](../health-checks/index.md)
+- [CLI reference](../cli-reference/index.md)

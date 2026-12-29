@@ -46,10 +46,6 @@ nc -vz <gateway> 5700
 openssl s_client -connect <gateway>:5700 -servername <gateway> </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 If the browser or a tool says the certificate isn't trusted, **don't skip the check**. Find out why with the gateway's owner.
 
 ## Check the Way Out to Dell
@@ -64,10 +60,6 @@ for h in esrs3-core.emc.com esrs3-coredr.emc.com; do
 done
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 An open port proves only that the firewall lets you through. It **doesn't prove** that alerts reach Dell. Send a test alert from a storage system for that.
 
 ## Check the Way In
@@ -76,10 +68,6 @@ From the storage network, port 9443 on the gateway must be open:
 
 ```bash
 nc -vz <gateway> 9443
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 See [Ports](../../cloudiq/architecture/ports.md) for the full list.

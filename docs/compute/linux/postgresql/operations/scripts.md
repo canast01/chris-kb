@@ -68,10 +68,6 @@ backup successfully verified
 OK: /backup/postgresql/base-2026-12-29-0100
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 - To go back to a point in time, you also need [WAL archiving](backup-restore.md)
 - Copy the backups to another place, and test a restore
 - Get an alert when the script fails **and** when it doesn't run at all
@@ -110,10 +106,6 @@ echo "OK: replication running"
 
 ```text title="Expected output"
 OK: replication running
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## Dead Row Report
@@ -163,10 +155,6 @@ psql -w -U <monitor_role> -d postgres -Atc \
 
 ```text title="Expected output"
 (no output: one line is added to the file)
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 ## Verify

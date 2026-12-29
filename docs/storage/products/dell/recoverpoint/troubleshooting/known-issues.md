@@ -58,10 +58,6 @@ get_versions
 get_splitter_states
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 2. Read **Known issues** and **Fixed issues** in the release notes for your version **and the newer ones**
 3. Search Dell's support site for the **exact** message, without your own names or addresses
 4. Check the date and version on each article. **Advice for RecoverPoint for VMs may not fit the classic product**

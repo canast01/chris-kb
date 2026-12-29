@@ -60,10 +60,6 @@ appmgr afw show-cert-details
 df -h
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 | Command | What it shows |
 |---|---|
 | `appmgr status all` | Whether each service is running |
@@ -84,10 +80,6 @@ appmgr stop all
 appmgr status all
 appmgr start all
 appmgr status all
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 **Two servers:** the order matters. Wait for each step to finish, and check it with `appmgr status all`:
@@ -113,10 +105,6 @@ appmgr backup
 appmgr tech_support
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 Copy the files to another server. See [Backup and Restore](backup-restore.md) and [Collect the Logs](../troubleshooting/diagnostics.md#collect-the-logs).
 
 ## Check a Switch
@@ -128,10 +116,6 @@ show version
 show topology
 show zoneset active
 show snmp user
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 See the [MDS command reference](../../mds/operations/cli-reference.md).

@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Linux pages rewritten
+
+- **20 pages rewritten** for RHEL, Rocky and Ubuntu: operations, runbooks, security, deployment and troubleshooting.
+- **Encryption policy:** the old page said that `FUTURE` allows only TLS 1.3. It doesn't. See [what each policy does](compute/linux/security/encryption/index.md#set-the-rules-for-the-whole-server).
+- **SELinux:** new steps to [fix a denial](compute/linux/security/access-control/index.md#fix-an-selinux-denial) without turning SELinux off.
+- **Network changes:** the old command could cut your own SSH session. See [the safer way](compute/linux/operations/procedures/index.md#set-a-fixed-ip-address).
+- **File system repair:** XFS and ext4 need different tools, and neither works on a file system in use. See [read-only file systems](compute/linux/troubleshooting/common-issues/index.md#a-file-system-became-read-only).
+- **Scripts:** three small [read-only scripts](compute/linux/operations/scripts/index.md) replace the old ones.
+- **Less clutter:** other pages lost a filler box that showed no real output.
+- Nothing was run on a production server.
+
 ### 2026-12-29 — Windows Server pages rewritten
 
 - **14 pages rewritten** for Windows Server 2019, 2022 and 2025: operations, security, deployment and common issues.

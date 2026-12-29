@@ -92,10 +92,6 @@ df -h /var/tmp
 systemctl status rngd
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 `hostname -i` must show **one** address.
 
 ## Get the Files
@@ -104,10 +100,6 @@ Download SANnav from Broadcom or the vendor you bought it from. Download the ver
 
 ```bash
 ./sannav-verify-image -t <mp-or-ova> -v <version> <path-to-the-file>
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Use `mp` for your own server, or `ova` for the appliance. It must say **Signature verified**. If it doesn't, **don't install the file**.
@@ -130,10 +122,6 @@ Use `mp` for your own server, or `ova` for the appliance. It must say **Signatur
 
 ```bash
 tar -xvzf Portal_<version>_installer-distribution.tar.gz
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 2. Go to the `bin` folder inside the new `rootuser` folder, and run `./sannavcc`

@@ -51,10 +51,6 @@ These steps are for **one appliance**. For two servers, or for Windows and Linux
 appmgr afw gen-csr
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 2. Send the request to your certificate authority. It must match **this** server
 3. You get up to three certificates: the server's, the intermediate and the root. Join them into **one `.pem` file**
 4. Copy it to `/var/tmp` on the DCNM server
@@ -65,10 +61,6 @@ appmgr stop all
 appmgr afw install-CA-signed-cert /var/tmp/<file>.pem
 appmgr start all
 appmgr afw show-cert-details
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 6. Open the web page in a browser. Check the name, the dates and that there's no warning
@@ -105,10 +97,6 @@ Run this from another computer. It only reads the certificate:
 
 ```bash
 openssl s_client -connect <dcnm-name>:443 -servername <dcnm-name> </dev/null 2>/dev/null | openssl x509 -noout -subject -enddate
-```
-
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
 ```
 
 Put the date in your calendar, at least a month early. This shows the date, but it **doesn't** prove that the certificate is trusted.

@@ -97,10 +97,6 @@ get_rpa_states
 get_splitter_states
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 ## Protect one test group
 
 Start with **one small app that doesn't matter**.

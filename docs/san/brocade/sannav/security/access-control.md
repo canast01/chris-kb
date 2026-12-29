@@ -118,10 +118,6 @@ Every three months, or as often as your company requires:
 tail -n 50 <install_home>/logs/userlogintracker.log
 ```
 
-```text title="Expected output"
-Output varies by version. A blank result isn't a pass.
-```
-
 4. Remove what isn't needed, and write down the result
 
 ## Verify
