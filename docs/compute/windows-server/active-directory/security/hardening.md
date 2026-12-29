@@ -1,89 +1,144 @@
 ---
 tags:
-  - security
   - windows
-description: "Hardening reference covering AD Hardening Controls Flow, DCSync Attack Detection, Defender for Identity Deployment, Hardening Checklist."
+  - security
+description: "Harden Active Directory domain controllers: security baseline, services, auditing, alerts, attack paths and krbtgt."
 ---
 # Active Directory — Hardening
 
 <div class="kb-summary">
-Hardening reference covering AD Hardening Controls Flow, DCSync Attack Detection, Defender for Identity Deployment, Hardening Checklist.
+Protect the domain controllers, record what matters, and close the paths attackers use most.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
-![Active Directory — Hardening](../../../../assets/compute-windows-server-active-directory-security-hardening.svg)
+
+```d2
+direction: down
+a: "Protect the DCs"
+b: "Remove risky settings"
+c: "Turn on auditing"
+d: "Send the logs away"
+e: "Alert and practice"
+a -> b
+b -> c
+c -> d
+d -> e
+```
+
+DC means domain controller.
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Active Directory documentation](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview). Nothing here was run on a production domain.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** Domain Admin
+- **Changes:** test each policy on one DC, or in a test domain. Change one thing at a time, so that you know what broke
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Protect the DCs
 
-## AD Hardening Controls Flow
+- Run **only** AD and DNS on them. No other apps, no web browsing
+- Install Windows updates every month
+- Allow remote access only from admin workstations
+- Treat the virtual hosts, storage and backups of a DC like the DC itself
+- Use Server Core if your tools allow it
 
-```d2
-direction: right
+## Use Microsoft's Security Baseline
 
-a: "Protect AD" {shape: rectangle}
-p: "Protected Users group\nno NTLM, RC4 or delegation" {shape: rectangle}
-l: "Require LDAP signing\nand channel binding" {shape: rectangle}
-k: "Kerberos with AES\nTurn off RC4 after testing" {shape: rectangle}
-w: "Admin workstations\nfor Tier 0" {shape: rectangle}
-m: "Defender for Identity\nsensor on every DC" {shape: rectangle}
-x: "Alerts on DCSync,\npass-the-hash and\nlateral movement" {shape: rectangle}
+1. Get the [Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319), and pick the baseline for your Windows version
+2. Compare it with your settings in **Policy Analyzer**
+3. Import the **Domain Controller** policy as a new policy, and test it
+4. Link it to the built-in **Domain Controllers** OU, directly under the domain:
 
-a -> p
-a -> l
-a -> k
-a -> w
-a -> m
-m -> x
-```
+    ```powershell
+    New-GPLink -Name "<baseline_policy>" -Target "OU=Domain Controllers,<domain_DN>"
+    ```
 
-## DCSync Attack Detection
+DCs must stay in that OU. A policy linked anywhere else won't reach them.
 
-```powershell
-# Defender for Identity alert: "Directory Services Replication Request"
-# Also: Event ID 4662 with access mask 0x100 (Replicating Directory Changes)
-Get-WinEvent -ComputerName dc1 -FilterHashtable @{
-    LogName='Security'; Id=4662
-} -MaxEvents 200 | Where-Object { $_.Message -match "1131f6aa" -or $_.Message -match "1131f6ad" }
-# These GUIDs = Replicating Directory Changes (All)
-```
+## Turn Off What You Don't Need
 
-## Defender for Identity Deployment
+The Print Spooler on a DC can help an attacker:
 
 ```powershell
-# Install MDI sensor on each DC
-# Download sensor installer from MDI portal → Sensors → + Sensor
-# On DC:
-.\Azure ATP Sensor Setup.exe /quiet NetFrameworkCommandLineArguments="/q" AccessKey="<sensor-key>"
-
-# Verify sensor status
-# MDI portal → Sensors → confirm all DCs show "Running"
+Invoke-Command -ComputerName <dc> { Get-Service Spooler | Select-Object Status, StartType }
+Invoke-Command -ComputerName <dc> { Stop-Service Spooler; Set-Service Spooler -StartupType Disabled }
 ```
 
-## Hardening Checklist
+Then stop normal users from adding computers to the domain. The default lets each user add 10:
 
-- [ ] **Don't add all Tier 0 accounts to Protected Users at once.** Microsoft says this could lock them all out. Follow the [safe steps](../authentication/#protected-users-group), and keep a tested emergency account out of the group
-- [ ] LDAP signing = Require on all DCs
-- [ ] LDAP channel binding = Always on all DCs
-- [ ] Kerberos RC4 disabled via GPO
-- [ ] AdminSDHolder ACL reviewed for unexpected permissions
-- [ ] Defender for Identity sensor on all DCs, alerting active
-- [ ] Privileged accounts have no email, no SPN, no internet
-- [ ] PAW policy applied and enforced
-- [ ] Fine-grained password policy applied to admin groups (min 20-char passphrase)
-- [ ] AD Recycle Bin enabled (forest functional level 2008 R2+)
-- [ ] Audit policy: Account logon, Directory Service Access, Account Management all enabled
+```powershell
+Get-ADObject (Get-ADDomain).DistinguishedName -Properties 'ms-DS-MachineAccountQuota'
+Set-ADDomain -Identity <domain> -Replace @{'ms-DS-MachineAccountQuota' = 0}
+```
 
----
+First make sure that the people who join computers have the right [delegated to them](access-control.md#give-a-team-only-what-it-needs).
+
+## Close Common Attack Paths
+
+| Attack | What helps |
+|---|---|
+| Guessing service passwords offline | [gMSAs](authentication.md#service-accounts), long passwords and no RC4 |
+| Accounts without pre-authentication | Untick **Do not require Kerberos preauthentication** |
+| Copying all passwords by pretending to be a DC | Check who has the replication rights |
+| Weak certificate templates | Review AD CS. Don't let normal users choose the name in a certificate |
+| Forged Kerberos tickets | [Change the krbtgt password](../operations/procedures.md#change-the-krbtgt-password) |
+
+See who can copy the passwords:
+
+```powershell
+Import-Module ActiveDirectory
+$dn = (Get-ADDomain).DistinguishedName
+$rights = '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2', '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+(Get-Acl "AD:\$dn").Access |
+  Where-Object { $_.ObjectType -in $rights -and $_.AccessControlType -eq 'Allow' } |
+  Select-Object IdentityReference, ObjectType
+```
+
+Expect the DC groups, `Administrators` and maybe your Entra Connect account. Accounts with **full control** of the domain can do it too, and this list doesn't show them.
+
+## Turn On Auditing
+
+In a policy for the Domain Controllers OU, open **Advanced Audit Policy Configuration** and record at least:
+
+- Account Management: users, computers and groups (success)
+- Account Logon: both Kerberos types (success and failure)
+- DS Access: Directory Service Changes (success)
+- Logon/Logoff: Logon, Special Logon and Account Lockout
+- Policy Change: Audit Policy Change (success)
+
+Check it on a DC with `auditpol /get /category:*`. Make the Security log large enough, and send it to your SIEM.
+
+## Alert on These Events
+
+| Event | What happened |
+|---|---|
+| 4728, 4732, 4756 | Someone was added to a group. Alert for admin groups |
+| 4720, 4726 | An account was created or deleted |
+| 4724 | Someone reset another person's password |
+| 4740 | An account was locked |
+| 5136 | An AD object changed. Alert for Group Policy and `AdminSDHolder` |
+| 1102 | **The Security log was cleared** |
+
+## Defender for Identity
+
+It watches DCs for attacks such as stolen tickets, and needs a license such as Microsoft 365 E5.
+
+- **Windows Server 2019 or later:** use sensor version 3. Turn it on in the Defender portal, on DCs that already have Defender for Endpoint, or use the onboarding package
+- **Windows Server 2016:** install sensor version 2
+
+Cover **every** DC. See [the current requirements](https://learn.microsoft.com/en-us/defender-for-identity/deploy/deploy-defender-identity).
+
+## Verify
+
+- The Print Spooler is off on every DC
+- A test user added to a test admin group raises an alert
+- `gpresult /h <file>.html` on a DC shows the baseline policy
+- You practiced a [forest recovery](../operations/backup-restore.md#if-every-dc-is-lost-or-attacked) in the last year
 
 ## See also
 
-- [Active Directory — Authentication](../authentication/)
-- [Active Directory — Access Control](../access-control/)
-- [Active Directory — Encryption](../encryption/)
+- [Active Directory — Access control](access-control.md)
+- [Active Directory — Encryption](encryption.md)
+- [Securing Active Directory (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory)

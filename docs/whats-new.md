@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Active Directory pages rewritten
+
+- **13 pages rewritten** for Windows Server 2019, 2022 and 2025: operations, security, deployment and common issues.
+- **RC4 is off:** since the July 2026 updates, old apps that need RC4 can fail. See [how to find and fix them](compute/windows-server/active-directory/security/encryption.md#kerberos-and-rc4).
+- **Security baseline:** the old deployment page linked it to an OU without any domain controllers, so it did nothing. It now goes to the [right place](compute/windows-server/active-directory/security/hardening.md#use-microsofts-security-baseline).
+- **Functional levels:** you [can lower them again](compute/windows-server/active-directory/operations/install-upgrade.md#raise-the-functional-level) in some cases.
+- **Windows Server 2016** support ends on 12 January 2027. See [how to replace those domain controllers](compute/windows-server/active-directory/operations/install-upgrade.md#replace-the-dcs).
+- **Restores:** the [authoritative restore](compute/windows-server/active-directory/operations/backup-restore.md#restore-deleted-objects-without-the-recycle-bin) steps were incomplete, and now follow Microsoft's order.
+- Nothing was run on a production domain.
+
 ### 2026-12-29 — SQL Server pages rewritten
 
 - **13 pages rewritten** for SQL Server 2019, 2022 and 2025: operations, security, deployment and common issues.

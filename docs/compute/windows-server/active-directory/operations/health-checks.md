@@ -1,137 +1,150 @@
 ---
 tags:
-  - operations
   - windows
-description: "Daily operations centre on replication health and authentication event monitoring across all Domain Controllers."
+  - operations
+description: "An Active Directory health check: replication, DC services, DNS, SYSVOL, time, backups and event logs, with what a good result looks like."
 ---
 # Active Directory — Health Checks
 
 <div class="kb-summary">
-Daily operations centre on replication health and authentication event monitoring across all Domain Controllers.
+A short daily check of Active Directory, what good looks like, and where to go if a check fails.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
 ```d2
-direction: right
-
-run_this_routine: "Run This Routine" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-run_this_routine -> verify
+direction: down
+a: "Replication works"
+b: "Every DC is healthy"
+c: "SYSVOL and DNS work"
+d: "Time is right"
+e: "Backups are recent"
+q: "Did all of them pass?" {shape: diamond}
+f: "Write down the date"
+g: "Open the common issues page"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> q
+q -> f: "Yes"
+q -> g: "No"
 ```
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Active Directory documentation](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview). Nothing here was run on a production domain.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
-
----
+- **Access:** an account that can log in to a domain controller (DC) as an administrator
+- **Changes:** every check here only reads
+- **Names:** replace anything in `<angle brackets>` with your own value
 
 ## Run This Routine
 
-Run these commands each morning to verify Active Directory health before issues impact authentication or Group Policy delivery.
+**1. Does replication work?**
 
-1. **DC replication status** — check for replication failures across all domain controllers:
-   ```powershell
-   repadmin /showrepl
-   ```
-
-2. **DC replication summary** — review fail count for all DCs:
-   ```powershell
-   repadmin /replsummary
-   ```
-
-3. **FSMO roles** — verify each FSMO role is on the expected DC:
-   ```powershell
-   netdom query fsmo
-   ```
-
-4. **DC services** — confirm critical services are running (repeat per DC):
-   ```powershell
-   Get-Service adws,dns,kdc,netlogon,w32tm | Select Name,Status
-   ```
-
-5. **AD replication queue** — should be empty or near-zero:
-   ```powershell
-   repadmin /queue
-   ```
-
-6. **SYSVOL replication (DFSR)** — check for no backlog:
-   ```powershell
-   dfsrdiag replicationstate
-   ```
-
-7. **DNS health** — all tests should return PASS:
-   ```powershell
-   dcdiag /test:dns /s:<dc-name>
-   ```
-
-8. **Time sync** — check Source and Stratum; offset should be less than 5 seconds:
-   ```powershell
-   w32tm /query /status
-   ```
-
-9. **DC connectivity** — verify network-level DC reachability:
-   ```powershell
-   dcdiag /test:connectivity /s:<dc-name>
-   ```
-
-10. **Event log errors (last 24h)** — surface recent Directory Service errors:
-    ```powershell
-    Get-WinEvent -ComputerName <dc> -MaxEvents 20 -FilterHashtable @{ LogName = 'Directory Service'; Level = 1, 2; StartTime = (Get-Date).AddDays(-1) }
-    ```
-
----
-
- Run `repadmin /replsummary` and `dcdiag /test:replications` each morning to surface any replication failures before they impact authentication or Group Policy delivery. Review Windows Event Log on all DCs for Event ID 4625 (logon failures) and Event ID 4740 (account lockouts), and confirm SYSVOL share accessibility and DNS zone health before declaring a DC healthy.
-
-**Daily checks:**
-
-- `repadmin /replsummary` — replication health across all DCs
-- `dcdiag /test:replications` — per-DC replication diagnostics
-- Review Event IDs 4625, 4740, 4776 on all DCs
-- Verify `\\domain\SYSVOL` and `\\domain\NETLOGON` are accessible
-- Check DNS forward and reverse lookup zones for SOA and NS record integrity
-- Confirm time synchronisation (PDC Emulator → reliable NTP source, all DCs within 5 minutes)
-
-**Weekly checks:**
-
-- `repadmin /showrepl` — full replication partner detail
-- Review FSMO role holders with `netdom query fsmo`
-- Confirm DC OS patch levels are current
-
----
-
-## Linux Connectivity Check
-
-Run from any Linux host joined to the domain or with network access to a DC:
-
-```bash
-# Verify AD DNS SRV records resolve (replace example.com with your domain)
-nslookup -type=SRV _ldap._tcp.example.com
-nslookup -type=SRV _kerberos._tcp.example.com
-
-# Confirm LDAP port reachable on each DC
-for DC in dc01.example.com dc02.example.com; do
-  nc -zv "$DC" 389 && echo "$DC LDAP OK" || echo "$DC LDAP FAIL"
-done
+```cmd
+repadmin /replsummary
+repadmin /showrepl * /errorsonly
 ```
 
----
+**2. Is every DC healthy?**
+
+```cmd
+dcdiag /e /q
+```
+
+No output means that it found no errors. Some errors come from old event log entries, so check the time.
+
+**3. Are the services running?** Do this for each DC:
+
+```powershell
+Invoke-Command -ComputerName <dc> {
+  Get-Service NTDS, ADWS, Netlogon, KDC, W32Time, DFSR | Select-Object Name, Status
+}
+```
+
+**4. Are SYSVOL and NETLOGON shared?**
+
+```powershell
+Get-ADDomainController -Filter * | ForEach-Object {
+  [pscustomobject]@{
+    DC       = $_.HostName
+    SYSVOL   = Test-Path "\\$($_.HostName)\SYSVOL"
+    NETLOGON = Test-Path "\\$($_.HostName)\NETLOGON"
+  }
+}
+```
+
+**5. Does DNS work?**
+
+```powershell
+Resolve-DnsName -Type SRV "_ldap._tcp.dc._msdcs.<domain>"
+```
+
+You should see every DC, and no DC that's gone.
+
+**6. Is the time right?**
+
+```cmd
+w32tm /monitor
+```
+
+**7. Are the backups recent?**
+
+```cmd
+repadmin /showbackup *
+```
+
+**8. Are there new errors?**
+
+```powershell
+Get-WinEvent -ComputerName <dc> -FilterHashtable @{
+  LogName = 'Directory Service', 'DFS Replication', 'DNS Server'
+  Level = 1, 2; StartTime = (Get-Date).AddDays(-1)
+} | Select-Object TimeCreated, ProviderName, Id, Message
+```
+
+"No events were found" is good.
+
+## What Good Looks Like
+
+| Check | Good | If not |
+|---|---|---|
+| Replication | 0 failures, and the largest delta fits your schedule | [Replication fails](../troubleshooting/common-issues.md#replication-fails) |
+| Services | All `Running` | Read the event log before you restart one |
+| SYSVOL | `True` for every DC | [Group Policy doesn't apply](../troubleshooting/common-issues.md#group-policy-doesnt-apply) |
+| Time | Far less than 5 minutes apart. Kerberos stops working at 5 | [The time is wrong](../troubleshooting/common-issues.md#the-time-is-wrong) |
+| Backups | Less than a day old on two DCs | [Back up a DC](backup-restore.md#back-up-a-dc) |
+
+!!! warning "Don't let a broken DC wait"
+    A DC that can't replicate for longer than the tombstone lifetime, usually 180 days, can bring deleted objects back. Microsoft says to push hard for a fix at half of that time.
+
+## Weekly: Look at the Accounts
+
+```powershell
+'Domain Admins', 'Enterprise Admins', 'Schema Admins', 'Administrators' | ForEach-Object {
+  $g = $_
+  Get-ADGroupMember $g -Recursive | Select-Object @{n='Group';e={$g}}, Name, SamAccountName
+}
+```
+
+Run it in the forest's root domain, because Enterprise Admins and Schema Admins only exist there. Ask about any name you don't expect. `Schema Admins` should normally be empty.
+
+## Monthly: Check the Basics
+
+- Every DC has this month's Windows update
+- The [FSMO roles](procedures.md#move-the-fsmo-roles) are where you expect them
+- No DC runs a Windows version that's out of support
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+- Every check passed, or has an owner and a ticket
+- You wrote down the date and the results
 
 ## See also
 
-- [Active Directory — Procedures](../procedures/)
-- [Active Directory — CLI Reference](../cli-reference/)
-- [Active Directory — Common Issues](../../troubleshooting/common-issues/)
+- [Active Directory — Procedures](procedures.md)
+- [Active Directory — Scripts](scripts.md)
+- [Active Directory — Common issues](../troubleshooting/common-issues.md)

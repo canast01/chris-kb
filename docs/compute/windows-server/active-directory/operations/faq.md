@@ -1,60 +1,79 @@
 ---
 tags:
-  - active-directory
+  - windows
   - faq
   - operations
-description: "Common questions about Active Directory operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Active Directory: domain controllers, functional levels, passwords, the Recycle Bin, trust errors and backups."
 ---
 # Active Directory — Frequently Asked Questions
 
-*Applies to: Windows Server 2022 · Active Directory*
-
 <div class="kb-summary">
-Common questions about Active Directory operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers about domain controllers, passwords, the Recycle Bin and backups.
+
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
-![Active Directory — Frequently Asked Questions](../../../../assets/compute-windows-server-active-directory-operations-faq.svg)
+
+```d2
+direction: right
+a: "Two or more DCs"
+b: "Daily backups"
+c: "Daily health check"
+a -> b
+b -> c
+```
+
+DC means domain controller.
 
 ## General
 
-**Q: How do I check the Active Directory functional level?**
-A: Run `Get-ADDomain | Select DomainMode` and `Get-ADForest | Select ForestMode` in PowerShell. Alternatively, in ADUC, right-click the domain → Raise Domain Functional Level to view current level.
+**Q: How many domain controllers do I need?**
+A: At least two in every domain, on different hosts. If you have only one and it fails, nobody can log in.
 
-**Q: How do I check the current Active Directory version?**
-A: `Get-ADDomain | Select DomainMode, PDCEmulator`
+**Q: How do I see the functional level?**
+A: Run `Get-ADDomain | Select-Object DomainMode` and `Get-ADForest | Select-Object ForestMode`.
+
+**Q: Why is there no 2019 or 2022 functional level?**
+A: Microsoft didn't make one. Those versions use the 2016 level. The next one is 2025. See [Raise the functional level](install-upgrade.md#raise-the-functional-level).
 
 ## Configuration
 
-**Q: What is the default password policy and when should it be changed?**
-A: Default Domain Policy sets 7-character minimum, 42-day maximum age. Modern guidance (NIST 800-63B) recommends 12+ character minimum, no regular expiry, and breach detection instead. Use Fine-Grained Password Policies for service accounts.
+**Q: Should passwords expire?**
+A: Microsoft and NIST no longer recommend regular expiry for people's passwords. Use long passwords, block known bad ones and add a second factor. Some rules you must follow may still require expiry, so ask your security team.
 
-**Q: How do I enable AD Recycle Bin?**
-A: `Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target (Get-ADForest).Name`. Requires Forest Functional Level 2008 R2+. Objects are recoverable for `msDS-deletedObjectLifetime` days (default 180).
+**Q: Can one group have stricter password rules?**
+A: Yes, with a [fine-grained password policy](procedures.md#set-stricter-password-rules-for-a-group).
+
+**Q: What should service accounts use?**
+A: A group managed service account (gMSA). AD changes its password by itself. See [Service accounts](../security/authentication.md#service-accounts).
 
 ## Operations
 
-**Q: How do I add a new Windows Server 2022 DC and decommission an old one?**
-A: Promote the new DC (`Install-ADDSDomainController`). Verify replication (`repadmin /replsummary`). Transfer FSMO roles if needed (`Move-ADDirectoryServerOperationMasterRole`). Then demote the old DC with `Uninstall-ADDSDomainController`. Forced removal is a last resort: it needs metadata cleanup afterward.
+**Q: How do I replace an old domain controller?**
+A: Add a new one, check it, move the roles, then remove the old one. See [Replace the DCs](install-upgrade.md#replace-the-dcs).
 
-**Q: What is the correct procedure to add a new OU?**
-A: Run `New-ADOrganizationalUnit -Name 'ServerOU' -Path 'DC=corp,DC=local' -ProtectedFromAccidentalDeletion $true`. Apply GPOs to the OU. Verify delegation is correct before moving objects in.
+**Q: Can I take a snapshot of a domain controller before a change?**
+A: Don't rely on it. Microsoft says not to restore a DC from a snapshot. Take a [system state backup](backup-restore.md#back-up-a-dc).
 
 ## Troubleshooting
 
-**Q: Event ID 5805 — 'The session setup from computer X failed'. What does it mean?**
-A: The machine account password is out of sync between the computer and the DC. Reset with `Test-ComputerSecureChannel -Repair` from the affected computer (requires domain admin). Alternatively, disjoin and rejoin the domain.
+**Q: "The trust relationship between this workstation and the primary domain failed". Do I have to rejoin the domain?**
+A: Usually not. See [The trust relationship failed](../troubleshooting/common-issues.md#the-trust-relationship-failed).
 
-**Q: AD authentication is slow — where do I start?**
-A: Check DC replication status (`repadmin /showrepl`). Review LDAP response times with `nltest /dsgetdc:<domain> /force`. Check DC CPU/memory. Verify DNS resolution is working correctly for all clients.
+**Q: Why does an account keep getting locked?**
+A: Something still uses the old password, often a phone, a service or a saved login. See [An account keeps locking](../troubleshooting/common-issues.md#an-account-keeps-locking).
+
+**Q: An old app stopped working after the July 2026 updates. Why?**
+A: It may need RC4, an old kind of Kerberos encryption that domain controllers no longer use by default. See [Kerberos and RC4](../security/encryption.md#kerberos-and-rc4).
 
 ## Backup and Recovery
 
-**Q: How often should I back up Active Directory?**
-A: Daily Windows Server Backup or Veeam backup of all DCs. Ensure System State is included (contains SYSVOL and AD database). Protect at least one DC per site. Test AD restore quarterly using an isolated lab.
+**Q: How often should I back up?**
+A: Every day, on at least two DCs in each domain.
 
-**Q: Can I restore a single deleted user without a full DC restore?**
-A: Yes — use AD Recycle Bin: find the object with `Get-ADObject -IncludeDeletedObjects`, confirm its GUID, then run `Restore-ADObject -Identity <ObjectGUID>`. Don't pipe a name search into `Restore-ADObject`, because it restores every match. Without Recycle Bin, use an authoritative restore from backup (`ntdsutil`).
+**Q: Can I bring back one deleted user?**
+A: Yes, if the Recycle Bin was on before the user was deleted. See [Bring back a deleted object](backup-restore.md#bring-back-a-deleted-object).
 
-## See Also
+## See also
 
-- [Active Directory Operations](index.md)
-- [Active Directory Troubleshooting](../../../troubleshooting//)
+- [Active Directory — Operations](index.md)
+- [Active Directory — Troubleshooting](../troubleshooting/index.md)

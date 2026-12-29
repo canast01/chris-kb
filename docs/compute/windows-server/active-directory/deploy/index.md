@@ -4,296 +4,174 @@ tags:
   - windows
 search:
   boost: 1.5
-description: "Deploy a new Active Directory forest on Windows Server 2022 — first DC, DNS, NTP, replica DCs, OU structure, and security baseline GPO."
+description: "Deploy a new Active Directory forest: naming, first domain controller, time, DNS, second domain controller, sites, OUs and first backup."
 ---
 # Active Directory — Initial Deployment
 
 <div class="kb-summary">
-Deploy a new Active Directory forest on Windows Server 2022 — first DC, DNS, NTP, replica DCs, OU structure, and security baseline GPO.
+Build a new Active Directory forest with two domain controllers, working DNS and time, and a first backup.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-prerequisites_hardware_and_network: "Prerequisites — Hardware and Network" {shape: rectangle}
-install_active_directory_domain_serv: "Install Active Directory Domain Services" {shape: rectangle}
-promote_the_first_domain_controller_: "Promote the First Domain Controller (New Forest)" {shape: rectangle}
-configure_dns_forwarders: "Configure DNS Forwarders" {shape: rectangle}
-configure_ntp_on_domain_controller: "Configure NTP on Domain Controller" {shape: rectangle}
-add_replica_domain_controllers: "Add Replica Domain Controllers" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> prerequisites_hardware_and_network
-prerequisites_hardware_and_network -> install_active_directory_domain_serv
-install_active_directory_domain_serv -> promote_the_first_domain_controller_
-promote_the_first_domain_controller_ -> configure_dns_forwarders
-configure_dns_forwarders -> configure_ntp_on_domain_controller
-configure_ntp_on_domain_controller -> add_replica_domain_controllers
-add_replica_domain_controllers -> validate
+direction: down
+a: "Choose the name"
+b: "Build the first DC"
+c: "Set time and DNS"
+d: "Add a second DC"
+e: "Add sites and OUs"
+f: "Back up and check"
+a -> b
+b -> c
+c -> d
+d -> e
+e -> f
 ```
 
+DC means domain controller.
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Active Directory documentation](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview). Nothing here was run on a production domain.
+
 ## Before you begin
+
+- **Access:** local administrator on the new servers
+- **Changes:** some choices, such as the domain name, are very hard to change later. Read the first section before you start
+- **Names:** replace anything in `<angle brackets>` with your own value
 
 <!-- video-link -->
 !!! tip "Video Walkthrough"
     [:fontawesome-brands-youtube: How to create an Active Directory domain (Windows Server 2025)](https://www.youtube.com/watch?v=ADakXsa8ry8){ .md-button }
 <!-- /video-link -->
 
-- **Access:** admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)
-- **Timing:** safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment
-- **Dependencies:** network connectivity verified; DNS resolvable; NTP configured; any licence keys available
-- **Logging:** record every IP address, hostname, and credential set assigned during this deployment
+## Decide These First
 
----
+| Choice | Advice |
+|---|---|
+| Name | A part of a domain that you **own**, such as `corp.example.com`. Don't use your public website's name, or `.local` |
+| Short name | 15 characters or fewer |
+| Number of domains | One, unless you have a strong reason for more |
+| DCs | At least two, on different hosts |
+| Windows version | The newest one that your apps support |
 
----
+New Windows Server 2025 domains require LDAP signing. Check that your old apps can do it.
 
-## Prerequisites — Hardware and Network
+## Prepare the Servers
 
-| Component | Minimum |
-|-----------|---------|
-| OS | Windows Server 2022 Standard or Datacenter |
-| vCPU | 2 |
-| RAM | 4 GB |
-| Disk | 80 GB (separate volume for NTDS database recommended) |
-| Network | Static IP, DNS resolvable FQDN |
-| Time | NTP source reachable before promotion |
+1. Install Windows Server and all updates
+2. Set the final computer name now
+3. Give it a fixed IP address:
 
-Confirm the server hostname resolves forward and reverse in DNS before proceeding.
+    ```powershell
+    New-NetIPAddress -InterfaceAlias "<nic>" -IPAddress <ip> -PrefixLength <prefix> -DefaultGateway <gateway>
+    ```
 
-```powershell
-Resolve-DnsName <hostname>
-```
+4. For virtual DCs, stop the host from setting their time
+5. Open the [needed ports](../architecture/ports.md) between the DCs, and from the clients
 
----
+## Create the Forest
 
-## Install Active Directory Domain Services
+1. Install the role on the first server:
 
-Install the AD DS role and management tools on the server that will become the first domain controller.
+    ```powershell
+    Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+    ```
 
-```powershell
-Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
-```
+2. Test first. It asks for a new DSRM password. **Save it in your password vault**, because you need it for restores:
 
-Verify the role installed successfully:
+    ```powershell
+    Test-ADDSForestInstallation -DomainName "corp.example.com" -DomainNetbiosName "CORP" -InstallDns
+    ```
 
-```powershell
-Get-WindowsFeature AD-Domain-Services
-```
+3. Create the forest. The server restarts:
 
-Expected output: `Install State: Installed`.
+    ```powershell
+    Install-ADDSForest -DomainName "corp.example.com" -DomainNetbiosName "CORP" -InstallDns
+    ```
 
----
+A warning about DNS delegation is normal for a new internal name.
 
-## Promote the First Domain Controller (New Forest)
+## Set the Time
 
-Promote the server and create the new forest. Replace `corp.local` and `CORP` with your domain name and NetBIOS name.
+The first DC gets its time from outside, and everything else follows it. See [Set the time source](../operations/procedures.md#set-the-time-source).
 
-```powershell
-Install-ADDSForest `
-    -DomainName "corp.local" `
-    -DomainNetbiosName "CORP" `
-    -InstallDns `
-    -SafeModeAdministratorPassword (Read-Host -AsSecureString) `
-    -Force
-```
+## Set Up DNS
 
-The server will reboot automatically. After reboot, log in as `CORP\Administrator`.
+1. Forward other names to your company's DNS servers, or your provider's:
 
-Verify forest creation:
+    ```powershell
+    Set-DnsServerForwarder -IPAddress <dns1>, <dns2>
+    ```
 
-```powershell
-Get-ADForest
-Get-ADDomain
-```
+2. Add a reverse zone for each network:
 
----
+    ```powershell
+    Add-DnsServerPrimaryZone -NetworkId "<network>/<prefix>" -ReplicationScope Domain -DynamicUpdate Secure
+    ```
 
-## Configure DNS Forwarders
+3. Clean up old records by turning on scavenging. Try it on one zone first, because it deletes records
 
-After promotion the DNS Server role is active. Configure forwarders so internal clients can resolve external names.
+**Clients must use only the DCs for DNS.** Don't add a public server as the second one, or logins will fail now and then.
 
-```powershell
-Set-DnsServerForwarder -IPAddress 8.8.8.8, 8.8.4.4
-```
+## Add the Second DC
 
-Verify forwarders are set:
+Do this **before** you put users in the domain. Follow [Add a DC](../operations/procedures.md#add-a-dc).
 
-```powershell
-Get-DnsServerForwarder
-```
+Then set DNS on both. Each DC uses the **other one first**, and itself (`127.0.0.1`) second.
 
-Test external resolution from the DC:
+## Add Sites and Subnets
+
+If you have more than one location, tell AD, so that people use a DC near them:
 
 ```powershell
-Resolve-DnsName google.com
+New-ADReplicationSite -Name "<site>"
+New-ADReplicationSubnet -Name "<network>/<prefix>" -Site "<site>"
+New-ADReplicationSiteLink -Name "<link>" -SitesIncluded "<site1>", "<site2>" -Cost 100 -ReplicationFrequencyInMinutes 15
 ```
 
----
+## Create the OUs
 
-## Configure NTP on Domain Controller
-
-The PDC Emulator must synchronise with an external time source. All other DCs and domain members sync from the PDC Emulator automatically.
+Keep it simple. Make an OU when you need a different policy or a different team:
 
 ```powershell
-w32tm /config /manualpeerlist:"time.windows.com" /syncfromflags:manual /reliable:yes /update
-Restart-Service w32tm
-w32tm /resync /force
+$root = (Get-ADDomain).DistinguishedName
+'Admin', 'Servers', 'Workstations', 'Users and Groups', 'Service Accounts' | ForEach-Object {
+  New-ADOrganizationalUnit -Name $_ -Path $root -ProtectedFromAccidentalDeletion $true
+}
 ```
 
-Verify synchronisation:
+**Leave the DCs in the built-in Domain Controllers OU.** Their policies are linked there.
 
-```powershell
-w32tm /query /status
+Send new computers to the right place, instead of the default container:
+
+```cmd
+redircmp "OU=Workstations,<domain_DN>"
 ```
 
-Confirm `Stratum` is 2 or lower and `Last Successful Sync Time` is recent.
+## Protect It Before You Use It
 
----
-
-## Add Replica Domain Controllers
-
-Deploying at least two DCs in every site provides fault tolerance. Repeat the steps below for each additional DC.
-
-**Step 1 — Install the AD DS role on the new server:**
-
-```powershell
-Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
-```
-
-**Step 2 — Promote as a replica DC:**
-
-```powershell
-Install-ADDSDomainController `
-    -DomainName "corp.local" `
-    -InstallDns `
-    -Credential (Get-Credential) `
-    -Force
-```
-
-The server reboots and joins the domain as a domain controller. Replication begins immediately after reboot.
-
-Verify the new DC is registered:
-
-```powershell
-Get-ADDomainController -Filter *
-```
-
----
-
-## Create Organisational Unit Structure
-
-A clear OU hierarchy is the foundation of GPO scope and delegation. Adjust the structure to your organisation.
-
-```powershell
-# Top-level OUs
-New-ADOrganizationalUnit -Name "Servers"    -Path "DC=corp,DC=local"
-New-ADOrganizationalUnit -Name "Workstations" -Path "DC=corp,DC=local"
-New-ADOrganizationalUnit -Name "Users"      -Path "DC=corp,DC=local"
-New-ADOrganizationalUnit -Name "Groups"     -Path "DC=corp,DC=local"
-New-ADOrganizationalUnit -Name "ServiceAccounts" -Path "DC=corp,DC=local"
-
-# Server sub-OUs
-New-ADOrganizationalUnit -Name "Domain Controllers" -Path "OU=Servers,DC=corp,DC=local"
-New-ADOrganizationalUnit -Name "Member Servers"     -Path "OU=Servers,DC=corp,DC=local"
-New-ADOrganizationalUnit -Name "File Servers"       -Path "OU=Servers,DC=corp,DC=local"
-```
-
-Verify structure:
-
-```powershell
-Get-ADOrganizationalUnit -Filter * | Select-Object Name, DistinguishedName
-```
-
----
-
-## Apply Security Baseline GPO
-
-Download the Microsoft Security Compliance Toolkit from Microsoft, extract the Windows Server 2022 Security Baseline GPO, and import it.
-
-```powershell
-# Import the GPO backup (adjust GpoName and Path to match your download)
-Import-GPO -BackupGpoName "MSFT Windows Server 2022 - Domain Controller" `
-           -Path "C:\SCT\GPOs" `
-           -TargetName "Server Baseline - Domain Controllers" `
-           -CreateIfNeeded
-```
-
-Link the GPO to the Domain Controllers OU:
-
-```powershell
-New-GPLink -Name "Server Baseline - Domain Controllers" `
-           -Target "OU=Domain Controllers,OU=Servers,DC=corp,DC=local"
-```
-
-Force policy refresh and verify:
-
-```powershell
-gpupdate /force
-gpresult /r
-```
-
-Confirm the GPO name appears under `Applied Group Policy Objects`.
-
----
-
-## Validate the Deployment
-
-Run all checks from an elevated PowerShell session on a DC.
-
-**Replication health:**
-
-```powershell
-repadmin /showrepl
-repadmin /replsummary
-```
-
-No failures should be listed. All DCs should show `0 consecutive failures`.
-
-**DNS health:**
-
-```powershell
-dcdiag /test:dns /v
-```
-
-All tests should pass. Investigate any `FAIL` entries before proceeding.
-
-**Secure channel and Kerberos:**
-
-```powershell
-nltest /sc_verify:corp.local
-klist tickets
-```
-
-**General DC health:**
-
-```powershell
-dcdiag /test:replications /test:services /test:fsmocheck /v
-```
-
-**FSMO role placement:**
-
-```powershell
-netdom query fsmo
-```
-
-All five FSMO roles (Schema Master, Domain Naming Master, PDC Emulator, RID Master, Infrastructure Master) should be assigned.
-
----
+1. [Turn on the Recycle Bin](../operations/backup-restore.md#turn-on-the-recycle-bin)
+2. Link [Microsoft's baseline](../security/hardening.md#use-microsofts-security-baseline) to the Domain Controllers OU
+3. Set up the [admin tiers](../security/access-control.md#split-your-admins-into-tiers) and your own admin accounts
+4. Put the built-in Administrator's password in the vault, and stop using that account
+5. [Back up both DCs](../operations/backup-restore.md#back-up-a-dc)
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
+```cmd
+dcdiag /e /q
+repadmin /replsummary
+netdom query fsmo
+nltest /dsgetdc:corp.example.com
+```
 
----
+- There are no errors, and both DCs share `SYSVOL` and `NETLOGON`
+- A test computer can join, and a test user can log in
+- Turn off the first DC for a moment. Logins **still work**
 
 ## See also
 
-- [Active Directory — Procedures](../operations/procedures/)
-- [Active Directory — Common Issues](../troubleshooting/common-issues/)
-- [Active Directory — How It Works](../architecture/how-it-works/)
+- [Active Directory — Health checks](../operations/health-checks.md)
+- [Active Directory — Hardening](../security/hardening.md)
+- [Install AD DS (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-)

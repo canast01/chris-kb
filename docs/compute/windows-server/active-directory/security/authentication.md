@@ -1,96 +1,138 @@
 ---
 tags:
-  - security
   - windows
-description: "Authentication reference covering Privileged Access and Kerberos Security Flow, Privileged Access Workstations (PAWs), Protected Users Group, Kerberos..."
+  - security
+description: "Active Directory authentication: Kerberos and NTLM, Protected Users, service accounts, delegation and password policy."
 ---
 # Active Directory — Authentication
 
 <div class="kb-summary">
-Authentication reference covering Privileged Access and Kerberos Security Flow, Privileged Access Workstations (PAWs), Protected Users Group, Kerberos Encryption Policy, Related Reference.
+How logins work, how to protect admin and service accounts, and how to move away from NTLM.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
-![Active Directory — Authentication](../../../../assets/compute-windows-server-active-directory-security-authenticat.svg)
+
+```d2
+direction: down
+u: "User logs in"
+t: "DC gives a Kerberos ticket"
+s: "User asks for a service"
+k: "DC gives a service ticket"
+v: "The service checks the ticket"
+u -> t
+t -> s
+s -> k
+k -> v
+```
+
+DC means domain controller.
+
+!!! note "What was checked"
+    The facts come from [Microsoft's Active Directory documentation](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview). Nothing here was run on a production domain.
 
 ## Before you begin
 
-- **Access:** Local Administrator or Domain Admin on target hosts
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- **Access:** Domain Admin
+- **Changes:** login changes can lock people out. Test with one account, and keep an emergency account
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+## Kerberos or NTLM
 
-## Privileged Access and Kerberos Security Flow
+| | Kerberos | NTLM |
+|---|---|---|
+| Used when | You connect by name, and the name is registered | You connect by IP address, or the name isn't registered |
+| Safety | The good choice | Old, and easier to attack |
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+Check the tickets on a computer with `klist`. If a service only works with NTLM, look for a [missing SPN](../troubleshooting/common-issues.md#kerberos-fails).
 
-## Privileged Access Workstations (PAWs)
+## Find Out Who Still Uses NTLM
 
-PAWs are hardened, dedicated hosts:
-- No internet browsing, email, or productivity apps
-- AppLocker / WDAC policy allows only admin tools
-- BitLocker + TPM + Secure Boot enforced
-- Joined to separate PAW OU with restricted GPO
+1. In a policy for the **Domain Controllers** OU, set **Network security: Restrict NTLM: Audit NTLM authentication in this domain** to **Enable all**
+2. Read **Applications and Services Logs > Microsoft > Windows > NTLM > Operational** on the DCs
+3. Fix the apps one by one: use names instead of IP addresses, and register the SPNs
+4. Only then plan to block NTLM, with exceptions for what's left
 
-```powershell
-# Verify PAW OU GPO — confirm internet-facing apps are blocked
-Get-GPInheritance -Target "OU=PAW,OU=Tier0,DC=corp,DC=local"
-
-# Check logon restriction policy on DC
-Get-GPOReport -Name "Tier0-Logon-Restrictions" -ReportType Html -Path C:\Reports\tier0-gpo.html
-```
+Turn off the oldest kinds first. Set **LAN Manager authentication level** to **Send NTLMv2 response only. Refuse LM & NTLM**, after a test with old devices.
 
 ## Protected Users Group
 
+Members get stronger protection, and there's no way to switch parts of it off:
 
-!!! danger "Command that added two administrators at once removed"
-    The old block added two Tier 0 administrators to `Protected Users` together. Microsoft says **never to add all highly privileged accounts until you've thoroughly tested the impact**. If you do, **every one of them could be locked out**. The restrictions can't be worked around, and they also apply to administrators. **Never add service or computer accounts.**
+- no NTLM, and no DES or RC4
+- no delegation
+- no login while the computer is offline
+- a new login after 4 hours
 
-    1. Keep a tested emergency administrator account **out** of the group. Make sure it can sign in.
-    2. Check that each account can use Kerberos with AES. An account may need a password change first, so plan that with the Active Directory team.
-    3. Test apps, remote access and admin tools with **one approved test account** that isn't highly privileged. Keep another administrator signed in, and have a tested way to recover.
-    4. Get approval before you add each highly privileged account. Add **one at a time**, and check that it can sign in before you add the next.
+!!! danger "Add one admin at a time"
+    Microsoft warns that adding all your admins at once can lock out all of them. Keep the emergency account out of the group.
 
-    If someone used the old command or checklist, have the Active Directory and security teams check who is in the group. They should also make sure administrators can sign in. **Don't remove anyone until they've checked.** **Source:** Microsoft's *Protected Users security group* and *Guidance about how to configure protected accounts*. The advice on approval, emergency accounts and recovery is general safety guidance.
+1. Change the account's password first, so that it has AES keys
+2. In **Active Directory Users and Computers**, open the **Protected Users** group in the **Users** container, and add that one account
+3. The person logs out and in again
+4. Test everything that person does for a few days. Remote Desktop must use the server's **name**, not its IP address
+5. Then add the next one
+
+**Never add service accounts or computers.** Their logins would fail.
+
+## Service Accounts
+
+Use a **group managed service account (gMSA)**. AD makes a long password and changes it by itself.
+
+1. Check for a root key. Create one only if there's none:
+
+    ```powershell
+    Get-KdsRootKey
+    Add-KdsRootKey -EffectiveImmediately
+    ```
+
+    Despite the name, wait **10 hours** so that every DC has it.
+
+2. Create the account, and say which servers may use it:
+
+    ```powershell
+    New-ADServiceAccount -Name "<gmsa>" -DNSHostName "<gmsa>.<domain>" `
+      -PrincipalsAllowedToRetrieveManagedPassword "<server_group>"
+    ```
+
+3. Restart the servers, so that they see their new group. Then, on each one:
+
+    ```powershell
+    Install-ADServiceAccount "<gmsa>"
+    Test-ADServiceAccount "<gmsa>"
+    ```
+
+4. Set the service to log in as `<DOMAIN>\<gmsa>$`, with an empty password
+
+If an app can't use a gMSA, give it its own account with a random password of 25 characters or more, few rights, and no interactive login.
+
+## Delegation
+
+Delegation lets a server act as the user on another server. **Unconstrained** delegation is dangerous, because the server keeps the user's ticket. Find it:
 
 ```powershell
-# Show current members (this only shows information)
-Get-ADGroupMember -Identity "Protected Users" -ErrorAction Stop |
-    Select-Object SamAccountName, DistinguishedName
+Get-ADComputer -Filter 'TrustedForDelegation -eq $true' | Select-Object Name
+Get-ADUser -Filter 'TrustedForDelegation -eq $true' | Select-Object SamAccountName
 ```
 
+DCs are normal in this list. For anything else, move to resource-based constrained delegation. Also set **Account is sensitive and cannot be delegated** on every admin account.
 
-Protected Users group members cannot:
-- Authenticate with NTLM, DES, or RC4
-- Use unconstrained delegation
-- Have their credentials cached on non-DCs
+## Password Rules
 
-## Kerberos Encryption Policy
+- Long passwords matter more than strange characters
+- Block known bad passwords, for example with [Entra Password Protection](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad-on-premises)
+- Use a second factor for admins, VPN and remote access
+- Lock accounts after some wrong tries, but not too few. An attacker can lock everyone out on purpose
 
-```powershell
-# Verify Kerberos encryption GPO is applied to DCs
-# GPO setting: Computer → Windows Settings → Security Settings →
-# Local Policies → Security Options → "Network security: Configure encryption types allowed for Kerberos"
-# Desired: AES128_HMAC_SHA1, AES256_HMAC_SHA1 only (DES and RC4 unchecked)
+See [Set stricter password rules for a group](../operations/procedures.md#set-stricter-password-rules-for-a-group).
 
-# Check if RC4 is still in use (legacy clients will fail after disabling)
-# Event ID 4769 with "Ticket Encryption Type: 0x17" = RC4 in use
-Get-WinEvent -ComputerName dc1 -FilterHashtable @{
-    LogName='Security'; Id=4769
-} -MaxEvents 500 | Where-Object { $_.Message -match "0x17" } | Select-Object -First 10 TimeCreated, Message
-```
----
+## Verify
 
-## Related Reference
-
-
----
+- An admin in Protected Users can do their work, and `klist` shows only AES tickets
+- `Test-ADServiceAccount` returns `True`
+- The NTLM log gets shorter each month
 
 ## See also
 
-- [Active Directory — Access Control](../access-control/)
-- [Active Directory — Hardening](../hardening/)
-- [Active Directory — Encryption](../encryption/)
+- [Active Directory — Encryption](encryption.md)
+- [Active Directory — Access control](access-control.md)
+- [Protected Users (microsoft.com)](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group)
