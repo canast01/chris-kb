@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="All production safes enforce dual-control to prevent unilateral credential access. Safe access is managed via AD group membership mapped to Vault roles.">
+        <meta name="description" content="Decide who can see, use and change passwords in CyberArk: Safe rights, the Master Policy, dual control, admin groups, the Master user and reviews.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Access Control", "url": "https://chrisanastasiadis.com/security/products/cyberark/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "All production safes enforce dual-control to prevent unilateral credential access. Safe access is managed via AD group membership mapped to Vault roles.", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Access Control", "url": "https://chrisanastasiadis.com/security/products/cyberark/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Decide who can see, use and change passwords in CyberArk: Safe rights, the Master Policy, dual control, admin groups, the Master user and reviews.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Access Control - Chris KB" />
-<meta property="og:description" content="All production safes enforce dual-control to prevent unilateral credential access. Safe access is managed via AD group membership mapped to Vault roles." />
+<meta property="og:description" content="Decide who can see, use and change passwords in CyberArk: Safe rights, the Master Policy, dual control, admin groups, the Master user and reviews." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Access Control - Chris KB" />
-<meta property="twitter:description" content="All production safes enforce dual-control to prevent unilateral credential access. Safe access is managed via AD group membership mapped to Vault roles." />
+<meta property="twitter:description" content="Decide who can see, use and change passwords in CyberArk: Safe rights, the Master Policy, dual control, admin groups, the Master user and reviews." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/security/access-control/index.png" />
 </head>
   
@@ -7572,118 +7572,232 @@
 
 <h1 id="cyberark-access-control">CyberArk — Access Control<a class="headerlink" href="#cyberark-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>All production safes enforce dual-control to prevent unilateral credential access. Safe access is managed via AD group membership mapped to Vault roles.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>Who can see, use and change passwords, and who must approve it.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<table>
-<thead>
-<tr>
-<th>Control</th>
-<th>Implementation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dual-control for PROD</td>
-<td>Enforced via Master Policy; requires approver in PVWA before retrieval</td>
-</tr>
-<tr>
-<td>Master Policy review</td>
-<td>Quarterly review of base policy and platform-specific overrides</td>
-</tr>
-<tr>
-<td>Vault DR access</td>
-<td>DR Vault is read-only replica; promotion only during declared disaster</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="CyberArk — Access Control diagram: Person, Group in Active Directory, Rights on the Safe, Master Policy (rules for all), Account" src="kroki-generated-ce9ed53a-f8ec-30aa-93a5-c4a6a5324889.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> <em>Manage Safe Members</em> on the Safe. For the Master Policy, a member of <em>Vault Admins</em></li>
+<li><strong>Changes:</strong> a change in the Master Policy is for <strong>every</strong> account at once. Test it with an exception for one platform first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="safe-access-hierarchy">Safe Access Hierarchy<a class="headerlink" href="#safe-access-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="Safe Access Hierarchy diagram: AD Group GGCyberArkAuditors, Vault Role: Auditors (read-only all safes), AD Group GGCyberArkSafeOwners" src="kroki-generated-35ec75d7-721a-3882-9424-ed1104178d79.svg" /></p>
-<hr />
-<h2 id="ad-groups-and-vault-roles">AD Groups and Vault Roles<a class="headerlink" href="#ad-groups-and-vault-roles" title="Permanent link">&para;</a></h2>
+<h2 id="rights-on-a-safe">Rights on a Safe<a class="headerlink" href="#rights-on-a-safe" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>AD Group</th>
-<th>Vault Role</th>
+<th>Right</th>
+<th>The person can</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>GG_CyberArk_Auditors</code></td>
-<td>Auditors role — read-only access to all safes</td>
+<td><strong>List accounts</strong></td>
+<td>See that the account exists</td>
 </tr>
 <tr>
-<td><code>GG_CyberArk_SafeOwners</code></td>
-<td>Safe Owner role — manage assigned safes</td>
+<td><strong>Use accounts</strong></td>
+<td>Connect through the PSM <strong>without seeing the password</strong></td>
 </tr>
 <tr>
-<td><code>GG_CyberArk_VaultAdmins</code></td>
-<td>Vault Admins — full administrative rights</td>
+<td><strong>Retrieve accounts</strong></td>
+<td>See and copy the password</td>
+</tr>
+<tr>
+<td><strong>Add accounts</strong></td>
+<td>Add new ones</td>
+</tr>
+<tr>
+<td><strong>Initiate CPM password management operations</strong></td>
+<td>Start Verify, Change and Reconcile</td>
+</tr>
+<tr>
+<td><strong>Manage Safe members</strong></td>
+<td>Give rights to others. <strong>This is as strong as all other rights together</strong></td>
+</tr>
+<tr>
+<td><strong>Confirm requests</strong></td>
+<td>Approve a request</td>
+</tr>
+<tr>
+<td><strong>Access Safe without confirmation</strong></td>
+<td>Skip the approval</td>
 </tr>
 </tbody>
 </table>
-<h2 id="safe-standards">Safe Standards<a class="headerlink" href="#safe-standards" title="Permanent link">&para;</a></h2>
+<p>Good starting point:</p>
 <table>
 <thead>
 <tr>
-<th>Standard</th>
-<th>Value</th>
+<th>Group</th>
+<th>List</th>
+<th>Use</th>
+<th>Retrieve</th>
+<th>Others</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Safe naming</td>
-<td><code>ENV-TEAM-PURPOSE</code></td>
+<td>Admins of the system</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><strong>No</strong></td>
+<td></td>
 </tr>
 <tr>
-<td>Domain account naming</td>
-<td><code>username@domain.fqdn</code></td>
+<td>Approvers</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>Confirm requests</td>
 </tr>
 <tr>
-<td>Local account naming</td>
-<td><code>local-admin@hostname</code></td>
+<td>Safe owner</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>Manage Safe members</td>
 </tr>
 <tr>
-<td>Dual-control enforcement</td>
-<td>Required for all PROD safes</td>
-</tr>
-<tr>
-<td>Service account rotation</td>
-<td>90 days</td>
-</tr>
-<tr>
-<td>Admin account rotation</td>
-<td>60 days</td>
-</tr>
-<tr>
-<td>Root / local admin rotation</td>
-<td>30 days</td>
-</tr>
-<tr>
-<td>Max safe member count</td>
-<td>20 (review if exceeded)</td>
-</tr>
-<tr>
-<td>Master Policy base</td>
-<td>Require dual control, enforce check-in/out</td>
+<td>Auditors</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+<td>View audit log, view Safe members</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li>Give rights to <strong>groups</strong>, and never to single people</li>
+<li>If people only have <em>Use</em>, nobody can take a password with them when they leave</li>
+<li>An approver shouldn't be able to approve their own request</li>
+<li>Give <em>Access Safe without confirmation</em> only to emergency users, and raise an alert when it's used</li>
+</ul>
+<h2 id="the-master-policy">The Master Policy<a class="headerlink" href="#the-master-policy" title="Permanent link">&para;</a></h2>
+<p><strong>Policies &gt; Master Policy</strong> has the rules for all accounts. These are the vendor's defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Default</th>
+<th>Think about</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two people: someone must approve (<em>dual control</em>)</td>
+<td>Off</td>
+<td><strong>On</strong> for the most important systems</td>
+</tr>
+<tr>
+<td>Only one person at a time (<em>check-out</em>)</td>
+<td>Off</td>
+<td>On, if you must know who used a shared account</td>
+</tr>
+<tr>
+<td>New password after each use (<em>one-time</em>)</td>
+<td>Off</td>
+<td>On, where people can see the password</td>
+</tr>
+<tr>
+<td>Change passwords</td>
+<td>Every 90 days</td>
+<td>Your own rule</td>
+</tr>
+<tr>
+<td>Verify passwords</td>
+<td>Every 7 days</td>
+<td>Keep it</td>
+</tr>
+<tr>
+<td>Sessions must go through the PSM</td>
+<td><strong>Off</strong></td>
+<td><strong>On.</strong> Without it, there's nothing to record</td>
+</tr>
+<tr>
+<td>Record sessions</td>
+<td>On</td>
+<td>Keep it. It only works for sessions through the PSM</td>
+</tr>
+</tbody>
+</table>
+<p>For some platforms, you can make an <em>exception</em>. Write down why, and look at the exceptions every three months.</p>
+<h2 id="administrators">Administrators<a class="headerlink" href="#administrators" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>User or group</th>
+<th>Can</th>
+<th>Look after it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Vault Admins</em></td>
+<td>Manage most Safes</td>
+<td>As few people as possible, with MFA. Use the PSM for their work too</td>
+</tr>
+<tr>
+<td><code>Administrator</code></td>
+<td>Set up the Vault</td>
+<td>Not for daily work. The password is in a physical safe</td>
+</tr>
+<tr>
+<td><code>Master</code></td>
+<td>Open <strong>everything</strong></td>
+<td>Needs the Master key. Only for emergencies, with two people</td>
+</tr>
+<tr>
+<td><em>Auditors</em></td>
+<td>See logs and lists, but no passwords</td>
+<td>For your audit team</td>
+</tr>
+<tr>
+<td><em>Backup Users</em>, <em>DR Users</em></td>
+<td>Copy all Safes</td>
+<td>Only for the tools. The data is encrypted</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>CyberArk administrators don't need to see the passwords of others. If they add themselves to a Safe, an alert should tell someone</li>
+<li>Send the logs to a system that they <strong>can't</strong> change</li>
+</ul>
+<h2 id="emergency-access">Emergency Access<a class="headerlink" href="#emergency-access" title="Permanent link">&para;</a></h2>
+<p>If CyberArk is down, you still need some passwords: hypervisor, network, domain, and CyberArk itself.</p>
+<ol>
+<li>Put them in a physical safe, or a second system that works without CyberArk.</li>
+<li>Two people must be needed to open it.</li>
+<li>After each use, change the password.</li>
+<li>Test it once a year.</li>
+</ol>
+<h2 id="review">Review<a class="headerlink" href="#review" title="Permanent link">&para;</a></h2>
+<p>Every three months:</p>
+<ul>
+<li>Who has <em>Retrieve</em>? Do they still need it?</li>
+<li>Who has <em>Manage Safe members</em> or <em>Access Safe without confirmation</em>?</li>
+<li>Are there single people instead of groups?</li>
+<li>Who is in <em>Vault Admins</em>?</li>
+<li>Which Safes have no owner any more?</li>
+</ul>
+<p>This <a href="../../operations/scripts/#who-has-access">script</a> makes the list. It only shows Safes that its user can see.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A person outside the group doesn't see the account</li>
+<li>A person with only <em>Use</em> can connect, but has no button to show the password</li>
+<li>A request must be approved by <strong>another</strong> person</li>
+<li>Your SIEM shows an alert when <code>Administrator</code> signs in</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">CyberArk — Authentication</a></li>
-<li><a href="../encryption/">CyberArk — Encryption</a></li>
-<li><a href="../hardening/">CyberArk — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/safes-add-a-safe-member.htm">Vendor: Safe permissions</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/the-master-policy.htm">Vendor: the Master Policy</a></li>
 </ul>
 
 
@@ -7707,7 +7821,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CyberArk PAM support escalation: how to run the DiagnosticTool, collect component logs, open a case at support.cyberark.com, and follow the escalation...">
+        <meta name="description" content="When to call vendor support for CyberArk (now Idira), how urgent the case is, what to collect first, and what never to do with a broken Vault.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Escalation", "url": "https://chrisanastasiadis.com/security/products/cyberark/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CyberArk PAM support escalation: how to run the DiagnosticTool, collect component logs, open a case at support.cyberark.com, and follow the escalation...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Escalation", "url": "https://chrisanastasiadis.com/security/products/cyberark/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "When to call vendor support for CyberArk (now Idira), how urgent the case is, what to collect first, and what never to do with a broken Vault.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Escalation - Chris KB" />
-<meta property="og:description" content="CyberArk PAM support escalation: how to run the DiagnosticTool, collect component logs, open a case at support.cyberark.com, and follow the escalation..." />
+<meta property="og:description" content="When to call vendor support for CyberArk (now Idira), how urgent the case is, what to collect first, and what never to do with a broken Vault." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Escalation - Chris KB" />
-<meta property="twitter:description" content="CyberArk PAM support escalation: how to run the DiagnosticTool, collect component logs, open a case at support.cyberark.com, and follow the escalation..." />
+<meta property="twitter:description" content="When to call vendor support for CyberArk (now Idira), how urgent the case is, what to collect first, and what never to do with a broken Vault." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/troubleshooting/escalation/index.png" />
 </head>
   
@@ -7547,10 +7547,15 @@
 
 <h1 id="cyberark-escalation">CyberArk — Escalation<a class="headerlink" href="#cyberark-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CyberArk PAM support escalation: how to run the DiagnosticTool, collect component logs, open a case at support.cyberark.com, and follow the escalation path for Vault, CPM, PSM, and PVWA failures.</p>
-<p><em>Applies to: CyberArk PAM (Self-Hosted) 12.x / 13.x</em></p>
+<p>When to call support, what to collect, and what to leave alone.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p><img alt="CyberArk — Escalation diagram: On-Call Engineer, Escalation System, Vendor Support" src="kroki-generated-cda691de-3987-360b-9f56-45e042a440fa.svg" /></p>
+<p><img alt="CyberArk — Escalation diagram: Is it an attack?, Security team first, Is the Vault down?, Call support by phone, Open a case online, yes" src="kroki-generated-3e643b92-1eea-3807-ae97-86564c7d87e6.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
 <div class="admonition danger">
 <p class="admonition-title">Check for secrets before you share anything with support</p>
 <p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
@@ -7565,341 +7570,141 @@
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials to PVWA (<code>Administrator</code> account or equivalent); RDP/local access to the Vault server</li>
-<li><strong>Gather first:</strong> PVWA System Health page status, exact error message, and affected usernames or Safe names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single user/Safe, a specific component (CPM, PSM), or the entire Vault service</li>
-<li><strong>Do not restart:</strong> do not restart PrivateArk Server (the Vault service) without CyberArk support guidance — it can leave the Vault in an inconsistent state during a recovery operation</li>
-<li><strong>Security incidents:</strong> if the issue involves suspected unauthorised access or a compromised account, contact both CyberArk support AND your internal security team simultaneously</li>
+<li><strong>Access:</strong> an account for the vendor's support portal. <strong>Test it before you need it</strong></li>
+<li><strong>Changes:</strong> collecting logs changes nothing. Don't restart or repair a Vault on your own</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="severity-levels">Severity Levels<a class="headerlink" href="#severity-levels" title="Permanent link">&para;</a></h2>
+<h2 id="how-urgent-is-it">How Urgent Is It?<a class="headerlink" href="#how-urgent-is-it" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Severity</th>
-<th>Definition</th>
-<th>Response SLA</th>
-<th>Contact</th>
+<th>Level</th>
+<th>Example</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>P1 — Critical</td>
-<td>Vault completely down; all password retrieval failing; entire PAM platform inaccessible</td>
-<td>1 hour (24×7)</td>
-<td>Open SR + call CyberArk emergency line</td>
+<td><strong>1. Critical</strong></td>
+<td>No Vault is active. Nobody gets a password</td>
+<td><strong>Call,</strong> and open a case</td>
 </tr>
 <tr>
-<td>P2 — High</td>
-<td>PSM sessions failing for all users; CPM unable to rotate any passwords; PVWA degraded</td>
-<td>4 hours (business hours + on-call)</td>
-<td>Open SR online</td>
+<td><strong>1. Critical</strong></td>
+<td>Both Vaults are active, or a key is lost</td>
+<td><strong>Call.</strong> Don't restart anything</td>
 </tr>
 <tr>
-<td>P3 — Medium</td>
-<td>Single component degraded (one CPM, one PSM connector); workaround available</td>
-<td>1 business day</td>
-<td>Open SR online</td>
+<td><strong>2. High</strong></td>
+<td>No sessions, or no password changes, for everyone</td>
+<td>Open a case at once</td>
 </tr>
 <tr>
-<td>P4 — Low</td>
-<td>Non-critical UI issue; documentation question; feature request</td>
-<td>2 business days</td>
-<td>Open SR online</td>
+<td><strong>3. Medium</strong></td>
+<td>One server or one platform has a problem</td>
+<td>Open a case</td>
+</tr>
+<tr>
+<td><strong>4. Low</strong></td>
+<td>A question</td>
+<td>Open a case, or ask in the community</td>
 </tr>
 </tbody>
 </table>
-<h2 id="pre-escalation-triage-checklist">Pre-Escalation Triage Checklist<a class="headerlink" href="#pre-escalation-triage-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Where to Check</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Vault service running</td>
-<td>Vault server: <code>services.msc</code> → PrivateArk Server</td>
-<td>Status: Running</td>
-</tr>
-<tr>
-<td>Vault port reachable</td>
-<td>From PVWA server: <code>Test-NetConnection -ComputerName &lt;vault&gt; -Port 1858</code></td>
-<td><code>TcpTestSucceeded: True</code></td>
-</tr>
-<tr>
-<td>PVWA accessible</td>
-<td>Browse to <code>https://&lt;pvwa-fqdn&gt;/PasswordVault/</code></td>
-<td>Login page loads</td>
-</tr>
-<tr>
-<td>System Health green</td>
-<td>PVWA → Admin → System Health</td>
-<td>All components green</td>
-</tr>
-<tr>
-<td>DR Vault sync current</td>
-<td>PVWA → Admin → System Health → Vault DR</td>
-<td>Sync time &lt; 30 min ago</td>
-</tr>
-<tr>
-<td>CPM service running</td>
-<td>CPM server: <code>services.msc</code> → CyberArk Password Manager</td>
-<td>Status: Running</td>
-</tr>
-<tr>
-<td>PSM service running</td>
-<td>PSM server: <code>services.msc</code> → CyberArk Privileged Session Manager</td>
-<td>Status: Running</td>
-</tr>
-<tr>
-<td>Disk space on Vault</td>
-<td>Vault server: <code>dir C:\PrivateArk\Safe</code></td>
-<td>&lt; 80% full</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<p>Collect all of the following before opening an SR.</p>
-<h3 id="1-run-the-cyberark-diagnostictool-on-the-vault-server">1. Run the CyberArk DiagnosticTool on the Vault server<a class="headerlink" href="#1-run-the-cyberark-diagnostictool-on-the-vault-server" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># RDP to the Vault server as a local admin (not a domain account)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># Navigate to the DiagnosticTool directory</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd </span><span class="s2">"C:\Program Files (x86)\CyberArk\Password Vault\Diagnostics"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Run the tool — collects logs, configuration, and component health</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">.\</span><span class="n">DiagnosticTool</span><span class="p">.</span><span class="n">exe</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># The tool creates an output ZIP in the same directory</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Example: DiagnosticToolOutput_2026-06-15_11-00-00.zip</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Get-ChildItem</span> <span class="s2">"C:\Program Files (x86)\CyberArk\Password Vault\Diagnostics\*.zip"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-</code></pre></div>
-<h3 id="2-collect-component-versions">2. Collect component versions<a class="headerlink" href="#2-collect-component-versions" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Vault version — from PVWA Admin UI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># PVWA → Administration → System Health → click Vault component</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Or check registry on Vault server:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-ItemProperty</span> <span class="n">HKLM</span><span class="p">:\</span><span class="n">SOFTWARE</span><span class="p">\</span><span class="n">WOW6432Node</span><span class="p">\</span><span class="n">CyberArk</span><span class="p">\</span><span class="n">CyberArk</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">PSChildName</span><span class="p">,</span> <span class="n">DisplayVersion</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Get PVWA version</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-Content</span> <span class="s2">"C:\inetpub\wwwroot\PasswordVault\Version.txt"</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Get CPM version (on CPM server)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">Get-ItemProperty</span> <span class="n">HKLM</span><span class="p">:\</span><span class="n">SOFTWARE</span><span class="p">\</span><span class="n">WOW6432Node</span><span class="p">\</span><span class="n">CyberArk</span><span class="p">\</span><span class="n">CyberArk</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">PSChildName</span><span class="p">,</span> <span class="n">DisplayVersion</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># Get PSM version (on PSM server)</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">Get-ItemProperty</span> <span class="n">HKLM</span><span class="p">:\</span><span class="n">SOFTWARE</span><span class="p">\</span><span class="n">WOW6432Node</span><span class="p">\</span><span class="n">CyberArk</span><span class="p">\</span><span class="n">CyberArk</span><span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">PSChildName</span><span class="p">,</span> <span class="n">DisplayVersion</span>
-</code></pre></div>
-<h3 id="3-collect-component-logs-manually-if-diagnostictool-fails">3. Collect component logs manually (if DiagnosticTool fails)<a class="headerlink" href="#3-collect-component-logs-manually-if-diagnostictool-fails" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Vault server — PrivateArk Server log</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$logPath</span> <span class="p">=</span> <span class="s2">"C:\PrivateArk\Logs"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Get-ChildItem</span> <span class="nv">$logPath</span> <span class="n">-Filter</span> <span class="s2">"*.log"</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">LastWriteTime</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">5</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Copy-Item</span> <span class="s2">"$logPath\ITAlog.log"</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Copy-Item</span> <span class="s2">"$logPath\PrivateArk.log"</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Windows Event logs from Vault server (Application + System, last 48h)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nv">$start</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">48</span><span class="p">)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Application'</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="nv">$start</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span><span class="n">AppEventLog</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'System'</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="nv">$start</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span><span class="n">SysEventLog</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c"># PVWA logs</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nv">$pvwaLog</span> <span class="p">=</span> <span class="s2">"C:\inetpub\wwwroot\PasswordVault\Logs"</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">Copy-Item</span> <span class="s2">"$pvwaLog\CyberArk.log"</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c"># CPM log (on CPM server)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nb">Copy-Item</span> <span class="s2">"C:\Program Files (x86)\CyberArk\Password Manager\Logs\PMConsole.log"</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c"># PSM log (on PSM server)</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">Copy-Item</span> <span class="s2">"C:\Program Files (x86)\CyberArk\PSM\Logs\PSMConsole.log"</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span>
-</code></pre></div>
-<h3 id="4-capture-pvwa-system-health">4. Capture PVWA System Health<a class="headerlink" href="#4-capture-pvwa-system-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># API approach — get component health programmatically</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$pvwaUrl</span> <span class="p">=</span> <span class="s2">"https://&lt;pvwa-fqdn&gt;/PasswordVault"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Get auth token</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Use a named account with only the access it needs, not Administrator</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">$ErrorActionPreference</span> <span class="p">=</span> <span class="s2">"Stop"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">$cred</span> <span class="p">=</span> <span class="nb">Get-Credential</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nv">$body</span> <span class="p">=</span> <span class="p">@{</span><span class="n">username</span><span class="p">=</span><span class="nv">$cred</span><span class="p">.</span><span class="n">UserName</span><span class="p">;</span> <span class="n">password</span><span class="p">=</span><span class="nv">$cred</span><span class="p">.</span><span class="n">GetNetworkCredential</span><span class="p">().</span><span class="n">Password</span><span class="p">}</span> <span class="p">|</span> <span class="nb">ConvertTo-Json</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">$auth</span> <span class="p">=</span> <span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"$pvwaUrl/API/auth/CyberArk/Logon"</span> <span class="n">-Method</span> <span class="n">POST</span> <span class="n">-Body</span> <span class="nv">$body</span> <span class="n">-ContentType</span> <span class="s2">"application/json"</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nv">$token</span> <span class="p">=</span> <span class="nv">$auth</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Get system health</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"$pvwaUrl/API/ComponentsMonitoringSummary"</span> <span class="p">`</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  <span class="n">-Method</span> <span class="n">GET</span> <span class="n">-Headers</span> <span class="p">@{</span><span class="n">Authorization</span> <span class="p">=</span> <span class="s2">"Bearer $token"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  <span class="nb">ConvertTo-Json</span> <span class="n">-Depth</span> <span class="n">10</span> <span class="p">|</span> <span class="nb">Out-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">Temp</span><span class="p">\</span><span class="n">SystemHealth</span><span class="p">.</span><span class="n">json</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c"># Logoff</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"$pvwaUrl/API/auth/Logoff"</span> <span class="n">-Method</span> <span class="n">POST</span> <span class="n">-Headers</span> <span class="p">@{</span><span class="n">Authorization</span> <span class="p">=</span> <span class="s2">"Bearer $token"</span><span class="p">}</span>
-</code></pre></div>
-<h3 id="5-write-the-timeline">5. Write the timeline<a class="headerlink" href="#5-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>CyberArk Vault version: 13.2.0
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>PVWA version: 13.2.0
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>CPM version: 13.2.0
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>PSM version: 13.2.0
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>Vault server: vault01.corp.local (Windows Server 2022)
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>PVWA server: pvwa01.corp.local
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>Issue first observed: 2026-06-15 09:30 UTC
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>Last known good state: 2026-06-15 08:00 UTC
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>Error observed:
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  - Users receiving "Vault connection error" on PVWA login
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  - CPM jobs showing "PSMGW008E: Cannot connect to vault"
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>  - ITAlog showing repeated "Authentication failure" entries
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>Steps already taken:
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>  - Verified PrivateArk Server service is running
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>  - Confirmed port 1858 reachable from PVWA server
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>  - Did NOT restart PrivateArk Server
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>Changes in 24h before issue:
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>  - Windows Update applied to Vault server (KB5034441)
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>  - No CyberArk config changes
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>Blast radius:
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>  - All PVWA users cannot log in
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>  - CPM cannot perform any password changes
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-a-cyberark-support-case">How to Open a CyberArk Support Case<a class="headerlink" href="#how-to-open-a-cyberark-support-case" title="Permanent link">&para;</a></h2>
+<p>How fast they must answer is in <strong>your contract</strong>.</p>
+<p><strong>If you think that it's an attack,</strong> call your security team first. Keep all logs and recordings, and don't clean up.</p>
+<h2 id="before-you-call">Before You Call<a class="headerlink" href="#before-you-call" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is it really CyberArk, or the network, Active Directory, or the target system?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <a href="../diagnostics/#2-which-vault-is-active">Which Vault is active?</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is there an answer in <a href="../common-issues/">Common issues</a> or <a href="../known-issues/">Error codes</a>?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> What changed last: update, certificate, firewall, password?</li>
+</ul>
+<h2 id="collect">Collect<a class="headerlink" href="#collect" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Go to <strong>support.cyberark.com</strong> and sign in with your CyberArk account.</li>
+<li><strong>Versions</strong> of all parts: <strong>System Health</strong> in the PVWA.</li>
 <li>
-<p>If no account: click <strong>Register</strong> and use your company email linked to your CyberArk contract.</p>
+<p><strong>Vault logs:</strong> on the Vault, in the <em>Server</em> folder, as an administrator:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>CAVaultManager CollectLogs
+</code></pre></div>
 </li>
 <li>
-<p>Click <strong>Open a Case</strong> (top navigation).</p>
+<p><strong>Other logs:</strong> see <a href="../diagnostics/#4-read-the-log">where they are</a>. Only for the time of the problem.</p>
 </li>
+<li>A picture of <strong>System Health</strong>.</li>
 <li>
-<p>Under <strong>Product</strong>, select the affected component: <strong>Privileged Access Manager — Self-Hosted</strong> (or the appropriate product).</p>
-</li>
-<li>
-<p>Under <strong>Version</strong>, enter the exact version string.</p>
-</li>
-<li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity 1</strong>: Vault completely down; no users can authenticate; production PAM unavailable</li>
-<li><strong>Severity 2</strong>: PSM or CPM failing for all users; PVWA degraded; workaround not available</li>
-<li><strong>Severity 3</strong>: Single component failing with a workaround; non-critical account rotation failing</li>
-<li>
-<p><strong>Severity 4</strong>: How-to question; feature request; documentation</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: <code>CyberArk 13.2.0 — PVWA login failing for all users — Vault connection error since 09:30 UTC</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong>, paste:</p>
-</li>
-<li>Component versions (Vault, PVWA, CPM, PSM)</li>
-<li>System Health screenshot description</li>
-<li>Timeline (from step 5 above)</li>
-<li>Key error messages from ITAlog and PVWA logs</li>
-<li>
-<p>What you have already verified</p>
-</li>
-<li>
-<p>Upload attachments:</p>
-</li>
-<li><code>DiagnosticToolOutput_&lt;date&gt;.zip</code></li>
-<li><code>ITAlog.log</code> and <code>PrivateArk.log</code> from the Vault</li>
-<li><code>CyberArk.log</code> from PVWA</li>
-<li><code>PMConsole.log</code> from CPM (if CPM-related)</li>
-<li>
-<p><code>PSMConsole.log</code> from PSM (if PSM-related)</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. You receive a case number by email.</p>
-</li>
-<li>
-<p><strong>Severity 1 only:</strong> On the case page, use the phone number shown for your region. Call immediately — the portal response alone is not fast enough for P1.</p>
+<p>A short timeline:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Versions:        Vault 14.6, PVWA 14.6, CPM 14.6, PSM 14.6
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Since:           2026-12-01 09:30 UTC
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Last time OK:    2026-12-01 08:00 UTC
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Who:             everyone / one group / one account
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Error:           ITATS004E ... (the whole line)
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Active Vault:    main / DR
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Changed before:  Windows update on the PVWA at 08:30 UTC
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Done so far:     checked services and port 1858. Nothing restarted
+</code></pre></div>
 </li>
 </ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<p><img alt="CyberArk — Escalation — Diagram" src="../../../../../assets/security-cyberark-troubleshooting-escalation-diagram.svg" /></p>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
+<h2 id="open-the-case">Open the Case<a class="headerlink" href="#open-the-case" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Since 16 November 2026, support is at <a href="https://support.paloaltonetworks.com/">support.paloaltonetworks.com</a>. The old CyberArk portal isn't used for new cases.</li>
+<li>Choose the self-hosted PAM product, the version and the level.</li>
+<li>Paste the timeline, and upload the logs that you checked.</li>
+<li><strong>For level 1, also call.</strong> Take the phone number from the portal, and keep it on paper too.</li>
+</ol>
+<h2 id="dont-do-this">Don't Do This<a class="headerlink" href="#dont-do-this" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Do NOT do this</th>
+<th>Don't</th>
 <th>Why</th>
-<th>What to do instead</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Restart PrivateArk Server without CyberArk guidance</td>
-<td>Can interrupt an in-progress replication to DR Vault; may cause Safe inventory inconsistency</td>
-<td>Open SR first; restart only when CyberArk support confirms it is safe</td>
+<td>Start the main Vault while the DR Vault is active</td>
+<td>Both would change passwords. You can't put that back together</td>
 </tr>
 <tr>
-<td>Delete Vault log files to free up disk space</td>
-<td>Logs are the primary diagnostic artifact; CyberArk support will need them</td>
-<td>Archive logs to another disk; open SR immediately if disk is full on the Vault</td>
+<td>Restart a Vault when the server key is missing</td>
+<td>It won't start again</td>
 </tr>
 <tr>
-<td>Modify PrivateArk.ini or DBParm.ini without CyberArk approval</td>
-<td>These files control Vault encryption and storage parameters; incorrect values can corrupt the Vault</td>
-<td>Only change these files with explicit written guidance in the SR</td>
+<td>Delete files on the Vault or the PSM to make space</td>
+<td>They can be passwords or recordings</td>
 </tr>
 <tr>
-<td>Attempt to unlock a Safe from PVWA while the Vault shows an error</td>
-<td>May cause split-brain in Safe state</td>
-<td>Wait for Vault to return to a stable state before making administrative changes</td>
+<td>Repair the database, or restore a backup, on your own</td>
+<td>You can lose the newest passwords</td>
 </tr>
 <tr>
-<td>Grant the Vault service account domain admin rights as a "fix"</td>
-<td>Violates least-privilege; creates new security risk</td>
-<td>The Vault service account needs only local privileges on the Vault server</td>
+<td>Change <code>DBParm.ini</code> or the firewall "to test"</td>
+<td>The Vault may not start, or is open to attacks</td>
+</tr>
+<tr>
+<td>Give a CyberArk user domain administrator rights</td>
+<td>It doesn't solve the problem, and helps an attacker</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Quick state snapshot for each case update</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-Service</span> <span class="s2">"PrivateArk*"</span><span class="p">,</span><span class="s2">"CyberArk*"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Test Vault connectivity from PVWA server</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">vault-hostname</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">1858</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c"># Last 50 ITAlog entries (on Vault server)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">Get-Content</span> <span class="s2">"C:\PrivateArk\Logs\ITAlog.log"</span> <span class="n">-Tail</span> <span class="n">50</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c"># Safe count and account count via PVWA API (substitute token from auth step)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"https://&lt;pvwa&gt;/PasswordVault/API/Safes?limit=1"</span> <span class="p">`</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  <span class="n">-Method</span> <span class="n">GET</span> <span class="n">-Headers</span> <span class="p">@{</span><span class="n">Authorization</span> <span class="p">=</span> <span class="s2">"Bearer $token"</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Total</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="c"># CPM pending jobs count</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="nb">Get-Content</span> <span class="s2">"C:\Program Files (x86)\CyberArk\Password Manager\Logs\PMConsole.log"</span> <span class="n">-Tail</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span> <span class="o">-match</span> <span class="s2">"ERROR|FAIL|pending"</span> <span class="p">}</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c"># Windows Event log for PrivateArk-specific errors</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-like</span> <span class="s2">"*CyberArk*"</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ProviderName</span> <span class="o">-like</span> <span class="s2">"*PrivateArk*"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">LevelDisplayName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span> <span class="nb">Format-List</span>
-</code></pre></div>
-<hr />
+<h2 id="while-you-wait">While You Wait<a class="headerlink" href="#while-you-wait" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Get urgent passwords from your <a href="../../security/access-control/#emergency-access">emergency store</a>. Write down which ones, and change them afterwards</li>
+<li>Tell the users what works, and when you'll tell them more</li>
+<li>Write down everything that you do, with the time</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>System Health shows every part connected, and exactly one Vault is active</li>
+<li>Sign-in, Verify, Change and Connect work</li>
+<li>The DR Vault gets its copies again, and the next backup worked</li>
+<li>You know the reason, and it's in the case</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../common-issues/">CyberArk — Common Issues</a></li>
-<li><a href="../diagnostics/">CyberArk — Diagnostics</a></li>
-<li><a href="../../operations/procedures/">CyberArk — Procedures</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm PVWA login page loads and users can authenticate</li>
-<li>Run PVWA System Health check — all components green</li>
-<li>Verify CPM can perform a password change on a test account</li>
-<li>Open a PSM session to a test target and confirm connection completes</li>
-<li>Monitor System Health for 30 minutes after the fix before closing the SR</li>
+<li><a href="../diagnostics/">Diagnostics</a></li>
+<li><a href="../common-issues/">Common issues</a></li>
+<li><a href="https://live.paloaltonetworks.com/t5/idira-success-blogs/cyberark-is-now-idira-frequently-asked-questions/ba-p/1430244">Vendor: questions about the new name and support</a></li>
 </ul>
 
 
@@ -7923,7 +7728,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 14:41:04 UTC"><span class="timeago" datetime="2026-12-01T14:41:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 14:41:04 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

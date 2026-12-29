@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PVWA is accessible over HTTPS only (TLS 1.2 minimum, TLS 1.3 preferred). All privileged user logons require MFA via RADIUS. LDAP/AD group membership...">
+        <meta name="description" content="Set up sign-in for CyberArk: Active Directory over LDAPS, multi-factor sign-in with SAML or RADIUS, script users, and credential files for components.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Authentication", "url": "https://chrisanastasiadis.com/security/products/cyberark/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PVWA is accessible over HTTPS only (TLS 1.2 minimum, TLS 1.3 preferred). All privileged user logons require MFA via RADIUS. LDAP/AD group membership...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Authentication", "url": "https://chrisanastasiadis.com/security/products/cyberark/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up sign-in for CyberArk: Active Directory over LDAPS, multi-factor sign-in with SAML or RADIUS, script users, and credential files for components.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Authentication - Chris KB" />
-<meta property="og:description" content="PVWA is accessible over HTTPS only (TLS 1.2 minimum, TLS 1.3 preferred). All privileged user logons require MFA via RADIUS. LDAP/AD group membership..." />
+<meta property="og:description" content="Set up sign-in for CyberArk: Active Directory over LDAPS, multi-factor sign-in with SAML or RADIUS, script users, and credential files for components." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Authentication - Chris KB" />
-<meta property="twitter:description" content="PVWA is accessible over HTTPS only (TLS 1.2 minimum, TLS 1.3 preferred). All privileged user logons require MFA via RADIUS. LDAP/AD group membership..." />
+<meta property="twitter:description" content="Set up sign-in for CyberArk: Active Directory over LDAPS, multi-factor sign-in with SAML or RADIUS, script users, and credential files for components." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/security/authentication/index.png" />
 </head>
   
@@ -7572,71 +7572,115 @@
 
 <h1 id="cyberark-authentication">CyberArk — Authentication<a class="headerlink" href="#cyberark-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PVWA is accessible over HTTPS only (TLS 1.2 minimum, TLS 1.3 preferred). All privileged user logons require MFA via RADIUS. LDAP/AD group membership drives safe entitlements without requiring manual PVWA user management.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>How people, scripts and the CyberArk servers sign in.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
+<p><img alt="CyberArk — Authentication diagram: Person, SAML or RADIUS with MFA, PVWA, Vault, Active Directory (LDAPS), groups" src="kroki-generated-7738886c-0009-3217-8bda-495423e04e32.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> a member of <em>Vault Admins</em>, and an administrator of the PVWA and the Vault</li>
+<li><strong>Changes:</strong> keep one tested sign-in open while you change this. A mistake can lock everyone out</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="choose-a-way">Choose a Way<a class="headerlink" href="#choose-a-way" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Implementation</th>
+<th>Way</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PVWA TLS</td>
-<td>TLS 1.2+ only; valid internal CA certificate</td>
+<td><strong>SAML</strong> or <strong>OIDC</strong></td>
+<td>People. Your company's sign-in page does the MFA</td>
 </tr>
 <tr>
-<td>MFA enforcement</td>
-<td>RADIUS-based MFA at PVWA logon for all privileged users</td>
+<td><strong>RADIUS</strong></td>
+<td>People, if you have no SAML. Also for the PSM for SSH</td>
 </tr>
 <tr>
-<td>LDAP / AD auth</td>
-<td>PVWA authenticates against AD; group-based safe membership</td>
+<td><strong>LDAP</strong></td>
+<td>The groups from Active Directory. Alone, it has <strong>no MFA</strong></td>
 </tr>
 <tr>
-<td>Break-glass account</td>
-<td>Emergency Vault Admin account in sealed safe; access via dual-control + incident ticket</td>
+<td><strong>PKI</strong></td>
+<td>People with a smart card</td>
+</tr>
+<tr>
+<td><strong>CyberArk</strong></td>
+<td>Built-in users, scripts and the servers</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="CyberArk — Authentication diagram: User / Service, Authentication, Identity Provider (LDAP / OIDC / AD), Token / Session Store" src="kroki-generated-f1e907f0-8a40-355c-aa21-0734ce20d021.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
-</ul>
-<hr />
-<h2 id="pvwa-authentication-flow">PVWA Authentication Flow<a class="headerlink" href="#pvwa-authentication-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="PVWA Authentication Flow diagram" src="kroki-generated-89e5d6ed-ceaf-37ab-a9fe-f87c951b5ac6.svg" /></p>
-<hr />
-<h2 id="ldap-configuration">LDAP Configuration<a class="headerlink" href="#ldap-configuration" title="Permanent link">&para;</a></h2>
-<p>PVWA Administration &gt; LDAP Integration:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>LDAP Host:   ldaps://dc01.corp.example.com:636
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Base DN:     DC=corp,DC=example,DC=com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Bind DN:     CN=svc-cyberark-ldap,OU=Service Accounts,OU=Managed,DC=corp,DC=example,DC=com
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Bind Pwd:    &lt;managed by CyberArk itself in the Vault&gt;
+<p>The vendor says that <strong>all</strong> users and administrators should use MFA.</p>
+<h2 id="connect-active-directory">Connect Active Directory<a class="headerlink" href="#connect-active-directory" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a user in Active Directory that can only read.</li>
+<li><strong>Import the CA certificate</strong> of your domain controllers into the Windows certificate store <strong>on the Vault server</strong>.</li>
+<li>In the PVWA: <strong>User Provisioning &gt; LDAP Integration &gt; New Domain</strong>.</li>
+<li>Use <strong>LDAPS</strong> with port 636. The default isn't encrypted, so check this.</li>
+<li>Use at least two domain controllers, with their full names. The certificate must have the same names.</li>
+<li>Choose which group gets which role. Use your own groups, and not <em>Domain Admins</em> or <em>Domain Users</em>.</li>
+</ol>
+<p>The Vault doesn't use DNS. Put the names in its <code>hosts</code> file.</p>
+<h2 id="saml">SAML<a class="headerlink" href="#saml" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>In your identity provider, add an app for CyberArk. The reply address is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>https://&lt;pvwa&gt;/PasswordVault/api/auth/saml/logon
 </code></pre></div>
-<h2 id="mfa-radius-configuration">MFA (RADIUS) Configuration<a class="headerlink" href="#mfa-radius-configuration" title="Permanent link">&para;</a></h2>
-<p>PVWA Administration &gt; Authentication Methods &gt; RADIUS:
-- RADIUS server: <code>duo-proxy.corp.example.com</code> port 1812
-- Shared secret: stored in CyberArk safe <code>CyberArk-Platform-Accounts</code>
-- Timeout: 60 seconds
-- Retries: 2</p>
-<hr />
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
+</li>
+<li>
+<p>On <strong>each</strong> PVWA, copy <code>saml.config.template</code> to <code>saml.config</code>, and fill in the sign-in address, the name and the certificate of the provider.</p>
+</li>
+<li>In the PVWA: <strong>Administration &gt; Configuration Options &gt; Options &gt; Authentication Methods &gt; saml</strong>. Set <em>Enabled</em> to <em>Yes</em>.</li>
+<li>Add the provider's address under <strong>Access Restriction &gt; AllowedReferrer</strong>.</li>
+<li>Test it in a private browser window, <strong>before</strong> you close your own session.</li>
+<li>Turn on MFA in the identity provider, for everyone who uses this app.</li>
+</ol>
+<p>Write down when the provider's certificate ends. On that day, nobody can sign in any more.</p>
+<h2 id="radius">RADIUS<a class="headerlink" href="#radius" title="Permanent link">&para;</a></h2>
+<p>RADIUS is set up <strong>on the Vault</strong>, and it needs a restart. Plan this.</p>
+<ol>
+<li>Add the Vault <strong>and the DR Vault</strong> as clients on the RADIUS server. Use a long random secret.</li>
+<li>Stop the Vault.</li>
+<li>Save the secret in an encrypted file with <code>CAVaultManager SecureSecretFiles</code>. The vendor's command has the secret in it, so clear the command history afterwards.</li>
+<li>Add the RADIUS server to <code>DBParm.ini</code>. See the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pas%20inst/radius-authentication.htm">vendor's steps</a>.</li>
+<li>Start the Vault, look for errors in <code>italog.log</code>, and turn on <em>radius</em> in the PVWA. Set <em>RADIUS</em> for the users who should use it.</li>
+<li>Do the same on the DR Vault.</li>
+</ol>
+<h2 id="turn-off-what-you-dont-need">Turn Off What You Don't Need<a class="headerlink" href="#turn-off-what-you-dont-need" title="Permanent link">&para;</a></h2>
+<p>When SAML or RADIUS works, hide the other ways on the sign-in page. Keep one emergency user with <em>CyberArk</em> sign-in. Its password is in a physical safe, and each use raises an alert.</p>
+<h2 id="scripts-and-apps">Scripts and Apps<a class="headerlink" href="#scripts-and-apps" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../../ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
+<li>One user for each script, with rights only for its own Safes</li>
+<li>For apps, there are the vendor's <em>Credential Providers</em>. They get the password at run time, and can check which program asks</li>
+<li>Limit from which address the user can sign in</li>
+</ul>
+<h2 id="the-cyberark-servers">The CyberArk Servers<a class="headerlink" href="#the-cyberark-servers" title="Permanent link">&para;</a></h2>
+<p>PVWA, CPM and PSM sign in with a password in a <em>credential file</em>. The password changes by itself.</p>
+<ul>
+<li>Never copy this file to another server, and don't restore an old one from a backup. <strong>Then it doesn't match any more</strong></li>
+<li>If it's broken, see <a href="../../troubleshooting/common-issues/#a-part-cannot-sign-in-to-the-vault">A part can't sign in</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Sign-in with MFA works. <strong>Without the second step, it doesn't</strong></li>
+<li>Someone who isn't in a CyberArk group can't sign in</li>
+<li>A person who left the group can't sign in any more</li>
+<li>Sign-in also works on the DR Vault</li>
+<li>The emergency user works, and raises an alert</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">CyberArk — Access Control</a></li>
-<li><a href="../encryption/">CyberArk — Encryption</a></li>
-<li><a href="../hardening/">CyberArk — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7660,7 +7704,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

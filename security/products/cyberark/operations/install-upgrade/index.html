@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CyberArk follows a structured upgrade sequence to preserve Vault integrity: the Digital Vault is upgraded first, followed by CPM, then PSM, then PVWA...">
+        <meta name="description" content="See which CyberArk PAM versions are supported and until when, and upgrade the Vault, PVWA, CPM and PSM in the right order with a way back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk Lifecycle", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CyberArk follows a structured upgrade sequence to preserve Vault integrity: the Digital Vault is upgraded first, followed by CPM, then PSM, then PVWA...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk Lifecycle", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "See which CyberArk PAM versions are supported and until when, and upgrade the Vault, PVWA, CPM and PSM in the right order with a way back.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk Lifecycle - Chris KB" />
-<meta property="og:description" content="CyberArk follows a structured upgrade sequence to preserve Vault integrity: the Digital Vault is upgraded first, followed by CPM, then PSM, then PVWA..." />
+<meta property="og:description" content="See which CyberArk PAM versions are supported and until when, and upgrade the Vault, PVWA, CPM and PSM in the right order with a way back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk Lifecycle - Chris KB" />
-<meta property="twitter:description" content="CyberArk follows a structured upgrade sequence to preserve Vault integrity: the Digital Vault is upgraded first, followed by CPM, then PSM, then PVWA..." />
+<meta property="twitter:description" content="See which CyberArk PAM versions are supported and until when, and upgrade the Vault, PVWA, CPM and PSM in the right order with a way back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/install-upgrade/index.png" />
 </head>
   
@@ -7727,76 +7727,154 @@
 
 <h1 id="cyberark-lifecycle">CyberArk Lifecycle<a class="headerlink" href="#cyberark-lifecycle" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CyberArk follows a structured upgrade sequence to preserve Vault integrity: the Digital Vault is upgraded first, followed by CPM, then PSM, then PVWA; upgrading out of order is unsupported and may result in component incompatibility.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>Which versions are supported, and how to upgrade in the right order.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p>The DR Vault must also be upgraded and its replication link verified after each major upgrade. CyberArk supports a rolling EOL model where each major version receives 5 years of support, with extended support available under a separate agreement.</p>
+<p><img alt="CyberArk Lifecycle diagram: Backup, Vault, DR Vault, PVWA, CPM, PSM" src="kroki-generated-31786cd8-2435-3ace-9a4d-88417add68da.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> administrator on all CyberArk servers, and the Operator and Master keys</li>
+<li><strong>Changes:</strong> people can't get passwords while the Vault is down. Plan for this</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
+</ul>
+<h2 id="supported-versions">Supported Versions<a class="headerlink" href="#supported-versions" title="Permanent link">&para;</a></h2>
+<p>From the <a href="https://docs.cyberark.com/end-of-life-policy/latest/en/content/eol-self-hosted-products.htm">vendor's list</a>, December 2026. The end is the last day of the month.</p>
 <table>
 <thead>
 <tr>
-<th>Version (example)</th>
-<th>GA Date</th>
-<th>End of Support</th>
-<th>Notes</th>
+<th>Version</th>
+<th>Released</th>
+<th>Normal support ends</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CyberArk PAM 14.x</td>
-<td>2024</td>
-<td>~2029</td>
-<td>Current major release</td>
+<td><strong>15.2</strong> (long-term)</td>
+<td>July 2026</td>
+<td>July 2029</td>
 </tr>
 <tr>
-<td>CyberArk PAM 13.x</td>
-<td>2023</td>
-<td>~2028</td>
-<td>Still supported</td>
+<td>15.0</td>
+<td>December 2025</td>
+<td>December 2027</td>
 </tr>
 <tr>
-<td>CyberArk PAM 12.x</td>
-<td>2022</td>
-<td>~2027</td>
-<td>Extended support tier</td>
+<td><strong>14.6</strong> (long-term)</td>
+<td>June 2025</td>
+<td>June 2028</td>
 </tr>
 <tr>
-<td>Legacy CPM/PSM v10</td>
-<td>2018</td>
-<td>EOL</td>
-<td>Upgrade required</td>
+<td>14.4</td>
+<td>December 2024</td>
+<td><strong>December 2026</strong></td>
+</tr>
+<tr>
+<td>14.2 (long-term)</td>
+<td>June 2024</td>
+<td>June 2027</td>
+</tr>
+<tr>
+<td>14.0 (long-term)</td>
+<td>January 2024</td>
+<td><strong>January 2027</strong></td>
+</tr>
+<tr>
+<td>13.x and older</td>
+<td></td>
+<td>Ended. For 12.6, longer support can be bought until June 2027</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Upgrade sequence:</strong> Vault → DR Vault → CPM → PSM → PVWA → PSMP</p>
-<p><strong>Pre-upgrade checklist:</strong>
-- Full Vault backup (via Vault backup utility) and DR sync confirmation
-- Snapshot all Windows VMs hosting PAM components
-- Review CyberArk release notes for breaking changes
-- Verify licence count covers current account inventory</p>
-<p><img alt="CyberArk Lifecycle diagram: Plan, Verify, Validate" src="kroki-generated-75d6777c-73c4-3f42-9964-0b77eba977db.svg" /></p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>For a new installation, take a long-term version.</p>
+<h2 id="can-i-go-there-directly">Can I Go There Directly?<a class="headerlink" href="#can-i-go-there-directly" title="Permanent link">&para;</a></h2>
+<p>Not always:</p>
+<table>
+<thead>
+<tr>
+<th>You have</th>
+<th>You can go directly to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14.6, 15.0</td>
+<td>15.2</td>
+</tr>
+<tr>
+<td>14.2</td>
+<td>15.2</td>
+</tr>
+<tr>
+<td>14.4</td>
+<td>15.0 at most</td>
+</tr>
+<tr>
+<td>13.2</td>
+<td>14.2 at most</td>
+</tr>
+<tr>
+<td>12.6</td>
+<td>14.6 at most</td>
+</tr>
+</tbody>
+</table>
+<p>Check the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pas%20inst/considerations-before-upgrading.htm">full table</a> before you plan. It can change.</p>
+<h2 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Main Vault</li>
+<li>DR Vault</li>
+<li>PVWA, all servers</li>
+<li>CPM</li>
+<li>PSM, PSM for SSH and the rest</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Version 15.2: don't upgrade the CPM too early</p>
+<p>CPM 15.2 needs a Vault <strong>and</strong> a PVWA with 15.2. If you upgrade it first, password changes fail.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">Version 15.2: check your DNS names</p>
+<p>If the parts find the Vault through DNS SRV records, the names must follow the standard rules, for example about underscores. With a wrong name, <strong>every part loses the Vault</strong> after the upgrade. The vendor's <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pas%20inst/considerations-before-upgrading.htm">upgrade page</a> has the details.</p>
+</div>
+<h2 id="before">Before<a class="headerlink" href="#before" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li>Read the release notes of every version in between</li>
+<li>Check Windows, .NET and your own plug-ins against the new version</li>
+<li>Test the upgrade in a test environment, with your most important platforms</li>
+<li>Make a full backup, and <strong>restore one Safe from it</strong></li>
+<li>Get the Operator and Master keys. Check that you can read them</li>
+<li>Write down passwords that you need <strong>if CyberArk doesn't come back</strong>, and put them in a physical safe. Change them afterwards</li>
+<li>Save the settings of each server, and the installer of the <strong>old</strong> version</li>
 </ul>
-<hr />
-<hr />
+<h2 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Tell the users. Stop the CPM, so that no password changes during the upgrade.</li>
+<li>Decide what happens with the DR Vault. It must not take over by itself while you work on the main one.</li>
+<li>Upgrade the main Vault with the vendor's guide. Test: sign in with the PrivateArk Client.</li>
+<li>Upgrade the DR Vault. Wait until it's up to date.</li>
+<li>Upgrade one PVWA, test it, then the others.</li>
+<li>Upgrade the CPM. Test Verify and Change with a test account.</li>
+<li>On each PSM, empty the folder <code>PSM\Logs\Components</code> first. These are only debug logs, and the upgrade is faster without them. Upgrade one PSM, test a session and its recording, then the others.</li>
+<li>Run the vendor's hardening again where the guide says so.</li>
+</ol>
+<p><strong>If something goes wrong,</strong> stop. While the other parts still have the old version, going back is easier. Ask support before you restore anything: once the CPM has changed passwords, an old backup has the wrong ones.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><strong>System Health</strong> shows every part connected, with the new version</li>
+<li>The DR Vault is up to date, and the automatic switch is on again, if you use it</li>
+<li>Verify, Change, Reconcile and Connect work</li>
+<li>Scripts and apps that get passwords still work</li>
+<li>A new full backup worked</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">CyberArk — Procedures</a></li>
-<li><a href="../health-checks/">CyberArk — Health Checks</a></li>
-<li><a href="../cli-reference/">CyberArk — CLI Reference</a></li>
-<li><a href="../scripts/">CyberArk — Scripts</a></li>
-<li><a href="../backup-restore/">CyberArk — Backup and Restore</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../backup-restore/">Backup &amp; Restore</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pas%20sysreq/compatibility_component_versions.htm">Vendor: which versions work together</a></li>
 </ul>
 
 
@@ -7820,7 +7898,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Operational procedures for account management, password rotation, session management, and audit tasks.">
+        <meta name="description" content="Daily CyberArk tasks step by step: create a Safe, add an account, give access, reset a password, unlock a user, end a session and remove an account.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Procedures", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Operational procedures for account management, password rotation, session management, and audit tasks.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Procedures", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily CyberArk tasks step by step: create a Safe, add an account, give access, reset a password, unlock a user, end a session and remove an account.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Procedures - Chris KB" />
-<meta property="og:description" content="Operational procedures for account management, password rotation, session management, and audit tasks." />
+<meta property="og:description" content="Daily CyberArk tasks step by step: create a Safe, add an account, give access, reset a password, unlock a user, end a session and remove an account." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Procedures - Chris KB" />
-<meta property="twitter:description" content="Operational procedures for account management, password rotation, session management, and audit tasks." />
+<meta property="twitter:description" content="Daily CyberArk tasks step by step: create a Safe, add an account, give access, reset a password, unlock a user, end a session and remove an account." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/procedures/index.png" />
 </head>
   
@@ -7727,197 +7727,104 @@
 
 <h1 id="cyberark-procedures">CyberArk — Procedures<a class="headerlink" href="#cyberark-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Operational procedures for account management, password rotation, session management, and audit tasks.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>The most common tasks in CyberArk, step by step.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
+</div>
+<p><img alt="CyberArk — Procedures diagram: Create a Safe, Add groups, Add an account, Verify, Change" src="kroki-generated-7eac1292-c22e-3e9a-aca8-9674e4810bf9.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> rights on the Safe that you work with. To create Safes, the right <em>Add Safes</em></li>
+<li><strong>Changes:</strong> a password change happens on the real system. Try it with a test account first</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="password-rotation-workflow">Password Rotation Workflow<a class="headerlink" href="#password-rotation-workflow" title="Permanent link">&para;</a></h2>
-<p><img alt="Password Rotation Workflow diagram: Schedule, request or check-in, CPM reads the current password from the Vault" src="kroki-generated-a18e90a2-5af7-37e9-b1f3-8ca4a7f78cfb.svg" /></p>
-<hr />
-<h2 id="account-management">Account Management<a class="headerlink" href="#account-management" title="Permanent link">&para;</a></h2>
-<p>Use this section for practical account management procedures, checks, and field references.</p>
-<h3 id="common-checks">Common Checks<a class="headerlink" href="#common-checks" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="change-notes">Change Notes<a class="headerlink" href="#change-notes" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<hr />
-<h2 id="password-rotation">Password Rotation<a class="headerlink" href="#password-rotation" title="Permanent link">&para;</a></h2>
-<p>Use this section for password rotation procedures.</p>
-<h3 id="common-checks_1">Common Checks<a class="headerlink" href="#common-checks_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="change-notes_1">Change Notes<a class="headerlink" href="#change-notes_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<hr />
-<h2 id="session-management">Session Management<a class="headerlink" href="#session-management" title="Permanent link">&para;</a></h2>
-<p>Use this section for PSM session management procedures and field references.</p>
-<h3 id="common-checks_2">Common Checks<a class="headerlink" href="#common-checks_2" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="change-notes_2">Change Notes<a class="headerlink" href="#change-notes_2" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<hr />
-<h2 id="audit">Audit<a class="headerlink" href="#audit" title="Permanent link">&para;</a></h2>
-<p>Use this section for audit procedures and reporting.</p>
-<h3 id="common-checks_3">Common Checks<a class="headerlink" href="#common-checks_3" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm current health</li>
-<li>Review active alerts</li>
-<li>Check recent changes</li>
-<li>Confirm dependencies</li>
-<li>Check logs, events, and monitoring</li>
-<li>Capture current state before changes</li>
-</ul>
-<h3 id="change-notes_3">Change Notes<a class="headerlink" href="#change-notes_3" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Confirm change approval</li>
-<li>Confirm maintenance window</li>
-<li>Confirm rollback plan</li>
-<li>Capture current state</li>
-<li>Make one change at a time</li>
-<li>Validate after the change</li>
-</ul>
-<hr />
-<h2 id="add-a-platform-for-a-new-account-type">Add a Platform for a New Account Type<a class="headerlink" href="#add-a-platform-for-a-new-account-type" title="Permanent link">&para;</a></h2>
-<p>Platforms define how the CPM manages credentials for a specific system type. Create a custom platform when the built-in platforms do not match the target system's connection method or password policy.</p>
+<h2 id="create-a-safe">Create a Safe<a class="headerlink" href="#create-a-safe" title="Permanent link">&para;</a></h2>
+<p>A Safe is a folder for accounts. <strong>Access is given for the whole Safe,</strong> so put only accounts together that the same people need.</p>
 <ol>
-<li>Log in to <strong>PVWA</strong> → <strong>Administration → Platform Management</strong>.</li>
-<li>Select the closest existing platform (e.g., WinServerLocal for Windows local accounts, UnixSSH for Linux).</li>
-<li>Click <strong>Duplicate</strong> → enter a unique platform name (e.g., <code>Corp-WinService-Accounts</code>).</li>
-<li>Edit the duplicated platform:</li>
-<li><strong>CPM Plugin</strong>: confirm the correct plugin (e.g., <code>WinSSH</code>, <code>Oracle</code>, <code>MySQL</code>).</li>
-<li><strong>Password Complexity</strong>: set minimum length, complexity rules, and character sets to match the target system's policy.</li>
-<li><strong>Connection Components</strong>: add or configure PSM connection components (RDP, SSH) if session recording is required.</li>
-<li>Set the <strong>Automatic Password Management</strong> interval and verification settings.</li>
-<li>Click <strong>Save</strong> → <strong>Activate</strong> the platform.</li>
-<li>Assign the platform when onboarding accounts in the target Safe.</li>
+<li><strong>Policies &gt; Safes &gt; Create Safe</strong>.</li>
+<li>Give it a name that follows your rules, for example <code>&lt;team&gt;-&lt;system&gt;-&lt;environment&gt;</code>.</li>
+<li>Choose the CPM that manages the passwords.</li>
+<li>Choose how long old passwords are kept.</li>
+<li>Add <strong>groups</strong> as members, and not single people. The <a href="../../security/access-control/#rights-on-a-safe">permission table</a> helps.</li>
 </ol>
-<p>Test the platform with a non-production account before enabling it for production accounts — use <strong>Verify</strong> and <strong>Change</strong> from the account actions menu to confirm CPM connectivity.</p>
-<hr />
-<h2 id="generate-an-account-activity-report">Generate an Account Activity Report<a class="headerlink" href="#generate-an-account-activity-report" title="Permanent link">&para;</a></h2>
-<p>Account activity reports provide evidence of privileged account usage for audit and compliance reviews.</p>
+<h2 id="add-an-account">Add an Account<a class="headerlink" href="#add-an-account" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Log in to <strong>PVWA</strong> → <strong>Reports</strong>.</li>
-<li>Select <strong>Accounts Activity</strong>.</li>
-<li>Set the <strong>Date Range</strong> to cover the audit period (e.g., last 90 days for quarterly review).</li>
-<li>Apply filters as required:</li>
-<li><strong>Safe</strong>: limit to a specific Safe (e.g., <code>Production-Unix-Admins</code>).</li>
-<li><strong>User</strong>: filter by a specific CyberArk user or AD account if investigating an individual.</li>
-<li><strong>Account</strong>: filter by target account username or address.</li>
-<li>Click <strong>Generate Report</strong>.</li>
-<li>Review the results — each row shows: date/time, requesting user, target account, Safe, action type (Retrieve, Connect, Verify, Change), and session duration.</li>
-<li>Click <strong>Export CSV</strong> to download the full report for audit evidence.</li>
+<li><strong>Accounts &gt; Add account</strong>.</li>
+<li>Choose the system type, the platform and the Safe.</li>
+<li>Enter the address, the user name and the current password.</li>
+<li>Click <strong>Verify</strong>, and wait until it worked.</li>
+<li>Click <strong>Change</strong> only when you know <strong>everything</strong> that uses this password.</li>
 </ol>
-<p>For PCI-DSS or SOC 2 audits, include the CSV export in the evidence package along with the Safe membership list for the period.</p>
-<hr />
-<h2 id="configure-ldap-directory-mapping">Configure LDAP Directory Mapping<a class="headerlink" href="#configure-ldap-directory-mapping" title="Permanent link">&para;</a></h2>
-<p>LDAP Directory Mapping allows AD or LDAP group members to authenticate to PVWA and receive CyberArk role permissions without creating individual CyberArk user accounts.</p>
+<div class="admonition warning">
+<p class="admonition-title">Service accounts</p>
+<p>Windows services, scheduled tasks, app pools and scripts keep their own copy of the password. If the CPM changes it and they have the old one, they stop, or lock the account. Add them to CyberArk as <em>service accounts</em> first, or turn off automatic changes for this account.</p>
+</div>
+<h2 id="set-a-new-password-now">Set a New Password Now<a class="headerlink" href="#set-a-new-password-now" title="Permanent link">&para;</a></h2>
+<p>For example, after someone leaves, or when a password was seen by others.</p>
 <ol>
-<li>Log in to <strong>PVWA</strong> as an Administrator → <strong>Administration → Directory Mapping</strong>.</li>
-<li>Click <strong>Add</strong> → select the configured LDAP directory (e.g., <code>corp.example.com</code>).</li>
-<li>In the <strong>LDAP Group</strong> field, enter the distinguished name of the AD group:
-   <code>CN=CyberArk-Admins,OU=Groups,DC=corp,DC=example,DC=com</code></li>
-<li>In the <strong>CyberArk Role</strong> field, select the role to assign (e.g., Vault Admins, Auditors, Safe Managers).</li>
-<li>Optionally restrict access to specific Safes by configuring Safe permissions on the mapped group.</li>
-<li>Click <strong>Save</strong>.</li>
-<li>Test by logging in to PVWA with an account that is a member of the mapped AD group.</li>
-<li>Verify the user receives the expected role and Safe access.</li>
+<li>Open the account, and click <strong>Change</strong>.</li>
+<li>Choose a random password by the CPM.</li>
+<li>Wait some minutes, and look at the status.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test LDAP connectivity from the Vault server (run as Administrator)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Use ldp.exe or the built-in CyberArk LDAP test in Administration &gt; LDAP Integration</span>
-</code></pre></div>
-<p>Keep directory mappings documented with the AD group owner. Review mappings quarterly and remove any groups that no longer exist in AD.</p>
-<hr />
-<h2 id="reset-a-failed-cpm-password-rotation">Reset a Failed CPM Password Rotation<a class="headerlink" href="#reset-a-failed-cpm-password-rotation" title="Permanent link">&para;</a></h2>
-<p>When a CPM password rotation fails (e.g., the target system rejected the new password, credentials are out of sync), use the reconcile workflow to re-establish a known-good state.</p>
-<h3 id="diagnose-the-failure">Diagnose the Failure<a class="headerlink" href="#diagnose-the-failure" title="Permanent link">&para;</a></h3>
+<p>Do this for <strong>every</strong> account whose password the person could see.</p>
+<h2 id="bring-a-password-back-in-step">Bring a Password Back in Step<a class="headerlink" href="#bring-a-password-back-in-step" title="Permanent link">&para;</a></h2>
+<p>Use <strong>Reconcile</strong> when CyberArk has the wrong password. Another account with more rights then sets a new one.</p>
 <ol>
-<li>Log in to <strong>PVWA</strong> → locate the account → check the <strong>Status</strong> field (shows last CPM action and error).</li>
-<li>Review the CPM log for the specific error: <code>C:\Program Files (x86)\CyberArk\Password Manager\Logs\PM_Error.log</code>.</li>
+<li>Find out <strong>why</strong> it's wrong. Did someone change it by hand? If nobody knows, tell your security team.</li>
+<li>Check that a reconcile account is set, on the platform or on the account.</li>
+<li>Click <strong>Reconcile</strong>.</li>
 </ol>
-<h3 id="attempt-verify-first">Attempt Verify First<a class="headerlink" href="#attempt-verify-first" title="Permanent link">&para;</a></h3>
+<p>The reconcile account should have only the rights to reset these passwords. <strong>Don't use a domain administrator.</strong> Keep it in its own Safe that only the CPM can use.</p>
+<h2 id="let-the-cpm-manage-an-account-again">Let the CPM Manage an Account Again<a class="headerlink" href="#let-the-cpm-manage-an-account-again" title="Permanent link">&para;</a></h2>
+<p>After too many errors, the CPM stops managing an account.</p>
 <ol>
-<li>Select the account in PVWA → <strong>Actions → Verify</strong>.</li>
-<li>If Verify succeeds, the password on the target system matches the Vault — the failure may have been transient.</li>
+<li>In <strong>Accounts</strong>, open the view <strong>Accounts disabled by CPM</strong>.</li>
+<li>Read the error, and solve it.</li>
+<li>Click <strong>Resume</strong>, and then <strong>Verify</strong>.</li>
 </ol>
-<h3 id="reconcile-if-verify-fails">Reconcile if Verify Fails<a class="headerlink" href="#reconcile-if-verify-fails" title="Permanent link">&para;</a></h3>
+<p>If you only click <em>Resume</em>, it soon stops again.</p>
+<h2 id="unlock-a-user">Unlock a User<a class="headerlink" href="#unlock-a-user" title="Permanent link">&para;</a></h2>
+<p>After 5 wrong passwords (the default), CyberArk locks a user on that station.</p>
 <ol>
-<li>Select the account → <strong>Actions → Reconcile</strong>.</li>
-<li>The CPM connects to the target system using the <strong>Reconcile Account</strong> (a separate admin account with permission to reset passwords).</li>
-<li>The CPM sets a new password on the target system and stores it in the Vault.</li>
+<li><strong>First find out where the wrong passwords came from.</strong> It could be an attack, or a script with an old password.</li>
+<li>In the PrivateArk Client: <strong>Tools &gt; Administrative Tools &gt; Users and Groups</strong>.</li>
+<li>Select the user, then <strong>Trusted Net Areas &gt; Activate</strong>.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># If the reconcile account itself needs resetting, do it manually first:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># 1. Manually set the reconcile account password on the target system</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c"># 2. Update the reconcile account password in the Vault via PVWA:</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c">#    Accounts &gt; find reconcile account &gt; Actions &gt; Update &gt; enter new password</span>
-</code></pre></div>
+<p>People from Active Directory can also be locked <strong>there</strong>. Then unlock them in Active Directory.</p>
+<h2 id="end-a-session">End a Session<a class="headerlink" href="#end-a-session" title="Permanent link">&para;</a></h2>
 <ol>
-<li>After reconciliation, run <strong>Verify</strong> again to confirm the Vault password matches the target.</li>
-<li>Document the failure reason and resolution in the change ticket.</li>
+<li>Open <strong>Monitoring</strong>, and find the live session.</li>
+<li>Open it, and click <strong>Terminate</strong>. If it's set up, you can also <strong>Suspend</strong> it.</li>
+<li>If you think that it was an attack: keep the recording, change the password, and call your security team.</li>
 </ol>
-<p>If reconcile also fails, check network connectivity between the CPM server and the target, firewall rules, and whether the reconcile account has the required permissions on the target system.</p>
-<hr />
+<p>You need the right to do this. It's best tested before you need it.</p>
+<h2 id="give-access-for-a-short-time">Give Access for a Short Time<a class="headerlink" href="#give-access-for-a-short-time" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Add the person or group as a member of the Safe <strong>with an end date</strong></li>
+<li>Or let them ask each time: turn on <em>dual control</em> in the <a href="../../security/access-control/#the-master-policy">Master Policy</a></li>
+</ul>
+<h2 id="remove-an-account">Remove an Account<a class="headerlink" href="#remove-an-account" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the system really gone, or does something still use the account?</li>
+<li>If the system stays: change the password first, and disable the account there.</li>
+<li>Delete it in CyberArk. Old versions stay for the time that you set on the Safe.</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The account's status shows success, with the right time</li>
+<li>A person with access can connect. <strong>A person without access can't even see it</strong></li>
+<li>Everything that uses the password still works</li>
+<li>The Safe's log shows who did what</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">CyberArk — Health Checks</a></li>
-<li><a href="../cli-reference/">CyberArk — CLI Reference</a></li>
-<li><a href="../scripts/">CyberArk — Scripts</a></li>
-<li><a href="../backup-restore/">CyberArk — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">CyberArk — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/disabling-automatic-account-management.htm">Vendor: disable and resume management</a></li>
 </ul>
 
 
@@ -7941,7 +7848,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

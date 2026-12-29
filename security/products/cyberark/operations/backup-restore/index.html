@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The CyberArk Vault stores credentials that protect the entire organization. Loss of the Vault with no tested backup means total recovery failure.">
+        <meta name="description" content="Back up the CyberArk Vault with PAReplicate, restore a Safe or the whole Vault, look after the keys, and switch to the DR Vault and back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "The CyberArk Vault stores credentials that protect the entire organization. Loss of the Vault with no tested backup means total recovery failure.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up the CyberArk Vault with PAReplicate, restore a Safe or the whole Vault, look after the keys, and switch to the DR Vault and back.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="The CyberArk Vault stores credentials that protect the entire organization. Loss of the Vault with no tested backup means total recovery failure." />
+<meta property="og:description" content="Back up the CyberArk Vault with PAReplicate, restore a Safe or the whole Vault, look after the keys, and switch to the DR Vault and back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="The CyberArk Vault stores credentials that protect the entire organization. Loss of the Vault with no tested backup means total recovery failure." />
+<meta property="twitter:description" content="Back up the CyberArk Vault with PAReplicate, restore a Safe or the whole Vault, look after the keys, and switch to the DR Vault and back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/backup-restore/index.png" />
 </head>
   
@@ -7727,255 +7727,193 @@
 
 <h1 id="cyberark-backup-restore">CyberArk — Backup &amp; Restore<a class="headerlink" href="#cyberark-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>The CyberArk Vault stores credentials that protect the entire organization. Loss of the Vault with no tested backup means total recovery failure.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>Back up the Vault, restore it, and switch to the DR Vault.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p><strong>Unverified recovery steps were removed from this page.</strong> It covers what to check, what your recovery plan needs, and when to contact vendor support.</p>
-<hr />
-<p><img alt="CyberArk — Backup &amp; Restore diagram: Source (Backup Restore), Backup Engine, Target / Vault" src="kroki-generated-bf6d683a-992c-39d9-b82b-87b877a427dc.svg" /></p>
+<p><img alt="CyberArk — Backup &amp; Restore diagram: What happened?, Restore one Safe under a new name, Switch to the DR Vault, Restore the whole Vault with vendor support" src="kroki-generated-e9e0165e-aac3-38f9-bfa7-9a8334e816f9.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> for backups, the built-in <code>Backup</code> user. For a full restore, the Master keys and two people</li>
+<li><strong>Changes:</strong> a full restore or a switch affects everyone. Call vendor support first, unless you have practised it</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="backup-architecture-overview">Backup Architecture Overview<a class="headerlink" href="#backup-architecture-overview" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Check your Vault backups now</p>
-<p>Our old steps used <code>PACLI</code> safe exports as Vault backups. <strong>We can't confirm that those
-commands work, or that their files can restore a Vault.</strong> If you used them, ask vendor
-support which backup method to use. Make a new backup, then <strong>test restoring it in an
-isolated environment</strong>.</p>
+<p class="admonition-title">Two Vaults must never be active at the same time</p>
+<p>People and the CPM would then change passwords in both. You can't put that back together. Before you start one Vault, <strong>be sure that the other one is stopped and can't start by itself</strong>.</p>
 </div>
-<p>A recovery plan needs to cover all of these. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<ul>
-<li>The Vault data, backed up with the vendor's supported method</li>
-<li>Every key, password and file needed to restore it</li>
-<li>Backups of PVWA, CPM, PSM and their settings</li>
-<li>A tested restore, with the time it took and the version used</li>
-<li>Emergency access that works when CyberArk is down</li>
-</ul>
-<p><strong>Replication isn't a backup.</strong> Mistakes and unwanted deletions can be copied too.</p>
-<hr />
-<h2 id="server-key-backup">Server Key Backup<a class="headerlink" href="#server-key-backup" title="Permanent link">&para;</a></h2>
-<p>The Vault Server Key (<code>server.key</code>) is the master encryption key. Without it, the Vault database is unreadable.</p>
-<h3 id="location">Location<a class="headerlink" href="#location" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Keep the recovery private key off the Vault server</p>
-<p>Our old diagram showed <code>recprv.key</code> in the same folder as the Vault's other files, so
-it was removed. <strong>Don't use it as a guide.</strong> For where each key should be kept on your
-version, ask <a href="https://support.paloaltonetworks.com/">vendor support</a>.</p>
-</div>
-<h3 id="backup-the-server-key">Backup the Server Key<a class="headerlink" href="#backup-the-server-key" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">These steps were removed</p>
-<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
-<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
-</div>
-<p>Our old steps copied the <strong>recovery private key</strong> (<code>recprv.key</code>) from the Vault server, onto the same drive as the other keys. Treat it as one of your most sensitive files.</p>
-<ul>
-<li><strong>If <code>recprv.key</code> is on a live Vault, or anyone followed the old steps, tell your security team.</strong> Ask vendor support what to do next. Don't move or delete it until you've confirmed that another copy works.</li>
-<li>Find every copy made with the old steps, including on drives, shares and in backups.</li>
-<li>Ask vendor support where to keep each key, and who should have access. Keep the recovery private key separate from the Vault, its other keys and its backups. Require two people to use it.</li>
-</ul>
-<p>Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<h3 id="verify-key-backup-integrity">Verify Key Backup Integrity<a class="headerlink" href="#verify-key-backup-integrity" title="Permanent link">&para;</a></h3>
-<p>Matching checksums only show that two copies are the same. <strong>They don't prove that the keys can restore the Vault.</strong> Only a test restore in an isolated environment can do that.</p>
-<hr />
-<h2 id="safe-backup-via-pacli">Safe Backup via PACLI<a class="headerlink" href="#safe-backup-via-pacli" title="Permanent link">&para;</a></h2>
-<p>We can't confirm that PACLI exports can be used to restore a Vault, so <strong>don't use them as backups</strong>.</p>
-<h3 id="install-and-configure-pacli">Install and Configure PACLI<a class="headerlink" href="#install-and-configure-pacli" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">These steps were removed</p>
-<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
-<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
-</div>
-<p>Don't use <code>PACLI</code> exports as your Vault backup. The old example also put a password in the command. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<h3 id="export-a-single-safe">Export a Single Safe<a class="headerlink" href="#export-a-single-safe" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">These steps were removed</p>
-<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
-<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
-</div>
-<p>Exported files can contain secrets that the Vault <strong>no longer protects</strong>. If anyone used the old steps, find the files and tell your security team. They can decide which passwords to change and how to remove the files.</p>
-<h3 id="bulk-safe-export-script">Bulk Safe Export Script<a class="headerlink" href="#bulk-safe-export-script" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">These steps were removed</p>
-<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
-<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
-</div>
-<p>The old script had a password in it and didn't check whether each export worked. <strong>It always said the backup was complete.</strong> Don't rely on its backups, and change the password if it was ever real.</p>
-<hr />
-<h2 id="vault-metadata-export">Vault Metadata Export<a class="headerlink" href="#vault-metadata-export" title="Permanent link">&para;</a></h2>
-<p>Platform definitions, safe templates, and LDAP/user configurations should be exported separately from CyberArk's PVWA (Password Vault Web Access).</p>
-<h3 id="export-platforms">Export Platforms<a class="headerlink" href="#export-platforms" title="Permanent link">&para;</a></h3>
-<p>A list of platforms <strong>isn't a backup of their settings</strong>. The old example only saved a list, and it had a password in the command. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<hr />
-<h2 id="disaster-recovery-dr-vault-configuration">Disaster Recovery (DR) Vault Configuration<a class="headerlink" href="#disaster-recovery-dr-vault-configuration" title="Permanent link">&para;</a></h2>
-<p>CyberArk's built-in DR solution replicates the Vault database to a secondary Vault server in near-real-time using the DR service.</p>
-<h3 id="dr-replication-architecture">DR Replication Architecture<a class="headerlink" href="#dr-replication-architecture" title="Permanent link">&para;</a></h3>
-<p><img alt="DR Replication Architecture" src="../../../../../assets/security-cyberark-operations-backup-restore-mermaid-svg.svg" /></p>
-<h3 id="dr-vault-dbparmini-settings-primary">DR Vault dbparm.ini Settings (Primary)<a class="headerlink" href="#dr-vault-dbparmini-settings-primary" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">These steps were removed</p>
-<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
-<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
-</div>
-<p>Don't copy the old settings into <code>dbparm.ini</code> or any other Vault file. If anyone did, ask vendor support to check that file <strong>before the Vault is restarted</strong>. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<h3 id="verify-dr-replication-status">Verify DR Replication Status<a class="headerlink" href="#verify-dr-replication-status" title="Permanent link">&para;</a></h3>
-<p>Finding the words "DR replication" in a log doesn't prove that the data is current. Ask vendor support how to check that replication is working and up to date on your version. Set up alerts for delays, and test failover in a planned exercise. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<hr />
-<h2 id="full-restore-procedure">Full Restore Procedure<a class="headerlink" href="#full-restore-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Vendor support is involved, and the restore steps match your exact version</li>
-<li>A supported backup that you've test restored, with its matching keys</li>
-<li>The live or failed Vault is <strong>kept unchanged</strong> until the restored one has been checked</li>
-<li>An isolated place to restore to, so two live Vaults can't run at once</li>
-</ul>
-<h3 id="restore-steps">Restore Steps<a class="headerlink" href="#restore-steps" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">These steps were removed</p>
-<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
-<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
-</div>
-<p>The old steps copied files <strong>over the Vault's database folder</strong> without checking the backup first. They also put the recovery private key on the server and typed an administrator password in a command.</p>
-<p>If the Vault has failed:</p>
+<h2 id="what-you-need-to-get-everything-back">What You Need to Get Everything Back<a class="headerlink" href="#what-you-need-to-get-everything-back" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A backup of the Vault</td>
+<td>The passwords and recordings</td>
+</tr>
+<tr>
+<td>The <strong>Operator</strong> keys</td>
+<td>Without them, no Vault can start</td>
+</tr>
+<tr>
+<td>The <strong>Master</strong> keys and the Master password</td>
+<td>Without them, a full restore isn't possible</td>
+</tr>
+<tr>
+<td>Settings of PVWA, CPM and PSM, and the installers of <strong>your version</strong></td>
+<td>To build the other servers again</td>
+</tr>
+<tr>
+<td>A way to work without CyberArk</td>
+<td>Some passwords must also be in a physical safe</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The DR Vault isn't a backup.</strong> If someone deletes a Safe, it's also gone there.</p>
+<h2 id="back-up-the-vault">Back Up the Vault<a class="headerlink" href="#back-up-the-vault" title="Permanent link">&para;</a></h2>
+<p>The vendor recommends its own tool, <em>PrivateArk Replicator</em> (<code>PAReplicate</code>). It copies the encrypted data to <strong>another</strong> server. From there, your normal backup software can take it. Nothing has to be installed on the Vault.</p>
 <ol>
-<li><strong>Contact vendor support before you change anything.</strong></li>
-<li>Keep the server, disks, logs and backups as they are.</li>
-<li>Make sure only one Vault can go live.</li>
-<li>Use your approved emergency access for urgent work, and record every use.</li>
-<li>Follow support's steps for your version.</li>
+<li>Install the <em>Vault Backup Utility</em> on a Windows server that isn't the Vault.</li>
+<li>Give the built-in user <code>Backup</code> a new password, and make a credential file for it with <code>CreateCredFile</code>. Then no password is in the script.</li>
+<li>
+<p>Run a full backup, for example once a week:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>PAReplicate.exe Vault.ini /LogonFromFile <span class="p">&lt;</span>backup_user.cred<span class="p">&gt;</span> /FullBackup
+</code></pre></div>
+</li>
+<li>
+<p>Without <code>/FullBackup</code>, it copies only the changes. Run this every day.</p>
+</li>
+<li>Look at <code>PAReplicate.log</code> after each run. Raise an alert if it fails, <strong>or if it didn't run</strong>.</li>
 </ol>
-<p>Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<hr />
-<h2 id="dr-failover-procedure">DR Failover Procedure<a class="headerlink" href="#dr-failover-procedure" title="Permanent link">&para;</a></h2>
-<p>Use this procedure when the primary Vault is unrecoverable and the DR Vault must be promoted to active.</p>
-<h3 id="failover-steps">Failover Steps<a class="headerlink" href="#failover-steps" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">These steps were removed</p>
-<p>We couldn't confirm them in the vendor's documentation, and a mistake here could
-<strong>lose every password in the Vault</strong>. Don't use saved or printed copies.</p>
-</div>
-<p><strong>Don't edit <code>dbparm.ini</code> to fail over.</strong> The sources we found disagreed about the failover settings, so we haven't listed any. A mistake could leave you with <strong>no working Vault, or with two live Vaults</strong>.</p>
-<p>Before an emergency, get written steps for your version from vendor support, and test them. They should cover:</p>
+<p>Don't use exports with <code>PACLI</code> as a backup. If you have such files, they can hold passwords. Tell your security team.</p>
+<h2 id="restore-one-safe">Restore One Safe<a class="headerlink" href="#restore-one-safe" title="Permanent link">&para;</a></h2>
+<p>This works while the Vault is running. It doesn't overwrite anything: the Safe comes back <strong>under a new name</strong>.</p>
+<ol>
+<li>Use a user with the right <em>Restore All Safes</em>. It must not be an owner of this Safe.</li>
+<li>
+<p>On the server with the backup:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PARestore.exe Vault.ini <span class="p">&lt;</span>user<span class="p">&gt;</span> /RestoreSafe <span class="p">&lt;</span>safe<span class="p">&gt;</span> /TargetSafe <span class="p">&lt;</span>safe<span class="p">&gt;</span>-Restored
+</code></pre></div>
+</li>
+<li>
+<p><strong>The members don't come back.</strong> Add them by hand.</p>
+</li>
+<li>Check the passwords. The CPM may have changed them since the backup. Then use <em>Verify</em>, and <em>Reconcile</em> if it fails.</li>
+</ol>
+<p>Practise this every three months.</p>
+<h2 id="switch-to-the-dr-vault">Switch to the DR Vault<a class="headerlink" href="#switch-to-the-dr-vault" title="Permanent link">&para;</a></h2>
+<p>Check in <strong>System Health</strong> how far the DR Vault is behind. That's what you could lose.</p>
+<p>There are two kinds:</p>
 <ul>
-<li>How to check how current the DR data is, and what you could lose</li>
-<li>How to be <strong>certain</strong> the main Vault is offline and can't come back by itself</li>
-<li>The exact failover steps, and who approves them</li>
-<li>How to reconnect PVWA, CPM, PSM and other apps</li>
-<li><strong>How to switch back</strong> without losing changes made on the DR Vault</li>
+<li><strong>Automatic:</strong> the DR Vault checks the main one all the time. If it gets no answer, it takes over by itself, normally after 7 minutes. A network problem between the two is enough to start this</li>
+<li><strong>By hand:</strong> you decide</li>
 </ul>
-<p>Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<hr />
-<h2 id="post-restore-validation-checklist">Post-Restore Validation Checklist<a class="headerlink" href="#post-restore-validation-checklist" title="Permanent link">&para;</a></h2>
+<p>By hand, for a single Vault. For a cluster, there are more steps:</p>
+<ol>
+<li>If the main Vault still runs: stop the CPM, so that no more passwords change. Wait until <strong>System Health</strong> shows the DR Vault as up to date.</li>
+<li><strong>Stop the main Vault.</strong> Set its service so that it can't start by itself.</li>
+<li>
+<p>On the DR Vault, open <code>PADR.ini</code>, and set:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="na">EnableFailover</span><span class="o">=</span><span class="s">No</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="na">ActivateManualFailover</span><span class="o">=</span><span class="s">Yes</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="na">EnableDBSync</span><span class="o">=</span><span class="s">Yes</span>
+</code></pre></div>
+</li>
+<li>
+<p>Restart the service <em>Disaster Recovery</em>. It syncs its database, starts the Vault, and then stops itself.</p>
+</li>
+<li>Look for errors in <code>PADR.log</code>. If the sync fails, call support, and don't try other settings.</li>
+<li>PVWA, CPM and PSM find the DR Vault by themselves, <strong>if its address is in their <code>Vault.ini</code></strong>. Check this today, and not during an outage.</li>
+<li>Start the CPM. Sign in, and test Verify, Change and Connect.</li>
+</ol>
+<h2 id="go-back-to-the-main-vault">Go Back to the Main Vault<a class="headerlink" href="#go-back-to-the-main-vault" title="Permanent link">&para;</a></h2>
+<p>Changes were made on the DR Vault, so copy these back first. Don't just start the old one.</p>
+<ol>
+<li>
+<p>On the <strong>main</strong> Vault, set this in <code>PADR.ini</code>, and start the service <em>Disaster Recovery</em>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="na">FailoverMode</span><span class="o">=</span><span class="s">No</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">NextBinaryLogNumberToStartAt</span><span class="o">=</span><span class="s">-1</span>
+</code></pre></div>
+<p>The main Vault now gets a full copy from the DR Vault.</p>
+</li>
+<li>
+<p>Wait until <code>PADR.log</code> says that it's finished without errors.</p>
+</li>
+<li>Stop the DR Vault.</li>
+<li>Switch to the main Vault with the same steps as above.</li>
+<li>On the DR Vault, set the two lines from step 1, and start its service <em>Disaster Recovery</em> again.</li>
+<li>Check in <strong>System Health</strong> that it's up to date.</li>
+</ol>
+<p>The vendor's page has the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/initiating-dr-failback-to-production-vault.htm">status of every service after each step</a>. Keep it next to you.</p>
+<h2 id="restore-the-whole-vault">Restore the Whole Vault<a class="headerlink" href="#restore-the-whole-vault" title="Permanent link">&para;</a></h2>
+<p>Only if the main <strong>and</strong> the DR Vault are lost. <strong>Call support before you start,</strong> and don't delete anything on the old servers.</p>
+<p>In short:</p>
+<ol>
+<li>Build a new Vault server with the <strong>same version</strong> and the <strong>same Operator and Master keys</strong>.</li>
+<li>In <code>DBParm.ini</code>, set <code>BackupFilesDeletion=No</code>.</li>
+<li>Copy the backup to the <em>Restored Safes</em> folder, and stop the Vault.</li>
+<li>
+<p>As an administrator, from the <em>Server</em> folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>CAVaultManager RecoverBackupFiles
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>CAVaultManager RestoreDB
+</code></pre></div>
+<p>The first one needs the Master keys. Take them out again as soon as it's done.</p>
+</li>
+<li>
+<p>Set <code>BackupFilesDeletion</code> back to its old value, and start the Vault.</p>
+</li>
+</ol>
+<p>Use the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/restoring-safes-or-the-vault.htm">vendor's steps</a> for your version, and not only this list.</p>
+<h2 id="if-a-key-was-handled-wrongly">If a Key Was Handled Wrongly<a class="headerlink" href="#if-a-key-was-handled-wrongly" title="Permanent link">&para;</a></h2>
+<p>An older version of this page told people to copy the private recovery key (<code>recprv.key</code>) from the Vault server. If it's on any server, share or backup, or if you followed those steps:</p>
+<ol>
+<li>Tell your security team.</li>
+<li>Before you delete anything, make sure that a good copy is in the physical safe.</li>
+<li>Ask vendor support if the keys must be changed.</li>
+</ol>
+<h2 id="practise">Practise<a class="headerlink" href="#practise" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command / Action</th>
-<th>Expected Result</th>
+<th>How often</th>
+<th>What</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Vault service running</td>
-<td><code>Get-Service "PrivateArk Server"</code></td>
-<td>Status: Running</td>
+<td>Every day</td>
+<td>Did the backup run? Is the DR Vault up to date?</td>
 </tr>
 <tr>
-<td>Vault accessible from PVWA</td>
-<td>Log in to PVWA web UI</td>
-<td>Login succeeds</td>
+<td>Every three months</td>
+<td>Restore one Safe</td>
 </tr>
 <tr>
-<td>Safe list intact</td>
-<td>PVWA → Safes</td>
-<td>All Safes visible</td>
-</tr>
-<tr>
-<td>Accounts retrievable</td>
-<td>Open a Safe, view password</td>
-<td>Password retrieved</td>
-</tr>
-<tr>
-<td>CPM connectivity</td>
-<td>PVWA → Monitoring → CPM</td>
-<td>Status: Connected</td>
-</tr>
-<tr>
-<td>PSM connectivity</td>
-<td>PVWA → Monitoring → PSM</td>
-<td>Status: Connected</td>
-</tr>
-<tr>
-<td>DR replication restored</td>
-<td>Follow the vendor's steps for your version</td>
-<td>Working and up to date</td>
-</tr>
-<tr>
-<td>Audit log continuity</td>
-<td>PVWA → Reports → Audit</td>
-<td>No gaps in events</td>
+<td>Once a year</td>
+<td>Switch to the DR Vault <strong>and back</strong>. Restore the whole Vault on a separate network</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="backup-schedule-reference">Backup Schedule Reference<a class="headerlink" href="#backup-schedule-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Frequency</th>
-<th>Retention</th>
-<th>Storage Location</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Keys</td>
-<td>When they change, and at each recovery test</td>
-<td>Follow vendor and company rules</td>
-<td>Separate, protected places; two-person access</td>
-</tr>
-<tr>
-<td>Vault backup (vendor's method)</td>
-<td>Based on how much data you can afford to lose</td>
-<td>Follow company rules</td>
-<td>Encrypted and off-site</td>
-</tr>
-<tr>
-<td>DR Vault replication (not a backup)</td>
-<td>Follow the vendor's guide</td>
-<td>Not a backup</td>
-<td>DR site</td>
-</tr>
-<tr>
-<td>PVWA platform export</td>
-<td>After any platform change</td>
-<td>6 months</td>
-<td>Encrypted archive</td>
-</tr>
-</tbody>
-</table>
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>You can sign in, and the number of Safes and accounts is right</li>
+<li>Verify, Change and Connect work</li>
+<li>Exactly <strong>one</strong> Vault is active, and the other gets its changes</li>
+<li>The next backup worked</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">CyberArk — Procedures</a></li>
-<li><a href="../health-checks/">CyberArk — Health Checks</a></li>
-<li><a href="../cli-reference/">CyberArk — CLI Reference</a></li>
-<li><a href="../scripts/">CyberArk — Scripts</a></li>
-<li><a href="../install-upgrade/">CyberArk — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
+<li><a href="../../security/encryption/">Encryption and keys</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pas%20inst/backup-considerations.htm">Vendor: backup</a></li>
 </ul>
 
 
@@ -7999,7 +7937,7 @@ version, ask <a href="https://support.paloaltonetworks.com/">vendor support</a>.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

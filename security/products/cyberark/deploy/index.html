@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CyberArk PAM initial deployment: Digital Vault, CPM, PVWA, PSM, initial account onboarding, LDAP integration, and deployment validation.">
+        <meta name="description" content="Plan and install CyberArk PAM Self-Hosted in the right order: Vault, PVWA, CPM and PSM, with server rules, key handling, sign-in and final tests.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk PAM — Initial Deployment", "url": "https://chrisanastasiadis.com/security/products/cyberark/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CyberArk PAM initial deployment: Digital Vault, CPM, PVWA, PSM, initial account onboarding, LDAP integration, and deployment validation.", "dateModified": "2026-07-13", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk PAM — Initial Deployment", "url": "https://chrisanastasiadis.com/security/products/cyberark/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Plan and install CyberArk PAM Self-Hosted in the right order: Vault, PVWA, CPM and PSM, with server rules, key handling, sign-in and final tests.", "dateModified": "2026-12-29", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk PAM — Initial Deployment - Chris KB" />
-<meta property="og:description" content="CyberArk PAM initial deployment: Digital Vault, CPM, PVWA, PSM, initial account onboarding, LDAP integration, and deployment validation." />
+<meta property="og:description" content="Plan and install CyberArk PAM Self-Hosted in the right order: Vault, PVWA, CPM and PSM, with server rules, key handling, sign-in and final tests." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk PAM — Initial Deployment - Chris KB" />
-<meta property="twitter:description" content="CyberArk PAM initial deployment: Digital Vault, CPM, PVWA, PSM, initial account onboarding, LDAP integration, and deployment validation." />
+<meta property="twitter:description" content="Plan and install CyberArk PAM Self-Hosted in the right order: Vault, PVWA, CPM and PSM, with server rules, key handling, sign-in and final tests." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/deploy/index.png" />
 </head>
   
@@ -7302,246 +7302,168 @@
 
 <h1 id="cyberark-pam-initial-deployment">CyberArk PAM — Initial Deployment<a class="headerlink" href="#cyberark-pam-initial-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CyberArk PAM initial deployment: Digital Vault, CPM, PVWA, PSM, initial account onboarding, LDAP integration, and deployment validation.</p>
-<p><em>Applies to: CyberArk PAM 12.x / 13.x</em></p>
+<p>Plan and install CyberArk PAM Self-Hosted, in the right order.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p><img alt="CyberArk PAM — Initial Deployment diagram: Plan, Prerequisites, Install the Digital Vault, Install the CPM (Central Policy Manager)" src="kroki-generated-27b920d9-0d5f-3fa3-a8e0-606b0bc7f236.svg" /></p>
+<p><img alt="CyberArk PAM — Initial Deployment diagram: 1. Vault, 2. PVWA (website), 3. CPM (changes passwords), 4. PSM (records sessions), 5. Test" src="kroki-generated-b06e3374-294a-3e93-a09e-aac9c8256d92.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Access:</strong> administrator on the new servers, and physical access to the Vault server</li>
+<li><strong>Changes:</strong> plan this with the vendor or a partner. A mistake with the Vault keys can lose every password</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<p>This guide covers deploying a CyberArk Privileged Access Management environment from scratch, including the Digital Vault, CPM, PVWA, PSM, initial account onboarding, LDAP integration, and deployment validation.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<h2 id="the-parts">The Parts<a class="headerlink" href="#the-parts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Requirement</th>
+<th>Part</th>
+<th>Job</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Digital Vault</td>
-<td>Isolated Windows Server 2019/2022, no domain join</td>
+<td><strong>Vault</strong></td>
+<td>Stores all passwords</td>
+<td>Its own server. <strong>Not in a domain</strong></td>
 </tr>
 <tr>
-<td>CPM</td>
-<td>Dedicated Windows Server 2019/2022, domain-joined</td>
+<td><strong>DR Vault</strong></td>
+<td>A copy that takes over</td>
+<td>Its own server, at another site</td>
 </tr>
 <tr>
+<td><strong>PVWA</strong></td>
+<td>The website for people and scripts</td>
+<td>A Windows server with IIS</td>
+</tr>
+<tr>
+<td><strong>CPM</strong></td>
+<td>Changes and checks passwords</td>
+<td>Can share a server. Its own is better</td>
+</tr>
+<tr>
+<td><strong>PSM</strong></td>
+<td>Opens and records sessions</td>
+<td>Can share a server. Its own is better</td>
+</tr>
+<tr>
+<td><strong>PSM for SSH</strong></td>
+<td>The same, for SSH</td>
+<td>Its own Linux server</td>
+</tr>
+</tbody>
+</table>
+<p>There's no SQL Server to install. The Vault brings its own database.</p>
+<h2 id="before-you-install">Before You Install<a class="headerlink" href="#before-you-install" title="Permanent link">&para;</a></h2>
+<p><strong>Servers</strong></p>
+<ul>
+<li>Windows Server 2019 or 2022 for all parts. Newer versions work for some parts. Check the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/landing%20pages/lpsystemrequirements.htm">system requirements</a></li>
+<li>The vendor requires a <strong>physical server</strong> for a Vault in your own data center</li>
+<li>Install Windows from Microsoft's original media, and not from your company's image</li>
+<li><strong>Install nothing else on the Vault:</strong> no antivirus, no backup agent, no monitoring agent</li>
+</ul>
+<p><strong>Network</strong></p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PVWA, CPM, PSM</td>
+<td>Vault and DR Vault</td>
+<td>TCP 1858</td>
+</tr>
+<tr>
+<td>Users</td>
 <td>PVWA</td>
-<td>Dedicated Windows Server 2019/2022 + IIS, domain-joined</td>
+<td>TCP 443</td>
 </tr>
 <tr>
-<td>PSM</td>
-<td>Dedicated Windows Server 2019/2022, domain-joined</td>
-</tr>
-<tr>
-<td>Database</td>
-<td>SQL Server 2019+ (for PVWA session data)</td>
-</tr>
-<tr>
-<td>Accounts</td>
-<td>CyberArk service account with local admin on each component server</td>
-</tr>
-<tr>
-<td>Licence</td>
-<td>Valid CyberArk licence file</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Vault on isolated VLAN; CPM/PVWA/PSM reach Vault on port 1858</td>
+<td>CPM, PSM</td>
+<td>The systems that you manage</td>
+<td>Depends on the system</td>
 </tr>
 </tbody>
 </table>
-<p>Review CyberArk's official Hardening Guide for each component before installation. Vault hardening cannot be reversed after setup.</p>
-<hr />
-<h2 id="install-the-digital-vault">Install the Digital Vault<a class="headerlink" href="#install-the-digital-vault" title="Permanent link">&para;</a></h2>
-<p>The Vault must be installed on an isolated, non-domain-joined Windows Server. It is the root of trust for all credentials.</p>
-<ol>
-<li>Mount the CyberArk Vault ISO and run <code>Setup.exe</code> as Administrator.</li>
-<li>Accept the licence agreement and select the installation path.</li>
-<li>Enter the Vault IP address and configure the ENE (External Network Extender) key when prompted.</li>
-<li>Set the Vault Administrator password — store this in an offline secure location.</li>
-<li>Complete installation and start the CyberArk Vault service:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>net start "CyberArk Logic Container"
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>net start "CyberArk Event Notification Engine"
-</code></pre></div>
-<p>Verify the Vault is listening:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">VaultIP</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">1858</span>
-</code></pre></div>
-<hr />
-<h2 id="install-the-cpm-central-policy-manager">Install the CPM (Central Policy Manager)<a class="headerlink" href="#install-the-cpm-central-policy-manager" title="Permanent link">&para;</a></h2>
-<p>The CPM manages automatic password rotation and account verification.</p>
-<ol>
-<li>Run the CPM installer on a dedicated domain-joined Windows Server.</li>
-<li>When prompted, enter the Vault IP address and Vault administrator credentials.</li>
-<li>Configure CPM settings in <code>CPMSettings.ini</code>:</li>
-<li>Scan interval (default 24 hours)</li>
-<li>Account timeout before forced rotation</li>
-<li>Start the CPM service and verify it connects to the Vault:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-Service</span> <span class="s2">"CyberArk Central Policy Manager"</span>
-</code></pre></div>
-<p>Check <code>CPM.log</code> in the CPM installation directory for connectivity errors. The log should show <code>Vault connection: OK</code> within the first rotation cycle.</p>
-<hr />
-<h2 id="install-pvwa-password-vault-web-access">Install PVWA (Password Vault Web Access)<a class="headerlink" href="#install-pvwa-password-vault-web-access" title="Permanent link">&para;</a></h2>
-<p>PVWA is the primary web interface for users and administrators.</p>
-<ol>
-<li>Run the PVWA installer on a dedicated domain-joined server with IIS installed.</li>
-<li>Configure the IIS application pool identity to run under the CyberArk service account.</li>
-<li>Point PVWA to the Vault IP during installation.</li>
-<li>Configure <code>PVConfiguration.xml</code> with site-specific settings (timeout, certificate).</li>
-<li>Configure LDAP/AD integration during setup (or post-install via Administration panel).</li>
-<li>Complete installation and browse to the web UI:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>https://&lt;pvwa-server&gt;/PasswordVault
-</code></pre></div>
-<p>Log in with the built-in <code>Administrator</code> account to confirm the UI loads and the Vault connection is active.</p>
-<p>The status indicator in the top-right corner should show the Vault as <strong>Connected</strong>.</p>
-<hr />
-<h2 id="install-psm-privileged-session-manager">Install PSM (Privileged Session Manager)<a class="headerlink" href="#install-psm-privileged-session-manager" title="Permanent link">&para;</a></h2>
-<p>PSM proxies and records privileged sessions (RDP, SSH, web).</p>
-<ol>
-<li>Run the PSM installer on a dedicated domain-joined server.</li>
-<li>During installation, point PSM to the Vault IP and provide the Vault administrator credentials.</li>
-<li>Configure connection components:</li>
-<li><code>PSM-RDP</code> — for Windows RDP sessions</li>
-<li><code>PSM-SSH</code> — for SSH sessions</li>
-<li><code>PSM-WebApp</code> — for web-based targets (requires Universal Connector)</li>
-<li>Verify PSM service is running:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-Service</span> <span class="s2">"Cyber-Ark Privileged Session Manager"</span>
-</code></pre></div>
-<ol>
-<li>In PVWA → Administration → Options → Connection Components, verify PSM-RDP and PSM-SSH are listed and enabled.</li>
-</ol>
-<hr />
-<h2 id="onboard-the-first-accounts">Onboard the First Accounts<a class="headerlink" href="#onboard-the-first-accounts" title="Permanent link">&para;</a></h2>
-<p>Onboarding an account stores its credential in the Vault and places it under CPM management.</p>
-<ol>
-<li>Log in to PVWA → <strong>Accounts</strong> → <strong>Add Account</strong>.</li>
-<li>Select the appropriate <strong>Platform</strong> (e.g., <code>WinServerLocal</code>, <code>UnixSSH</code>).</li>
-<li>Fill in:</li>
-<li><strong>Address</strong> — target server hostname or IP</li>
-<li><strong>Username</strong> — local or domain account name</li>
-<li><strong>Password</strong> — current password (CPM will rotate after next cycle)</li>
-<li>Save the account.</li>
-<li>Verify CPM rotation by triggering an immediate change:</li>
-<li>Accounts → select the account → <strong>Change</strong> → <strong>Change Now</strong></li>
-<li>Confirm the account shows status <strong>Managed</strong> and the last rotation timestamp updates.</li>
-</ol>
-<hr />
-<h2 id="configure-ldap-directory-integration">Configure LDAP Directory Integration<a class="headerlink" href="#configure-ldap-directory-integration" title="Permanent link">&para;</a></h2>
-<p>LDAP integration allows AD users to log in to PVWA using their domain credentials.</p>
-<ol>
-<li>In PVWA, go to <strong>Administration</strong> → <strong>LDAP Integration</strong>.</li>
-<li>Click <strong>Add</strong> and fill in:</li>
-<li><strong>Directory Type</strong>: Microsoft Active Directory</li>
-<li><strong>Host</strong>: DC hostname or IP</li>
-<li><strong>Base Context</strong>: <code>DC=corp,DC=local</code></li>
-<li><strong>Bind Account</strong>: service account with read access to AD</li>
-<li><strong>Bind Password</strong>: service account password</li>
-<li>Click <strong>Test</strong> to verify connectivity.</li>
-<li>Under <strong>Mappings</strong>, map AD security groups to CyberArk roles:</li>
-</ol>
+<p>More in <a href="../architecture/ports/">Ports</a>.</p>
+<p><strong>Keys</strong></p>
+<p>You get two sets of files from the vendor. Look after them before you start:</p>
 <table>
 <thead>
 <tr>
-<th>AD Group</th>
-<th>CyberArk Role</th>
+<th>Set</th>
+<th>Holds</th>
+<th>Keep it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>CyberArk-Admins</code></td>
-<td>Vault Admins</td>
+<td><strong>Operator</strong></td>
+<td>The server key. The Vault needs it to start</td>
+<td>In a hardware security module (HSM), or away from the Vault's data</td>
 </tr>
 <tr>
-<td><code>CyberArk-Users</code></td>
-<td>End Users</td>
-</tr>
-<tr>
-<td><code>CyberArk-Auditors</code></td>
-<td>Auditors</td>
+<td><strong>Master</strong></td>
+<td>The private recovery key. It opens <strong>everything</strong></td>
+<td>In a physical safe, with copies at two or more places. Two people are needed to get it</td>
 </tr>
 </tbody>
 </table>
+<p>Never copy the Master files to a server or a share.</p>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<p>The order matters. Each part needs the one before it.</p>
 <ol>
-<li>Save and test by logging in with a domain user account.</li>
+<li><strong>Vault.</strong> The installer also locks down Windows. Then install the <em>PrivateArk Client</em> on it.</li>
+<li><strong>PVWA.</strong> Give IIS a certificate from your company's CA first.</li>
+<li><strong>CPM.</strong> It needs a working PVWA.</li>
+<li><strong>PSM.</strong> It needs Remote Desktop Services, and enough RDS licenses.</li>
+<li><strong>PSM for SSH</strong>, if you need it.</li>
+<li><strong>DR Vault</strong>, and the <a href="../operations/backup-restore/">backup</a>.</li>
 </ol>
-<hr />
-<h2 id="validate-the-deployment">Validate the Deployment<a class="headerlink" href="#validate-the-deployment" title="Permanent link">&para;</a></h2>
-<p>Run end-to-end checks covering all components.</p>
-<p><strong>Vault connectivity from each component:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">VaultIP</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">1858</span>
-</code></pre></div>
-<p><strong>Log in as a domain user:</strong></p>
+<p>After each part, run the vendor's hardening for it, and check that it's connected: <strong>PVWA &gt; System Health</strong>.</p>
+<p>Follow the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pas%20inst/installationoverview.htm">vendor's installation guide</a> for the exact steps of your version.</p>
+<h2 id="set-it-up">Set It Up<a class="headerlink" href="#set-it-up" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Browse to <code>https://&lt;pvwa&gt;/PasswordVault</code>.</li>
-<li>Log in with an AD user that is mapped to a CyberArk role via LDAP.</li>
-<li>Confirm the Accounts view loads and assigned accounts are visible.</li>
+<li>Change the password of the built-in <code>Administrator</code>. Put it in a physical safe, and don't use it for daily work.</li>
+<li>Connect Active Directory with LDAPS, and require MFA. See <a href="../security/authentication/">Authentication</a>.</li>
+<li>Decide on the <a href="../security/access-control/#the-master-policy">Master Policy</a>.</li>
+<li>Create Safes, and give rights to groups. See <a href="../security/access-control/">Access control</a>.</li>
+<li>Send the logs to your SIEM. See <a href="../security/hardening/#send-the-logs-away">Hardening</a>.</li>
 </ol>
-<p><strong>PSM session test:</strong></p>
+<h2 id="add-the-first-account">Add the First Account<a class="headerlink" href="#add-the-first-account" title="Permanent link">&para;</a></h2>
+<p>Use a <strong>test account</strong> on a test server.</p>
 <ol>
-<li>Select an onboarded Windows account → <strong>Connect</strong> → select PSM-RDP.</li>
-<li>A proxied RDP session should open via the PSM server.</li>
-<li>After disconnecting, go to <strong>Sessions</strong> → confirm the session recording is present and playable.</li>
+<li>Create a Safe for it, for example <code>TEST-Windows</code>.</li>
+<li>Add the account: address, user name, password, and the right platform.</li>
+<li>Click <strong>Verify</strong>. The CPM signs in with it.</li>
+<li>Click <strong>Change</strong>. The password on the server is now a new one.</li>
+<li>Click <strong>Connect</strong>. A session opens through the PSM.</li>
 </ol>
-<p><strong>CPM rotation test:</strong></p>
-<ol>
-<li>Select a test account → <strong>Change</strong> → <strong>Change Now</strong>.</li>
-<li>Verify status changes to <code>Managed</code> and the timestamp updates.</li>
-<li>Confirm the new password works on the target system.</li>
-</ol>
-<p><strong>Review logs:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Log Location</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>&lt;Vault&gt;\Logs\ITALog.log</code></td>
-<td>Vault audit events</td>
-</tr>
-<tr>
-<td><code>&lt;CPM&gt;\Logs\CPM.log</code></td>
-<td>Password rotation activity</td>
-</tr>
-<tr>
-<td>PVWA IIS logs</td>
-<td>Web access and errors</td>
-</tr>
-<tr>
-<td>PSM <code>&lt;PSM&gt;\Logs</code></td>
-<td>Session proxy events</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>Then add real accounts in small groups. <strong>Before you add a service account, find out where its password is used.</strong> If the CPM changes it, and a service still has the old one, that service stops.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li><strong>System Health</strong> shows every part as connected</li>
+<li>A person from Active Directory can sign in with MFA, and sees only their own Safes</li>
+<li>Verify, Change and Connect work for the test account</li>
+<li>You can play the recording</li>
+<li>You restored one Safe from the backup</li>
+<li>You tested the <a href="../operations/backup-restore/#switch-to-the-dr-vault">switch to the DR Vault</a></li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/">Architecture</a></li>
-<li><a href="../learning-path/">Learning Path</a></li>
-<li><a href="../operations/">Operations</a></li>
-<li><a href="../security/">Security</a></li>
-<li><a href="../troubleshooting/">Troubleshooting</a></li>
-<li><a href="../">CyberArk — Overview</a></li>
+<li><a href="../architecture/how-it-works/">How it works</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
+<li><a href="../security/hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7565,7 +7487,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

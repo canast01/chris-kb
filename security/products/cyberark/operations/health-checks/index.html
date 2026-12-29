@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Daily operations focus on confirming that the Vault service is running, CPM is successfully rotating passwords, PSM is brokering sessions without errors...">
+        <meta name="description" content="Daily, weekly and monthly checks for CyberArk: System Health, services, failed password changes, DR replication, backup, recordings and access.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Health Checks", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily operations focus on confirming that the Vault service is running, CPM is successfully rotating passwords, PSM is brokering sessions without errors...", "dateModified": "2026-12-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Health Checks", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily, weekly and monthly checks for CyberArk: System Health, services, failed password changes, DR replication, backup, recordings and access.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Health Checks - Chris KB" />
-<meta property="og:description" content="Daily operations focus on confirming that the Vault service is running, CPM is successfully rotating passwords, PSM is brokering sessions without errors..." />
+<meta property="og:description" content="Daily, weekly and monthly checks for CyberArk: System Health, services, failed password changes, DR replication, backup, recordings and access." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Daily operations focus on confirming that the Vault service is running, CPM is successfully rotating passwords, PSM is brokering sessions without errors..." />
+<meta property="twitter:description" content="Daily, weekly and monthly checks for CyberArk: System Health, services, failed password changes, DR replication, backup, recordings and access." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/health-checks/index.png" />
 </head>
   
@@ -7727,95 +7727,118 @@
 
 <h1 id="cyberark-health-checks">CyberArk — Health Checks<a class="headerlink" href="#cyberark-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Daily operations focus on confirming that the Vault service is running, CPM is successfully rotating passwords, PSM is brokering sessions without errors, and no critical accounts are in a failed rotation state.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>Check every day that CyberArk works, and that the DR Vault and backup are current.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p><img alt="CyberArk — Health Checks diagram: Begin Checks, Run This Routine, Daily Checks, Weekly Checks, Verify, Generate Report" src="kroki-generated-70286f78-5245-3f1b-9f17-98edf0721cc7.svg" /></p>
+<p><img alt="CyberArk — Health Checks diagram: Parts connected?, DR Vault up to date?, Backup worked?, Failed passwords?" src="kroki-generated-90e37e21-2fec-3d12-8c9b-9338471e4ca1.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> the right <em>View system health</em>, or a member of <em>Vault Admins</em>. For the services, an administrator of the server</li>
+<li><strong>Changes:</strong> these checks change nothing</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<p>Run these checks each morning to confirm CyberArk Vault, CPM, and PSM are operating normally before users begin privileged access sessions.</p>
-<ol>
-<li>
-<p><strong>Vault service status</strong> — on the Digital Vault server, confirm the CyberArk Vault service is Running:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>net start | findstr /i "cyber"
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>PVWA web service</strong> — confirm PVWA API is responding with HTTP 200:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Invoke-WebRequest</span> <span class="n">-Uri</span> <span class="n">https</span><span class="p">://&lt;</span><span class="n">pvwa</span><span class="p">&gt;/</span><span class="n">PasswordVault</span><span class="p">/</span><span class="n">api</span><span class="p">/</span><span class="n">Auth</span><span class="p">/</span><span class="n">Cyberark</span><span class="p">/</span><span class="n">Logon</span> <span class="n">-Method</span> <span class="n">POST</span>
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>CPM service</strong> — confirm Central Policy Manager is running:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-Service</span> <span class="n">CyberArkPasswordManager</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Status</span>
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>PSM service</strong> — confirm Privileged Session Manager is running:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-Service</span> <span class="n">CyberArkPrivilegedSessionManager</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Status</span>
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>Vault DR replication</strong> (if DR Vault is deployed) — in the DR Vault console navigate to: Vault → Disaster Recovery → Replication Status and confirm lag is 0.</p>
-</li>
-<li>
-<p><strong>Password change failures</strong> — in PVWA navigate to: Accounts → filter by "CPM Status: Failed" — investigate any failures immediately.</p>
-</li>
-<li>
-<p><strong>Privileged session recordings</strong> — in PVWA navigate to: Monitor → Active Sessions + Recordings — confirm recording is active for all live sessions.</p>
-</li>
-<li>
-<p><strong>Safe access audit</strong> — in PVWA navigate to: Policies → Safe → review any recently changed safe permissions for unauthorised changes.</p>
-</li>
-<li>
-<p><strong>License seat usage</strong> — in PVWA navigate to: Administration → License Capacity — flag if remaining seats fall below 10%.</p>
-</li>
-<li>
-<p><strong>Vault backup recency</strong> — on the Vault server review backup logs; the most recent backup must be within 24 hours:
-    <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dir &lt;vault-root&gt;\Logs\
-</code></pre></div></p>
-</li>
-</ol>
-<hr />
-<p>Check the PVWA dashboard for failed rotation jobs (red accounts), CPM heartbeat status, and DR replication lag each morning. Weekly, review session recording storage capacity to ensure sufficient space for recordings retention.</p>
-<h2 id="daily-checks">Daily Checks<a class="headerlink" href="#daily-checks" title="Permanent link">&para;</a></h2>
+<p><strong>1. Look at System Health.</strong> In the website, open <strong>System Health</strong>. Or with <a href="../cli-reference/">psPAS</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">New-PASSession</span> <span class="n">-BaseURI</span> <span class="s2">"https://&lt;pvwa&gt;"</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="n">-type</span> <span class="n">LDAP</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="s2">"PVWA"</span><span class="p">,</span> <span class="s2">"CPM"</span><span class="p">,</span> <span class="s2">"SessionManagement"</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nb">Get-PASComponentDetail</span> <span class="n">-ComponentID</span> <span class="nv">$_</span> <span class="p">}</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="s2">"FailedChange"</span><span class="p">,</span> <span class="s2">"FailedVerify"</span><span class="p">,</span> <span class="s2">"FailedReconcile"</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="s2">"$_`: </span><span class="p">$(@(</span><span class="nb">Get-PASAccount</span> <span class="n">-savedFilter</span> <span class="nv">$_</span><span class="p">).</span><span class="n">Count</span><span class="p">)</span><span class="s2">"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Close-PASSession</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Good</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Each part</td>
+<td>Connected</td>
+<td><a href="../../troubleshooting/common-issues/#a-part-cannot-sign-in-to-the-vault">A part can't sign in</a></td>
+</tr>
+<tr>
+<td>DR Vault: database and files</td>
+<td>Healthy, and only a few seconds behind</td>
+<td>Look at <code>PADR.log</code> on the DR Vault. <strong>Fix it today</strong></td>
+</tr>
+<tr>
+<td>Failed accounts</td>
+<td>0, or known ones</td>
+<td><a href="../../troubleshooting/common-issues/#a-password-change-fails">A password change fails</a></td>
+</tr>
+</tbody>
+</table>
+<p>Failed accounts are only shown if your user can see their Safes.</p>
+<p><strong>2. Check the services.</strong> On each server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">DisplayName</span> <span class="o">-Match</span> <span class="s1">'PrivateArk|CyberArk|Cyber-Ark|Idira'</span> <span class="p">|</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Status</span><span class="p">,</span> <span class="n">StartType</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vault</td>
+<td><em>PrivateArk Server</em>, <em>Logic Container</em></td>
+</tr>
+<tr>
+<td>DR Vault</td>
+<td><em>Disaster Recovery</em>. <strong>Here, <em>PrivateArk Server</em> must be stopped</strong></td>
+</tr>
+<tr>
+<td>CPM</td>
+<td><em>Password Manager</em>, <em>Central Policy Manager Scanner</em></td>
+</tr>
+<tr>
+<td>PSM</td>
+<td><em>Privileged Session Manager</em></td>
+</tr>
+</tbody>
+</table>
+<p>The names start with "CyberArk" or, in new versions, with "Idira".</p>
+<p><strong>3. Check the backup.</strong> Does <code>PAReplicate.log</code> show a run without errors in the last 24 hours?</p>
+<p><strong>4. Test it like a user.</strong> Sign in with MFA, connect to a test server, and play the recording.</p>
+<h2 id="every-week">Every Week<a class="headerlink" href="#every-week" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Vault service health: confirm <code>PrivateArk Server</code> service is running on primary and DR</li>
-<li>CPM heartbeat: PVWA → Administration → System Health → CPM status green</li>
-<li>PSM health: PVWA → Administration → System Health → PSM status green</li>
-<li>Failed rotation jobs: PVWA → Accounts → filter by "Rotation failed" status</li>
-<li>DR Vault replication: confirm <code>replication lag = 0</code> in Vault DR dashboard</li>
-<li>Safe utilisation: flag safes approaching 10,000 object limit</li>
+<li>Free space on the Vault, and on the PSM. New recordings wait on the PSM until they're in the Vault</li>
+<li>Accounts that the CPM doesn't manage any more: the view <strong>Accounts disabled by CPM</strong>. Solve the reason, then click <strong>Resume</strong></li>
+<li>Failed sign-ins, and any use of <code>Administrator</code> or <code>Master</code>. <strong>Someone must be able to explain each one</strong></li>
 </ul>
-<h2 id="weekly-checks">Weekly Checks<a class="headerlink" href="#weekly-checks" title="Permanent link">&para;</a></h2>
+<h2 id="every-month">Every Month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Session recording storage capacity (target: &gt;30% free)</li>
-<li>Review new safe creation requests against naming standards</li>
-<li>Confirm CPM platform configurations are up to date</li>
-<li>Audit users with "Vault Admin" role for any additions</li>
+<li>Who is in <em>Vault Admins</em>? Who can see passwords, and not only use them?</li>
+<li>Certificates of PVWA, PSM and your LDAP servers: when do they expire?</li>
+<li>Windows updates and the vendor's security notices for all servers</li>
+<li>Licenses for users, and for Remote Desktop on the PSM</li>
 </ul>
-<hr />
+<h2 id="every-three-months">Every Three Months<a class="headerlink" href="#every-three-months" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../backup-restore/#restore-one-safe">Restore one Safe</a></li>
+<li>Can two people really get to the keys and passwords in the physical safe?</li>
+</ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Your monitoring raises an alert if a part is disconnected, the DR Vault falls behind, or the backup doesn't run</li>
+<li>You tested this alert</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">CyberArk — Procedures</a></li>
-<li><a href="../cli-reference/">CyberArk — CLI Reference</a></li>
-<li><a href="../scripts/">CyberArk — Scripts</a></li>
-<li><a href="../backup-restore/">CyberArk — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">CyberArk — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
+<li><a href="../backup-restore/">Backup &amp; Restore</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/systemhealth.htm">Vendor: system health</a></li>
 </ul>
 
 
@@ -7839,7 +7862,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CyberArk's primary programmatic interface is the PVWA REST API v2. The psPAS PowerShell module wraps the REST API with native cmdlets. The legacy PACLI...">
+        <meta name="description" content="Use the CyberArk REST API with the psPAS PowerShell module: sign in, find accounts, verify, change and reconcile passwords, and Vault server tools.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk CLI Reference", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CyberArk's primary programmatic interface is the PVWA REST API v2. The psPAS PowerShell module wraps the REST API with native cmdlets. The legacy PACLI...", "dateModified": "2026-12-22", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk CLI Reference", "url": "https://chrisanastasiadis.com/security/products/cyberark/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Use the CyberArk REST API with the psPAS PowerShell module: sign in, find accounts, verify, change and reconcile passwords, and Vault server tools.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk CLI Reference - Chris KB" />
-<meta property="og:description" content="CyberArk's primary programmatic interface is the PVWA REST API v2. The psPAS PowerShell module wraps the REST API with native cmdlets. The legacy PACLI..." />
+<meta property="og:description" content="Use the CyberArk REST API with the psPAS PowerShell module: sign in, find accounts, verify, change and reconcile passwords, and Vault server tools." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/cli-reference/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/operations/cli-reference/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk CLI Reference - Chris KB" />
-<meta property="twitter:description" content="CyberArk's primary programmatic interface is the PVWA REST API v2. The psPAS PowerShell module wraps the REST API with native cmdlets. The legacy PACLI..." />
+<meta property="twitter:description" content="Use the CyberArk REST API with the psPAS PowerShell module: sign in, find accounts, verify, change and reconcile passwords, and Vault server tools." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/operations/cli-reference/index.png" />
 </head>
   
@@ -7727,132 +7727,170 @@
 
 <h1 id="cyberark-cli-reference">CyberArk CLI Reference<a class="headerlink" href="#cyberark-cli-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CyberArk's primary programmatic interface is the PVWA REST API v2. The <code>psPAS</code> PowerShell module wraps the REST API with native cmdlets. The legacy PACLI client provides direct Vault operations outside of PVWA.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>Commands to work with CyberArk from PowerShell, and the tools on the servers.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
+</div>
+<p><img alt="CyberArk CLI Reference diagram: psPAS (PowerShell), REST API, Vault, HTTPS" src="kroki-generated-2569c14c-77b2-3e5c-b661-a828407a86e7.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a CyberArk user with only the Safe rights that you need</li>
+<li><strong>Changes:</strong> the tables say which commands change something</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="api-interface-hierarchy">API Interface Hierarchy<a class="headerlink" href="#api-interface-hierarchy" title="Permanent link">&para;</a></h2>
-<p><img alt="API Interface Hierarchy diagram: Administrator or script, psPAS module, REST API on the PVWA, PACLI older Vault command line, Vault, PowerShell, any HTTP client" src="kroki-generated-bbae5d71-8250-33c1-92a1-9befa9d17d8e.svg" /></p>
-<hr />
-<h2 id="rest-api-authentication">REST API — Authentication<a class="headerlink" href="#rest-api-authentication" title="Permanent link">&para;</a></h2>
-<p>The PVWA REST API base URL is <code>https://&lt;pvwa&gt;/PasswordVault/api</code>. Always end sessions with a Logoff call.</p>
-<p>Don't type passwords in commands: other users may be able to see them, and they can be saved in your history. Don't use <code>curl -k</code>. It skips checking that you're talking to the right server.</p>
-<p>With the open-source <a href="https://pspas.pspete.dev/commands/New-PASSession">psPAS</a> module, <code>Get-Credential</code> asks for the password:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$ErrorActionPreference</span> <span class="p">=</span> <span class="s2">"Stop"</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Import-Module</span> <span class="n">psPAS</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">New-PASSession</span> <span class="n">-BaseURI</span> <span class="s2">"https://&lt;pvwa&gt;"</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="n">-Type</span> <span class="n">LDAP</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">try</span> <span class="p">{</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="nb">Get-PASAccount</span> <span class="n">-search</span> <span class="s2">"&lt;name&gt;"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">name</span><span class="p">,</span> <span class="n">safeName</span><span class="p">,</span> <span class="n">address</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span> <span class="k">finally</span> <span class="p">{</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="nb">Close-PASSession</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">}</span>
+<p><a href="https://pspas.pspete.dev/">psPAS</a> is a free PowerShell module. It isn't made by the vendor, but it's widely used. Test it, and use a fixed version for scripts.</p>
+<h2 id="sign-in-and-out">Sign In and Out<a class="headerlink" href="#sign-in-and-out" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Install-Module</span> <span class="n">psPAS</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">New-PASSession</span> <span class="n">-BaseURI</span> <span class="s2">"https://&lt;pvwa&gt;"</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="n">-type</span> <span class="n">LDAP</span>
 </code></pre></div>
-<hr />
-<h2 id="rest-api-accounts">REST API — Accounts<a class="headerlink" href="#rest-api-accounts" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List managed accounts</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/accounts?limit=100"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Search accounts by username</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/accounts?search=svc_oracle"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Retrieve an account password (CPM must allow retrieval)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/accounts/&lt;id&gt;/password/retrieve"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w">   </span>-d<span class="w"> </span><span class="s1">'{"reason":"maintenance","TicketingSystemName":"","TicketId":""}'</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Trigger immediate password rotation</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/accounts/&lt;id&gt;/change"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Verify current password</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/accounts/&lt;id&gt;/verify"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span>
+<ul>
+<li>For users that exist only in CyberArk, use <code>-type CyberArk</code>. For RADIUS, use <code>-type RADIUS</code></li>
+<li><strong>Always sign out</strong> at the end. Open sessions use up the Vault's resources:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Close-PASSession</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<ul>
+<li>Don't use <code>-SkipCertificateCheck</code>. Install your company's CA certificate instead</li>
+</ul>
+<h2 id="look">Look<a class="headerlink" href="#look" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-PASAccount</span> <span class="n">-search</span> <span class="s2">"&lt;name&gt;"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">id</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">userName</span><span class="p">,</span> <span class="n">address</span><span class="p">,</span> <span class="n">safeName</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-PASAccount</span> <span class="n">-safeName</span> <span class="s2">"&lt;safe&gt;"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Get-PASAccount</span> <span class="n">-savedFilter</span> <span class="n">FailedChange</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">Get-PASSafe</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">safeName</span><span class="p">,</span> <span class="n">managingCPM</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">Get-PASSafeMember</span> <span class="n">-SafeName</span> <span class="s2">"&lt;safe&gt;"</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-PASComponentDetail</span> <span class="n">-ComponentID</span> <span class="n">CPM</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">Get-PASAccountActivity</span> <span class="n">-AccountID</span> <span class="p">&lt;</span><span class="n">id</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>The component names are <code>PVWA</code>, <code>CPM</code>, <code>SessionManagement</code> (that's the PSM) and <code>AIM</code>.</p>
+<p>You only see what your user may see. <strong>An empty list doesn't prove that nothing exists.</strong></p>
+<h2 id="work-with-a-password">Work With a Password<a class="headerlink" href="#work-with-a-password" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Command</th>
+<th>What it does</th>
+<th>Changes something?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td><code>Invoke-PASCPMOperation -AccountID &lt;id&gt; -VerifyTask</code></td>
+<td>Checks if the password still works</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>Invoke-PASCPMOperation -AccountID &lt;id&gt; -ChangeTask</code></td>
+<td>Sets a new random password</td>
+<td><strong>Yes, on the target system</strong></td>
+</tr>
+<tr>
+<td><code>Invoke-PASCPMOperation -AccountID &lt;id&gt; -ReconcileTask</code></td>
+<td>Resets it with another account</td>
+<td><strong>Yes, on the target system</strong></td>
+</tr>
+<tr>
+<td><code>Get-PASAccountPassword -AccountID &lt;id&gt; -Reason "&lt;why&gt;"</code></td>
+<td>Shows the password. It's written to the log</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>Enable-PASCPMAutoManagement -AccountID &lt;id&gt;</code></td>
+<td>Lets the CPM manage it again</td>
+<td><strong>Yes</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="rest-api-safes">REST API — Safes<a class="headerlink" href="#rest-api-safes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># List all safes</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/safes"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Get safe details</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/safes/&lt;safe_name&gt;"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># List safe members</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://&lt;pvwa&gt;/PasswordVault/api/safes/&lt;safe_name&gt;/members"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: &lt;token&gt;"</span>
-</code></pre></div>
-<hr />
-<h2 id="pspas-powershell-module">psPAS PowerShell Module<a class="headerlink" href="#pspas-powershell-module" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Install module</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Install-Module</span> <span class="n">psPAS</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Authenticate</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nb">New-PASSession</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span> <span class="n">-BaseURI</span> <span class="s2">"https://&lt;pvwa&gt;"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c"># List accounts</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">Get-PASAccount</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">UserName</span><span class="p">,</span> <span class="n">Address</span><span class="p">,</span> <span class="n">SafeName</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c"># Get a specific account</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">Get-PASAccount</span> <span class="n">-SafeName</span> <span class="s2">"ProdSafe"</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">UserName</span> <span class="o">-eq</span> <span class="s2">"svc_db"</span> <span class="p">}</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c"># Rotate a password</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">Invoke-PASCPMOperation</span> <span class="n">-AccountID</span> <span class="p">&lt;</span><span class="n">id</span><span class="p">&gt;</span> <span class="n">-ChangeTask</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c"># List safes</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="nb">Get-PASSafe</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">SafeName</span><span class="p">,</span> <span class="n">NumberOfDaysRetention</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c"># Get safe members</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="nb">Get-PASSafeMember</span> <span class="n">-SafeName</span> <span class="s2">"ProdSafe"</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="c"># Component health summary</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="nb">Get-PASComponentSummary</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="c"># End session</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="nb">Close-PASSession</span>
-</code></pre></div>
-<hr />
-<h2 id="pacli-legacy-vault-cli">PACLI (Legacy Vault CLI)<a class="headerlink" href="#pacli-legacy-vault-cli" title="Permanent link">&para;</a></h2>
-<p>PACLI connects directly to the Vault. Only use it with the official guide for your version and your security team's approval.</p>
-<div class="admonition danger">
-<p class="admonition-title">These examples were removed</p>
-<p>We couldn't confirm them. They typed an admin password in a command and saved a
-secret in <code>/tmp</code>, where it could be exposed. If anyone used them, tell your security
-team, remove the file safely and change the affected passwords.</p>
-</div>
-<p>If PVWA is down, use your approved emergency access. Use the official guide for <strong>your exact version and setup</strong>, or contact <a href="https://support.paloaltonetworks.com/">vendor support</a>. CyberArk is now part of Palo Alto Networks, and the products are called <a href="https://www.paloaltonetworks.com/idira">Idira</a>.</p>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>These commands only <strong>mark</strong> the account. The CPM does the work some minutes later. Look at the account again to see if it worked</li>
+<li>Some accounts are in a group and share one password. Then use <code>-ChangeEntireGroup $true</code>, or the others stop working</li>
 </ul>
+<h2 id="the-rest-api">The REST API<a class="headerlink" href="#the-rest-api" title="Permanent link">&para;</a></h2>
+<p>Other tools can use the same functions. The address starts with <code>https://&lt;pvwa&gt;/PasswordVault/API</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign in</td>
+<td><code>POST /auth/LDAP/Logon</code>, or <code>/auth/Cyberark/Logon</code></td>
+</tr>
+<tr>
+<td>Sign out</td>
+<td><code>POST /Auth/Logoff</code></td>
+</tr>
+<tr>
+<td>Find accounts</td>
+<td><code>GET /Accounts?search=&lt;text&gt;</code></td>
+</tr>
+<tr>
+<td>Verify</td>
+<td><code>POST /Accounts/&lt;id&gt;/Verify/</code></td>
+</tr>
+<tr>
+<td>Change</td>
+<td><code>POST /Accounts/&lt;id&gt;/Change/</code></td>
+</tr>
+<tr>
+<td>Reconcile</td>
+<td><code>POST /Accounts/&lt;id&gt;/Reconcile/</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Signing in gives you a token. Send it in the header <code>Authorization</code> with each call</li>
+<li>Sign in once, and use the token for all calls. Many sign-ins slow the Vault down</li>
+<li>Never put a password or a token in a command line. Others can see it in the history and in the process list</li>
+</ul>
+<h2 id="tools-on-the-servers">Tools on the Servers<a class="headerlink" href="#tools-on-the-servers" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Where</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PrivateArk Client</td>
+<td>Vault, or an admin computer</td>
+<td>Users, stations, and Safes when the website is down</td>
+</tr>
+<tr>
+<td><code>CAVaultManager CollectLogs</code></td>
+<td>Vault</td>
+<td>Collects the logs for support</td>
+</tr>
+<tr>
+<td><code>CreateCredFile</code></td>
+<td>CPM, PVWA, PSM, backup server</td>
+<td>Makes a new credential file. See <a href="../../troubleshooting/common-issues/#a-part-cannot-sign-in-to-the-vault">Common issues</a></td>
+</tr>
+<tr>
+<td><code>PAReplicate</code>, <code>PARestore</code></td>
+<td>Backup server</td>
+<td><a href="../backup-restore/">Backup and restore</a></td>
+</tr>
+<tr>
+<td><code>PACLI</code></td>
+<td>An admin computer</td>
+<td>Old. Use the REST API for new scripts</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">CyberArk — Procedures</a></li>
-<li><a href="../health-checks/">CyberArk — Health Checks</a></li>
-<li><a href="../scripts/">CyberArk — Scripts</a></li>
-<li><a href="../backup-restore/">CyberArk — Backup and Restore</a></li>
-<li><a href="../install-upgrade/">CyberArk — Install and Upgrade</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="https://pspas.pspete.dev/commands/">psPAS: all commands</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/webservices/implementing%20privileged%20account%20security%20web%20services%20.htm">Vendor: REST API</a></li>
 </ul>
 
 
@@ -7876,7 +7914,7 @@ team, remove the file safely and change the affected passwords.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Session recordings are encrypted at rest using AES-256. Vault audit log integrity is protected by the Vault's internal signing mechanism. PVWA enforces...">
+        <meta name="description" content="How the CyberArk Vault encrypts passwords, where to keep the server, Operator and Master keys, and how to use TLS for PVWA, LDAP, PSM and syslog.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Encryption", "url": "https://chrisanastasiadis.com/security/products/cyberark/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Session recordings are encrypted at rest using AES-256. Vault audit log integrity is protected by the Vault's internal signing mechanism. PVWA enforces...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Encryption", "url": "https://chrisanastasiadis.com/security/products/cyberark/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How the CyberArk Vault encrypts passwords, where to keep the server, Operator and Master keys, and how to use TLS for PVWA, LDAP, PSM and syslog.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Encryption - Chris KB" />
-<meta property="og:description" content="Session recordings are encrypted at rest using AES-256. Vault audit log integrity is protected by the Vault's internal signing mechanism. PVWA enforces..." />
+<meta property="og:description" content="How the CyberArk Vault encrypts passwords, where to keep the server, Operator and Master keys, and how to use TLS for PVWA, LDAP, PSM and syslog." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Encryption - Chris KB" />
-<meta property="twitter:description" content="Session recordings are encrypted at rest using AES-256. Vault audit log integrity is protected by the Vault's internal signing mechanism. PVWA enforces..." />
+<meta property="twitter:description" content="How the CyberArk Vault encrypts passwords, where to keep the server, Operator and Master keys, and how to use TLS for PVWA, LDAP, PSM and syslog." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/security/encryption/index.png" />
 </head>
   
@@ -7572,125 +7572,132 @@
 
 <h1 id="cyberark-encryption">CyberArk — Encryption<a class="headerlink" href="#cyberark-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Session recordings are encrypted at rest using AES-256. Vault audit log integrity is protected by the Vault's internal signing mechanism. PVWA enforces TLS 1.2 minimum for all connections.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>How the Vault encrypts data, and how to look after its keys.</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x. Not Privilege Cloud</em></p>
 </div>
-<p><img alt="CyberArk — Encryption diagram: Encryption Controls, Key Management Reference" src="kroki-generated-09cac798-5abe-3e5a-b8f0-31cd69c110cf.svg" /></p>
+<p><img alt="CyberArk — Encryption diagram: Password, Its own key (AES-256), Server key (Operator), Recovery key (Master), encrypted with, opened by, in an emergency" src="kroki-generated-891ddae6-3e90-3849-9991-de2b3a5a973e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from the <a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/resources/_topnav/cc_home.htm">vendor's PAM Self-Hosted documentation</a>, read in December 2026. <strong>Nothing was run on a real Vault.</strong> Menus and file names can differ in your version.</p>
+<p>CyberArk belongs to Palo Alto Networks now, and its products are called <strong>Idira</strong>. In new versions, Windows services and menus say "Idira" instead of "CyberArk".</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> two people, for everything that has to do with the Master key</li>
+<li><strong>Changes:</strong> never change a key or an algorithm on a running Vault without vendor support</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="encryption-controls">Encryption Controls<a class="headerlink" href="#encryption-controls" title="Permanent link">&para;</a></h2>
+<h2 id="how-the-data-is-protected">How the Data Is Protected<a class="headerlink" href="#how-the-data-is-protected" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Each version of each password or file has <strong>its own key</strong> (AES-256)</li>
+<li>The data is only decrypted for a user who has the right to it. It's also encrypted in the backup, and on the way to the user</li>
+<li>Recordings are files in a Safe, so they have the same protection</li>
+<li>The settings are in <code>DBParm.ini</code>. The defaults are <code>AES-256</code> and <code>RSA-4096</code>. <strong>Leave them</strong></li>
+</ul>
+<h2 id="the-keys">The Keys<a class="headerlink" href="#the-keys" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Implementation</th>
+<th>Key</th>
+<th>For</th>
+<th>Keep it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Session recording encryption</td>
-<td>AES-256 at rest on PSM recording storage</td>
+<td><strong>Server key</strong> (Operator)</td>
+<td>Starts the Vault</td>
+<td>In an HSM. If not, on media that's only connected for the start</td>
 </tr>
 <tr>
-<td>Audit log integrity</td>
-<td>Vault internal log signing; tamper detection on export</td>
+<td><strong>Public recovery key</strong> (Operator)</td>
+<td>Lets the Master open Safes in an emergency</td>
+<td>With the server key</td>
 </tr>
 <tr>
-<td>PVWA TLS</td>
-<td>TLS 1.2+ only; valid internal CA certificate</td>
-</tr>
-<tr>
-<td>Vault server-to-server encryption</td>
-<td>All traffic between Primary Vault and DR Vault encrypted over a dedicated replication channel using AES-256; configured in <code>vault.ini</code> under the <code>[SYSLOGNG]</code> and replication sections</td>
-</tr>
-<tr>
-<td>DR Vault replication encryption</td>
-<td>Replication stream between Primary and DR protected by the Vault's internal PKI; the DR Vault certificate is enrolled during initial DR configuration and must be renewed before expiry</td>
-</tr>
-<tr>
-<td>PSM recording encryption key rotation</td>
-<td>AES-256 key used for recording storage rotated annually or on security team request; key managed by the Vault's internal key store; old key retained for decryption of existing recordings per retention period</td>
-</tr>
-<tr>
-<td>Safe-level encryption at rest</td>
-<td>Each Safe's contents encrypted individually using a per-Safe key derived from the Vault master key; Safe key re-encryption required if the Vault master key is rotated</td>
-</tr>
-<tr>
-<td>Credential transmission</td>
-<td>Passwords retrieved via PVWA, REST API, or SDK are transmitted exclusively over TLS 1.2+; plaintext retrieval over HTTP is disabled by default and enforced by Vault policy</td>
-</tr>
-<tr>
-<td>Vault master key protection</td>
-<td>The Vault master key is split using Shamir's Secret Sharing across operator key files; a configurable quorum (e.g., 3 of 5) of key holders is required to unseal the Vault after a restart</td>
-</tr>
-<tr>
-<td>CPM-to-target credential change</td>
-<td>CPM transmits new credentials to target systems over the native protocol of the platform (SSH for Unix, SMB/LDAP for Windows AD); all communication from CPM is over encrypted channels</td>
-</tr>
-<tr>
-<td>PSM RDP/SSH gateway encryption</td>
-<td>RDP sessions proxied by PSM use TLS transport; SSH sessions use SSH protocol v2 only; SSHv1 and unencrypted RDP (Security Layer: RDP) are disabled in PSM hardening policy</td>
-</tr>
-<tr>
-<td>API and SDK credential transport</td>
-<td>CyberArk REST API and PSMP use HTTPS (TLS 1.2+) exclusively; API tokens are short-lived (default 20-minute expiry) and invalidated on logout</td>
+<td><strong>Private recovery key</strong> (Master)</td>
+<td>Opens <strong>everything</strong>, together with the Master password</td>
+<td><strong>In a physical safe, never on a server</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="key-management-reference">Key Management Reference<a class="headerlink" href="#key-management-reference" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Never keep the keys together with the backup.</strong> Someone with both can read everything</li>
+<li>Have copies at two or more places. If all copies of the Operator keys are lost, the Vault can't start again</li>
+<li>Keep the Master key and the Master password apart, so that two people are needed</li>
+<li>Check once a year that the media can still be read</li>
+</ul>
+<p>If the server key is on the Vault's own disk, the Vault can start by itself. That's easier, but someone with a copy of the disk has the key too. <strong>An HSM solves both.</strong> It needs a plan with the vendor.</p>
+<h2 id="if-a-key-was-lost-or-copied">If a Key Was Lost or Copied<a class="headerlink" href="#if-a-key-was-lost-or-copied" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Tell your security team, and call vendor support.</li>
+<li><strong>Don't restart the Vault</strong> if the server key is missing. While it's running, you still have your passwords.</li>
+<li>If someone may have the Master key: treat <strong>all</strong> passwords in the Vault as known. Ask support for new keys, then change the passwords.</li>
+</ol>
+<h2 id="on-the-network">On the Network<a class="headerlink" href="#on-the-network" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Key / Material</th>
-<th>Storage Location</th>
-<th>Rotation Cadence</th>
+<th>From</th>
+<th>To</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Vault master key</td>
-<td>Split across operator key files (Shamir); never stored whole on disk</td>
-<td>On suspected compromise or key holder personnel change</td>
+<td>Browser, scripts</td>
+<td>PVWA</td>
+<td>HTTPS with a certificate from your CA. TLS 1.2 or 1.3</td>
 </tr>
 <tr>
-<td>Safe encryption keys</td>
-<td>Derived from Vault master key; stored internally in Vault</td>
-<td>Automatically on master key rotation</td>
+<td>PVWA, CPM, PSM</td>
+<td>Vault, port 1858</td>
+<td>The vendor's own encrypted protocol. From 14.0, TLS is possible too</td>
 </tr>
 <tr>
-<td>PSM recording AES-256 key</td>
-<td>Vault internal key store</td>
-<td>Annual or on security event</td>
+<td>Vault</td>
+<td>Active Directory</td>
+<td><strong>LDAPS.</strong> The default isn't encrypted</td>
 </tr>
 <tr>
-<td>DR replication certificate</td>
-<td>Vault internal PKI; stored on DR host</td>
-<td>Before certificate expiry (track in Venafi or calendar alert)</td>
+<td>Vault</td>
+<td>SIEM</td>
+<td>Syslog with <strong>TLS.</strong> The default is UDP, without encryption</td>
 </tr>
 <tr>
-<td>PVWA TLS certificate</td>
-<td>IIS certificate store</td>
-<td>Per certificate validity; minimum annual renewal</td>
+<td>User</td>
+<td>PSM</td>
+<td>RDP with TLS, and a certificate that the users trust</td>
 </tr>
 <tr>
-<td>CPM service account credential</td>
-<td>CyberArk Safe (self-managed by CPM)</td>
-<td>90-day CPM automatic rotation</td>
+<td>CPM</td>
+<td>Your systems</td>
+<td>SSH or HTTPS, and never Telnet</td>
 </tr>
 </tbody>
 </table>
+<h2 id="certificates">Certificates<a class="headerlink" href="#certificates" title="Permanent link">&para;</a></h2>
+<p>Write down when each one ends, and replace it a month before:</p>
+<ul>
+<li>PVWA website, on all servers and the load balancer</li>
+<li>PSM, for RDP</li>
+<li>Your CA certificate on the Vault, for LDAPS and syslog</li>
+<li>The certificate of your identity provider, for SAML</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">NotAfter</span>
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>recprv.key</code> isn't on any server, share or backup</li>
+<li>Two people can get the keys, and they can be read</li>
+<li>The browser shows no certificate warning, on every PVWA</li>
+<li>LDAP uses port 636, and syslog uses TLS</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">CyberArk — Access Control</a></li>
-<li><a href="../authentication/">CyberArk — Authentication</a></li>
-<li><a href="../hardening/">CyberArk — Security Hardening</a></li>
-<li><a href="../../troubleshooting/common-issues/">CyberArk — Common Issues</a></li>
+<li><a href="../../operations/backup-restore/">Backup &amp; Restore</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasimp/server-keys.htm">Vendor: server keys</a></li>
+<li><a href="https://docs.cyberark.com/pam-self-hosted/latest/en/content/pasref/dbparm.ini.htm">Vendor: DBParm.ini</a></li>
 </ul>
 
 
@@ -7714,7 +7721,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 10:25:21 UTC"><span class="timeago" datetime="2026-12-29T10:25:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 10:25:21 UTC">2026-12-29</span>
   </span>
 
     
