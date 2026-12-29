@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Access Control reference covering Overview, Built-In Roles, Fabric-Level Scoping, LDAP Group to Role Mapping, Service Account Configuration and 2 more...">
+        <meta name="description" content="Cisco DCNM 11.x roles for SAN, how to add local users, and how to limit each one to certain fabrics.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Access Control", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Access Control reference covering Overview, Built-In Roles, Fabric-Level Scoping, LDAP Group to Role Mapping, Service Account Configuration and 2 more...", "dateModified": "2026-07-13", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Access Control", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cisco DCNM 11.x roles for SAN, how to add local users, and how to limit each one to certain fabrics.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Access Control - Chris KB" />
-<meta property="og:description" content="Access Control reference covering Overview, Built-In Roles, Fabric-Level Scoping, LDAP Group to Role Mapping, Service Account Configuration and 2 more..." />
+<meta property="og:description" content="Cisco DCNM 11.x roles for SAN, how to add local users, and how to limit each one to certain fabrics." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Access Control - Chris KB" />
-<meta property="twitter:description" content="Access Control reference covering Overview, Built-In Roles, Fabric-Level Scoping, LDAP Group to Role Mapping, Service Account Configuration and 2 more..." />
+<meta property="twitter:description" content="Cisco DCNM 11.x roles for SAN, how to add local users, and how to limit each one to certain fabrics." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/access-control.png" />
 </head>
   
@@ -2268,6 +2268,61 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#add-a-local-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add a Local User
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limit-a-user-to-some-fabrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limit a User to Some Fabrics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accounts-for-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accounts for Tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7566,24 +7621,83 @@
 
 <h1 id="cisco-dcnm-access-control">Cisco DCNM — Access Control<a class="headerlink" href="#cisco-dcnm-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Access Control reference covering Overview, Built-In Roles, Fabric-Level Scoping, LDAP Group to Role Mapping, Service Account Configuration and 2 more sections.</p>
-<p><em>Applies to: Cisco MDS · Nexus</em></p>
+<p>The DCNM roles for SAN, how to add local users, and how to limit each one to certain fabrics.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
 </div>
-<p><img alt="Cisco DCNM — Access Control" src="../../../../../assets/san-cisco-cisco-dcnm-security-access-control.svg" /></p>
+<p><img alt="Cisco DCNM — Access Control diagram: Does the person only look?, network-operator, Do they manage the SAN?, san-network-admin, Ask what they need" src="kroki-generated-d3c4c32a-43ae-3ddb-bd33-ae866d43ca88.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>, and use this page only until then.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a DCNM administrator</li>
+<li><strong>Storage traffic:</strong> DCNM isn't in the storage path. If it stops, hosts keep their storage</li>
+<li><strong>Changes:</strong> get approval, and agree on a time, before you change anything</li>
 </ul>
-<hr />
-<hr />
+<h2 id="the-roles">The Roles<a class="headerlink" href="#the-roles" title="Permanent link">&para;</a></h2>
+<p>Each user has <strong>one</strong> role. These are the ones that matter for SAN:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>network-operator</strong></td>
+<td>General operator role. Use it for people who only need to look</td>
+</tr>
+<tr>
+<td><strong>san-network-admin</strong> or <strong>san-admin</strong></td>
+<td>Manage SAN features</td>
+</tr>
+<tr>
+<td><strong>global-admin</strong></td>
+<td>Manage both LAN and SAN</td>
+</tr>
+<tr>
+<td><strong>network-admin</strong></td>
+<td>Cisco's table describes it as LAN administration, but its other guides use it for full access. Treat it as <strong>full access</strong></td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="https://www.cisco.com/c/en/us/td/docs/switches/datacenter/sw/11_x/fundamentals/cisco_dcnm_fundamentals_guide_11/cisco_dcnm_user_roles.html">Cisco's full list</a>. Test a role with a trial user before you give it to people.</p>
+<h2 id="add-a-local-user">Add a Local User<a class="headerlink" href="#add-a-local-user" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Go to <strong>Administration &gt; Management Users &gt; Local</strong></li>
+<li>Choose <strong>Add User</strong></li>
+<li>Enter the name, role and password, then choose <strong>Add</strong></li>
+</ol>
+<p>User names are case sensitive. <code>guest</code> is a reserved name.</p>
+<p>Give each person their own account. Don't share one, because the logs then can't show who made a change.</p>
+<h2 id="limit-a-user-to-some-fabrics">Limit a User to Some Fabrics<a class="headerlink" href="#limit-a-user-to-some-fabrics" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Go to <strong>Administration &gt; Management Users &gt; Local</strong></li>
+<li>Select the user, and choose <strong>User Access</strong></li>
+<li>Choose the fabrics or groups, then <strong>Apply</strong></li>
+</ol>
+<h2 id="accounts-for-tools">Accounts for Tools<a class="headerlink" href="#accounts-for-tools" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give each tool its own account, with the lowest role that works</li>
+<li>Keep its password in your password vault, not in a script</li>
+<li>DCNM also has an account <strong>on each switch</strong>. Limit where it can be used from, and remove it when you <a href="../../operations/install-upgrade/#retire-dcnm">retire DCNM</a></li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A user with <code>network-operator</code> can't change zoning</li>
+<li>A limited user only sees their own fabrics</li>
+<li>Nobody has an account that they no longer need</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Cisco Dcnm — Authentication</a></li>
-<li><a href="../hardening/">Cisco Dcnm — Hardening</a></li>
-<li><a href="../encryption/">Cisco Dcnm — Encryption</a></li>
+<li><a href="../authentication/">Cisco DCNM — Authentication</a></li>
+<li><a href="../hardening/">Cisco DCNM — Hardening</a></li>
 </ul>
 
 
@@ -7607,7 +7721,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="July 13, 2026 01:28:37 UTC"><span class="timeago" datetime="2026-07-13T01:28:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="July 13, 2026 01:28:37 UTC">2026-07-13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

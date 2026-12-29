@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="A short routine to check that a Cisco DCNM 11.5 server is running, sees every fabric and has a good backup.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Health Checks", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Health Checks", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A short routine to check that a Cisco DCNM 11.5 server is running, sees every fabric and has a good backup.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Health Checks - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="A short routine to check that a Cisco DCNM 11.5 server is running, sees every fabric and has a good backup." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="A short routine to check that a Cisco DCNM 11.5 server is running, sees every fabric and has a good backup." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/health-checks.png" />
 </head>
   
@@ -2323,6 +2323,17 @@
     <span class="md-ellipsis">
       
         Run This Routine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-zoning-matches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Zoning Matches
       
     </span>
   </a>
@@ -7699,63 +7710,108 @@
 
 
 <h1 id="cisco-dcnm-health-checks">Cisco DCNM — Health Checks<a class="headerlink" href="#cisco-dcnm-health-checks" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>root@dcnm-dc1.corp.example.com
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># DCNM service status</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server<span class="w"> </span>status
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># All services should show as running</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Disk usage</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>df<span class="w"> </span>-h
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Alert if /var/lib/pgsql or /var/dcnm is &gt; 80% used</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Database size</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>du<span class="w"> </span>-sh<span class="w"> </span>/var/lib/pgsql/data/
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Check DCNM server log for errors</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"ERROR\|SEVERE\|Exception"</span><span class="w"> </span>/var/log/dcnm/server.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># NTP status</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Expected: synchronized: yes</span>
-</code></pre></div>
-<p><img alt="Cisco DCNM — Health Checks diagram: Run This Routine, Verify" src="kroki-generated-a66bef8f-f307-3de7-8060-069fc7408f6a.svg" /></p>
+<div class="kb-summary">
+<p>A short routine to check that DCNM is running, sees every fabric and has a good backup.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
+</div>
+<p><img alt="Cisco DCNM — Health Checks diagram: Services are running, Every fabric is managed, No new serious alarms, Disk has free space, The backup is recent" src="kroki-generated-5ba02e60-8251-3f8d-b8b6-b8c4432bb634.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>, and use this page only until then.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> a login that can only read is enough for the web page. The disk check needs SSH</li>
+<li><strong>Storage traffic:</strong> DCNM isn't in the storage path. If it stops, hosts keep their storage</li>
+<li><strong>Changes:</strong> nothing in this routine changes anything</li>
 </ul>
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">Old commands were removed</p>
+<p>Older versions of this page had scripts, service names and folders that we couldn't find in Cisco's guides. <strong>Don't use saved copies.</strong></p>
+</div>
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>DCNM service status</strong> — SSH to the DCNM server and run <code>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server status</code>; all listed services must show <code>running</code>; alternatively confirm the DCNM web UI loads successfully and you can log in.</li>
-<li><strong>Fabric discovery status</strong> — In the DCNM web UI, navigate to <strong>Fabric Builder → Fabrics → select fabric</strong>; confirm every switch in the topology shows state <code>Managed</code> and is not <code>Unreachable</code> or <code>Unmanaged</code>.</li>
-<li><strong>Pending deployments</strong> — In the DCNM web UI, check <strong>Fabric Builder → Deploy</strong> or the configuration compliance view; any switch showing <code>Out-of-Sync</code> or <code>Pending</code> has uncommitted config changes — review and deploy or roll back.</li>
-<li><strong>Switch connectivity</strong> — Navigate to <strong>DCNM → Topology</strong>; verify all switches appear as reachable nodes with no greyed-out or disconnected links; an unreachable switch indicates an SNMP/SSH connectivity failure.</li>
-<li><strong>Active alarms</strong> — Navigate to <strong>DCNM → Alarms → Alarm Policies / Event Analytics</strong>; review all open Critical and Major alarms; acknowledge resolved alarms and open incidents for any that are active.</li>
-<li><strong>Backup status</strong> — Navigate to <strong>DCNM → Administration → Backup and Restore</strong>; confirm the last backup completed successfully and the timestamp is within the expected schedule; check <code>df -h /var/lib/dcnm</code> to confirm backup storage is below 80%.</li>
-<li><strong>Database disk space</strong> — On the DCNM server run <code>df -h /var/lib/pgsql</code> (or the configured data directory); alert if usage exceeds 80%; also run <code>du -sh /var/lib/pgsql/data/</code> to confirm the database size is within expected range.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On MDS switch to verify zone set consistency</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w"> </span>vsan<span class="w"> </span>&lt;vsan-id&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Compare against expected zone set exported from DCNM</span>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Where</th>
+<th>Good result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Services</td>
+<td><strong>Administration &gt; DCNM Server &gt; Server Status</strong></td>
+<td>Everything is running</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Fabrics</td>
+<td><strong>Inventory &gt; Discovery &gt; SAN Switches</strong></td>
+<td>Each one is <strong>managedContinuously</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Alarms</td>
+<td>The alarm and event pages</td>
+<td>Nothing serious that you can't explain</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Performance data</td>
+<td>Any switch's charts</td>
+<td>The newest point is recent</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Switch backups</td>
+<td><strong>Configure &gt; Backup &gt; Switch Configuration</strong></td>
+<td>Every switch has a recent copy</td>
+</tr>
+<tr>
+<td>6</td>
+<td>DCNM backup</td>
+<td>Where you store the copies</td>
+<td>A recent file, on <strong>another</strong> server</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Be careful on the Server Status page</p>
+<p>Its <strong>Actions</strong> column can stop services, clean up performance data and <strong>reinitialize the Elasticsearch database</strong>. Only read the <strong>Status</strong> column in a health check.</p>
+</div>
+<p>On the appliance, also check the disk, memory and clock:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>appmgr<span class="w"> </span>status<span class="w"> </span>all
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>free<span class="w"> </span>-h
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>date
 </code></pre></div>
-<hr />
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Write down how full each disk is. A number that grows every week matters more than one reading. If the clock is wrong, people may not be able to log in, and log times won't match the switches.</p>
+<p><strong>If you have two servers</strong>, check that the <strong>Native HA</strong> status is <strong>OK</strong>.</p>
+<h2 id="check-the-zoning-matches">Check the Zoning Matches<a class="headerlink" href="#check-the-zoning-matches" title="Permanent link">&para;</a></h2>
+<p>DCNM can show old information. On one switch in each fabric, compare the active zoning with what DCNM shows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>show<span class="w"> </span>zoneset<span class="w"> </span>active<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p><code>10</code> is an example VSAN. If they're different, trust the switch, then rediscover the fabric. See <a href="../procedures/#rediscover-a-fabric">Procedures</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>All six checks passed, or each failure has an owner</li>
+<li>You have a date for the move to Nexus Dashboard</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Cisco Dcnm — Procedures</a></li>
-<li><a href="../cli-reference/">Cisco Dcnm — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">Cisco Dcnm — Common Issues</a></li>
+<li><a href="../../troubleshooting/common-issues/">Cisco DCNM — Common Issues</a></li>
+<li><a href="../cli-reference/">Cisco DCNM — CLI Reference</a></li>
 </ul>
 
 
@@ -7779,7 +7835,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

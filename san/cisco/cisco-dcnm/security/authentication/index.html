@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up local, RADIUS, TACACS+ and LDAP sign-in for Cisco DCNM 11.5, and keep a way in if the login server fails.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Authentication", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Authentication", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up local, RADIUS, TACACS+ and LDAP sign-in for Cisco DCNM 11.5, and keep a way in if the login server fails.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Authentication - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Set up local, RADIUS, TACACS+ and LDAP sign-in for Cisco DCNM 11.5, and keep a way in if the login server fails." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Authentication - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Set up local, RADIUS, TACACS+ and LDAP sign-in for Cisco DCNM 11.5, and keep a way in if the login server fails." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/authentication.png" />
 </head>
   
@@ -2296,6 +2296,50 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-how-people-sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose How People Sign In
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-ldap-safely" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use LDAP Safely
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#change-the-appliances-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change the Appliance's Passwords
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7565,36 +7609,97 @@
 
 
 <h1 id="cisco-dcnm-authentication">Cisco DCNM — Authentication<a class="headerlink" href="#cisco-dcnm-authentication" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco DCNM — Authentication" src="../../../../../assets/san-cisco-cisco-dcnm-security-authentication.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>root@dcnm-dc1.corp.example.com
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Copy CA cert to DCNM</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>scp<span class="w"> </span>corp-ca.crt<span class="w"> </span>root@dcnm-dc1.corp.example.com:/tmp/
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Import into Java truststore</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>keytool<span class="w"> </span>-import<span class="w"> </span>-trustcacerts<span class="w"> </span>-alias<span class="w"> </span>corp-ldap-ca<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>-file<span class="w"> </span>/tmp/corp-ca.crt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>-keystore<span class="w"> </span>/usr/java/default/jre/lib/security/cacerts<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>-storepass<span class="w"> </span>changeit<span class="w"> </span>-noprompt
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Restart DCNM to apply</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server<span class="w"> </span>restart
-</code></pre></div>
+<div class="kb-summary">
+<p>Set up local, RADIUS, TACACS+ and LDAP sign-in for DCNM, and keep a way in if the login server fails.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
+</div>
+<p><img alt="Cisco DCNM — Authentication diagram: Check that a local admin works, Enter the login server details, Does the Test button pass?, Fix it before you go on" src="kroki-generated-b60008b0-b66f-3e22-9144-030dd39db6b2.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>, and use this page only until then.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a DCNM administrator, and the login server's details from its owner</li>
+<li><strong>Storage traffic:</strong> DCNM isn't in the storage path. If it stops, hosts keep their storage</li>
+<li>
+<p><strong>Changes:</strong> get approval, and agree on a time, before you change anything</p>
+</li>
+<li>
+<p><strong>A way back in:</strong> check that a <strong>local</strong> administrator can log in, and keep that window open until you've finished</p>
+</li>
 </ul>
-<hr />
-<hr />
+<h2 id="choose-how-people-sign-in">Choose How People Sign In<a class="headerlink" href="#choose-how-people-sign-in" title="Permanent link">&para;</a></h2>
+<p>Go to <strong>Administration &gt; Management Users &gt; Remote AAA Properties</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Who checks the password</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local</strong></td>
+<td>DCNM itself</td>
+</tr>
+<tr>
+<td><strong>RADIUS</strong></td>
+<td>Your RADIUS servers</td>
+</tr>
+<tr>
+<td><strong>TACACS+</strong></td>
+<td>Your TACACS+ servers</td>
+</tr>
+<tr>
+<td><strong>LDAP</strong></td>
+<td>Your directory, such as Active Directory</td>
+</tr>
+<tr>
+<td><strong>Switch</strong></td>
+<td>The switches</td>
+</tr>
+</tbody>
+</table>
+<p>For RADIUS and TACACS+, use the <strong>Test</strong> button before you choose <strong>Apply</strong>. <strong>Don't start the secret key with <code>#</code></strong>, because DCNM treats it as already encrypted, and the login fails.</p>
+<h2 id="use-ldap-safely">Use LDAP Safely<a class="headerlink" href="#use-ldap-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Set the port to <strong>636</strong>, and tick <strong>SSL Enabled</strong>. The default, 389, sends passwords without encryption</li>
+<li>Use the server's <strong>DNS name</strong>, so that it matches the certificate</li>
+<li>Test it with one ordinary user before you tell everyone</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Old steps were removed</p>
+<p>Older versions of this page changed Java's list of trusted certificates, with the default password on the command line, then restarted DCNM with a script we couldn't find in Cisco's guides. Don't use a saved copy.</p>
+</div>
+<h2 id="change-the-appliances-passwords">Change the Appliance's Passwords<a class="headerlink" href="#change-the-appliances-passwords" title="Permanent link">&para;</a></h2>
+<p>The appliance has its own accounts for SSH, such as <code>root</code> and <code>sysadmin</code>. They're separate from the web page's accounts. Change them with <code>appmgr</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>appmgr<span class="w"> </span>stop<span class="w"> </span>all
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>appmgr<span class="w"> </span>change_pwd<span class="w"> </span>ssh<span class="w"> </span>root
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>appmgr<span class="w"> </span>change_pwd<span class="w"> </span>ssh<span class="w"> </span>sysadmin
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>appmgr<span class="w"> </span>start<span class="w"> </span>all
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ul>
+<li><strong>Leave the password off the command</strong>, so that it isn't saved in the command history. Type it when you're asked</li>
+<li>With two servers, set the <strong>same</strong> password on both. Follow the <a href="../../operations/cli-reference/#restart-dcnm">restart order</a></li>
+<li>This stops DCNM for a while, so plan a time</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A normal user can log in, and has the right role</li>
+<li>The local administrator still works</li>
+<li>A user who has left the company can't log in</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Cisco Dcnm — Access Control</a></li>
-<li><a href="../hardening/">Cisco Dcnm — Hardening</a></li>
-<li><a href="../encryption/">Cisco Dcnm — Encryption</a></li>
+<li><a href="../access-control/">Cisco DCNM — Access Control</a></li>
+<li><a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1151/configuration/san/cisco-dcnm-san-configuration-guide-1151/administration.html">Cisco's administration guide</a></li>
 </ul>
 
 
@@ -7618,7 +7723,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

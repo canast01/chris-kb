@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Lower the risk of running Cisco DCNM after support ended: isolate it, install the last Cisco updates, and limit who can log in.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Security Hardening", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Security Hardening", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Lower the risk of running Cisco DCNM after support ended: isolate it, install the last Cisco updates, and limit who can log in.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Security Hardening - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Lower the risk of running Cisco DCNM after support ended: isolate it, install the last Cisco updates, and limit who can log in." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Security Hardening - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Lower the risk of running Cisco DCNM after support ended: isolate it, install the last Cisco updates, and limit who can log in." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/hardening.png" />
 </head>
   
@@ -2352,6 +2352,72 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limit-the-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limit the Network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install-ciscos-last-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install Cisco's Last Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limit-the-accounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limit the Accounts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encrypt-every-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encrypt Every Login
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#watch-it-from-outside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Watch It From Outside
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -7565,132 +7631,90 @@
 
 
 <h1 id="cisco-dcnm-security-hardening">Cisco DCNM — Security Hardening<a class="headerlink" href="#cisco-dcnm-security-hardening" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco DCNM — Security Hardening" src="../../../../../assets/san-cisco-cisco-dcnm-security-hardening.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>root@dcnm-dc1.corp.example.com
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Change default admin password via DCNM GUI first:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Administration &gt; Security &gt; Local User Management &gt; admin &gt; Change Password</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Change OS root password</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>passwd<span class="w"> </span>root
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Store in vault; treat as break-glass only</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Disable the default 'dcnm' local OS account if not needed</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>usermod<span class="w"> </span>-L<span class="w"> </span>dcnm<span class="w">   </span><span class="c1"># lock (disable password login)</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Permission denied (publickey,password)</code></td>
-<td><strong>Don't turn on root sign-ins or restart SSH.</strong> Check the server, account, key and allowed sign-in methods with its owner. Use approved console access if you need it. Contact Cisco support before changing settings.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>Lower the risk of running DCNM after support ended: isolate it, install the last updates, and limit who can log in.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/issue.net<span class="w"> </span><span class="s">&lt;&lt; 'EOF'</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="s">WARNING: This system is for authorized use only.</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="s">All connections are monitored and recorded.</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="s">Unauthorized access or use is prohibited.</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="s">EOF</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check available security updates</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>yum<span class="w"> </span>updateinfo<span class="w"> </span>list<span class="w"> </span>security
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Apply security patches</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>yum<span class="w"> </span>update<span class="w"> </span>--security<span class="w"> </span>-y
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Reboot if kernel update was applied</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>needs-restarting<span class="w"> </span>-r<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"No reboot needed"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Reboot required"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># After reboot, verify DCNM services restarted</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server<span class="w"> </span>status
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># List all active services</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>systemctl<span class="w"> </span>list-units<span class="w"> </span>--type<span class="o">=</span>service<span class="w"> </span>--state<span class="o">=</span>active
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Disable services not required for DCNM</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>avahi-daemon
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>cups
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>bluetooth
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>postfix<span class="w">   </span><span class="c1"># DCNM uses its own SMTP configuration</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Verify DCNM services are unaffected</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>/usr/local/cisco/dcm/dcnm/sbin/dcnm-server<span class="w"> </span>status
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On DCNM appliance, configure SNMPv3 for inbound NMS polling</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># (DCNM acts as an SNMP agent for its own health)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Navigate to Administration &gt; SNMP Credentials</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Set: Auth protocol SHA, Priv protocol AES-128</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Remove any v1/v2c community strings</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Verify no plaintext content is served on port 80</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{redirect_url}"</span><span class="w"> </span>http://dcnm-dc1.corp.example.com/
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Expected: redirect to https://...</span>
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<p><img alt="Cisco DCNM — Security Hardening diagram: Limit the network, Install Cisco&#x27;s last updates, Limit the accounts, Encrypt every login, Send logs to another system" src="kroki-generated-0d408bff-06c9-3224-a04b-bf5343d23fed.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>, and use this page only until then.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify NTP</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Expected: synchronized: yes</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Configure NTP if not set</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>vi<span class="w"> </span>/etc/chrony.conf
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># server 10.10.0.10 prefer</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># server 10.10.0.11</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>chronyd
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>chronyc<span class="w"> </span>tracking
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Expect: reference from NTP server, offset &lt; 50ms</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Forward DCNM OS syslog to SIEM</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/rsyslog.d/dcnm-siem.conf<span class="w"> </span><span class="s">&lt;&lt; 'EOF'</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s">*.* @@10.10.3.50:514    # TCP syslog to SIEM</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s">EOF</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Test</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>logger<span class="w"> </span>-t<span class="w"> </span>dcnm-test<span class="w"> </span><span class="s2">"Syslog forwarding test message"</span>
-</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> a DCNM administrator, and your firewall team</li>
+<li><strong>Storage traffic:</strong> DCNM isn't in the storage path. If it stops, hosts keep their storage</li>
+<li><strong>Changes:</strong> get approval, and agree on a time, before you change anything</li>
 </ul>
-<hr />
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">The real fix is to replace it</p>
+<p>DCNM holds logins for every switch, and <strong>new security holes won't be fixed</strong>. These steps lower the risk. They don't remove it. Tell your security team that it's still running, and get the risk accepted in writing, with an end date.</p>
+</div>
+<h2 id="limit-the-network">Limit the Network<a class="headerlink" href="#limit-the-network" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Only let administrators' computers reach it, on <strong>443</strong> for the web page and <strong>22</strong> for SSH</li>
+<li>Never let it be reached from the internet</li>
+<li>Between DCNM and the switches, only allow the ports in <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/running_dcnm_behind_firewall.html">Cisco's list</a></li>
+<li>Do this on <strong>your firewall</strong>. Cisco says not to change the appliance's built-in firewall rules</li>
+<li>With two appliances, don't put a firewall between them</li>
+</ul>
+<h2 id="install-ciscos-last-updates">Install Cisco's Last Updates<a class="headerlink" href="#install-ciscos-last-updates" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Don't use yum on the appliance</p>
+<p>Cisco fixed the appliance with its own update files. Older versions of this page told you to run <code>yum update</code>, and to turn off services. That could break DCNM, and no one can support it now.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Your version</th>
+<th>Update to look for</th>
+<th>What it fixes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>11.5(1)</strong> or <strong>11.5(2)</strong></td>
+<td>Maintenance update for <strong>log4j2</strong></td>
+<td>CVE-2021-44228 and CVE-2021-45046</td>
+</tr>
+<tr>
+<td><strong>11.5(4)</strong></td>
+<td>Maintenance update for <strong>Spring4Shell</strong></td>
+<td>CVE-2022-22965</td>
+</tr>
+</tbody>
+</table>
+<p>Back up first, and plan a time. See <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/installing-smu.html">Cisco's steps for 11.5(4)</a>, and check whether the file can still be downloaded. If a virtual machine, take a snapshot too.</p>
+<p>If DCNM runs on <strong>your own</strong> Windows or Linux server, that system still gets updates from its maker. Test them first.</p>
+<h2 id="limit-the-accounts">Limit the Accounts<a class="headerlink" href="#limit-the-accounts" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give each person their own account, with the lowest role that works. See <a href="../access-control/">Access Control</a></li>
+<li>Change every default or shared password, and keep them in a password vault. See <a href="../authentication/#change-the-appliances-passwords">Authentication</a></li>
+<li>Don't install other software on the appliance. Cisco says not to add a desktop or VNC</li>
+</ul>
+<h2 id="encrypt-every-login">Encrypt Every Login<a class="headerlink" href="#encrypt-every-login" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use <strong>SNMPv3</strong> with <strong>SHA_AES</strong> to the switches. Remove old community strings when nothing else uses them</li>
+<li>Use LDAP on port <strong>636</strong>, with SSL</li>
+<li>Install a CA-signed certificate. See <a href="../encryption/">Encryption</a></li>
+<li>Send switch backups with SFTP or SCP, not TFTP</li>
+</ul>
+<h2 id="watch-it-from-outside">Watch It From Outside<a class="headerlink" href="#watch-it-from-outside" title="Permanent link">&para;</a></h2>
+<p>Don't rely on DCNM to report its own problems. Send the <strong>switches'</strong> logs and alerts to your normal monitoring too, so that you still see faults if DCNM is down.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A computer outside the allowed list can't open the web page</li>
+<li>Nobody uses a shared or default password</li>
+<li>Your security team knows about it, and there's a date to turn it off</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Cisco Dcnm — Authentication</a></li>
-<li><a href="../access-control/">Cisco Dcnm — Access Control</a></li>
-<li><a href="../encryption/">Cisco Dcnm — Encryption</a></li>
+<li><a href="../access-control/">Cisco DCNM — Access Control</a></li>
+<li><a href="../../../nexus-dashboard/security/">Nexus Dashboard — Security</a></li>
 </ul>
 
 
@@ -7714,7 +7738,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

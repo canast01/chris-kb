@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Replace the web certificate on a Cisco DCNM 11.5 appliance with a CA-signed one, check when it expires, and encrypt backups.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Encryption", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Encryption", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Replace the web certificate on a Cisco DCNM 11.5 appliance with a CA-signed one, check when it expires, and encrypt backups.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Encryption - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Replace the web certificate on a Cisco DCNM 11.5 appliance with a CA-signed one, check when it expires, and encrypt backups." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Encryption - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Replace the web certificate on a Cisco DCNM 11.5 appliance with a CA-signed one, check when it expires, and encrypt backups." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/security/encryption.png" />
 </head>
   
@@ -2320,10 +2320,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#before-you-begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install-a-ca-signed-certificate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install a CA-Signed Certificate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#replace-a-certificate-safely" class="md-nav__link">
     <span class="md-ellipsis">
       
         Replace a Certificate Safely
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-when-it-expires" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check When It Expires
       
     </span>
   </a>
@@ -2342,10 +2375,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        Verify
       
     </span>
   </a>
@@ -7587,8 +7620,51 @@
 
 
 <h1 id="cisco-dcnm-encryption">Cisco DCNM — Encryption<a class="headerlink" href="#cisco-dcnm-encryption" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco DCNM — Encryption" src="../../../../../assets/san-cisco-cisco-dcnm-security-encryption.svg" /></p>
+<div class="kb-summary">
+<p>Replace the web certificate on a DCNM appliance, check when it expires, and encrypt backups.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
+</div>
+<p><img alt="Cisco DCNM — Encryption diagram: Make the request on DCNM, Your CA signs it, Join the certificates in one file, Stop DCNM, Install the certificate, Start DCNM" src="kroki-generated-831c8099-0aa7-3e68-8eb5-8245b5863308.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>, and use this page only until then.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> root on the appliance, and someone who can sign certificates</li>
+<li><strong>Storage traffic:</strong> DCNM isn't in the storage path. If it stops, hosts keep their storage</li>
+<li><strong>Changes:</strong> get approval, and agree on a time, before you change anything</li>
+</ul>
+<h2 id="install-a-ca-signed-certificate">Install a CA-Signed Certificate<a class="headerlink" href="#install-a-ca-signed-certificate" title="Permanent link">&para;</a></h2>
+<p>These steps are for <strong>one appliance</strong>. For two servers, or for Windows and Linux, use <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/certificates.html">Cisco's certificate guide</a>.</p>
+<ol>
+<li>Make the request on the DCNM server. The key stays there, so you don't need to copy it:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>appmgr<span class="w"> </span>afw<span class="w"> </span>gen-csr
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li>Send the request to your certificate authority. It must match <strong>this</strong> server</li>
+<li>You get up to three certificates: the server's, the intermediate and the root. Join them into <strong>one <code>.pem</code> file</strong></li>
+<li>Copy it to <code>/var/tmp</code> on the DCNM server</li>
+<li>Install it. <strong>DCNM is offline during this step:</strong></li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>appmgr<span class="w"> </span>stop<span class="w"> </span>all
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>appmgr<span class="w"> </span>afw<span class="w"> </span>install-CA-signed-cert<span class="w"> </span>/var/tmp/&lt;file&gt;.pem
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>appmgr<span class="w"> </span>start<span class="w"> </span>all
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>appmgr<span class="w"> </span>afw<span class="w"> </span>show-cert-details
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li>Open the web page in a browser. Check the name, the dates and that there's no warning</li>
+<li>If you use the SAN Client, download it again</li>
+</ol>
 <h2 id="replace-a-certificate-safely">Replace a Certificate Safely<a class="headerlink" href="#replace-a-certificate-safely" title="Permanent link">&para;</a></h2>
 <p><strong>Don't use the old certificate example.</strong> It saved an unencrypted private key in <code>/tmp</code>. It also put keystore passwords in commands, then restarted DCNM with no plan to undo the change.</p>
 <ol>
@@ -7612,56 +7688,39 @@
 <p>If you used the old example with a real key or password, <strong>tell your security team</strong>. They
 can decide whether to replace the certificate and key, and how to do it without stopping
 other tools.</p>
+<h2 id="check-when-it-expires">Check When It Expires<a class="headerlink" href="#check-when-it-expires" title="Permanent link">&para;</a></h2>
+<p>Run this from another computer. It only reads the certificate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;dcnm-name&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;dcnm-name&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-enddate
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Put the date in your calendar, at least a month early. This shows the date, but it <strong>doesn't</strong> prove that the certificate is trusted.</p>
 <h2 id="encrypt-a-backup">Encrypt a Backup<a class="headerlink" href="#encrypt-a-backup" title="Permanent link">&para;</a></h2>
 <p>Make the backup with Cisco's <code>appmgr backup</code> first. Then encrypt the finished file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">BACKUP</span><span class="o">=</span><span class="s2">"&lt;backup-file&gt;"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">RECIPIENT</span><span class="o">=</span><span class="s2">"&lt;backup-key-id&gt;"</span><span class="w">    </span><span class="c1"># keep the private key on another system</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>sha256sum<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.sha256"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>gpg<span class="w"> </span>--encrypt<span class="w"> </span>--recipient<span class="w"> </span><span class="s2">"</span><span class="nv">$RECIPIENT</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Encrypted: </span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="o">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="o">(</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">BACKUP</span><span class="o">=</span><span class="s2">"&lt;backup-file&gt;"</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">RECIPIENT</span><span class="o">=</span><span class="s2">"&lt;backup-key-id&gt;"</span><span class="w">    </span><span class="c1"># keep the private key on another system</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>sha256sum<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.sha256"</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>gpg<span class="w"> </span>--encrypt<span class="w"> </span>--recipient<span class="w"> </span><span class="s2">"</span><span class="nv">$RECIPIENT</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">"</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="o">[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span><span class="w"> </span><span class="o">]</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Encrypted: </span><span class="nv">$BACKUP</span><span class="s2">.gpg"</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="o">)</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html
 </code></pre></div>
 <p>Copy both new files to another server. On the system that has the private key, decrypt a copy and compare its checksum. Don't delete the original until that works. Don't pipe a backup straight into <code>gzip</code> or <code>gpg</code> without <code>pipefail</code>: a failed backup can look like it worked.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check DCNM certificate expiry</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dcnm-dc1.corp.example.com:443<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-servername<span class="w"> </span>dcnm-dc1.corp.example.com<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Days until expiry</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="s2">from datetime import datetime</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="s2">import subprocess</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="s2">out = subprocess.run(['openssl','s_client','-connect',</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="s2">  'dcnm-dc1.corp.example.com:443','-servername','dcnm-dc1.corp.example.com'],</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="s2">  capture_output=True, input=b'')</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="s2">cert = subprocess.run(['openssl','x509','-noout','-enddate'],</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="s2">  input=out.stdout, capture_output=True).stdout.decode()</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="s2">import re</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="s2">d = re.search(r'notAfter=(.*)', cert).group(1).strip()</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="s2">exp = datetime.strptime(d, '%b %d %H:%M:%S %Y %Z')</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="s2">print(f'Expires in {(exp-datetime.utcnow()).days} days: {exp.date()}')</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="s2">"</span>
-</code></pre></div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li>The browser shows your certificate, with no warning</li>
+<li>Everything that connects to DCNM still works</li>
+<li>You can decrypt a test copy of a backup</li>
 </ul>
-<hr />
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Cisco Dcnm — Hardening</a></li>
-<li><a href="../authentication/">Cisco Dcnm — Authentication</a></li>
-<li><a href="../access-control/">Cisco Dcnm — Access Control</a></li>
+<li><a href="../hardening/">Cisco DCNM — Hardening</a></li>
+<li><a href="../../operations/backup-restore/">Cisco DCNM — Backup and Restore</a></li>
 </ul>
 
 
@@ -7685,7 +7744,7 @@ other tools.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

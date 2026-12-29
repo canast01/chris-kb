@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Back up a Cisco DCNM 11.5 appliance with appmgr, save the zoning from the switches, and restore onto a new appliance.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Backup and Restore", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Backup and Restore", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up a Cisco DCNM 11.5 appliance with appmgr, save the zoning from the switches, and restore onto a new appliance.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Back up a Cisco DCNM 11.5 appliance with appmgr, save the zoning from the switches, and restore onto a new appliance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Back up a Cisco DCNM 11.5 appliance with appmgr, save the zoning from the switches, and restore onto a new appliance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/backup-restore.png" />
 </head>
   
@@ -2200,6 +2200,39 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#back-up-the-appliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Back Up the Appliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#save-the-zoning-too" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Save the Zoning Too
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore
       
     </span>
   </a>
@@ -7688,16 +7721,23 @@
 
 
 <h1 id="cisco-dcnm-backup-and-restore">Cisco DCNM — Backup and Restore<a class="headerlink" href="#cisco-dcnm-backup-and-restore" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco DCNM — Backup and Restore" src="../../../../../assets/san-cisco-cisco-dcnm-operations-backup-restore.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">DCNM is no longer supported</p>
-<p>Cisco support ended on <strong>April 30, 2026</strong> for DCNM <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">11.5(1)-11.5(4)</a>, and on
-<strong>October 31, 2025</strong> for <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-manager-11-0x-11-4x-eol.html">11.0-11.4</a>. Cisco names Nexus Dashboard Fabric
-Controller (NDFC) as the replacement. Plan your move, and use these pages only to run
-DCNM until then.</p>
+<div class="kb-summary">
+<p>Back up a DCNM appliance, save the zoning from the switches, and restore onto a new appliance.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
 </div>
-<p><strong>Back up (DCNM 11.x appliance):</strong> use Cisco's <code>appmgr backup</code>, not <code>pg_dumpall</code>. For the steps, see <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html">Disaster Recovery</a>.</p>
+<p><img alt="Cisco DCNM — Backup and Restore diagram: Run appmgr backup, Copy it to another server, Compare the checksums, Save the zoning from the switches" src="kroki-generated-b30c9bf2-2116-30d3-ab5c-aad192435f2a.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>, and use this page only until then.</p>
+</div>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Access:</strong> root on the appliance, and a place on another server for the copy</li>
+<li><strong>Storage traffic:</strong> DCNM isn't in the storage path. If it stops, hosts keep their storage</li>
+<li><strong>Changes:</strong> read the SAN Insights note below before you make a backup. A restore needs approval and a planned time</li>
+</ul>
+<h2 id="back-up-the-appliance">Back Up the Appliance<a class="headerlink" href="#back-up-the-appliance" title="Permanent link">&para;</a></h2>
+<p>Use Cisco's <code>appmgr backup</code>, not <code>pg_dumpall</code>. For the steps, see <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html">Disaster Recovery</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Run on the appliance. In a cluster, run it on every node (active, standby and compute).</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>appmgr<span class="w"> </span>backup
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -7712,22 +7752,15 @@ DCNM until then.</p>
 <li><strong>SAN Insights:</strong> Cisco's upgrade steps say not to run <code>appmgr backup</code> if you use it. Read <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/upgrading_cisco_dcnm.html">Upgrading DCNM</a> first.</li>
 <li><strong>Windows and RHEL installs</strong> are different. Follow Cisco's guide for your install type.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Key configuration directories</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>tar<span class="w"> </span>-czf<span class="w"> </span>/var/backup/dcnm/dcnm-config-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>/usr/local/cisco/dcm/dcnm/conf/<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>/etc/ssl/dcnm/<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>/var/dcnm/
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>scp<span class="w"> </span>/var/backup/dcnm/dcnm-config-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tar.gz<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span>bkp@backup-server.corp.example.com:/backups/dcnm/config/
-</code></pre></div>
-<p><strong>Zoning:</strong> save this from the switches too, so you don't need DCNM to recover it. On one switch in each fabric, for every VSAN:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>show zoneset active vsan &lt;vsan-id&gt;
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>show zoneset vsan &lt;vsan-id&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>show device-alias database
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>show running-config
+<h2 id="save-the-zoning-too">Save the Zoning Too<a class="headerlink" href="#save-the-zoning-too" title="Permanent link">&para;</a></h2>
+<p>Save the zoning from the switches too, so you don't need DCNM to recover it. On one switch in each fabric, for every VSAN:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>show zoneset active vsan &lt;vsan-id&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>show zoneset vsan &lt;vsan-id&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>show device-alias database
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>show running-config
 </code></pre></div>
 <p>Save the output on another server, and check that it's complete. <code>show running-config</code> can include sensitive information. See Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/mds9000/sw/9x/configuration/fabric/cisco-mds-9000-nx-os-fabric-configuration-guide-9x.html">Fabric Configuration Guide</a>.</p>
+<h2 id="restore">Restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Don't delete the DCNM databases to restore them</p>
 <p>Our old steps ran <code>DROP DATABASE</code> before checking the backup. If the backup was bad,
@@ -7735,32 +7768,21 @@ the data was lost. Use Cisco's steps, and keep the old system until you've check
 the new one. Never run both with the same IP address.</p>
 </div>
 <p><strong>One server:</strong> install a <strong>new</strong> appliance, and choose the backup file in the web installer. Then check the services:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>appmgr<span class="w"> </span>status<span class="w"> </span>all
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>appmgr<span class="w"> </span>status<span class="w"> </span>all
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
 </code></pre></div>
 <p><strong>Clusters:</strong> install new nodes with the <strong>same hostnames</strong>, then restore each one from <strong>its own backup</strong> in Cisco's order: active, standby, then compute. Follow all of Cisco's <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html">cluster steps</a>. They use a special restore setting, and telemetry must be stopped first. Check each file name, because Cisco's example for the third compute node uses the standby node's backup. DCNM isn't supported any more, so <strong>practice the restore first</strong>.</p>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
-</ul>
-<hr />
-<hr />
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The backup is on another server, and its checksum matches</li>
+<li>After a restore, every service is running and every fabric is managed</li>
+<li>The zoning in DCNM matches the switches</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Cisco Dcnm — Procedures</a></li>
-<li><a href="../health-checks/">Cisco Dcnm — Health Checks</a></li>
-<li><a href="../../troubleshooting/common-issues/">Cisco Dcnm — Common Issues</a></li>
+<li><a href="../install-upgrade/">Cisco DCNM — Install and Upgrade</a></li>
+<li><a href="../../security/encryption/#encrypt-a-backup">Cisco DCNM — Encryption</a></li>
 </ul>
 
 
@@ -7784,7 +7806,7 @@ the new one. Never run both with the same IP address.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

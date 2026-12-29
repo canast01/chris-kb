@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Rebuild a Cisco DCNM 11.5(4) SAN server when you have to, and why a new installation should be Nexus Dashboard instead.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Index - Chris KB</title>
+        <title>Cisco DCNM — Initial Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Index", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Initial Deployment", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rebuild a Cisco DCNM 11.5(4) SAN server when you have to, and why a new installation should be Nexus Dashboard instead.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Index - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Cisco DCNM — Initial Deployment - Chris KB" />
+<meta property="og:description" content="Rebuild a Cisco DCNM 11.5(4) SAN server when you have to, and why a new installation should be Nexus Dashboard instead." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Index - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Cisco DCNM — Initial Deployment - Chris KB" />
+<meta property="twitter:description" content="Rebuild a Cisco DCNM 11.5(4) SAN server when you have to, and why a new installation should be Nexus Dashboard instead." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#before-you-begin" class="md-skip">
+        <a href="#cisco-dcnm-initial-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Index
+              Cisco DCNM — Initial Deployment
             
           </span>
         </div>
@@ -7378,201 +7378,97 @@
   
 
 
-<p><img alt="Index diagram: Plan, Prerequisites, Deploy DCNM OVA, Initial Setup Wizard, Add First Fabric, Configure LAN Fabric (VXLAN or Classic), Deploy Switches, Validate" src="kroki-generated-0fbba984-9ed4-3508-aaef-4598b901cc36.svg" /></p>
+<h1 id="cisco-dcnm-initial-deployment">Cisco DCNM — Initial Deployment<a class="headerlink" href="#cisco-dcnm-initial-deployment" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Rebuild a DCNM server when you have to, and why a new installation should be Nexus Dashboard instead.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
+</div>
+<p><img alt="Cisco DCNM — Initial Deployment diagram: Are you replacing a broken DCNM?, Install Nexus Dashboard, Find the backup, Install the same version" src="kroki-generated-b84b9246-cbfc-3cc6-9a14-5a8683a2aca4.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../nexus-dashboard/deploy/">Nexus Dashboard</a>, and use this page only until then.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">Don't install DCNM for a new site</p>
+<p>Use <a href="../../nexus-dashboard/deploy/">Nexus Dashboard</a>. The only good reason to install DCNM now is to <strong>rebuild a broken server</strong>, so that you can get your data out and move.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> admin credentials for the target system and any upstream dependencies (DNS, NTP, vCenter, directory services)</li>
-<li><strong>Timing:</strong> safe to run during a scheduled maintenance window; allow 1-2 hours for initial deployment</li>
-<li><strong>Dependencies:</strong> network connectivity verified; DNS resolvable; NTP configured; any licence keys available</li>
-<li><strong>Logging:</strong> record every IP address, hostname, and credential set assigned during this deployment</li>
+<li><strong>Backup:</strong> the DCNM backup file, and the <strong>exact version</strong> it came from</li>
+<li><strong>Files:</strong> the installer for that version, if Cisco still lets you download it</li>
+<li><strong>Network:</strong> the old server's name and addresses, plus DNS and time servers</li>
+<li><strong>The old server:</strong> turned off. Never run both with the same address</li>
 </ul>
-<hr />
-<h1 id="cisco-dcnm-initial-deployment">Cisco DCNM — Initial Deployment<a class="headerlink" href="#cisco-dcnm-initial-deployment" title="Permanent link">&para;</a></h1>
-<p>This guide covers deploying Cisco Data Center Network Manager (DCNM) from OVA installation through adding a first fabric. DCNM (now integrated into Nexus Dashboard Fabric Controller, NDFC) is Cisco's centralized management platform for Nexus data center switching fabrics — covering both SAN (MDS) and LAN (Nexus VXLAN/Classic) fabrics.</p>
-<p>Note: Cisco renamed DCNM to NDFC starting with version 12.x on the Nexus Dashboard platform. This guide covers standalone DCNM 11.x deployment; for NDFC 12.x+ see the Nexus Dashboard deployment guide.</p>
-<hr />
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>DCNM VM requirements:</strong></p>
-<ul>
-<li>vSphere 7.0 or later for OVA deployment</li>
-<li>DCNM "Compute" node: 8 vCPU, 32 GB RAM, 500 GB disk</li>
-<li>DCNM "Management" node (HA deployment): matching specs for second VM</li>
-<li>Static IP addresses for each node and a virtual IP (VIP) for HA failover</li>
-</ul>
-<p><strong>Network:</strong></p>
-<ul>
-<li>Management VLAN: DCNM management interfaces must reach Nexus/MDS switch management interfaces (MGMT0)</li>
-<li>Ports inbound to DCNM from switches:</li>
-<li>UDP 162: SNMP traps</li>
-<li>TCP 443: REST API (Nexus switches call back to DCNM for telemetry)</li>
-<li>Ports from DCNM to switches:</li>
-<li>TCP 22: SSH (configuration push)</li>
-<li>UDP 161: SNMP polling</li>
-<li>TCP 443: NX-API and gRPC telemetry collection</li>
-</ul>
-<p><strong>Cisco switch requirements:</strong></p>
-<ul>
-<li>Nexus switches running NX-OS 9.3(x) or later for LAN fabric</li>
-<li>MDS switches running NX-OS 8.4(x) or later for SAN fabric</li>
-<li>Switches require mgmt0 interface reachable from DCNM</li>
-<li><code>feature nxapi</code> and <code>feature telemetry</code> enabled on Nexus switches</li>
-<li>SNMP community string configured on all switches</li>
-</ul>
-<hr />
-<h2 id="deploy-dcnm-ova">Deploy DCNM OVA<a class="headerlink" href="#deploy-dcnm-ova" title="Permanent link">&para;</a></h2>
+<h2 id="check-the-size">Check the Size<a class="headerlink" href="#check-the-size" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>CPUs</th>
+<th>Memory</th>
+<th>Disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab</td>
+<td>8</td>
+<td>24 GB</td>
+<td>500 GB</td>
+</tr>
+<tr>
+<td>Production</td>
+<td>16</td>
+<td>32 GB</td>
+<td>500 GB</td>
+</tr>
+<tr>
+<td>With SAN Insights (Linux or appliance only)</td>
+<td>32</td>
+<td>128 GB</td>
+<td>2 TB</td>
+</tr>
+</tbody>
+</table>
+<p>If the old Elasticsearch database is over <strong>250 GB</strong>, Cisco says you need more than 500 GB of disk. These sizes are from the <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/release-notes/cisco-dcnm-release-notes-1154/system_requirements.html">11.5(4) release notes</a>.</p>
+<h2 id="install-the-appliance">Install the Appliance<a class="headerlink" href="#install-the-appliance" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Download the DCNM OVA file from Cisco Software Download (search "DCNM" and select the latest 11.x release).</li>
-<li>In vSphere Client, navigate to the target cluster and select <strong>Actions &gt; Deploy OVF Template</strong>.</li>
-<li>Upload the OVA. During deployment:</li>
-<li>Select the correct network mappings:<ul>
-<li><code>eth0</code>: Management network (must reach switch MGMT0 interfaces)</li>
-<li><code>eth1</code>: Data/Fabric network (used for switch programming in some deployments)</li>
-</ul>
-</li>
-<li>Set the deployment profile:<ul>
-<li><strong>Small (Lite mode):</strong> Up to 25 switches, lab use</li>
-<li><strong>Medium:</strong> Up to 150 switches</li>
-<li><strong>Large:</strong> Up to 500 switches</li>
-</ul>
-</li>
-<li>Power on the VM after deployment. Wait 10–15 minutes for DCNM services to start. Monitor progress via VM console.</li>
+<li>Deploy the OVA in vSphere, or start the server from the ISO</li>
+<li>Open the console. When it's ready, it shows a <strong>web address</strong></li>
+<li>Open that address in a browser, and choose <strong>Get Started</strong></li>
+<li>Choose <strong>Fresh installation with backup file for restore</strong>, and select your backup</li>
+<li>Follow the wizard with the <strong>same</strong> settings as the old server</li>
+<li>Keep the passwords in your password vault. Don't send them in email or chat</li>
 </ol>
-<p><strong>Initial IP configuration:</strong></p>
-<ol>
-<li>Access the VM console. Log in with <code>root</code> / the password set in the OVA deployment wizard.</li>
-<li>Run the DCNM installation wizard:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/root/packaged-files/scripts/appmgr<span class="w"> </span>initial_setup
-</code></pre></div>
-<p>The wizard prompts for:</p>
-<ul>
-<li>Management IP, subnet mask, gateway</li>
-<li>DNS server</li>
-<li>NTP server</li>
-<li>Admin password for DCNM</li>
-</ul>
-<p>After the wizard completes, DCNM restarts its services.</p>
-<hr />
-<h2 id="initial-setup-wizard">Initial Setup Wizard<a class="headerlink" href="#initial-setup-wizard" title="Permanent link">&para;</a></h2>
-<p>Access DCNM at <code>https://&lt;dcnm_mgmt_ip&gt;</code>.</p>
-<ol>
-<li>Log in with <code>admin</code> and the password set during initial setup.</li>
-<li>The <strong>Getting Started</strong> wizard launches. Work through each page:</li>
-</ol>
-<p><strong>License upload:</strong>
-   - Upload the DCNM license file (<code>.lic</code>) obtained from Cisco. Without a valid license, switch count is limited.
-   - Navigate to <strong>Administration &gt; Licensing</strong> and upload the file.</p>
-<p><strong>Email notification:</strong>
-   - Under <strong>Administration &gt; DCNM Settings &gt; Email</strong>, configure the SMTP relay and notification addresses.
-   - Send a test email to confirm delivery.</p>
-<p><strong>User management:</strong>
-   - Create role-based accounts under <strong>Administration &gt; Users</strong>:
-     - Network operator (read-only)
-     - Network administrator (full access)
-   - Configure TACACS+ or RADIUS for centralized authentication if available.</p>
-<p><strong>SNMP settings:</strong>
-   - Navigate to <strong>Administration &gt; SNMP Configuration</strong>.
-   - Set the community string that DCNM will use to poll switches.
-   - Set the SNMP trap listener (DCNM automatically listens on UDP 162).</p>
-<hr />
-<h2 id="add-first-fabric">Add First Fabric<a class="headerlink" href="#add-first-fabric" title="Permanent link">&para;</a></h2>
-<p>DCNM manages networks through "fabrics" — logical groupings of switches.</p>
-<p><strong>For a SAN fabric (MDS switches):</strong></p>
-<ol>
-<li>Navigate to <strong>SAN &gt; Fabrics &gt; Add Fabric</strong>.</li>
-<li>Select <strong>SAN Fabric</strong>.</li>
-<li>Enter:</li>
-<li>Fabric name (e.g., <code>fabric_a_san</code>)</li>
-<li>Seed switch IP (the management IP of one MDS switch)</li>
-<li>Admin credentials and SNMP community string</li>
-<li>Click <strong>Save &amp; Deploy</strong>. DCNM connects to the seed switch and discovers the entire VSAN topology.</li>
-<li>Verify all MDS switches appear in <strong>SAN &gt; Switches</strong> with correct VSAN assignments.</li>
-</ol>
-<p><strong>For a LAN fabric (Nexus switches — VXLAN BGP EVPN or Classic mode):</strong></p>
-<ol>
-<li>Navigate to <strong>LAN &gt; Fabrics &gt; Create Fabric</strong>.</li>
-<li>Select the fabric template:</li>
-<li><strong>Easy Fabric (VXLAN BGP EVPN):</strong> For new VXLAN deployments</li>
-<li><strong>Classic LAN:</strong> For existing switched networks without VXLAN</li>
-<li>Set fabric parameters:</li>
-<li>Fabric name</li>
-<li>BGP ASN (for VXLAN EVPN fabric)</li>
-<li>Underlay IP range (DCNM auto-assigns loopback and P2P IPs from this range)</li>
-<li>NTP server, DNS, DHCP server details</li>
-<li>Click <strong>Save</strong>. The fabric template is created.</li>
-</ol>
-<hr />
-<h2 id="configure-lan-fabric-vxlan-or-classic">Configure LAN Fabric (VXLAN or Classic)<a class="headerlink" href="#configure-lan-fabric-vxlan-or-classic" title="Permanent link">&para;</a></h2>
-<p><strong>For VXLAN BGP EVPN fabric — add spine and leaf switches:</strong></p>
-<ol>
-<li>Navigate to <strong>LAN &gt; Fabrics &gt; [fabric_name] &gt; Switches &gt; Add Switches</strong>.</li>
-<li>Enter the management IPs of the spine switches first, then leaf switches.</li>
-<li>DCNM discovers each switch and imports its current configuration.</li>
-<li>Assign roles:</li>
-<li><strong>Spine:</strong> Connects leaves; runs BGP route reflector</li>
-<li><strong>Leaf:</strong> Connects hosts and storage; runs VXLAN VTEP</li>
-<li>Click <strong>Recalculate &amp; Deploy</strong> to generate and push the underlay configuration (IS-IS or OSPF, BGP, loopbacks, PIM) to all switches.</li>
-</ol>
-<p><strong>Configure VRFs and Networks:</strong></p>
-<ol>
-<li>Navigate to <strong>LAN &gt; Fabrics &gt; [fabric_name] &gt; Networks &gt; Create Network</strong>.</li>
-<li>Set the network name, VLAN ID, and Layer 3 gateway IP.</li>
-<li>Attach the network to the appropriate leaf switch ports.</li>
-<li>Deploy the configuration.</li>
-</ol>
-<hr />
-<h2 id="deploy-switches">Deploy Switches<a class="headerlink" href="#deploy-switches" title="Permanent link">&para;</a></h2>
-<p>After the fabric is configured, DCNM pushes configuration to switches via SSH and NX-API.</p>
-<ol>
-<li>Navigate to <strong>LAN &gt; Fabrics &gt; [fabric_name] &gt; Topology</strong>.</li>
-<li>The topology view shows all switches. Any switch with pending changes shows an orange indicator.</li>
-<li>Click <strong>Deploy All</strong> to push configuration to all switches simultaneously.</li>
-<li>Monitor the deployment log under <strong>LAN &gt; Fabrics &gt; [fabric_name] &gt; Deployment</strong>.</li>
-<li>Each switch transitions from <strong>Config Drifted</strong> (before deployment) to <strong>In Sync</strong> (after successful deployment).</li>
-</ol>
-<p><strong>Verify switch sync status:</strong></p>
-<ol>
-<li>Navigate to <strong>LAN &gt; Fabrics &gt; [fabric_name] &gt; Switches</strong>.</li>
-<li>All switches should show <strong>Policy Status: In Sync</strong> and <strong>Config Status: In Sync</strong>.</li>
-</ol>
-<hr />
+<p>The installer uses port <strong>2443</strong> until it finishes. For Windows, Linux or two servers, follow <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/installing_cisco_dcnm.html">Cisco's installation guide</a>.</p>
+<p>If you <strong>don't</strong> have a backup, don't rebuild DCNM. Install Nexus Dashboard and add the fabrics there, because the switches still have all their settings.</p>
 <h2 id="validate">Validate<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<p><strong>Fabric health:</strong></p>
-<ol>
-<li>Navigate to <strong>Dashboard &gt; Overview</strong>. The dashboard shows fabric health score, switch count, and any active alarms.</li>
-<li>Verify all discovered switches are <strong>reachable</strong> (green) in <strong>LAN/SAN &gt; Switches</strong> view.</li>
-<li>Check the event log under <strong>Monitor &gt; Events</strong> — no critical events should be present post-deployment.</li>
-</ol>
-<p><strong>Configuration consistency:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On a deployed Nexus switch, confirm DCNM-generated config is applied:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>show<span class="w"> </span>running-config<span class="w"> </span><span class="p">|</span><span class="w"> </span>include<span class="w"> </span>nv<span class="w"> </span>overlay
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>show<span class="w"> </span>bgp<span class="w"> </span>l2vpn<span class="w"> </span>evpn<span class="w"> </span>summary
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># BGP neighbors (spine) should show Established state</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>appmgr<span class="w"> </span>status<span class="w"> </span>all
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h
 </code></pre></div>
-<p><strong>SNMP trap test:</strong></p>
-<ol>
-<li>On one of the managed switches, generate a link-down event by shutting down an access port.</li>
-<li>In DCNM under <strong>Monitor &gt; Events</strong>, the event should appear within 30 seconds.</li>
-</ol>
-<p><strong>Save DCNM application backup:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># From DCNM CLI:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>appmgr<span class="w"> </span>backup
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Creates a .tar.gz backup of the DCNM database and configuration</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Store this in an external location</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
+<ol>
+<li>Log in to the web page</li>
+<li>Go to <strong>Inventory &gt; Discovery &gt; SAN Switches</strong>, and check that every fabric is <strong>managedContinuously</strong></li>
+<li>Compare the zoning in DCNM with the switches</li>
+<li>Install the last security update, and limit access. See <a href="../security/hardening/">Hardening</a></li>
+<li><a href="../operations/backup-restore/">Make a new backup</a></li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Cluster health:</strong> all nodes show online in the management UI</li>
-<li><strong>Volume access:</strong> mount a test LUN/NFS export from a host and confirm read/write</li>
-<li><strong>Replication:</strong> confirm replication partner shows last-sync within RPO window</li>
+<li>Every service is running, and people can log in</li>
+<li>Every fabric and switch is there</li>
+<li>You have a date for the move to Nexus Dashboard</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Cisco Dcnm — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Cisco Dcnm — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Cisco Dcnm — How It Works</a></li>
+<li><a href="../operations/install-upgrade/">Cisco DCNM — Install and Upgrade</a></li>
+<li><a href="../troubleshooting/escalation/#move-to-nexus-dashboard">Cisco DCNM — Escalation</a></li>
 </ul>
 
 
@@ -7596,7 +7492,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Cisco DCNM operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about running Cisco DCNM for SAN after support ended: versions, backups, licenses and the move to Nexus Dashboard.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Cisco DCNM operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about running Cisco DCNM for SAN after support ended: versions, backups, licenses and the move to Nexus Dashboard.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Cisco DCNM operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about running Cisco DCNM for SAN after support ended: versions, backups, licenses and the move to Nexus Dashboard." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Cisco DCNM operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about running Cisco DCNM for SAN after support ended: versions, backups, licenses and the move to Nexus Dashboard." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/faq.png" />
 </head>
   
@@ -2338,7 +2338,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7728,40 +7728,48 @@
 
 
 <h1 id="cisco-dcnm-frequently-asked-questions">Cisco DCNM — Frequently Asked Questions<a class="headerlink" href="#cisco-dcnm-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em></p>
 <div class="kb-summary">
-<p>Common questions about Cisco DCNM operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers about running DCNM for SAN after support ended.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
 </div>
-<p><img alt="Cisco DCNM — Frequently Asked Questions" src="../../../../../assets/san-cisco-cisco-dcnm-operations-faq.svg" /></p>
+<p><img alt="Cisco DCNM — Frequently Asked Questions diagram: Is DCNM still working?, Back it up and limit access, Manage the switches with SSH, Move to Nexus Dashboard, Yes" src="kroki-generated-0899f8e6-64c7-378d-aa1c-1fb2e6acc3e3.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
 <h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What DCNM version is recommended?</strong>
-A: None. Cisco support for DCNM 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on April 30, 2026</a>. Plan a move to Nexus Dashboard Fabric Controller (NDFC). Check which versions work with your switches first.</p>
-<p><strong>Q: How do I check the current Cisco DCNM version?</strong>
-A: <code>show version  # on DCNM CLI</code></p>
+A: None. Cisco support for DCNM 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on April 30, 2026</a>. Move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>.</p>
+<p><strong>Q: What happens if DCNM stops working?</strong>
+A: Hosts keep their storage, because DCNM isn't in the storage path. You lose its alerts, charts and tools. You can still manage each switch with SSH.</p>
+<p><strong>Q: How do I see which version I have?</strong>
+A: Look in the web page's help or about box. If you upgraded, clear your browser's cache first, because it can show the old one.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default fabric management mode and when should it change?</strong>
-A: Monitor mode (read-only) is the default after initial setup. Switch to Managed mode to allow DCNM to push configuration changes to switches. Change under Fabric Settings → Fabric Type.</p>
-<p><strong>Q: How do I enable DCNM telemetry streaming for real-time fabric metrics?</strong>
-A: Configure Telemetry under Administration → Performance Setup. Select switches, enable gRPC streaming, and set the collection interval. Requires Nexus switches with NX-OS 9.3.5+ for full telemetry support.</p>
+<p><strong>Q: How do I add a fabric?</strong>
+A: Use <strong>Inventory &gt; Discovery &gt; SAN Switches &gt; Add</strong>, with SNMPv3. See <a href="../procedures/#add-a-fabric">Add a Fabric</a>.</p>
+<p><strong>Q: Why isn't my fabric in the SAN Collections list?</strong>
+A: Only licensed fabrics appear there. See <a href="../common-issues/#a-fabric-has-no-performance-data">Known Issues</a>.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade DCNM without disrupting fabric management?</strong>
-A: Back up DCNM database. Upgrade DCNM appliance via the inline upgrade process. During upgrade, switch management is unavailable but fabric forwarding continues unaffected. Plan for 30-60 minute management outage.</p>
-<p><strong>Q: What is the correct procedure to add a new switch to DCNM?</strong>
-A: Ensure DCNM can reach the switch management IP. Go to Fabric → Add Switches → Discover. Enter the seed IP, credentials, and SNMP community. DCNM discovers neighbours via CDP/LLDP and adds them automatically.</p>
+<p><strong>Q: Should I still upgrade DCNM?</strong>
+A: Only if you need 11.5(4) to move to Nexus Dashboard. See <a href="../install-upgrade/#only-upgrade-to-leave">Install and Upgrade</a>.</p>
+<p><strong>Q: How do I restart DCNM?</strong>
+A: On an appliance, use <code>appmgr stop all</code>, then <code>appmgr start all</code>. With two servers, the order matters. See <a href="../cli-reference/#restart-dcnm">Restart DCNM</a>.</p>
+<p><strong>Q: Can I install Linux updates on the appliance?</strong>
+A: Don't use <code>yum</code> on it. Cisco fixed the appliance with its own update files, and there are no new ones. See <a href="../../security/hardening/">Hardening</a>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: DCNM shows 'Out-of-Sync' for a switch. What does it mean?</strong>
-A: The switch running config does not match what DCNM expects to have deployed. Use Fabric → Deploy → Recalculate and Deploy to reconcile. Review the diff before deploying to avoid unexpected config changes.</p>
-<p><strong>Q: DCNM inventory refresh is very slow — where do I start?</strong>
-A: Check DCNM server resource utilisation. Verify SNMP connectivity to all switches. Reduce poller frequency for large fabrics. Split very large fabrics into multiple DCNM-managed domains if needed.</p>
+<p><strong>Q: DCNM and a switch show different things. Which one is right?</strong>
+A: Trust the switch. Then <a href="../procedures/#rediscover-a-fabric">rediscover the fabric</a>.</p>
+<p><strong>Q: Can I open a Cisco case for DCNM?</strong>
+A: Support has ended. You can still open one for the MDS switches, if they have a contract. See <a href="../../troubleshooting/escalation/">Escalation</a>.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up DCNM?</strong>
-A: Weekly via DCNM Administration → Backup &amp; Restore. Backup includes the database and switch configurations. Store off-appliance. Back up before any software upgrade.</p>
-<p><strong>Q: Can I restore a single switch configuration from DCNM backup?</strong>
-A: Yes — individual switch configs are stored in DCNM. Go to Configure → Backup → select the switch and restore point. This restores only that switch's configuration, not the full DCNM database.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+A: Back it up on a schedule that matches how much history you can afford to lose, and before every change. Keep the copy on another server.</p>
+<p><strong>Q: Does a DCNM backup include my zoning?</strong>
+A: Don't count on it. The switches hold the real zoning, so <a href="../backup-restore/#save-the-zoning-too">save it from them</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Cisco DCNM Operations</a></li>
-<li><a href="../../troubleshooting/">Cisco DCNM Troubleshooting</a></li>
+<li><a href="../">Cisco DCNM — Operations</a></li>
+<li><a href="../../troubleshooting/">Cisco DCNM — Troubleshooting</a></li>
 </ul>
 
 
@@ -7785,7 +7793,7 @@ A: Yes — individual switch configs are stored in DCNM. Go to Configure → Bac
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:59:21 UTC"><span class="timeago" datetime="2026-11-29T08:59:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:59:21 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     

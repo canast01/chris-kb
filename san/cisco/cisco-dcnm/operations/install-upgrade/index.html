@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Which Cisco DCNM versions can move to 11.5(4), how to prepare, and how to take DCNM off your MDS switches after you leave it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Install and Upgrade", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Which Cisco DCNM versions can move to 11.5(4), how to prepare, and how to take DCNM off your MDS switches after you leave it.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — Install and Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Which Cisco DCNM versions can move to 11.5(4), how to prepare, and how to take DCNM off your MDS switches after you leave it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/install-upgrade.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — Install and Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Which Cisco DCNM versions can move to 11.5(4), how to prepare, and how to take DCNM off your MDS switches after you leave it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/operations/install-upgrade.png" />
 </head>
   
@@ -2340,6 +2340,50 @@
     <span class="md-ellipsis">
       
         Before you begin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#only-upgrade-to-leave" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Only Upgrade to Leave
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prepare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prepare
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade-an-appliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade an Appliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retire-dcnm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retire DCNM
       
     </span>
   </a>
@@ -7688,61 +7732,128 @@
 
 
 <h1 id="cisco-dcnm-install-and-upgrade">Cisco DCNM — Install and Upgrade<a class="headerlink" href="#cisco-dcnm-install-and-upgrade" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em>
-<img alt="Cisco DCNM — Install and Upgrade" src="../../../../../assets/san-cisco-cisco-dcnm-operations-install-upgrade.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the primary (active) DCNM node</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh<span class="w"> </span>root@dcnm-dc1-active.corp.example.com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Run HA setup utility</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-setup.sh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--primary<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--vip<span class="w"> </span><span class="m">10</span>.10.5.15<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--peer<span class="w"> </span><span class="m">10</span>.10.5.11<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--password<span class="w"> </span>&lt;ha-password&gt;
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># On the secondary (standby) node</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ssh<span class="w"> </span>root@dcnm-dc1-standby.corp.example.com
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-setup.sh<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span>--secondary<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span>--vip<span class="w"> </span><span class="m">10</span>.10.5.15<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span>--peer<span class="w"> </span><span class="m">10</span>.10.5.10<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--password<span class="w"> </span>&lt;ha-password&gt;
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># Verify HA status from active node</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>/usr/local/cisco/dcm/dcnm/bin/dcnm-ha-status.sh
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># Expected: ACTIVE/STANDBY pair, VIP reachable</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On each MDS switch</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>no<span class="w"> </span>snmp-server<span class="w"> </span>host<span class="w"> </span>&lt;dcnm-ip&gt;<span class="w"> </span>traps<span class="w"> </span>version<span class="w"> </span><span class="m">3</span><span class="w"> </span>priv<span class="w"> </span>dcnm_poll
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Remove syslog forwarding to DCNM</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>no<span class="w"> </span>logging<span class="w"> </span>server<span class="w"> </span>&lt;dcnm-ip&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Remove DCNM service account</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>no<span class="w"> </span>username<span class="w"> </span>dcnm_mgmt
-</code></pre></div>
+<div class="kb-summary">
+<p>Which DCNM versions can move to 11.5(4), how to prepare, and how to retire DCNM.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (SAN)</em></p>
+</div>
+<p><img alt="Cisco DCNM — Install and Upgrade diagram: Which version do you have?, 11.5(4), 11.5(1) or 11.5(2), Older, Upgrade to 11.5(4), Check the path with Cisco" src="kroki-generated-4465a9bf-0dac-3402-99d2-d65e529f97f8.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Cisco no longer supports DCNM</p>
+<p>Support for 11.5 <a href="https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/prime-data-center-network-manager/data-center-network-11-5-x-eol.html">ended on <strong>April 30, 2026</strong></a>. <strong>There are no more fixes or security updates.</strong> Plan your move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>, and use this page only until then.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>These facts come from published excerpts of Cisco's DCNM 11.x guides. Nothing here was run on a real DCNM server.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> root on the appliance, and its console</li>
+<li><strong>Storage traffic:</strong> DCNM isn't in the storage path. If it stops, hosts keep their storage</li>
+<li><strong>Changes:</strong> get approval, and agree on a time, before you change anything</li>
 </ul>
-<hr />
-<hr />
+<div class="admonition warning">
+<p class="admonition-title">Old commands were removed</p>
+<p>Older versions of this page had scripts, service names and folders that we couldn't find in Cisco's guides. <strong>Don't use saved copies.</strong></p>
+</div>
+<h2 id="only-upgrade-to-leave">Only Upgrade to Leave<a class="headerlink" href="#only-upgrade-to-leave" title="Permanent link">&para;</a></h2>
+<p>The one good reason to upgrade DCNM now is that Cisco's move to Nexus Dashboard 4.1 starts from <strong>11.5(4)</strong>. See <a href="../../troubleshooting/escalation/#move-to-nexus-dashboard">Move to Nexus Dashboard</a>.</p>
+<table>
+<thead>
+<tr>
+<th>You have</th>
+<th>For SAN, on Windows, Linux or an appliance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>11.5(1)</strong> or <strong>11.5(2)</strong></td>
+<td>An inline upgrade to 11.5(4), over the top of the old version</td>
+</tr>
+<tr>
+<td><strong>11.5(3)</strong></td>
+<td>Cisco doesn't list this release for SAN</td>
+</tr>
+<tr>
+<td><strong>Older</strong></td>
+<td>You'll need other steps first. Check <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/upgrade/matrix/cisco-dcnm-upgrade-matrix-1154.html">Cisco's upgrade matrix</a></td>
+</tr>
+</tbody>
+</table>
+<p>Check that you can still download the files. Cisco may have removed them.</p>
+<h2 id="prepare">Prepare<a class="headerlink" href="#prepare" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="../backup-restore/">Back up DCNM</a>, and copy the backup to another server. <strong>Read the SAN Insights note there first</strong></li>
+<li>If it's a virtual machine, take a snapshot. Delete it soon after the upgrade works</li>
+<li>Check the server's size against Cisco's list:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>CPUs</th>
+<th>Memory</th>
+<th>Disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab</td>
+<td>8</td>
+<td>24 GB</td>
+<td>500 GB</td>
+</tr>
+<tr>
+<td>Production</td>
+<td>16</td>
+<td>32 GB</td>
+<td>500 GB</td>
+</tr>
+<tr>
+<td>With SAN Insights (Linux or appliance)</td>
+<td>32</td>
+<td>128 GB</td>
+<td>2 TB</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Close every copy of the <strong>SAN Client</strong> and <strong>Device Manager</strong></li>
+</ol>
+<h2 id="upgrade-an-appliance">Upgrade an Appliance<a class="headerlink" href="#upgrade-an-appliance" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/upgrading_cisco_dcnm.html">Cisco's steps</a> for your install type. These points catch people out:</p>
+<ul>
+<li><strong>Use the console, not a plain SSH session.</strong> If SSH disconnects, the upgrade can be left half done. Cisco also allows SSH inside a <code>screen</code> session</li>
+<li>Clear your browser's cache before you open DCNM again</li>
+<li>Your own web certificate may need attention. See <a href="../../security/encryption/">Encryption</a></li>
+</ul>
+<p>If it fails, <strong>don't run it again</strong>. Save the messages, then go back to the snapshot or backup.</p>
+<h2 id="retire-dcnm">Retire DCNM<a class="headerlink" href="#retire-dcnm" title="Permanent link">&para;</a></h2>
+<p>Do this only when Nexus Dashboard manages every fabric, and you've kept a last backup. DCNM adds settings to your switches, so remove them.</p>
+<p>First, see what's there. On <strong>each</strong> switch:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>show<span class="w"> </span>snmp<span class="w"> </span>host
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>show<span class="w"> </span>snmp<span class="w"> </span>user
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>show<span class="w"> </span>logging<span class="w"> </span>server
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>show<span class="w"> </span>user-account
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>Then remove only the lines that point to the <strong>old DCNM server</strong>, and the account that <strong>only</strong> DCNM used:</p>
+<div class="admonition danger">
+<p class="admonition-title">Check that nothing else uses them</p>
+<p>Nexus Dashboard or your monitoring may use the same account or address. If it does, removing it stops your alerts. Get approval, and do one switch first.</p>
+</div>
+<p>To remove a line, find it in <code>show running-config</code>, and enter the same line with <code>no</code> in front. Test alerts, then save with <code>copy running-config startup-config</code>.</p>
+<p>Turn the DCNM server off for a few weeks before you delete it.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li><code>appmgr status all</code> shows every service running</li>
+<li>Every fabric is managed, and new data arrives</li>
+<li>After you retire DCNM, a test alert reaches the new system</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">Cisco Dcnm — Procedures</a></li>
-<li><a href="../health-checks/">Cisco Dcnm — Health Checks</a></li>
-<li><a href="../../deploy/">Cisco Dcnm — Deploy</a></li>
+<li><a href="../backup-restore/">Cisco DCNM — Backup and Restore</a></li>
+<li><a href="../../../nexus-dashboard/deploy/">Nexus Dashboard — Deploy</a></li>
 </ul>
 
 
@@ -7766,7 +7877,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 05:30:31 UTC"><span class="timeago" datetime="2026-12-29T05:30:31+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 05:30:31 UTC">2026-12-29</span>
   </span>
 
     
