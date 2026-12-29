@@ -4,66 +4,68 @@ tags:
   - ollama
   - local-ai
   - known-issues
-description: "Catalog of known Ollama bugs, error codes, and workarounds covering model loading, GPU offload, and API server issues."
+description: "Known Ollama problems with their cause and fix: GPU lost in Docker, old AMD drivers, sleep mode, error 503, and settings that have no effect."
 ---
 # Ollama — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known Ollama bugs, error codes, and workarounds covering model loading, GPU offload, and API server issues.
+Known Ollama problems, why they happen, and what to do.
 
-*Applies to: Ollama 0.3.x / 0.4.x*
+*Applies to: Ollama on Linux, macOS and Windows*
 </div>
-![Ollama — Known Issues and Error Codes](../../../../assets/compute-local-ai-ollama-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-model_loading: "Model Loading" {shape: rectangle}
-api_server: "API Server" {shape: rectangle}
-performance: "Performance" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> model_loading: investigate
-symptom -> api_server: investigate
-symptom -> performance: investigate
-model_loading -> resolution
-api_server -> resolution
-performance -> resolution
+direction: right
+a: "Read the log"
+b: "Find the problem here"
+c: "Fix it"
+d: "Test again"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from the [Ollama documentation](https://docs.ollama.com/), read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.
 
 ## Before you begin
 
-- Ollama logs: `journalctl -u ollama` (systemd) or `ollama serve --verbose` for debug output.
-- `ollama ps` shows currently loaded models and GPU/CPU memory allocation.
-- GPU support requires CUDA 12.x; verify with `nvidia-smi` before assuming GPU offload.
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** most fixes restart Ollama or Docker, and that stops running answers
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
-## Model Loading
+## The GPU
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `Error: model not found` | Ollama 0.3+ | Model name typo or model not pulled | Run `ollama pull <model>`; list with `ollama list` | N/A |
-| Model runs on CPU only despite GPU present | Ollama 0.3+ | CUDA not found by Ollama; missing CUDA libraries | Install CUDA 12.x; verify `ldconfig -p | grep libcuda`; restart Ollama | N/A |
-| `Context length exceeded` | Ollama 0.3+ | Prompt exceeds model's configured context window | Use `num_ctx` parameter in Modelfile or via API `options.num_ctx` | N/A |
+| What you see | Why | What to do |
+|---|---|---|
+| Works on the GPU in Docker, then changes to the processor | Docker and systemd manage devices in different ways | In `/etc/docker/daemon.json`, add `"exec-opts": ["native.cgroupdriver=cgroupfs"]`, and restart Docker. All containers restart. Don't do this on a Kubernetes node |
+| No GPU after sleep mode | A fault in the NVIDIA driver | [Load `nvidia_uvm` again](index.md#the-gpu-isnt-found) |
+| AMD: `failed to finish discovery before timeout` | The AMD driver is older than ROCm 7 | Install ROCm 7, and restart the server |
+| AMD: the card isn't found | The `ollama` user may not use it | Add it to the groups `render` and `video` |
+| AMD: nonsense answers with several cards | A known limit | See [AMD's notes](https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/install/installrad/native_linux/mgpu.html) |
+| A new driver doesn't see an old card | NVIDIA driver 580 is the last one for Maxwell, Pascal and Volta | Stay on 580. It gets fixes until June 2028 |
 
-## API Server
+## The Server
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Ollama API returning `connection refused` on port 11434 | Ollama 0.3+ | Ollama service not running | Start: `ollama serve` or `systemctl start ollama` | N/A |
-| `Cannot bind to 0.0.0.0:11434 — port in use` | Ollama 0.3+ | Another process using port 11434 | Kill conflicting process: `lsof -i :11434`; restart Ollama | N/A |
-| Remote clients cannot reach Ollama API | Ollama 0.3+ | Ollama bound to 127.0.0.1 only | Set: `OLLAMA_HOST=0.0.0.0` environment variable; restart Ollama | N/A |
+| What you see | Why | What to do |
+|---|---|---|
+| Error `503` | Too many requests are waiting | Send fewer at once, or raise `OLLAMA_MAX_QUEUE`. A longer line doesn't make it faster |
+| A setting does nothing | It was set in your shell, and not for the service | [Set it for the service](../install-notes/index.md#change-the-settings) |
+| Programs can't start from `/tmp` | `/tmp` is mounted with `noexec` | Set `OLLAMA_TMPDIR` to a folder that `ollama` may write to |
+| Downloads fail behind a proxy | Ollama doesn't know the proxy | Set `HTTPS_PROXY`, and add the proxy's certificate to the system. Don't set `HTTP_PROXY` |
+| A model is slower after more users came | Parallel requests need more memory, and part moved to the processor | Lower `OLLAMA_NUM_PARALLEL`, or use a shorter context |
 
-## Performance
+## Old Advice That's Wrong
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| Very slow inference on GPU | Ollama 0.3+ | Model too large for VRAM; partially offloaded to CPU | Use smaller quantized model (Q4_K_M); check `ollama ps` for GPU layers count | N/A |
+- **"Install the CUDA toolkit."** Ollama brings what it needs. Only the driver is required
+- **"Stop whatever uses the port."** Find out what it is first
+- **"Set `OLLAMA_HOST=0.0.0.0` to fix the connection."** It works, but opens a server without a login to everyone on the network
+
+## Verify
+
+- The log shows no new errors after the fix
+- `ollama ps` shows `100% GPU`
 
 ## See also
 
-- [GPU — Known Issues](../../gpu/troubleshooting/known-issues.md)
+- [Troubleshooting](index.md)
+- [GPU known issues](../../gpu/troubleshooting/known-issues.md)
+- [Issues on GitHub](https://github.com/ollama/ollama/issues)

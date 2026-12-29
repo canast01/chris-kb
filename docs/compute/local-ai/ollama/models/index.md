@@ -3,146 +3,142 @@ tags:
   - ollama
   - ai
   - local-ai
-description: "Ollama's model library includes a wide range of open models. Models are identified by name:tag where the tag specifies size and quantisation. Custom..."
+description: "Choose an Ollama model that fits your GPU memory, understand model tags and quantization, make your own version, and clean up."
 ---
 # Ollama Models
 
 <div class="kb-summary">
-Ollama's model library includes a wide range of open models. Models are identified by `name:tag` where the tag specifies size and quantisation. Custom models are defined via Modelfiles.
+Choose a model that fits your memory, and make your own version of it.
 
-*Applies to: Ollama*
+*Applies to: Ollama on Linux, macOS and Windows*
 </div>
 
 ```d2
 direction: down
-
-pulling_models: "Pulling Models" {shape: rectangle}
-popular_models_and_tags: "Popular Models and Tags" {shape: rectangle}
-quantisation_levels: "Quantisation Levels" {shape: rectangle}
-custom_modelfiles: "Custom Modelfiles" {shape: rectangle}
-gguf_models_from_huggingface: "GGUF Models from HuggingFace" {shape: rectangle}
-managing_the_model_library: "Managing the Model Library" {shape: rectangle}
-
-pulling_models -> popular_models_and_tags: uses
-popular_models_and_tags -> quantisation_levels: uses
-quantisation_levels -> custom_modelfiles: uses
-custom_modelfiles -> gguf_models_from_huggingface: uses
-gguf_models_from_huggingface -> managing_the_model_library: uses
+a: "What is the job?"
+b: "Pick a model"
+q: "Does ollama ps say\n100% GPU?" {shape: diamond}
+c: "Test it with\nyour own questions"
+d: "Smaller model or\nshorter context"
+a -> b -> q
+q -> c: "Yes"
+q -> d: "No"
+d -> b: "Try again"
 ```
 
-## Pulling Models
+!!! note "What was checked"
+    The facts come from the [Ollama documentation](https://docs.ollama.com/), read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.
 
-```bash
-# Pull a model (default tag = latest, usually the smallest recommended quant)
-ollama pull llama3.1:8b
+## What Fits
 
-# Pull a specific size and quantisation
-ollama pull llama3.1:70b-instruct-q4_K_M
+The download size is the **least** memory a model needs. The context, which is the text it looks at, needs more on top.
 
-# Pull and immediately run
-ollama run mistral:7b
-
-# List downloaded models
-ollama list
-
-# Show model details (parameters, template, licence)
-ollama show llama3.1:8b
-ollama show llama3.1:8b --modelfile
-```
-
-## Popular Models and Tags
-
-| Model | Tags | Notes |
+| Model | Download | Good for |
 |---|---|---|
-| `llama3.1` | `8b`, `70b`, `405b` | Meta's Llama 3.1, strong general purpose |
-| `mistral` | `7b`, `7b-instruct` | Fast and efficient |
-| `codellama` | `7b`, `13b`, `34b`, `70b` | Code generation |
-| `llava` | `7b`, `13b`, `34b` | Multimodal (vision) |
-| `nomic-embed-text` | `latest` | Text embeddings |
-| `phi3` | `mini`, `medium` | Microsoft Phi-3, small but capable |
-| `gemma2` | `2b`, `9b`, `27b` | Google Gemma 2 |
-| `qwen2.5` | `7b`, `14b`, `72b` | Alibaba Qwen 2.5 |
-| `deepseek-coder-v2` | `lite`, `236b` | Code focused |
+| `llama3.2` (3b) | 2.0 GB | Small and fast |
+| `gemma3:4b` | 3.4 GB | Small, and can read pictures |
+| `llama3.1:8b` | 4.9 GB | General use |
+| `qwen3:8b` | 5.2 GB | General use, with a thinking step |
+| `gemma3:12b` | 8.2 GB | Better answers on a 12 to 16 GB card |
+| `gpt-oss:20b` | 14 GB | Reasoning, on a 16 to 24 GB card |
+| `gemma3:27b` | 17 GB | Better answers on a 24 GB card |
+| `llama3.1:70b` | 43 GB | Needs more than one card, or a very large one |
+| `gpt-oss:120b` | 65 GB | A card with 80 GB or more |
+| `nomic-embed-text` | 274 MB | Search. It makes numbers from text, and can't chat |
 
-## Quantisation Levels
+The sizes are from the [Ollama library](https://ollama.com/library) in December 2026. New models come out often, so look there too.
 
-Quantisation reduces model size at the cost of some accuracy. For most tasks, Q4_K_M is a good default.
+!!! warning "Check the license"
+    "Open" doesn't always mean that you may use it for anything. Run `ollama show <model> --license` before you use a model at work.
 
-| Tag Suffix | Bits | Size vs F16 | Quality |
-|---|---|---|---|
-| `f16` | 16-bit float | 1× | Reference quality |
-| `q8_0` | 8-bit | ~0.5× | Near-lossless |
-| `q6_K` | 6-bit | ~0.38× | Very good |
-| `q5_K_M` | 5-bit | ~0.31× | Good |
-| `q4_K_M` | 4-bit | ~0.25× | Recommended default |
-| `q4_0` | 4-bit | ~0.25× | Slightly lower quality than K_M |
-| `q3_K_M` | 3-bit | ~0.19× | Noticeable quality loss |
-| `q2_K` | 2-bit | ~0.13× | Significant degradation |
+## Read a Model Name
 
-## Custom Modelfiles
+`llama3.1:8b-instruct-q4_K_M` has these parts:
 
-Modelfiles let you create custom model variants with modified system prompts, parameters, or adapters.
+- **`llama3.1`** is the family
+- **`8b`** is the size: 8 billion parameters
+- **`instruct`** means that it's trained to follow instructions
+- **`q4_K_M`** is how much it's compressed
 
-```yaml
-# Modelfile for a focused code review assistant
-FROM codellama:13b
+Without a tag, you get `latest`. That can change later. On a server, write the full tag.
 
-PARAMETER temperature 0.1
-PARAMETER top_p 0.9
-PARAMETER num_ctx 8192
-PARAMETER num_gpu 99
+### Compression (quantization)
 
-SYSTEM """
-You are a senior software engineer reviewing code. Focus on:
-- Security vulnerabilities
-- Performance issues
-- Code clarity and maintainability
-Provide specific line references and concrete suggestions.
-"""
+| Tag | Size compared with `fp16` | Quality |
+|---|---|---|
+| `fp16` | Full | The original |
+| `q8_0` | About half | Almost the same |
+| `q4_K_M` | A bit more than a quarter | Good for most work |
+| `q3`, `q2` | Smaller | You notice the loss |
 
-TEMPLATE """{{ if .System }}<|system|>
-{{ .System }}<|end|>
-{{ end }}{{ if .Prompt }}<|user|>
-{{ .Prompt }}<|end|>
-<|assistant|>
-{{ end }}"""
-```
+A larger model with `q4_K_M` is often better than a small one with `fp16`. Test it with your own questions.
 
-```bash
-# Build the custom model
-ollama create code-reviewer -f ./Modelfile
+## Set the Context Length
 
-# Use it
-ollama run code-reviewer "Review this Python function: ..."
-```
+A longer context lets the model read more, but needs more memory. Ollama chooses a default from your GPU memory:
 
-## GGUF Models from HuggingFace
+| GPU memory | Default context |
+|---|---|
+| Less than 24 GB | 4,000 tokens |
+| 24 to 48 GB | 32,000 tokens |
+| 48 GB or more | 256,000 tokens |
 
-```bash
-# Import a GGUF file directly
-cat > Modelfile << 'EOF'
+A token is about three quarters of an English word. If a prompt is longer than the context, **the model doesn't see all of it, and may not tell you**.
+
+Change it for the server with `OLLAMA_CONTEXT_LENGTH`, or for one model in a Modelfile. Then look at `CONTEXT` and `PROCESSOR` in `ollama ps`.
+
+## Make Your Own Version
+
+1. Save this as `Modelfile`:
+
+    ```text
+    FROM llama3.1:8b
+    PARAMETER temperature 0.2
+    PARAMETER num_ctx 16384
+    SYSTEM """
+    You help infrastructure engineers. Answer briefly.
+    If you aren't sure, say so.
+    """
+    ```
+
+2. Build it and try it:
+
+    ```bash
+    ollama create infra-helper -f Modelfile
+    ollama run infra-helper "What does a VLAN do?"
+    ```
+
+A low `temperature` gives steadier answers. It doesn't make them correct. This changes how the model behaves, but doesn't teach it anything new.
+
+Leave `TEMPLATE` out. Each model needs its own, and a wrong one gives bad answers. An older example here used the wrong template for its model.
+
+## Use a Model File from Somewhere Else
+
+For a GGUF file:
+
+```text
 FROM /path/to/model.gguf
-SYSTEM "You are a helpful assistant."
-PARAMETER temperature 0.7
-EOF
-
-ollama create my-custom-model -f Modelfile
-ollama run my-custom-model
 ```
 
-## Managing the Model Library
+Then run `ollama create <name> -f Modelfile`. Use files only from people you trust. Ollama doesn't compress GGUF files for you, so download one that's the right size.
+
+## Clean Up
 
 ```bash
-# Copy a model under a new name
-ollama cp llama3.1:8b my-base-model
-
-# Remove a model to free space
-ollama rm llama2:7b
-
-# Push a custom model to a registry (requires ollama.com account)
-ollama push username/my-custom-model
-
-# Check model storage usage
-du -sh ~/.ollama/models/manifests/
-du -sh ~/.ollama/models/blobs/
+ollama ls
+ollama rm <model>
 ```
+
+Remove models this way, and don't delete files in the `blobs` folder. Models can share them.
+
+## Verify
+
+- `ollama ps` shows `100% GPU` and the context you want
+- It answers your own test questions well
+- The license allows what you want to do
+
+## See also
+
+- [Testing](../testing/index.md)
+- [GPU sizing](../../gpu/sizing/index.md)
+- [CLI reference](../cli-reference/index.md)

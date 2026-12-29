@@ -3,222 +3,152 @@ tags:
   - gpu
   - ai
   - local-ai
-description: "Monitoring GPU workloads requires tracking utilisation, memory, temperature, power draw, and errors. nvidia-smi provides instant snapshots; DCGM provides..."
+description: "Watch NVIDIA GPUs with nvidia-smi, DCGM and Prometheus: which numbers matter, which alerts to set, and how to run a health check."
 ---
 # GPU Monitoring
 
 <div class="kb-summary">
-Monitoring GPU workloads requires tracking utilisation, memory, temperature, power draw, and errors. nvidia-smi provides instant snapshots; DCGM provides time-series and health checks for production clusters.
+Which GPU numbers matter, and how to get an alert before users notice.
+
+*Applies to: NVIDIA data center and RTX GPUs on Linux*
 </div>
 
-```vegalite
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "title": {
-    "text": "GPU Monitoring \u2014 Thresholds",
-    "fontSize": 13,
-    "fontWeight": "normal"
-  },
-  "width": 480,
-  "height": {
-    "step": 26
-  },
-  "data": {
-    "values": [
-      {
-        "metric": "GPU utilisation",
-        "zone": "Safe",
-        "val": 80
-      },
-      {
-        "metric": "GPU utilisation",
-        "zone": "Alert",
-        "val": 20
-      },
-      {
-        "metric": "Memory utilisation",
-        "zone": "Safe",
-        "val": 98
-      },
-      {
-        "metric": "Memory utilisation",
-        "zone": "Alert",
-        "val": 2
-      }
-    ]
-  },
-  "mark": {
-    "type": "bar",
-    "cornerRadiusEnd": 3
-  },
-  "encoding": {
-    "y": {
-      "field": "metric",
-      "type": "nominal",
-      "axis": {
-        "title": null,
-        "labelLimit": 200
-      },
-      "sort": null
-    },
-    "x": {
-      "field": "val",
-      "type": "quantitative",
-      "stack": "normalize",
-      "axis": {
-        "title": "Threshold boundary",
-        "format": ".0%"
-      }
-    },
-    "color": {
-      "field": "zone",
-      "type": "nominal",
-      "scale": {
-        "domain": [
-          "Safe",
-          "Alert"
-        ],
-        "range": [
-          "#15803d",
-          "#dc2626"
-        ]
-      },
-      "legend": {
-        "title": "Zone"
-      }
-    },
-    "order": {
-      "field": "zone",
-      "sort": [
-        "Safe",
-        "Alert"
-      ]
-    },
-    "tooltip": [
-      {
-        "field": "metric",
-        "type": "nominal",
-        "title": "Metric"
-      },
-      {
-        "field": "zone",
-        "type": "nominal",
-        "title": "Zone"
-      },
-      {
-        "field": "val",
-        "type": "quantitative",
-        "title": "Segment %",
-        "format": ".0f"
-      }
-    ]
-  }
-}
+```d2
+direction: right
+g: "GPU"
+d: "DCGM exporter\nport 9400"
+p: "Prometheus"
+a: "Alerts"
+v: "Grafana"
+g -> d -> p
+p -> a
+p -> v
 ```
 
-## nvidia-smi Basics
+!!! note "What was checked"
+    The facts come from the [NVIDIA](https://docs.nvidia.com/datacenter/tesla/) documentation, read in December 2026. Nothing here was run on a production server.
+
+## Before you begin
+
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** watching only reads. The longer DCGM tests need the GPU for themselves
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## A Quick Look
 
 ```bash
-# Snapshot of all GPUs
 nvidia-smi
-
-# Watch mode (refresh every 2 seconds)
-nvidia-smi dmon -s pucvmet -d 2
-
-# Key fields: sm% (CUDA core util), mem% (memory util), fb (framebuffer used MB),
-# temp (°C), pwr (watts), rxpci/txpci (PCIe bandwidth)
-
-# Per-process GPU memory
-nvidia-smi pmon -s m
-
-# Detailed info for GPU 0
-nvidia-smi -i 0 -q
-
-# Output as CSV for logging
-nvidia-smi --query-gpu=timestamp,name,utilization.gpu,utilization.memory,\
-memory.used,memory.free,temperature.gpu,power.draw \
---format=csv,noheader,nounits -l 5 >> /var/log/gpu_stats.csv
+nvidia-smi dmon -s pucm -d 2
+nvidia-smi pmon -c 1
 ```
 
-## Key Metrics to Track
-
-| Metric | `nvidia-smi` Query | Healthy Range | Alert Threshold |
-|---|---|---|---|
-| GPU utilisation | `utilization.gpu` | 70–100% during work | <20% sustained (idle leak) |
-| Memory utilisation | `utilization.memory` | 50–95% | >98% (OOM risk) |
-| Temperature | `temperature.gpu` | <80°C | >85°C |
-| Power draw | `power.draw` | <TDP | At TDP limit sustained |
-| ECC errors | `ecc.errors.corrected.total` | 0 | Any uncorrected |
-| PCIe throughput | `pcie.link.gen.current` | Gen 4 x16 | Downgraded link width |
-
-## DCGM for Production Clusters
-
-DCGM (Data Center GPU Manager) provides persistent monitoring, health checks, and Prometheus metrics.
+The second shows a new line every two seconds, and the third shows which program uses which card. To save numbers to a file:
 
 ```bash
-# Install DCGM (Ubuntu)
-apt-get install -y datacenter-gpu-manager
-
-# Start DCGM service
-systemctl enable --now nvidia-dcgm
-
-# Run a health check
-dcgmi health -g 0 -c
-
-# Diag level 1 (quick): ~30 seconds
-dcgmi diag -g 0 -r 1
-
-# List all field IDs available for monitoring
-dcgmi dmon --list
-
-# Export Prometheus metrics via dcgm-exporter
-docker run -d --gpus all \
-  -p 9400:9400 \
-  --cap-add SYS_ADMIN \
-  nvcr.io/nvidia/k8s/dcgm-exporter:3.3.0-3.2.0-ubuntu22.04
+nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw \
+  --format=csv -l 5
 ```
 
-## Prometheus + Grafana Stack
+## What the Numbers Mean
+
+| Number | What to know |
+|---|---|
+| `utilization.gpu` | How often the GPU did **something**. 100% doesn't mean that it works at full speed |
+| `utilization.memory` | How busy the memory is. It's **not** how full it is |
+| `memory.used` | How full it is. Some programs take nearly all of it on purpose |
+| `temperature.gpu` | Compare it with the limits of your own card, below |
+| `power.draw` | Near the limit under load is normal |
+| `clocks_event_reasons.active` | Why the card isn't at full speed |
+
+The temperature limits are different for each card. Ask yours:
+
+```bash
+nvidia-smi -q -d TEMPERATURE
+```
+
+## Health Checks with DCGM
+
+DCGM is NVIDIA's tool for data center cards. It comes from the same repository as the driver. Use the CUDA number that your driver shows, here 13:
+
+```bash
+apt install datacenter-gpu-manager-4-cuda13    # RHEL and Rocky: dnf
+systemctl enable --now nvidia-dcgm
+dcgmi discovery -l
+```
+
+First say what to watch, wait a minute, then ask:
+
+```bash
+dcgmi health -g 0 -s a
+dcgmi health -g 0 -c
+```
+
+Without the first command, there's nothing to report, and that can look healthy. Set it again after DCGM restarts.
+
+### Test a card
+
+| Command | Takes about | Needs the GPU for itself? |
+|---|---|---|
+| `dcgmi diag -r 1` | Seconds | No |
+| `dcgmi diag -r 2` | 2 minutes | Yes |
+| `dcgmi diag -r 3` | 15 minutes | Yes |
+
+It takes longer with more cards. Stop your programs before level 2 or 3: these tests put the card under load.
+
+## Prometheus and Grafana
+
+Start the exporter on each GPU server. Choose a fixed version from [its page](https://docs.nvidia.com/datacenter/dcgm/latest/installation/install-dcgm-exporter.html):
+
+```bash
+docker run -d --restart unless-stopped --gpus all --cap-add SYS_ADMIN \
+  -p <server_address>:9400:9400 --name dcgm-exporter \
+  nvcr.io/nvidia/k8s/dcgm-exporter:<version>
+curl http://<server_address>:9400/metrics | head
+```
+
+It has no login, so let only Prometheus reach port 9400.
 
 ```yaml
-# prometheus.yml scrape config for dcgm-exporter
 scrape_configs:
-  - job_name: 'dcgm'
+  - job_name: dcgm
     static_configs:
-      - targets: ['gpu-node-1:9400', 'gpu-node-2:9400']
-    scrape_interval: 15s
+      - targets: ['<gpu_server_1>:9400', '<gpu_server_2>:9400']
 ```
 
-Key DCGM Prometheus metrics:
+### Alerts
 
-```text
-DCGM_FI_DEV_GPU_UTIL           # GPU utilisation %
-DCGM_FI_DEV_MEM_COPY_UTIL      # Memory bandwidth utilisation %
-DCGM_FI_DEV_FB_USED            # Framebuffer memory used (MiB)
-DCGM_FI_DEV_GPU_TEMP           # Temperature (°C)
-DCGM_FI_DEV_POWER_USAGE        # Power draw (W)
-DCGM_FI_DEV_ECC_DBE_VOL_TOTAL  # Double-bit ECC errors (fatal)
-DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL  # NVLink bandwidth
-```
-
-## Alerts for GPU Workloads
-
-```bash
-# Prometheus alert rules (alerts.yml)
+```yaml
 groups:
-  - name: gpu_alerts
+  - name: gpu
     rules:
-      - alert: GPUHighTemperature
+      - alert: GpuExporterDown
+        expr: up{job="dcgm"} == 0
+        for: 5m
+      - alert: GpuXidError
+        expr: DCGM_FI_DEV_XID_ERRORS > 0
+      - alert: GpuHot
         expr: DCGM_FI_DEV_GPU_TEMP > 85
-        for: 2m
-        labels:
-          severity: warning
-        annotations:
-          summary: "GPU temperature above 85°C on {{ $labels.instance }}"
-
-      - alert: GPUMemoryNearFull
-        expr: DCGM_FI_DEV_FB_USED / DCGM_FI_DEV_FB_FREE > 0.95
-        for: 1m
-        labels:
-          severity: critical
+        for: 5m
+      - alert: GpuMemoryNearlyFull
+        expr: DCGM_FI_DEV_FB_USED / (DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE) > 0.95
+        for: 10m
 ```
+
+- **`GpuExporterDown`** matters most. Without it, a dead server looks quiet
+- **`GpuXidError`** shows the **last** Xid number, so it can stay on after the problem is gone. See [Xid errors](../troubleshooting/index.md#xid-errors)
+- **`GpuHot`:** 85 is only a start. Set it below the slowdown limit of your card
+- **`GpuMemoryNearlyFull`:** leave it out for programs that fill the memory on purpose
+
+An older version of this page divided used memory by **free** memory. That alert came on when the card was only half full.
+
+## Verify
+
+- All targets are `UP` in Prometheus
+- The numbers match `nvidia-smi`
+- You tested an alert: stop the exporter, and check that the message arrives
+
+## See also
+
+- [Troubleshooting](../troubleshooting/index.md)
+- [Performance](../performance/index.md)
+- [DCGM documentation](https://docs.nvidia.com/datacenter/dcgm/latest/)

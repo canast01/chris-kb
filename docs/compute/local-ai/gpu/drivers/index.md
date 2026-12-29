@@ -3,142 +3,166 @@ tags:
   - gpu
   - ai
   - local-ai
-description: "Installing and maintaining NVIDIA drivers correctly is critical for GPU workloads. A driver mismatch between the kernel, CUDA toolkit, and frameworks is..."
+description: "Install and update the NVIDIA driver on Ubuntu, RHEL and Rocky Linux, choose a branch with long support, and use the GPU in containers."
 ---
 # NVIDIA GPU Drivers
 
 <div class="kb-summary">
-Installing and maintaining NVIDIA drivers correctly is critical for GPU workloads. A driver mismatch between the kernel, CUDA toolkit, and frameworks is the most common source of GPU failures.
+Choose a driver, install it, and keep it working after updates.
+
+*Applies to: NVIDIA data center and RTX GPUs on Linux*
 </div>
 
 ```d2
 direction: down
-
-checking_current_state: "Checking Current State" {shape: rectangle}
-installing_drivers_on_ubuntudebian: "Installing Drivers on Ubuntu/Debian" {shape: rectangle}
-installing_drivers_on_rhelrocky_linu: "Installing Drivers on RHEL/Rocky Linux" {shape: rectangle}
-cuda_toolkit_installation: "CUDA Toolkit Installation" {shape: rectangle}
-driver_and_cuda_compatibility_matrix: "Driver and CUDA Compatibility Matrix" {shape: rectangle}
-updating_drivers: "Updating Drivers" {shape: rectangle}
-
-checking_current_state -> installing_drivers_on_ubuntudebian: uses
-installing_drivers_on_ubuntudebian -> installing_drivers_on_rhelrocky_linu: uses
-installing_drivers_on_rhelrocky_linu -> cuda_toolkit_installation: uses
-cuda_toolkit_installation -> driver_and_cuda_compatibility_matrix: uses
-driver_and_cuda_compatibility_matrix -> updating_drivers: uses
+a: "Choose a branch"
+b: "Install the driver"
+c: "Restart"
+q: "Does nvidia-smi work?" {shape: diamond}
+d: "Set up containers"
+e: "Troubleshooting"
+a -> b -> c -> q
+q -> d: "Yes"
+q -> e: "No"
 ```
 
-## Checking Current State
+!!! note "What was checked"
+    The facts come from the [NVIDIA](https://docs.nvidia.com/datacenter/tesla/) documentation, read in December 2026. Nothing here was run on a production server.
+
+## Before you begin
+
+- **Access:** root, or an account that may use `sudo`, and console access
+- **Changes:** plan a restart. Stop every program that uses the GPU first
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## What Do You Have?
 
 ```bash
-# Check installed driver version
+lspci | grep -i nvidia
 nvidia-smi
-
-# Check kernel module version
 cat /proc/driver/nvidia/version
-
-# Check CUDA toolkit version (separate from driver)
-nvcc --version
-
-# List installed NVIDIA packages
-dpkg -l | grep -i nvidia
-rpm -qa | grep -i nvidia   # RHEL/CentOS
 ```
 
-The NVIDIA driver includes a CUDA driver (minimum CUDA version). The CUDA toolkit is installed separately and must be compatible but can be newer than the driver's minimum.
+## Choose a Driver
 
-## Installing Drivers on Ubuntu/Debian
+For servers, choose a branch with long support:
 
-```bash
-# Add NVIDIA repository
-wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
-dpkg -i cuda-keyring_1.1-1_all.deb
-apt-get update
-
-# Install the recommended driver (auto-detects GPU)
-ubuntu-drivers autoinstall
-
-# Or install a specific driver version
-apt-get install -y nvidia-driver-535
-
-# Reboot required after driver install
-reboot
-
-# Verify after reboot
-nvidia-smi
-```
-
-## Installing Drivers on RHEL/Rocky Linux
-
-```bash
-# Add CUDA repo for RHEL 9
-dnf config-manager --add-repo \
-  https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/cuda-rhel9.repo
-
-# Install driver
-dnf module install nvidia-driver:535
-
-# Load kernel module
-modprobe nvidia
-
-# Verify
-nvidia-smi
-```
-
-## CUDA Toolkit Installation
-
-```bash
-# Install CUDA 12.3 toolkit (Ubuntu 22.04)
-apt-get install -y cuda-toolkit-12-3
-
-# Add to PATH and LD_LIBRARY_PATH
-echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.bashrc
-echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH' >> ~/.bashrc
-source ~/.bashrc
-
-# Verify
-nvcc --version
-```
-
-## Driver and CUDA Compatibility Matrix
-
-| Driver Version | Max CUDA Version | Notes |
+| Branch | Type | Fixes until |
 |---|---|---|
-| 525.x | CUDA 12.0 | LTS branch |
-| 535.x | CUDA 12.2 | Recommended stable |
-| 545.x | CUDA 12.3 | |
-| 550.x | CUDA 12.4 | Current LTS |
-| 560.x | CUDA 12.6 | Latest production |
+| 580 | Long support | June 2028 |
+| 595 | Production | March 2027 |
+| 620 | Long support | September 2029 |
 
-PyTorch and TensorFlow have their own CUDA requirements — check framework docs before choosing a driver version.
+The dates are from [NVIDIA's list](https://docs.nvidia.com/datacenter/tesla/drivers/latest/supported-drivers-and-cuda-toolkit-versions.html), from November 2026. Older ones, such as 535 and 550, aren't on it any more.
 
-## Updating Drivers
+**Old cards:** 580 is the last branch for Maxwell, Pascal and Volta, such as the P40, P100 and V100. Don't go higher.
+
+### Which CUDA does it run?
+
+| Program built with | Needs at least driver |
+|---|---|
+| CUDA 13 | 580 |
+| CUDA 12 | 525 |
+| CUDA 11 | 450 |
+
+Newer drivers run older programs too. For new features of a CUDA version, you may need the driver that came with it. See [CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/).
+
+## Install on Ubuntu
+
+Use Ubuntu's own packages if you can. They're signed, so they work with Secure Boot.
 
 ```bash
-# Check available driver versions
-apt-cache search nvidia-driver
-
-# Remove old driver before installing new one
-apt-get purge nvidia-driver-535
-apt-get install -y nvidia-driver-550
-
-# On RHEL, switch module stream
-dnf module switch-to nvidia-driver:550
+ubuntu-drivers list --gpgpu
+ubuntu-drivers install --gpgpu nvidia:<branch>-server
+apt install nvidia-utils-<branch>-server
+reboot
 ```
 
-Never update drivers mid-workload. Schedule updates during maintenance windows and test thoroughly — driver updates occasionally require CUDA toolkit and framework updates as well.
+Use NVIDIA's own repository only if Ubuntu doesn't have the branch you need. Follow [NVIDIA's Ubuntu guide](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/ubuntu.html), and **don't mix the two sources**.
 
-## DKMS and Kernel Updates
+## Install on RHEL and Rocky
 
-NVIDIA drivers use DKMS to rebuild the kernel module when the kernel is updated.
+This is for version 9. First turn on the CodeReady Builder (Rocky: `crb`) and EPEL repositories. See [NVIDIA's guide](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/red-hat-enterprise-linux.html).
 
 ```bash
-# Check DKMS status
+dnf install kernel-devel-matched kernel-headers
+dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/cuda-rhel9.repo
+dnf module enable nvidia-driver:580-open
+dnf install nvidia-open
+reboot
+```
+
+- `580-open` stays on branch 580. With `open-dkms` you always get the newest
+- `open` is the kernel part for Turing cards and newer. Older cards need the `proprietary` kind, on branch 580
+- **RHEL 10** has no module streams. Red Hat offers signed kernel modules there, and these work with Secure Boot
+
+## Secure Boot
+
+If the driver is built on your server, its key must be trusted. The installer may ask you for a password. At the next start, a blue screen opens **on the console**. Choose **Enroll MOK**, and type that password.
+
+If you miss it, the driver doesn't load. Don't turn Secure Boot off to fix this: enroll the key instead.
+
+```bash
+mokutil --sb-state
+```
+
+## Use the GPU in Containers
+
+The container uses the server's driver. Add NVIDIA's repository with [its guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), then:
+
+```bash
+apt install nvidia-container-toolkit    # RHEL and Rocky: dnf
+nvidia-ctk runtime configure --runtime=docker
+systemctl restart docker
+docker run --rm --gpus all ubuntu nvidia-smi
+```
+
+Restarting Docker restarts your containers. The second command changes `/etc/docker/daemon.json`, so keep a copy first.
+
+## Do You Need the CUDA Toolkit?
+
+Only to **build** software. To run PyTorch or Ollama, you don't.
+
+If you need it, install `cuda-toolkit` from NVIDIA's repository. Don't install the package called `cuda`: it can bring another driver with it.
+
+## Update the Driver
+
+1. Check that your programs support the new driver, and read NVIDIA's release notes.
+2. Test it on one server.
+3. Stop all programs that use the GPU:
+
+    ```bash
+    nvidia-smi --query-compute-apps=pid,process_name --format=csv
+    ```
+
+4. Update, and restart the server.
+
+After an update without a restart, you often see `Driver/library version mismatch`. That's expected: restart.
+
+### Kernel updates
+
+With DKMS, the driver is built again for each new kernel. Check that it worked **before** you restart:
+
+```bash
 dkms status
-
-# Manually rebuild if needed
-dkms autoinstall
-
-# Pin kernel to prevent unplanned updates breaking drivers
-apt-mark hold linux-image-generic linux-headers-generic
 ```
+
+The new kernel must be in the list as `installed`. Don't stop kernel updates for good to protect the driver. You'd miss security fixes.
+
+## Verify
+
+```bash
+nvidia-smi
+systemctl status nvidia-persistenced
+```
+
+- `nvidia-smi` shows every card, and the driver you expect
+- It still works after a second restart
+- `nvidia-persistenced` runs. It keeps the driver loaded, so that programs start faster
+- Your own program works, and not only `nvidia-smi`
+
+## See also
+
+- [Troubleshooting](../troubleshooting/index.md)
+- [Install Ollama](../../ollama/install-notes/index.md)
+- [Monitoring](../monitoring/index.md)

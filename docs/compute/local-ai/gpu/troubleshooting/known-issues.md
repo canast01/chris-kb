@@ -4,56 +4,66 @@ tags:
   - gpu
   - local-ai
   - known-issues
-description: "Catalog of known GPU and local AI inference bugs, error codes, and workarounds covering CUDA, driver issues, and out-of-memory errors."
+description: "Known NVIDIA GPU problems for AI work: dropped cards, old driver branches, removed tools, deprecated PyTorch names, and common messages."
 ---
 # GPU / Local AI Inference — Known Issues and Error Codes
 
 <div class="kb-summary">
-Catalog of known GPU and local AI inference bugs, error codes, and workarounds covering CUDA, driver issues, and out-of-memory errors.
+Known GPU problems and changes, and what to do about each one.
 
-*Applies to: NVIDIA GPU (CUDA 12.x), PyTorch 2.x, local inference stacks*
+*Applies to: NVIDIA data center and RTX GPUs on Linux*
 </div>
-![GPU / Local AI Inference — Known Issues and Error Codes](../../../../assets/compute-local-ai-gpu-troubleshooting-known-issues.svg)
-
-
-
-
 
 ```d2
-direction: down
-
-symptom: Identify Symptom {shape: diamond}
-cuda_and_driver: "CUDA and Driver" {shape: rectangle}
-out_of_memory: "Out of Memory" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> cuda_and_driver: investigate
-symptom -> out_of_memory: investigate
-cuda_and_driver -> resolution
-out_of_memory -> resolution
+direction: right
+a: "Read the message"
+b: "Find it here"
+c: "Plan the change"
+d: "Test again"
+a -> b -> c -> d
 ```
+
+!!! note "What was checked"
+    The facts come from the [NVIDIA](https://docs.nvidia.com/datacenter/tesla/) documentation, read in December 2026. Nothing here was run on a production server.
 
 ## Before you begin
 
-- `nvidia-smi` for GPU health and VRAM usage.
-- CUDA errors appear in Python stack traces — `torch.cuda.is_available()` confirms CUDA visibility.
-- OOM (out of memory) is the most common failure for large model inference.
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** get approval, agree on a time, and tell the people who use it
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
-## CUDA and Driver
+## Changes That Can Break Something
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `CUDA error: no kernel image is available` | PyTorch 2.x | PyTorch CUDA version not matching installed CUDA | Install PyTorch matching CUDA version: `pip install torch --index-url https://download.pytorch.org/whl/cu121` | N/A |
-| `Failed to initialize NVML: Driver/library version mismatch` | All | NVIDIA driver and CUDA library version mismatch after kernel update | Reboot; if persistent: reinstall NVIDIA driver matching CUDA | N/A |
-| GPU not visible after reboot | Linux | NVIDIA kernel module not loaded | Run: `modprobe nvidia`; check `dmesg | grep nvidia` for errors | N/A |
+| Change | Who it affects | What to do |
+|---|---|---|
+| Driver 580 is the last one for Maxwell, Pascal and Volta | P4, P40, P100, V100, GTX 900 and 1000 | Stay on 580, with fixes until June 2028. Plan new cards |
+| CUDA 13 doesn't build for these cards | The same | Use software built with CUDA 12 |
+| NVIDIA's newest drivers have only the open kernel part | The same | Don't choose "newest" on a server with old cards |
+| Branch 595 gets fixes until March 2027 | Servers on 595 | Move to 620, which gets them until September 2029 |
+| DCGM 4 has new package names | Old install scripts | Use `datacenter-gpu-manager-4-cuda13`, or `cuda12` |
+| `bandwidthTest` was removed from the CUDA samples | Old test scripts | Use [nvbandwidth](https://github.com/NVIDIA/nvbandwidth) |
+| `torch.cuda.amp` is deprecated | Older PyTorch programs | Use `torch.amp` |
+| `PYTORCH_CUDA_ALLOC_CONF` has a new name | PyTorch settings | Use `PYTORCH_ALLOC_CONF`. The old name still works |
 
-## Out of Memory
+Sources: [driver support](https://docs.nvidia.com/datacenter/tesla/drivers/latest/supported-drivers-and-cuda-toolkit-versions.html), [cards and drivers](https://docs.nvidia.com/datacenter/tesla/drivers/latest/cuda-toolkit-driver-and-architecture-matrix.html) and [PyTorch](https://docs.pytorch.org/docs/stable/amp.html).
 
-| Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
-|---|---|---|---|---|
-| `RuntimeError: CUDA out of memory` | All | Model too large for GPU VRAM | Use quantized model (4-bit/8-bit); reduce batch size; use CPU offload | N/A |
-| VRAM not freed after model unload | PyTorch 2.x | Python reference still held; CUDA caching allocator retaining memory | Run `torch.cuda.empty_cache()`; delete model object; run GC | N/A |
+## Messages
+
+| Message | Why | What to do |
+|---|---|---|
+| `no kernel image is available for execution on the device` | This PyTorch wasn't built for your card. It's too new or too old for it | Install a version that supports the card. Don't change the CUDA toolkit |
+| `Driver/library version mismatch` | The driver was updated, but the old one is still loaded | Restart the server |
+| `CUDA out of memory` | The model, the context or the batch is too large | [Out of memory](index.md#out-of-memory) |
+| `CUDA driver version is insufficient` | The driver is older than the program needs | [Update the driver](../drivers/index.md#update-the-driver) |
+| `GPU has fallen off the bus` | The server lost the card. Often power, heat or hardware | [Xid errors](index.md#xid-errors) |
+
+## Verify
+
+- The message is gone after the fix, also after a restart
+- Each server is on a branch that still gets fixes: `nvidia-smi --query-gpu=name,driver_version --format=csv`
 
 ## See also
 
-- [Ollama — Known Issues](../../ollama/troubleshooting/known-issues.md)
+- [Troubleshooting](index.md)
+- [Ollama known issues](../../ollama/troubleshooting/known-issues.md)
+- [Drivers](../drivers/index.md)

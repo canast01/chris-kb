@@ -1,203 +1,153 @@
 ---
 tags:
+  - ollama
+  - local-ai
   - troubleshooting
 search:
   boost: 1.5
-description: "Common Ollama issues include model load failures, slow inference, GPU not being detected, port conflicts, and service startup problems."
+description: "Fix common Ollama problems: no connection, GPU not found, models that do not load, slow or cut-off answers, and a service that does not start."
 ---
 # Ollama Troubleshooting
 
 <div class="kb-summary">
-Common Ollama issues include model load failures, slow inference, GPU not being detected, port conflicts, and service startup problems.
+Find out why Ollama is slow, silent or not using the GPU.
 
-*Applies to: Ollama*
+*Applies to: Ollama on Linux, macOS and Windows*
 </div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-checking_ollama_logs: "Checking Ollama Logs" {shape: rectangle}
-gpu_not_detected: "GPU Not Detected" {shape: rectangle}
-model_load_failures: "Model Load Failures" {shape: rectangle}
-slow_inference: "Slow Inference" {shape: rectangle}
-port_conflicts: "Port Conflicts" {shape: rectangle}
-service_wont_start: "Service Won't Start" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> checking_ollama_logs: investigate
-symptom -> gpu_not_detected: investigate
-symptom -> model_load_failures: investigate
-symptom -> slow_inference: investigate
-symptom -> port_conflicts: investigate
-symptom -> service_wont_start: investigate
-checking_ollama_logs -> resolution
-gpu_not_detected -> resolution
-model_load_failures -> resolution
-slow_inference -> resolution
-port_conflicts -> resolution
-service_wont_start -> resolution
+q: "What is wrong?" {shape: diamond}
+a: "Can't connect"
+b: "GPU isn't found"
+c: "Model doesn't load"
+d: "Slow answers"
+q -> a: "No answer"
+q -> b: "100% CPU"
+q -> c: "An error"
+q -> d: "It works, but"
 ```
+
+!!! note "What was checked"
+    The facts come from the [Ollama documentation](https://docs.ollama.com/), read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** most steps only read. Get approval, and agree on a time, before you change anything. A restart of Ollama stops running answers
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
-
-## Checking Ollama Logs
+## Start Here
 
 ```bash
-# systemd service logs (most useful first stop)
+systemctl status ollama
+curl http://localhost:11434
+ollama ps
 journalctl -u ollama -n 100 --no-pager
-
-# Follow logs in real time
-journalctl -u ollama -f
-
-# Run Ollama in foreground with debug output
-systemctl stop ollama
-OLLAMA_DEBUG=1 ollama serve
 ```
 
-## GPU Not Detected
+| System | Where the log is |
+|---|---|
+| Linux | `journalctl -u ollama` |
+| macOS | `~/.ollama/logs/server.log` |
+| Windows | `%LOCALAPPDATA%\Ollama\server.log` |
+| Docker | `docker logs <container>` |
+
+For more detail, set `OLLAMA_DEBUG=1` for the **service** and restart it. Turn it off afterwards, because the log can then hold prompts.
+
+## I Can't Connect
+
+**On the same server:**
 
 ```bash
-# Confirm driver is installed
-nvidia-smi
-
-# Check if Ollama detects GPU
-OLLAMA_DEBUG=1 ollama run llama3.1:8b "test" 2>&1 | grep -iE "gpu|cuda|device"
-
-# Expected output contains something like:
-# msg="detected NVIDIA GPU" id=GPU-xxxx name="NVIDIA GeForce RTX 3080"
-
-# If GPU is missing, check CUDA visibility
-echo $CUDA_VISIBLE_DEVICES    # Should be unset or set to valid GPU indices
-unset CUDA_VISIBLE_DEVICES
-```
-
-For Docker deployments, ensure `--gpus all` is passed and the NVIDIA Container Toolkit is installed:
-
-```bash
-# Install NVIDIA Container Toolkit
-distribution=$(. /etc/os-release; echo $ID$VERSION_ID)
-curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | \
-  gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
-curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
-  tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-apt-get update && apt-get install -y nvidia-container-toolkit
-nvidia-ctk runtime configure --runtime=docker
-systemctl restart docker
-```
-
-## Model Load Failures
-
-```bash
-# Symptom: "error loading model" or model hangs at 0%
-# Check available VRAM
-nvidia-smi --query-gpu=memory.free --format=csv,noheader
-
-# Try a smaller quantisation
-ollama pull llama3.1:8b-instruct-q4_0   # smaller than q4_K_M
-
-# Force CPU-only to rule out GPU issue
-OLLAMA_NUM_GPU=0 ollama run llama3.1:8b "test"
-
-# Check model file integrity
-ls -lh ~/.ollama/models/blobs/
-# Re-pull if a blob is unexpectedly small
-ollama pull llama3.1:8b
-```
-
-Common load error causes:
-
-| Error Message | Cause | Fix |
-|---|---|---|
-| `out of memory` | VRAM insufficient | Use smaller quant, reduce context |
-| `model not found` | Tag typo or not pulled | `ollama pull <model>` |
-| `unexpected EOF` | Corrupt download | `ollama rm` then re-pull |
-| `failed to load model` (no GPU) | Missing CUDA libs | Check driver, restart service |
-
-## Slow Inference
-
-```bash
-# Check if model is actually on GPU
-curl -s http://localhost:11434/api/ps | jq '.models[].size_vram'
-# If size_vram is 0 or very low, model is running on CPU
-
-# Check for CPU throttling (thermal)
-cat /proc/cpuinfo | grep "cpu MHz" | head -4
-
-# Check context length — very long contexts slow inference significantly
-# Reduce OLLAMA_CONTEXT if not needed
-OLLAMA_CONTEXT=2048 ollama run llama3.1:8b "short prompt"
-```
-
-## Port Conflicts
-
-```bash
-# Check if port 11434 is already in use
 ss -tlnp | grep 11434
-lsof -i :11434
-
-# Change Ollama's port
-systemctl edit ollama   # or edit the override file directly
-# Add: Environment="OLLAMA_HOST=0.0.0.0:11435"
-systemctl daemon-reload && systemctl restart ollama
 ```
 
-## Service Won't Start
+No output means that Ollama doesn't run. See [The service doesn't start](#the-service-doesnt-start).
+
+**From another computer:** if it shows `127.0.0.1:11434`, only the server itself can connect. That's the default, and it's on purpose. Read [Let others use it](../install-notes/index.md#let-others-use-it) before you change it.
+
+**From a container:** `localhost` there means the container itself, and not the server. Use the server's address, or put both containers in one Docker network.
+
+**From a web page:** if the browser blocks it, add the page's address to `OLLAMA_ORIGINS`. Don't use `*`.
+
+## The GPU Isn't Found
+
+1. Does the driver work?
+
+    ```bash
+    nvidia-smi
+    ```
+
+    If not, fix [the driver](../../gpu/troubleshooting/index.md#the-gpu-isnt-found) first.
+
+2. Is it new enough? Ollama needs 550, or 570 for older cards.
+
+3. What did Ollama find when it started?
+
+    ```bash
+    journalctl -u ollama -b --no-pager | grep -iE "gpu|cuda|rocm|vram"
+    ```
+
+4. **After sleep mode**, or if the log shows code 3, 46, 100 or 999, load this part of the driver again. Stop every program that uses the GPU first:
+
+    ```bash
+    systemctl stop ollama
+    rmmod nvidia_uvm && modprobe nvidia_uvm
+    systemctl start ollama
+    ```
+
+5. **In Docker**, test the GPU without Ollama:
+
+    ```bash
+    docker run --rm --gpus all ubuntu nvidia-smi
+    ```
+
+    If this fails, set up the [Container Toolkit](../../gpu/drivers/index.md#use-the-gpu-in-containers). If the GPU works at first and disappears later, see [Known issues](known-issues.md).
+
+## A Model Doesn't Load
+
+| The message | What to do |
+|---|---|
+| `model not found` | Check the name with `ollama ls`, then `ollama pull <model>` |
+| `requires more system memory` or `out of memory` | [Make it fit](../gpu-usage/index.md#make-a-model-fit) |
+| `requires a newer version of Ollama` | [Update Ollama](../install-notes/index.md#update) |
+| `no space left on device` | Remove models with `ollama rm`, or [move them](../install-notes/index.md#move-the-models-to-another-disk) |
+| The download stops | Run `ollama pull` again. It goes on where it stopped |
+
+## Answers Are Slow
+
+1. `ollama ps`: does it say `100% GPU`? If not, [make it fit](../gpu-usage/index.md#make-a-model-fit). This is the most common cause.
+2. Is only the **first** answer slow? The model was being loaded. Raise `OLLAMA_KEEP_ALIVE`.
+3. Do others use it too? Requests wait in a line.
+4. Is the GPU too hot? See [The GPU is slow](../../gpu/troubleshooting/index.md#the-gpu-is-slow).
+
+## Answers Are Bad or Cut Off
+
+- **It forgets the start of a long text:** the context is too short. See [Set the context length](../models/index.md#set-the-context-length)
+- **It stops in the middle:** check `num_predict` in your program or Modelfile
+- **It repeats itself or writes nonsense:** remove your own `TEMPLATE`, and test the original model
+- **Different after an update:** the tag `latest` may now be another model. Use a full tag
+
+## The Service Doesn't Start
 
 ```bash
-# Check for permission issues on model directory
-ls -la /usr/share/ollama/.ollama/
-chown -R ollama:ollama /usr/share/ollama/.ollama/
-
-# Check SELinux/AppArmor
-getenforce   # SELinux — if Enforcing, may need policy update
-aa-status    # AppArmor
-
-# Verify binary is executable
-ls -la /usr/local/bin/ollama
-chmod +x /usr/local/bin/ollama
-
-# Check for conflicting processes
-ps aux | grep ollama
-kill -9 <PID>   # Kill stale process, then restart service
+systemctl status ollama
+journalctl -u ollama -b -n 50 --no-pager
 ```
 
-## Connectivity from Remote Hosts
+- **`address already in use`:** something else has the port. Find it with `ss -tlnp | grep 11434`. It's often a second Ollama that someone started by hand. Ask before you stop it
+- **`permission denied`:** the `ollama` user can't read the model folder. Check **every** folder on the way with `namei -l <folder>`
 
-```bash
-# Test from a remote host
-curl http://<ollama-host-ip>:11434/api/tags
+## Verify
 
-# If unreachable, check firewall
-ufw allow 11434/tcp   # Ubuntu
-firewall-cmd --add-port=11434/tcp --permanent && firewall-cmd --reload  # RHEL
-
-# Confirm Ollama is listening on 0.0.0.0
-ss -tlnp | grep 11434
-# Should show 0.0.0.0:11434, not 127.0.0.1:11434
-```
-
----
-
-## Verify resolution
-
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- `ollama ps` shows `100% GPU`
+- Your program gets an answer, and not only `curl` on the server
+- It still works after a restart
+- `OLLAMA_DEBUG` is off again
 
 ## See also
 
-- [Cli Reference](../cli-reference/)
-- [Gpu Usage](../gpu-usage/)
-- [Install Notes](../install-notes/)
-- [Models](../models/)
-- [Testing](../testing/)
-- [Ollama — Overview](../)
+- [Known issues](known-issues.md)
+- [GPU troubleshooting](../../gpu/troubleshooting/index.md)
+- [Ollama's own guide](https://docs.ollama.com/troubleshooting)

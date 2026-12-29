@@ -3,166 +3,188 @@ tags:
   - ollama
   - ai
   - local-ai
-description: "Ollama supports Linux, macOS, and Windows. On Linux, the recommended setup is the official install script or a manually configured systemd service. Docker..."
+description: "Install and update Ollama on Linux, macOS, Windows and Docker, change its settings, and share it on the network safely."
 ---
 # Ollama Installation Notes
 
 <div class="kb-summary">
-Ollama supports Linux, macOS, and Windows. On Linux, the recommended setup is the official install script or a manually configured systemd service. Docker is also well-supported.
+Install Ollama, change its settings, and share it safely.
 
-*Applies to: Ollama*
+*Applies to: Ollama on Linux, macOS and Windows*
 </div>
 
 ```d2
-direction: down
-
-linux_installation: "Linux Installation" {shape: rectangle}
-macos_installation: "macOS Installation" {shape: rectangle}
-windows_installation: "Windows Installation" {shape: rectangle}
-systemd_service_configuration: "Systemd Service Configuration" {shape: rectangle}
-docker_setup: "Docker Setup" {shape: rectangle}
-key_environment_variables: "Key Environment Variables" {shape: rectangle}
-
-linux_installation -> macos_installation: uses
-macos_installation -> windows_installation: uses
-windows_installation -> systemd_service_configuration: uses
-systemd_service_configuration -> docker_setup: uses
-docker_setup -> key_environment_variables: uses
+direction: right
+a: "Install"
+b: "Check the GPU"
+c: "Change settings"
+d: "Test"
+a -> b -> c -> d
 ```
 
-## Linux Installation
+!!! note "What was checked"
+    The facts come from the [Ollama documentation](https://docs.ollama.com/), read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.
+
+## Before you begin
+
+- **Access:** an administrator account on Linux. Windows and macOS don't need one
+- **Changes:** get approval, agree on a time, and tell the people who use it
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## Install on Linux
+
+1. Install the GPU driver first. See [Drivers](../../gpu/drivers/index.md). Ollama needs driver 550 or newer, and 570 or newer for older cards. You don't need the CUDA toolkit.
+2. Download the script, read it, then run it:
+
+    ```bash
+    curl -fsSL https://ollama.com/install.sh -o install.sh
+    less install.sh
+    sh install.sh
+    ```
+
+3. Check it:
+
+    ```bash
+    ollama -v
+    systemctl status ollama
+    ```
+
+It runs as the user `ollama`. Models are in `/usr/share/ollama/.ollama/models`.
+
+For a server, choose the version yourself, so that an update never comes as a surprise:
 
 ```bash
-# Official one-liner (installs to /usr/local/bin, creates systemd service)
-curl -fsSL https://ollama.com/install.sh | sh
-
-# Verify installation
-ollama --version
-systemctl status ollama
-
-# The installer creates:
-# - /usr/local/bin/ollama (binary)
-# - /etc/systemd/system/ollama.service (service file)
-# - ollama user and group
-# - /usr/share/ollama/.ollama (model storage)
+OLLAMA_VERSION=<version> sh install.sh
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: unable to get local issuer certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
-    | `useradd: user 'ollama' already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
+## Install on macOS
 
-## macOS Installation
+You need macOS 14 or newer. Download the app from [ollama.com](https://ollama.com/download). Macs with an M-series chip use the GPU. Intel Macs use only the processor.
+
+## Install on Windows
+
+You need Windows 10 22H2 or newer, and NVIDIA driver 551.61 or newer. Download the installer from [ollama.com](https://ollama.com/download).
+
+It's an app that starts when you log in, and **not** a Windows service. For a server, use the zip file and a service tool. See [Ollama's Windows page](https://docs.ollama.com/windows).
+
+## Install with Docker
+
+For an NVIDIA GPU, install the [Container Toolkit](../../gpu/drivers/index.md#use-the-gpu-in-containers) first.
 
 ```bash
-# Download the macOS app from ollama.com, or use Homebrew
-brew install ollama
-
-# Start as a background service
-brew services start ollama
-
-# Or run interactively
-ollama serve
-
-# Models are stored in ~/.ollama/models
+docker run -d --gpus=all --restart unless-stopped \
+  -v ollama:/root/.ollama -p 127.0.0.1:11434:11434 \
+  --name ollama ollama/ollama:<version>
 ```
 
-## Windows Installation
+- Without a GPU, leave out `--gpus=all`
+- For AMD, use the `rocm` image, with `--device /dev/kfd --device /dev/dri` instead of `--gpus=all`
+- `127.0.0.1:` in front of the port keeps other computers out. Without it, Docker opens the port to the network, often past your firewall
+- On a Mac, Docker can't use the GPU. Use the app
 
-Download the installer from [ollama.com](https://ollama.com). Ollama installs as a Windows service. Models are stored in `C:\Users\<user>\.ollama\models`.
+## Change the Settings
 
-For WSL2 users, install the Linux version inside WSL2. GPU passthrough requires WSL2 with CUDA support (Windows 11 or Windows 10 21H2+).
+On Linux:
 
-## Systemd Service Configuration
+1. Open the service settings:
 
-The default service binds to `127.0.0.1:11434`. To expose on all interfaces or a different port:
+    ```bash
+    systemctl edit ollama
+    ```
 
-```bash
-# Edit the service override
-mkdir -p /etc/systemd/system/ollama.service.d
-cat > /etc/systemd/system/ollama.service.d/override.conf << 'EOF'
-[Service]
-Environment="OLLAMA_HOST=0.0.0.0:11434"
-Environment="OLLAMA_MODELS=/data/ollama/models"
-Environment="OLLAMA_NUM_PARALLEL=4"
-Environment="OLLAMA_MAX_LOADED_MODELS=2"
-EOF
+2. Add one line for each setting:
 
-systemctl daemon-reload
-systemctl restart ollama
-```
+    ```ini
+    [Service]
+    Environment="OLLAMA_KEEP_ALIVE=30m"
+    Environment="OLLAMA_CONTEXT_LENGTH=16384"
+    ```
 
-## Docker Setup
+3. Restart. This unloads every model, and stops answers that are still being written:
 
-```bash
-# CPU only
-docker run -d \
-  -v ollama-models:/root/.ollama \
-  -p 11434:11434 \
-  --name ollama \
-  ollama/ollama
+    ```bash
+    systemctl daemon-reload
+    systemctl restart ollama
+    ```
 
-# NVIDIA GPU
-docker run -d \
-  --gpus all \
-  -v ollama-models:/root/.ollama \
-  -p 11434:11434 \
-  --name ollama \
-  ollama/ollama
+On macOS, use `launchctl setenv <name> <value>`, and on Windows, the environment variables of your account. Then restart the app. In Docker, add `-e <name>=<value>`.
 
-# AMD GPU (ROCm)
-docker run -d \
-  --device /dev/kfd --device /dev/dri \
-  -v ollama-models:/root/.ollama \
-  -p 11434:11434 \
-  --name ollama \
-  ollama/ollama:rocm
+Settings must be on the **server**. Putting them in front of `ollama run` changes nothing when Ollama runs as a service.
 
-# Verify it's running
-curl http://localhost:11434/api/tags
-```
-
-## Key Environment Variables
-
-| Variable | Default | Description |
+| Setting | Default | What it does |
 |---|---|---|
-| `OLLAMA_HOST` | `127.0.0.1:11434` | Listen address and port |
-| `OLLAMA_MODELS` | `~/.ollama/models` | Model storage directory |
-| `OLLAMA_NUM_PARALLEL` | `1` | Concurrent request handling |
-| `OLLAMA_MAX_LOADED_MODELS` | `1` | Max models in memory |
-| `OLLAMA_KEEP_ALIVE` | `5m` | How long to keep model loaded |
-| `OLLAMA_DEBUG` | `0` | Enable verbose debug logging |
-| `OLLAMA_FLASH_ATTENTION` | `0` | Enable flash attention |
-| `CUDA_VISIBLE_DEVICES` | (all) | Which GPUs to use |
+| `OLLAMA_HOST` | `127.0.0.1:11434` | The address and port it listens on |
+| `OLLAMA_MODELS` | See above | The folder for the models |
+| `OLLAMA_CONTEXT_LENGTH` | Depends on GPU memory | How much text a model can look at |
+| `OLLAMA_KEEP_ALIVE` | `5m` | How long a model stays in memory after the last request |
+| `OLLAMA_NUM_PARALLEL` | 1, except on some Macs | Requests at the same time for each model. Each one needs more memory |
+| `OLLAMA_MAX_LOADED_MODELS` | 3 for each GPU, or 3 without one | Models in memory at the same time, if they fit |
+| `OLLAMA_MAX_QUEUE` | 512 | Waiting requests. After that, it answers with error 503 |
 
-## Updating Ollama
+To see all of them, run `ollama serve --help`.
 
-```bash
-# Linux: re-run the install script
-curl -fsSL https://ollama.com/install.sh | sh
-
-# macOS with Homebrew
-brew upgrade ollama
-brew services restart ollama
-
-# Docker: pull the new image
-docker pull ollama/ollama
-docker stop ollama && docker rm ollama
-# Re-run the docker run command with the same volume
-```
-
-## Storage Planning
-
-Models can be large. Ensure the model storage directory has sufficient space:
+### Move the models to another disk
 
 ```bash
-# Check space used by current models
-du -sh ~/.ollama/models/
-
-# List models and their sizes
-ollama list
-
-# Remove unused models
-ollama rm llama2:7b
+mkdir -p <folder>
+chown ollama:ollama <folder>
 ```
+
+Then set `OLLAMA_MODELS=<folder>`, and restart. Models in the old folder aren't moved: copy them, or download them again.
+
+## Let Others Use It
+
+!!! danger "Ollama has no login"
+    If you open it to the network, anyone who can reach it can run, download and delete models. **Never open port 11434 to the internet.**
+
+The safest way: leave Ollama on `127.0.0.1`, and put a web server such as nginx in front of it. Let that do the encryption (TLS) and the login:
+
+```text
+location / {
+    proxy_pass http://localhost:11434;
+    proxy_set_header Host localhost:11434;
+    proxy_buffering off;
+    proxy_read_timeout 600s;
+}
+```
+
+This is only the part that passes requests on. Add TLS and a login **before** you use it.
+
+If you must open it directly, set `OLLAMA_HOST=<server_address>:11434`, and let the firewall allow only the servers that need it. On RHEL and Rocky:
+
+```bash
+firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="<client_address>" port port="11434" protocol="tcp" accept'
+firewall-cmd --reload
+```
+
+## Keep Everything Local
+
+To turn off Ollama's cloud models and web search, set `OLLAMA_NO_CLOUD=1` and restart. The log then says `Ollama cloud disabled: true`.
+
+Behind a proxy, set `HTTPS_PROXY`. Don't set `HTTP_PROXY`, because it can break the connection to Ollama itself.
+
+## Update
+
+- **Linux:** run the install script again, with the version you want
+- **macOS and Windows:** the app downloads updates by itself. Choose **Restart to update**
+- **Docker:** pull the new image, then remove the container and start it again with the same volume. The models stay in the volume
+
+Test your most important prompts after an update. Answers can change.
+
+## Verify
+
+```bash
+curl http://localhost:11434
+ollama run llama3.2 "Say hello."
+ollama ps
+```
+
+- The first says `Ollama is running`
+- `PROCESSOR` says `100% GPU`, if you have a GPU
+- From another computer, only those who should reach it can
+
+## See also
+
+- [CLI reference](../cli-reference/index.md)
+- [GPU usage](../gpu-usage/index.md)
+- [Troubleshooting](../troubleshooting/index.md)

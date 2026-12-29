@@ -1,211 +1,214 @@
 ---
 tags:
+  - gpu
+  - local-ai
   - troubleshooting
 search:
   boost: 1.5
-description: "This page covers the most common GPU workload failures: out-of-memory errors, CUDA runtime errors, driver mismatches, and multi-GPU communication issues."
+description: "Fix NVIDIA GPU problems: card not found, out of memory, slow or hot cards, Xid errors, and PyTorch that does not see the GPU."
 ---
 # GPU Workload Troubleshooting
 
 <div class="kb-summary">
-This page covers the most common GPU workload failures: out-of-memory errors, CUDA runtime errors, driver mismatches, and multi-GPU communication issues.
+Fix a GPU that is missing, full, slow or reporting errors.
+
+*Applies to: NVIDIA data center and RTX GPUs on Linux*
 </div>
 
 ```d2
 direction: down
-
-symptom: Identify Symptom {shape: diamond}
-outofmemory_oom_errors: "Out-of-Memory (OOM) Errors" {shape: rectangle}
-cuda_runtime_errors: "CUDA Runtime Errors" {shape: rectangle}
-driver_and_framework_mismatch: "Driver and Framework Mismatch" {shape: rectangle}
-multigpu_issues: "Multi-GPU Issues" {shape: rectangle}
-gpu_not_detected: "GPU Not Detected" {shape: rectangle}
-temperature_and_throttling: "Temperature and Throttling" {shape: rectangle}
-resolution: Resolve or Escalate {shape: oval}
-
-symptom -> outofmemory_oom_errors: investigate
-symptom -> cuda_runtime_errors: investigate
-symptom -> driver_and_framework_mismatch: investigate
-symptom -> multigpu_issues: investigate
-symptom -> gpu_not_detected: investigate
-symptom -> temperature_and_throttling: investigate
-outofmemory_oom_errors -> resolution
-cuda_runtime_errors -> resolution
-driver_and_framework_mismatch -> resolution
-multigpu_issues -> resolution
-gpu_not_detected -> resolution
-temperature_and_throttling -> resolution
+q: "What do you see?" {shape: diamond}
+a: "The GPU isn't found"
+b: "Out of memory"
+c: "The GPU is slow"
+d: "Xid errors"
+q -> a: "nvidia-smi fails"
+q -> b: "CUDA out of memory"
+q -> c: "Low speed"
+q -> d: "NVRM: Xid"
 ```
+
+!!! note "What was checked"
+    The facts come from the [NVIDIA](https://docs.nvidia.com/datacenter/tesla/) documentation, read in December 2026. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** most steps only read. Resetting a card or restarting the server stops all programs on it
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
----
-
-## Out-of-Memory (OOM) Errors
-
-OOM is the most frequent GPU failure. It occurs when allocated VRAM exceeds the card's capacity.
+## Start Here
 
 ```bash
-# Check current memory usage
-nvidia-smi --query-gpu=memory.used,memory.free,memory.total \
-  --format=csv -i 0
+nvidia-smi
+journalctl -k -b | grep -iE "nvrm|xid"
 ```
 
-```python
-import torch
+Did something change? A new kernel or a new driver is the most common cause.
 
-# Check PyTorch allocated memory
-print(torch.cuda.memory_allocated(0) / 1e9, "GB allocated")
-print(torch.cuda.memory_reserved(0) / 1e9, "GB reserved")
+## The GPU Isn't Found
 
-# Print full memory snapshot
-print(torch.cuda.memory_summary(device=0))
+1. Does the server see the card?
 
-# Clear cache between experiments
-torch.cuda.empty_cache()
-```
+    ```bash
+    lspci | grep -i nvidia
+    ```
 
-OOM fixes:
+    **Nothing?** Then it's the hardware, or the virtual machine has no GPU. Check the seat, the power cables and the BIOS, or ask the host team.
 
-| Fix | How |
+2. Is the driver loaded?
+
+    ```bash
+    lsmod | grep nvidia
+    modprobe nvidia
+    journalctl -k -b | grep -iE "nvrm|nvidia|nouveau"
+    ```
+
+3. Match the message:
+
+| Message | What to do |
 |---|---|
-| Reduce batch size | Halve batch size, use gradient accumulation |
-| Use mixed precision | `torch.cuda.amp.autocast()` cuts VRAM ~50% |
-| Gradient checkpointing | `model.gradient_checkpointing_enable()` trades compute for memory |
-| Offload optimiser to CPU | DeepSpeed ZeRO stage 2/3 |
-| Use smaller dtype | Load model in `torch.float16` or `torch.bfloat16` |
+| `Driver/library version mismatch` | The driver was updated. Restart the server |
+| `couldn't communicate with the NVIDIA driver` | It isn't loaded. Often it wasn't built for the new kernel: check `dkms status` |
+| `Key was rejected by service` | Secure Boot doesn't trust it. [Enroll the key](../drivers/index.md#secure-boot) |
+| `No devices were found` | Read the kernel log. The driver may be too new for an old card, or the wrong kind |
 
-## CUDA Runtime Errors
+**Need the server back quickly?** Start it with the older kernel, and fix the driver later.
 
-```bash
-# Common CUDA errors and what they mean
-# CUDA error: device-side assert triggered — usually an index out of bounds
-# CUDA error: illegal memory access — pointer arithmetic bug or corrupted tensor
-# CUDA error: CUBLAS_STATUS_EXECUTION_FAILED — matrix dimensions mismatch
+## PyTorch Doesn't See the GPU
 
-# Run with CUDA_LAUNCH_BLOCKING to get precise stack traces
-CUDA_LAUNCH_BLOCKING=1 python train.py 2>&1 | head -50
-```
-
-```python
-# Check if CUDA is available and healthy
-import torch
-print(torch.cuda.is_available())
-print(torch.cuda.device_count())
-print(torch.cuda.get_device_name(0))
-
-# Quick sanity check
-x = torch.tensor([1.0]).cuda()
-print(x + 1)  # Should print tensor([2.], device='cuda:0')
-```
-
-## Driver and Framework Mismatch
+If `nvidia-smi` works, but your program doesn't use the card:
 
 ```bash
-# Check all version components
-nvidia-smi                  # Driver version + CUDA driver version
-nvcc --version              # CUDA toolkit version
-python -c "import torch; print(torch.__version__, torch.version.cuda)"
-python -c "import tensorflow as tf; print(tf.__version__, tf.test.is_gpu_available())"
-
-# Typical compatibility matrix check
-# PyTorch 2.2 requires CUDA 11.8 or 12.1
-# TF 2.15 requires CUDA 12.2
+python3 -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+echo "$CUDA_VISIBLE_DEVICES"
 ```
 
-If versions conflict:
+- `None` as the second value means that you have the version for processors only. Install the right one with the [PyTorch selector](https://pytorch.org/get-started/locally/)
+- `False` with a CUDA number: the driver may be too old for it. See [Which CUDA does it run?](../drivers/index.md#which-cuda-does-it-run)
+- `CUDA_VISIBLE_DEVICES` may hide the card
+- In a container, test with `docker run --rm --gpus all ubuntu nvidia-smi`
+
+`nvcc --version` doesn't matter here. PyTorch brings its own CUDA files.
+
+## Out of Memory
+
+Who uses the memory?
 
 ```bash
-# Install a specific PyTorch build matching your CUDA version
-pip install torch==2.2.0 --index-url https://download.pytorch.org/whl/cu121
-
-# Check available builds
-pip index versions torch
+nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv
 ```
 
-## Multi-GPU Issues
+An old program may still hold it. Ask its owner before you stop it.
+
+**When you run a model:** use more compression, a shorter context, or fewer users at once.
+
+**When you train**, in this order:
+
+1. Use a smaller batch, with gradient accumulation.
+2. Use [mixed precision](../performance/index.md#4-use-mixed-precision).
+3. Turn on gradient checkpointing. It saves memory, but takes more time.
+4. Use LoRA instead of full training.
+
+If the message says that a lot is `reserved but unallocated`, set this before you start the program:
 
 ```bash
-# Verify all GPUs are visible
-nvidia-smi -L
-
-# Check NVLink status
-nvidia-smi nvlink --status
-
-# Test NCCL communication (nccl-tests)
-git clone https://github.com/NVIDIA/nccl-tests
-cd nccl-tests && make
-./build/all_reduce_perf -b 8 -e 128M -f 2 -g 4
-
-# Common NCCL errors:
-# NCCL error: unhandled system error — network/firewall blocking NCCL ports
-# NCCL error: invalid argument — GPU topology mismatch
+export PYTORCH_ALLOC_CONF=expandable_segments:True
 ```
 
-```python
-import torch.distributed as dist
+`torch.cuda.empty_cache()` gives memory back to **other** programs. It rarely helps your own.
 
-# Test basic distributed init
-dist.init_process_group(backend="nccl")
-print(f"Rank {dist.get_rank()} of {dist.get_world_size()} initialised")
-```
-
-## GPU Not Detected
+## The GPU Is Slow
 
 ```bash
-# Check if kernel module is loaded
-lsmod | grep nvidia
-
-# Reload module
-modprobe nvidia
-modprobe nvidia-uvm
-
-# Check PCIe device is visible
-lspci | grep -i nvidia
-
-# Check for Secure Boot blocking unsigned module
-mokutil --sb-state  # "SecureBoot enabled" may block NVIDIA modules
-# Solution: enroll the NVIDIA MOK key or disable Secure Boot
+nvidia-smi -q -d PERFORMANCE,TEMPERATURE,POWER
+nvidia-smi --query-gpu=clocks_event_reasons.active --format=csv
 ```
 
-## Temperature and Throttling
+| Value | Means | What to do |
+|---|---|---|
+| `0x0` | Full speed | Look at [Performance](../performance/index.md) |
+| `0x1` | Nothing to do | Normal when idle |
+| `0x4` | Power limit | Normal under heavy load |
+| `0x8` | The hardware slowed it down a lot | Check heat and power |
+| `0x20` | Heat, slowed by the driver | Check fans, filters and air flow |
+| `0x40` | Heat, slowed by the hardware | Same, but urgent |
+| `0x80` | The server's power supply asked for it | Check the power supplies |
+
+Values can be added together: `0x24` is `0x4` and `0x20`. On older drivers, the name is `clocks_throttle_reasons.active`.
+
+Is the slot slow? Check it **under load**, because cards slow the link down when idle:
 
 ```bash
-# Check for thermal throttling
-nvidia-smi --query-gpu=clocks_throttle_reasons.active \
-  --format=csv -i 0
-
-# Key throttle reason codes:
-# 0x0000000000000000 — no throttling
-# 0x0000000000000008 — GPU idle
-# 0x0000000000000020 — SW thermal slowdown (temperature limit)
-# 0x0000000000000040 — HW slowdown (temperature or power)
-
-# Monitor temperature in real time
-watch -n 2 nvidia-smi --query-gpu=temperature.gpu,clocks.sm,power.draw \
-  --format=csv,noheader
+nvidia-smi --query-gpu=pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max --format=csv
 ```
 
-If throttling occurs, check airflow, verify TDP power limits are set correctly, and confirm the cooling solution is adequate for sustained workloads.
+## Xid Errors
 
----
+The driver writes these to the kernel log:
 
-## Verify resolution
+```bash
+journalctl -k | grep -i xid
+```
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+| Xid | Means | First step |
+|---|---|---|
+| 13, 31 | Often a mistake in the program | Test with another program. If it stays, test the card |
+| 48 | Memory error that couldn't be corrected | Stop using the card, and reset it |
+| 63 | A bad memory row was replaced | Reset it at the next good time |
+| 64 | Replacing a row **failed** | Stop using the card, reset it, and call support if it comes back |
+| 79 | The card has fallen off the bus | Restart the server. Check the power, the heat and the seat, and call support |
+| 94 | Memory error in one program | Restart that program, and reset the card later |
+| 95 | Memory error that affects all programs | Reset the card before you use it again |
+| 119, 120 | The card's own controller doesn't answer | Reset the card, and update the driver |
+
+For all others, see [NVIDIA's list](https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html).
+
+To reset a card, stop **every** program that uses it, also monitoring:
+
+```bash
+nvidia-smi --gpu-reset -i <gpu_number>
+```
+
+If it refuses, restart the server.
+
+### Check the memory
+
+```bash
+nvidia-smi -q -d ECC,ROW_REMAPPER
+```
+
+A few corrected errors are normal. If `Remapping Failure Occurred` says `Yes`, ask the vendor for a new card.
+
+## The Program Stops with a CUDA Error
+
+`device-side assert triggered` is usually a mistake in the program, such as a wrong label number. The message often points to the wrong line. This makes it exact, but slow:
+
+```bash
+CUDA_LAUNCH_BLOCKING=1 python3 train.py
+```
+
+Use it only to find the mistake.
+
+## Call Support
+
+Collect the data **before** you restart, if you can:
+
+```bash
+nvidia-bug-report.sh
+dcgmi diag -r 3
+```
+
+The first makes a file with logs. Check it for private data before you send it. The second needs the card for itself, and about 15 minutes.
+
+## Verify
+
+- `nvidia-smi` shows every card
+- `dcgmi diag -r 2` passes
+- There are no new Xid errors after a day of normal work
 
 ## See also
 
-- [Drivers](../drivers/)
-- [Monitoring](../monitoring/)
-- [Performance](../performance/)
-- [Sizing](../sizing/)
-- [GPU — Overview](../)
+- [Known issues](known-issues.md)
+- [Drivers](../drivers/index.md)
+- [Monitoring](../monitoring/index.md)

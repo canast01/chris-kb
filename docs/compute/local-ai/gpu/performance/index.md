@@ -3,149 +3,146 @@ tags:
   - gpu
   - ai
   - local-ai
-description: "Getting the most out of GPU hardware requires profiling to identify bottlenecks, then applying targeted optimisations such as mixed precision, larger..."
+description: "Find out what limits a GPU workload, such as data loading, memory or cooling, then fix that one thing and measure again."
 ---
 # GPU Performance Tuning
 
 <div class="kb-summary">
-Getting the most out of GPU hardware requires profiling to identify bottlenecks, then applying targeted optimisations such as mixed precision, larger batch sizes, and multi-GPU communication tuning.
+Find what limits the speed, fix that one thing, and measure again.
+
+*Applies to: NVIDIA data center and RTX GPUs on Linux*
 </div>
 
 ```d2
 direction: down
-
-profiling_with_nsight_and_pytorch_pr: "Profiling with Nsight and PyTorch Profiler" {shape: rectangle}
-mixed_precision_training: "Mixed Precision Training" {shape: rectangle}
-batch_size_and_throughput: "Batch Size and Throughput" {shape: rectangle}
-nccl_and_multigpu_communication: "NCCL and Multi-GPU Communication" {shape: rectangle}
-performance_benchmarking: "Performance Benchmarking" {shape: rectangle}
-common_bottlenecks: "Common Bottlenecks" {shape: rectangle}
-
-profiling_with_nsight_and_pytorch_pr -> mixed_precision_training: uses
-mixed_precision_training -> batch_size_and_throughput: uses
-batch_size_and_throughput -> nccl_and_multigpu_communication: uses
-nccl_and_multigpu_communication -> performance_benchmarking: uses
-performance_benchmarking -> common_bottlenecks: uses
+a: "Measure"
+q: "Is the GPU busy?" {shape: diamond}
+b: "Fix what feeds it:\ndata, CPU, network"
+c: "Is it held back?\nHeat or power"
+d: "Tune the program"
+e: "Measure again"
+a -> q
+q -> b: "No"
+q -> c: "Yes"
+c -> d: "No"
+b -> e
+d -> e
 ```
 
-## Profiling with Nsight and PyTorch Profiler
+!!! note "What was checked"
+    The facts come from the [NVIDIA](https://docs.nvidia.com/datacenter/tesla/) documentation, read in December 2026. Nothing here was run on a production server.
 
-Start by measuring before optimising. Guessing at bottlenecks wastes time.
 
-```python
-import torch
-from torch.profiler import profile, record_function, ProfilerActivity
+The PyTorch parts follow the [PyTorch documentation](https://docs.pytorch.org/docs/stable/).
 
-model = MyModel().cuda()
-inputs = torch.randn(32, 3, 224, 224).cuda()
+## Before you begin
 
-with profile(
-    activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-    record_shapes=True,
-    profile_memory=True,
-    with_stack=True
-) as prof:
-    with record_function("forward_pass"):
-        outputs = model(inputs)
+- **Access:** an account that can run the program. Changing power limits needs root
+- **Changes:** change one thing at a time, and write down the result
+- **Names:** replace anything in `<angle_brackets>` with your own value
 
-# Print top operations by CUDA time
-print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=20))
+## 1. Measure First
 
-# Export for TensorBoard
-prof.export_chrome_trace("/tmp/trace.json")
-```
-
-For kernel-level profiling, use Nsight Systems:
+Write down a number that matters to users: tokens per second, or time for one training step. Then watch the card while the program runs:
 
 ```bash
-nsys profile --trace=cuda,nvtx,osrt \
-  --output /tmp/profile_output \
-  python train.py --epochs 1 --steps 100
+nvidia-smi dmon -s puc -d 1
 ```
 
-## Mixed Precision Training
+| You see | Likely cause |
+|---|---|
+| `sm` goes up and down, with gaps | The GPU waits for data or for the CPU |
+| `sm` is high, and the power is low | Many small tasks, or it waits for memory |
+| `sm` is high, and the power is near the limit | It works hard. Now tune the program |
+| The clock drops under load | Heat or power. See [The GPU is slow](../troubleshooting/index.md#the-gpu-is-slow) |
 
-AMP (Automatic Mixed Precision) reduces memory usage by ~50% and accelerates throughput on Tensor Cores by using FP16 for most operations while keeping FP32 for numerically sensitive parts.
+## 2. Feed the GPU
+
+For training with PyTorch, the data is often the slow part:
 
 ```python
-import torch
-from torch.cuda.amp import GradScaler, autocast
-
-model    = MyModel().cuda()
-optimiser = torch.optim.AdamW(model.parameters(), lr=1e-4)
-scaler   = GradScaler()
-
-for batch in dataloader:
-    inputs, labels = batch[0].cuda(), batch[1].cuda()
-    optimiser.zero_grad()
-
-    with autocast():
-        outputs = model(inputs)
-        loss    = criterion(outputs, labels)
-
-    scaler.scale(loss).backward()
-    scaler.step(optimiser)
-    scaler.update()
+loader = DataLoader(
+    dataset,
+    batch_size=32,
+    num_workers=8,
+    pin_memory=True,
+    persistent_workers=True,
+)
+for x, y in loader:
+    x = x.to("cuda", non_blocking=True)
+    y = y.to("cuda", non_blocking=True)
 ```
 
-## Batch Size and Throughput
+Try different values for `num_workers`. More isn't always faster. Put the data on a local SSD if you can.
 
-Larger batch sizes improve GPU utilisation but increase memory pressure. Find the largest batch size that fits in VRAM:
+## 3. Find the Slow Part
 
 ```python
-def find_max_batch_size(model, input_shape, start=8, max_bs=2048):
-    bs = start
-    while bs <= max_bs:
-        try:
-            x = torch.randn(bs, *input_shape).cuda()
-            _ = model(x)
-            torch.cuda.empty_cache()
-            print(f"Batch size {bs}: OK")
-            bs *= 2
-        except RuntimeError as e:
-            if "out of memory" in str(e):
-                print(f"Batch size {bs}: OOM — use {bs // 2}")
-                torch.cuda.empty_cache()
-                return bs // 2
-            raise
-    return bs
+from torch.profiler import ProfilerActivity, profile
+
+with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
+    model(x)
+print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=15))
 ```
 
-## NCCL and Multi-GPU Communication
+Run the model a few times before you measure, because the first run is slower. If you measure time yourself, call `torch.cuda.synchronize()` before you read the clock. The GPU works in the background, so your numbers are wrong without it.
 
-For distributed training, NCCL handles GPU-to-GPU communication. Tuning NCCL can significantly improve multi-GPU scaling efficiency.
+## 4. Use Mixed Precision
+
+BF16 uses half the memory of FP32 for most steps, and is usually faster. It works on Ampere cards and newer:
+
+```python
+for x, y in loader:
+    optimizer.zero_grad(set_to_none=True)
+    with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+        loss = loss_fn(model(x.to("cuda")), y.to("cuda"))
+    loss.backward()
+    optimizer.step()
+```
+
+With FP16 on older cards, you also need `torch.amp.GradScaler("cuda")`. The old names under `torch.cuda.amp` are deprecated.
+
+Also try `torch.compile(model)`. The first steps are slower, and the rest may be faster.
+
+## 5. Batch Size
+
+A larger batch uses the GPU better, until the memory is full. Test with a **full training step**. A test without the backward pass shows a batch size that's too large.
+
+If you serve a model, a larger batch helps the total, but each user may wait longer. Decide which one matters.
+
+## 6. More Than One GPU
 
 ```bash
-# Enable NCCL debug logging
-export NCCL_DEBUG=INFO
-export NCCL_DEBUG_SUBSYS=ALL
-
-# Force NVLink (preferred over PCIe)
-export NCCL_P2P_LEVEL=NVL
-
-# For InfiniBand / RDMA clusters
-export NCCL_IB_DISABLE=0
-export NCCL_IB_HCA=mlx5_0
-
-# Launch distributed training (4 GPUs on 1 node)
-torchrun --nproc_per_node=4 train.py --distributed
+nvidia-smi topo -m
+nvidia-smi nvlink --status
+torchrun --standalone --nproc-per-node=<number_of_gpus> train.py
 ```
 
-## Performance Benchmarking
+Compare the speed with one card. If two cards aren't much faster, the time goes into sending data between them.
 
-| Metric | Command | Target |
-|---|---|---|
-| Memory bandwidth | `bandwidthTest` (CUDA samples) | >900 GB/s (A100 SXM) |
-| Compute throughput | `deviceQuery` | Check vs spec sheet |
-| Model throughput | Samples/sec logged during training | Increase with AMP + larger batch |
-| NVLink bandwidth | `nvidia-smi nvlink --status` | 600 GB/s (A100 NVLink 3.0) |
+If it hangs or is slow, `NCCL_DEBUG=INFO` shows which connection it uses. Use the other `NCCL_` settings only to find a problem, and remove them afterwards. Forced values can make it slower on other servers. See [NCCL's settings](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html).
 
-## Common Bottlenecks
+To measure the connections themselves, use [nvbandwidth](https://github.com/NVIDIA/nvbandwidth). It replaces `bandwidthTest`, which NVIDIA removed.
 
-| Bottleneck | Symptom | Fix |
-|---|---|---|
-| CPU data loading | GPU at <50% util, CPU at 100% | Increase DataLoader workers, use pin_memory |
-| Small batch size | Low FLOP/s efficiency | Gradient accumulation to simulate larger batch |
-| FP32 where FP16 works | Slow throughput on Tensor Core hardware | Enable AMP |
-| PCIe bottleneck | High PCIe tx/rx, NVLink idle | Use NVLink topology, reduce host-device copies |
-| Memory copies | High cudaMemcpy in profiler | Pre-allocate tensors, use async transfers |
+## Save Power
+
+A lower limit often costs only a little speed. See what's allowed, then try it:
+
+```bash
+nvidia-smi -q -d POWER
+nvidia-smi -i 0 -pl <watts>
+```
+
+It goes back to the default after a restart.
+
+## Verify
+
+- The number from step 1 is better, in three runs
+- The results of the model are still right
+- You wrote down the settings, the driver and the versions
+
+## See also
+
+- [Monitoring](../monitoring/index.md)
+- [Sizing](../sizing/index.md)
+- [Test Ollama's speed](../../ollama/testing/index.md#measure-the-speed)

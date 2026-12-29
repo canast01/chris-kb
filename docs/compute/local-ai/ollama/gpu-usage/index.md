@@ -3,134 +3,121 @@ tags:
   - ollama
   - ai
   - local-ai
-description: "Ollama automatically uses the GPU when drivers and CUDA/ROCm are installed. This page covers confirming GPU usage, configuring which GPU(s) to use, VRAM..."
+description: "Check that Ollama uses the GPU, choose which GPU it uses, fit a model in memory, and set up AMD cards."
 ---
 # Ollama GPU Acceleration
 
 <div class="kb-summary">
-Ollama automatically uses the GPU when drivers and CUDA/ROCm are installed. This page covers confirming GPU usage, configuring which GPU(s) to use, VRAM requirements per model, and ROCm support.
+Check that Ollama uses the GPU, and make a model fit.
 
-*Applies to: Ollama*
+*Applies to: Ollama on Linux, macOS and Windows*
 </div>
 
 ```d2
 direction: down
-
-confirming_gpu_usage: "Confirming GPU Usage" {shape: rectangle}
-cuda_setup: "CUDA Setup" {shape: rectangle}
-rocm_amd_gpu_setup: "ROCm (AMD GPU) Setup" {shape: rectangle}
-vram_requirements_by_model_size: "VRAM Requirements by Model Size" {shape: rectangle}
-controlling_gpu_layer_count: "Controlling GPU Layer Count" {shape: rectangle}
-multigpu_configuration: "Multi-GPU Configuration" {shape: rectangle}
-
-confirming_gpu_usage -> cuda_setup: uses
-cuda_setup -> rocm_amd_gpu_setup: uses
-rocm_amd_gpu_setup -> vram_requirements_by_model_size: uses
-vram_requirements_by_model_size -> controlling_gpu_layer_count: uses
-controlling_gpu_layer_count -> multigpu_configuration: uses
+a: "Load a model"
+q: "What does\nollama ps say?" {shape: diamond}
+b: "Done"
+c: "Make it smaller"
+d: "Check the driver\nand the log"
+a -> q
+q -> b: "100% GPU"
+q -> c: "CPU/GPU"
+q -> d: "100% CPU"
 ```
 
-## Confirming GPU Usage
+!!! note "What was checked"
+    The facts come from the [Ollama documentation](https://docs.ollama.com/), read in December 2026. Ollama changes often, so check there for your version. Nothing here was run on a production server.
+
+## Before you begin
+
+- **Access:** root, or an account that may use `sudo`
+- **Changes:** a new setting needs a restart of Ollama, and that stops running answers
+- **Names:** replace anything in `<angle_brackets>` with your own value
+
+## Is the GPU Used?
 
 ```bash
-# When running a model, check if GPU layers are loaded
-ollama run llama3.1:8b "Hello"
-
-# In a separate terminal, watch GPU utilisation
-watch -n 1 nvidia-smi
-
-# Or query Ollama's running model info
-curl http://localhost:11434/api/show \
-  -d '{"name":"llama3.1:8b"}' | jq '.details'
-
-# Check Ollama logs for GPU detection
-journalctl -u ollama -n 50
-# Look for: "detected GPU" or "loaded model ... on GPU"
+ollama run llama3.1:8b "Say hello."
+ollama ps
 ```
 
-Ollama outputs the number of GPU layers loaded at model start. If `num_gpu: 0` appears, Ollama is running on CPU only.
-
-## CUDA Setup
-
-Ollama bundles its own CUDA libraries and only requires the NVIDIA driver — the CUDA toolkit does not need to be installed separately.
+Look at `PROCESSOR`. `100% GPU` is what you want. To see the memory on the card:
 
 ```bash
-# Verify driver is present
 nvidia-smi
-
-# Check Ollama detects the GPU
-OLLAMA_DEBUG=1 ollama run llama3.1:8b "test" 2>&1 | grep -i gpu
-
-# Set specific GPU(s) (CUDA device index)
-CUDA_VISIBLE_DEVICES=0 ollama serve   # Use GPU 0 only
-CUDA_VISIBLE_DEVICES=0,1 ollama serve # Use GPUs 0 and 1
 ```
 
-## ROCm (AMD GPU) Setup
+Not used at all? See [The GPU isn't found](../troubleshooting/index.md#the-gpu-isnt-found).
 
-```bash
-# Install ROCm 6.x (Ubuntu 22.04)
-wget https://repo.radeon.com/amdgpu-install/6.1.2/ubuntu/jammy/amdgpu-install_6.1.60102-1_all.deb
-dpkg -i amdgpu-install_6.1.60102-1_all.deb
-apt-get update
-amdgpu-install --usecase=rocm
+## What You Need
 
-# Add user to render and video groups
-usermod -aG render,video $USER
+| Card | Driver |
+|---|---|
+| NVIDIA, most cards | 550 or newer |
+| NVIDIA, older cards (Maxwell, Pascal) | 570 or newer. Driver 580 is the last one for them |
+| AMD on Linux | ROCm 7. An older one can make Ollama fall back to the processor |
+| Apple M-series | Nothing extra |
 
-# Verify ROCm
-rocm-smi
-rocminfo | grep gfx
+Ollama brings its own CUDA files. You need only the driver, and not the CUDA toolkit. For the full list, see [Ollama's GPU page](https://docs.ollama.com/gpu).
 
-# Ollama uses ROCm automatically when detected
-HSA_OVERRIDE_GFX_VERSION=11.0.0 ollama serve  # Override for unsupported gfx version
-```
+## Make a Model Fit
 
-## VRAM Requirements by Model Size
+Try these in order, and look at `ollama ps` after each one:
 
-| Model | Quantisation | VRAM Required | Minimum GPU |
-|---|---|---|---|
-| llama3.1:8b | Q4_K_M (default) | ~5 GB | RTX 3060 12GB |
-| llama3.1:8b | F16 | ~16 GB | RTX 3080 / A10G |
-| llama3.1:70b | Q4_K_M | ~40 GB | A100 40GB |
-| llama3.1:70b | Q8_0 | ~74 GB | A100 80GB |
-| mistral:7b | Q4_K_M | ~4.5 GB | RTX 3060 |
-| llava:13b (vision) | Q4_K_M | ~8 GB | RTX 3080 |
-| codestral:22b | Q4_K_M | ~13 GB | RTX 3090 |
+1. **Unload other models:** `ollama stop <model>`.
+2. **Use a shorter context.** This often saves the most. See [Set the context length](../models/index.md#set-the-context-length).
+3. **Lower `OLLAMA_NUM_PARALLEL`.** Four requests at the same time need four times the context.
+4. **Compress the context:** set `OLLAMA_KV_CACHE_TYPE=q8_0`. It halves that part of the memory with very little loss. It needs Flash Attention, which Ollama turns on by itself where it can.
+5. **Use a smaller model,** or one with more compression.
 
-## Controlling GPU Layer Count
+## Choose the GPU
 
-Ollama automatically calculates how many layers fit in VRAM. Override with `OLLAMA_NUM_GPU`:
+1. Find the IDs. They're safer than numbers, because the order can change:
 
-```bash
-# Force specific number of layers to GPU (0 = CPU only, 99 = all layers)
-OLLAMA_NUM_GPU=32 ollama run llama3.1:8b
+    ```bash
+    nvidia-smi -L
+    ```
 
-# Or in Modelfile
-FROM llama3.1:8b
-PARAMETER num_gpu 32
-```
+2. Set this for the Ollama service, and restart it:
 
-## Multi-GPU Configuration
+    ```ini
+    [Service]
+    Environment="CUDA_VISIBLE_DEVICES=<gpu_uuid>"
+    ```
 
-```bash
-# Ollama distributes layers across multiple GPUs automatically
-# Check layer distribution in debug output
-OLLAMA_DEBUG=1 ollama run llama3.1:70b 2>&1 | grep "layer"
+For AMD, use `ROCR_VISIBLE_DEVICES`. To use only the processor, set the value to `-1`.
 
-# Restrict to specific GPUs
-CUDA_VISIBLE_DEVICES=0,1,2,3 ollama serve
+## More Than One GPU
 
-# Monitor all GPUs during inference
-nvidia-smi dmon -s u -d 2
-```
+If a model fits on one card, Ollama puts it there. If not, it spreads it over all of them. So two cards let you run a **larger** model, but don't make a small one twice as fast.
 
-## Flash Attention
+## AMD Cards
 
-Enable flash attention for lower VRAM usage and faster inference on supported models:
+1. Install ROCm 7 with [AMD's guide](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/).
+2. Give Ollama access to the card, and restart it:
 
-```bash
-OLLAMA_FLASH_ATTENTION=1 ollama serve
-```
+    ```bash
+    usermod -aG render,video ollama
+    systemctl restart ollama
+    ```
 
-Flash attention reduces the KV cache memory footprint significantly, allowing longer context windows with less VRAM.
+The **`ollama`** user needs this, and not your own account.
+
+If your card isn't on the list, `HSA_OVERRIDE_GFX_VERSION` may help. It's an experiment, so don't use it in production.
+
+## Settings That Don't Exist
+
+An older version of this page used environment settings to choose the number of GPU layers. Ollama has none for that. It works out the number by itself. You can still set `num_gpu` for one request or in a Modelfile, but a wrong number makes the model slow, or stops it from loading.
+
+## Verify
+
+- `ollama ps` shows `100% GPU` while your normal work runs
+- `nvidia-smi` shows some free memory
+- It still works after a restart of the server
+
+## See also
+
+- [Drivers](../../gpu/drivers/index.md)
+- [Models](../models/index.md)
+- [Troubleshooting](../troubleshooting/index.md)

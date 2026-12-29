@@ -19,6 +19,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Local AI pages rewritten
+
+- **15 pages rewritten** for Ollama and NVIDIA GPUs: setup, models, sizing, drivers, monitoring, speed and fixes.
+- **Ollama settings:** the old pages named settings that don't exist. The [real ones](compute/local-ai/ollama/install-notes/index.md#change-the-settings) are now in one table.
+- **Sharing Ollama:** it has no login. See how to [let others use it](compute/local-ai/ollama/install-notes/index.md#let-others-use-it) safely.
+- **GPU drivers:** a new table shows [which driver branches still get fixes](compute/local-ai/gpu/drivers/index.md#choose-a-driver).
+- **GPU memory:** the sizing page now counts the [context](compute/local-ai/gpu/sizing/index.md#step-2-the-context), which can need more memory than the model.
+- **GPU alerts:** the old memory alert came on when a card was only half full. The [new alerts](compute/local-ai/gpu/monitoring/index.md#alerts) fix that.
+- **Slow cards:** the old table had the wrong codes. See [what each value means](compute/local-ai/gpu/troubleshooting/index.md#the-gpu-is-slow).
+- Nothing was run on a production server.
+
 ### 2026-12-29 — Linux pages rewritten
 
 - **20 pages rewritten** for RHEL, Rocky and Ubuntu: operations, runbooks, security, deployment and troubleshooting.
