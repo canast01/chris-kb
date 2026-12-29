@@ -2,296 +2,133 @@
 tags:
   - operations
   - python
-description: "CLI Reference reference covering Python Script Execution Pipeline, Package Management (pip), Common Infrastructure Packages, Environment Variables..."
+description: "Python commands for daily work: virtual environments, pip, running and debugging scripts, and the Python install manager on Windows."
 ---
 # Python Automation — CLI Reference
 
 <div class="kb-summary">
-CLI Reference reference covering Python Script Execution Pipeline, Package Management (pip), Common Infrastructure Packages, Environment Variables, Running Scripts and 3 more sections.
+The Python commands you need most, and what each one does.
 
-*Applies to: Python 3.x*
+*Applies to: Python 3.11 to 3.15*
 </div>
-
-## Before you begin
-
-- **Access:** a supported Python release (3.11+ as of 2026-11-26) installed on the control host; `pip` or `pipx` available
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** virtual environment activated (`source venv/bin/activate`) before running scripts
-
----
-
-## Python Script Execution Pipeline
 
 ```d2
 direction: right
-
-readEnv: "Read Environment\n(os.environ / .env" {shape: rectangle}
-parseArgs: "Parse CLI Args\n(argparse" {shape: rectangle}
-loadConfig: "Load Config\n(YAML / JSON / INI" {shape: rectangle}
-runScript: "Run Script Logic\n(main function" {shape: rectangle}
-exportOutput: "Export Output\n(CSV / JSON / Excel" {shape: rectangle}
-sendReport: "Send Report\n(email / webhook" {shape: rectangle}
-logResult: "Log Result\n(file / syslog" {shape: rectangle}
-
-readEnv -> parseArgs
-parseArgs -> loadConfig
-loadConfig -> runScript
-runScript -> exportOutput
-exportOutput -> sendReport
-runScript -> logResult
+a: "venv"
+b: "pip install"
+c: "Run"
+d: "pdb"
+a -> b -> c
+c -> d: "It fails"
 ```
 
----
+!!! note "What was checked"
+    The facts come from the [Python](https://docs.python.org/3/), [pip](https://pip.pypa.io/en/stable/) and [requests](https://requests.readthedocs.io/en/latest/) documentation, read in December 2026. Nothing here was run on a production server.
 
-## Common Infrastructure Packages
+## Before you begin
 
-| Package | Install | Purpose |
+- **Access:** your own account is enough, inside a virtual environment
+- **Changes:** running a script on production can change real systems. Use its test mode first
+- **Names:** replace anything in `<angle_brackets>` with your own value. The examples use the folder `/opt/automation/<project>` and the account `automation`
+
+## Virtual Environments
+
+| Command | What it does |
+|---|---|
+| `python3 -m venv .venv` | Creates one |
+| `source .venv/bin/activate` | Uses it in this window. On Windows: `.venv\Scripts\Activate.ps1` |
+| `deactivate` | Stops using it |
+| `.venv/bin/python <script>.py` | Uses it without activating. Best for cron and systemd |
+
+Which Python runs, and where are its packages?
+
+```bash
+python -c "import sys; print(sys.executable, sys.version, sys.prefix, sep='\n')"
+```
+
+## Packages
+
+Write `python -m pip`, and not just `pip`. Then you always use the pip that belongs to this Python.
+
+| Command | What it does | Changes something? |
 |---|---|---|
-| `requests` | `pip install requests` | HTTP client for REST APIs |
-| `paramiko` | `pip install paramiko` | SSH client for automation |
-| `boto3` | `pip install boto3` | AWS SDK (S3, EC2, etc.) |
-| `pyVmomi` | `pip install pyVmomi` | VMware vSphere API (Python) |
-| `netapp-ontap` | `pip install netapp-ontap` | NetApp ONTAP REST API SDK |
-| `py-pure-client` | `pip install py-pure-client` | Pure Storage FlashArray/FlashBlade/Pure1 SDK |
-| `ansible` | `pip install ansible` | Ansible automation engine |
-| `ansible-core` | `pip install ansible-core` | Ansible core only (lighter) |
-| `python-dotenv` | `pip install python-dotenv` | Load `.env` files into environment |
-| `pyyaml` | `pip install pyyaml` | YAML parsing |
-| `jinja2` | `pip install jinja2` | Templating engine |
-| `cryptography` | `pip install cryptography` | TLS, keys, certificates |
-| `urllib3` | `pip install urllib3` | HTTP library (used by requests) |
+| `python -m pip list` | Lists the packages | No |
+| `python -m pip list --outdated` | Shows newer versions | No |
+| `python -m pip show <package>` | Shows version, folder and what needs it | No |
+| `python -m pip check` | Finds packages that don't fit together | No |
+| `python -m pip install --dry-run <package>` | Shows what it would install | No |
+| `python -m pip install -r requirements.txt` | Installs the list | Yes |
+| `python -m pip uninstall <package>` | Removes it, but not what came with it | Yes |
+
+A package runs its own code on your computer. Check the name carefully before you install: attackers publish names that look almost right.
+
+## Run a Script
 
 ```bash
-# Install a typical infra automation environment
-pip install requests paramiko boto3 pyVmomi netapp-ontap py-pure-client \
-  python-dotenv pyyaml ansible-core
+python script.py --help
+python -m <package>.<module>
+python -W error::DeprecationWarning script.py
+python -m json.tool data.json
 ```
 
+The third one stops at the first use of something that a later Python will remove.
 
-```text title="Expected output"
-Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
-```
-
----
-
-## Environment Variables
+A script's exit code tells if it worked. 0 means yes:
 
 ```bash
-# Pass environment variables to a Python script
-API_KEY=mykey python3 script.py
+python script.py; echo "exit code $?"
 ```
 
-```text title="Expected output"
-Output depends on script.py; see https://docs.python.org/3/library/os.html#os.environ
-```
+## Find a Mistake
 
-```python
-# Read in Python
-import os
-api_key = os.environ["API_KEY"]                     # raises if missing
-api_key = os.environ.get("API_KEY", "default")      # safe with fallback
+| Command | What it does |
+|---|---|
+| `python -m py_compile script.py` | Finds typing mistakes without running it |
+| `python -m pdb script.py` | Runs it step by step |
+| `python -m pdb -c continue script.py` | Runs it, and stops where it fails |
+| `python -X importtime -c "import <module>"` | Shows what makes the start slow |
+| `python -m cProfile -s cumtime script.py` | Shows what takes the time |
 
-# Using .env file (python-dotenv)
-# .env file:
-#   API_KEY=mykey
-#   API_URL=https://api.example.com
+Or write `breakpoint()` in the code, and the script stops there. Take it out again: in a scheduled job, it fails or waits.
 
-from dotenv import load_dotenv
-load_dotenv()
-api_key = os.environ.get("API_KEY")
-```
+In `pdb`: `n` next line, `s` go into a function, `c` continue, `p <name>` show a value, `w` where am I, `q` quit.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | Variables read as `None` although a `.env` file exists | `load_dotenv()` does not raise when it finds no file — it searches upward from the calling script's directory (not the shell's working directory) and silently loads nothing. Pass the path explicitly, `load_dotenv("/path/to/.env")`, or use `load_dotenv(verbose=True)` to log a missing file ([python-dotenv](https://github.com/theskumar/python-dotenv)). |
+`pdb` really runs the script. On production, that means real changes.
 
----
+## Windows
 
-## Running Scripts
-
-```bash
-# Standard run
-python3 script.py
-
-# Pass arguments
-python3 script.py --host 10.0.0.1 --port 443 --verbose
-
-# Run as a module (script lives in a package)
-python3 -m mypackage.script
-
-# Pipe JSON into a script
-curl -s https://api.example.com/data | python3 parse.py
-
-# One-liner to pretty-print JSON from a file
-python3 -m json.tool data.json
-
-# One-liner to pretty-print JSON from curl
-curl -s https://api.example.com/status | python3 -m json.tool
-```
-
-
-```text title="Expected output"
-Output depends on your scripts and data (`python3 -m json.tool` indents with 4 spaces by default); see https://docs.python.org/3/library/json.html#module-json.tool
-```
-
----
-
-## Debugging
-
-```bash
-# Run with pdb (Python debugger) — breaks at first line
-python3 -m pdb script.py
-
-# Embed a breakpoint in code (Python 3.7+): add this line to the script itself
-#   breakpoint()     # drops into pdb at this line
-
-# Post-mortem: inspect state after an unhandled exception
-python3 -c "
-import pdb, traceback
-try:
-    exec(open('script.py').read())
-except Exception:
-    traceback.print_exc()
-    pdb.post_mortem()
-"
-
-# Verbose import errors (find why a module is missing)
-python3 -v script.py 2>&1 | grep -i "error\|fail\|not found"
-
-# Check if a module is importable
-python3 -c "import netapp_ontap; print('OK')"
-
-# Find where a module is installed
-python3 -c "import netapp_ontap; print(netapp_ontap.__file__)"
-```
-
-
-```text title="Expected output"
-Output depends on the script being debugged; see https://docs.python.org/3/library/pdb.html
-```
-
-### Logging vs print
-
-```python
-# Prefer logging over print() for production scripts
-import logging
-import os
-
-# Enable debug level via environment. Call basicConfig() once: a second call
-# does nothing once the root logger has handlers (unless force=True).
-level = logging.DEBUG if os.environ.get("DEBUG") else logging.INFO
-logging.basicConfig(level=level,
-                    format="%(asctime)s %(levelname)s %(message)s")
-logger = logging.getLogger(__name__)
-
-logger.info("Connecting to %s", host)
-logger.warning("Capacity above 90%%")
-logger.error("Connection failed: %s", err)
-```
-
----
-
-## Windows-Specific
-
-On Windows, the Python Launcher (`py`) is the preferred way to invoke Python when multiple versions are installed.
+With the [Python install manager](https://docs.python.org/3/using/windows.html):
 
 ```powershell
-# Check installed versions
-py -0
+py list
+py list --online
+py install 3.14
+py -V:3.14 script.py
+py -m venv .venv
+```
 
-# Run with a specific version
-py -3 script.py
-py -3.11 script.py
+If PowerShell doesn't let you activate the environment:
 
-# Invoke pip via the launcher (avoids PATH conflicts)
-py -3 -m pip install requests
-py -3 -m pip list
-
-# Create venv
-py -3 -m venv venv
-
-# Activate venv (PowerShell)
-.\venv\Scripts\Activate.ps1
-
-# If script execution is blocked, allow PS scripts (run as admin once)
+```powershell
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-
-# Activate venv (cmd.exe)
-venv\Scripts\activate.bat
 ```
 
-### Common Windows Issues
+This changes only your own account, so you don't need to be an administrator. If your company sets it by policy, ask first. Or skip activation, and use `.venv\Scripts\python.exe`.
 
-```powershell
-# python not found — use py instead
-py script.py
+## Useful Packages
 
-# pip not found — use module syntax
-py -m pip install requests
-
-# SSL errors on corporate proxy
-py -m pip install --trusted-host pypi.org --trusted-host files.pythonhosted.org requests
-
-# Behind proxy
-$env:HTTPS_PROXY = "http://proxy.example.com:8080"
-py -m pip install requests
-
-# Line endings causing issues (scripts from Linux)
-# In Git, set: git config --global core.autocrlf input
-```
-
----
-
-## requirements.txt Best Practices
-
-```bash
-# Pin exact versions for reproducible deployments
-pip freeze > requirements.txt
-
-# Or maintain a hand-crafted file with minimum versions:
-# requirements.txt
-# requests>=2.32.0
-# netapp-ontap>=9.13.1.0
-# boto3>=1.34.0
-# paramiko>=3.4.0
-# pyyaml>=6.0.1
-
-# Separate dev dependencies
-pip freeze > requirements-dev.txt   # full dev environment
-# Keep requirements.txt lean for production
-
-# Install and test in a clean venv
-python3 -m venv venv-test
-source venv-test/bin/activate
-pip install -r requirements.txt
-python3 -c "import requests, boto3, paramiko; print('All imports OK')"
-deactivate
-rm -rf venv-test
-```
-
-
-```text title="Expected output"
-`pip freeze > file` and `python3 -m venv` print nothing; pip install output depends on package versions; see https://pip.pypa.io/en/stable/cli/pip_install/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ERROR: Could not find a version that satisfies the requirement netapp-ontap==<version>` | Verify the package name and version exist on PyPI, or use a version available in your organization's private repository. |
-
----
-
-## Verify
-
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
-
----
+| Package | For |
+|---|---|
+| `requests` | Web APIs |
+| `paramiko` | SSH |
+| `boto3`, `azure-identity` | AWS and Azure |
+| `pyVmomi` | vSphere |
+| `netapp-ontap`, `py-pure-client` | NetApp ONTAP and Pure Storage |
+| `PyYAML`, `Jinja2` | YAML files and templates |
+| `cryptography` | Certificates and encryption |
 
 ## See also
 
-- [Python — Procedures](../procedures/)
-- [Python — Scripts](../scripts/)
-- [Python — Health Checks](../health-checks/)
+- [Procedures](../procedures/index.md)
+- [Script template](../scripts/index.md)
+- [Common issues](../../troubleshooting/common-issues/index.md)

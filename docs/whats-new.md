@@ -19,6 +19,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-29 — Python pages rewritten
+
+- **13 pages rewritten** for Python: setup, daily work, security and fixes.
+- **Scripts:** the page was nearly empty. It now has a [job template](automation/python/operations/scripts/index.md#job-template), a certificate check and a web check, all tested.
+- **Certificates:** the old page said that `requests` uses the system's list. It has its own. See [how to add your company's CA](automation/python/security/encryption/index.md#check-certificates).
+- **Schedules:** a new [systemd example](automation/python/operations/procedures/index.md#run-it-on-a-schedule) never starts a job twice at once, and limits what it can do.
+- **Secret files:** the old example left a secret readable for a moment. The [new one](automation/python/security/hardening/index.md#write-files-safely) is private from the start.
+- **Fails only on a schedule?** See [what to compare](automation/python/troubleshooting/common-issues/index.md#it-works-by-hand-but-not-on-a-schedule).
+- Nothing was run on a production server.
+
 ### 2026-12-29 — Local AI pages rewritten
 
 - **15 pages rewritten** for Ollama and NVIDIA GPUs: setup, models, sizing, drivers, monitoring, speed and fixes.

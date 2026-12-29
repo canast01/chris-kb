@@ -2,300 +2,163 @@
 tags:
   - operations
   - python
+description: "Add a newer Python next to the system one, move a project to it safely, update packages one at a time, and go back if it fails."
 ---
 # Python — Install & Upgrade
 
-```bash
-# Install pyenv (Linux/macOS)
-curl https://pyenv.run | bash
+<div class="kb-summary">
+Add a newer Python, move your projects to it, and update packages safely.
 
-# Add to shell profile (~/.bashrc or ~/.zshrc)
-export PYENV_ROOT="$HOME/.pyenv"
-export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
-eval "$(pyenv virtualenv-init -)"
-
-# Reload shell
-exec "$SHELL"
-
-# List available Python versions
-pyenv install --list | grep '3\.12'
-
-# Install a specific version
-pyenv install 3.12.3
-
-# List installed versions
-pyenv versions
-
-# Set global default
-pyenv global 3.12.3
-
-# Set version for a specific project (writes .python-version)
-cd /opt/automation/my-project
-pyenv local 3.12.3
-
-# Verify
-python --version
-which python   # Should point to ~/.pyenv/shims/python
-```
-
-
-```text title="Expected output"
-Output depends on the pyenv release and the Python build; see https://github.com/pyenv/pyenv#readme
-```
-
-```bash
-# 1. Inventory all automation using Python on this host
-find /opt /home -name "*.py" -not -path "*/.venv/*" -not -path "*/__pycache__/*" 2>/dev/null
-find /etc/cron* /etc/systemd/system -name "*.service" -exec grep -l python {} \;
-
-# 2. Document current Python version used by each automation
-for venv in /opt/automation/*/venv /opt/automation/*/.venv; do
-    echo "=== $venv ==="
-    $venv/bin/python --version 2>/dev/null
-done
-
-# 3. Check for Python-version-specific packages
-pip list | grep -i 'python2\|py2\|six'   # py2 compat libraries signal migration risk
-
-# 4. Test against new Python version before upgrading production
-pyenv install 3.12.3
-pyenv local 3.12.3
-python -m venv /tmp/test-venv-312
-source /tmp/test-venv-312/bin/activate
-pip install -r requirements.txt
-pytest tests/
-```
-
-```text title="Expected output"
-Output depends on the scripts and venvs on the host; see https://docs.python.org/3/library/venv.html
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pyenv: command not found` | Install pyenv with `curl https://pyenv.run \| bash` and add it to your PATH as shown in the [pyenv README](https://github.com/pyenv/pyenv#readme). |
-
-```bash
-# Step 1: Install new Python version (alongside existing)
-pyenv install 3.12.3  # Does NOT replace existing
-
-# Step 2: Test in a temporary venv
-python3.12 -m venv /tmp/upgrade-test
-source /tmp/upgrade-test/bin/activate
-pip install -r requirements.txt
-pytest tests/ -v
-deactivate
-rm -rf /tmp/upgrade-test
-
-# Step 3: Update .python-version in project
-cd /opt/automation/my-project
-pyenv local 3.12.3
-
-# Step 4: Recreate the project venv
-rm -rf .venv
-python -m venv .venv                     # Now uses 3.12.3
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-pip check                                # Verify no conflicts
-
-# Step 5: Run tests
-pytest tests/ -v
-
-# Step 6: Update scheduled task to point to new venv (if absolute path used)
-# Check service files
-grep -r 'python\|\.venv' /etc/systemd/system/my-automation.service
-
-# Step 7: Restart service
-sudo systemctl restart my-automation.service
-journalctl -u my-automation.service -f   # Watch logs
-```
-
-```text title="Expected output"
-Output depends on the project (on success `pip check` prints `No broken requirements found.`); see https://pip.pypa.io/en/stable/cli/pip_check/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `pyenv: command not found` | Install pyenv (`brew install pyenv` on macOS, or `curl https://pyenv.run \| bash`) and add it to your PATH as shown in the [pyenv README](https://github.com/pyenv/pyenv#readme). |
-
-```bash
-# pip-audit — checks PyPI advisory database
-pip install pip-audit
-pip-audit -r requirements.txt
-
-# safety — alternative vulnerability checker (Safety CLI 3.x)
-pip install safety
-safety scan   # scans the project in the current directory; prompts for a Safety account login on first use
-```
-
-```text title="Expected output"
-Output depends on the dependencies and the current advisory data; see https://github.com/pypa/pip-audit#readme and https://pypi.org/project/safety/
-```
-
-```bash
-# Check outdated packages
-pip list --outdated
-
-# Upgrade a single package (test before committing)
-pip install --upgrade requests
-pytest tests/
-
-# Upgrade all packages (risky — test thoroughly)
-pip install --upgrade $(pip list --outdated --format=columns | awk 'NR>2 {print $1}')
-pytest tests/
-
-# Freeze new versions
-pip freeze > requirements.txt
-
-# Review the diff carefully before committing
-git diff requirements.txt
-```
-
-```text title="Expected output"
-Output depends on installed and latest package versions; see https://pip.pypa.io/en/stable/cli/pip_list/
-```
-
-```bash
-# Show outdated dependencies
-poetry show --outdated
-
-# Update a specific package
-poetry update requests
-
-# Update all (within version constraints in pyproject.toml)
-poetry update
-
-# Show what would be updated without applying
-poetry update --dry-run
-
-# Bump constraint and update (for major version upgrades)
-poetry add requests@^2.31
-poetry update requests
-
-# After upgrades, run tests and commit the lock file
-pytest tests/
-git add poetry.lock pyproject.toml
-git commit -m "chore: upgrade dependencies May 2026"
-```
-```yaml
-# .github/workflows/security.yml
-name: Security Audit
-on:
-  schedule:
-    - cron: '0 6 * * 1'  # Every Monday 06:00 UTC
-  push:
-    paths: ['requirements*.txt', 'poetry.lock', 'pyproject.toml']
-
-jobs:
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - run: pip install pip-audit
-      - run: pip-audit -r requirements.txt --format json --output audit-results.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: audit-results
-          path: audit-results.json
-```
-```bash
-# 2to3 — automated syntax conversion. Shipped with CPython only up to 3.12
-# (deprecated in 3.11, removed in 3.13 — run it from a 3.11/3.12 interpreter)
-2to3 --list-fixes                        # Show available fixers
-2to3 -l -d legacy_script.py             # Diff without modifying
-2to3 -w legacy_script.py                # Write converted file (.bak backup created)
-
-# pylint's Python 3 porting checker (--py3k) was removed in pylint 2.11;
-# use 2to3 above, then pyupgrade below
-
-# pyupgrade — modernise Python 3 syntax further
-pip install pyupgrade
-pyupgrade --py311-plus script.py
-```
-
-```text title="Expected output"
-Output depends on the source files; see https://docs.python.org/3.12/library/2to3.html and https://github.com/asottile/pyupgrade#readme
-```
-```python
-# six provided Python 2/3 compatibility — remove after full migration to Python 3
-import six
-
-# Before (with six)
-if six.PY2:
-    string_types = (str, unicode)
-else:
-    string_types = (str,)
-
-# After (Python 3 only)
-string_types = (str,)
-```
-```bash
-# WRONG — do not upgrade Python inside an existing venv
-# The venv still links to old Python
-
-# CORRECT procedure:
-# 1. Deactivate current venv
-deactivate
-
-# 2. Remove old venv
-rm -rf .venv
-
-# 3. Create new venv with upgraded Python
-python3.12 -m venv .venv      # or: pyenv local 3.12.3 && python -m venv .venv
-
-# 4. Install dependencies from lock file
-source .venv/bin/activate
-pip install --upgrade pip setuptools wheel
-pip install -r requirements.txt
-
-# 5. Verify
-pip check
-python --version
-pytest tests/
-
-# 6. Update any absolute paths in service files
-grep -r '/.venv/bin/python' /etc/systemd/system/
-# Update to point to new .venv if path changed
-sudo systemctl daemon-reload
-sudo systemctl restart my-automation.service
-```
+*Applies to: Python 3.11 to 3.15*
+</div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-verify: "Verify" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> verify
-verify -> validate
+direction: down
+a: "Install the new Python\nnext to the old one"
+b: "New environment"
+q: "Tests pass?" {shape: diamond}
+c: "Switch"
+d: "Stay on the old one"
+a -> b -> q
+q -> c: "Yes"
+q -> d: "No"
 ```
+
+!!! note "What was checked"
+    The facts come from the [Python](https://docs.python.org/3/), [pip](https://pip.pypa.io/en/stable/) and [requests](https://requests.readthedocs.io/en/latest/) documentation, read in December 2026. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- **Access:** an administrator account to install Python, and the project's Git repository
+- **Changes:** test on a test server first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value. The examples use the folder `/opt/automation/<project>` and the account `automation`
 
----
+## Which Version?
 
----
+| Version | Gets | Ends |
+|---|---|---|
+| 3.15 | All fixes | October 2031 |
+| 3.14 | All fixes | October 2030 |
+| 3.13 | Security fixes only | October 2029 |
+| 3.12 | Security fixes only | October 2028 |
+| 3.11 | Security fixes only | October 2027 |
+
+From the [Python project](https://devguide.python.org/versions/), December 2026. For servers, the second newest is a good choice, because most packages already support it.
+
+The Python that comes with your Linux gets its fixes from the maker of that Linux, also after these dates.
+
+## Add a Newer Python
+
+**RHEL and Rocky:** see what's there. Then install it next to the system's own:
+
+```bash
+dnf list 'python3.*'
+dnf install python3.12
+python3.12 --version
+```
+
+**Ubuntu:** each release has one version. If you need another, use `uv` below or a container.
+
+**Any Linux or Mac, for your own account:**
+
+```bash
+uv python install 3.14
+uv venv --python 3.14 .venv
+```
+
+See [how to install uv](https://docs.astral.sh/uv/getting-started/installation/). You then have to install Python fixes yourself, because `dnf` and `apt` don't know about this one.
+
+**Windows:** `py install 3.14`.
+
+!!! warning "Leave the system's Python alone"
+    Don't remove it, and don't change where `/usr/bin/python3` points. You can lose `dnf` or `apt`, and with them the way to repair the server.
+
+## Move a Project to a New Version
+
+An environment belongs to one Python version. You don't upgrade it, you create a new one next to it.
+
+1. Read [what's new](https://docs.python.org/3/whatsnew/) for **each** version in between. Look at "Removed".
+2. On the old version, look for warnings:
+
+    ```bash
+    python -W error::DeprecationWarning -m pytest
+    ```
+
+3. On a test server, create the new environment. Make the list of packages again with the new version:
+
+    ```bash
+    python3.14 -m venv .venv-new
+    .venv-new/bin/python -m pip install pip-tools pytest
+    .venv-new/bin/pip-compile --generate-hashes requirements.in
+    .venv-new/bin/python -m pip install --require-hashes -r requirements.txt
+    .venv-new/bin/python -m pip check
+    .venv-new/bin/python -m pytest
+    ```
+
+4. In production, stop the timer, and wait until a running job has ended:
+
+    ```bash
+    systemctl stop <job>.timer
+    systemctl is-active <job>.service
+    ```
+
+5. Create `.venv-new` there too. Change the path in the service file, then:
+
+    ```bash
+    systemctl daemon-reload
+    systemctl start <job>.service
+    journalctl -u <job>.service -n 50 --no-pager
+    systemctl start <job>.timer
+    ```
+
+6. Keep the old environment for a few weeks. **To go back,** change the path again.
+
+Don't rename `.venv-new` to `.venv`. The programs inside contain the old path, and stop working.
+
+## Update the Packages
+
+1. See what's old, and what has a security problem:
+
+    ```bash
+    python -m pip list --outdated
+    pip-audit -r requirements.txt
+    ```
+
+2. Update one package, or all of them:
+
+    ```bash
+    pip-compile --generate-hashes --upgrade-package <package> requirements.in
+    pip-compile --generate-hashes --upgrade requirements.in
+    ```
+
+3. Look at the difference, and read the release notes if the first number changed:
+
+    ```bash
+    git diff requirements.txt
+    ```
+
+4. Run the tests, commit, and install it on the servers.
+
+Small updates every month are easier than one large one each year.
+
+## Old Python 2 Code
+
+Python 2 has had no fixes since 2020. The converter `2to3` was removed in Python 3.13. For a small script, write it again and test it. That's often faster and safer than converting it.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+```bash
+systemctl cat <job>.service | grep ExecStart
+<path_from_ExecStart> -c "import sys; print(sys.version)"
+```
 
----
+- The service uses the new environment
+- `pip check` finds no problems
+- The next scheduled run worked, and its result is right
+- `dnf` or `apt` still works
 
 ## See also
 
-- [Python — Deploy](../../deploy/)
+- [Environment setup](../../deploy/index.md)
+- [Backup and restore](../backup-restore/index.md)
+- [Health checks](../health-checks/index.md)

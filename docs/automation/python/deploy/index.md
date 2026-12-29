@@ -4,297 +4,177 @@ tags:
   - python
 search:
   boost: 1.5
+description: "Set up Python for automation: install it, create a virtual environment, pin the packages, keep secrets out of the code, and test every change."
 ---
 # Python Automation — Environment Setup
 
-This guide covers installing Python, isolating dependencies with a virtual environment,
-managing packages, loading secrets safely, integrating with VS Code, and wiring a CI
-pipeline before running your first automation scripts.
+<div class="kb-summary">
+Set up a clean place for your Python scripts, on your computer and on a server.
 
----
+*Applies to: Python 3.11 to 3.15*
+</div>
 
 ```d2
 direction: right
-
-plan: "Plan" {shape: oval}
-install_python: "Install Python" {shape: rectangle}
-create_a_project_virtual_environment: "Create a Project Virtual Environment" {shape: rectangle}
-install_project_dependencies: "Install Project Dependencies" {shape: rectangle}
-configure_environment_variables: "Configure Environment Variables" {shape: rectangle}
-set_up_ide_integration_vs_code: "Set Up IDE Integration (VS Code)" {shape: rectangle}
-configure_a_ci_pipeline_for_python_s: "Configure a CI Pipeline for Python Scripts" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> install_python
-install_python -> create_a_project_virtual_environment
-create_a_project_virtual_environment -> install_project_dependencies
-install_project_dependencies -> configure_environment_variables
-configure_environment_variables -> set_up_ide_integration_vs_code
-set_up_ide_integration_vs_code -> configure_a_ci_pipeline_for_python_s
-configure_a_ci_pipeline_for_python_s -> validate
+a: "Install Python"
+b: "Create a\nvirtual environment"
+c: "Install pinned\npackages"
+d: "Add secrets"
+e: "Test"
+a -> b -> c -> d -> e
 ```
+
+!!! note "What was checked"
+    The facts come from the [Python](https://docs.python.org/3/), [pip](https://pip.pypa.io/en/stable/) and [requests](https://requests.readthedocs.io/en/latest/) documentation, read in December 2026. Nothing here was run on a production server.
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
-
----
+- **Access:** an administrator account to install Python. The rest works with your own account
+- **Changes:** test on a test server first. Get approval, and agree on a time, before you change production
+- **Names:** replace anything in `<angle_brackets>` with your own value. The examples use the folder `/opt/automation/<project>` and the account `automation`
 
 ## Install Python
 
-**Linux (RHEL/Fedora/Rocky)**
+Use a version that still gets fixes. In December 2026, these are 3.11 to 3.15. See the [list of versions](https://devguide.python.org/versions/).
+
+=== "RHEL and Rocky"
+
+    ```bash
+    dnf install python3
+    ```
+
+=== "Ubuntu and Debian"
+
+    ```bash
+    apt install python3 python3-venv
+    ```
+
+=== "macOS"
+
+    ```bash
+    brew install python
+    ```
+
+=== "Windows"
+
+    Get the Python install manager from [python.org](https://www.python.org/downloads/) or the Microsoft Store. Then:
+
+    ```powershell
+    py install 3.14
+    py list
+    ```
+
+Your Linux version may come with an older Python, such as 3.9 on RHEL 9. Red Hat keeps fixing that one, but new packages may not support it. See [Install and upgrade](../operations/install-upgrade/index.md) to add a newer one.
+
+!!! warning "Leave the system's Python alone"
+    Linux tools such as `dnf` need it. Don't replace it, don't change where `/usr/bin/python3` points, and don't use `sudo pip install`.
+
+## Create a Virtual Environment
+
+This is a folder with its own packages. Make one for each project, so that projects can't break each other:
 
 ```bash
-sudo dnf install python3 python3-pip
-```
-
-
-```text title="Expected output"
-Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
-```
-
-**Linux (Debian/Ubuntu)**
-
-```bash
-sudo apt install python3 python3-pip
-```
-
-
-```text title="Expected output"
-Package versions depend on the distribution release; see https://docs.python.org/3/using/unix.html
-```
-
-**macOS**
-
-```bash
-brew install python
-```
-
-
-```text title="Expected output"
-Output depends on the current Homebrew formula version; see https://docs.brew.sh/Homebrew-and-Python
-```
-
-**Windows**
-
-```powershell
-winget install Python.Python.3.14   # winget IDs are per minor version: Python.Python.3.<minor>
-```
-
-**Verify**
-
-```bash
-python3 --version
-pip3 --version
-```
-
-On Linux/macOS always use `python3`/`pip3` to avoid invoking a system Python 2
-interpreter.
-
----
-
-## Create a Project Virtual Environment
-
-A virtual environment isolates project dependencies from the system Python and from
-other projects. Always create one before installing packages.
-
-```bash
+cd <project>
 python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-**Activate** — Linux/macOS: `source .venv/bin/activate` —
-Windows PowerShell: `.venv\Scripts\Activate.ps1`
+On Windows, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1`.
 
-Upgrade pip after activation:
+You can't move or copy this folder. If you need it somewhere else, create it again there.
+
+## Install the Packages
+
+1. Write the packages that you use in `requirements.in`:
+
+    ```text
+    requests
+    paramiko
+    ```
+
+2. Turn that into a full list with exact versions and checksums:
+
+    ```bash
+    python -m pip install pip-tools
+    pip-compile --generate-hashes requirements.in
+    ```
+
+3. Install from the list:
+
+    ```bash
+    python -m pip install --require-hashes -r requirements.txt
+    ```
+
+Now every server gets the same versions, and pip refuses a file that was changed. Run `pip-compile` with the same Python version and system that the server has.
+
+[uv](https://docs.astral.sh/uv/) does the same with one tool, and is much faster. Choose one way for the whole team.
+
+## Keep Secrets Out of the Code
+
+For your own computer, a `.env` file is fine. Tell Git to ignore it **before** you create it:
 
 ```bash
-pip install --upgrade pip
+printf '%s\n' '.venv/' '.env' >> .gitignore
 ```
-
-
-```text title="Expected output"
-Output depends on the installed and latest pip versions; see https://pip.pypa.io/en/stable/cli/pip_install/
-```
-
-Add `.venv/` to `.gitignore` so the directory is not committed to version control.
-
----
-
-## Install Project Dependencies
 
 ```bash
-# From a requirements file
-pip install -r requirements.txt
-
-# Or individually
-pip install requests boto3 azure-identity paramiko pyyaml
+install -m 600 /dev/null .env
 ```
 
+Then add your values, such as `API_TOKEN=...`, with an editor.
 
-```text title="Expected output"
-Output depends on package versions and platform wheels; see https://pip.pypa.io/en/stable/cli/pip_install/
-```
+On a server, use a secrets manager or systemd. See [Authentication](../security/authentication/index.md).
 
-| Package | Purpose |
-|---|---|
-| `requests` | HTTP client for REST API calls |
-| `boto3` | AWS SDK |
-| `azure-identity` | Azure authentication |
-| `paramiko` | SSH client for remote execution |
-| `pyyaml` | YAML parsing |
-| `python-dotenv` | Load `.env` into environment variables |
+## Put It in Git
 
-Freeze dependencies after installing:
+Commit the code, `requirements.in`, `requirements.txt` and `.gitignore`. Never commit `.venv` or `.env`.
 
-```bash
-pip freeze > requirements.txt
-```
+## Test Every Change
 
----
-
-## Configure Environment Variables
-
-Store credentials in a `.env` file and load them at runtime — never hard-code them
-in source files.
-
-```ini
-# .env  (file contents — create it with an editor; restrict it with chmod 600 .env)
-VCENTER_HOST=vcenter.corp.local
-VCENTER_USER=automation@corp.local
-VCENTER_PASS=changeme
-```
-
-Install and use `python-dotenv`:
-
-```bash
-pip install python-dotenv
-```
-
-```python
-from dotenv import load_dotenv
-import os
-
-load_dotenv()
-
-vcenter_host = os.getenv("VCENTER_HOST")
-```
-
-Add `.env` to `.gitignore` immediately:
-
-```bash
-echo ".env" >> .gitignore
-```
-
-In production, inject secrets from a secrets manager (HashiCorp Vault, AWS Secrets
-Manager, GitHub Actions secrets) rather than shipping a `.env` file.
-
----
-
-## Set Up IDE Integration (VS Code)
-
-1. Install the **Python** extension (`ms-python.python`).
-2. Open the Command Palette (`Ctrl+Shift+P`) → **Python: Select Interpreter** →
-   choose the `.venv` interpreter.
-3. Install the **Black Formatter** (`ms-python.black-formatter`) and **Ruff**
-   (`charliermarsh.ruff`) extensions — the Python extension no longer supports the
-   old `python.formatting.*` / `python.linting.*` settings
-   ([VS Code: Python linting](https://code.visualstudio.com/docs/python/linting),
-   [formatting](https://code.visualstudio.com/docs/python/formatting)).
-
-Install the tools in the venv too (for CI and the command line), then set the default formatter in `.vscode/settings.json`:
-
-```bash
-pip install black ruff
-```
-
-```json
-{
-    "[python]": {
-        "editor.defaultFormatter": "ms-python.black-formatter",
-        "editor.formatOnSave": true
-    }
-}
-```
-
----
-
-## Configure a CI Pipeline for Python Scripts
-
-Create `.github/workflows/python.yml`:
+This runs on GitHub for each change. Save it as `.github/workflows/python.yml`:
 
 ```yaml
-name: Python CI
-
+name: Python
 on: [push, pull_request]
-
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-      - run: pip install --upgrade pip && pip install -r requirements.txt
+          python-version: "3.14"
+      - run: python -m pip install --require-hashes -r requirements.txt
+      - run: python -m pip install pytest ruff
       - run: ruff check .
       - run: python -m pytest
 ```
 
-Add the `test` job as a required status check under **Settings → Branches → Branch
-protection rules** to block merges when tests fail.
+Then require this check in the repository's branch rules. Without that, people can still merge a change that failed.
 
-Pass secrets via GitHub Actions secrets: `env: VCENTER_HOST: ${{ secrets.VCENTER_HOST }}`.
+## Set Up VS Code
 
----
-
-## Validate the Environment
-
-```bash
-# Python version
-python3 --version
-
-# Installed packages
-pip list
-
-# Import check
-python3 -c "import requests; print(requests.__version__)"
-
-# Env variable load
-python3 -c "from dotenv import load_dotenv; import os; load_dotenv(); print(os.getenv('VCENTER_HOST'))"
-
-# Run first script
-python3 scripts/hello.py
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `None` printed instead of the VCENTER_HOST value | `os.getenv()` returns `None` for a missing variable. Ensure `.env` contains `VCENTER_HOST` and is in the current directory (for `python3 -c`) or in the script's directory or a parent (for scripts). |
-
-| Check | Expected |
-|---|---|
-| `python3 --version` | A supported release — 3.11 or later as of 2026-11-26 ([status](https://devguide.python.org/versions/)) |
-| `pip list` | All packages from `requirements.txt` listed |
-| `import requests` | Prints version without `ModuleNotFoundError` |
-| `load_dotenv()` check | Prints value from `.env`, not `None` |
-| First script | Runs without import or missing-variable errors |
-
----
+1. Install the **Python** and **Ruff** extensions.
+2. Press `Ctrl+Shift+P`, or `Cmd+Shift+P` on a Mac, and choose **Python: Select Interpreter**.
+3. Choose the one in `.venv`.
 
 ## Verify
 
-- Confirm the service or component is running and reachable
-- Check management UI for any errors or warnings
-- Run a basic functional test (login, read, write) to confirm end-to-end operation
+```bash
+python -c "import sys; print(sys.version); print(sys.prefix)"
+python -m pip check
+python -c "import requests; print(requests.__version__)"
+git status --short
+```
 
----
+- The version is the one you want, and `sys.prefix` ends in `.venv`
+- `pip check` says `No broken requirements found.`
+- Git doesn't show `.env` or `.venv`
 
 ## See also
 
-- [Python — Procedures](../operations/procedures/)
-- [Python — Common Issues](../troubleshooting/common-issues/)
-- [Python — How It Works](../architecture/how-it-works/)
+- [Procedures](../operations/procedures/index.md): put it on a server and run it on a schedule
+- [Script template](../operations/scripts/index.md)
+- [Common issues](../troubleshooting/common-issues/index.md)
