@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow.">
+        <meta name="description" content="Put a PowerShell script into production, run it on a schedule with a managed account, change it safely, use HTTPS remoting, and sign scripts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Procedures", "url": "https://chrisanastasiadis.com/automation/powershell/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Procedures", "url": "https://chrisanastasiadis.com/automation/powershell/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Put a PowerShell script into production, run it on a schedule with a managed account, change it safely, use HTTPS remoting, and sign scripts.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Procedures - Chris KB" />
-<meta property="og:description" content="Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow." />
+<meta property="og:description" content="Put a PowerShell script into production, run it on a schedule with a managed account, change it safely, use HTTPS remoting, and sign scripts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Procedures - Chris KB" />
-<meta property="twitter:description" content="Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow." />
+<meta property="twitter:description" content="Put a PowerShell script into production, run it on a schedule with a managed account, change it safely, use HTTPS remoting, and sign scripts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/operations/procedures/index.png" />
 </head>
   
@@ -7544,399 +7544,154 @@
 
 <h1 id="powershell-procedures">PowerShell — Procedures<a class="headerlink" href="#powershell-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Procedures reference covering Change Readiness, Incident Triage, Maintenance Window, Post-Change Validation, PowerShell Error Handling Flow.</p>
-<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7</em></p>
+<p>Put a script into production, run it on a schedule, and change it safely.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted</em></p>
+</div>
+<p><img alt="PowerShell — Procedures diagram: Write and test, Review in Git, Put on the server, Schedule, Watch" src="kroki-generated-7d5c9f33-5f93-33ed-8099-aef9eb5580ac.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/powershell/">Microsoft's PowerShell documentation</a>, read in December 2026. The commands and scripts were <strong>not run</strong>. Test them on a test server first.</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> an administrator of the server. For managed accounts, also someone who manages Active Directory</li>
+<li><strong>Changes:</strong> test on a test server first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="change-readiness">Change Readiness<a class="headerlink" href="#change-readiness" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Script tested in non-production environment and output validated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Execution policy on target hosts allows the script to run</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Required modules confirmed installed: <code>Get-Module -ListAvailable</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Transcript logging configured to capture the change: <code>Start-Transcript -Path &lt;path&gt;</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Rollback script or manual revert procedure documented</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Service account credentials confirmed valid for the duration of the change</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> WinRM connectivity verified to all target hosts before starting</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Status</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Non-production test</td>
-<td></td>
-<td>Pass / Fail</td>
-</tr>
-<tr>
-<td>Execution policy</td>
-<td></td>
-<td>RemoteSigned / AllSigned</td>
-</tr>
-<tr>
-<td>Required modules installed</td>
-<td></td>
-<td>Module names and versions</td>
-</tr>
-<tr>
-<td>Transcript logging</td>
-<td></td>
-<td>Log path configured</td>
-</tr>
-<tr>
-<td>Rollback script</td>
-<td></td>
-<td>Link to script or runbook</td>
-</tr>
-</tbody>
-</table>
-<h2 id="incident-triage">Incident Triage<a class="headerlink" href="#incident-triage" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Re-run the script with <code>-Verbose</code> flag to capture detailed execution output</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Inspect <code>$Error[0]</code> or <code>$Error</code> for the most recent error details</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check whether the service account or token used by the script has expired</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review the PowerShell event log for the time of failure: <code>Get-WinEvent -LogName "Windows PowerShell" -MaxEvents 50</code> (<code>Get-EventLog</code> was removed in PowerShell 7 — <a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell">differences</a>)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Confirm WinRM is working for remoting: <code>Test-WSMan -ComputerName &lt;hostname&gt;</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Check that required modules are present on the target host (not just the control host)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Review transcript files from the failed run for the exact line and error message</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Validate that file paths, registry keys, or remote share paths referenced by the script are accessible</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>What does <code>$Error[0]</code> show?</td>
-<td>Run interactively to inspect</td>
-</tr>
-<tr>
-<td>Is the credential expired?</td>
-<td>Check service account password expiry</td>
-</tr>
-<tr>
-<td>Is WinRM reachable?</td>
-<td><code>Test-WSMan -ComputerName &lt;host&gt;</code></td>
-</tr>
-<tr>
-<td>Are required modules present on target?</td>
-<td><code>Invoke-Command -ComputerName &lt;host&gt; -ScriptBlock { Get-Module -ListAvailable }</code></td>
-</tr>
-<tr>
-<td>Is the execution policy blocking the script?</td>
-<td><code>Get-ExecutionPolicy -List</code> on target</td>
-</tr>
-</tbody>
-</table>
-<h2 id="maintenance-window">Maintenance Window<a class="headerlink" href="#maintenance-window" title="Permanent link">&para;</a></h2>
+<h2 id="put-a-script-on-a-server">Put a Script on a Server<a class="headerlink" href="#put-a-script-on-a-server" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Notify team of the planned maintenance window and scope of script changes.</li>
-<li>Disable scheduled tasks that would fire during the window: <code>Disable-ScheduledTask -TaskName &lt;name&gt;</code>.</li>
-<li>Start transcript logging before executing any changes: <code>Start-Transcript -Path "C:\Logs\maint-$(Get-Date -f yyyyMMdd-HHmm).log"</code>.</li>
-<li>Execute the script or change steps, monitoring output at each stage.</li>
-<li>If an error occurs, stop and execute the rollback script; do not proceed to the next step.</li>
-<li>Stop transcript logging on completion: <code>Stop-Transcript</code>.</li>
-<li>Re-enable scheduled tasks after validation: <code>Enable-ScheduledTask -TaskName &lt;name&gt;</code>.</li>
-<li>Retain the transcript log for the change record.</li>
+<li>Let a second person read the script in Git.</li>
+<li>
+<p>Copy it to a folder that only administrators can change, such as <code>C:\Automation</code>. Check it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Acl</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">Automation</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">Owner</span><span class="p">,</span> <span class="n">AccessToString</span>
+</code></pre></div>
+<p>If a normal user can change a script that runs with more rights, that user has these rights too.</p>
+</li>
+<li>
+<p>Run it with <code>-WhatIf</code>, if it supports that. Then run it for one item.</p>
+</li>
 </ol>
-<h2 id="post-change-validation">Post-Change Validation<a class="headerlink" href="#post-change-validation" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Re-run the script and confirm output matches expected results</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>$Error</code> is empty or contains only pre-existing, acknowledged errors</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No new error entries in the PowerShell operational event log since the change</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Remote targets are accessible via WinRM: <code>Test-WSMan -ComputerName &lt;host&gt;</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All disabled scheduled tasks have been re-enabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Transcript log archived and attached to the change record</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Service account credentials still valid and not expiring within 14 days</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Module versions on target hosts match the expected baseline</li>
+<h2 id="run-a-script-on-a-schedule">Run a Script on a Schedule<a class="headerlink" href="#run-a-script-on-a-schedule" title="Permanent link">&para;</a></h2>
+<p>Use a <strong>group managed service account</strong> (gMSA). Windows changes its password by itself, and nobody knows it. Your Active Directory team creates it.</p>
+<ol>
+<li>
+<p>On the server, check that it works:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-ADServiceAccount</span> <span class="n">-Identity</span> <span class="p">&lt;</span><span class="n">gmsa</span><span class="p">&gt;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Give the account only the rights that the script needs. Don't make it an administrator.</p>
+</li>
+<li>
+<p>Create the task:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$action</span> <span class="p">=</span> <span class="nb">New-ScheduledTaskAction</span> <span class="n">-Execute</span> <span class="s1">'C:\Program Files\PowerShell\7\pwsh.exe'</span> <span class="p">`</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">-Argument</span> <span class="s1">'-NoProfile -NonInteractive -File "C:\Automation\&lt;script&gt;.ps1"'</span> <span class="p">`</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">-WorkingDirectory</span> <span class="s1">'C:\Automation'</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">$trigger</span> <span class="p">=</span> <span class="nb">New-ScheduledTaskTrigger</span> <span class="n">-Daily</span> <span class="n">-At</span> <span class="s1">'06:00'</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">$principal</span> <span class="p">=</span> <span class="nb">New-ScheduledTaskPrincipal</span> <span class="n">-UserId</span> <span class="s1">'&lt;DOMAIN&gt;\&lt;gmsa&gt;$'</span> <span class="n">-LogonType</span> <span class="n">Password</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nv">$settings</span> <span class="p">=</span> <span class="nb">New-ScheduledTaskSettingsSet</span> <span class="n">-MultipleInstances</span> <span class="n">IgnoreNew</span> <span class="p">`</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">-ExecutionTimeLimit</span> <span class="p">(</span><span class="nb">New-TimeSpan</span> <span class="n">-Hours</span> <span class="n">1</span><span class="p">)</span> <span class="n">-StartWhenAvailable</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">Register-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'&lt;task&gt;'</span> <span class="p">`</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">-Action</span> <span class="nv">$action</span> <span class="n">-Trigger</span> <span class="nv">$trigger</span> <span class="n">-Principal</span> <span class="nv">$principal</span> <span class="n">-Settings</span> <span class="nv">$settings</span>
+</code></pre></div>
+<p>You don't enter a password for a gMSA.</p>
+</li>
+<li>
+<p>Run it once, and look at the result:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Start-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'&lt;task&gt;'</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-ScheduledTaskInfo</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'&lt;task&gt;'</span>
+</code></pre></div>
+</li>
+</ol>
+<p>Why these options?</p>
+<ul>
+<li><strong><code>-Principal</code>:</strong> without it, the task belongs to <strong>you</strong>, and runs only while you're logged in</li>
+<li><strong><code>-File</code>:</strong> the script's exit code reaches the Task Scheduler</li>
+<li><strong><code>-MultipleInstances IgnoreNew</code>:</strong> it never runs twice at the same time</li>
+<li><strong><code>-StartWhenAvailable</code>:</strong> a missed run starts later. Leave it out if it must not run during the day</li>
 </ul>
-<h2 id="powershell-error-handling-flow">PowerShell Error Handling Flow<a class="headerlink" href="#powershell-error-handling-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="PowerShell Error Handling Flow diagram: Script Execution ($ErrorActionPreference = Stop), try { ..., Cmdlet / Command Executes, Command succeeds (continue)" src="kroki-generated-596eeb28-d645-3846-9ea5-80847480ad45.svg" /></p>
-<h3 id="scheduled-tasks-for-automated-reports">Scheduled Tasks for Automated Reports<a class="headerlink" href="#scheduled-tasks-for-automated-reports" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Create a scheduled task to run a report script daily</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$action</span>  <span class="p">=</span> <span class="nb">New-ScheduledTaskAction</span> <span class="n">-Execute</span> <span class="s1">'powershell.exe'</span> <span class="p">`</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>               <span class="n">-Argument</span> <span class="s1">'-NonInteractive -File C:\Scripts\daily-report.ps1'</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$trigger</span> <span class="p">=</span> <span class="nb">New-ScheduledTaskTrigger</span> <span class="n">-Daily</span> <span class="n">-At</span> <span class="s1">'06:00AM'</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$settings</span> <span class="p">=</span> <span class="nb">New-ScheduledTaskSettingsSet</span> <span class="n">-StartWhenAvailable</span> <span class="n">-RunOnlyIfNetworkAvailable</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Register-ScheduledTask</span> <span class="p">`</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">-TaskName</span>   <span class="s1">'DailyServerReport'</span> <span class="p">`</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">-TaskPath</span>   <span class="s1">'\Automation\'</span> <span class="p">`</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">-Action</span>     <span class="nv">$action</span> <span class="p">`</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">-Trigger</span>    <span class="nv">$trigger</span> <span class="p">`</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">-Settings</span>   <span class="nv">$settings</span> <span class="p">`</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">-RunLevel</span>   <span class="n">Highest</span> <span class="p">`</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">-Description</span> <span class="s1">'Generate and email daily server report'</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c"># Run the task immediately for testing</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">Start-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'DailyServerReport'</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c"># Check last run result</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">Get-ScheduledTaskInfo</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'DailyServerReport'</span> <span class="p">|</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="nb">Select-Object</span> <span class="n">LastRunTime</span><span class="p">,</span> <span class="n">LastTaskResult</span>
+<h2 id="change-a-script">Change a Script<a class="headerlink" href="#change-a-script" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Change it in Git, with a review.</li>
+<li>
+<p>Turn off the task, and check that it isn't running:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Disable-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'&lt;task&gt;'</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">(</span><span class="nb">Get-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'&lt;task&gt;'</span><span class="p">).</span><span class="n">State</span>
 </code></pre></div>
-<h3 id="report-format-reference">Report Format Reference<a class="headerlink" href="#report-format-reference" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Format</th>
-<th>Cmdlet</th>
-<th>Best for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CSV</td>
-<td><code>Export-Csv</code></td>
-<td>Excel, data import, simple tables</td>
-</tr>
-<tr>
-<td>HTML</td>
-<td><code>ConvertTo-Html</code></td>
-<td>Emailed reports, dashboards</td>
-</tr>
-<tr>
-<td>JSON</td>
-<td><code>ConvertTo-Json</code></td>
-<td>API output, structured data exchange</td>
-</tr>
-<tr>
-<td>Excel</td>
-<td><code>ImportExcel</code> module</td>
-<td>Rich formatting, charts</td>
-</tr>
-<tr>
-<td>XML</td>
-<td><code>Export-Clixml</code></td>
-<td>PowerShell object serialisation</td>
-</tr>
-<tr>
-<td>Text</td>
-<td><code>Out-File</code></td>
-<td>Logs, plain-text summaries</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># JSON export example</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Process</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">CPU</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">ConvertTo-Json</span> <span class="n">-Depth</span> <span class="n">3</span> <span class="p">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="nb">Out-File</span> <span class="n">C</span><span class="p">:\</span><span class="n">Reports</span><span class="p">\</span><span class="n">processes</span><span class="p">.</span><span class="n">json</span> <span class="n">-Encoding</span> <span class="n">UTF8</span>
+<p>If it was running, it goes on until it's done. Wait for it.</p>
+</li>
+<li>
+<p>Copy the new version to the server. Git has the old one.</p>
+</li>
+<li>Test it with <code>-WhatIf</code>, then for real. Look at the result.</li>
+<li>Turn the task on again with <code>Enable-ScheduledTask</code>.</li>
+</ol>
+<p><strong>To go back,</strong> copy the old version from Git.</p>
+<h2 id="pause-tasks-during-maintenance">Pause Tasks During Maintenance<a class="headerlink" href="#pause-tasks-during-maintenance" title="Permanent link">&para;</a></h2>
+<p>Save which tasks are on now. Later, turn on only these:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">$on</span> <span class="p">=</span> <span class="nb">Get-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">State</span> <span class="o">-ne</span> <span class="s1">'Disabled'</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$on</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TaskPath</span><span class="p">,</span> <span class="n">TaskName</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">tasks-on</span><span class="p">.</span><span class="n">csv</span> <span class="n">-NoTypeInformation</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$on</span> <span class="p">|</span> <span class="nb">Disable-ScheduledTask</span>
 </code></pre></div>
-<h2 id="create-and-use-a-powershell-module">Create and Use a PowerShell Module<a class="headerlink" href="#create-and-use-a-powershell-module" title="Permanent link">&para;</a></h2>
-<p><code>New-ModuleManifest -Path MyModule.psd1</code> → write functions in <code>.psm1</code> → <code>Import-Module ./MyModule.psd1</code> → verify with <code>Get-Command -Module MyModule</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Create module manifest</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">New-ModuleManifest</span> <span class="n">-Path</span> <span class="n">MyModule</span><span class="p">.</span><span class="n">psd1</span> <span class="p">`</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">-RootModule</span> <span class="s1">'MyModule.psm1'</span> <span class="p">`</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">-ModuleVersion</span> <span class="s1">'1.0.0'</span> <span class="p">`</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">-Author</span> <span class="s1">'Your Name'</span> <span class="p">`</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">-Description</span> <span class="s1">'Helper functions for automation'</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c"># Write functions in the .psm1 file</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c"># MyModule.psm1</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">function</span> <span class="nb">Get-ServerStatus</span> <span class="p">{</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="k">param</span><span class="p">(</span><span class="no">[string]</span><span class="nv">$ComputerName</span><span class="p">)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="nb">Test-Connection</span> <span class="n">-ComputerName</span> <span class="nv">$ComputerName</span> <span class="n">-Count</span> <span class="n">1</span> <span class="n">-Quiet</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">}</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">function</span> <span class="nb">Invoke-DailyReport</span> <span class="p">{</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="c"># ... report logic ...</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">}</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c"># Export only public functions</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">Export-ModuleMember</span> <span class="n">-Function</span> <span class="nb">Get-ServerStatus</span><span class="p">,</span> <span class="nb">Invoke-DailyReport</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c"># Import and use the module</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="nb">Import-Module</span> <span class="p">./</span><span class="n">MyModule</span><span class="p">.</span><span class="n">psd1</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c"># Verify exported commands</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="nb">Get-Command</span> <span class="n">-Module</span> <span class="n">MyModule</span>
+<p>After the maintenance:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Import-Csv</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">tasks-on</span><span class="p">.</span><span class="n">csv</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="nb">Enable-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TaskPath</span> <span class="n">-TaskName</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TaskName</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="p">}</span>
 </code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>.psd1</code> manifest</td>
-<td>Metadata: version, author, dependencies, exported members</td>
-</tr>
-<tr>
-<td><code>.psm1</code> root module</td>
-<td>Function definitions</td>
-</tr>
-<tr>
-<td><code>Export-ModuleMember</code></td>
-<td>Controls which functions are public (omit to export all)</td>
-</tr>
-<tr>
-<td><code>Import-Module -Force</code></td>
-<td>Reload module after editing without restarting the session</td>
-</tr>
-</tbody>
-</table>
-<h2 id="publish-a-module-to-psgallery">Publish a Module to PSGallery<a class="headerlink" href="#publish-a-module-to-psgallery" title="Permanent link">&para;</a></h2>
-<p><code>Publish-Module -Name MyModule -NuGetApiKey &lt;key&gt; -Repository PSGallery</code> → verify on powershellgallery.com.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Register PSGallery if not already registered (it is by default)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-PSRepository</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c"># Obtain an API key from https://www.powershellgallery.com/account/apikeys</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c"># Publish the module</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Publish-Module</span> <span class="n">-Name</span> <span class="n">MyModule</span> <span class="n">-NuGetApiKey</span> <span class="s1">'&lt;YOUR_API_KEY&gt;'</span> <span class="n">-Repository</span> <span class="n">PSGallery</span> <span class="n">-Verbose</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># Verify the published module is available</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">Find-Module</span> <span class="n">-Name</span> <span class="n">MyModule</span> <span class="n">-Repository</span> <span class="n">PSGallery</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># Install from PSGallery to confirm</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">MyModule</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span> <span class="n">-Force</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">Import-Module</span> <span class="n">MyModule</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nb">Get-Command</span> <span class="n">-Module</span> <span class="n">MyModule</span>
+<h2 id="remoting-over-https">Remoting over HTTPS<a class="headerlink" href="#remoting-over-https" title="Permanent link">&para;</a></h2>
+<p><strong>Do you need it?</strong> In a domain, normal remoting on port 5985 is already safe: Kerberos checks the server, and everything after the login is encrypted. You need HTTPS for servers <strong>outside</strong> the domain, or if your rules demand it.</p>
+<ol>
+<li>Get a certificate from your CA, with the server's full name and the purpose <strong>Server Authentication</strong>. Put it in the computer's store.</li>
+<li>
+<p>On the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-ChildItem</span> <span class="n">-Path</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="n">WSMan</span><span class="p">:\</span><span class="n">localhost</span><span class="p">\</span><span class="n">Listener</span> <span class="n">-Transport</span> <span class="n">HTTPS</span> <span class="n">-Address</span> <span class="p">*</span> <span class="p">`</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">-CertificateThumbPrint</span> <span class="s1">'&lt;thumbprint&gt;'</span> <span class="n">-Force</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">New-NetFirewallRule</span> <span class="n">-DisplayName</span> <span class="s1">'WinRM HTTPS'</span> <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="n">-Protocol</span> <span class="n">TCP</span> <span class="p">`</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">-LocalPort</span> <span class="n">5986</span> <span class="n">-Action</span> <span class="n">Allow</span> <span class="n">-RemoteAddress</span> <span class="p">&lt;</span><span class="n">management_network</span><span class="p">&gt;</span>
 </code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Module manifest <code>.psd1</code></td>
-<td>Must include <code>ModuleVersion</code> and <code>Description</code></td>
-</tr>
-<tr>
-<td>API key</td>
-<td>Obtained from powershellgallery.com → Account → API Keys</td>
-</tr>
-<tr>
-<td><code>PowerShellGet</code></td>
-<td>Must be v2+ — update with <code>Install-Module PowerShellGet -Force</code></td>
-</tr>
-<tr>
-<td>Namespace uniqueness</td>
-<td>Module name must not conflict with an existing PSGallery entry</td>
-</tr>
-</tbody>
-</table>
-<h2 id="configure-powershell-remoting-over-https">Configure PowerShell Remoting over HTTPS<a class="headerlink" href="#configure-powershell-remoting-over-https" title="Permanent link">&para;</a></h2>
-<p><code>Enable-PSRemoting</code> → configure WinRM listener on 5986 → import certificate → test: <code>Enter-PSSession -ComputerName &lt;host&gt; -UseSSL</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># On the remote host (run as Administrator)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Enable-PSRemoting</span> <span class="n">-Force</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Create or import an SSL certificate (example using self-signed for lab)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nb">New-SelfSignedCertificate</span> <span class="n">-DnsName</span> <span class="s1">'server01.corp.local'</span> <span class="p">`</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">-CertStoreLocation</span> <span class="s1">'Cert:\LocalMachine\My'</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Create HTTPS WinRM listener on port 5986</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">New-WSManInstance</span> <span class="n">-ResourceURI</span> <span class="n">winrm</span><span class="p">/</span><span class="n">config</span><span class="p">/</span><span class="n">Listener</span> <span class="p">`</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">-SelectorSet</span> <span class="p">@{</span><span class="n">Address</span><span class="p">=</span><span class="s1">'*'</span><span class="p">;</span> <span class="n">Transport</span><span class="p">=</span><span class="s1">'HTTPS'</span><span class="p">}</span> <span class="p">`</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">-ValueSet</span> <span class="p">@{</span><span class="n">Hostname</span><span class="p">=</span><span class="s1">'server01.corp.local'</span><span class="p">;</span> <span class="n">CertificateThumbprint</span><span class="p">=</span><span class="nv">$cert</span><span class="p">.</span><span class="n">Thumbprint</span><span class="p">}</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c"># Open firewall port 5986</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">New-NetFirewallRule</span> <span class="n">-DisplayName</span> <span class="s1">'WinRM HTTPS'</span> <span class="n">-Direction</span> <span class="n">Inbound</span> <span class="p">`</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">-Protocol</span> <span class="n">TCP</span> <span class="n">-LocalPort</span> <span class="n">5986</span> <span class="n">-Action</span> <span class="n">Allow</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c"># From the management host — connect over HTTPS</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="nb">Enter-PSSession</span> <span class="n">-ComputerName</span> <span class="n">server01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-UseSSL</span> <span class="p">`</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c"># Test connectivity without opening a full session</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="n">server01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-UseSSL</span>
+</li>
+<li>
+<p>From your computer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Enter-PSSession</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">full_server_name</span><span class="p">&gt;</span> <span class="n">-UseSSL</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
 </code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5985</td>
-<td>HTTP</td>
-<td>Unencrypted — lab/trusted networks only</td>
-</tr>
-<tr>
-<td>5986</td>
-<td>HTTPS</td>
-<td>Encrypted — required for production</td>
-</tr>
-</tbody>
-</table>
-<h2 id="sign-a-script-with-a-code-signing-certificate">Sign a Script with a Code Signing Certificate<a class="headerlink" href="#sign-a-script-with-a-code-signing-certificate" title="Permanent link">&para;</a></h2>
-<p><code>$cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert</code> → <code>Set-AuthenticodeSignature -FilePath script.ps1 -Certificate $cert</code> → verify signature.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># List available code signing certificates in the personal store</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">CurrentUser</span><span class="p">\</span><span class="n">My</span> <span class="n">-CodeSigningCert</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c"># Sign the script</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">CurrentUser</span><span class="p">\</span><span class="n">My</span> <span class="n">-CodeSigningCert</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nb">Set-AuthenticodeSignature</span> <span class="n">-FilePath</span> <span class="s1">'C:\Scripts\deploy.ps1'</span> <span class="n">-Certificate</span> <span class="nv">$cert</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c"># Verify the signature</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">Get-AuthenticodeSignature</span> <span class="n">-FilePath</span> <span class="s1">'C:\Scripts\deploy.ps1'</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c"># Confirm the execution policy will accept signed scripts</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">AllSigned</span> <span class="n">-Scope</span> <span class="n">LocalMachine</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c"># or for scripts from other sources:</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">LocalMachine</span>
+</li>
+</ol>
+<p>Don't use <code>-SkipCACheck</code> or <code>-SkipCNCheck</code>. They turn off what you just set up.</p>
+<p><strong>When you renew the certificate,</strong> the listener still uses the old one. Remove the listener and create it again with the new thumbprint. Put the date in your calendar.</p>
+<h2 id="sign-a-script">Sign a Script<a class="headerlink" href="#sign-a-script" title="Permanent link">&para;</a></h2>
+<p>You need a certificate for <strong>code signing</strong> from your CA.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">$cert</span> <span class="p">=</span> <span class="nb">Get-ChildItem</span> <span class="n">-Path</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">CurrentUser</span><span class="p">\</span><span class="n">My</span> <span class="n">-CodeSigningCert</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Set-AuthenticodeSignature</span> <span class="n">-FilePath</span> <span class="p">.\&lt;</span><span class="n">script</span><span class="p">&gt;.</span><span class="n">ps1</span> <span class="n">-Certificate</span> <span class="nv">$cert</span> <span class="p">`</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="n">-TimestampServer</span> <span class="s1">'&lt;timestamp_server_url&gt;'</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">Get-AuthenticodeSignature</span> <span class="n">-FilePath</span> <span class="p">.\&lt;</span><span class="n">script</span><span class="p">&gt;.</span><span class="n">ps1</span>
 </code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Status</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Valid</code></td>
-<td>Signature is intact and certificate is trusted</td>
-</tr>
-<tr>
-<td><code>NotSigned</code></td>
-<td>Script has no digital signature</td>
-</tr>
-<tr>
-<td><code>HashMismatch</code></td>
-<td>File was modified after signing — do not run</td>
-</tr>
-<tr>
-<td><code>UnknownError</code></td>
-<td>Certificate chain cannot be verified; check trust store</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<ul>
+<li>With the time stamp, the signature stays good after the certificate ends</li>
+<li>Sign as the last step. Any change to the file breaks the signature</li>
+<li><code>HashMismatch</code> means that the file was changed after signing. <strong>Don't run it</strong></li>
+</ul>
+<h2 id="make-a-module">Make a Module<a class="headerlink" href="#make-a-module" title="Permanent link">&para;</a></h2>
+<p>If several scripts need the same function, put it in a module:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">MyTools</span> <span class="n">-ItemType</span> <span class="n">Directory</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Set-Content</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">MyTools</span><span class="p">\</span><span class="n">MyTools</span><span class="p">.</span><span class="n">psm1</span> <span class="n">-Value</span> <span class="p">(</span><span class="nb">Get-Content</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">functions</span><span class="p">.</span><span class="n">ps1</span><span class="p">)</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">New-ModuleManifest</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">MyTools</span><span class="p">\</span><span class="n">MyTools</span><span class="p">.</span><span class="n">psd1</span> <span class="n">-RootModule</span> <span class="s1">'MyTools.psm1'</span> <span class="p">`</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="n">-ModuleVersion</span> <span class="s1">'1.0.0'</span> <span class="n">-FunctionsToExport</span> <span class="s1">'Get-ServerStatus'</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nb">Import-Module</span> <span class="p">.\</span><span class="n">MyTools</span><span class="p">\</span><span class="n">MyTools</span><span class="p">.</span><span class="n">psd1</span> <span class="n">-Force</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="nb">Get-Command</span> <span class="n">-Module</span> <span class="n">MyTools</span>
+</code></pre></div>
+<p>The folder and the files need the same name. For your company, use a private repository. The PowerShell Gallery is public.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The task ran twice on its own schedule, and the results are right</li>
+<li>A failed run shows a result that isn't <code>0x0</code>. Test this on purpose</li>
+<li>All tasks that were on before the maintenance are on again</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../health-checks/">PowerShell — Health Checks</a></li>
-<li><a href="../cli-reference/">PowerShell — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">PowerShell — Common Issues</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
+<li><a href="../../security/access-control/">Access control</a></li>
 </ul>
 
 
@@ -7960,7 +7715,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     

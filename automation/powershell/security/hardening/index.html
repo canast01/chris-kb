@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PowerShell hardening: Set-ExecutionPolicy AllSigned, ScriptBlock logging, module logging, AMSI integration, and PowerShell 7 constrained language mode...">
+        <meta name="description" content="Make PowerShell harder to misuse: keep it updated, log what runs, remove version 2.0, limit remoting, and allow only approved scripts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Hardening", "url": "https://chrisanastasiadis.com/automation/powershell/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell hardening: Set-ExecutionPolicy AllSigned, ScriptBlock logging, module logging, AMSI integration, and PowerShell 7 constrained language mode...", "dateModified": "2026-11-29", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Hardening", "url": "https://chrisanastasiadis.com/automation/powershell/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make PowerShell harder to misuse: keep it updated, log what runs, remove version 2.0, limit remoting, and allow only approved scripts.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Hardening - Chris KB" />
-<meta property="og:description" content="PowerShell hardening: Set-ExecutionPolicy AllSigned, ScriptBlock logging, module logging, AMSI integration, and PowerShell 7 constrained language mode..." />
+<meta property="og:description" content="Make PowerShell harder to misuse: keep it updated, log what runs, remove version 2.0, limit remoting, and allow only approved scripts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/security/hardening/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Hardening - Chris KB" />
-<meta property="twitter:description" content="PowerShell hardening: Set-ExecutionPolicy AllSigned, ScriptBlock logging, module logging, AMSI integration, and PowerShell 7 constrained language mode..." />
+<meta property="twitter:description" content="Make PowerShell harder to misuse: keep it updated, log what runs, remove version 2.0, limit remoting, and allow only approved scripts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/security/hardening/index.png" />
 </head>
   
@@ -7396,80 +7396,149 @@
 
 <h1 id="powershell-hardening">PowerShell — Hardening<a class="headerlink" href="#powershell-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PowerShell hardening: <code>Set-ExecutionPolicy AllSigned</code>, ScriptBlock logging, module logging, AMSI integration, and PowerShell 7 constrained language mode enforcement.</p>
-<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7</em></p>
+<p>Make PowerShell harder to misuse, step by step.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted</em></p>
 </div>
-<hr />
-<p><img alt="PowerShell — Hardening diagram: PowerShell Hardening Layers, Audit and Event Log, Hardening Reference" src="kroki-generated-ae82b271-b19e-3a5f-9feb-d8759a245ede.svg" /></p>
+<p><img alt="PowerShell — Hardening diagram: Update it, Log what runs, Limit who connects, Allow only approved scripts" src="kroki-generated-015a3d21-22a8-3899-af86-56b1acba1db8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/powershell/">Microsoft's PowerShell documentation</a>, read in December 2026. The commands and scripts were <strong>not run</strong>. Test them on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> an administrator, and someone who manages Group Policy</li>
+<li><strong>Changes:</strong> test on a test server first. Get approval, and agree on a time, before you change production. Start with a few test servers</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="powershell-hardening-layers">PowerShell Hardening Layers<a class="headerlink" href="#powershell-hardening-layers" title="Permanent link">&para;</a></h2>
-<p><img alt="PowerShell Hardening Layers diagram: Execution Policy (RemoteSigned / AllSigned), Script Signing (Set-AuthenticodeSignature)" src="kroki-generated-feece02b-a194-374d-bafe-235022228e87.svg" /></p>
-<h2 id="audit-and-event-log">Audit and Event Log<a class="headerlink" href="#audit-and-event-log" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Enable script block logging (logs all script blocks to the event log)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># PowerShell 7 policy key: HKLM:\SOFTWARE\Policies\Microsoft\PowerShellCore\ScriptBlockLogging</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># (Windows PowerShell 5.1 uses HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># PowerShell 7 must have its event provider registered once: &amp; "$PSHOME\RegisterManifest.ps1"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">$regPath</span> <span class="p">=</span> <span class="s1">'HKLM:\SOFTWARE\Policies\Microsoft\PowerShellCore\ScriptBlockLogging'</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="nv">$regPath</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Set-ItemProperty</span> <span class="n">-Path</span> <span class="nv">$regPath</span> <span class="n">-Name</span> <span class="n">EnableScriptBlockLogging</span> <span class="n">-Value</span> <span class="n">1</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># View PowerShell 7 script block events</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c"># (Windows PowerShell 5.1 logs to 'Microsoft-Windows-PowerShell/Operational')</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">Get-WinEvent</span> <span class="n">-LogName</span> <span class="s1">'PowerShellCore/Operational'</span> <span class="p">|</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Id</span> <span class="o">-eq</span> <span class="n">4104</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">20</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Message</span>
+<p>Don't try to remove or block PowerShell. Windows and your admins need it. Make it visible and limited instead.</p>
+<h2 id="keep-it-updated">Keep It Updated<a class="headerlink" href="#keep-it-updated" title="Permanent link">&para;</a></h2>
+<ul>
+<li>PowerShell 7 isn't part of Windows. Check that something updates it. See <a href="../../operations/install-upgrade/">Install &amp; Upgrade</a></li>
+<li>Remove versions that get no more fixes: 7.5 and older</li>
+<li>Update modules too, after a test</li>
+</ul>
+<h2 id="remove-version-20">Remove Version 2.0<a class="headerlink" href="#remove-version-20" title="Permanent link">&para;</a></h2>
+<p>Windows PowerShell 2.0 doesn't write the logs below. An attacker can use it to hide. Windows Server 2025 no longer has it since September 2025. On older servers:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-WindowsFeature</span> <span class="n">-Name</span> <span class="n">PowerShell-V2</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Uninstall-WindowsFeature</span> <span class="n">-Name</span> <span class="n">PowerShell-V2</span> <span class="n">-WhatIf</span>
 </code></pre></div>
-<h2 id="hardening-reference">Hardening Reference<a class="headerlink" href="#hardening-reference" title="Permanent link">&para;</a></h2>
+<p>Check that no old program needs it. Then run the second line without <code>-WhatIf</code>.</p>
+<h2 id="log-what-runs">Log What Runs<a class="headerlink" href="#log-what-runs" title="Permanent link">&para;</a></h2>
+<p>Turn these on with Group Policy:</p>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>Recommendation</th>
+<th>Setting</th>
+<th>What it writes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Execution policy</td>
-<td><code>RemoteSigned</code> minimum; <code>AllSigned</code> for production</td>
+<td>Script Block Logging</td>
+<td>The code that runs, as event 4104</td>
 </tr>
 <tr>
-<td>Script signing</td>
-<td>Sign all production scripts with a trusted cert</td>
+<td>Transcription</td>
+<td>Input and output, as text files</td>
 </tr>
 <tr>
-<td>Language mode</td>
-<td>Enable Constrained Language Mode via WDAC/AppLocker</td>
-</tr>
-<tr>
-<td>Transcript logging</td>
-<td>Enable system-wide; send logs to a central share</td>
-</tr>
-<tr>
-<td>Script block logging</td>
-<td>Enable event ID 4104 logging</td>
-</tr>
-<tr>
-<td>Module allow-listing</td>
-<td>Use WDAC to allow only approved modules</td>
-</tr>
-<tr>
-<td>JEA</td>
-<td>Constrain remote session cmdlets to the minimum required</td>
+<td>Module Logging</td>
+<td>Commands with their parameters. This can be a lot</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>The two versions have <strong>separate</strong> settings and logs. Set both:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Windows PowerShell 5.1</th>
+<th>PowerShell 7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group Policy</td>
+<td>Administrative Templates → Windows Components → Windows PowerShell</td>
+<td>Administrative Templates → PowerShell Core</td>
+</tr>
+<tr>
+<td>Event log</td>
+<td><code>Microsoft-Windows-PowerShell/Operational</code></td>
+<td><code>PowerShellCore/Operational</code></td>
+</tr>
+</tbody>
+</table>
+<p>For version 7, first install its policy files. PowerShell's own folder has a script for this: <code>InstallPSCorePolicyDefinitions.ps1</code>. Run it on the computer where you edit Group Policy. If you use a central store, copy the files there. Also register its event log on each server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">&amp;</span> <span class="s2">"$PSHOME\RegisterManifest.ps1"</span>
+</code></pre></div>
+<p>Look at the last events:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'PowerShellCore/Operational'</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="n">4104</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">5</span>
+</code></pre></div>
+<ul>
+<li>Make the event log bigger, or old events are gone after a few hours</li>
+<li>Send the events to a central log server. An attacker with administrator rights can delete the local ones</li>
+<li>The logs can hold passwords. See <a href="../encryption/#logs-and-transcripts">Encryption</a></li>
+</ul>
+<h2 id="limit-remoting">Limit Remoting<a class="headerlink" href="#limit-remoting" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Allow ports 5985 and 5986 only from your management network</li>
+<li>Turn off <code>Basic</code>, and don't use CredSSP</li>
+<li>Keep <code>TrustedHosts</code> empty</li>
+<li>Give the helpdesk <a href="../access-control/#give-only-a-few-commands">only a few commands</a></li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-ChildItem</span> <span class="n">-Path</span> <span class="n">WSMan</span><span class="p">:\</span><span class="n">localhost</span><span class="p">\</span><span class="n">Service</span><span class="p">\</span><span class="n">Auth</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-NetFirewallRule</span> <span class="n">-Name</span> <span class="s1">'WINRM-HTTP-In-TCP*'</span> <span class="p">|</span> <span class="nb">Get-NetFirewallAddressFilter</span>
+</code></pre></div>
+<h2 id="the-execution-policy">The Execution Policy<a class="headerlink" href="#the-execution-policy" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RemoteSigned</code></td>
+<td>Scripts from the internet need a signature. Good for most servers</td>
+</tr>
+<tr>
+<td><code>AllSigned</code></td>
+<td>Every script needs a signature, also your own</td>
+</tr>
+<tr>
+<td><code>Bypass</code> and <code>Unrestricted</code></td>
+<td>Everything runs. Don't use them as a fixed setting</td>
+</tr>
+</tbody>
+</table>
+<p>Set it in Group Policy, so that it's the same everywhere.</p>
+<p><strong>Microsoft says that this isn't a security border.</strong> Anyone can go around it, for example by pasting the text. It helps against mistakes only.</p>
+<h2 id="allow-only-approved-scripts">Allow Only Approved Scripts<a class="headerlink" href="#allow-only-approved-scripts" title="Permanent link">&para;</a></h2>
+<p>This is the strong protection. With <strong>App Control for Business</strong> (or AppLocker), Windows decides which programs and scripts may run. PowerShell notices this. Scripts that aren't approved then run in a limited mode, <code>ConstrainedLanguage</code>, without access to most of .NET and Windows.</p>
+<ol>
+<li>Sign your own scripts. See <a href="../../operations/procedures/#sign-a-script">Sign a Script</a></li>
+<li>Start in <strong>audit mode</strong>: Windows only writes down what it would have blocked</li>
+<li>Read these logs for some weeks, and add what's missing</li>
+<li>Turn it on for a few servers, then for more</li>
+</ol>
+<p>Check the mode:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$ExecutionContext</span><span class="p">.</span><span class="n">SessionState</span><span class="p">.</span><span class="n">LanguageMode</span>
+</code></pre></div>
+<p>Setting this mode yourself in a session isn't a protection. Only the policy is.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>An event 4104 appears after you run something, in <strong>both</strong> versions</li>
+<li>The event also reaches the central log server</li>
+<li>A computer outside the management network can't reach port 5985</li>
+<li><code>Get-ExecutionPolicy -List</code> shows the value from Group Policy</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">PowerShell — Authentication</a></li>
-<li><a href="../access-control/">PowerShell — Access Control</a></li>
-<li><a href="../encryption/">PowerShell — Encryption</a></li>
+<li><a href="../access-control/">Access control</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/scripting/security/app-control/application-control">Microsoft: use App Control with PowerShell</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security">Microsoft: remoting security</a></li>
 </ul>
 
 
@@ -7493,7 +7562,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 04:28:45 UTC"><span class="timeago" datetime="2026-11-29T04:28:45+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 04:28:45 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     

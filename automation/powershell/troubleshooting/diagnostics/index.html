@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Diagnostics", "url": "https://chrisanastasiadis.com/automation/powershell/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace, enable Set-PSDebug -Trace 2 or Trace-Command...", "dateModified": "2026-11-30", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Diagnostics", "url": "https://chrisanastasiadis.com/automation/powershell/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace, enable Set-PSDebug -Trace 2 or Trace-Command...", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -7524,11 +7524,10 @@
 <a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c"># Verify trusted hosts (workgroup environments)</span>
 <a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="nb">Get-Item</span> <span class="n">WSMan</span><span class="p">:\</span><span class="n">localhost</span><span class="p">\</span><span class="n">Client</span><span class="p">\</span><span class="n">TrustedHosts</span>
 <a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c"># Add a host to trusted hosts (when Kerberos not available)</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="nb">Set-Item</span> <span class="n">WSMan</span><span class="p">:\</span><span class="n">localhost</span><span class="p">\</span><span class="n">Client</span><span class="p">\</span><span class="n">TrustedHosts</span> <span class="n">-Value</span> <span class="s1">'srv-prod-01'</span> <span class="n">-Concatenate</span> <span class="n">-Force</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c"># Full WinRM configuration dump</span>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="n">winrm</span> <span class="n">get</span> <span class="n">winrm</span><span class="p">/</span><span class="n">config</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c"># This list should be empty. For servers outside the domain, use HTTPS</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c"># Full WinRM configuration dump</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="n">winrm</span> <span class="n">get</span> <span class="n">winrm</span><span class="p">/</span><span class="n">config</span>
 </code></pre></div>
 <h3 id="common-winrm-errors">Common WinRM errors<a class="headerlink" href="#common-winrm-errors" title="Permanent link">&para;</a></h3>
 <table>
@@ -7542,8 +7541,8 @@
 <tbody>
 <tr>
 <td><code>Access is denied</code></td>
-<td>Credential or delegation issue</td>
-<td>Check <code>-Credential</code>, enable CredSSP or Kerberos</td>
+<td>No rights on the server, or a second hop</td>
+<td>Check the account. For a second server, see <a href="../../security/authentication/#the-second-hop">The Second Hop</a></td>
 </tr>
 <tr>
 <td><code>The WS-Management service cannot complete the operation</code></td>
@@ -7553,7 +7552,7 @@
 <tr>
 <td><code>No such host is known</code></td>
 <td>DNS resolution failure</td>
-<td>Verify DNS, use IP with TrustedHosts</td>
+<td>Fix DNS</td>
 </tr>
 <tr>
 <td><code>The connection attempt failed</code></td>
@@ -7563,7 +7562,7 @@
 <tr>
 <td><code>The server certificate on the destination computer has the following errors</code></td>
 <td>HTTPS cert mismatch</td>
-<td>Fix cert or use <code>-SkipCACheck -SkipCNCheck</code> (test only)</td>
+<td>Fix the certificate, or install the CA certificate</td>
 </tr>
 </tbody>
 </table>
@@ -7713,7 +7712,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:46:48 UTC"><span class="timeago" datetime="2026-11-30T20:46:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:46:48 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     

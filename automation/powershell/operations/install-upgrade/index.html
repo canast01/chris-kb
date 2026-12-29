@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Choose a PowerShell version, update it on Windows and Linux, move scripts from 5.1 to 7, and update modules without breaking your scripts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/powershell/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-01", "datePublished": "2026-05-17"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Install &amp; Upgrade", "url": "https://chrisanastasiadis.com/automation/powershell/operations/install-upgrade/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Choose a PowerShell version, update it on Windows and Linux, move scripts from 5.1 to 7, and update modules without breaking your scripts.", "dateModified": "2026-12-29", "datePublished": "2026-05-17"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Install &amp; Upgrade - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Choose a PowerShell version, update it on Windows and Linux, move scripts from 5.1 to 7, and update modules without breaking your scripts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/operations/install-upgrade/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/operations/install-upgrade/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Install &amp; Upgrade - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Choose a PowerShell version, update it on Windows and Linux, move scripts from 5.1 to 7, and update modules without breaking your scripts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/operations/install-upgrade/index.png" />
 </head>
   
@@ -7543,46 +7543,153 @@
 
 
 <h1 id="powershell-install-upgrade">PowerShell — Install &amp; Upgrade<a class="headerlink" href="#powershell-install-upgrade" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Using winget (Windows 10/11)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">PowerShell</span> <span class="p">-</span><span class="n">-source</span> <span class="n">winget</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Or via MSI — download from github.com/PowerShell/PowerShell/releases</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># After install, verify:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">pwsh</span> <span class="p">-</span><span class="n">-version</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Update all user-scope modules</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">RepositorySourceLocation</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Name</span> <span class="n">-Unique</span> <span class="p">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="nv">$name</span> <span class="p">=</span> <span class="nv">$_</span>   <span class="c"># inside catch, $_ is the error</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="k">try</span> <span class="p">{</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>            <span class="nb">Update-Module</span> <span class="nv">$name</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>            <span class="nb">Write-Host</span> <span class="s2">"Updated: $name"</span> <span class="n">-ForegroundColor</span> <span class="n">Green</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="p">}</span> <span class="k">catch</span> <span class="p">{</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>            <span class="nb">Write-Warning</span> <span class="s2">"Skipped ${name}: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Exception</span><span class="p">.</span><span class="n">Message</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="p">}</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="p">}</span>
-</code></pre></div>
-<p><img alt="PowerShell — Install &amp; Upgrade diagram: Plan, Verify, Validate" src="kroki-generated-75d6777c-73c4-3f42-9964-0b77eba977db.svg" /></p>
+<div class="kb-summary">
+<p>Update PowerShell and its modules without breaking your scripts.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted</em></p>
+</div>
+<p><img alt="PowerShell — Install &amp; Upgrade diagram: Read what changed, Update a test server, Do the scripts work?, Update production, Fix the scripts, Yes" src="kroki-generated-7ceb23cc-9d29-39cc-b88b-fa984b8e71cf.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/powershell/">Microsoft's PowerShell documentation</a>, read in December 2026. The commands and scripts were <strong>not run</strong>. Test them on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> an administrator account, and a list of the scripts on the server</li>
+<li><strong>Changes:</strong> test on a test server first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<hr />
+<h2 id="which-version">Which Version?<a class="headerlink" href="#which-version" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Kind</th>
+<th>Fixes until</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.7</td>
+<td>Newest</td>
+<td>See the <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle">list</a>. It has no MSI package</td>
+</tr>
+<tr>
+<td>7.6</td>
+<td>Long-term support</td>
+<td>November 2028</td>
+</tr>
+<tr>
+<td>7.4 and 7.5</td>
+<td></td>
+<td><strong>Ended in November 2026</strong></td>
+</tr>
+<tr>
+<td>5.1</td>
+<td>Part of Windows</td>
+<td>As long as your Windows version</td>
+</tr>
+</tbody>
+</table>
+<p>For servers, take 7.6. If you still have 7.4 or 7.5, update now.</p>
+<h2 id="update-on-windows">Update on Windows<a class="headerlink" href="#update-on-windows" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Which scripts and tasks use PowerShell 7?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ScheduledTask</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Actions</span><span class="p">.</span><span class="n">Execute</span> <span class="o">-match</span> <span class="s1">'pwsh'</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TaskPath</span><span class="p">,</span> <span class="n">TaskName</span>
+</code></pre></div>
+</li>
+<li>
+<p>Wait until no task is running, and close all <code>pwsh</code> windows.</p>
+</li>
+<li>
+<p>Download the MSI from <a href="https://github.com/PowerShell/PowerShell/releases">GitHub</a>, and check its signature:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-AuthenticodeSignature</span> <span class="n">-FilePath</span> <span class="p">.\</span><span class="n">PowerShell</span><span class="p">-&lt;</span><span class="n">version</span><span class="p">&gt;</span><span class="n">-win-x64</span><span class="p">.</span><span class="n">msi</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="n">Status</span><span class="p">,</span> <span class="n">SignerCertificate</span>
+</code></pre></div>
+<p>It must say <code>Valid</code>, and the signer must be Microsoft Corporation.</p>
+</li>
+<li>
+<p>Install it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">msiexec</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">package</span> <span class="p">.\</span><span class="n">PowerShell</span><span class="p">-&lt;</span><span class="n">version</span><span class="p">&gt;</span><span class="n">-win-x64</span><span class="p">.</span><span class="n">msi</span> <span class="p">/</span><span class="n">quiet</span> <span class="p">/</span><span class="n">norestart</span> <span class="p">/</span><span class="n">log</span> <span class="n">install</span><span class="p">.</span><span class="n">log</span> <span class="n">ADD_PATH</span><span class="p">=</span><span class="n">1</span>
+</code></pre></div>
+<p>It replaces the older 7.x version. Version 5.1 stays.</p>
+</li>
+</ol>
+<p>By default, the MSI also lets Microsoft Update install new versions. That's good for fixes. If you want to choose the time yourself, control it with your update tool, such as WSUS.</p>
+<h2 id="update-on-linux">Update on Linux<a class="headerlink" href="#update-on-linux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>apt<span class="w"> </span>install<span class="w"> </span>--only-upgrade<span class="w"> </span>powershell<span class="w">    </span><span class="c1"># Ubuntu</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>dnf<span class="w"> </span>upgrade<span class="w"> </span>powershell<span class="w">                   </span><span class="c1"># RHEL</span>
+</code></pre></div>
+<p>This can also take you to the next major version. Check the version that it offers before you say yes.</p>
+<h2 id="move-a-script-from-51-to-7">Move a Script from 5.1 to 7<a class="headerlink" href="#move-a-script-from-51-to-7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Different in 7</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text files are UTF-8 without a mark at the start</td>
+<td>Set <code>-Encoding</code> if another program reads the file</td>
+</tr>
+<tr>
+<td><code>Get-WmiObject</code> isn't there</td>
+<td>Use <code>Get-CimInstance</code></td>
+</tr>
+<tr>
+<td><code>Get-EventLog</code> isn't there</td>
+<td>Use <code>Get-WinEvent</code></td>
+</tr>
+<tr>
+<td>Some Windows modules don't load</td>
+<td>Try <code>Import-Module &lt;name&gt; -UseWindowsPowerShell</code></td>
+</tr>
+<tr>
+<td><code>powershell.exe</code> starts 5.1</td>
+<td>Write <code>pwsh.exe</code> in the task</td>
+</tr>
+</tbody>
+</table>
+<p>Microsoft has the <a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell">full list</a>.</p>
+<p>To test, run the same script in both, and compare the output. Do it with a script that only reads, or on a test system.</p>
+<p>If the script works well in 5.1 and nobody changes it, you can leave it there.</p>
+<h2 id="update-modules">Update Modules<a class="headerlink" href="#update-modules" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Look at the new version, and read its release notes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Find-PSResource</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">module</span><span class="p">&gt;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Install it next to the old one, on a test server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Install-PSResource</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">module</span><span class="p">&gt;</span> <span class="n">-Version</span> <span class="p">&lt;</span><span class="n">new_version</span><span class="p">&gt;</span> <span class="n">-Scope</span> <span class="n">AllUsers</span>
+</code></pre></div>
+</li>
+<li>
+<p>Open a new window, and test your scripts.</p>
+</li>
+<li>Do the same in production. Keep the old version for a few weeks.</li>
+</ol>
+<p>PowerShell loads the newest version by itself. To stay on one version, write it at the top of the script:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c">#Requires -Modules @{ ModuleName = '&lt;module&gt;'; RequiredVersion = '&lt;version&gt;' }</span>
+</code></pre></div>
+<p><strong>To go back,</strong> remove the new one: <code>Uninstall-PSResource -Name &lt;module&gt; -Version &lt;new_version&gt;</code>.</p>
+<p>Don't update all modules at once. If something breaks, you won't know which one did it.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">$PSVersionTable</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">module</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span>
+</code></pre></div>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>The version is right, also in a new window</li>
+<li>Remoting still works</li>
+<li>Every task has run at least once with the new version, and its result is right</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../deploy/">Powershell — Deploy</a></li>
+<li><a href="../../deploy/">Environment setup</a></li>
+<li><a href="../health-checks/">Health checks</a></li>
+<li><a href="../../troubleshooting/known-issues/">Known issues</a></li>
 </ul>
 
 
@@ -7606,7 +7713,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     

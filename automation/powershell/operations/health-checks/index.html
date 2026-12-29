@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity.">
+        <meta name="description" content="Check that scheduled PowerShell scripts really ran, that remoting works, and that versions, modules and certificates are still good.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Health Checks", "url": "https://chrisanastasiadis.com/automation/powershell/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity.", "dateModified": "2026-12-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Health Checks", "url": "https://chrisanastasiadis.com/automation/powershell/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check that scheduled PowerShell scripts really ran, that remoting works, and that versions, modules and certificates are still good.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Health Checks - Chris KB" />
-<meta property="og:description" content="Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity." />
+<meta property="og:description" content="Check that scheduled PowerShell scripts really ran, that remoting works, and that versions, modules and certificates are still good." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity." />
+<meta property="twitter:description" content="Check that scheduled PowerShell scripts really ran, that remoting works, and that versions, modules and certificates are still good." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/operations/health-checks/index.png" />
 </head>
   
@@ -7544,246 +7544,153 @@
 
 <h1 id="powershell-health-checks">PowerShell — Health Checks<a class="headerlink" href="#powershell-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Health Checks reference covering Module Health, Scheduled Tasks, Remoting Connectivity.</p>
-<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7</em></p>
+<p>Check that your scripts really ran, and that they can run again.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted</em></p>
 </div>
-<p><img alt="PowerShell — Health Checks diagram: Begin Checks, Run This Routine, Scheduled Tasks, Remoting Connectivity, PowerShell Environment Health Check Flow, Verify" src="kroki-generated-85595059-6abe-374a-b179-eb928b49d509.svg" /></p>
+<p><img alt="PowerShell — Health Checks diagram: Did every task run?, Did it do its work?, Can it reach the servers?, Will it run next month?" src="kroki-generated-aa939f23-ec5f-3d55-815f-010cd2e1b31e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/powershell/">Microsoft's PowerShell documentation</a>, read in December 2026. The commands and scripts were <strong>not run</strong>. Test them on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Timing:</strong> don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule</li>
-<li><strong>Dependencies:</strong> no active upgrades or migrations on the same infrastructure</li>
-<li><strong>Logging:</strong> capture command output — paste into the change record on completion</li>
+<li><strong>Access:</strong> an administrator of the automation server</li>
+<li><strong>Changes:</strong> these checks only read</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># 1. PowerShell version</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$PSVersionTable</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># 2. Module inventory</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Sort </span><span class="n">Name</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span><span class="n">Version</span> <span class="p">|</span> <span class="nb">Format-Table</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c"># 3. Scheduled task health — running tasks, and tasks with a non-zero last result</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c">#    (LastTaskResult comes from Get-ScheduledTaskInfo, not from Get-ScheduledTask)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Get-ScheduledTask</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">State</span> <span class="o">-eq</span> <span class="s1">'Running'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TaskName</span><span class="p">,</span><span class="n">TaskPath</span><span class="p">,</span><span class="n">State</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Get-ScheduledTask</span> <span class="p">|</span> <span class="nb">Get-ScheduledTaskInfo</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">LastTaskResult</span> <span class="o">-ne</span> <span class="n">0</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">TaskName</span><span class="p">,</span><span class="n">TaskPath</span><span class="p">,</span><span class="n">LastTaskResult</span>
+<p>This assumes that your tasks are in one folder of the Task Scheduler, here <code>\Automation\</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="nv">$info</span> <span class="p">=</span> <span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-ScheduledTaskInfo</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="n">Task</span>    <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TaskName</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="n">State</span>   <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">State</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n">LastRun</span> <span class="p">=</span> <span class="nv">$info</span><span class="p">.</span><span class="n">LastRunTime</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="n">Result</span>  <span class="p">=</span> <span class="s1">'0x{0:X}'</span> <span class="o">-f</span> <span class="nv">$info</span><span class="p">.</span><span class="n">LastTaskResult</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="n">NextRun</span> <span class="p">=</span> <span class="nv">$info</span><span class="p">.</span><span class="n">NextRunTime</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="p">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># 4. Execution policy — verify no unexpected restrictions</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Get-ExecutionPolicy</span> <span class="n">-List</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c"># 5. WinRM connectivity (for remoting)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">target</span><span class="p">&gt;</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c"># 6. PowerShell Core availability — verify if cross-platform scripts require PS Core</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">pwsh</span> <span class="n">-Version</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nv">$PSVersionTable</span><span class="p">.</span><span class="n">PSVersion</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">Get-Volume</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">DriveLetter</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DriveLetter</span><span class="p">,</span> <span class="n">SizeRemaining</span><span class="p">,</span> <span class="n">Size</span>
 </code></pre></div>
-<p><strong>List only installed PSGallery modules</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-InstalledModule</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">PublishedDate</span>
-</code></pre></div>
-<p><strong>Check for outdated modules</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-InstalledModule</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nv">$latest</span> <span class="p">=</span> <span class="nb">Find-Module</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$latest</span> <span class="o">-and</span> <span class="nv">$latest</span><span class="p">.</span><span class="n">Version</span> <span class="o">-gt</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Version</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>            <span class="n">Name</span>           <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>            <span class="n">Installed</span>      <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Version</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>            <span class="n">Latest</span>         <span class="p">=</span> <span class="nv">$latest</span><span class="p">.</span><span class="n">Version</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="p">}</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="p">}</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span>
-</code></pre></div>
-<p><strong>Update a specific module</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Update-Module</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">ModuleName</span><span class="p">&gt;</span> <span class="n">-Force</span>
-</code></pre></div>
-<p><strong>Verify a critical module is importable</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Import-Module</span> <span class="p">&lt;</span><span class="n">ModuleName</span><span class="p">&gt;</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Command</span> <span class="n">-Module</span> <span class="p">&lt;</span><span class="n">ModuleName</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Measure-Object</span>
-</code></pre></div>
-<p><strong>Key health indicators</strong></p>
 <table>
 <thead>
 <tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
+<th>Check</th>
+<th>Good</th>
+<th>If not</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Critical modules present</td>
-<td>All required modules found</td>
-<td>Install via <code>Install-Module</code></td>
+<td><code>State</code></td>
+<td><code>Ready</code> or <code>Running</code></td>
+<td><code>Disabled</code>: who turned it off, and why?</td>
 </tr>
 <tr>
-<td>Module versions</td>
-<td>Current or pinned release</td>
-<td>Update or pin in deployment scripts</td>
+<td><code>LastRun</code></td>
+<td>As recent as the schedule says</td>
+<td><a href="#a-task-didnt-run">Find out why</a></td>
 </tr>
 <tr>
-<td>Import without error</td>
-<td>No <code>CommandNotFoundException</code></td>
-<td>Resolve missing dependencies</td>
+<td><code>Result</code></td>
+<td><code>0x0</code></td>
+<td>See the table below</td>
 </tr>
 <tr>
-<td>Duplicate module versions</td>
-<td>Single version per module</td>
-<td>Remove stale versions with <code>Uninstall-Module</code></td>
+<td><code>NextRun</code></td>
+<td>In the future</td>
+<td>The schedule has ended. Check the trigger</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="scheduled-tasks">Scheduled Tasks<a class="headerlink" href="#scheduled-tasks" title="Permanent link">&para;</a></h2>
-<p>PowerShell automation frequently runs as scheduled tasks. Tasks that fail silently or stop running are a common source of undetected automation breakdowns.</p>
-<p><strong>List all scheduled tasks with non-zero last result</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-ScheduledTask</span> <span class="p">|</span> <span class="nb">Get-ScheduledTaskInfo</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LastTaskResult</span> <span class="o">-ne</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="nb">Select-Object</span> <span class="n">TaskName</span><span class="p">,</span> <span class="n">TaskPath</span><span class="p">,</span> <span class="n">LastRunTime</span><span class="p">,</span> <span class="n">LastTaskResult</span> <span class="p">|</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="nb">Sort-Object</span> <span class="n">LastTaskResult</span>
-</code></pre></div>
-<p><strong>List tasks currently in Running state</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Get-ScheduledTask</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">State</span> <span class="o">-eq</span> <span class="s1">'Running'</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="nb">Select-Object</span> <span class="n">TaskName</span><span class="p">,</span> <span class="n">TaskPath</span><span class="p">,</span> <span class="n">State</span>
-</code></pre></div>
-<p><strong>Check last run time and result for a specific task</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-ScheduledTaskInfo</span> <span class="n">-TaskName</span> <span class="s2">"&lt;TaskName&gt;"</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">LastRunTime</span><span class="p">,</span> <span class="n">LastTaskResult</span><span class="p">,</span> <span class="n">NextRunTime</span>
-</code></pre></div>
-<p><strong>Common exit codes</strong></p>
 <table>
 <thead>
 <tr>
-<th>Exit code</th>
-<th>Meaning</th>
+<th>Result</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>0</code></td>
-<td>Success</td>
+<td><code>0x0</code></td>
+<td>The program said that it worked</td>
 </tr>
 <tr>
-<td><code>1</code></td>
-<td>Non-zero exit code returned by the task's action (for example a script's <code>exit 1</code>)</td>
+<td><code>0x1</code></td>
+<td>The script ended with an error. Read its log</td>
 </tr>
 <tr>
 <td><code>0x41301</code></td>
-<td>Task is currently running</td>
+<td>It's running now</td>
+</tr>
+<tr>
+<td><code>0x41303</code></td>
+<td>It has never run</td>
 </tr>
 <tr>
 <td><code>0x80070005</code></td>
-<td>Access denied — check task account permissions</td>
-</tr>
-<tr>
-<td><code>0x8007010B</code></td>
-<td>Win32 error 267, "The directory name is invalid" — check the action's start-in directory and script path</td>
+<td>Access denied. Check the account's rights</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Re-enable a disabled task</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Enable-ScheduledTask</span> <span class="n">-TaskName</span> <span class="s2">"&lt;TaskName&gt;"</span>
+<p><code>0x0</code> is true only if the script reports its errors. Many scripts always end with 0. See the <a href="../scripts/#script-template">script template</a>.</p>
+<h2 id="did-it-do-its-work">Did It Do Its Work?<a class="headerlink" href="#did-it-do-its-work" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The output file is from today, and about as large as usual</li>
+<li>The number of items in the log makes sense</li>
+<li>The change is visible in the target system</li>
+</ul>
+<p>A dead server can't send an alert. So let each script send a sign of life to your monitoring system after a good run. The monitoring system then raises an alert if none came.</p>
+<h2 id="can-it-reach-the-servers">Can It Reach the Servers?<a class="headerlink" href="#can-it-reach-the-servers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$servers</span> <span class="p">=</span> <span class="nb">Get-Content</span> <span class="n">-Path</span> <span class="p">.\</span><span class="n">servers</span><span class="p">.</span><span class="n">txt</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Invoke-Command</span> <span class="n">-ComputerName</span> <span class="nv">$servers</span> <span class="n">-ScriptBlock</span> <span class="p">{</span> <span class="nv">$PSVersionTable</span><span class="p">.</span><span class="n">PSVersion</span><span class="p">.</span><span class="n">ToString</span><span class="p">()</span> <span class="p">}</span> <span class="p">`</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="n">-ErrorVariable</span> <span class="n">failed</span> <span class="p">|</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="nb">Select-Object</span> <span class="n">PSComputerName</span><span class="p">,</span> <span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="s1">'Version'</span><span class="p">;</span> <span class="n">Expression</span> <span class="p">=</span> <span class="p">{</span> <span class="nv">$_</span> <span class="p">}</span> <span class="p">}</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nv">$failed</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TargetObject</span> <span class="p">}</span>
 </code></pre></div>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>LastTaskResult</code></td>
-<td><code>0</code> for all tasks</td>
-<td>Investigate non-zero exit codes</td>
-</tr>
-<tr>
-<td>Task state</td>
-<td><code>Ready</code> or <code>Running</code></td>
-<td>Re-enable <code>Disabled</code> tasks if unexpected</td>
-</tr>
-<tr>
-<td><code>NextRunTime</code></td>
-<td>Populated and future-dated</td>
-<td>Re-register task if <code>NextRunTime</code> is null</td>
-</tr>
-<tr>
-<td>Task account</td>
-<td>Service account with least privilege</td>
-<td>Audit tasks running as <code>SYSTEM</code> unnecessarily</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="remoting-connectivity">Remoting Connectivity<a class="headerlink" href="#remoting-connectivity" title="Permanent link">&para;</a></h2>
-<p>PowerShell Remoting (WinRM) enables remote script execution and is required for Invoke-Command, Enter-PSSession, and many management tools.</p>
-<p><strong>Test WinRM connectivity to a remote host</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">target</span><span class="p">&gt;</span>
+<p>The last line shows the servers that didn't answer. Run it with the <strong>task's</strong> account to test its rights too.</p>
+<h2 id="will-it-run-next-month">Will It Run Next Month?<a class="headerlink" href="#will-it-run-next-month" title="Permanent link">&para;</a></h2>
+<p><strong>Is PowerShell still supported?</strong> 7.6 gets fixes until November 2028. Versions 7.4 and 7.5 ended in November 2026. See the <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle">list</a>.</p>
+<p><strong>Which modules have a newer version?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">Get-PSResource</span> <span class="n">-Scope</span> <span class="n">AllUsers</span> <span class="p">|</span> <span class="nb">Group-Object</span> <span class="n">Name</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nv">$have</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="nb">Group </span><span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Version</span> <span class="n">-Descending</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-First</span> <span class="n">1</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nv">$new</span> <span class="p">=</span> <span class="nb">Find-PSResource</span> <span class="n">-Name</span> <span class="nv">$have</span><span class="p">.</span><span class="n">Name</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$new</span> <span class="o">-and</span> <span class="nv">$new</span><span class="p">.</span><span class="n">Version</span> <span class="o">-gt</span> <span class="nv">$have</span><span class="p">.</span><span class="n">Version</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="nv">$have</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">Have</span> <span class="p">=</span> <span class="nv">$have</span><span class="p">.</span><span class="n">Version</span><span class="p">;</span> <span class="n">New</span> <span class="p">=</span> <span class="nv">$new</span><span class="p">.</span><span class="n">Version</span> <span class="p">}</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="p">}</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
 </code></pre></div>
-<p>A successful response returns an XML object with the WinRM service version. An error indicates WinRM is not running or a firewall is blocking port 5985 (HTTP) or 5986 (HTTPS).</p>
-<p><strong>Test network connectivity to WinRM port</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">target</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">5985</span>
+<p><strong>When do certificates end?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-ChildItem</span> <span class="n">-Path</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">NotAfter</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(</span><span class="n">30</span><span class="p">)</span> <span class="p">|</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="nb">Select-Object</span> <span class="n">Subject</span><span class="p">,</span> <span class="n">NotAfter</span><span class="p">,</span> <span class="n">Thumbprint</span>
 </code></pre></div>
-<p><strong>List configured PS session configurations</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Get-PSSessionConfiguration</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Enabled</span><span class="p">,</span> <span class="n">Permission</span>
+<p><strong>When do passwords and tokens end?</strong> Look in the target systems, and put the dates in a calendar.</p>
+<h2 id="a-task-didnt-run">A Task Didn't Run<a class="headerlink" href="#a-task-didnt-run" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look at the history of the task in Task Scheduler. If it's empty, it's turned off: <strong>Enable All Tasks History</strong>.</li>
+<li>Read the script's own log or transcript.</li>
+<li>
+<p>Run the task from the Task Scheduler, and not the script by hand. Your own account has other rights:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Start-ScheduledTask</span> <span class="n">-TaskPath</span> <span class="s1">'\Automation\'</span> <span class="n">-TaskName</span> <span class="s1">'&lt;task&gt;'</span>
 </code></pre></div>
-<p><strong>Test a remote session end-to-end</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nb">New-PSSession</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">target</span><span class="p">&gt;</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">Invoke-Command</span> <span class="n">-Session</span> <span class="nv">$session</span> <span class="n">-ScriptBlock</span> <span class="p">{</span> <span class="nv">$env:COMPUTERNAME</span> <span class="p">}</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nb">Remove-PSSession</span> <span class="nv">$session</span>
-</code></pre></div>
-<p><strong>Check WinRM service status on the remote host</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">Invoke-Command</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">target</span><span class="p">&gt;</span> <span class="n">-ScriptBlock</span> <span class="p">{</span> <span class="nb">Get-Service</span> <span class="n">WinRM</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Status</span> <span class="p">}</span>
-</code></pre></div>
-<p><strong>JEA endpoint check</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># List JEA endpoints</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-PSSessionConfiguration</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">SessionType</span> <span class="o">-eq</span> <span class="s1">'RestrictedRemoteServer'</span> <span class="p">}</span>
-</code></pre></div>
-<p><strong>Key health indicators</strong></p>
-<table>
-<thead>
-<tr>
-<th>Indicator</th>
-<th>Healthy</th>
-<th>Action Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Test-WSMan</code> response</td>
-<td>Returns WinRM XML object</td>
-<td>Enable WinRM: <code>Enable-PSRemoting -Force</code></td>
-</tr>
-<tr>
-<td>Port 5985/5986</td>
-<td>TCP open</td>
-<td>Check Windows Firewall and network ACLs</td>
-</tr>
-<tr>
-<td>PS session creation</td>
-<td>No authentication errors</td>
-<td>Verify Kerberos/NTLM and DNS resolution</td>
-</tr>
-<tr>
-<td>Session configuration</td>
-<td><code>Enabled = True</code></td>
-<td>Enable with <code>Enable-PSSessionConfiguration</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="powershell-environment-health-check-flow">PowerShell Environment Health Check Flow<a class="headerlink" href="#powershell-environment-health-check-flow" title="Permanent link">&para;</a></h2>
-<hr />
+<p>First check that it's safe to run it now, and to run it twice.</p>
+</li>
+<li>
+<p>Look up the message in <a href="../../troubleshooting/common-issues/">Common issues</a>.</p>
+</li>
+</ol>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the operation completed without errors in the log or management UI</li>
-<li>Verify the expected state change is visible (service running, object created, config applied)</li>
-<li>Document the outcome in the change record</li>
+<li>Every task ran on time, and you looked at one result yourself</li>
+<li>You know who gets the alert when one fails</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../procedures/">PowerShell — Procedures</a></li>
-<li><a href="../cli-reference/">PowerShell — CLI Reference</a></li>
-<li><a href="../../troubleshooting/common-issues/">PowerShell — Common Issues</a></li>
+<li><a href="../procedures/">Procedures</a></li>
+<li><a href="../scripts/">Scripts</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common issues</a></li>
 </ul>
 
 
@@ -7807,7 +7714,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 1, 2026 02:23:01 UTC"><span class="timeago" datetime="2026-12-01T02:23:01+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 1, 2026 02:23:01 UTC">2026-12-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     

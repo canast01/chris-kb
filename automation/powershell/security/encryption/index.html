@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PowerShell encryption: ConvertTo-SecureString, New-SelfSignedCertificate, encrypting credential exports, and SecretManagement module for vault integration.">
+        <meta name="description" content="What PowerShell encrypts by itself and what it does not: remoting, web calls, saved passwords, SecureString on Linux, and encrypted files.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Encryption", "url": "https://chrisanastasiadis.com/automation/powershell/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell encryption: ConvertTo-SecureString, New-SelfSignedCertificate, encrypting credential exports, and SecretManagement module for vault integration.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Encryption", "url": "https://chrisanastasiadis.com/automation/powershell/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What PowerShell encrypts by itself and what it does not: remoting, web calls, saved passwords, SecureString on Linux, and encrypted files.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Encryption - Chris KB" />
-<meta property="og:description" content="PowerShell encryption: ConvertTo-SecureString, New-SelfSignedCertificate, encrypting credential exports, and SecretManagement module for vault integration." />
+<meta property="og:description" content="What PowerShell encrypts by itself and what it does not: remoting, web calls, saved passwords, SecureString on Linux, and encrypted files." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/security/encryption/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Encryption - Chris KB" />
-<meta property="twitter:description" content="PowerShell encryption: ConvertTo-SecureString, New-SelfSignedCertificate, encrypting credential exports, and SecretManagement module for vault integration." />
+<meta property="twitter:description" content="What PowerShell encrypts by itself and what it does not: remoting, web calls, saved passwords, SecureString on Linux, and encrypted files." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/security/encryption/index.png" />
 </head>
   
@@ -7396,64 +7396,124 @@
 
 <h1 id="powershell-encryption">PowerShell — Encryption<a class="headerlink" href="#powershell-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PowerShell encryption: <code>ConvertTo-SecureString</code>, <code>New-SelfSignedCertificate</code>, encrypting credential exports, and SecretManagement module for vault integration.</p>
-<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7</em></p>
+<p>What PowerShell encrypts by itself, and what you must do.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted</em></p>
 </div>
-<hr />
-<p><img alt="PowerShell — Encryption diagram: PowerShell Encryption and Secure Communication, Encryption Reference" src="kroki-generated-0816bdc5-dc91-3075-9af8-abfb859dbad6.svg" /></p>
+<p><img alt="PowerShell — Encryption diagram: Password, Encrypted file, Script, Public key, Private key" src="kroki-generated-2395db79-939c-35cd-a1d2-a3f6bc03f9f8.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/powershell/">Microsoft's PowerShell documentation</a>, read in December 2026. The commands and scripts were <strong>not run</strong>. Test them on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> your own account. For the certificate, an administrator of the server</li>
+<li><strong>Changes:</strong> test on a test server first. If you lose a private key, you can never read the file again</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="powershell-encryption-and-secure-communication">PowerShell Encryption and Secure Communication<a class="headerlink" href="#powershell-encryption-and-secure-communication" title="Permanent link">&para;</a></h2>
-<p><img alt="PowerShell Encryption and Secure Communication diagram: Password typed at a prompt Get-Credential, PSCredential holds a SecureString" src="kroki-generated-87772e35-c88e-39b1-85dd-bfe8ae4e8b99.svg" /></p>
-<h2 id="encryption-reference">Encryption Reference<a class="headerlink" href="#encryption-reference" title="Permanent link">&para;</a></h2>
+<h2 id="what-is-encrypted">What Is Encrypted?<a class="headerlink" href="#what-is-encrypted" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Technique</th>
-<th>Scope</th>
-<th>Use case</th>
+<th>What</th>
+<th>Encrypted?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SecureString</code></td>
-<td>In-memory</td>
-<td>Pass passwords to cmdlets</td>
+<td>Remoting on 5985, with Kerberos or NTLM</td>
+<td>Yes, after the login</td>
 </tr>
 <tr>
-<td>DPAPI / <code>ConvertFrom-SecureString</code></td>
-<td>Current user + machine</td>
-<td>Store encrypted values on disk</td>
+<td>Remoting on 5986</td>
+<td>Yes, all of it</td>
 </tr>
 <tr>
-<td><code>Export-Clixml</code></td>
-<td>Current user + machine</td>
-<td>Serialize full <code>PSCredential</code> objects</td>
+<td>Remoting on 5985 with Basic login</td>
+<td><strong>No</strong></td>
 </tr>
 <tr>
-<td>WinRM over HTTPS (port 5986)</td>
-<td>In-transit</td>
-<td>Secure remote sessions</td>
+<td><code>Invoke-RestMethod</code> with <code>https://</code></td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Azure Key Vault + SecretManagement</td>
-<td>Cross-machine</td>
-<td>Enterprise secret storage</td>
+<td>A password saved with <code>Export-Clixml</code> on Windows</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>The same on Linux or macOS</td>
+<td><strong>No.</strong> Anyone who gets the file can read it</td>
+</tr>
+<tr>
+<td>Transcripts and logs</td>
+<td><strong>No</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<h2 id="keep-a-password-in-a-file">Keep a Password in a File<a class="headerlink" href="#keep-a-password-in-a-file" title="Permanent link">&para;</a></h2>
+<p>Use this only if you can't use a managed account or a secrets manager.</p>
+<h3 id="for-your-own-account-on-windows">For Your Own Account, on Windows<a class="headerlink" href="#for-your-own-account-on-windows" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Credential</span> <span class="p">|</span> <span class="nb">Export-Clixml</span> <span class="n">-Path</span> <span class="s2">"$HOME\&lt;name&gt;.xml"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$credential</span> <span class="p">=</span> <span class="nb">Import-Clixml</span> <span class="n">-Path</span> <span class="s2">"$HOME\&lt;name&gt;.xml"</span>
+</code></pre></div>
+<p>Only <strong>you</strong>, on <strong>this computer</strong>, can read it. So a scheduled task with another account can't. And someone who can run programs as you can read it too.</p>
+<h3 id="for-a-scheduled-task">For a Scheduled Task<a class="headerlink" href="#for-a-scheduled-task" title="Permanent link">&para;</a></h3>
+<p>Encrypt it with a certificate. Then you can prepare the file, and only the task's account can read it.</p>
+<ol>
+<li>Get a certificate from your CA with the purpose <strong>Document Encryption</strong>. Put it in the computer's store on the server.</li>
+<li>In <code>certlm.msc</code>, right-click it, choose <strong>All Tasks → Manage Private Keys</strong>, and give <strong>Read</strong> to the task's account only.</li>
+<li>
+<p>Create the file. You're asked for the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$value</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="n">-Prompt</span> <span class="s1">'Password'</span> <span class="n">-MaskInput</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Protect-CmsMessage</span> <span class="n">-To</span> <span class="s1">'&lt;thumbprint&gt;'</span> <span class="n">-Content</span> <span class="nv">$value</span> <span class="n">-OutFile</span> <span class="s1">'C:\Automation\&lt;name&gt;.cms'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Remove-Variable</span> <span class="n">-Name</span> <span class="n">value</span>
+</code></pre></div>
+</li>
+<li>
+<p>In the script:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$secure</span> <span class="p">=</span> <span class="nb">Unprotect-CmsMessage</span> <span class="n">-Path</span> <span class="s1">'C:\Automation\&lt;name&gt;.cms'</span> <span class="p">|</span> <span class="nb">ConvertTo-SecureString</span> <span class="n">-AsPlainText</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$credential</span> <span class="p">=</span> <span class="no">[pscredential]</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s1">'&lt;user&gt;'</span><span class="p">,</span> <span class="nv">$secure</span><span class="p">)</span>
+</code></pre></div>
+</li>
+</ol>
+<p>Both need PowerShell 7. Administrators of the server can always get to the password. Before the certificate ends, encrypt the file again with the new one.</p>
+<h2 id="securestring-is-weaker-than-it-sounds"><code>SecureString</code> Is Weaker Than It Sounds<a class="headerlink" href="#securestring-is-weaker-than-it-sounds" title="Permanent link">&para;</a></h2>
+<ul>
+<li>On Linux and macOS, its content isn't encrypted</li>
+<li>On Windows, any program that runs as you can read it</li>
+<li>Microsoft advises against it for new programs</li>
+</ul>
+<p>Still use it where a command asks for it. It keeps the password off the screen and out of simple logs. Just don't treat it as protection for a file.</p>
+<h2 id="web-calls">Web Calls<a class="headerlink" href="#web-calls" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s1">'https://&lt;server&gt;/&lt;path&gt;'</span> <span class="n">-TimeoutSec</span> <span class="n">30</span>
+</code></pre></div>
+<p>If you get a certificate error, <strong>don't turn the check off</strong> with <code>-SkipCertificateCheck</code>. Your token could go to a false server. Install your company's CA certificate instead:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Import-Certificate</span> <span class="n">-FilePath</span> <span class="p">.\</span><span class="n">company-ca</span><span class="p">.</span><span class="n">cer</span> <span class="n">-CertStoreLocation</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">Root</span>
+</code></pre></div>
+<p>First compare its thumbprint with the one from your PKI team. From now on, this computer trusts everything that this CA signs.</p>
+<p>In Windows PowerShell 5.1, an old setting can stop TLS 1.2. The better fix is the <a href="https://learn.microsoft.com/en-us/dotnet/framework/network-programming/tls">.NET setting for the whole computer</a>, and not a line in every script.</p>
+<h2 id="logs-and-transcripts">Logs and Transcripts<a class="headerlink" href="#logs-and-transcripts" title="Permanent link">&para;</a></h2>
+<p>They can hold passwords in plain text.</p>
+<ul>
+<li>Give only a few people access</li>
+<li>Send them to a central log server</li>
+<li>With <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows">Protected Event Logging</a>, Windows encrypts what PowerShell writes to the event log. The private key must <strong>not</strong> be on the servers that write the logs</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The task's account can read the encrypted file. Another normal account can't</li>
+<li>There's no password in your scripts, tasks, transcripts or Git history</li>
+<li>
+<p>No script turns off the certificate check:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Get-ChildItem</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">Automation</span> <span class="n">-Recurse</span> <span class="n">-Include</span> <span class="p">*.</span><span class="n">ps1</span><span class="p">,</span> <span class="p">*.</span><span class="n">psm1</span> <span class="p">|</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="nb">Select-String</span> <span class="n">-Pattern</span> <span class="s1">'SkipCertificateCheck|SkipCACheck|SkipCNCheck|ServerCertificateValidationCallback'</span>
+</code></pre></div>
+</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">PowerShell — Hardening</a></li>
-<li><a href="../authentication/">PowerShell — Authentication</a></li>
-<li><a href="../access-control/">PowerShell — Access Control</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../../operations/procedures/#remoting-over-https">Remoting over HTTPS</a></li>
+<li><a href="../hardening/">Hardening</a></li>
 </ul>
 
 
@@ -7477,7 +7537,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:43:10 UTC"><span class="timeago" datetime="2026-12-22T05:43:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:43:10 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     

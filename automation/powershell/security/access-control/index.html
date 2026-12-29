@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PowerShell access control: execution policy enforcement, JEA (Just Enough Administration) configuration, module signing requirements, and constrained...">
+        <meta name="description" content="Decide who may use PowerShell remoting and which commands they can run, with Just Enough Administration, and protect the script folders.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Access Control", "url": "https://chrisanastasiadis.com/automation/powershell/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell access control: execution policy enforcement, JEA (Just Enough Administration) configuration, module signing requirements, and constrained...", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Access Control", "url": "https://chrisanastasiadis.com/automation/powershell/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Decide who may use PowerShell remoting and which commands they can run, with Just Enough Administration, and protect the script folders.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Access Control - Chris KB" />
-<meta property="og:description" content="PowerShell access control: execution policy enforcement, JEA (Just Enough Administration) configuration, module signing requirements, and constrained..." />
+<meta property="og:description" content="Decide who may use PowerShell remoting and which commands they can run, with Just Enough Administration, and protect the script folders." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Access Control - Chris KB" />
-<meta property="twitter:description" content="PowerShell access control: execution policy enforcement, JEA (Just Enough Administration) configuration, module signing requirements, and constrained..." />
+<meta property="twitter:description" content="Decide who may use PowerShell remoting and which commands they can run, with Just Enough Administration, and protect the script folders." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/security/access-control/index.png" />
 </head>
   
@@ -7396,57 +7396,148 @@
 
 <h1 id="powershell-access-control">PowerShell — Access Control<a class="headerlink" href="#powershell-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PowerShell access control: execution policy enforcement, JEA (Just Enough Administration) configuration, module signing requirements, and constrained language mode.</p>
-<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7</em></p>
+<p>Decide who can connect with PowerShell, and what they can do there.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted</em></p>
 </div>
-<hr />
+<p><img alt="PowerShell — Access Control diagram: Helpdesk user, JEA endpoint, Two allowed commands, Everything else, Yes" src="kroki-generated-fdcf9c8e-fef6-33fe-bc5f-a6792cece807.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/powershell/">Microsoft's PowerShell documentation</a>, read in December 2026. The commands and scripts were <strong>not run</strong>. Test them on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Access:</strong> an administrator of the server</li>
+<li><strong>Changes:</strong> test on a test server first. Get approval, and agree on a time, before you change production. Registering an endpoint restarts WinRM and ends all remote sessions</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="powershell-access-control-architecture">PowerShell Access Control Architecture<a class="headerlink" href="#powershell-access-control-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="PowerShell Access Control Architecture diagram: User, JEA endpoint on the server, Session configuration (.pssc) which groups get which role" src="kroki-generated-745b1a4a-6a07-320c-a1d7-d04b00f2c312.svg" /></p>
-<h2 id="least-privilege-reference">Least Privilege Reference<a class="headerlink" href="#least-privilege-reference" title="Permanent link">&para;</a></h2>
+<h2 id="who-can-connect">Who Can Connect?<a class="headerlink" href="#who-can-connect" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Principle</th>
-<th>Implementation</th>
+<th>Group on the server</th>
+<th>Can connect</th>
+<th>Rights there</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Use <code>RemoteSigned</code> execution policy</td>
-<td>Prevent unsigned remote scripts</td>
+<td>Administrators</td>
+<td>Yes</td>
+<td>Everything</td>
 </tr>
 <tr>
-<td>Run scripts as a service account</td>
-<td>Not as a local admin or domain admin</td>
+<td>Remote Management Users</td>
+<td>Yes</td>
+<td>Only what the account can do anyway</td>
 </tr>
 <tr>
-<td>Use JEA for constrained remoting</td>
-<td>Limit cmdlets available in remote sessions</td>
-</tr>
-<tr>
-<td>Audit with <code>Start-Transcript</code></td>
-<td>Log all script activity</td>
-</tr>
-<tr>
-<td>Check group membership in scripts</td>
-<td>Enforce RBAC in code</td>
+<td>Everyone else</td>
+<td>No</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-LocalGroupMember</span> <span class="n">-Group</span> <span class="s1">'Administrators'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-LocalGroupMember</span> <span class="n">-Group</span> <span class="s1">'Remote Management Users'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-PSSessionConfiguration</span> <span class="p">|</span> <span class="nb">Format-Table</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Permission</span> <span class="n">-Wrap</span>
+</code></pre></div>
+<p>Check these lists regularly. Limit in the firewall which networks can reach ports 5985 and 5986.</p>
+<h2 id="give-only-a-few-commands">Give Only a Few Commands<a class="headerlink" href="#give-only-a-few-commands" title="Permanent link">&para;</a></h2>
+<p><strong>Just Enough Administration</strong> (JEA) lets people run a few commands with administrator rights, without being administrators.</p>
+<p>This example lets the helpdesk look at services, and restart only the print spooler. Do it in <strong>Windows PowerShell 5.1</strong>, as an administrator.</p>
+<ol>
+<li>
+<p>Create a module with a role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$module</span> <span class="p">=</span> <span class="s1">'C:\Program Files\WindowsPowerShell\Modules\HelpdeskRole'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s2">"$module\RoleCapabilities"</span> <span class="n">-ItemType</span> <span class="n">Directory</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">New-ModuleManifest</span> <span class="n">-Path</span> <span class="s2">"$module\HelpdeskRole.psd1"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">$commands</span> <span class="p">=</span> <span class="p">@(</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="s1">'Get-Service'</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="s1">'Restart-Service'</span><span class="p">;</span> <span class="n">Parameters</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">Name</span> <span class="p">=</span> <span class="s1">'Name'</span><span class="p">;</span> <span class="k">ValidateSet</span> <span class="p">=</span> <span class="s1">'Spooler'</span> <span class="p">}</span> <span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">New-PSRoleCapabilityFile</span> <span class="n">-Path</span> <span class="s2">"$module\RoleCapabilities\Helpdesk.psrc"</span> <span class="n">-VisibleCmdlets</span> <span class="nv">$commands</span>
+</code></pre></div>
+</li>
+<li>
+<p>Say who gets this role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$settings</span> <span class="p">=</span> <span class="p">@{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">Path</span>                <span class="p">=</span> <span class="s1">'C:\ProgramData\JEA\Helpdesk.pssc'</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">SessionType</span>         <span class="p">=</span> <span class="s1">'RestrictedRemoteServer'</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">RunAsVirtualAccount</span> <span class="p">=</span> <span class="nv">$true</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">TranscriptDirectory</span> <span class="p">=</span> <span class="s1">'C:\ProgramData\JEA\Transcripts'</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">RoleDefinitions</span>     <span class="p">=</span> <span class="p">@{</span> <span class="s1">'&lt;DOMAIN&gt;\&lt;helpdesk_group&gt;'</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">RoleCapabilities</span> <span class="p">=</span> <span class="s1">'Helpdesk'</span> <span class="p">}</span> <span class="p">}</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="s1">'C:\ProgramData\JEA\Transcripts'</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Force</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">New-PSSessionConfigurationFile</span> <span class="nv">@settings</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nb">Test-PSSessionConfigurationFile</span> <span class="n">-Path</span> <span class="nv">$settings</span><span class="p">.</span><span class="n">Path</span>
+</code></pre></div>
+<p>The test must say <code>True</code>. Normal users must not be able to read or change these folders.</p>
+</li>
+<li>
+<p>Register it. <strong>This ends all remote sessions on the server:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Register-PSSessionConfiguration</span> <span class="n">-Name</span> <span class="s1">'Helpdesk'</span> <span class="n">-Path</span> <span class="s1">'C:\ProgramData\JEA\Helpdesk.pssc'</span> <span class="n">-Force</span>
+</code></pre></div>
+</li>
+<li>
+<p>Test it as a helpdesk user:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Enter-PSSession</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-ConfigurationName</span> <span class="n">Helpdesk</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-Command</span>
+</code></pre></div>
+<p>You see your two commands, and a few basic ones.</p>
+</li>
+</ol>
+<p><strong>To remove it:</strong> <code>Unregister-PSSessionConfiguration -Name 'Helpdesk'</code></p>
+<div class="admonition warning">
+<p class="admonition-title">Some commands give away everything</p>
+<p>Never allow these in a role: <code>Start-Process</code>, <code>Invoke-Expression</code>, <code>Invoke-Command</code>, <code>New-Service</code>, <code>Register-ScheduledTask</code>, <code>Add-LocalGroupMember</code>, or a <code>*</code>. With them, a user can make themselves an administrator.</p>
+<p>On a <strong>domain controller</strong>, the virtual account is a <strong>Domain Admin</strong>. Be extra careful there.</p>
+</div>
+<p>JEA works only through WinRM. It doesn't work through SSH.</p>
+<h2 id="protect-the-script-folders">Protect the Script Folders<a class="headerlink" href="#protect-the-script-folders" title="Permanent link">&para;</a></h2>
+<p>Anyone who can change a scheduled script has the rights of its account.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Who can change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The scripts, and their folder</td>
+<td>Administrators only</td>
+</tr>
+<tr>
+<td>Module folders in <code>C:\Program Files</code></td>
+<td>Administrators only</td>
+</tr>
+<tr>
+<td>The profile for all users: <code>$PROFILE.AllUsersAllHosts</code></td>
+<td>Administrators only</td>
+</tr>
+<tr>
+<td>The log folder</td>
+<td>The script's account. It should only be able to add files</td>
+</tr>
+</tbody>
+</table>
+<h2 id="accounts-for-scripts">Accounts for Scripts<a class="headerlink" href="#accounts-for-scripts" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One <a href="../../operations/procedures/#run-a-script-on-a-schedule">managed account</a> per job, with only the rights for this job</li>
+<li>Not an administrator, and never a Domain Admin</li>
+<li>No personal accounts. The job stops when the person leaves</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A normal user can't connect, and can't change a script</li>
+<li>A helpdesk user can't run a command that isn't on the list</li>
+<li>There's a transcript for each JEA session</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">PowerShell — Authentication</a></li>
-<li><a href="../hardening/">PowerShell — Hardening</a></li>
-<li><a href="../encryption/">PowerShell — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/jea/overview">Microsoft: JEA</a></li>
 </ul>
 
 
@@ -7470,7 +7561,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 05:43:10 UTC"><span class="timeago" datetime="2026-12-22T05:43:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 05:43:10 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     

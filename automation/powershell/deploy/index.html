@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up PowerShell for automation on Windows and Linux: install it, add modules, allow your scripts, connect to servers, and keep a log.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Environment Setup", "url": "https://chrisanastasiadis.com/automation/powershell/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — Environment Setup", "url": "https://chrisanastasiadis.com/automation/powershell/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up PowerShell for automation on Windows and Linux: install it, add modules, allow your scripts, connect to servers, and keep a log.", "dateModified": "2026-12-29", "datePublished": "2026-06-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — Environment Setup - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Set up PowerShell for automation on Windows and Linux: install it, add modules, allow your scripts, connect to servers, and keep a log." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — Environment Setup - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Set up PowerShell for automation on Windows and Linux: install it, add modules, allow your scripts, connect to servers, and keep a log." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/deploy/index.png" />
 </head>
   
@@ -7118,256 +7118,155 @@
 
 
 <h1 id="powershell-environment-setup">PowerShell — Environment Setup<a class="headerlink" href="#powershell-environment-setup" title="Permanent link">&para;</a></h1>
-<p>This guide covers the initial setup of a PowerShell automation environment: installing
-PowerShell Core, loading required modules, configuring a profile and execution policy,
-enabling remote management, and turning on logging.</p>
-<hr />
-<p><img alt="PowerShell — Environment Setup diagram: Plan, Install PowerShell Core (Cross-Platform), Install Required Modules, Configure PowerShell Profile" src="kroki-generated-2fdd58bd-d782-3bc3-bf15-8e3fdb5c7c8a.svg" /></p>
+<div class="kb-summary">
+<p>Set up PowerShell for automation, on your computer and on a server.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1 where noted</em></p>
+</div>
+<p><img alt="PowerShell — Environment Setup diagram: Install PowerShell 7, Add modules, Allow your scripts, Connect to servers, Keep a log" src="kroki-generated-49d4f9b0-5dd2-3dd3-bc5b-a824cc295c51.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from <a href="https://learn.microsoft.com/en-us/powershell/">Microsoft's PowerShell documentation</a>, read in December 2026. The commands and scripts were <strong>not run</strong>. Test them on a test server first.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Admin credentials on all affected systems</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> an administrator account for the installation. Modules can go into your own account</li>
+<li><strong>Changes:</strong> test on a test server first. Get approval, and agree on a time, before you change production</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle_brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="install-powershell-core-cross-platform">Install PowerShell Core (Cross-Platform)<a class="headerlink" href="#install-powershell-core-cross-platform" title="Permanent link">&para;</a></h2>
-<p><strong>Windows</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">winget</span> <span class="n">install</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">PowerShell</span>
-</code></pre></div>
-<p>Alternatively, download the <code>.msi</code> installer from the
-<a href="https://github.com/PowerShell/PowerShell/releases">GitHub releases page</a>.</p>
-<p><strong>Linux (Ubuntu)</strong> — register the Microsoft package repository (PMC) first; Ubuntu's own
-repositories don't include PowerShell (<a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu">Install PowerShell on Ubuntu</a>).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">source</span><span class="w"> </span>/etc/os-release
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-sSL<span class="w"> </span>-O<span class="w"> </span>https://packages.microsoft.com/config/<span class="nv">$ID</span>/<span class="nv">$VERSION_ID</span>/packages-microsoft-prod.deb
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>./packages-microsoft-prod.deb
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>rm<span class="w"> </span>packages-microsoft-prod.deb
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>powershell
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies; see https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="two-kinds-of-powershell">Two Kinds of PowerShell<a class="headerlink" href="#two-kinds-of-powershell" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th></th>
+<th>Windows PowerShell 5.1</th>
+<th>PowerShell 7</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>E: Unable to locate package powershell</code></td>
-<td>The Microsoft repository isn't registered for this release. Install <code>packages-microsoft-prod.deb</code> as above; if no file downloads, check <a href="https://packages.microsoft.com/config/">packages.microsoft.com/config</a> for your distribution and version (<a href="https://learn.microsoft.com/en-us/linux/packages">Linux repository</a>). Interim Ubuntu releases aren't supported.</td>
+<td>Command</td>
+<td><code>powershell.exe</code></td>
+<td><code>pwsh</code></td>
+</tr>
+<tr>
+<td>Comes with Windows</td>
+<td>Yes</td>
+<td>No, you install it</td>
+</tr>
+<tr>
+<td>Runs on</td>
+<td>Windows</td>
+<td>Windows, Linux and macOS</td>
+</tr>
+<tr>
+<td>New features</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
+<p>Both can be on the same computer. They have <strong>separate</strong> modules, settings and logs. A script that works in one may fail in the other, so always write down which one you use.</p>
+<h2 id="install-powershell-7">Install PowerShell 7<a class="headerlink" href="#install-powershell-7" title="Permanent link">&para;</a></h2>
+<p>For servers, take <strong>7.6</strong>. It has long-term support until November 2028. Version 7.7 has no MSI package, and Microsoft recommends the MSI for servers.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">Ubuntu</label><label for="__tabbed_1_3">RHEL</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>Download the 7.6 MSI from <a href="https://github.com/PowerShell/PowerShell/releases">GitHub</a>, or on a Windows computer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">PowerShell</span> <span class="p">-</span><span class="n">-source</span> <span class="n">winget</span>
+</code></pre></div>
+<p><code>winget</code> installs the newest version, as an MSIX package.</p>
 </div>
-<p><strong>Linux (RHEL 8 / 9 / 10)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">source</span><span class="w"> </span>/etc/os-release
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>curl<span class="w"> </span>-sSL<span class="w"> </span>-O<span class="w"> </span>https://packages.microsoft.com/config/<span class="nv">$ID</span>/<span class="si">${</span><span class="nv">VERSION_ID</span><span class="p">%%.*</span><span class="si">}</span>/packages-microsoft-prod.rpm
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>./packages-microsoft-prod.rpm
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>rm<span class="w"> </span>packages-microsoft-prod.rpm
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>powershell<span class="w"> </span>-y
+<div class="tabbed-block">
+<p>Add Microsoft's repository first, with <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu">Microsoft's Ubuntu guide</a>. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>apt<span class="w"> </span>install<span class="w"> </span>powershell
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies; see https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>No match for argument: powershell</code></td>
-<td>The Microsoft repository isn't registered. Install <code>packages-microsoft-prod.rpm</code> as above, or install the <code>.rpm</code> from the GitHub release page (<a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel">Install PowerShell on RHEL</a>). Microsoft supports RHEL 8, 9 and 10; other RPM distributions are community-supported.</td>
-</tr>
-<tr>
-<td><code>Error: Failed to download metadata for repo</code></td>
-<td>Check your network connectivity and ensure your DNF cache is fresh with <code>sudo dnf clean all &amp;&amp; sudo dnf makecache</code>.</td>
-</tr>
-</tbody>
-</table>
 </div>
-<p><strong>Verify</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pwsh<span class="w"> </span>--version
+<div class="tabbed-block">
+<p>Add Microsoft's repository first, with <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel">Microsoft's RHEL guide</a>. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>dnf<span class="w"> </span>install<span class="w"> </span>powershell
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies (pwsh -Version displays the version of this PowerShell executable); see https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pwsh: command not found</code></td>
-<td>Install PowerShell using the steps above (Linux) or the PKG package on macOS (<a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-macos">Install PowerShell on macOS</a>).</td>
-</tr>
-</tbody>
-</table>
 </div>
-<hr />
-<h2 id="install-required-modules">Install Required Modules<a class="headerlink" href="#install-required-modules" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">PSWindowsUpdate</span><span class="p">,</span> <span class="n">Az</span><span class="p">,</span> <span class="n">VCF</span><span class="p">.</span><span class="n">PowerCLI</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span> <span class="n">-Force</span>
+</div>
+</div>
+<h2 id="add-modules">Add Modules<a class="headerlink" href="#add-modules" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Find-PSResource</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">module</span><span class="p">&gt;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Install-PSResource</span> <span class="n">-Name</span> <span class="p">&lt;</span><span class="n">module</span><span class="p">&gt;</span> <span class="n">-Version</span> <span class="p">&lt;</span><span class="n">version</span><span class="p">&gt;</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
 <th>Module</th>
-<th>Purpose</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>PSWindowsUpdate</code></td>
-<td>Manage Windows Updates programmatically</td>
+<td><code>VCF.PowerCLI</code></td>
+<td>vSphere</td>
 </tr>
 <tr>
 <td><code>Az</code></td>
-<td>Azure resource management</td>
+<td>Azure</td>
 </tr>
 <tr>
-<td><code>VCF.PowerCLI</code></td>
-<td>vSphere / ESXi automation</td>
+<td><code>Microsoft.PowerShell.SecretManagement</code></td>
+<td>Passwords and tokens</td>
+</tr>
+<tr>
+<td><code>PSScriptAnalyzer</code></td>
+<td>Finds mistakes in scripts</td>
 </tr>
 </tbody>
 </table>
-<p>Verify and update:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Update-Module</span> <span class="n">-Force</span>
+<p>Anyone can publish in the PowerShell Gallery. Check the name, the author and the project page first. On servers, always give a version.</p>
+<p>If <code>Install-PSResource</code> isn't there, you're in Windows PowerShell 5.1. Use <code>Install-Module</code> with <code>-RequiredVersion</code>.</p>
+<h2 id="allow-your-scripts">Allow Your Scripts<a class="headerlink" href="#allow-your-scripts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-ExecutionPolicy</span> <span class="n">-List</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
 </code></pre></div>
-<hr />
-<h2 id="configure-powershell-profile">Configure PowerShell Profile<a class="headerlink" href="#configure-powershell-profile" title="Permanent link">&para;</a></h2>
-<p>The profile script runs automatically at the start of every <code>pwsh</code> session.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Find profile path</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$PROFILE</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c"># Create if it does not exist</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">New-Item</span> <span class="n">-Path</span> <span class="nv">$PROFILE</span> <span class="n">-ItemType</span> <span class="n">File</span> <span class="n">-Force</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c"># Open for editing</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">code</span> <span class="nv">$PROFILE</span>
+<p>With <code>RemoteSigned</code>, your own scripts run. Scripts from the internet need a signature. If Group Policy sets this, your command changes nothing: ask the team that manages it.</p>
+<p>The execution policy protects you from mistakes. It doesn't stop an attacker. See <a href="../security/hardening/">Hardening</a>.</p>
+<h2 id="connect-to-servers">Connect to Servers<a class="headerlink" href="#connect-to-servers" title="Permanent link">&para;</a></h2>
+<p>Windows Server already allows this for administrators. Test it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server_name</span><span class="p">&gt;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Invoke-Command</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server_name</span><span class="p">&gt;</span> <span class="n">-ScriptBlock</span> <span class="p">{</span> <span class="nv">$PSVersionTable</span><span class="p">.</span><span class="n">PSVersion</span> <span class="p">}</span>
 </code></pre></div>
-<p>Example profile:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">Import-Module</span> <span class="n">VCF</span><span class="p">.</span><span class="n">PowerCLI</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Import-Module</span> <span class="n">Az</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">Set-Alias</span> <span class="n">-Name</span> <span class="n">k</span> <span class="n">-Value</span> <span class="n">kubectl</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nv">$env:KUBECONFIG</span> <span class="p">=</span> <span class="s2">"$HOME/.kube/config"</span>
-</code></pre></div>
-<p>Reload without restarting:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">.</span> <span class="nv">$PROFILE</span>
-</code></pre></div>
-<hr />
-<h2 id="configure-execution-policy">Configure Execution Policy<a class="headerlink" href="#configure-execution-policy" title="Permanent link">&para;</a></h2>
-<p><code>RemoteSigned</code> allows local scripts and requires signing for scripts downloaded
-from the internet.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">Set-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">Get-ExecutionPolicy</span> <span class="n">-List</span>
-</code></pre></div>
-<p><strong>Enterprise (GPO):</strong> <code>Computer Configuration → Administrative Templates →
-Windows Components → Windows PowerShell → Turn on Script Execution</code>
-→ set to <code>Allow local scripts and remote signed scripts</code>. For PowerShell 7, install the
-PowerShell Core templates (<code>$PSHOME\InstallPSCorePolicyDefinitions.ps1</code>) and set the same policy under
-<code>Administrative Templates → PowerShell Core</code>, or tick <strong>Use Windows PowerShell Policy setting</strong>
-(<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_group_policy_settings">about_Group_Policy_Settings</a>).</p>
-<p>Do not use <code>Unrestricted</code> or <code>Bypass</code> in production.</p>
-<hr />
-<h2 id="set-up-remote-management-winrm">Set Up Remote Management (WinRM)<a class="headerlink" href="#set-up-remote-management-winrm" title="Permanent link">&para;</a></h2>
-<p><strong>On each target host</strong> (run as administrator):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">Enable-PSRemoting</span> <span class="n">-Force</span>
-</code></pre></div>
-<p><strong>On the management workstation</strong>, add trusted targets:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Set-Item</span> <span class="n">WSMan</span><span class="p">:\</span><span class="n">localhost</span><span class="p">\</span><span class="n">Client</span><span class="p">\</span><span class="n">TrustedHosts</span> <span class="n">-Value</span> <span class="s2">"192.168.1.50,srv-prod-01"</span>
-</code></pre></div>
-<p><strong>Test connectivity</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="n">srv-prod</span><span class="p">-</span><span class="n">01</span>
-</code></pre></div>
-<p>If the command hangs, check: Firewall allows TCP 5985/5986, WinRM service is
-running, and the target hostname resolves.</p>
-<hr />
-<h2 id="configure-logging-and-transcripts">Configure Logging and Transcripts<a class="headerlink" href="#configure-logging-and-transcripts" title="Permanent link">&para;</a></h2>
-<p>Start a transcript to record a full session:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">Start-Transcript</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">Logs</span><span class="p">\</span><span class="n">ps-session</span><span class="p">.</span><span class="n">log</span> <span class="n">-Append</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c"># ... run commands ...</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="nb">Stop-Transcript</span>
-</code></pre></div>
-<p><strong>GPO-based logging:</strong> <code>Computer Configuration → Administrative Templates →
-PowerShell Core</code> (PowerShell 7) or <code>Windows Components → Windows PowerShell</code> (Windows PowerShell 5.1)</p>
-<p>Enable <strong>Turn on Module Logging</strong> and <strong>Turn on PowerShell Script Block Logging</strong>.</p>
-<p>View events in <strong>Event Viewer</strong>:
-<code>Applications and Services Logs → PowerShellCore → Operational</code> for PowerShell 7 (run
-<code>$PSHOME\RegisterManifest.ps1</code> once to register the event provider), or
-<code>Applications and Services Logs → Microsoft → Windows → PowerShell → Operational</code> for Windows PowerShell 5.1
-(Event ID 4103 = module log, 4104 = script block content;
-<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows">about_Logging_Windows</a>).</p>
-<hr />
-<h2 id="validate-the-environment">Validate the Environment<a class="headerlink" href="#validate-the-environment" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c"># PowerShell version</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nv">$PSVersionTable</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c"># Available modules</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c"># Remote connectivity</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="nb">Test-WSMan</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">remote-host</span><span class="p">&gt;</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="c"># Execution policy</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="nb">Get-ExecutionPolicy</span> <span class="n">-List</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="c"># Smoke test</span>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="nb">Write-Output</span> <span class="s2">"PowerShell environment is ready."</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Expected</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>$PSVersionTable.PSVersion</code></td>
-<td>7.6.x (LTS) or 7.7.x</td>
-</tr>
-<tr>
-<td><code>Get-Module -ListAvailable</code></td>
-<td>Az, VCF.PowerCLI present</td>
-</tr>
-<tr>
-<td><code>Test-WSMan</code></td>
-<td>Returns WinRM version without error</td>
-</tr>
-<tr>
-<td><code>Get-ExecutionPolicy -Scope CurrentUser</code></td>
-<td><code>RemoteSigned</code></td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the service or component is running and reachable</li>
-<li>Check management UI for any errors or warnings</li>
-<li>Run a basic functional test (login, read, write) to confirm end-to-end operation</li>
+<li>Use the server's <strong>name</strong>, and not its IP address. Only then does Kerberos prove that it's the right server</li>
+<li>This normally answers from version 5.1, also when you use 7 yourself. For 7 on the other side, install it there, run <code>Enable-PSRemoting</code> in it, and add <code>-ConfigurationName PowerShell.7</code></li>
 </ul>
-<hr />
+<p>For servers outside your domain, use <a href="../operations/procedures/#remoting-over-https">HTTPS</a>. Don't just add them to <code>TrustedHosts</code>: that only turns off the check of who answers.</p>
+<h2 id="keep-a-log">Keep a Log<a class="headerlink" href="#keep-a-log" title="Permanent link">&para;</a></h2>
+<p>In each script that changes something:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Start-Transcript</span> <span class="n">-Path</span> <span class="s2">"&lt;folder&gt;\</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="n">yyyyMMdd-HHmmss</span><span class="p">)</span><span class="s2">.log"</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">try</span> <span class="p">{</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="c"># your work</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">}</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">finally</span> <span class="p">{</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="nb">Stop-Transcript</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>A transcript can hold passwords that appear on the screen. Let only a few people read the folder. To log everything on a server, see <a href="../security/hardening/#log-what-runs">Hardening</a>.</p>
+<h2 id="keep-your-scripts-in-git">Keep Your Scripts in Git<a class="headerlink" href="#keep-your-scripts-in-git" title="Permanent link">&para;</a></h2>
+<p>Put them in a repository, and let a second person check each change. Test them there with <code>PSScriptAnalyzer</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Invoke-ScriptAnalyzer</span> <span class="n">-Path</span> <span class="p">.</span> <span class="n">-Recurse</span>
+</code></pre></div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$PSVersionTable</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-PSResource</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">Get-ExecutionPolicy</span> <span class="n">-List</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">Invoke-Command</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">server_name</span><span class="p">&gt;</span> <span class="n">-ScriptBlock</span> <span class="p">{</span> <span class="n">hostname</span> <span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>The version is the one you want</li>
+<li>Your modules are there, with the right versions</li>
+<li>The last command shows the name of the other server</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../operations/procedures/">Powershell — Procedures</a></li>
-<li><a href="../troubleshooting/common-issues/">Powershell — Common Issues</a></li>
-<li><a href="../architecture/how-it-works/">Powershell — How It Works</a></li>
+<li><a href="../operations/procedures/">Procedures</a></li>
+<li><a href="../operations/cli-reference/">CLI reference</a></li>
+<li><a href="../troubleshooting/common-issues/">Common issues</a></li>
 </ul>
 
 
@@ -7391,7 +7290,7 @@ PowerShell Core</code> (PowerShell 7) or <code>Windows Components → Windows Po
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 09:34:09 UTC"><span class="timeago" datetime="2026-12-29T09:34:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 09:34:09 UTC">2026-12-29</span>
   </span>
 
     
