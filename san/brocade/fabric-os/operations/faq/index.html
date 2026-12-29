@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade Fabric OS — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Brocade Fabric OS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-11-29", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade Fabric OS — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Brocade Fabric OS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-12-29", "datePublished": "2026-06-21"}</script>
   
 
   
@@ -7666,19 +7666,19 @@ A: FOS 9.2.x is the current recommended release for Gen 7 (64G) switches. For Ge
 A: <code>version</code></p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p><strong>Q: What is the default zoning mode and when should it change?</strong>
-A: Soft zoning (WWN-based) is the default but provides no enforcement at the ASIC level. Use hard zoning (port-based) for security-sensitive environments. Enable with <code>defzone --noaccess</code>.</p>
+A: Fabric OS checks zoning <strong>in hardware, for both WWN and port zones</strong>. On Gen 6 switches, don't mix the two kinds in one zone, because the switch then checks only the start of each session. The default zone is a separate setting. See <a href="../../security/hardening/#default-zone">Default Zone</a> before you change it, because it can cut off storage.</p>
 <p><strong>Q: How do I enable FIPS mode on Fabric OS?</strong>
-A: Run <code>fipscfg --enable</code> after verifying all connected devices support FIPS-compliant algorithms. Note: FIPS mode disables older SSH/TLS cipher suites — test connectivity first. Reboot required after enabling.</p>
+A: Fabric OS 9.2 has a ready-made FIPS set of settings, <code>default_fips</code>, for <code>seccryptocfg</code>. Compare your switch with <code>seccryptocfg --verify default_fips</code>, which changes nothing. Follow Broadcom's full FIPS steps before you apply it, because older tools may stop connecting.</p>
 <h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How do I perform a non-disruptive firmware upgrade on a Brocade switch?</strong>
 A: Run <code>firmwaredownload</code> without <code>-s</code>, and upgrade one switch at a time. By default, directors update both CPs in turn to avoid disruption, which needs working High Availability (<code>hashow</code>). <code>-s</code> is single-CP mode, not a "non-disruptive" option. See <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html">firmwareDownload</a>.</p>
 <p><strong>Q: What is the correct procedure to add a new host to an existing zone?</strong>
-A: Get the host HBA WWN with <code>nsshow</code>. Add to the zone: <code>zoneadd zonename --member &lt;wwn&gt;</code>. Save config: <code>cfgsave</code>. Enable: <code>cfgenable configname</code>. Verify with <code>zoneshow</code>.</p>
+A: Get the host HBA WWN with <code>nsshow</code>. Add to the zone: <code>zoneadd "zonename","&lt;wwn&gt;"</code>. Save config: <code>cfgsave</code>. Enable: <code>cfgenable configname</code>. Verify with <code>zoneshow</code>.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <p><strong>Q: Switch shows 'E_Port Isolated' on an ISL. What does it mean?</strong>
 A: The ISL is isolated due to a fabric parameter mismatch (e.g., BB credit, speed, or domain ID conflict). Check <code>islshow</code> and <code>errdump</code>. Common causes: speed mismatch, duplicate domain IDs, or incompatible fabric parameters.</p>
 <p><strong>Q: FC fabric throughput degraded — where do I start?</strong>
-A: Run <code>perfshow</code> or <code>toptalkers</code> to identify congested ports. Check BB credit zero counts with <code>portperfshow</code>. Look for SCSI timeouts in host logs. Check ISL utilisation — add ISLs if above 70% sustained.</p>
+A: Run <code>mapsdb --show congestion</code> to find slow devices and busy ports, and <code>portperfshow</code> to see traffic on each port. Look for SCSI timeouts in host logs. Check ISL utilisation — add ISLs if above 70% sustained.</p>
 <h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
 <p><strong>Q: How often should I back up Fabric OS switch configuration?</strong>
 A: Weekly via <code>configupload</code> to a SFTP server. Back up before any firmware upgrade or zoning change. Store named configs with date stamps. Test restore on a lab switch annually.</p>
@@ -7711,7 +7711,7 @@ A: Don't edit an exported file by hand. Broadcom warns that this skips safety ch
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 08:02:42 UTC"><span class="timeago" datetime="2026-11-29T08:02:42+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 08:02:42 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:44:19 UTC"><span class="timeago" datetime="2026-12-29T04:44:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:44:19 UTC">2026-12-29</span>
   </span>
 
     

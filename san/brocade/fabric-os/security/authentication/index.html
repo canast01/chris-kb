@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="FabricOS authentication: RADIUS and LDAP server configuration with aaaconfig, local account fallback policy, and SSH key-based admin access.">
+        <meta name="description" content="How Brocade Fabric OS logins work: RADIUS, LDAP and TACACS+ with a safe local fallback, SSH keys, lockout and time settings.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Authentication", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS authentication: RADIUS and LDAP server configuration with aaaconfig, local account fallback policy, and SSH key-based admin access.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Authentication", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Brocade Fabric OS logins work: RADIUS, LDAP and TACACS+ with a safe local fallback, SSH keys, lockout and time settings.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FabricOS — Authentication - Chris KB" />
-<meta property="og:description" content="FabricOS authentication: RADIUS and LDAP server configuration with aaaconfig, local account fallback policy, and SSH key-based admin access." />
+<meta property="og:description" content="How Brocade Fabric OS logins work: RADIUS, LDAP and TACACS+ with a safe local fallback, SSH keys, lockout and time settings." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/fabric-os/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FabricOS — Authentication - Chris KB" />
-<meta property="twitter:description" content="FabricOS authentication: RADIUS and LDAP server configuration with aaaconfig, local account fallback policy, and SSH key-based admin access." />
+<meta property="twitter:description" content="How Brocade Fabric OS logins work: RADIUS, LDAP and TACACS+ with a safe local fallback, SSH keys, lockout and time settings." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/security/authentication.png" />
 </head>
   
@@ -2237,10 +2237,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-flow" class="md-nav__link">
+  <a href="#choose-the-login-order" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Flow
+        Choose the Login Order
       
     </span>
   </a>
@@ -2248,41 +2248,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tacacs-authentication" class="md-nav__link">
+  <a href="#add-a-login-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TACACS+ Authentication
+        Add a Login Server
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="TACACS+ Authentication">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#configure-tacacs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configure TACACS+
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#tacacs-vs-radius-choosing-between-them" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        TACACS+ vs RADIUS — Choosing Between Them
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2295,91 +2267,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Local Accounts">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#manage-local-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manage Local Accounts
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#built-in-roles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Built-in Roles
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#break-glass-account-standards" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Break-Glass Account Standards
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#ssh-configuration" class="md-nav__link">
+  <a href="#ssh-keys" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSH Configuration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SSH Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#ssh-key-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SSH Key Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#disabling-telnet" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disabling Telnet
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ntp-requirement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NTP Requirement
+        SSH Keys
       
     </span>
   </a>
@@ -2387,10 +2281,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-troubleshooting" class="md-nav__link">
+  <a href="#time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Troubleshooting
+        Time
       
     </span>
   </a>
@@ -2398,10 +2292,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
+  <a href="#problems" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Reference
+        Problems
       
     </span>
   </a>
@@ -7664,252 +7558,151 @@
 
 <h1 id="fabricos-authentication">FabricOS — Authentication<a class="headerlink" href="#fabricos-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>FabricOS authentication: RADIUS and LDAP server configuration with <code>aaaconfig</code>, local account fallback policy, and SSH key-based admin access.</p>
-<p><em>Applies to: Brocade FOS 9.x</em></p>
+<p>How logins work: RADIUS, LDAP or TACACS+ with a safe local fallback, SSH keys, lockout and time.</p>
+<p><em>Applies to: Brocade Fabric OS 9.x</em></p>
 </div>
-<p><img alt="FabricOS — Authentication" src="../../../../../assets/san-brocade-fabric-os-security-authentication.svg" /></p>
-<hr />
+<p><img alt="FabricOS — Authentication diagram: Someone logs in, Does a login server answer?, Is the login accepted?, Check the switch&#x27;s local accounts, Logged in" src="kroki-generated-133cce11-2cf0-3cf5-8944-d0acb68fcab0.svg" /></p>
+<p>The diagram shows a switch that uses a login server <strong>and</strong> local accounts.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's Fabric OS 9.2.x administration guide and command reference. Nothing here was run on a real switch. Other versions can differ, so check yours with <code>help &lt;command&gt;</code>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Approval:</strong> use a change window, and work on <strong>one fabric at a time</strong></li>
+<li><strong>Way back in:</strong> test the serial console login first. Keep a second session open while you work</li>
+<li><strong>Backup:</strong> save the settings with <code>configupload -all</code></li>
 </ul>
-<hr />
-<h2 id="authentication-flow">Authentication Flow<a class="headerlink" href="#authentication-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<p>If RADIUS authentication fails, the fallback to <code>LOCAL</code> authentication ensures break-glass access remains available. Always test RADIUS before relying on it.</p>
-<hr />
-<h2 id="tacacs-authentication">TACACS+ Authentication<a class="headerlink" href="#tacacs-authentication" title="Permanent link">&para;</a></h2>
-<p>TACACS+ provides finer-grained authorization than RADIUS — it can enforce per-command authorization in addition to per-user role assignment.</p>
-<h3 id="configure-tacacs">Configure TACACS+<a class="headerlink" href="#configure-tacacs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Add TACACS+ server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>aaaconfig<span class="w"> </span>--add<span class="w"> </span>&lt;tacacs-server-ip&gt;<span class="w"> </span>-conf<span class="w"> </span>tacacs+<span class="w"> </span>-p<span class="w"> </span><span class="m">49</span><span class="w"> </span>-s<span class="w"> </span>&lt;shared-secret&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Set authentication order: TACACS+ primary, local fallback</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>aaaconfig<span class="w"> </span>--authorder<span class="w"> </span>TACACS+<span class="p">;</span>LOCAL
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Show current AAA configuration</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>aaaconfig<span class="w"> </span>--show
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>authutil<span class="w"> </span>--show
-</code></pre></div>
-<h3 id="tacacs-vs-radius-choosing-between-them">TACACS+ vs RADIUS — Choosing Between Them<a class="headerlink" href="#tacacs-vs-radius-choosing-between-them" title="Permanent link">&para;</a></h3>
+<h2 id="choose-the-login-order">Choose the Login Order<a class="headerlink" href="#choose-the-login-order" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>RADIUS</th>
-<th>TACACS+</th>
+<th>Setting</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Authentication</td>
-<td>Yes</td>
-<td>Yes</td>
+<td><code>"radius;local"</code></td>
+<td>Tries RADIUS. If that fails <strong>for any reason</strong>, it tries the local accounts</td>
 </tr>
 <tr>
-<td>Authorization (per-command)</td>
-<td>No</td>
-<td>Yes</td>
+<td><code>"radius;local" -backup</code></td>
+<td>Uses the local accounts <strong>only when no RADIUS server answers</strong></td>
 </tr>
 <tr>
-<td>Accounting</td>
-<td>Limited</td>
-<td>Full</td>
-</tr>
-<tr>
-<td>Transport</td>
-<td>UDP</td>
-<td>TCP</td>
-</tr>
-<tr>
-<td>Encryption</td>
-<td>Password only</td>
-<td>Full packet</td>
-</tr>
-<tr>
-<td>Common use</td>
-<td>Most enterprise SANs</td>
-<td>Environments requiring audit of individual commands</td>
+<td><code>"radius"</code></td>
+<td>Never uses local accounts. <strong>If the servers are down, you're locked out</strong></td>
 </tr>
 </tbody>
 </table>
-<p>If the environment uses Cisco ISE or ClearPass as the AAA platform, check whether it supports TACACS+ for device administration (most do). Either is acceptable for Brocade switch authentication.</p>
-<hr />
-<h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
-<p>Local accounts are stored on the switch. They bypass RADIUS/TACACS+ and authenticate directly against the switch credential store.</p>
-<h3 id="manage-local-accounts">Manage Local Accounts<a class="headerlink" href="#manage-local-accounts" title="Permanent link">&para;</a></h3>
+<p><code>ldap</code> and <code>tacacs+</code> work the same way. With <code>-backup</code>, someone you've removed from RADIUS can't get in with an old local account while the servers are up.</p>
+<h2 id="add-a-login-server">Add a Login Server<a class="headerlink" href="#add-a-login-server" title="Permanent link">&para;</a></h2>
+<ol>
+<li>See what's set now:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aaaconfig<span class="w"> </span>--show
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<ol>
+<li>Add <strong>two</strong> servers with <code>aaaconfig --add &lt;server&gt; -conf radius</code>. Use <code>-conf ldap</code> or <code>-conf tacacs+</code> for the others. See Broadcom's <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/aaaConfig_922.html">aaaConfig page</a> for the options</li>
+<li>Protect the connection. For LDAP, use <code>-tls_mode</code>. For RADIUS, <code>peap-mschapv2</code> needs a certificate</li>
+</ol>
 <div class="admonition danger">
-<p class="admonition-title">Commands that changed or deleted user accounts removed</p>
-<p>The old block changed accounts and <strong>deleted</strong> one. It also put <strong>passwords in commands</strong>. If a real password was used, tell the security team. Ask the SAN team to check the accounts and logs, and make sure another approved administrator can sign in. <strong>Don't recreate an account to undo it.</strong> Use the guide for your version. The view commands below are in the Fabric OS 8.2.x guide. This is general safety guidance.</p>
+<p class="admonition-title">Change the login order last</p>
+<p>Changing the order can <strong>log everyone out</strong>, unless you add <code>-nologout</code>. Before you change it, check that both servers answer and that the local login works on the console. Then test a new login <strong>before you close your old session</strong>.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Show all user accounts and roles</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>userconfig<span class="w"> </span>--show<span class="w"> </span>-a
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>roleconfig<span class="w"> </span>--show<span class="w"> </span>-all
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
-<h3 id="built-in-roles">Built-in Roles<a class="headerlink" href="#built-in-roles" title="Permanent link">&para;</a></h3>
+<p>The shared secret is a password. Commands can be saved in logs, so ask the security team how to enter it, and change it if it's been seen.</p>
+<h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Capabilities</th>
+<th>Account</th>
+<th>Starts as</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>admin</code></td>
-<td>Full switch and chassis access — all commands</td>
+<td><strong>admin</strong></td>
+<td>On</td>
+<td>Change its password on day one. Keep it for emergencies</td>
 </tr>
 <tr>
-<td><code>switchadmin</code></td>
-<td>Switch-level operations — port management, diagnostics, no security config</td>
+<td><strong>user</strong></td>
+<td>On</td>
+<td>Change its password too</td>
 </tr>
 <tr>
-<td><code>fabricadmin</code></td>
-<td>Fabric-level operations — can manage all switches in fabric</td>
-</tr>
-<tr>
-<td><code>zoneadmin</code></td>
-<td>Zone management only — cannot change port config or security settings</td>
-</tr>
-<tr>
-<td><code>operator</code></td>
-<td>Read-only access — all show commands, no modifications</td>
-</tr>
-<tr>
-<td><code>user</code></td>
-<td>Minimal read access — very limited show commands</td>
-</tr>
-<tr>
-<td><code>securityadmin</code></td>
-<td>Security configuration only — certificates, IPfilter, policies</td>
+<td><strong>maintenance</strong></td>
+<td>Off</td>
+<td>Leave it off. It's for support</td>
 </tr>
 </tbody>
 </table>
-<h3 id="break-glass-account-standards">Break-Glass Account Standards<a class="headerlink" href="#break-glass-account-standards" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>userconfig<span class="w"> </span>--show<span class="w"> </span>-a
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>passwdcfg<span class="w"> </span>--showall
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<p>A <code>*</code> next to a name means it <strong>still has the default password</strong>.</p>
+<p><strong>Account lockout:</strong> switches shipped with 9.2's secure settings lock an account after <strong>3</strong> wrong passwords, for 5 minutes. On others, lockout for admin accounts is off by default. The console has its own setting.</p>
+<h2 id="ssh-keys">SSH Keys<a class="headerlink" href="#ssh-keys" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sshutil<span class="w"> </span>showuser
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sshutil<span class="w"> </span>showpubkeys
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>sshutil<span class="w"> </span>showhostkey
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
 <ul>
-<li>The local <code>admin</code> account on every switch must have a strong, unique password stored in the enterprise vault.</li>
-<li>Break-glass accounts must not be used for day-to-day operations — all regular access via RADIUS/TACACS+.</li>
-<li>Break-glass password retrieval must be logged in the vault and reviewed quarterly.</li>
-<li>After any break-glass use, rotate the local admin password and update the vault entry.</li>
+<li><code>sshutil allowuser &lt;name&gt;</code> chooses who can manage keys</li>
+<li><code>sshutil importpubkey</code> adds a person's <strong>public</strong> key. It asks for the details</li>
 </ul>
-<hr />
-<h2 id="ssh-configuration">SSH Configuration<a class="headerlink" href="#ssh-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="ssh-key-management">SSH Key Management<a class="headerlink" href="#ssh-key-management" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Show current SSH configuration and enabled services</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sshutil<span class="w"> </span>--show
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Generate RSA host key (2048-bit minimum; 4096-bit recommended)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>sshutil<span class="w"> </span>--genkey<span class="w"> </span>-t<span class="w"> </span>rsa
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Generate ECDSA host key (preferred on FOS 9.x)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>sshutil<span class="w"> </span>--genkey<span class="w"> </span>-t<span class="w"> </span>ecdsa
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Import an authorized public key for key-based authentication</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>sshutil<span class="w"> </span>--add<span class="w"> </span>-user<span class="w"> </span>&lt;username&gt;<span class="w"> </span>-host<span class="w"> </span>&lt;management-server-ip&gt;<span class="w"> </span>-file<span class="w"> </span>/path/to/id_rsa.pub
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Show imported public keys</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>sshutil<span class="w"> </span>--show<span class="w"> </span>-user<span class="w"> </span>&lt;username&gt;
+<div class="admonition warning">
+<p class="admonition-title">A new host key looks like an attack</p>
+<p><code>sshutil genhostkey</code> changes the switch's identity. Everyone who connects will see a warning, and scripts will stop. Tell them first, and give them the new fingerprint a safe way.</p>
+</div>
+<h2 id="time">Time<a class="headerlink" href="#time" title="Permanent link">&para;</a></h2>
+<p>Logs and certificates need the right time.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>tsclockserver<span class="w"> </span>--show
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>date
 </code></pre></div>
-<h3 id="disabling-telnet">Disabling Telnet<a class="headerlink" href="#disabling-telnet" title="Permanent link">&para;</a></h3>
-<p>Telnet must be disabled on all production switches. Verify after every new switch deployment and firmware upgrade.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Disable Telnet via configure</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>configure
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Navigate to: System Services → Telnet → enter 0 (disable)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Verify Telnet is disabled</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>sshutil<span class="w"> </span>--show
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Expected: "telnetd" = disabled</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
-<h2 id="ntp-requirement">NTP Requirement<a class="headerlink" href="#ntp-requirement" title="Permanent link">&para;</a></h2>
-<p>NTP synchronisation is mandatory for:</p>
-<ul>
-<li>Accurate log timestamps — required for security incident correlation</li>
-<li>Certificate-based authentication — certificates fail validation if the clock is wrong</li>
-<li>RADIUS authentication — some RADIUS servers enforce time-based token validation</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Configure NTP server (minimum two servers for redundancy)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>tsclockserver<span class="w"> </span><span class="s2">"&lt;ntp-server-1&gt; &lt;ntp-server-2&gt;"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Verify NTP synchronisation</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>tsclockserver<span class="w">              </span><span class="c1"># Show configured NTP servers</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>date<span class="w">                       </span><span class="c1"># Check current system time against expected</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Check NTP sync status (FOS 9.x)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ntpshow
-</code></pre></div>
-<p>NTP servers should be on the management network, reachable from the switch management IP. Use internal NTP stratum 2 servers — do not rely on public internet NTP from a SAN switch.</p>
-<hr />
-<h2 id="authentication-troubleshooting">Authentication Troubleshooting<a class="headerlink" href="#authentication-troubleshooting" title="Permanent link">&para;</a></h2>
+<p>Use at least two of your own time servers.</p>
+<h2 id="problems">Problems<a class="headerlink" href="#problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Triage</th>
-<th>Fix</th>
+<th>Problem</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RADIUS login fails for all users</td>
-<td><code>ping &lt;radius-server-ip&gt;</code> from switch</td>
-<td>Verify network path; check RADIUS server is running</td>
+<td>Nobody can log in with RADIUS</td>
+<td>Whether the switch can reach the server, and the shared secret</td>
 </tr>
 <tr>
-<td>RADIUS login fails for one user</td>
-<td>Test user account on RADIUS server directly</td>
-<td>Check AD group membership; verify VSA attribute</td>
+<td>One person can't log in</td>
+<td>Their account and role on the login server</td>
 </tr>
 <tr>
-<td>Local fallback not working</td>
-<td><code>aaaconfig --show</code> — check order is <code>RADIUS;LOCAL</code></td>
-<td>Confirm <code>authorder</code> includes LOCAL</td>
+<td>An account is locked</td>
+<td>Find out <strong>why</strong> first. Then another admin can unlock it with <code>userconfig --change &lt;name&gt; -u</code></td>
 </tr>
 <tr>
-<td>Account locked after failed attempts</td>
-<td>Account lock threshold hit</td>
-<td>Unlock via local console or another admin account</td>
-</tr>
-<tr>
-<td>SSH connection refused</td>
-<td><code>sshutil --show</code> — SSH enabled?</td>
-<td>Enable SSH; check IPfilter is not blocking port 22</td>
-</tr>
-<tr>
-<td>Certificate errors on SSH connection</td>
-<td>Host key changed (after regen)</td>
-<td>Clear known_hosts entry on management workstation</td>
-</tr>
-<tr>
-<td>TACACS+ authentication slow</td>
-<td>TCP connection timeout</td>
-<td>Check TACACS+ server reachability; firewall rules on port 49</td>
-</tr>
-<tr>
-<td>---</td>
-<td></td>
-<td></td>
+<td>You're locked out</td>
+<td>Use the serial console and the emergency account</td>
 </tr>
 </tbody>
 </table>
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-</ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../access-control/">Fabric Os — Access Control</a></li>
-<li><a href="../hardening/">Fabric Os — Hardening</a></li>
-<li><a href="../encryption/">Fabric Os — Encryption</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../hardening/">Hardening</a></li>
+<li><a href="../../../../../security/ldap-integration/">Standard LDAP Integration</a></li>
 </ul>
 
 
@@ -7933,7 +7726,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:44:19 UTC"><span class="timeago" datetime="2026-12-29T04:44:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:44:19 UTC">2026-12-29</span>
   </span>
 
     

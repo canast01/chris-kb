@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline.">
+        <meta name="description" content="Lock down a Brocade Fabric OS switch in a safe order, with read-only checks and a warning for each step that could cut off access.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Hardening", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline.", "dateModified": "2026-12-22", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "FabricOS — Hardening", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Lock down a Brocade Fabric OS switch in a safe order, with read-only checks and a warning for each step that could cut off access.", "dateModified": "2026-12-29", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FabricOS — Hardening - Chris KB" />
-<meta property="og:description" content="FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline." />
+<meta property="og:description" content="Lock down a Brocade Fabric OS switch in a safe order, with read-only checks and a warning for each step that could cut off access." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/fabric-os/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="FabricOS — Hardening - Chris KB" />
-<meta property="twitter:description" content="FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline." />
+<meta property="twitter:description" content="Lock down a Brocade Fabric OS switch in a safe order, with read-only checks and a warning for each step that could cut off access." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/security/hardening.png" />
 </head>
   
@@ -2293,88 +2293,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardening-sequence-new-switch" class="md-nav__link">
+  <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hardening Sequence — New Switch
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Hardening Sequence — New Switch">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#remove-default-snmp-community-strings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remove Default SNMP Community Strings
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#audit-logging" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit Logging
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Audit Logging">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#enable-audit-logging" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enable Audit Logging
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configure-syslog-forwarding" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configure Syslog Forwarding
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#syslog-facility-and-severity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Syslog Facility and Severity
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#default-zone-enforcement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Default Zone Enforcement
+        Checklist
       
     </span>
   </a>
@@ -2382,10 +2304,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#security-baselines-summary" class="md-nav__link">
+  <a href="#audit-log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Security Baselines Summary
+        Audit Log
       
     </span>
   </a>
@@ -2393,10 +2315,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#post-hardening-verification" class="md-nav__link">
+  <a href="#log-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Post-Hardening Verification
+        Log Server
       
     </span>
   </a>
@@ -2404,10 +2326,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#periodic-review" class="md-nav__link">
+  <a href="#default-zone" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Periodic Review
+        Default Zone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review
       
     </span>
   </a>
@@ -7614,270 +7558,208 @@
 
 <h1 id="fabricos-hardening">FabricOS — Hardening<a class="headerlink" href="#fabricos-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>FabricOS hardening: disabling unused services (Telnet, HTTP), enforcing HTTPS management, SAN zoning strict mode, and security audit policy baseline.</p>
-<p><em>Applies to: Brocade FOS 9.x</em></p>
+<p>Lock down a Brocade switch in a safe order, with checks for each step.</p>
+<p><em>Applies to: Brocade Fabric OS 9.x</em></p>
 </div>
-<p><img alt="FabricOS — Hardening" src="../../../../../assets/san-brocade-fabric-os-security-hardening.svg" /></p>
-<hr />
+<p><img alt="FabricOS — Hardening diagram: 1. Back up, and test the console, 2. Change default passwords, 3. Set time and logs, 4. Set up HTTPS and SNMPv3" src="kroki-generated-7db0f931-18a9-34ed-8791-1decc9871034.svg" /></p>
+<p>The steps that could lock you out come late, after you've tested a way back in.</p>
+<div class="admonition note">
+<p class="admonition-title">What was checked</p>
+<p>The facts come from Broadcom's Fabric OS 9.2.x administration guide and command reference. Nothing here was run on a real switch. Other versions can differ, so check yours with <code>help &lt;command&gt;</code>.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Change management:</strong> security changes require CAB approval in most environments</li>
-<li><strong>Rollback plan:</strong> document current state before any security control change</li>
-<li><strong>Testing:</strong> validate in a non-production environment first where possible</li>
+<li><strong>Approval:</strong> use a change window, and work on <strong>one fabric at a time</strong></li>
+<li><strong>Way back in:</strong> test the serial console login first. Keep a second session open while you work</li>
+<li><strong>Backup:</strong> save the settings with <code>configupload -all</code></li>
 </ul>
-<hr />
-<h2 id="hardening-sequence-new-switch">Hardening Sequence — New Switch<a class="headerlink" href="#hardening-sequence-new-switch" title="Permanent link">&para;</a></h2>
-<p><img alt="Hardening Sequence — New Switch diagram: New switch deployed, Disable Telnet + HTTP Enable HTTPS only, Remove SNMPv1/v2c Configure SNMPv3 SHA+AES" src="kroki-generated-ecaf3e49-15ff-3d7b-8171-19837fc92c87.svg" /></p>
-<h3 id="remove-default-snmp-community-strings">Remove Default SNMP Community Strings<a class="headerlink" href="#remove-default-snmp-community-strings" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show existing community strings</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snmpconfig<span class="w"> </span>--show<span class="w"> </span>snmpv1
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Remove each community string found</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>snmpconfig<span class="w"> </span>--delete<span class="w"> </span>snmpv1<span class="w"> </span>-user<span class="w"> </span>public
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>snmpconfig<span class="w"> </span>--delete<span class="w"> </span>snmpv1<span class="w"> </span>-user<span class="w"> </span>private
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Configure SNMP v3</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>snmpconfig<span class="w"> </span>--set<span class="w"> </span>mibCapability
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Follow interactive prompts: user, SHA auth password, AES-128 priv password</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Verify</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>snmpconfig<span class="w"> </span>--show
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: SNMPv3 user 'admin' already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<p>Audit logging captures all login events, configuration changes, zone modifications, and firmware operations. These logs must be forwarded to the SIEM in real time.</p>
-<h3 id="enable-audit-logging">Enable Audit Logging<a class="headerlink" href="#enable-audit-logging" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Enable audit logging — classes:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># 1 = Fabric events (topology changes, domain changes)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># 2 = Security events (logins, policy changes)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># 3 = Configuration events (zone changes, port config)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># 4 = Firmware events (firmware download, HA failover)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>auditcfg<span class="w"> </span>--class<span class="w"> </span><span class="m">1</span>,2,3,4
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Verify audit logging is active</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>auditcfg<span class="w"> </span>--show
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># View recent audit log entries</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>auditlog<span class="w"> </span>--show
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># View last 100 audit entries</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>auditlog<span class="w"> </span>--show<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span>
-</code></pre></div>
-<h3 id="configure-syslog-forwarding">Configure Syslog Forwarding<a class="headerlink" href="#configure-syslog-forwarding" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Add SIEM syslog destination</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>syslogadmin<span class="w"> </span>--add<span class="w"> </span>-ip<span class="w"> </span>&lt;siem-ip&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Verify syslog destinations</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>syslogadmin<span class="w"> </span>--show
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Test by running a command that generates an audit event</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># e.g., cfgsave (triggers a zone config save audit event)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Then check the SIEM for the forwarded log entry</span>
-</code></pre></div>
-<h3 id="syslog-facility-and-severity">Syslog Facility and Severity<a class="headerlink" href="#syslog-facility-and-severity" title="Permanent link">&para;</a></h3>
-<p>Brocade FabricOS sends syslog at facility <code>LOCAL1</code> (by default). Configure the SIEM to accept and parse this facility. Log format includes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>&lt;timestamp&gt; &lt;switch-hostname&gt; RASLOG: &lt;severity&gt; [&lt;module&gt;/&lt;id&gt;] &lt;message&gt;
-</code></pre></div>
-<p>Severity levels map to standard syslog levels: <code>CRITICAL</code>, <code>ERROR</code>, <code>WARNING</code>, <code>INFO</code>, <code>DEBUG</code>.</p>
-<hr />
-<h2 id="default-zone-enforcement">Default Zone Enforcement<a class="headerlink" href="#default-zone-enforcement" title="Permanent link">&para;</a></h2>
-<p>The default zone only applies when <strong>no zoning configuration is active</strong>. When one is active, it overrides the default zone. Set the default to <strong>No Access</strong>, so that devices can't all reach each other if zoning is turned off.</p>
 <div class="admonition danger">
-<p class="admonition-title">Check the active configuration first</p>
-<p>If no zoning configuration is active, or the active one is later turned off, No Access <strong>stops
-all devices on the fabric from reaching each other</strong>. Do this in a maintenance window, one
-fabric at a time, and check that hosts have working paths through the other fabric.
-<code>cfgsave</code> and <code>cfgenable</code> also commit any other zoning changes in the open transaction.</p>
+<p class="admonition-title">Don't use the factory reset to harden a live switch</p>
+<p><code>factoryreset -set securitydefault</code> applies 9.2's secure settings, but Broadcom calls it <strong>disruptive</strong>. It deletes certificates and SSH keys, and logins and connections can fail.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check the default zone, the active configuration and any open transactions</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>defzone<span class="w"> </span>--show
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>cfgactvshow
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>cfgtransshow
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Continue only if cfgactvshow lists the right configuration and no other changes are open</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>defzone<span class="w"> </span>--noaccess
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>cfgsave
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Verify both</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>defzone<span class="w"> </span>--show
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>cfgactvshow
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/defZone.html
-</code></pre></div>
-<hr />
-<h2 id="security-baselines-summary">Security Baselines Summary<a class="headerlink" href="#security-baselines-summary" title="Permanent link">&para;</a></h2>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Control</th>
-<th>Standard</th>
-<th>Command</th>
+<th>Goal</th>
+<th>How to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Management CLI</td>
-<td>SSH only; Telnet disabled</td>
-<td><code>sshutil --show</code></td>
+<td>Default passwords</td>
+<td>All changed</td>
+<td><code>userconfig --show -a</code> has no <code>*</code></td>
 </tr>
 <tr>
-<td>Web management</td>
-<td>HTTPS only; HTTP disabled</td>
-<td><code>httpcfg --show</code></td>
+<td>Lockout</td>
+<td>On</td>
+<td><code>passwdcfg --showall</code></td>
+</tr>
+<tr>
+<td>Time</td>
+<td>At least two servers</td>
+<td><code>tsclockserver --show</code></td>
+</tr>
+<tr>
+<td>Audit log</td>
+<td>On, and sent to your log server</td>
+<td><code>auditcfg --show -filter</code></td>
+</tr>
+<tr>
+<td>Log server</td>
+<td>Set, and secure if it supports it</td>
+<td><code>syslogadmin --show -ip</code></td>
 </tr>
 <tr>
 <td>SNMP</td>
-<td>SNMPv3 (SHA + AES-128); no v1/v2c</td>
-<td><code>snmpconfig --show</code></td>
+<td>SNMPv3 only</td>
+<td><code>snmpconfig --show snmpv1</code></td>
 </tr>
 <tr>
-<td>RADIUS/TACACS+</td>
-<td>Primary auth; local as fallback only</td>
+<td>SSH and TLS</td>
+<td>Strong settings</td>
+<td><code>seccryptocfg --verify default_strong</code></td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>Your own certificate</td>
+<td><code>seccertmgmt show -cert https</code></td>
+</tr>
+<tr>
+<td>Login server</td>
+<td>Two, with local fallback</td>
 <td><code>aaaconfig --show</code></td>
 </tr>
 <tr>
-<td>Local admin</td>
-<td>Unique password in vault; break-glass only</td>
-<td>Vault policy</td>
-</tr>
-<tr>
-<td>IPfilter</td>
-<td>Management subnet restriction</td>
+<td>IP filter</td>
+<td>Only your management network. No Telnet or HTTP</td>
 <td><code>ipfilter --show</code></td>
 </tr>
 <tr>
-<td>Audit logging</td>
-<td>Classes 1–4 enabled; forwarded to SIEM</td>
-<td><code>auditcfg --show</code></td>
-</tr>
-<tr>
-<td>Syslog</td>
-<td>Forwarded to SIEM</td>
-<td><code>syslogadmin --show</code></td>
-</tr>
-<tr>
-<td>NTP</td>
-<td>Two internal servers; synced</td>
-<td><code>tsclockserver</code></td>
+<td>Unused ports</td>
+<td>Turned off</td>
+<td><code>switchshow</code></td>
 </tr>
 <tr>
 <td>Default zone</td>
-<td>Disabled (<code>off</code>)</td>
+<td>No Access</td>
 <td><code>defzone --show</code></td>
 </tr>
 <tr>
-<td>Fabric binding</td>
-<td>Enabled</td>
-<td><code>fabricbinding --show</code></td>
-</tr>
-<tr>
-<td>Static domain ID</td>
-<td>Set and documented</td>
-<td><code>switchshow \| grep Domain</code></td>
+<td>Switches that can join</td>
+<td>Listed in an SCC policy</td>
+<td><code>secpolicyshow</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="post-hardening-verification">Post-Hardening Verification<a class="headerlink" href="#post-hardening-verification" title="Permanent link">&para;</a></h2>
-<p>Run this sequence after completing hardening to verify all controls are applied:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 1. Management protocols</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sshutil<span class="w"> </span>--show<span class="w">        </span><span class="c1"># telnetd disabled</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>httpcfg<span class="w"> </span>--show<span class="w">        </span><span class="c1"># HTTP disabled; HTTPS enabled</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>snmpconfig<span class="w"> </span>--show<span class="w">     </span><span class="c1"># SNMPv3 configured; no community strings</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># 2. Authentication</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>aaaconfig<span class="w"> </span>--show<span class="w">      </span><span class="c1"># RADIUS configured; auth order includes LOCAL fallback</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># 3. Network access control</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>ipfilter<span class="w"> </span>--show<span class="w">       </span><span class="c1"># Active policy restricting management plane</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># 4. Fabric security</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>defzone<span class="w"> </span>--show<span class="w">        </span><span class="c1"># Default zone off (no access)</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>fabricbinding<span class="w"> </span>--show<span class="w">  </span><span class="c1"># Fabric binding enabled</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1"># 5. Audit and logging</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>auditcfg<span class="w"> </span>--show<span class="w">       </span><span class="c1"># Audit classes 1,2,3,4 enabled</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>syslogadmin<span class="w"> </span>--show<span class="w">    </span><span class="c1"># SIEM syslog destination configured</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># 6. NTP</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>tsclockserver<span class="w">         </span><span class="c1"># NTP servers configured</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>date<span class="w">                  </span><span class="c1"># Clock is synced (matches expected time)</span>
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># 7. Domain ID</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>switchshow<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Domain<span class="w">    </span><span class="c1"># Static domain ID matches SAN design register</span>
+<h2 id="audit-log">Audit Log<a class="headerlink" href="#audit-log" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>auditcfg<span class="w"> </span>--show<span class="w"> </span>-filter
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>auditdump<span class="w"> </span>--show
 </code></pre></div>
-<p>Take a configuration backup after completing verification:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cfgsave
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>configupload<span class="w"> </span>-all<span class="w"> </span>-scp<span class="w"> </span><span class="s2">"&lt;backup-server&gt;,&lt;user&gt;,/backups/brocade/&lt;switch&gt;_post-hardening.cfg"</span>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies by version. A blank result isn't a pass.
 </code></pre></div>
-<hr />
-<h2 id="periodic-review">Periodic Review<a class="headerlink" href="#periodic-review" title="Permanent link">&para;</a></h2>
-<p>Hardening is not a one-time task. Schedule these reviews:</p>
+<p><code>auditcfg --class</code> chooses what to record:</p>
 <table>
 <thead>
 <tr>
-<th>Review</th>
-<th>Frequency</th>
-<th>Action</th>
+<th>Number</th>
+<th>What it covers</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SNMP password rotation</td>
-<td>Quarterly</td>
-<td>Rotate auth and priv passwords; update monitoring platform</td>
+<td><strong>1</strong></td>
+<td>Zoning</td>
 </tr>
 <tr>
-<td>Break-glass password rotation</td>
-<td>Quarterly</td>
-<td>Rotate local <code>admin</code> password; update vault</td>
+<td><strong>2</strong></td>
+<td>Security</td>
 </tr>
 <tr>
-<td>IPfilter policy review</td>
-<td>After network changes</td>
-<td>Confirm management subnet is still correct</td>
+<td><strong>3</strong></td>
+<td>Configuration</td>
 </tr>
 <tr>
-<td>Audit log review</td>
-<td>Monthly</td>
-<td>Review SIEM for unusual login patterns or config changes</td>
+<td><strong>4</strong></td>
+<td>Firmware</td>
 </tr>
 <tr>
-<td>Firmware currency</td>
-<td>Quarterly</td>
-<td>Compare installed FOS version against Broadcom release notes</td>
+<td><strong>5</strong></td>
+<td>Fabric</td>
 </tr>
 <tr>
-<td>CMDB accuracy</td>
-<td>After any change</td>
-<td>Update switch serial, firmware, port map in CMDB</td>
+<td><strong>7</strong></td>
+<td>Logical switches</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td>Commands that people type</td>
+</tr>
+<tr>
+<td><strong>9</strong></td>
+<td>MAPS</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>The command <strong>replaces</strong> the list, so include every number you want. A good start is <code>auditcfg --class 1,2,3,4,5,8,9</code>, then <code>auditcfg --enable -all</code>. The switch keeps only the newest 1,024 entries, so <strong>send them to a log server</strong>.</p>
+<h2 id="log-server">Log Server<a class="headerlink" href="#log-server" title="Permanent link">&para;</a></h2>
+<p>Add one with <code>syslogadmin --set -ip &lt;server&gt; -secure</code>. Secure logs need a certificate on the switch first. Without <code>-secure</code>, the logs aren't encrypted. You can have up to six servers.</p>
+<p>Then check that a new entry <strong>really arrives</strong>.</p>
+<h2 id="default-zone">Default Zone<a class="headerlink" href="#default-zone" title="Permanent link">&para;</a></h2>
+<p>The default zone applies when <strong>no zoning is active</strong>. Set it to <strong>No Access</strong>, so that devices can't all reach each other.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>defzone<span class="w"> </span>--show
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cfgactvshow
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cfgtransshow
+</code></pre></div>
+<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies by version. A blank result isn't a pass.
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Check the active zoning first</p>
+<p>If no zoning is active, or it's turned off later, No Access <strong>stops every device from reaching its storage</strong>. Continue only if <code>cfgactvshow</code> lists the right zoning, and <code>cfgtransshow</code> shows no open changes. Saving also saves anyone else's open changes.</p>
+</div>
+<p>In a change window, on one fabric, run <code>defzone --noaccess</code>, then <code>cfgsave</code>. Check the hosts' paths before you do the other fabric.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Run each check in the <a href="#checklist">checklist</a> again, and also check that:</p>
+<ul>
+<li>You can log in with the login server, <strong>and</strong> with the emergency account on the console</li>
+<li>Monitoring, SANnav and backups still connect</li>
+<li>Every host has all its paths</li>
+</ul>
+<p>Then save a new backup with <code>configupload -all</code>. Use SCP or SFTP. <strong>Treat the file as secret.</strong></p>
+<h2 id="review">Review<a class="headerlink" href="#review" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accounts and roles</td>
+<td>Every three months, and when someone leaves</td>
+</tr>
+<tr>
+<td>IP filter</td>
+<td>When your network changes</td>
+</tr>
+<tr>
+<td>Certificates</td>
+<td>At least 30 days before they end</td>
+</tr>
+<tr>
+<td>Fabric OS version</td>
+<td>Every three months, against Broadcom's security notices</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../authentication/">Fabric Os — Authentication</a></li>
-<li><a href="../access-control/">Fabric Os — Access Control</a></li>
-<li><a href="../encryption/">Fabric Os — Encryption</a></li>
+<li><a href="../authentication/">Authentication</a></li>
+<li><a href="../access-control/">Access Control</a></li>
+<li><a href="../encryption/">Encryption</a></li>
 </ul>
 
 
@@ -7901,7 +7783,7 @@ fabric at a time, and check that hosts have working paths through the other fabr
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 04:44:19 UTC"><span class="timeago" datetime="2026-12-29T04:44:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 04:44:19 UTC">2026-12-29</span>
   </span>
 
     
